@@ -238,3 +238,8 @@ both machines. Keep paired-file transfer and exact per-project matches.
 Remove package convergence and the intermediate UAP logo after Restore.
 Restore lasts eight seconds with a five-frame fade, then moves directly to the
 project slide. Narration remains unchanged; regenerate the shorter music bed.
+
+Verified v28: `out/uap-product-film-v28.mp4`, 2584 frames / 86.133 seconds,
+1920×1080 at 30 fps. Full decode, source/input hashes, static final 90 frames,
+and encoded frame review passed. Audio: −16.12 LUFS / −2.15 dBTP.
+Source checkpoint: `ac017293`; artifact details: `revisions/v28.json`.

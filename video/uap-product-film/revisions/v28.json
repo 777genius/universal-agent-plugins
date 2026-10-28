@@ -1,0 +1,33 @@
+{
+  "revision": 28,
+  "sourceCommit": "ac017293",
+  "artifact": "out/uap-product-film-v28.mp4",
+  "sha256": "ba8735926124dc3e2a52a5862370b3b7c2d2f7c971b5162f75fa4182952d3088",
+  "bytes": 26289771,
+  "frames": 2584,
+  "seconds": 86.13333333333334,
+  "fullDecode": "PASS",
+  "sourceAndInputHashes": "PASS",
+  "staticFinalFrames": 90,
+  "staticTailWorstMeanGrayDifference": 0.016828703703703703,
+  "loudnessLUFS": -16.12,
+  "truePeakDBTP": -2.15,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "changes": [
+    "Removed project auto-detection and Pi Preview badges",
+    "Separated files, command and installed result into generously spaced rows",
+    "Placed exact versions immediately after Superpowers on both computers",
+    "Removed restore package convergence and UAP logo interstitial",
+    "Reduced Restore by 1.5 seconds, with a five-frame direct fade into project restoration"
+  ],
+  "unchangedNarrationClipsFromV27": 15,
+  "encodedKeyframesReviewed": [
+    "project-matching-pins",
+    "scene-notifications",
+    "restore-before-quick-exit",
+    "restore-quick-exit"
+  ],
+  "validation": "Typecheck, final timeline validation, full decode, source/input hashes, static 90-frame tail, loudness and encoded frame review passed. Main-agent technical diff review completed.",
+  "publication": "Owner review artifact"
+}
