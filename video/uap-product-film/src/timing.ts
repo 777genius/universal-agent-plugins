@@ -28,19 +28,20 @@ export const SCENE_DEFINITIONS = [
   {id: 'ecosystem', name: 'Ecosystem', baseDuration: 180, seconds: 5.5, voiceOffset: 6},
   {id: 'discover', name: 'Discover', baseDuration: 360, seconds: 4.6, voiceOffset: 6},
   {id: 'command', name: 'One command', baseDuration: 180, seconds: 5, voiceOffset: -27},
-  {id: 'choose', name: 'Choose targets', baseDuration: 210, seconds: 4.8, voiceOffset: -36},
-  {id: 'plan', name: 'Install plan', baseDuration: 300, seconds: 3.2, voiceOffset: 6},
+  {id: 'choose', name: 'Choose targets', baseDuration: 210, seconds: 3.5, voiceOffset: -36},
+  {id: 'plan', name: 'Install plan', baseDuration: 300, seconds: 2.4, voiceOffset: 6},
   {id: 'progress', name: 'Individual results', baseDuration: 300, seconds: 3.1, voiceOffset: 6},
   {id: 'dependencies', name: 'Automatic dependencies', baseDuration: 240, seconds: 6.2, voiceOffset: 15},
   {id: 'save', name: 'Saved automatically', baseDuration: 150, seconds: 4.6, voiceOffset: 6},
   {id: 'export', name: 'Export two files', baseDuration: 120, seconds: 4, voiceOffset: 6},
   {id: 'restore', name: 'Restore the same versions', baseDuration: 300, seconds: 9.5, voiceOffset: 6},
+  {id: 'projectRestore', name: 'Project-specific versions across teammates', baseDuration: 210, seconds: 7, voiceOffset: 6},
   {id: 'skills', name: 'Install skills', baseDuration: 300, seconds: 9.5, voiceOffset: 6},
   {id: 'creators', name: 'Build plugins and integrate UAP', baseDuration: 540, seconds: 9, voiceOffset: 6},
   {id: 'notifications', name: 'Agent Notifications', baseDuration: 390, seconds: 9.5, voiceOffset: 6},
   {id: 'finale', name: 'Find your next plugin', baseDuration: 150, seconds: 3, voiceOffset: 0},
 ] as const satisfies readonly {id: SceneId; name: string; baseDuration: number; seconds: number; voiceOffset: number}[];
-export const VISUAL_CUES = {planConfirm: 195, notification: 144, focus: 175} as const;
+export const VISUAL_CUES = {planConfirm: 188, notification: 144, focus: 175} as const;
 export const EMPTY_AUDIO: AudioManifest = {clips: []};
 
 export function sceneId(value: SceneId | number): SceneId {
@@ -90,7 +91,7 @@ export function eventFrame(timing: SceneTiming, baseFrame: number): number {
 }
 
 export function assertSchedule(schedule: readonly SceneTiming[]): void {
-  if (schedule.length !== SCENE_IDS.length) throw new Error('The film requires all fourteen scenes.');
+  if (schedule.length !== SCENE_IDS.length) throw new Error('The film requires all fifteen scenes.');
   let expected = 0;
   let previousVoiceEnd = 0;
   for (const [index, scene] of schedule.entries()) {
@@ -114,7 +115,7 @@ export function assertSchedule(schedule: readonly SceneTiming[]): void {
 export function assertCompleteVoice(manifest: AudioManifest): void {
   const normalized = normalizeManifest(manifest);
   if (normalized.clips.length !== SCENE_IDS.length || SCENE_IDS.some(id => !normalized.clips.some(clip => clip.scene === id)))
-    throw new Error('Final rendering requires all fourteen actual voice clips.');
+    throw new Error('Final rendering requires all fifteen actual voice clips.');
 }
 
 export function assertManifest(value: unknown): asserts value is AudioManifest {

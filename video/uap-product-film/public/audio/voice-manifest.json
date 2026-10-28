@@ -22,8 +22,8 @@
     },
     {
       "scene": "plan",
-      "file": "audio/voice-05.mp3",
-      "durationSeconds": 2.690563
+      "file": "audio/voice-plan-review.mp3",
+      "durationSeconds": 1.332245
     },
     {
       "scene": "progress",
@@ -49,6 +49,11 @@
       "scene": "restore",
       "file": "audio/voice-restore.mp3",
       "durationSeconds": 7.392625
+    },
+    {
+      "scene": "projectRestore",
+      "file": "audio/voice-project-restore.mp3",
+      "durationSeconds": 5.746939
     },
     {
       "scene": "skills",

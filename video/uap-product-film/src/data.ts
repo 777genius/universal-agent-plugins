@@ -75,7 +75,7 @@ export const FIXTURE = {
 // Scene identity stays stable when scenes are inserted or display copy changes.
 export const SCENE_IDS = [
   'ecosystem', 'discover', 'command', 'choose', 'plan', 'progress',
-  'dependencies', 'save', 'export', 'restore', 'skills', 'creators', 'notifications', 'finale',
+  'dependencies', 'save', 'export', 'restore', 'projectRestore', 'skills', 'creators', 'notifications', 'finale',
 ] as const;
 export type SceneId = typeof SCENE_IDS[number];
 export const LEGACY_SCENE_IDS: readonly SceneId[] = [
@@ -86,12 +86,13 @@ export const NARRATION: Record<SceneId, string> = {
   discover: 'Find your next plugin. Filter by capability.',
   command: 'One simple command installs it across your selected agents.',
   choose: 'UAP detects your installed clients. Choose the agents you want.',
-  plan: 'Review the plan. Press Yes.',
+  plan: 'Review the plan.',
   progress: 'Follow progress for every agent.',
   dependencies: 'When you install dependencies, UAP pulls them in automatically.',
   save: 'Your plugins and exact versions are saved automatically.',
   export: 'Move your setup to another computer. Export two files.',
   restore: 'Copy them over, then import. Same plugins. Same versions. For you, or share with a friend.',
+  projectRestore: 'Each project keeps its own versions. Your teammate installs the exact same dependencies.',
   skills: 'And you can install skills, too. Choose the skills section on the site. Or enter a path to a skill — from GitHub, or other sources.',
   creators: 'Build universal plugins, or bring plugin and skill management into your own app.',
   notifications: 'Agent Notifications. Built with UAP. Desktop alerts and webhooks, with sound and click-to-focus.',
@@ -103,7 +104,7 @@ export const REQUIRED_ASSETS = [
   'device-laptop.png', 'device-desktop.png',
   'os-apple.svg', 'os-linux.svg', 'os-windows.svg',
   'landing-icon.svg', 'context7.svg', 'googlechrome.svg', 'atlassian.svg', 'playwright.svg',
-  'hubspot.svg', 'notion.svg', 'figma.svg',
+  'hubspot.svg', 'notion.svg', 'figma.svg', 'pi.svg',
   ...new Set(ECOSYSTEM.map((client) => client.icon)),
   'terminal-ghostty.svg',
   'terminal-iterm2.svg',

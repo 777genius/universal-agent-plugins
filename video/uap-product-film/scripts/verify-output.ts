@@ -45,7 +45,7 @@ for(const entry of receipt.source)assert.equal(hash(join(ROOT,entry.file)),entry
 for(const entry of receipt.inputs)assert.equal(hash(join(ROOT,'public',entry.file)),entry.sha256,`Changed input ${entry.file}`);
 const qa=join(OUTPUT,'qa-final');mkdirSync(qa,{recursive:true});
 const keys: Record<SceneId, number> = {ecosystem:90,discover:100,command:68,choose:92,
- plan:240,progress:230,dependencies:210,save:130,export:95,restore:245,skills:265,creators:300,notifications:300,finale:80};
+ plan:240,progress:230,dependencies:210,save:130,export:95,restore:245,projectRestore:180,skills:265,creators:300,notifications:300,finale:80};
 for(const scene of schedule){
  const frame=eventFrame(scene,keys[scene.id]);
  execFileSync(mediaBinary('ffmpeg'),['-v','error','-y','-ss',String(frame/30),'-i',film,'-frames:v','1',
@@ -53,7 +53,11 @@ for(const scene of schedule){
 }
 // Inspect the actual encoded interaction states, rather than relying on source geometry alone.
 const interactionCues: {scene: SceneId; frame: number; name: string}[] = [
- {scene: 'plan',frame:190,name:'yes-before'},
+ {scene:'projectRestore',frame:20,name:'project-source-pairs'},
+ {scene:'projectRestore',frame:65,name:'project-transfer'},
+ {scene:'projectRestore',frame:100,name:'project-install'},
+ {scene:'projectRestore',frame:180,name:'project-matching-pins'},
+ {scene: 'plan',frame:180,name:'yes-before'},
  {scene: 'plan',frame:218,name:'yes-morph-early'},
  {scene: 'plan',frame:250,name:'yes-morph-middle'},
  {scene: 'plan',frame:299,name:'yes-morph-complete'},

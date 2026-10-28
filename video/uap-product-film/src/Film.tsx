@@ -13,6 +13,7 @@ import {Dependencies} from './scenes/Dependencies';
 import {EnvironmentSave} from './scenes/EnvironmentSave';
 import {ExportSetup} from './scenes/ExportSetup';
 import {RestoreSetup} from './scenes/RestoreSetup';
+import {ProjectRestore} from './scenes/ProjectRestore';
 import {InstallSkills} from './scenes/InstallSkills';
 import {Creators} from './scenes/Creators';
 import {Notifications} from './scenes/Notifications';
@@ -26,7 +27,7 @@ export const DEFAULT_PROPS: FilmProps = {audio: EMPTY_AUDIO, requireVoice: false
 const SCENES: Record<Exclude<SceneId, 'notifications' | 'finale'>, React.ComponentType<{frame: number}>> = {
   ecosystem: Ecosystem, discover: Discover, command: Command, choose: Choose, plan: Plan,
   progress: Progress, dependencies: Dependencies, save: EnvironmentSave, export: ExportSetup,
-  restore: RestoreSetup, skills: InstallSkills, creators: Creators,
+  restore: RestoreSetup, projectRestore: ProjectRestore, skills: InstallSkills, creators: Creators,
 };
 
 function Scene({timing}: {timing: SceneTiming}) {

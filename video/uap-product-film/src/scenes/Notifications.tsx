@@ -48,10 +48,13 @@ function PlatformStrip({frame}: {frame: number}) {
     </div>
     <div style={{position: 'absolute', left: 549, top: 20, bottom: 20, width: 1, background: '#c6d6ff27'}}/>
     <div style={{position: 'absolute', left: 670, right: 88, top: 13, display: 'flex', justifyContent: 'space-between'}}>
-      {([['claude.svg', 'Claude'], ['openai.svg', 'Codex'], ['opencode-dark.svg', 'OpenCode'], ['gemini.svg', 'Gemini'], ['cursor.svg', 'Cursor'], ['qoder.svg', 'Qoder']] as const).map(([file, name]) =>
+      {([['claude.svg', 'Claude'], ['openai.svg', 'Codex'], ['opencode-dark.svg', 'OpenCode'], ['gemini.svg', 'Gemini'], ['cursor.svg', 'Cursor'], ['qoder.svg', 'Qoder'], ['pi.svg', 'Pi']] as const).map(([file, name]) =>
         <div key={name} style={{width: 120, textAlign: 'center'}}>
-          <div style={{width: 49, height: 49, margin: '0 auto', display: 'grid', placeItems: 'center'}}><Logo file={file} size={40}/></div>
-          <div style={{fontSize: 20, marginTop: 5}}>{name}</div>
+          <div style={{width: 49, height: 49, margin: '0 auto', display: 'grid', placeItems: 'center',
+            ...(name === 'Pi' ? {background: '#edf1f8', borderRadius: 10, colorScheme: 'light'} : {})}}><Logo file={file} size={40}/></div>
+          <div style={{fontSize: 20, marginTop: 5, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 5}}>{name}
+            {name === 'Pi' && <span style={{fontSize: 14, color: C.amber, padding: '2px 4px', border: `1px solid ${C.amber}66`, borderRadius: 4}}>Preview</span>}
+          </div>
         </div>)}
     </div>
   </Reveal>;

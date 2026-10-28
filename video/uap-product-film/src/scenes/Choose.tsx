@@ -46,7 +46,7 @@ export function ChoosePanel({frame}: {frame: number}) {
 }
 
 export function Choose({frame}: {frame: number}) {
-  const exit = ease(frame, 190, 210);
+  const exit = ease(frame, 196, 210);
   return <AbsoluteFill>
     <div className="terminal" style={{position: 'absolute', left: 96, top: 122, width: 1728, height: 763,
       overflow: 'hidden', transform: `translateY(${-exit * 38}px)`, opacity: 1 - exit}}>

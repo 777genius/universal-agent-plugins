@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
-import {CLIENTS, FIXTURE, FPS, REQUIRED_ASSETS} from '../src/data.ts';
+import {CLIENTS, FIXTURE, FPS, NARRATION, REQUIRED_ASSETS} from '../src/data.ts';
 import {assertCompleteVoice, assertManifest, assertSchedule, createSchedule, eventFrame, normalizeManifest, sceneTiming, totalFrames, type AudioManifest} from '../src/timing.ts';
 import {localPath, measuredDuration, PUBLIC, readManifest, ROOT} from './files.ts';
 
@@ -17,9 +17,9 @@ assertSchedule(schedule);
 // Independent edit contract: original scenes surround the new dependencies/transfer sequence.
 assert.deepEqual(schedule.map(scene => scene.id), [
   'ecosystem', 'discover', 'command', 'choose', 'plan', 'progress',
-  'dependencies', 'save', 'export', 'restore', 'skills', 'creators', 'notifications', 'finale',
+  'dependencies', 'save', 'export', 'restore', 'projectRestore', 'skills', 'creators', 'notifications', 'finale',
 ]);
-assert.equal(totalFrames(createSchedule()), 2445, 'The planned silent timeline includes the five-second scope comparison and nine-second SDK integration scene.');
+assert.equal(totalFrames(createSchedule()), 2592, 'The v27 silent timeline includes the seven-second project restore scene and shorter interaction scenes.');
 assert.equal(sceneTiming(createSchedule(), 'progress').duration, 93);
 assert.equal(sceneTiming(createSchedule(), 'dependencies').voiceOffset, 15);
 assert.equal(sceneTiming(schedule, 'notifications').baseDuration, 390);
@@ -34,14 +34,15 @@ const expanded = createSchedule(longVoice);
 assertSchedule(expanded);
 const restore = sceneTiming(expanded, 'restore');
 assert.ok(restore.duration >= 17.5 * FPS + restore.voiceOffset);
-assert.equal(sceneTiming(expanded, 'skills').from, restore.from + restore.duration);
-assert.ok(totalFrames(expanded) > 2445);
+assert.equal(sceneTiming(expanded, 'projectRestore').from, restore.from + restore.duration);
+assert.equal(sceneTiming(expanded, 'skills').from, sceneTiming(expanded, 'projectRestore').from + sceneTiming(expanded, 'projectRestore').duration);
+assert.ok(totalFrames(expanded) > 2592);
 
 // The approved nine-clip input cannot shift creators/notifications/finale into inserted scenes.
 const legacy: AudioManifest = {clips: [7, 8, 9].map(scene => ({scene, file: 'audio/test.wav', durationSeconds: 1}))};
 assert.deepEqual(normalizeManifest(legacy).clips.map(clip => clip.scene), ['creators', 'notifications', 'finale']);
 assert.equal(sceneTiming(createSchedule(legacy), 'dependencies').voice, undefined);
-assert.throws(() => assertCompleteVoice(legacy), /fourteen/);
+assert.throws(() => assertCompleteVoice(legacy), /fifteen/);
 assert.throws(() => assertManifest({clips: [...legacy.clips, {scene: 'creators', file: 'audio/test.wav', durationSeconds: 1}]}), /Duplicate/);
 assert.throws(() => assertManifest({clips: [{scene: 10, file: 'audio/test.wav', durationSeconds: 1}]}), /legacy/);
 assertManifest({clips: [{scene: 'command', file: 'audio/test.wav', durationSeconds: 1, offsetFrames: -27}]});
@@ -58,6 +59,13 @@ if (catalog.voice && command.voice) {
 }
 const choose = sceneTiming(schedule, 'choose');
 assert.equal(choose.voiceOffset, -36);
+assert.equal(sceneTiming(createSchedule(), 'choose').duration, 105);
+assert.equal(sceneTiming(createSchedule(), 'plan').duration, 72);
+assert.equal(sceneTiming(createSchedule(), 'projectRestore').duration, 210);
+assert.equal(NARRATION.plan, 'Review the plan.');
+const plan = sceneTiming(schedule, 'plan');
+assert.ok(Math.abs(eventFrame(plan, 188) - plan.from - Math.round(1.5 * FPS)) <= 1);
+if (plan.voice) assert.ok(plan.voiceOffset + Math.ceil(plan.voice.durationSeconds * FPS) <= eventFrame(plan, 188) - plan.from, 'Finish Review the plan before confirmation.');
 assert.ok(choose.from + choose.voiceOffset >= eventFrame(command, 126), 'Detection narration starts before its panel appears.');
 
 // Preserve actual support boundaries and the selected three-client fixture.

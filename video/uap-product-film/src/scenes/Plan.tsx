@@ -6,7 +6,7 @@ import {C, ease, Eyebrow, FlowLabel, Logo, mix, Pill, Reveal} from '../visuals';
 import {PROGRESS_BOUNDS, ProgressTerminal} from './Progress';
 
 const YES_BOUNDS = {left: 1513, top: 833, width: 136, height: 66} as const;
-const MORPH_END = 286;
+const MORPH_END = 275;
 
 function ClientPlan({client}: {client: Client}) {
   const next = client.id === 'codex' ? 'Start a new session'

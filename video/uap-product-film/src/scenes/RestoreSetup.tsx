@@ -84,16 +84,7 @@ export function RestoreSetup({frame}: {frame: number}) {
         opacity: ease(frame, 101, 112) * (1 - ease(frame, 198, 211))}}>
         <div style={{fontSize: 22, color: C.muted}}>Run locally · {index === 0 ? 'Home' : 'Friend'}</div>
       </div>)}
-      <div style={{position: 'absolute', left: 96, top: 906, width: 1728, padding: '18px 25px', borderRadius: 12,
-        border: '1px solid #81dfef36', background: 'linear-gradient(110deg, #10202be8, #17152be8)',
-        opacity: ease(frame, 145, 158), transform: `translateY(${(1 - ease(frame, 145, 158)) * 12}px)`}}>
-        <div style={{display: 'flex', alignItems: 'center', gap: 30}}>
-          <div style={{fontSize: 28, fontWeight: 500}}>Already in the same project?</div>
-          <div className="mono" style={{fontSize: 32, color: C.cyan}}>agentplugins install <span style={{color: C.violet}}>--scope project</span></div>
-        </div>
-        <div style={{fontSize: 25, color: '#b9c6dc', marginTop: 10}}>Restore dependencies saved with <span className="mono" style={{color: '#d0c6ff'}}>--scope project</span>.</div>
-      </div>
-      <div style={{position: 'absolute', left: 96, top: 1032, fontSize: 22, color: C.muted, opacity: ease(frame, 183, 201)}}>Accounts connect separately</div>
+      <div style={{position: 'absolute', left: 96, top: 931, fontSize: 25, color: C.muted, opacity: ease(frame, 183, 201)}}>Accounts connect separately</div>
       <div style={{position: 'absolute', left: 96, top: 806, fontSize: 22, color: C.muted, opacity: ease(frame, 12, 24) * (1 - ease(frame, 32, 42))}}>Copy both files</div>
       <FilePair style={{left: 210, top: 590, opacity: 1 - ease(frame, 24, 36)}}/>
       {PATHS.map((curve, index) => {

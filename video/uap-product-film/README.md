@@ -197,3 +197,29 @@ Research (official documentation, checked 2026-10-28):
 
 The installed Remotion 4.0.532 toolchain remains pinned. No dependency upgrade,
 paid asset pack, external service, or new voice generation is required.
+
+## Accepted revision 27 plan (two critique rounds completed)
+
+- Shorten Choose to 3.5 seconds; retain its approved narration prelap and finish
+  the exit after speech ends. Plan lasts 2.4 seconds: review, Yes at 1.5 seconds,
+  morph by 2.2 seconds. Narration says only "Review the plan."
+- Remove the entire local-install callout from Restore, including its second line.
+- Insert one seven-second project-restore scene after Restore. Studio pins
+  Superpowers 6.4.2 (released 2026-09-25), Shop pins 7.0.0 (2026-10-10).
+  Each project carries its own paired uap.toml/uap.lock to its matching teammate
+  folder. Show argumentless agentplugins install in each visible working folder,
+  then exact matching versions within each row and different versions between rows.
+- Label the new scene "Preview · project auto-detection": this source convenience
+  is not in released CLI 0.1.93. No installer changes or release are part of this film.
+- Add the official Pi badge to the Agent Notifications client strip, with Pi-local
+  Preview status while Agent Notifications PR 539 remains open.
+- Use fifteen semantic scenes while preserving the nine legacy voice identities;
+  update only Plan narration and add the project-restoration narration. Preserve
+  the static 90-frame finale, skill command hold, and v26 effects.
+- Validate timing/audio/source hashes, review source/transfer/install/result stills,
+  then render and fully decode v27 at 1920x1080/30fps with measured audio mastering.
+
+Sources: https://github.com/obra/superpowers/releases/tag/v6.4.2 and
+https://github.com/obra/superpowers/releases/tag/v7.0.0 (also checked plugin.json
+at both tags); https://pi.dev/press-kit and
+https://github.com/777genius/agent-notifications/pull/539.

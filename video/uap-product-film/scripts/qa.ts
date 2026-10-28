@@ -12,6 +12,10 @@ assertSchedule(schedule);
 const directory = join(OUTPUT, 'qa-revision');
 mkdirSync(directory, {recursive: true});
 const cues: {scene: SceneId; virtualFrame: number; name: string}[] = [
+ {scene:'projectRestore',virtualFrame:20,name:'project-source-pairs'},
+ {scene:'projectRestore',virtualFrame:65,name:'project-transfer'},
+ {scene:'projectRestore',virtualFrame:100,name:'project-install'},
+ {scene:'projectRestore',virtualFrame:180,name:'project-matching-pins'},
   {scene: 'ecosystem', virtualFrame: 24, name: 'orbit-start'},
   {scene: 'ecosystem', virtualFrame: 90, name: 'orbit-middle'},
   {scene: 'ecosystem', virtualFrame: 150, name: 'orbit-end'},
@@ -39,7 +43,7 @@ const cues: {scene: SceneId; virtualFrame: number; name: string}[] = [
   {scene: 'choose', virtualFrame: 104, name: 'choose-press-deselect'},
   {scene: 'choose', virtualFrame: 154, name: 'choose-press-reselect'},
   {scene: 'choose', virtualFrame: 110, name: 'selection'},
-  {scene: 'plan', virtualFrame: 190, name: 'yes-before'},
+  {scene: 'plan', virtualFrame: 180, name: 'yes-before'},
   {scene: 'plan', virtualFrame: 218, name: 'yes-morph-early'},
   {scene: 'plan', virtualFrame: 250, name: 'yes-morph-middle'},
   {scene: 'plan', virtualFrame: 299, name: 'yes-morph-complete'},
