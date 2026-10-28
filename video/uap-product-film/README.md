@@ -252,3 +252,8 @@ the command output, with one arrival confirmation. Save shows the two files
 sequentially; remove flying version chips, transfer lines and repeated Excerpt
 footers. Type the final URL once, remove the lower brand caption, and retain
 a static final 90-frame hold after typing. All narration clips remain unchanged.
+
+Verified v29: `out/uap-product-film-v29.mp4`, 2638 frames / 87.933 seconds,
+1920×1080 at 30 fps. Full decode, source/input hashes, static final 90 frames,
+and encoded frame review passed. Audio: −16.19 LUFS / −2.15 dBTP.
+Source checkpoint: `57770f6b`; artifact details: `revisions/v29.json`.

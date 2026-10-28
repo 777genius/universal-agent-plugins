@@ -1,0 +1,41 @@
+{
+  "revision": 29,
+  "sourceCommit": "57770f6b",
+  "artifact": "out/uap-product-film-v29.mp4",
+  "sha256": "6d5f570e5320b7f6d73feb5bf00206e09e16193607dc844934e1b139c9d14ab3",
+  "bytes": 26157702,
+  "frames": 2638,
+  "seconds": 87.93333333333334,
+  "fullDecode": "PASS",
+  "sourceAndInputHashes": "PASS",
+  "staticFinalFrames": 90,
+  "staticTailWorstMeanGrayDifference": 0.0005092592592592592,
+  "loudnessLUFS": -16.19,
+  "truePeakDBTP": -2.15,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "changes": [
+    "Aligned typed commands and prompts on a shared typographic baseline; centered project command line",
+    "Final URL types once; lower Universal Agent Plugins caption removed",
+    "Removed inner dashed orbit",
+    "Export moves one paired uap.toml/uap.lock group from computer to command output",
+    "Save shows two files sequentially, without flying version chips, transfer lines or Excerpt footers"
+  ],
+  "finalUrlTypingLocalFrames": [
+    6,
+    42
+  ],
+  "completedFinalSlateHoldFrames": 102,
+  "unchangedNarrationClipsFromV28": 15,
+  "encodedKeyframesReviewed": [
+    "scene-projectRestore",
+    "export-command",
+    "export-two-files",
+    "save-readable-excerpts",
+    "scene-ecosystem",
+    "final-url-typing",
+    "final-url-complete"
+  ],
+  "validation": "Typecheck, final timeline validation, full decode, source/input hashes, static 90-frame tail, loudness and encoded frame review passed. Main-agent technical diff review completed.",
+  "publication": "Owner review artifact"
+}
