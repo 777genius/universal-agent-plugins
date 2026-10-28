@@ -1,0 +1,47 @@
+{
+  "revision": 26,
+  "checkpointCommit": "dd99d005",
+  "effectsCommit": "710fc4d2",
+  "artifact": "out/uap-product-film-v26.mp4",
+  "sha256": "23fc56a9cb97f8594025b88d68b5b7606a907844d41c9cf4762e9587268d73ad",
+  "bytes": 25493263,
+  "frames": 2482,
+  "seconds": 82.73333333333333,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "loudnessLUFS": -16.15,
+  "truePeakDBTP": -2.13,
+  "fullDecode": "PASS",
+  "sourceAndInputHashes": "PASS",
+  "staticFinalFrames": 90,
+  "encodedKeyframesReviewed": [
+    "scene-ecosystem",
+    "dependencies-shared-playwright",
+    "restore-matching-versions",
+    "sdk-update"
+  ],
+  "motionAccents": [
+    "orbital depth and stagger",
+    "catalog click feedback and spotlight",
+    "dependency packet trails and shared-node rings",
+    "export file flight and light sweep",
+    "restore transfer trails and landing confirmation",
+    "SDK packet flow and processing orbit",
+    "skill completion glow and check-pop"
+  ],
+  "editorialEffects": [
+    "selective camera push-in",
+    "frame-driven atmosphere",
+    "four chapter light sweeps",
+    "four original stereo transition accents"
+  ],
+  "preserved": [
+    "v25 narration timing",
+    "project-scope restore callout",
+    "1.5 second skill command hold",
+    "static finale"
+  ],
+  "validation": "typecheck, final validate, full decode, source/input hashes, static final 90 frames, loudness and encoded keyframe review passed",
+  "research": "README.md#revision-26-motion-direction",
+  "publication": "owner review artifact; Mux and landing unchanged"
+}
