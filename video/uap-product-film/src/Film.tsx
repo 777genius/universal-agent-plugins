@@ -17,6 +17,7 @@ import {InstallSkills} from './scenes/InstallSkills';
 import {Creators} from './scenes/Creators';
 import {Notifications} from './scenes/Notifications';
 import {FinalSlate} from './scenes/Finale';
+import {Atmosphere, EditorialTransitions, SceneCamera} from './MotionDesign';
 import './style.css';
 
 export type FilmProps = {audio: AudioManifest; requireVoice: boolean};
@@ -34,7 +35,7 @@ function Scene({timing}: {timing: SceneTiming}) {
   if (timing.id === 'notifications') return <Notifications frame={frame} virtualFramesPerSecond={FPS * timing.baseDuration / timing.duration}/>;
   if (timing.id === 'finale') return <FinalSlate/>;
   const Component = SCENES[timing.id];
-  return <Component frame={frame}/>;
+  return <SceneCamera timing={timing} frame={localFrame}><Component frame={frame}/></SceneCamera>;
 }
 
 function FontReady() {
@@ -100,10 +101,12 @@ export function ProductFilm({audio, requireVoice}: FilmProps) {
   return <AbsoluteFill className="film">
     <FontReady/>
     {frame < finalFrom && <Background frame={frame} hue={hue} energy={energy}/>}
+    {frame < finalFrom && <Atmosphere frame={frame}/>}
     {schedule.map((timing) => <Sequence key={timing.id} from={timing.from}
       durationInFrames={timing.duration} name={`${timing.id}. ${timing.name}`}>
       <Scene timing={timing}/>
     </Sequence>)}
+    <EditorialTransitions frame={frame} schedule={schedule}/>
     <Soundtrack audio={audio} schedule={schedule}/>
   </AbsoluteFill>;
 }

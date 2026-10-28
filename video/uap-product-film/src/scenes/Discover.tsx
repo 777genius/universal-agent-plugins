@@ -5,6 +5,7 @@ import {CATALOG, CatalogCard, CatalogSelect, CatalogTabs} from '../CatalogPrimit
 import {C, DecorativeGlyph, ease, Eyebrow, FlowLabel, Logo, mix, Pointer, Reveal, TerminalChrome, TypedCommand} from '../visuals';
 
 import {InstallScope} from './InstallScope';
+import {SignalRing, SurfaceSweep} from './SceneAccents';
 
 export function Discover({frame}: {frame: number}) {
   const menuOpen = frame >= 57 && frame < 108;
@@ -50,7 +51,8 @@ export function Discover({frame}: {frame: number}) {
       </Reveal>
       {CATALOG.slice(1).map((plugin, i) => <Reveal key={plugin.name} frame={frame} from={16 + i * 2} duration={24} distance={24}
         style={{position: 'absolute', left: 96 + ((i + 1) % 3) * 584, top: 483 + Math.floor((i + 1) / 3) * 276,
-          width: 560, opacity: (1 - filtered) * (i < 3 ? 1 : 1 - ease(frame, 91, 108)), transform: `translateY(${-filtered * 12}px)`}}><CatalogCard plugin={plugin}/></Reveal>)}
+          width: 560, opacity: (1 - filtered) * (i < 3 ? 1 : 1 - ease(frame, 91, 108)),
+          transformOrigin: 'center top', transform: `translateY(${-filtered * 12}px) perspective(1400px) rotateX(${(1 - ease(frame, 16 + i * 2, 40 + i * 2)) * 13}deg)`}}><CatalogCard plugin={plugin}/></Reveal>)}
       {menuOpen && <div className="app-select__content" style={{position: 'absolute', left: 906, top: 431, width: 285, zIndex: 30,
         opacity: ease(frame, 57, 65) * (1 - ease(frame, 100, 108)),
         transform: `translateY(${(1 - ease(frame, 57, 67)) * -7 - ease(frame, 100, 108) * 5}px)`}}>
@@ -67,6 +69,7 @@ export function Discover({frame}: {frame: number}) {
       borderColor: 'rgba(198,214,255,.18)', boxShadow: `0 20px 70px rgba(0,0,0,${expanded * 2 / 15})`}}>
       <div style={{opacity: cardCopy, position: 'absolute', inset: 0}}>
         <CatalogCard plugin={CATALOG[0]} pressProgress={ease(frame, 226, 230) * (1 - ease(frame, 235, 246))}/>
+        <SurfaceSweep frame={frame} start={178} duration={38}/>
       </div>
       <div style={{opacity: ease(frame, 265, 294)}}><TerminalChrome/></div>
       <div className="mono" style={{position: 'absolute', left: 49, top: 122, fontSize: 47, letterSpacing: -1.1,
@@ -79,6 +82,12 @@ export function Discover({frame}: {frame: number}) {
       <Eyebrow>From discovery to your agents</Eyebrow>
       <h1 className="headline" style={{fontSize: 98, marginTop: 25}}>One command</h1>
     </div>
+    <div aria-hidden style={{position: 'absolute', inset: 0, pointerEvents: 'none',
+      opacity: ease(frame, 38, 48) * (1 - ease(frame, 238, 254)),
+      background: `radial-gradient(circle 185px at ${cursorPoint(frame).x}px ${cursorPoint(frame).y}px,#81dfef16,transparent 75%)`}}/>
+    <SignalRing frame={frame} start={57} x={1070} y={392} radius={40} duration={18}/>
+    <SignalRing frame={frame} start={91} x={1070} y={517} radius={36} duration={18} color={C.violet}/>
+    <SignalRing frame={frame} start={230} x={457} y={686} radius={66} duration={24}/>
     {frame >= 38 && frame < 254 && <Pointer x={cursorPoint(frame).x} y={cursorPoint(frame).y}
       pressed={(frame >= 57 && frame < 63) || (frame >= 91 && frame < 98) || (frame >= 119 && frame < 123) || (frame >= 230 && frame < 241)}
       opacity={mix(frame, 1, 0, 244, 254)}/>}

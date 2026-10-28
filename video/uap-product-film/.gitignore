@@ -8,3 +8,6 @@ public/audio/*-timed.wav
 
 # Local compositor binaries are provided by the pinned renderer, never source assets.
 *.dylib
+
+/node_modules
+/out

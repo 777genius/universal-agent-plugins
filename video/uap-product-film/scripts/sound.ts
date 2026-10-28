@@ -6,7 +6,8 @@ import {OUTPUT, PUBLIC, readManifest} from './files.ts';
 
 const SAMPLE_RATE = 48000;
 const TAU = Math.PI * 2;
-const duration = totalFrames(createSchedule(readManifest())) / FPS;
+const schedule = createSchedule(readManifest());
+const duration = totalFrames(schedule) / FPS;
 const audioDir = join(PUBLIC, 'audio');
 mkdirSync(audioDir, {recursive: true});
 mkdirSync(OUTPUT, {recursive: true});
@@ -43,6 +44,7 @@ function writeWav(filename: string, seconds: number, synth: Synth) {
 
 const midi = (note: number) => 440 * 2 ** ((note - 69) / 12);
 const sine = (time: number, frequency: number) => Math.sin(TAU * time * frequency);
+const transitionTimes = schedule.filter(scene => ['discover', 'dependencies', 'restore', 'creators'].includes(scene.id)).map(scene => scene.from / FPS);
 const CHORDS = [
   [50, 57, 60, 64], [46, 53, 57, 60], [48, 55, 60, 64], [45, 52, 57, 60],
 ] as const;
@@ -70,7 +72,18 @@ writeWav('music.wav', duration, (time) => {
     const pulse = Math.exp(-beat * 13) * Math.min(1, beat * 140)
       * (sine(time, midi(note)) * .041 + sine(time, midi(note) * 2) * .008);
     const air = sine(time, .075) * .012 * sine(time, 523.5 + channel * .7);
-    return (pad + pulse + air) * envelope;
+    // Soft stereo air sweeps mark chapter cuts; low impact resolves just after the cut.
+    let editorial = 0;
+    for (const cut of transitionTimes) {
+      const d = time - cut;
+      if (d > -.30 && d < .40) {
+        const sweep = Math.exp(-Math.pow(d / .14, 2));
+        const phase = time * (900 + channel * 110) + d * d * 2100;
+        editorial += Math.sin(TAU * phase) * Math.sin(TAU * time * 137.3) * sweep * .035;
+        if (d > 0) editorial += sine(d, 72 + 35 * Math.exp(-d * 25)) * Math.exp(-d * 16) * .055;
+      }
+    }
+    return (pad + pulse + air + editorial) * envelope;
   });
   return [channels[0]!, channels[1]!];
 });

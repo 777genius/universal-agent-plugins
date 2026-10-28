@@ -173,3 +173,27 @@ A large external Window focused label animates in and out below the terminal, wi
 ### Owner revision 11
 
 Brand screen includes the requested cross-platform notifications description. Window focused animates inside the terminal header; focus glow and fade retained. Typecheck, independent source/visual review, full media and local delivery verification PASS. Prior master/receipts retained in `out/archive-v10`.
+
+## Revision 26 motion direction
+
+Revision 25 is preserved by Git commit `dd99d005`. Revision 26 keeps its narration,
+project-scope callout, command holds and static closing slate. Frame-driven
+photography adds selective camera travel, spatial atmosphere, chapter light
+sweeps, and original stereo transition accents. Scene-specific interaction
+accents are evaluated in rendered frames and a complete MP4 before delivery.
+
+Research (official documentation, checked 2026-10-28):
+
+- https://www.remotion.dev/docs/transitions/ - transitions can change timeline
+  length; overlays preserve the measured narration schedule. This film uses
+  deterministic overlays at four selected chapter boundaries.
+- https://www.remotion.dev/docs/light-leaks - motivated light overlays can conceal
+  cuts. The film uses restrained native gradient sweeps matching its cyan/violet
+  palette, without full-screen white flashes.
+- https://www.remotion.dev/docs/motion-blur - realistic blur uses temporal sampling;
+  reserve it for high-motion footage rather than duplicating every UI frame.
+- https://www.remotion.dev/docs/spring - controlled spring curves support responsive
+  UI accents. Avoid browser-clock animation in offline rendering.
+
+The installed Remotion 4.0.532 toolchain remains pinned. No dependency upgrade,
+paid asset pack, external service, or new voice generation is required.

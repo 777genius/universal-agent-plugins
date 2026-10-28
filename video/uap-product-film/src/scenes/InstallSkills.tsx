@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {CatalogTabs} from '../CatalogPrimitives';
 import {C, Check, DecorativeGlyph, ease, Eyebrow, Logo, mix, Pointer, Reveal, TerminalChrome, TypedCommand} from '../visuals';
+import {SignalRing, SurfaceSweep} from './SceneAccents';
 
 const PLUGIN_ROWS = [
   {name: 'marketing-kit', icon: 'logo.svg'},
@@ -37,6 +38,7 @@ export function InstallSkills({frame}: {frame: number}) {
   const tabSwitch = ease(frame, 56, 64);
   const pluginRows = 1 - tabSwitch;
   const inputTyped = 112;
+  const complete = ease(frame, 250, 257) * (1 - ease(frame, 272, 295));
   return <AbsoluteFill>
     <Reveal frame={frame} duration={18} style={{position: 'absolute', left: 96, top: 78}}>
       <Eyebrow>Skills, too</Eyebrow>
@@ -83,17 +85,20 @@ export function InstallSkills({frame}: {frame: number}) {
     </Reveal>
 
     <Reveal frame={frame} from={208} duration={14} style={{position: 'absolute', left: 96, top: 830, width: 1728}}>
-      <div className="terminal" style={{height: 176}}>
+      <div className="terminal" style={{position: 'relative', height: 176,
+        borderColor: `rgba(129,223,239,${.18 + complete * .5})`, boxShadow: `0 0 ${complete * 46}px #81dfef2b, 0 20px 70px #0002`}}>
         <TerminalChrome/>
         <div className="mono" style={{padding: '20px 28px', fontSize: 34, letterSpacing: -1.1, whiteSpace: 'nowrap'}}>
           <span style={{color: C.cyan, marginRight: 15}}>$</span>
           <TypedCommand frame={frame} start={218} duration={32} text="agentplugins skills add anthropics/skills --skill frontend-design"/>
         </div>
+        <SurfaceSweep frame={frame} start={250} duration={28}/>
       </div>
       <div style={{display: 'flex', alignItems: 'center', gap: 12, marginTop: 18, opacity: ease(frame, 252, 264)}}>
-        <Check selected size={26}/>
+        <div style={{transform: `scale(${.45 + .55 * ease(frame, 252, 265)}) rotate(${(1 - ease(frame, 252, 265)) * -24}deg)`}}><Check selected size={26}/></div>
         <div style={{fontSize: 25, color: C.green}}>Installed for Codex, Claude, and Gemini</div>
       </div>
+      <SignalRing frame={frame} start={253} x={13} y={207} radius={35} color={C.green} duration={27}/>
     </Reveal>
 
     {frame >= 32 && frame < 72 && <Pointer

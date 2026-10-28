@@ -2,6 +2,7 @@ import React, {type CSSProperties, type ReactNode} from 'react';
 import {Img, staticFile} from 'remotion';
 import {CLIENTS} from '../data';
 import {C, DecorativeGlyph, ease, Logo} from '../visuals';
+import {SignalRing} from './SceneAccents';
 
 export const DEMO_PACKAGES = [
   {id: 'marketing-kit', name: 'marketing-kit', icon: 'logo.svg', version: '0.1.0', tint: C.violet},
@@ -41,6 +42,18 @@ export function CurveLine({curve, progress, color = C.cyan, opacity = 1}: {curve
   </svg>;
 }
 
+export function CurvePackets({curve, progress, color = C.cyan, opacity = 1}: {curve: Curve; progress: number; color?: string; opacity?: number}) {
+  if (progress <= 0 || progress >= 1 || opacity <= 0) return null;
+  return <svg width="1920" height="1080" aria-hidden style={{position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none', opacity}}>
+    {Array.from({length: 8}, (_, i) => {
+      const p = Math.max(0, progress - i * .024);
+      const point = curvePoint(curve, p);
+      return <circle key={i} cx={point.x} cy={point.y} r={Math.max(1, 5.5 - i * .57)} fill={color}
+        opacity={(1 - i / 9) * Math.min(1, p * 12)} style={i === 0 ? {filter: `drop-shadow(0 0 8px ${color})`} : undefined}/>;
+    })}
+  </svg>;
+}
+
 export function StatusMark({opacity = 1, size = 23}: {opacity?: number; size?: number}) {
   return <span style={{display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size,
     border: `1px solid ${C.green}88`, background: '#14231f', color: C.green, borderRadius: '50%', opacity}}>
@@ -68,8 +81,14 @@ const GRAPH_EDGES = [
 
 export function DependencyGraph({frame, versions = false}: {frame: number; versions?: boolean}) {
   return <div style={{position: 'relative', width: 1728, height: 630}}>
-    {GRAPH_EDGES.map((edge, i) => <CurveLine key={i} color={edge.color} progress={ease(frame, edge.start, edge.end)}
-      curve={[edge.from, {x: edge.from.x + 185, y: i === 2 ? 90 : edge.from.y}, {x: edge.to.x - 195, y: i === 2 ? 160 : edge.to.y}, edge.to]}/>)}
+    {GRAPH_EDGES.map((edge, i) => {
+      const curve: Curve = [edge.from, {x: edge.from.x + 185, y: i === 2 ? 90 : edge.from.y}, {x: edge.to.x - 195, y: i === 2 ? 160 : edge.to.y}, edge.to];
+      return <React.Fragment key={i}><CurveLine color={edge.color} progress={ease(frame, edge.start, edge.end)} curve={curve}/>
+        <CurvePackets color={edge.color} progress={ease(frame, edge.start, edge.end)} curve={curve}/></React.Fragment>;
+    })}
+    {GRAPH_NODES.map(node => <SignalRing key={node.packageIndex} frame={frame} start={node.land}
+      x={node.x + 175} y={node.y + 55} radius={85} color={DEMO_PACKAGES[node.packageIndex]!.tint} duration={26}/>)}
+    <SignalRing frame={frame} start={158} x={890} y={279} radius={135} duration={35}/>
     {[0, 1].map((index) => {
       const start = index === 0 ? 0 : 92;
       const installStart = start + 8;

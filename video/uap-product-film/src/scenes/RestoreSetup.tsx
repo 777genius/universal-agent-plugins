@@ -1,7 +1,8 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {C, ease, Eyebrow, Logo, Reveal, TypedCommand} from '../visuals';
-import {AgentTargets, CurveLine, curvePoint, type Curve, DEMO_PACKAGES, Device, deviceGeometry, FilePair, PackageGrid, StatusMark} from './PortableVisuals';
+import {AgentTargets, CurveLine, CurvePackets, curvePoint, type Curve, DEMO_PACKAGES, Device, deviceGeometry, FilePair, PackageGrid, StatusMark} from './PortableVisuals';
+import {SignalRing, SurfaceSweep} from './SceneAccents';
 
 // Destinations: an all-in-one home machine and a stationary desktop. Two copies depart from
 // the pair on the work computer and fly straight into each screen's glass,
@@ -57,6 +58,7 @@ function Destination({frame, index, highlight}: {frame: number; index: number; h
       })}
       <div style={{position: 'absolute', left: 23, top: 298, color: C.green, fontSize: 21, display: 'flex', gap: 10, alignItems: 'center', opacity: result}}>
         <StatusMark size={22}/>Installed</div>
+      <SignalRing frame={frame} start={207 + index * 4} x={34} y={309} radius={38} duration={26} color={C.green}/>
     </div>
   </Device>;
 }
@@ -76,6 +78,7 @@ export function RestoreSetup({frame}: {frame: number}) {
       <div style={{position: 'absolute', left: 790, top: 237, width: 1034, height: 72, display: 'flex', alignItems: 'center', padding: '0 22px',
         border: '1px solid #c6d6ff2e', background: '#090c12', borderRadius: 7, opacity: ease(frame, 90, 102)}}>
         <div className="mono" style={{fontSize: 38, letterSpacing: -1.1, whiteSpace: 'nowrap'}}><span style={{color: C.cyan, marginRight: 15}}>$</span><TypedCommand frame={frame} start={102} duration={32} text="agentplugins deps import --install"/></div>
+        <SurfaceSweep frame={frame} start={134} duration={27}/>
       </div>
       {[0, 1].map((index) => <div key={index} style={{position: 'absolute', left: 814 + index * 548, top: 846, width: 493,
         opacity: ease(frame, 101, 112) * (1 - ease(frame, 198, 211))}}>
@@ -101,6 +104,9 @@ export function RestoreSetup({frame}: {frame: number}) {
         const scale = .68 + (ARRIVAL_SCALE[index]! - .68) * progress;
         const visible = ease(frame, start - 4, start + 4) * (1 - ease(frame, 147, 161));
         return <React.Fragment key={index}><CurveLine curve={curve} progress={progress} color={index === 0 ? C.cyan : C.violet} opacity={visible * .75}/>
+          <CurvePackets curve={curve} progress={progress} color={index === 0 ? C.cyan : C.violet} opacity={visible}/>
+          <SignalRing frame={frame} start={end} x={LANDINGS[index]!.x} y={LANDINGS[index]!.y} radius={92}
+            color={index === 0 ? C.cyan : C.violet} duration={28}/>
           <FilePair scale={scale} style={{left: point.x - 191 * scale, top: point.y - 25 * scale, opacity: visible}}/></React.Fragment>;
       })}
       <div style={{position: 'absolute', left: 800, top: 846, display: 'flex', gap: 14, alignItems: 'center', fontSize: 30,

@@ -1,5 +1,7 @@
 import React from 'react';
 import {C, DecorativeGlyph, ease, Logo} from '../visuals';
+import {CurvePackets, type Curve} from './PortableVisuals';
+import {SignalRing} from './SceneAccents';
 
 const ACTIONS = [
   {label: 'Install', start: 230, end: 300, color: C.cyan},
@@ -35,17 +37,17 @@ export function ManagementDiagram({frame}: {frame: number}) {
       <path d="M600 200H740" fill="none" stroke="#a99bfa66" strokeWidth="2"/>
       {AGENTS.map(agent => <path key={agent.name} d={`M1130 200C1205 200 1205 ${agent.y + 50} 1280 ${agent.y + 50}`}
         fill="none" stroke="#a99bfa66" strokeWidth="2"/>)}
-      {action && progress < .4 && <circle cx={600 + Math.min(1, progress / .4) * 140} cy="200" r="5"
-        fill={action.color} style={{filter: `drop-shadow(0 0 9px ${action.color})`}}/>}
-      {action && progress > .6 && AGENTS.map(agent => {
-        const t = (progress - .6) / .4;
-        const u = 1 - t;
-        const y = agent.y + 50;
-        return <circle key={agent.name} cx={u ** 3 * 1130 + 3 * u ** 2 * t * 1205 + 3 * u * t ** 2 * 1205 + t ** 3 * 1280}
-          cy={u ** 3 * 200 + 3 * u ** 2 * t * 200 + 3 * u * t ** 2 * y + t ** 3 * y} r="5"
-          fill={action.color} style={{filter: `drop-shadow(0 0 9px ${action.color})`}}/>;
-      })}
     </svg>
+    {action && <>
+      <CurvePackets curve={[{x: 600, y: 200}, {x: 645, y: 200}, {x: 695, y: 200}, {x: 740, y: 200}]}
+        progress={Math.min(1, progress / .4)} color={action.color}/>
+      {AGENTS.map(agent => {
+        const curve: Curve = [{x: 1130, y: 200}, {x: 1205, y: 200}, {x: 1205, y: agent.y + 50}, {x: 1280, y: agent.y + 50}];
+        return <CurvePackets key={agent.name} curve={curve} progress={Math.max(0, (progress - .6) / .4)} color={action.color}/>;
+      })}
+    </>}
+    {ACTIONS.flatMap(item => AGENTS.map(agent => <SignalRing key={item.label + agent.name} frame={frame}
+      start={item.end - 3} x={1331} y={agent.y + 50} radius={55} duration={26} color={item.color}/>))}
 
     <div className="panel" style={{position: 'absolute', left: 0, top: 0, width: 600, height: 400, borderRadius: 22, overflow: 'hidden'}}>
       <div style={{height: 76, padding: '0 27px', display: 'flex', alignItems: 'center', gap: 15,
@@ -79,7 +81,14 @@ export function ManagementDiagram({frame}: {frame: number}) {
     <div className="panel" style={{position: 'absolute', left: 740, top: 75, width: 390, height: 250, borderRadius: 26,
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
       borderColor: action ? `${action.color}88` : '#c6d6ff38', boxShadow: action ? `0 0 52px ${action.color}16` : '0 25px 70px #0003'}}>
-      <Logo size={75}/>
+      <div style={{position: 'relative', width: 75, height: 75}}>
+        {action && <svg width="111" height="111" viewBox="0 0 111 111" style={{position: 'absolute', left: -18, top: -18,
+          transform: `rotate(${(frame - action.start) * 4}deg)`, opacity: Math.sin(progress * Math.PI)}}>
+          <circle cx="55.5" cy="55.5" r="51" fill="none" stroke={action.color} strokeWidth="2" strokeDasharray="45 16 8 16"/>
+          <circle cx="55.5" cy="55.5" r="45" fill="none" stroke={action.color} strokeOpacity=".25"/>
+        </svg>}
+        <Logo size={75}/>
+      </div>
       <div style={{fontSize: 32, fontWeight: 600, marginTop: 18}}>UAP</div>
       <div style={{fontSize: 28, color: '#d0d7ee', marginTop: 7}}>Management SDK</div>
     </div>
