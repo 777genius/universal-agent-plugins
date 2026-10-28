@@ -1,0 +1,52 @@
+{
+  "revision": 27,
+  "sourceCommit": "132ad567",
+  "artifact": "out/uap-product-film-v27.mp4",
+  "sha256": "9cf0fe834727a215c6317ce49f35d86d41011fd6f4c08a837e1c7d9dfb6e1352",
+  "bytes": 26814715,
+  "frames": 2629,
+  "seconds": 87.63333333333334,
+  "fullDecode": "PASS",
+  "sourceAndInputHashes": "PASS",
+  "staticFinalFrames": 90,
+  "staticTailWorstMeanGrayDifference": 0.016612654320987654,
+  "loudnessLUFS": -16.13,
+  "truePeakDBTP": -1.96,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "changes": [
+    "Detected-clients scene shortened from 4.8 to 3.5 seconds",
+    "Review the plan narration; Yes at 1.53 seconds; scene 2.4 seconds",
+    "Entire old project-install callout removed",
+    "Seven-second project restore scene with paired uap.toml and uap.lock in Studio and Shop",
+    "Real Superpowers versions 6.4.2 and 7.0.0, exact matching installs on teammate machine",
+    "Official Pi logo added to notification clients"
+  ],
+  "previewBoundaries": [
+    "Project auto-detection",
+    "Pi integration (PR539 open)"
+  ],
+  "voice": {
+    "unchangedClipsFromV26": 13,
+    "plan": "Trimmed approved voice at 1.30s inside inter-sentence silence",
+    "projectRestore": "ElevenLabs v4, approved Zara voice, natural rate, -0.19dB gain"
+  },
+  "encodedKeyframesReviewed": [
+    "scene-choose",
+    "yes-before",
+    "yes-morph-complete",
+    "restore-matching-versions",
+    "project-source-pairs",
+    "project-transfer",
+    "project-matching-pins",
+    "scene-notifications"
+  ],
+  "preserved": [
+    "v26 motion accents",
+    "1.5 second skill command hold",
+    "legacy voice scene IDs",
+    "90 static finale frames"
+  ],
+  "validation": "Typecheck, final timeline and measured audio validation, full decode, source/input hashes, static tail, loudness, and encoded frame review passed. Main-agent technical diff review completed.",
+  "publication": "Owner review artifact"
+}

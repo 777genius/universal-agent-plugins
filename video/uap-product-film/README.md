@@ -223,3 +223,8 @@ Sources: https://github.com/obra/superpowers/releases/tag/v6.4.2 and
 https://github.com/obra/superpowers/releases/tag/v7.0.0 (also checked plugin.json
 at both tags); https://pi.dev/press-kit and
 https://github.com/777genius/agent-notifications/pull/539.
+
+Verified v27: `out/uap-product-film-v27.mp4`, 2629 frames / 87.633 seconds,
+1920×1080 at 30 fps. Full decode, source/input hashes, static final 90 frames,
+and encoded frame review passed. Audio measures −16.13 LUFS / −1.96 dBTP.
+Source checkpoint: `132ad567`; artifact details: `revisions/v27.json`.
