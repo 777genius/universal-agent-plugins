@@ -63,7 +63,7 @@ function ProjectRow({frame, index}: {frame: number; index: number}) {
         <span className="mono" style={{marginLeft: 'auto', fontSize: 24, fontWeight: 400, color: C.muted}}>~/work/{project.name}</span>
       </div>
       <div className="mono" style={{position: 'absolute', left: 28, right: 28, top: 164, height: 52, padding: '7px 14px',
-        border: '1px solid #c6d6ff26', borderRadius: 7, background: '#080c13', fontSize: 31, whiteSpace: 'nowrap',
+        border: '1px solid #c6d6ff26', borderRadius: 7, background: '#080c13', fontSize: 31, lineHeight: 1.2, whiteSpace: 'nowrap',
         opacity: ease(frame, 73, 77)}}>
         <span style={{color: C.cyan, marginRight: 12}}>$</span>
         <TypedCommand frame={frame} start={75} duration={30} text="agentplugins install"/>

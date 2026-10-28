@@ -12,6 +12,8 @@ assertSchedule(schedule);
 const directory = join(OUTPUT, 'qa-revision');
 mkdirSync(directory, {recursive: true});
 const cues: {scene: SceneId; virtualFrame: number; name: string}[] = [
+ {scene:'finale',virtualFrame:20,name:'final-url-typing'},
+ {scene:'finale',virtualFrame:60,name:'final-url-complete'},
  {scene:'projectRestore',virtualFrame:20,name:'project-source-pairs'},
  {scene:'projectRestore',virtualFrame:65,name:'project-transfer'},
  {scene:'projectRestore',virtualFrame:100,name:'project-install'},

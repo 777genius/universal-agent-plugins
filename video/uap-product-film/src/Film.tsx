@@ -34,7 +34,7 @@ function Scene({timing}: {timing: SceneTiming}) {
   const localFrame = useCurrentFrame();
   const frame = visualFrame(localFrame, timing);
   if (timing.id === 'notifications') return <Notifications frame={frame} virtualFramesPerSecond={FPS * timing.baseDuration / timing.duration}/>;
-  if (timing.id === 'finale') return <FinalSlate/>;
+  if (timing.id === 'finale') return <FinalSlate frame={localFrame}/>;
   const Component = SCENES[timing.id];
   return <SceneCamera timing={timing} frame={localFrame}><Component frame={frame}/></SceneCamera>;
 }

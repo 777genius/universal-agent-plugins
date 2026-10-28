@@ -24,9 +24,6 @@ export function AgentOrbit({frame}: {frame: number}) {
         <circle cx="360" cy="360" r={105 + ease(frame, 12, 70) * 145} fill="none" stroke={C.cyan}
           strokeWidth="2" opacity={ease(frame, 10, 15) * (1 - ease(frame, 25, 70)) * .65}/>
       </svg>
-      <div style={{position: 'absolute', inset: '17%', border: '1px dashed #b5a9ff45', borderRadius: '50%',
-        transform: `translateZ(-36px) rotateZ(${-frame * .18}deg)`, opacity: reveal,
-        boxShadow: '0 0 45px #81dfef0a, inset 0 0 35px #b5a9ff0c'}}/>
       <div className="hero-agent-field__track">
         <div className="hero-agent-field__orbit" style={{transform: `rotate(${orbit}deg)`}}>
           {ECOSYSTEM.map((client, index) => <span key={client.name} className="hero-agent-field__spoke"

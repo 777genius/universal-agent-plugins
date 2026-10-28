@@ -243,3 +243,12 @@ Verified v28: `out/uap-product-film-v28.mp4`, 2584 frames / 86.133 seconds,
 1920×1080 at 30 fps. Full decode, source/input hashes, static final 90 frames,
 and encoded frame review passed. Audio: −16.12 LUFS / −2.15 dBTP.
 Source checkpoint: `ac017293`; artifact details: `revisions/v28.json`.
+
+## Revision 29 — calmer motion and aligned commands
+
+Align typed commands to the prompt baseline across the film. Remove the inner
+dashed orbit. Export moves the paired files together from the computer into
+the command output, with one arrival confirmation. Save shows the two files
+sequentially; remove flying version chips, transfer lines and repeated Excerpt
+footers. Type the final URL once, remove the lower brand caption, and retain
+a static final 90-frame hold after typing. All narration clips remain unchanged.

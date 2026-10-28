@@ -51,7 +51,7 @@ export function Choose({frame}: {frame: number}) {
     <div className="terminal" style={{position: 'absolute', left: 96, top: 122, width: 1728, height: 763,
       overflow: 'hidden', transform: `translateY(${-exit * 38}px)`, opacity: 1 - exit}}>
       <TerminalChrome/>
-      <div className="mono" style={{padding: '35px 49px 0', display: 'flex', gap: 23, fontSize: 37,
+      <div className="mono" style={{padding: '35px 49px 0', display: 'flex', alignItems: 'baseline', gap: 23, fontSize: 37,
         letterSpacing: -.8}}><span style={{color: C.cyan}}>$</span><TypedCommand frame={frame} start={0} duration={0} text={HERO_COMMAND}/></div>
       <ChoosePanel frame={frame}/>
     </div>

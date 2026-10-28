@@ -160,9 +160,8 @@ export function FileCard({kind, frame = 200, from = 0, compact = false, compactn
       opacity: 1 - ease(p, 0, .45)}}>{kind === 'toml' ? 'Plugins + agents' : 'Exact versions'}</div>
     {p < 1 && <div style={{opacity: 1 - ease(p, 0, .55)}}>
       <div className="mono" style={{padding: '22px 26px', fontSize: 18, lineHeight: '27px', whiteSpace: 'pre'}}>
-        {lines.map((line, i) => <div key={i} style={{color: i < 2 ? '#ced9ee' : color, opacity: ease(frame, from + i * 5, from + i * 5 + 12)}}>{line || ' '}</div>)}
+        {lines.map((line, i) => <div key={i} style={{color: i < 2 ? '#ced9ee' : color, opacity: ease(frame, from, from + 12)}}>{line || ' '}</div>)}
       </div>
-      <div style={{position: 'absolute', bottom: 21, left: 26, color: '#7d8ba5', fontSize: 17}}>Excerpt</div>
     </div>}
   </div>;
 }

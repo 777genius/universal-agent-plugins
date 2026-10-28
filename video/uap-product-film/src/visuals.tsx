@@ -21,11 +21,10 @@ export function TypedCommand({frame, text, start, duration = 30}: {frame: number
   const progress = duration > 0 ? Math.max(0, Math.min(1, (frame - start) / duration)) : 1;
   const shown = text.slice(0, Math.round(progress * text.length));
   const caret = shown.length < text.length || Math.floor(frame / 15) % 2 === 0;
-  // A single inline box prevents parent flex gaps from separating the text and caret.
-  return <span style={{display: 'inline-flex', alignItems: 'center', whiteSpace: 'pre', lineHeight: 1.2,
-    verticalAlign: 'middle'}}>
-    <span>{shown}</span><span style={{display: 'inline-block', flexShrink: 0, width: '.55em', height: '.9em', background: C.cyan,
-      marginLeft: '.08em', transform: 'translateY(.04em)', opacity: caret ? 1 : 0}}/>
+  // Keep the command and prompt on the same typographic baseline.
+  return <span style={{whiteSpace: 'pre', lineHeight: 'inherit', verticalAlign: 'baseline'}}>
+    <span>{shown}</span><span style={{display: 'inline-block', width: '.55em', height: '.85em', background: C.cyan,
+      marginLeft: '.08em', verticalAlign: '-.08em', opacity: caret ? 1 : 0}}/>
   </span>;
 }
 

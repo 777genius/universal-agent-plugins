@@ -39,7 +39,7 @@ export const SCENE_DEFINITIONS = [
   {id: 'skills', name: 'Install skills', baseDuration: 300, seconds: 9.5, voiceOffset: 6},
   {id: 'creators', name: 'Build plugins and integrate UAP', baseDuration: 540, seconds: 9, voiceOffset: 6},
   {id: 'notifications', name: 'Agent Notifications', baseDuration: 390, seconds: 9.5, voiceOffset: 6},
-  {id: 'finale', name: 'Find your next plugin', baseDuration: 150, seconds: 3, voiceOffset: 0},
+  {id: 'finale', name: 'Find your next plugin', baseDuration: 150, seconds: 4.8, voiceOffset: 0},
 ] as const satisfies readonly {id: SceneId; name: string; baseDuration: number; seconds: number; voiceOffset: number}[];
 export const VISUAL_CUES = {planConfirm: 188, notification: 144, focus: 175} as const;
 export const EMPTY_AUDIO: AudioManifest = {clips: []};

@@ -18,7 +18,7 @@ export function Command({frame}: {frame: number}) {
       overflow: 'hidden'}}>
       <TerminalChrome/>
       <div className="mono" style={{padding: `${mix(shift, 50, 35, 0, 1)}px 49px ${mix(shift, 50, 0, 0, 1)}px`,
-        display: 'flex', alignItems: 'center', gap: 23, fontSize: mix(shift, 47, 37, 0, 1),
+        display: 'flex', alignItems: 'baseline', gap: 23, fontSize: mix(shift, 47, 37, 0, 1),
         letterSpacing: mix(shift, -1.1, -.8, 0, 1), opacity: 1}}>
         <span style={{color: C.cyan}}>$</span>
         <span style={{whiteSpace: 'nowrap'}}><TypedCommand frame={frame} start={0} duration={0} text={HERO_COMMAND}/></span>

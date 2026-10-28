@@ -73,7 +73,7 @@ export function Discover({frame}: {frame: number}) {
       </div>
       <div style={{opacity: ease(frame, 265, 294)}}><TerminalChrome/></div>
       <div className="mono" style={{position: 'absolute', left: 49, top: 122, fontSize: 47, letterSpacing: -1.1,
-        whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 23, opacity: command}}>
+        whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline', gap: 23, opacity: command}}>
         <span style={{color: C.cyan}}>$</span><span><TypedCommand frame={frame} start={277} duration={78} text={HERO_COMMAND}/></span>
       </div>
       <InstallScope opacity={ease(frame, 320, 345)}/>
