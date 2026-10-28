@@ -122,8 +122,8 @@ const interactionCues: {scene: SceneId; frame: number; name: string}[] = [
   {scene: 'restore', frame: 113, name: 'restore-command'},
   {scene: 'restore', frame: 147, name: 'restore-local-run'},
   {scene: 'restore', frame: 255, name: 'restore-matching-versions'},
-  {scene: 'restore', frame: 285, name: 'restore-uap-transition'},
-  {scene: 'restore', frame: 294, name: 'restore-uap-convergence'},
+  {scene: 'restore', frame: 285, name: 'restore-before-quick-exit'},
+  {scene: 'restore', frame: 294, name: 'restore-quick-exit'},
 ];
 for(const cue of interactionCues){
  const scene=sceneTiming(schedule,cue.scene);

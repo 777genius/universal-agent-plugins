@@ -34,7 +34,7 @@ export const SCENE_DEFINITIONS = [
   {id: 'dependencies', name: 'Automatic dependencies', baseDuration: 240, seconds: 6.2, voiceOffset: 15},
   {id: 'save', name: 'Saved automatically', baseDuration: 150, seconds: 4.6, voiceOffset: 6},
   {id: 'export', name: 'Export two files', baseDuration: 120, seconds: 4, voiceOffset: 6},
-  {id: 'restore', name: 'Restore the same versions', baseDuration: 300, seconds: 9.5, voiceOffset: 6},
+  {id: 'restore', name: 'Restore the same versions', baseDuration: 300, seconds: 8, voiceOffset: 6},
   {id: 'projectRestore', name: 'Project-specific versions across teammates', baseDuration: 210, seconds: 7, voiceOffset: 6},
   {id: 'skills', name: 'Install skills', baseDuration: 300, seconds: 9.5, voiceOffset: 6},
   {id: 'creators', name: 'Build plugins and integrate UAP', baseDuration: 540, seconds: 9, voiceOffset: 6},

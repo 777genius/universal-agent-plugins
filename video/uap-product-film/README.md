@@ -228,3 +228,13 @@ Verified v27: `out/uap-product-film-v27.mp4`, 2629 frames / 87.633 seconds,
 1920×1080 at 30 fps. Full decode, source/input hashes, static final 90 frames,
 and encoded frame review passed. Audio measures −16.13 LUFS / −1.96 dBTP.
 Source checkpoint: `132ad567`; artifact details: `revisions/v27.json`.
+
+## Revision 28 — clearer project restoration
+
+Owner revision: remove both visible Preview labels, keep actual support notes in
+source documentation. Separate destination files, command and installed result
+into spaced rows; show each pinned version immediately after Superpowers on
+both machines. Keep paired-file transfer and exact per-project matches.
+Remove package convergence and the intermediate UAP logo after Restore.
+Restore lasts eight seconds with a five-frame fade, then moves directly to the
+project slide. Narration remains unchanged; regenerate the shorter music bed.

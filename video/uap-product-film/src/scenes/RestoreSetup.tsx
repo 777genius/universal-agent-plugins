@@ -28,10 +28,7 @@ const PATHS: readonly Curve[] = [
   [SOURCE, {x: 560, y: 775}, {x: 820, y: 615}, LANDINGS[0]!],
   [SOURCE, {x: 800, y: 885}, {x: 1340, y: 775}, LANDINGS[1]!],
 ];
-const COLLECT = [
-  {packageIndex: 2, curve: [{x: 894, y: 454}, {x: 912, y: 410}, {x: 934, y: 445}, {x: 960, y: 528}] as Curve},
-  {packageIndex: 6, curve: [{x: 1405, y: 521}, {x: 1280, y: 525}, {x: 1100, y: 545}, {x: 960, y: 528}] as Curve},
-] as const;
+
 
 function Destination({frame, index, highlight}: {frame: number; index: number; highlight: number}) {
   const importing = 153 + index * 4;
@@ -65,7 +62,7 @@ function Destination({frame, index, highlight}: {frame: number; index: number; h
 
 export function RestoreSetup({frame}: {frame: number}) {
   const highlight = ease(frame, 231, 241) * (1 - ease(frame, 261, 276));
-  const finish = ease(frame, 278, 300);
+  const finish = ease(frame, 294, 300);
   return <AbsoluteFill>
     <div style={{opacity: 1 - finish, transform: `scale(${1 - finish * .035})`, transformOrigin: 'center center', position: 'absolute', inset: 0}}>
       <Reveal frame={frame} duration={18} style={{position: 'absolute', left: 96, top: 78}}><Eyebrow>Restore the same pinned environment</Eyebrow>
@@ -103,22 +100,6 @@ export function RestoreSetup({frame}: {frame: number}) {
       <div style={{position: 'absolute', left: 800, top: 846, display: 'flex', gap: 14, alignItems: 'center', fontSize: 30,
         color: C.cyan, opacity: ease(frame, 226, 239)}}><StatusMark size={28}/>Matching package versions on all three computers</div>
     </div>
-    {COLLECT.map(({packageIndex, curve}) => {
-      const item = DEMO_PACKAGES[packageIndex]!;
-      const point = curvePoint(curve, finish);
-      const size = 30 + 18 * Math.sin(Math.PI * finish);
-      const opacity = frame >= 278 ? 1 - ease(finish, .7, 1) : 0;
-      return <React.Fragment key={item.id}>
-        <CurveLine curve={curve} progress={finish} color={item.tint} opacity={opacity * finish * .45}/>
-        <div style={{position: 'absolute', left: point.x - size / 2, top: point.y - size / 2, opacity,
-          filter: `drop-shadow(0 0 ${finish * 14}px ${item.tint}55)`}}><Logo file={item.icon} size={size}/>
-          <div className="mono" style={{position: 'absolute', left: size + 9, top: size / 2, fontSize: 17, color: C.cyan,
-            opacity: 1 - ease(finish, .3, .68), padding: '2px 6px', border: '1px solid #81dfef44', background: '#0c1725',
-            borderRadius: 5, whiteSpace: 'nowrap'}}>{item.version}</div>
-        </div>
-      </React.Fragment>;
-    })}
-    <div style={{position: 'absolute', left: 913, top: 481, opacity: ease(finish, .68, 1),
-      transform: `scale(${.78 + .22 * finish})`, filter: `drop-shadow(0 0 ${Math.sin(Math.PI * finish) * 24}px #81dfef55)`}}><Logo size={94}/></div>
+
   </AbsoluteFill>;
 }

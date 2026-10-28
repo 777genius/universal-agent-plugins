@@ -53,7 +53,6 @@ function PlatformStrip({frame}: {frame: number}) {
           <div style={{width: 49, height: 49, margin: '0 auto', display: 'grid', placeItems: 'center',
             ...(name === 'Pi' ? {background: '#edf1f8', borderRadius: 10, colorScheme: 'light'} : {})}}><Logo file={file} size={40}/></div>
           <div style={{fontSize: 20, marginTop: 5, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 5}}>{name}
-            {name === 'Pi' && <span style={{fontSize: 14, color: C.amber, padding: '2px 4px', border: `1px solid ${C.amber}66`, borderRadius: 4}}>Preview</span>}
           </div>
         </div>)}
     </div>

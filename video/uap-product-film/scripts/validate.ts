@@ -19,7 +19,7 @@ assert.deepEqual(schedule.map(scene => scene.id), [
   'ecosystem', 'discover', 'command', 'choose', 'plan', 'progress',
   'dependencies', 'save', 'export', 'restore', 'projectRestore', 'skills', 'creators', 'notifications', 'finale',
 ]);
-assert.equal(totalFrames(createSchedule()), 2592, 'The v27 silent timeline includes the seven-second project restore scene and shorter interaction scenes.');
+assert.equal(totalFrames(createSchedule()), 2547, 'The v27 silent timeline includes the seven-second project restore scene and shorter interaction scenes and direct restore transition.');
 assert.equal(sceneTiming(createSchedule(), 'progress').duration, 93);
 assert.equal(sceneTiming(createSchedule(), 'dependencies').voiceOffset, 15);
 assert.equal(sceneTiming(schedule, 'notifications').baseDuration, 390);
@@ -36,7 +36,7 @@ const restore = sceneTiming(expanded, 'restore');
 assert.ok(restore.duration >= 17.5 * FPS + restore.voiceOffset);
 assert.equal(sceneTiming(expanded, 'projectRestore').from, restore.from + restore.duration);
 assert.equal(sceneTiming(expanded, 'skills').from, sceneTiming(expanded, 'projectRestore').from + sceneTiming(expanded, 'projectRestore').duration);
-assert.ok(totalFrames(expanded) > 2592);
+assert.ok(totalFrames(expanded) > 2547);
 
 // The approved nine-clip input cannot shift creators/notifications/finale into inserted scenes.
 const legacy: AudioManifest = {clips: [7, 8, 9].map(scene => ({scene, file: 'audio/test.wav', durationSeconds: 1}))};
