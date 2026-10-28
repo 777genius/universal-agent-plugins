@@ -1,0 +1,34 @@
+{
+  "name": "uap-product-film",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "validate": "node --experimental-strip-types scripts/validate.ts",
+    "sound": "node --experimental-strip-types scripts/sound.ts",
+    "freeze": "node --experimental-strip-types scripts/freeze.ts",
+    "poster": "node --experimental-strip-types scripts/render.ts poster",
+    "preview": "remotion render src/index.ts UapProductFilm out/preview.mp4 --scale=0.5 --codec=h264 --pixel-format=yuv420p --audio-codec=aac --crf=23",
+    "render": "node --experimental-strip-types scripts/render.ts final",
+    "prepare-voice": "node --experimental-strip-types scripts/prepare-voice.ts"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@remotion/cli": "4.0.532",
+    "@remotion/renderer": "4.0.532",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remotion": "4.0.532"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.4",
+    "@types/react": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}

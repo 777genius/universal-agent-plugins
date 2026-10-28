@@ -1,0 +1,10 @@
+node_modules/
+out/
+public/audio/music.wav
+public/audio/notification.wav
+public/audio/click.wav
+public/audio/confirm.wav
+public/audio/*-timed.wav
+
+# Local compositor binaries are provided by the pinned renderer, never source assets.
+*.dylib

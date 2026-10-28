@@ -1,0 +1,74 @@
+{
+  "clips": [
+    {
+      "scene": "ecosystem",
+      "file": "audio/voice-01.mp3",
+      "durationSeconds": 5.799184
+    },
+    {
+      "scene": "discover",
+      "file": "audio/voice-02.mp3",
+      "durationSeconds": 3.47425
+    },
+    {
+      "scene": "command",
+      "file": "audio/voice-03.mp3",
+      "durationSeconds": 3.631
+    },
+    {
+      "scene": "choose",
+      "file": "audio/voice-04.mp3",
+      "durationSeconds": 4.440813
+    },
+    {
+      "scene": "plan",
+      "file": "audio/voice-05.mp3",
+      "durationSeconds": 2.690563
+    },
+    {
+      "scene": "progress",
+      "file": "audio/voice-06.mp3",
+      "durationSeconds": 2.690563
+    },
+    {
+      "scene": "dependencies",
+      "file": "audio/voice-dependencies.mp3",
+      "durationSeconds": 4.310204
+    },
+    {
+      "scene": "save",
+      "file": "audio/voice-save.mp3",
+      "durationSeconds": 3.552625
+    },
+    {
+      "scene": "export",
+      "file": "audio/voice-export.mp3",
+      "durationSeconds": 4.127313
+    },
+    {
+      "scene": "restore",
+      "file": "audio/voice-restore.mp3",
+      "durationSeconds": 7.392625
+    },
+    {
+      "scene": "skills",
+      "file": "audio/voice-skills.mp3",
+      "durationSeconds": 8.751
+    },
+    {
+      "scene": "creators",
+      "file": "audio/voice-07.mp3",
+      "durationSeconds": 5.407347
+    },
+    {
+      "scene": "notifications",
+      "file": "audio/voice-08.mp3",
+      "durationSeconds": 7.392625
+    },
+    {
+      "scene": "finale",
+      "file": "audio/voice-09.mp3",
+      "durationSeconds": 2.586063
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+# Universal Agent Plugins product film
+
+One isolated Remotion composition: `UapProductFilm`, 1920×1080, 30 fps.
+Current checkpoint: revision 25 has fourteen semantic scenes and a measured 82.733-second timeline;
+the final lockup is completely static for at least the last 90 frames.
+
+All visuals are deterministic local reenactments. Nothing runs an installer,
+opens a client runtime, contacts a product API, or sends a notification/webhook.
+The film itself never executes clients. Revision 12's separate disposable CLI
+evidence covers exact seven-package restore on two destinations and three targets;
+native process replies, Directory input and security evaluator remain explicit
+fixtures. See `docs/video/evidence-r12/README.md` in the repository.
+
+## Reproduce on the isolated render host
+
+Production uses Node 26.11.1. Dependency versions are exact
+in `package.json`; retain the generated lockfile with the finished film.
+Do not install, build, render, or test this film on real user projects.
+
+```sh
+cd /srv/workers/jobs/uap-film-r12-render-20261018
+npm ci
+# If npm reports a blocked esbuild install script:
+npm install-scripts approve esbuild
+npm rebuild esbuild
+npm run typecheck
+npm run validate
+npm run studio
+```
+
+Visual development does not require fabricated narration. Studio can show the
+composition before all thirteen actual clips are available. The nine approved
+clips retain their original identity; four new clips use semantic scene IDs. Preview command:
+
+```sh
+npm run preview
+```
+
+Final production, after actual v4 narration is frozen:
+
+```sh
+npm run prepare-voice
+npm run validate -- --final
+npm run sound
+npm run freeze -- --with-sound --stems
+npm run typecheck
+npm run render
+node --experimental-strip-types scripts/verify-output.ts
+npm run poster
+```
+
+`sound` generates original restrained ambient music and UI effects at 48kHz
+stereo. It writes `music.wav`, `notification.wav`, `click.wav`, `confirm.wav`,
+and `out/sound-manifest.json`. It never edits the parent's voice manifest.
+`freeze --with-sound` merges that sound manifest into frozen render props only.
+Generate the music after locking the measured scene durations.
+
+`render` requires frozen `requireVoice: true`, runs final asset/audio validation,
+and produces H.264/yuv420p/AAC MP4 at full resolution. Mastering retains the video
+stream and targets -16 LUFS / -1.5 dBTP with a measured two-pass loudness filter,
+trimming encoder tails to the frozen timeline. `poster` selects a settled
+command frame using the actual timeline. Remotion's pinned compositor provides
+ffmpeg/ffprobe on the Linux host; `FILM_FFMPEG_BINARY` and `FILM_FFPROBE_BINARY`
+can explicitly select other installed binaries.
+
+## Narration contract
+
+Parent owns `public/audio/voice-01.mp3` through `voice-09.mp3` and
+`public/audio/voice-manifest.json`. No voice placeholders are generated.
+All duration values must come from the actual files. Example schema:
+
+```json
+{
+  "clips": [
+    {
+      "scene": 5,
+      "file": "audio/voice-05.mp3",
+      "durationSeconds": 9.9,
+      "sceneDurationFrames": 360
+    }
+  ]
+}
+```
+
+Without `sceneDurationFrames`, the schedule extends naturally to fit voice plus
+settle/tail. With it, the duration is frozen and validation rejects truncation.
+`offsetFrames` optionally fixes the voice start; otherwise speech starts at frame 6
+(frame 0 on the final slate). The revised edit uses the raw natural recordings
+without inserted sentence pauses. Original motion cue coordinates are mapped
+into shorter scene durations. Plan Yes is pressed at virtual frame195;
+notification sound and click cues occur at144 and175. A visible pointer clicks the
+notification toast, disappears by182, and terminal focus follows at183..197.
+Installation terminals remain keyboard-driven with miniature Terminal labels.
+
+No credentials, account balances, or customer data belong in manifests.
+
+## Frozen product meaning
+
+`src/data.ts` binds the reviewed three-client editorial fixture, release 0.1.74,
+the `marketing-kit` demonstration package with its dependency pins
+(Playwright 0.0.80, Context7 0.2.3), registry source, snapshot count, and
+notification boundaries.
+Reference commit/tree values are provenance from the user's screenshot, not
+live runtime proof. Shared package validation does not claim successful OAuth,
+runtime verification, or autonomous task success.
+
+Codex: projected MCP. Claude: native plugin, reflecting corrected current
+release metadata. Gemini: native MCP. Each retains its own next action.
+The compact UAP SDK + CLI section lists detection, selected-agent installation,
+plugin-management CLI and typed hooks. It shows no authoring command or old module path.
+The underlying authoring release qualification remains source-build preview. The current owner-directed notification scene presents four agent logos equally,
+including upcoming Gemini platform parity; the actual clicked alert belongs to
+Codex. Historical released capability limits remain recorded in the fact ledger.
+It does not assert every feature for every agent on every released platform.
+
+Authentic logos retain the source assets' geometry and colors. Their use
+identifies products rather than vendor endorsement. Inter and JetBrains Mono
+come from pinned Fontsource packages; their Latin CSS embeds local WOFF2s in
+the bundle and `FontReady` waits for all used weights. Preserve upstream font
+licenses with production assets. No CDN/font download occurs during rendering.
+
+## Outputs and verification
+
+`freeze` writes `out/timeline.json`, frozen render props, SRT/WebVTT sidecars,
+an input SHA256 receipt, and optional per-clip/aligned 48kHz WAV voice stems.
+The final MP4/poster are under `out/`; original music/SFX remain public assets.
+The current delivery alias is `out/uap-product-film-v16.mp4`; earlier masters keep
+their versioned names and superseded receipts live in `out/archive-v*`. Revision3 adds semantic filter icons, separated badges/buttons,
+a button-local press animation and an integrated animated SDK workbench.
+Revision4 uses three native gray notification cards, four equal agent identities,
+a continuous catalog pointer and revised scene8v4 narration. Illustrative labels
+and the result-count line are removed from the film at the owner's request.
+
+Validation catches missing local assets, duplicate voice scenes, wrong measured
+durations, schedule gaps/overlaps, voice truncation, insufficient final holds,
+and loss of client/platform boundaries. It does not replace visual playback QA.
+Inspect the landing orbit, aligned logo nodes, meaningful catalog dropdown,
+Install-to-command morph, full one-line command, Gemini multiselect, early default
+Yes and keyboard press, aligned individual progress/results, compact SDK features,
+notification focus and platform boundaries.
+Confirm the final 90 rendered frames have no camera, text, overlay or opacity
+changes and the URL stays unobscured. Check audio peaks/loudness on actual output.
+
+Planning authority: `../../docs/video/UAP_VIDEO_PLAN.md`, creative brief,
+fact/correction ledgers, and independent review 2 PASS. Final acceptance is recorded in `out/e2e-verification.json` after hosted
+typecheck, rendered visual QA, full media decoding, static-tail checks, source
+hash verification and audio loudness/peak measurements. No release, upload, commit or push is part of this source.
+
+## Owner revision5
+
+The43.3s master adds easy-install introduction and Agent Plugins1.0 standard, smooth composited catalog entry, shorter discovery-to-command cadence, a native1s click dismissal, agent-notifications.com and three animated feature items. All22 setup logos come from the published terminal section. Install/Update/Remove is shown in the results beat. Heading punctuation is removed. Historical revision4 master and receipts are preserved in out/archive-v4. Two independent GPT-6.1 xhigh review rounds completed; one command-boundary typography defect corrected.
+
+## Owner revision6
+
+Command narration prelaps the scene by27frames, starting during the discovery morph instead of after the terminal settles. The plan metadata follows the suppliedreal screenshot: Projected Codex/Claude and Native Gemini. Yes grows into the same shared unscaled ProgressTerminal used by the nextstage. Creators sayusing SDK. Notification terminal stays hidden until the click, then slides fromleft with subtle focusbounce. Earlier requirements remain in effect. Master and receipts fromv5 preserved in archive-v5.
+
+### Owner revision 7
+
+The catalog cursor remains visible above the MCP dropdown while hovering, clicking and selecting. All revision 6 timing, audio and other visuals are preserved. Final media checks and independent source/visual review passed. Previous master and receipts are preserved in `out/archive-v6`.
+
+### Owner revision 8
+
+Install-plan copy is simplified to shared parameters, agent logos, automatic-install badges and brief activation hints. Paths, hashes and repeated implementation details remain in the fixture rather than onscreen. Timing, narration and Yes-to-progress morph are retained. Pinned typecheck, full media verification, source/input hashes and independent source/visual review PASS. Prior export and receipts are preserved in `out/archive-v7`.
+
+### Owner revision 9
+
+Cursor is included in the supported-agent strip alongside Claude, Codex, OpenCode and Gemini. Existing asset and evenly distributed cells reused. Final encoded media and local delivery verified; previous master/receipts retained in `out/archive-v8`.
+
+### Owner revision 10
+
+A large external Window focused label animates in and out below the terminal, with a transient cyan/violet glow that fades fully. The small internal label is removed; feature list repositioned without overlaps. Terminal entry/bounce, timing and audio retained. Typecheck, media and local delivery verification PASS. Prior master/receipts retained in `out/archive-v9`.
+
+### Owner revision 11
+
+Brand screen includes the requested cross-platform notifications description. Window focused animates inside the terminal header; focus glow and fade retained. Typecheck, independent source/visual review, full media and local delivery verification PASS. Prior master/receipts retained in `out/archive-v10`.

@@ -1,0 +1,116 @@
+{
+  "source": "https://agent-notifications.com/#terminals",
+  "retrievedOn": "2026-10-05",
+  "logos": [
+    {
+      "name": "Ghostty",
+      "source": "/terminals/ghostty.svg",
+      "file": "terminal-ghostty.svg"
+    },
+    {
+      "name": "iTerm2",
+      "source": "/terminals/iterm2.svg",
+      "file": "terminal-iterm2.svg"
+    },
+    {
+      "name": "Warp",
+      "source": "/terminals/warp.svg",
+      "file": "terminal-warp.svg"
+    },
+    {
+      "name": "kitty",
+      "source": "/terminals/kitty.svg",
+      "file": "terminal-kitty.svg"
+    },
+    {
+      "name": "WezTerm",
+      "source": "/terminals/wezterm.svg",
+      "file": "terminal-wezterm.svg"
+    },
+    {
+      "name": "VS Code / Insiders",
+      "source": "/terminals/vscode.svg",
+      "file": "terminal-vscode.svg"
+    },
+    {
+      "name": "Cursor",
+      "source": "/terminals/cursor.svg",
+      "file": "terminal-cursor.svg"
+    },
+    {
+      "name": "JetBrains IDEs",
+      "source": "/terminals/jetbrains.svg",
+      "file": "terminal-jetbrains.svg"
+    },
+    {
+      "name": "Apple Terminal",
+      "source": "/terminals/generic-terminal.svg",
+      "file": "terminal-generic-terminal.svg"
+    },
+    {
+      "name": "Alacritty",
+      "source": "/terminals/alacritty.svg",
+      "file": "terminal-alacritty.svg"
+    },
+    {
+      "name": "Hyper",
+      "source": "/terminals/hyper.svg",
+      "file": "terminal-hyper.svg"
+    },
+    {
+      "name": "GNOME Terminal",
+      "source": "/terminals/gnome-terminal.svg",
+      "file": "terminal-gnome-terminal.svg"
+    },
+    {
+      "name": "Konsole",
+      "source": "/terminals/konsole.svg",
+      "file": "terminal-konsole.svg"
+    },
+    {
+      "name": "Tilix",
+      "source": "/terminals/tilix.svg",
+      "file": "terminal-tilix.svg"
+    },
+    {
+      "name": "Terminator",
+      "source": "/terminals/terminator.svg",
+      "file": "terminal-terminator.svg"
+    },
+    {
+      "name": "XFCE4 Terminal",
+      "source": "/terminals/xfce4-terminal.svg",
+      "file": "terminal-xfce4-terminal.svg"
+    },
+    {
+      "name": "MATE Terminal",
+      "source": "/terminals/mate-terminal.png",
+      "file": "terminal-mate-terminal.png"
+    },
+    {
+      "name": "Windows Terminal",
+      "source": "/terminals/windows-terminal.png",
+      "file": "terminal-windows-terminal.png"
+    },
+    {
+      "name": "Command Prompt / PowerShell",
+      "source": "/terminals/powershell.svg",
+      "file": "terminal-powershell.svg"
+    },
+    {
+      "name": "ConEmu",
+      "source": "/terminals/conemu.png",
+      "file": "terminal-conemu.png"
+    },
+    {
+      "name": "tmux",
+      "source": "/terminals/tmux.svg",
+      "file": "terminal-tmux.svg"
+    },
+    {
+      "name": "zellij",
+      "source": "/terminals/zellij.svg",
+      "file": "terminal-zellij.svg"
+    }
+  ]
+}

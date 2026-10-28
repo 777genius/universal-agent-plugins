@@ -1,0 +1,80 @@
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #070a13; }
+.film { color: #f1f4ff; font-family: 'Inter', sans-serif; font-weight: 400; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.panel {
+  background: linear-gradient(145deg, rgba(24,31,49,.97), rgba(10,15,27,.99));
+  border: 1px solid rgba(198,214,255,.16);
+  box-shadow: 0 35px 110px rgba(0,0,0,.36), inset 0 1px rgba(255,255,255,.055);
+  border-radius: 28px;
+}
+.muted { color: #9da9c2; }
+.micro { font-size: 24px; letter-spacing: .11em; text-transform: uppercase; font-weight: 600; }
+.label { font-size: 27px; font-weight: 500; color: #a8b5d0; }
+.headline { margin: 0; font-weight: 600; letter-spacing: -.052em; line-height: 1.05; }
+.gradient-text {
+  background: linear-gradient(110deg,#d9f5ff 10%,#abbeff 57%,#d7baff 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.install {
+  border-radius: 14px; background: linear-gradient(100deg,#00cfea,#646bff 55%,#c82ceb);
+  color: #fff; font-size: 28px; font-weight: 600; padding: 18px 30px;
+  box-shadow: 0 5px 28px rgba(113,89,255,.23);
+}
+.soft-rule { height: 1px; background: rgba(174,195,238,.17); }
+
+.terminal { background: #090c12; border: 1px solid rgba(198,214,255,.18); border-radius: 6px; box-shadow: 0 20px 70px #0002; }
+
+/* Adapted literally from landing/assets/styles/hero-agent-field.scss.
+   CSS animation is deliberately replaced with deterministic frame transforms. */
+.hero-agent-field { --primary: #ff00ff; --cyan: #00f0ff; --surface-solid: #101522; --line-strong: rgba(203,211,255,.2); position: absolute; inset: 0; perspective: 1125px; perspective-origin: 50% 318px; pointer-events: none; opacity: .9; }
+.hero-agent-field__plane { position: absolute; top: 318px; left: 50%; width: 720px; aspect-ratio: 1; translate: -50% -50%; transform-style: preserve-3d; }
+.hero-agent-field__track { position: absolute; inset: 5%; border: 1px solid color-mix(in srgb,var(--cyan) 55%,transparent); border-radius: 50%; transform-style: preserve-3d; box-shadow: 0 0 28px color-mix(in srgb,var(--cyan) 7%,transparent), inset 0 0 38px color-mix(in srgb,var(--primary) 6%,transparent); }
+.hero-agent-field__orbit { position: absolute; inset: 0; transform-style: preserve-3d; }
+.hero-agent-field__spoke { position: absolute; inset: 0; transform: rotate(var(--angle)); transform-style: preserve-3d; }
+.hero-agent-field__node { position: absolute; top: 0; left: 50%; width: 46px; height: 46px; transform: translate(-50%,-50%) rotate(calc(-1 * var(--angle))); transform-style: preserve-3d; }
+.hero-agent-field__rotor { position: absolute; inset: 0; transform-style: preserve-3d; }
+.hero-agent-field__rim { position: absolute; inset: 0; border-radius: 50%; background: #a4b6d5; }
+.hero-agent-field__face { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; border: 1px solid rgba(255,255,255,.95); border-radius: 50%; background: linear-gradient(145deg,#fff,#e1e8f8); box-shadow: 0 0 12px rgba(11,24,58,.16); transform: translateZ(0); }
+.hero-agent-field__node img { width: 30px; height: 30px; object-fit: contain; }
+.hero-agent-field__hub { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 116px; height: 116px; border: 1px solid var(--line-strong); border-radius: 36px; background: var(--surface-solid); transform: translate(-50%,-50%) translateZ(12px); }
+.hero-agent-field__hub img { width: 76px; height: 76px; }
+
+/* RegistryPluginCard.vue + registry.scss, enlarged uniformly for film legibility. */
+.film-catalog-card { --primary: #ff00ff; --primary-bright: #e47cff; --cyan: #00f0ff; --surface: rgba(12,18,30,.82); --surface-solid: #101522; --line: rgba(203,211,255,.12); position: relative; height: 248px; padding: 26px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 20px; background: radial-gradient(circle at 100% 0,color-mix(in srgb,var(--primary) 10%,transparent),transparent 35%),var(--surface); }
+.plugin-card__identity { height: 54px; min-height: 54px; flex-shrink: 0; display: flex; align-items: center; gap: 15px; }
+.plugin-card__identity--with-ribbon { padding-right: 117px; }
+.plugin-card__identity-copy { min-width: 0; }
+.plugin-card h3 { margin: 0; overflow: hidden; font-size: 27px; line-height: 32px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.plugin-card__icon { display: grid; place-items: center; border: 1px solid var(--line); background: #fff; box-shadow: 0 8px 24px #0002; width: 54px; height: 54px; flex: 0 0 auto; border-radius: 16px; }
+.plugin-card__icon img { max-width: 42px; max-height: 42px; object-fit: contain; }
+.plugin-card__source-label { margin: 4px 0 0; color: #ff7d6f; font-size: 14px; line-height: 18px; white-space: nowrap; }
+.plugin-card__ribbon { position: absolute; top: 26px; right: 26px; width: fit-content; padding: 9px 13px 9px 16px; border: 1px solid #ff00ff55; border-radius: 999px; color: #e47cff; background: linear-gradient(90deg,#351339,#101522); box-shadow: 0 8px 24px #0002; font: 500 17px 'JetBrains Mono',monospace; letter-spacing: .045em; text-align: center; }
+.plugin-card__description { flex-shrink: 0; height: 28px; margin: 12px 0 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #a9b3cb; font-size: 22px; line-height: 28px; }
+.badge-list { display: flex; height: 24px; flex-shrink: 0; gap: 9px; font-size: 16px; line-height: 18px; color: #bac4dc; }
+.badge-list span { padding: 2px 8px; border: 1px solid #cbd3ff21; border-radius: 6px; }
+.plugin-card__bottom { position: absolute; left: 26px; right: 26px; bottom: 26px; margin-top: 0; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.plugin-card__install-toggle { position: relative; width: 100%; height: 53px; min-height: 53px; flex-shrink: 0; display: grid; place-items: center; border: 0; border-radius: 12px; color: #081018; background: linear-gradient(120deg,#00f0ff,#7c6cff 54%,#ff00ff); box-shadow: 0 9px 24px #ff00ff33; font-size: 23px; font-weight: 700; }
+.catalog-controls .search-field, .catalog-controls .app-select__trigger { height: 72px; border: 0; border-bottom: 1px solid #cbd3ff33; border-radius: 0; background: transparent; box-shadow: none; }
+.search-field { display: flex; align-items: center; gap: 19px; padding: 0 14px; font-size: 26px; }
+.app-select__trigger { width: 100%; min-width: 0; padding: 0 13px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #f1f4ff; }
+.catalog-controls .app-select__trigger[data-state='open'] { border-bottom-color: #e47cff; box-shadow: inset 0 -1px #e47cff; }
+.app-select__value { min-width: 0; display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 500; white-space: nowrap; }
+.app-select__chevron { width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; color: #9da9c2; }
+.app-select__chevron svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-select__trigger[data-state='open'] .app-select__chevron { rotate: 180deg; }
+.app-select__content { overflow: hidden; padding: 8px; border: 1px solid #cbd3ff33; border-radius: 17px; color: #f1f4ff; background: #101522; box-shadow: 0 22px 65px #0005; }
+.app-select__viewport { display: grid; gap: 2px; }
+.app-select__item { position: relative; min-height: 52px; padding: 9px 43px 9px 13px; display: flex; align-items: center; gap: 12px; border-radius: 12px; color: #9da9c2; font-size: 24px; font-weight: 500; }
+.app-select__item[data-highlighted] { color: #f1f4ff; background: #3a204b; }
+.app-select__indicator { position: absolute; right: 14px; color: #54e6ae; font-weight: 700; }
+
+.hero-agent-field__face--dark { background: linear-gradient(145deg,#28344c,#101522); border-color: rgba(203,211,255,.85); }
