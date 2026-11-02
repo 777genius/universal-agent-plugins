@@ -275,3 +275,16 @@ in `out/assembly-receipt.json`; details are in `revisions/v30.json`.
 
 Real release tags: https://github.com/obra/superpowers/releases/tag/v6.4.2 and
 https://github.com/obra/superpowers/releases/tag/v7.0.0.
+
+## Revision 31 — one input line, two seconds shorter
+
+The management scene is now 165 frames / 5.5 seconds. Keep `agentplugins `
+fixed while backspacing `update superpowers`, then type `remove superpowers`
+in the same input line. Reuse the original Zara generation without the inserted
+action pause, preserving natural speech rate. Other fifteen voice clips are unchanged.
+
+Verified v31: `out/uap-product-film-v31.mp4`, 2803 frames / 93.433 seconds,
+1920×1080 at 30 fps. Full decode, input/source hashes, encoded interaction review
+and static final 90 frames passed. Audio: -16.19 LUFS / -2.11 dBTP.
+Verified v29 footage surrounds the new insertion; the full soundtrack follows
+the shortened timeline. Provenance: `out/assembly-receipt.json`.

@@ -1,0 +1,47 @@
+{
+  "sha256": "5cae3c7ab152f20e469804909b75cf0721020a08aad76c30f4e7429f610adac6",
+  "bytes": 28285019,
+  "frames": 2803,
+  "seconds": 93.43333333333334,
+  "fullDecode": "PASS",
+  "sourceAndInputHashes": "PASS",
+  "staticFinalFrames": 90,
+  "staticTailWorstMeanGrayDifference": 0.0005941358024691358,
+  "loudnessLUFS": -16.19,
+  "truePeakDBTP": -2.11,
+  "revision": 31,
+  "sourceCommit": "709253320",
+  "artifact": "out/uap-product-film-v31.mp4",
+  "resolution": "1920x1080",
+  "fps": 30,
+  "scene": {
+    "id": "manage",
+    "fromFrame": 1939,
+    "durationFrames": 165,
+    "seconds": 5.5,
+    "terminalInputRows": 1,
+    "retainedPrefix": "agentplugins ",
+    "replacedSuffixes": [
+      "update superpowers",
+      "remove superpowers"
+    ],
+    "eraseFrames": [
+      66,
+      78
+    ],
+    "removeTypingFrames": [
+      79,
+      105
+    ]
+  },
+  "shorterThanV30Seconds": 2,
+  "unchangedNarrationClipsFromV30": 15,
+  "newVoiceGenerationActions": 0,
+  "narration": "Original Zara generation reused without the inserted action pause; natural rate retained.",
+  "renderMethod": "Verified v29 footage reused outside a freshly rendered 165-frame scene, with a freshly rendered full-length v31 soundtrack.",
+  "encodedKeyframesReviewed": [
+    "manage-erasing",
+    "manage-removed"
+  ],
+  "publication": "Local owner review only"
+}
