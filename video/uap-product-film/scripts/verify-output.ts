@@ -54,7 +54,9 @@ for(const scene of schedule){
 // Inspect the actual encoded interaction states, rather than relying on source geometry alone.
 const interactionCues: {scene: SceneId; frame: number; name: string}[] = [
  {scene:'manage',frame:20,name:'update-command-typing'},
- {scene:'manage',frame:52,name:'update-version-complete'},
+ {scene:'manage',frame:24,name:'large-package-old-version'},
+ {scene:'manage',frame:44,name:'large-version-flip'},
+ {scene:'manage',frame:62,name:'update-version-complete'},
  {scene:'manage',frame:72,name:'command-suffix-erasing'},
  {scene:'manage',frame:95,name:'remove-command-typing'},
  {scene:'manage',frame:145,name:'remove-complete'},

@@ -2,7 +2,33 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {C, Check, DecorativeGlyph, ease, Eyebrow, Reveal, TerminalChrome, TypedCommand} from '../visuals';
 
-// 165 frames / 5.5 seconds. The command prefix stays fixed during backspace/retype.
+function RollingVersion({frame}: {frame: number}) {
+  const oldVersion = '6.4.2';
+  const newVersion = '7.0.0';
+  const accent = Math.sin(Math.PI * ease(frame, 44, 70));
+  const pop = 1 + .12 * Math.sin(Math.PI * ease(frame, 48, 70));
+  return <div className="mono" style={{position: 'relative', display: 'flex', height: 180,
+    width: 410, fontSize: 136, fontWeight: 500, lineHeight: '180px',
+    transform: `scale(${pop})`, transformOrigin: '50% 50%',
+    textShadow: `0 0 ${accent * 28}px #b8e8ad66`}}>
+    <div style={{position: 'absolute', inset: '-16px -24px', border: `2px solid ${C.green}`,
+      borderRadius: 28, opacity: accent * .5, transform: `scale(${.88 + ease(frame, 44, 70) * .32})`}}/>
+    {[...oldVersion].map((digit, i) => {
+      const flip = ease(frame, 34 + Math.floor(i / 2) * 3, 48 + Math.floor(i / 2) * 3);
+      return <div key={i} style={{position: 'relative', width: 82, height: 180, flexShrink: 0,
+        overflow: 'hidden', perspective: 600, textAlign: 'center'}}>
+        {digit === '.' ? <span style={{color: C.muted}}>.</span> : <>
+          <span style={{position: 'absolute', inset: 0, color: C.violet, opacity: 1 - flip,
+            transform: `translateY(${-flip * 180}px) rotateX(${flip * 65}deg)`}}>{digit}</span>
+          <span style={{position: 'absolute', inset: 0, color: C.green, opacity: flip,
+            transform: `translateY(${(1 - flip) * 180}px) rotateX(${-(1 - flip) * 65}deg)`}}>{newVersion[i]}</span>
+        </>}
+      </div>;
+    })}
+  </div>;
+}
+
+// 165 frames / 5.5 seconds. One compact input, then a large package/version below it.
 // Verified release tags: obra/superpowers v6.4.2 and v7.0.0.
 export function ManagePlugins({frame}: {frame: number}) {
   const progress = (start: number, end: number) => Math.max(0, Math.min(1, (frame - start) / (end - start)));
@@ -21,38 +47,30 @@ export function ManagePlugins({frame}: {frame: number}) {
       <Eyebrow>Keep your setup in your hands</Eyebrow>
       <h1 className="headline" style={{fontSize: 86, marginTop: 25}}>Update it. Remove it. That's it.</h1>
     </Reveal>
-    <div className="terminal" style={{position: 'absolute', left: 96, top: 340, width: 1728, height: 420,
+    <div className="terminal" style={{position: 'absolute', left: 232, top: 300, width: 1456, height: 235,
       opacity: ease(frame, 0, 8)}}>
       <TerminalChrome/>
-      <div className="mono" style={{position: 'absolute', left: 49, top: 123, display: 'flex', alignItems: 'baseline',
-        gap: 23, fontSize: 44, lineHeight: 1.25}}>
+      <div className="mono" style={{position: 'absolute', left: 49, top: 102, display: 'flex', alignItems: 'baseline',
+        gap: 23, fontSize: 42, lineHeight: 1.25}}>
         <span style={{color: C.cyan}}>$</span>
         <TypedCommand frame={editing ? 0 : frame} start={0} duration={0} text={'agentplugins ' + suffix}/>
       </div>
-      <div style={{position: 'absolute', left: 49, top: 230, display: 'flex', alignItems: 'center', gap: 18,
-        fontSize: 33, color: C.green, opacity: updated * (1 - ease(frame, 64, 70))}}>
-        <Check selected size={28}/><span>Updated</span>
+      <div style={{position: 'absolute', left: 49, top: 178, display: 'flex', alignItems: 'center', gap: 14,
+        fontSize: 24, color: C.green, opacity: updated * (1 - ease(frame, 64, 70))}}>
+        <Check selected size={24}/><span>Updated</span>
       </div>
-      <div style={{position: 'absolute', left: 49, top: 230, display: 'flex', alignItems: 'center', gap: 18,
-        fontSize: 33, color: C.green, opacity: removed}}>
-        <Check selected size={28}/><span>Removed</span>
+      <div style={{position: 'absolute', left: 49, top: 178, display: 'flex', alignItems: 'center', gap: 14,
+        fontSize: 24, color: C.green, opacity: removed}}>
+        <Check selected size={24}/><span>Removed</span>
       </div>
     </div>
-    <div style={{position: 'absolute', left: 1060, top: 548, width: 680, height: 86,
-      display: 'flex', alignItems: 'center', gap: 19, padding: '18px 26px', borderRadius: 14,
-      border: `1px solid ${updated > 0 ? C.green + '66' : C.violet + '55'}`,
-      background: 'linear-gradient(120deg,#172238,#0e1726)',
-      opacity: ease(frame, 1, 10) * (1 - remove), transform: `translateY(${-remove * 12}px)`,
-      boxShadow: `0 0 ${Math.sin(updated * Math.PI) * 30}px #b8e8ad22`}}>
-      <DecorativeGlyph kind="plugin" size={33} color={updated > 0 ? C.green : C.violet}/>
-      <span style={{fontSize: 32, fontWeight: 500}}>Superpowers</span>
-      <span className="mono" style={{position: 'relative', width: 125, height: 44, fontSize: 34,
-        lineHeight: '44px', color: updated > 0 ? C.green : C.violet}}>
-        <span style={{position: 'absolute', left: 0, opacity: 1 - updated,
-          transform: `translateY(${-updated * 15}px)`}}>6.4.2</span>
-        <span style={{position: 'absolute', left: 0, opacity: updated,
-          transform: `translateY(${(1 - updated) * 15}px)`}}>7.0.0</span>
-      </span>
+    <div style={{position: 'absolute', left: 96, top: 640, width: 1728, height: 210,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 48,
+      opacity: ease(frame, 1, 10) * (1 - remove),
+      transform: `translateY(${remove * 18}px) scale(${1 - remove * .08})`}}>
+      <DecorativeGlyph kind="plugin" size={84} color={updated > 0 ? C.green : C.violet}/>
+      <span style={{fontSize: 112, fontWeight: 600, letterSpacing: '-.045em', lineHeight: 1.05}}>Superpowers</span>
+      <RollingVersion frame={frame}/>
     </div>
   </AbsoluteFill>;
 }
