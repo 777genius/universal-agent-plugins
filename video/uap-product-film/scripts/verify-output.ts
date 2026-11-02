@@ -45,7 +45,7 @@ for(const entry of receipt.source)assert.equal(hash(join(ROOT,entry.file)),entry
 for(const entry of receipt.inputs)assert.equal(hash(join(ROOT,'public',entry.file)),entry.sha256,`Changed input ${entry.file}`);
 const qa=join(OUTPUT,'qa-final');mkdirSync(qa,{recursive:true});
 const keys: Record<SceneId, number> = {ecosystem:90,discover:100,command:68,choose:92,
- plan:240,progress:230,dependencies:210,save:130,export:95,restore:245,projectRestore:180,skills:265,creators:300,notifications:300,finale:80};
+ plan:240,progress:230,dependencies:210,save:130,export:95,restore:245,projectRestore:180,skills:265,manage:98,creators:300,notifications:300,finale:80};
 for(const scene of schedule){
  const frame=eventFrame(scene,keys[scene.id]);
  execFileSync(mediaBinary('ffmpeg'),['-v','error','-y','-ss',String(frame/30),'-i',film,'-frames:v','1',
@@ -53,6 +53,10 @@ for(const scene of schedule){
 }
 // Inspect the actual encoded interaction states, rather than relying on source geometry alone.
 const interactionCues: {scene: SceneId; frame: number; name: string}[] = [
+ {scene:'manage',frame:35,name:'update-command-typing'},
+ {scene:'manage',frame:80,name:'update-version-complete'},
+ {scene:'manage',frame:140,name:'remove-command-typing'},
+ {scene:'manage',frame:200,name:'remove-complete'},
  {scene:'finale',frame:20,name:'final-url-typing'},
  {scene:'finale',frame:60,name:'final-url-complete'},
  {scene:'projectRestore',frame:20,name:'project-source-pairs'},

@@ -61,6 +61,12 @@
       "durationSeconds": 8.751
     },
     {
+      "scene": "manage",
+      "file": "audio/voice-manage.wav",
+      "durationSeconds": 4.189979,
+      "offsetFrames": 33
+    },
+    {
       "scene": "creators",
       "file": "audio/voice-07.mp3",
       "durationSeconds": 5.407347

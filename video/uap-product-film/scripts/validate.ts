@@ -17,10 +17,12 @@ assertSchedule(schedule);
 // Independent edit contract: original scenes surround the new dependencies/transfer sequence.
 assert.deepEqual(schedule.map(scene => scene.id), [
   'ecosystem', 'discover', 'command', 'choose', 'plan', 'progress',
-  'dependencies', 'save', 'export', 'restore', 'projectRestore', 'skills', 'creators', 'notifications', 'finale',
+  'dependencies', 'save', 'export', 'restore', 'projectRestore', 'skills', 'manage', 'creators', 'notifications', 'finale',
 ]);
-assert.equal(totalFrames(createSchedule()), 2601, 'The v27 silent timeline includes the seven-second project restore scene and shorter interaction scenes and direct restore transition.');
+assert.equal(totalFrames(createSchedule()), 2826, 'The v30 timeline adds a 7.5-second update/remove interstitial.');
 assert.equal(sceneTiming(createSchedule(), 'progress').duration, 93);
+assert.equal(sceneTiming(schedule, 'manage').duration, 225, 'The command interstitial must remain below eight seconds.');
+assert.equal(sceneTiming(schedule, 'manage').from, sceneTiming(schedule, 'skills').from + sceneTiming(schedule, 'skills').duration);
 assert.equal(sceneTiming(createSchedule(), 'dependencies').voiceOffset, 15);
 assert.equal(sceneTiming(schedule, 'notifications').baseDuration, 390);
 assert.ok(sceneTiming(schedule, 'finale').duration >= 90);
@@ -36,13 +38,13 @@ const restore = sceneTiming(expanded, 'restore');
 assert.ok(restore.duration >= 17.5 * FPS + restore.voiceOffset);
 assert.equal(sceneTiming(expanded, 'projectRestore').from, restore.from + restore.duration);
 assert.equal(sceneTiming(expanded, 'skills').from, sceneTiming(expanded, 'projectRestore').from + sceneTiming(expanded, 'projectRestore').duration);
-assert.ok(totalFrames(expanded) > 2601);
+assert.ok(totalFrames(expanded) > 2826);
 
 // The approved nine-clip input cannot shift creators/notifications/finale into inserted scenes.
 const legacy: AudioManifest = {clips: [7, 8, 9].map(scene => ({scene, file: 'audio/test.wav', durationSeconds: 1}))};
 assert.deepEqual(normalizeManifest(legacy).clips.map(clip => clip.scene), ['creators', 'notifications', 'finale']);
 assert.equal(sceneTiming(createSchedule(legacy), 'dependencies').voice, undefined);
-assert.throws(() => assertCompleteVoice(legacy), /fifteen/);
+assert.throws(() => assertCompleteVoice(legacy), /sixteen/);
 assert.throws(() => assertManifest({clips: [...legacy.clips, {scene: 'creators', file: 'audio/test.wav', durationSeconds: 1}]}), /Duplicate/);
 assert.throws(() => assertManifest({clips: [{scene: 10, file: 'audio/test.wav', durationSeconds: 1}]}), /legacy/);
 assertManifest({clips: [{scene: 'command', file: 'audio/test.wav', durationSeconds: 1, offsetFrames: -27}]});

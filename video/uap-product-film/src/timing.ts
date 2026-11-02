@@ -37,6 +37,7 @@ export const SCENE_DEFINITIONS = [
   {id: 'restore', name: 'Restore the same versions', baseDuration: 300, seconds: 8, voiceOffset: 6},
   {id: 'projectRestore', name: 'Project-specific versions across teammates', baseDuration: 210, seconds: 7, voiceOffset: 6},
   {id: 'skills', name: 'Install skills', baseDuration: 300, seconds: 9.5, voiceOffset: 6},
+  {id: 'manage', name: 'Update and remove plugins', baseDuration: 225, seconds: 7.5, voiceOffset: 33},
   {id: 'creators', name: 'Build plugins and integrate UAP', baseDuration: 540, seconds: 9, voiceOffset: 6},
   {id: 'notifications', name: 'Agent Notifications', baseDuration: 390, seconds: 9.5, voiceOffset: 6},
   {id: 'finale', name: 'Find your next plugin', baseDuration: 150, seconds: 4.8, voiceOffset: 0},
@@ -91,7 +92,7 @@ export function eventFrame(timing: SceneTiming, baseFrame: number): number {
 }
 
 export function assertSchedule(schedule: readonly SceneTiming[]): void {
-  if (schedule.length !== SCENE_IDS.length) throw new Error('The film requires all fifteen scenes.');
+  if (schedule.length !== SCENE_IDS.length) throw new Error('The film requires all sixteen scenes.');
   let expected = 0;
   let previousVoiceEnd = 0;
   for (const [index, scene] of schedule.entries()) {
@@ -115,7 +116,7 @@ export function assertSchedule(schedule: readonly SceneTiming[]): void {
 export function assertCompleteVoice(manifest: AudioManifest): void {
   const normalized = normalizeManifest(manifest);
   if (normalized.clips.length !== SCENE_IDS.length || SCENE_IDS.some(id => !normalized.clips.some(clip => clip.scene === id)))
-    throw new Error('Final rendering requires all fifteen actual voice clips.');
+    throw new Error('Final rendering requires all sixteen actual voice clips.');
 }
 
 export function assertManifest(value: unknown): asserts value is AudioManifest {
