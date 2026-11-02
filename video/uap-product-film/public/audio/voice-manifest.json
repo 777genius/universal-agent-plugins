@@ -62,9 +62,9 @@
     },
     {
       "scene": "manage",
-      "file": "audio/voice-manage.wav",
-      "durationSeconds": 4.189979,
-      "offsetFrames": 33
+      "file": "audio/voice-manage-v31.wav",
+      "durationSeconds": 3.082458,
+      "offsetFrames": 21
     },
     {
       "scene": "creators",

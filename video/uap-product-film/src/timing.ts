@@ -37,7 +37,7 @@ export const SCENE_DEFINITIONS = [
   {id: 'restore', name: 'Restore the same versions', baseDuration: 300, seconds: 8, voiceOffset: 6},
   {id: 'projectRestore', name: 'Project-specific versions across teammates', baseDuration: 210, seconds: 7, voiceOffset: 6},
   {id: 'skills', name: 'Install skills', baseDuration: 300, seconds: 9.5, voiceOffset: 6},
-  {id: 'manage', name: 'Update and remove plugins', baseDuration: 225, seconds: 7.5, voiceOffset: 33},
+  {id: 'manage', name: 'Update and remove plugins', baseDuration: 165, seconds: 5.5, voiceOffset: 21},
   {id: 'creators', name: 'Build plugins and integrate UAP', baseDuration: 540, seconds: 9, voiceOffset: 6},
   {id: 'notifications', name: 'Agent Notifications', baseDuration: 390, seconds: 9.5, voiceOffset: 6},
   {id: 'finale', name: 'Find your next plugin', baseDuration: 150, seconds: 4.8, voiceOffset: 0},

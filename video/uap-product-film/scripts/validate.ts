@@ -19,9 +19,9 @@ assert.deepEqual(schedule.map(scene => scene.id), [
   'ecosystem', 'discover', 'command', 'choose', 'plan', 'progress',
   'dependencies', 'save', 'export', 'restore', 'projectRestore', 'skills', 'manage', 'creators', 'notifications', 'finale',
 ]);
-assert.equal(totalFrames(createSchedule()), 2826, 'The v30 timeline adds a 7.5-second update/remove interstitial.');
+assert.equal(totalFrames(createSchedule()), 2766, 'The v31 timeline keeps the command interstitial to 5.5 seconds.');
 assert.equal(sceneTiming(createSchedule(), 'progress').duration, 93);
-assert.equal(sceneTiming(schedule, 'manage').duration, 225, 'The command interstitial must remain below eight seconds.');
+assert.equal(sceneTiming(schedule, 'manage').duration, 165, 'The command interstitial must remain exactly 5.5 seconds.');
 assert.equal(sceneTiming(schedule, 'manage').from, sceneTiming(schedule, 'skills').from + sceneTiming(schedule, 'skills').duration);
 assert.equal(sceneTiming(createSchedule(), 'dependencies').voiceOffset, 15);
 assert.equal(sceneTiming(schedule, 'notifications').baseDuration, 390);
@@ -38,7 +38,7 @@ const restore = sceneTiming(expanded, 'restore');
 assert.ok(restore.duration >= 17.5 * FPS + restore.voiceOffset);
 assert.equal(sceneTiming(expanded, 'projectRestore').from, restore.from + restore.duration);
 assert.equal(sceneTiming(expanded, 'skills').from, sceneTiming(expanded, 'projectRestore').from + sceneTiming(expanded, 'projectRestore').duration);
-assert.ok(totalFrames(expanded) > 2826);
+assert.ok(totalFrames(expanded) > 2766);
 
 // The approved nine-clip input cannot shift creators/notifications/finale into inserted scenes.
 const legacy: AudioManifest = {clips: [7, 8, 9].map(scene => ({scene, file: 'audio/test.wav', durationSeconds: 1}))};

@@ -10,7 +10,7 @@ const previousReceipt: {clips?: {scene: SceneId | number; generatedOn?: string}[
   ? JSON.parse(readFileSync(receiptPath, 'utf8')) as {clips?: {scene: SceneId | number; generatedOn?: string}[]}
   : {};
 const newVoiceFiles: Partial<Record<SceneId, string>> = {
-  manage: 'audio/voice-manage.wav', dependencies: 'audio/voice-dependencies.mp3', save: 'audio/voice-save.mp3',
+  manage: 'audio/voice-manage-v31.wav', dependencies: 'audio/voice-dependencies.mp3', save: 'audio/voice-save.mp3',
   export: 'audio/voice-export.mp3', restore: 'audio/voice-restore.mp3',
   skills: 'audio/voice-skills.mp3', projectRestore: 'audio/voice-project-restore.mp3',
 };
@@ -30,7 +30,7 @@ for (const scene of SCENE_IDS) {
     durationSeconds, insertedSeconds: 0,
     generatedOn: (scene === 'manage' ? '2026-11-02' : scene === 'plan' || scene === 'projectRestore' ? '2026-10-28' : scene === 'ecosystem' || scene === 'creators' ? '2026-10-25' : scene === 'dependencies' ? '2026-10-22' : historical?.generatedOn) ?? (legacyIndex >= 0 ? (scene === 'choose' ? '2026-10-04' : '2026-10-05') : '2026-10-18'),
     reusedApprovedClip: legacyIndex >= 0 && !['ecosystem', 'creators', 'plan'].includes(scene),
-    ...(scene === 'manage' ? {generationEvidence: 'voice-manage-generation.json', source: 'Owner-authorized signed-in ElevenLabs UI', voiceId: 'jqcCZkN6Knx8BJ5TBdYR', processing: 'Matched gain, natural speech rate; an action pause aligns Remove with its command.'} : {}),
+    ...(scene === 'manage' ? {generationEvidence: 'voice-manage-generation.json', source: 'Owner-authorized signed-in ElevenLabs UI', voiceId: 'jqcCZkN6Knx8BJ5TBdYR', processing: 'Matched gain and natural speech rate; the v30 inserted action pause was removed.'} : {}),
     ...(scene === 'plan' ? {generationEvidence: 'voice-plan-edit.json', processing: 'Approved narration trimmed at 1.30 seconds, inside inter-sentence silence; Press Yes removed.'} : {}),
     ...(scene === 'projectRestore' ? {generationEvidence: 'voice-project-restore-generation.json', source: 'Owner-authorized signed-in ElevenLabs UI', voiceId: 'jqcCZkN6Knx8BJ5TBdYR'} : {}),
     ...(scene === 'ecosystem' || scene === 'creators' ? {
@@ -44,7 +44,7 @@ writeFileSync(receiptPath, JSON.stringify({
   model: 'eleven_v4', modelDisplay: 'Eleven v4', voice: 'Zara - The Warm, Real-World Conversationalist',
   source: 'Owner-authorized ElevenLabs API (opening and SDK) and signed-in ElevenLabs UI (retained clips)', revisedOn: '2026-11-02',
   stability: .5, similarity: .75, sourceFormat: 'MP3 44.1kHz 128kbps',
-  processing: 'Natural speech rate retained. Manage generated with approved Zara voice, matched gain and an action pause. Other fifteen narration clips retained byte-for-byte from v29.',
+  processing: 'Natural speech rate retained. Manage generated with approved Zara voice, matched gain and no inserted action pause. Other fifteen narration clips retained byte-for-byte from v29.',
   clips: receipt,
 }, null, 2) + '\n');
 console.log('Prepared sixteen measured voice clips without inserted pauses.');
