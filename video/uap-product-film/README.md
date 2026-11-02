@@ -288,3 +288,18 @@ Verified v31: `out/uap-product-film-v31.mp4`, 2803 frames / 93.433 seconds,
 and static final 90 frames passed. Audio: -16.19 LUFS / -2.11 dBTP.
 Verified v29 footage surrounds the new insertion; the full soundtrack follows
 the shortened timeline. Provenance: `out/assembly-receipt.json`.
+
+## Revision 32 — large package/version below a compact terminal
+
+Keep the approved one-line editing and 5.5-second duration. Reduce the terminal
+to 1456×235 and place Superpowers below it at 112px (3.5×), with its version
+at 136px (4×). Staggered perspective digit rolls, a 12% pop and a soft green
+halo emphasize the upgrade. The package group still disappears on removal.
+The entire verified v31 soundtrack is reused byte-for-byte; all sixteen
+narration clips and their timing remain unchanged.
+
+Verified v32: `out/uap-product-film-v32.mp4`, 2803 frames / 93.433 seconds,
+1920×1080 at 30 fps. Full decode, source/input hashes, encoded version-frame
+review and static final 90 frames passed. Audio: -16.19 LUFS / -2.11 dBTP.
+See `revisions/v32.json`, `out/assembly-receipt.json` and
+`out/audio-reuse-receipt.json` for provenance.
