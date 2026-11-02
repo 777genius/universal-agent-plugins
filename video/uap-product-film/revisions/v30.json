@@ -1,0 +1,40 @@
+{
+  "sha256": "ae89ebd486b8a11d6ccda3307e14bac4c377c950a357e9f3eb183ff62ac73c67",
+  "bytes": 28412819,
+  "frames": 2863,
+  "seconds": 95.43333333333334,
+  "fullDecode": "PASS",
+  "sourceAndInputHashes": "PASS",
+  "staticFinalFrames": 90,
+  "staticTailWorstMeanGrayDifference": 0.0005941358024691358,
+  "loudnessLUFS": -16.2,
+  "truePeakDBTP": -1.9,
+  "revision": 30,
+  "sourceCommit": "43bd80685",
+  "artifact": "out/uap-product-film-v30.mp4",
+  "resolution": "1920x1080",
+  "fps": 30,
+  "scene": {
+    "id": "manage",
+    "fromFrame": 1939,
+    "durationFrames": 225,
+    "seconds": 7.5,
+    "commands": [
+      "agentplugins update superpowers",
+      "agentplugins remove superpowers"
+    ],
+    "versions": [
+      "6.4.2",
+      "7.0.0"
+    ]
+  },
+  "unchangedNarrationClipsFromV29": 15,
+  "newNarration": "Zara / Eleven v4, approved voice, matched gain and action timing",
+  "renderMethod": "Verified v29 shots reused outside the freshly rendered 225-frame insertion; complete soundtrack freshly rendered for all sixteen scenes.",
+  "assemblyReceipt": "out/assembly-receipt.json",
+  "encodedKeyframesReviewed": [
+    "update-version-complete",
+    "remove-complete"
+  ],
+  "publication": "Local owner review artifact; no Mux or landing update"
+}

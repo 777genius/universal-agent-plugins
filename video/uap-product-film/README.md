@@ -257,3 +257,21 @@ Verified v29: `out/uap-product-film-v29.mp4`, 2638 frames / 87.933 seconds,
 1920×1080 at 30 fps. Full decode, source/input hashes, static final 90 frames,
 and encoded frame review passed. Audio: −16.19 LUFS / −2.15 dBTP.
 Source checkpoint: `57770f6b`; artifact details: `revisions/v29.json`.
+
+## Revision 30 — update and remove in 7.5 seconds
+
+After Skills, type `agentplugins update superpowers`, change Superpowers
+6.4.2 to 7.0.0 beside its name, then type `agentplugins remove superpowers`.
+The package fades out and Removed confirms the result. The new Zara narration
+retains its natural rate; a measured pause aligns the second action.
+All fifteen earlier narration clips remain byte-identical to v29.
+
+Verified v30: `out/uap-product-film-v30.mp4`, 2863 frames / 95.433 seconds,
+1920×1080 at 30 fps. Full decode, source/input hashes, encoded frame review and
+static final 90 frames passed. Audio: −16.20 LUFS / −1.90 dBTP.
+Verified v29 shots are reused outside the new interstitial; the complete
+soundtrack was rendered for the new timeline. Assembly provenance is retained
+in `out/assembly-receipt.json`; details are in `revisions/v30.json`.
+
+Real release tags: https://github.com/obra/superpowers/releases/tag/v6.4.2 and
+https://github.com/obra/superpowers/releases/tag/v7.0.0.
