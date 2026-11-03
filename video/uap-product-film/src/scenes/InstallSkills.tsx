@@ -5,7 +5,7 @@ import {C, Check, DecorativeGlyph, ease, Eyebrow, Logo, mix, Pointer, Reveal, Te
 import {SignalRing, SurfaceSweep} from './SceneAccents';
 
 const PLUGIN_ROWS = [
-  {name: 'marketing-kit', icon: 'logo.svg'},
+  {name: 'marketing-kit', icon: 'uap-logo-v34.svg'},
   {name: 'HubSpot', icon: 'hubspot.svg'},
   {name: 'Notion', icon: 'notion.svg'},
   {name: 'Figma', icon: 'figma.svg'},

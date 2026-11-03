@@ -35,23 +35,23 @@ function ProjectRow({frame, index}: {frame: number; index: number}) {
   const shown = ease(frame, 3 + index * 4, 18 + index * 4);
   const result = ease(frame, 105 + index * 4, 135);
   const transfer = ease(frame, project.depart, project.land);
-  const from = {x: SOURCE_LEFT + 28 + PAIR_WIDTH / 2, y: project.y + 239};
-  const to = {x: DEST_LEFT + 28 + PAIR_WIDTH / 2, y: project.y + 114};
-  const curve: Curve = [from, {x: 650, y: project.y + 245}, {x: 980, y: project.y + 106}, to];
+  const from = {x: SOURCE_LEFT + 28 + PAIR_WIDTH / 2, y: project.y + 204};
+  const to = {x: DEST_LEFT + 28 + PAIR_WIDTH / 2, y: project.y + 204};
+  const curve: Curve = [from, {x: 650, y: project.y + 160}, {x: 980, y: project.y + 160}, to];
   const point = curvePoint(curve, transfer);
   const flying = ease(frame, project.depart - 2, project.depart + 3) * (1 - ease(frame, project.land - 1, project.land + 4));
   return <>
-    <div style={{position: 'absolute', left: SOURCE_LEFT, top: project.y, width: 660, height: 310,
+    <div style={{position: 'absolute', left: SOURCE_LEFT, top: project.y, width: 720, height: 310,
       borderRadius: 20, border: `1px solid ${project.color}4d`, background: 'linear-gradient(135deg,#142033,#0b111c)',
       opacity: shown, transform: `translateY(${(1 - shown) * 18}px)`}}>
       <div style={{position: 'absolute', left: 28, top: 23, display: 'flex', alignItems: 'center', gap: 16,
-        fontSize: 34, fontWeight: 600}}><Folder color={project.color}/>{project.name}</div>
-      <div style={{position: 'absolute', left: 28, right: 28, top: 111, display: 'flex', alignItems: 'center', gap: 18}}>
+        fontSize: 28, fontWeight: 500}}><Folder color={project.color}/><span className="mono">~/work/{project.name}</span></div>
+      <div style={{position: 'absolute', left: 28, right: 28, top: 100, display: 'flex', alignItems: 'center', gap: 18}}>
         <DecorativeGlyph kind="plugin" size={39} color={project.color}/>
         <div style={{fontSize: 31, fontWeight: 500}}>Superpowers</div>
         <div className="mono" style={{fontSize: 34, color: project.color, marginLeft: 0}}>{project.version}</div>
       </div>
-      <PairedFiles color={project.color} style={{left: 28, top: 215}}/>
+      <PairedFiles color={project.color} style={{left: 28, top: 180}}/>
     </div>
 
     <div style={{position: 'absolute', left: DEST_LEFT, top: project.y, width: 720, height: 310,
@@ -59,21 +59,20 @@ function ProjectRow({frame, index}: {frame: number; index: number}) {
       background: 'linear-gradient(135deg,#111b2b,#0b111c)', opacity: shown,
       transform: `translateY(${(1 - shown) * 18}px)`, boxShadow: `0 0 ${Math.sin(result * Math.PI) * 28}px #b8e8ad22`}}>
       <div style={{position: 'absolute', left: 28, right: 28, top: 23, display: 'flex', alignItems: 'center', gap: 16,
-        fontSize: 34, fontWeight: 600}}><Folder color={project.color}/>{project.name}
-        <span className="mono" style={{marginLeft: 'auto', fontSize: 24, fontWeight: 400, color: C.muted}}>~/work/{project.name}</span>
+        fontSize: 28, fontWeight: 500}}><Folder color={project.color}/><span className="mono">~/work/{project.name}</span>
       </div>
-      <div className="mono" style={{position: 'absolute', left: 28, right: 28, top: 164, height: 52, padding: '7px 14px',
-        border: '1px solid #c6d6ff26', borderRadius: 7, background: '#080c13', fontSize: 31, lineHeight: 1.2, whiteSpace: 'nowrap',
+      <div className="mono" style={{position: 'absolute', left: 28, right: 28, top: 244, height: 46, padding: '7px 14px',
+        border: '1px solid #c6d6ff26', borderRadius: 7, background: '#080c13', fontSize: 28, lineHeight: 1.1, whiteSpace: 'nowrap',
         opacity: ease(frame, 73, 77)}}>
         <span style={{color: C.cyan, marginRight: 12}}>$</span>
         <TypedCommand frame={frame} start={75} duration={30} text="agentplugins install"/>
       </div>
-      <div style={{position: 'absolute', left: 28, right: 28, top: 244, display: 'flex', alignItems: 'center', gap: 14,
-        fontSize: 30, color: C.green, opacity: result}}>
-        <StatusMark size={26}/><span>Superpowers</span>
+      <div style={{position: 'absolute', left: 28, right: 28, top: 100, display: 'flex', alignItems: 'center', gap: 18,
+        fontSize: 31, fontWeight: 500, color: C.green, opacity: result}}>
+        <StatusMark size={39}/><span>Superpowers</span>
         <span className="mono" style={{fontSize: 34, marginLeft: 0}}>{project.version}</span>
       </div>
-      <PairedFiles color={project.color} style={{left: 28, top: 90, opacity: ease(frame, project.land, project.land + 4)}}/>
+      <PairedFiles color={project.color} style={{left: 28, top: 180, opacity: ease(frame, project.land, project.land + 4)}}/>
     </div>
     <CurveLine curve={curve} progress={transfer} color={project.color} opacity={flying * .55}/>
     <CurvePackets curve={curve} progress={transfer} color={project.color} opacity={flying}/>

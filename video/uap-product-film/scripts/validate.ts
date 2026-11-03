@@ -54,7 +54,7 @@ assert.throws(() => assertManifest({clips: [{scene: 'restore', file: 'audio/test
 // The command voice prelaps its scene but never overlaps preceding narration.
 const catalog = sceneTiming(schedule, 'discover');
 const command = sceneTiming(schedule, 'command');
-assert.equal(sceneTiming(createSchedule(), 'command').voiceOffset, -27);
+assert.equal(sceneTiming(createSchedule(), 'command').voiceOffset, -12);
 if (catalog.voice && command.voice) {
   const catalogVoiceEnd = catalog.from + catalog.voiceOffset + Math.ceil(catalog.voice.durationSeconds * FPS);
   assert.ok(command.from + command.voiceOffset >= catalogVoiceEnd, 'Command narration overlaps catalog narration.');

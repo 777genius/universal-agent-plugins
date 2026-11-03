@@ -47,7 +47,7 @@ export function Background({frame, still = false, hue = 0, energy = 0}: {frame: 
   </AbsoluteFill>;
 }
 
-export function Logo({file = 'logo.svg', size = 88, style}: {file?: string; size?: number; style?: CSSProperties}) {
+export function Logo({file = 'uap-logo-v34.svg', size = 88, style}: {file?: string; size?: number; style?: CSSProperties}) {
   return <Img src={staticFile(`assets/${file}`)} style={{width: size, height: size,
     objectFit: 'contain', flexShrink: 0, ...style}}/>;
 }

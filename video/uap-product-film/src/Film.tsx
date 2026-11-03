@@ -73,7 +73,7 @@ function Soundtrack({audio, schedule}: {audio: AudioManifest; schedule: readonly
   return <>
     {schedule.map((scene) => scene.voice && <Sequence key={scene.id}
       from={scene.from + scene.voiceOffset} durationInFrames={Math.ceil(scene.voice.durationSeconds * FPS) + 1}>
-      <Audio src={staticFile(scene.voice.file)} volume={1}/>
+      <Audio src={staticFile(scene.voice.file)} volume={scene.id === 'command' ? .8 : 1}/>
     </Sequence>)}
     {audio.music && <Audio src={staticFile(audio.music)} volume={musicVolume}/>}
     {audio.sfx?.notification && <Sequence from={eventFrame(notificationScene, VISUAL_CUES.notification)} durationInFrames={45}>
@@ -104,7 +104,7 @@ export function ProductFilm({audio, requireVoice}: FilmProps) {
   return <AbsoluteFill className="film">
     <FontReady/>
     {frame < finalFrom && <Background frame={frame} hue={hue} energy={energy}/>}
-    {frame < finalFrom && <Atmosphere frame={frame}/>}
+    {frame < finalFrom && <Atmosphere frame={frame} schedule={schedule}/>}
     {schedule.map((timing) => <Sequence key={timing.id} from={timing.from}
       durationInFrames={timing.duration} name={`${timing.id}. ${timing.name}`}>
       <Scene timing={timing}/>

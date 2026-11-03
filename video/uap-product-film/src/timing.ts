@@ -27,7 +27,7 @@ export type SceneTiming = {
 export const SCENE_DEFINITIONS = [
   {id: 'ecosystem', name: 'Ecosystem', baseDuration: 180, seconds: 5.5, voiceOffset: 6},
   {id: 'discover', name: 'Discover', baseDuration: 360, seconds: 4.6, voiceOffset: 6},
-  {id: 'command', name: 'One command', baseDuration: 180, seconds: 5, voiceOffset: -27},
+  {id: 'command', name: 'One command', baseDuration: 180, seconds: 5, voiceOffset: -12},
   {id: 'choose', name: 'Choose targets', baseDuration: 210, seconds: 3.5, voiceOffset: -36},
   {id: 'plan', name: 'Install plan', baseDuration: 300, seconds: 2.4, voiceOffset: 6},
   {id: 'progress', name: 'Individual results', baseDuration: 300, seconds: 2.9, voiceOffset: -12},
@@ -137,7 +137,7 @@ export function assertManifest(value: unknown): asserts value is AudioManifest {
     // Approved prelaps: command during catalog morph, detection as its panel appears,
     // and dependencies after progress speech ends. assertSchedule forbids speech overlap.
     if (c.offsetFrames !== undefined && (!Number.isInteger(c.offsetFrames) ||
-      (c.offsetFrames < 0 && !((id === 'command' && c.offsetFrames === -27) || (id === 'choose' && c.offsetFrames === -36) || (id === 'dependencies' && c.offsetFrames === -3) || (id === 'progress' && c.offsetFrames === -12)))))
+      (c.offsetFrames < 0 && !((id === 'command' && (c.offsetFrames === -27 || c.offsetFrames === -12)) || (id === 'choose' && c.offsetFrames === -36) || (id === 'dependencies' && c.offsetFrames === -3) || (id === 'progress' && c.offsetFrames === -12)))))
       throw new Error('Voice offset must be nonnegative, except command (-27), choose (-36) and dependencies (-3) prelaps.');
     if (c.sceneDurationFrames !== undefined && (!Number.isInteger(c.sceneDurationFrames) || c.sceneDurationFrames < 1))
       throw new Error('Frozen scene duration must be a positive frame count.');

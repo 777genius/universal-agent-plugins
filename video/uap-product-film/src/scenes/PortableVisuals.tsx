@@ -5,8 +5,8 @@ import {C, DecorativeGlyph, ease, Logo} from '../visuals';
 import {SignalRing} from './SceneAccents';
 
 export const DEMO_PACKAGES = [
-  {id: 'marketing-kit', name: 'marketing-kit', icon: 'logo.svg', version: '0.1.0', tint: C.violet},
-  {id: 'super-designer-plugin', name: 'Web Design Kit', icon: 'logo.svg', version: '1.0.0', tint: C.cyan},
+  {id: 'marketing-kit', name: 'marketing-kit', icon: 'uap-logo-v34.svg', version: '0.1.0', tint: C.violet},
+  {id: 'super-designer-plugin', name: 'Web Design Kit', icon: 'uap-logo-v34.svg', version: '1.0.0', tint: C.cyan},
   {id: 'playwright', name: 'Playwright', icon: 'playwright.svg', version: '0.0.80', tint: C.green},
   {id: 'hubspot-crm', name: 'HubSpot', icon: 'hubspot.svg', version: '0.1.0', tint: '#ff9875'},
   {id: 'notion', name: 'Notion', icon: 'notion.svg', version: '0.1.0', tint: '#dbe2f1'},

@@ -101,7 +101,7 @@ export const NARRATION: Record<SceneId, string> = {
 };
 
 export const REQUIRED_ASSETS = [
-  'logo.svg', 'logo.png', 'agent-notifications-logo.png',
+  'uap-logo-v34.svg', 'logo.png', 'agent-notifications-logo.png',
   'device-laptop.png', 'device-desktop.png',
   'os-apple.svg', 'os-linux.svg', 'os-windows.svg',
   'landing-icon.svg', 'context7.svg', 'googlechrome.svg', 'atlassian.svg', 'playwright.svg',

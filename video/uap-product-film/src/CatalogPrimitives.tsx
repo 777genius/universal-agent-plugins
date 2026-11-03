@@ -2,10 +2,10 @@ import React from 'react';
 import {C, Logo} from './visuals';
 
 export const CATALOG = [
-  {name: 'marketing-kit', icon: 'logo.svg', description: 'Campaign planning with Notion, HubSpot and Playwright.', component: 'Skills', trust: 'Reviewed'},
+  {name: 'marketing-kit', icon: 'uap-logo-v34.svg', description: 'Campaign planning with Notion, HubSpot and Playwright.', component: 'Skills', trust: 'Reviewed'},
   {name: 'HubSpot CRM', icon: 'hubspot.svg', description: 'Connect your leads, contacts and CRM context.', component: 'MCP', trust: 'Reviewed'},
-  {name: 'marketing-cro', icon: 'logo.svg', description: 'Conversion optimization and marketing messaging.', component: 'Skills', trust: 'Community'},
-  {name: 'Marketing, SEO & Growth', icon: 'logo.svg', description: 'Marketing and growth skills from Agentic Awesome Skills.', component: 'Skills', trust: 'Community'},
+  {name: 'marketing-cro', icon: 'uap-logo-v34.svg', description: 'Conversion optimization and marketing messaging.', component: 'Skills', trust: 'Community'},
+  {name: 'Marketing, SEO & Growth', icon: 'uap-logo-v34.svg', description: 'Marketing and growth skills from Agentic Awesome Skills.', component: 'Skills', trust: 'Community'},
   {name: 'Chrome DevTools', icon: 'googlechrome.svg', description: 'Inspect, debug, and automate Chrome.', component: 'MCP', trust: 'Reviewed'},
   {name: 'Context7', icon: 'context7.svg', description: 'Current documentation for your agents.', component: 'MCP', trust: 'Reviewed'},
 ] as const;
