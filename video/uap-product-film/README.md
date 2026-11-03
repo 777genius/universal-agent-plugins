@@ -303,3 +303,18 @@ Verified v32: `out/uap-product-film-v32.mp4`, 2803 frames / 93.433 seconds,
 review and static final 90 frames passed. Audio: -16.19 LUFS / -2.11 dBTP.
 See `revisions/v32.json`, `out/assembly-receipt.json` and
 `out/audio-reuse-receipt.json` for provenance.
+
+## Revision 33 — clear installation and visible removal
+
+Keep the scope note fixed below the terminal throughout installation. Simplify
+the agent picker and omit repeated IDs and demonstration-package labels. Start
+progress narration 18 frames earlier and finish the last bar roughly half a
+second before the cut. Use restrained file syntax colors and tighter package
+spacing to keep Context7 clear of the animated compact files. Move management
+immediately after project versions; shrink and arc the package into an opening
+trash can. All sixteen recorded voice assets retain their original speech rate.
+
+Verified v33: `out/uap-product-film-v33.mp4`, 2797 frames / 93.233 seconds,
+1920×1080 at 30 fps. Full decode, source/input hashes, encoded layout review
+and static final 90 frames passed. Audio: -16.17 LUFS / -2.15 dBTP.
+See `revisions/v33.json` and `out/assembly-receipt.json`.
