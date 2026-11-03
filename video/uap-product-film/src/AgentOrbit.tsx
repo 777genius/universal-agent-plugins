@@ -41,7 +41,7 @@ export function AgentOrbit({frame}: {frame: number}) {
       </div>
       <span className="hero-agent-field__hub" style={{opacity: ease(frame, 2, 15),
         transform: `translate(-50%,-50%) translateZ(${12 + (1 - reveal) * 55}px) rotateY(${(1 - reveal) * -55}deg) scale(${.6 + .4 * enter(frame, 0, 34)})`,
-        boxShadow: `0 0 ${36 + Math.sin(frame / 22) * 9}px #81dfef22`}}><Logo file="landing-icon.svg" size={76}/></span>
+        boxShadow: `0 0 ${36 + Math.sin(frame / 22) * 9}px #81dfef22`}}><Logo file="uap-logo-v34.svg" size={76}/></span>
     </div>
   </div>;
 }
