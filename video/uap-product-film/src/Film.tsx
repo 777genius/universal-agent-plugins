@@ -20,6 +20,7 @@ import {Creators} from './scenes/Creators';
 import {Notifications} from './scenes/Notifications';
 import {FinalSlate} from './scenes/Finale';
 import {Atmosphere, EditorialTransitions, SceneCamera} from './MotionDesign';
+import {InstallScope} from './scenes/InstallScope';
 import './style.css';
 
 export type FilmProps = {audio: AudioManifest; requireVoice: boolean};
@@ -109,6 +110,7 @@ export function ProductFilm({audio, requireVoice}: FilmProps) {
       <Scene timing={timing}/>
     </Sequence>)}
     <EditorialTransitions frame={frame} schedule={schedule}/>
+    {(['command', 'choose', 'plan', 'progress'].includes(timing.id) || (timing.id === 'discover' && visualFrame(local, timing) >= 320)) && <InstallScope/>}
     <Soundtrack audio={audio} schedule={schedule}/>
   </AbsoluteFill>;
 }

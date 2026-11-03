@@ -75,7 +75,7 @@ export const FIXTURE = {
 // Scene identity stays stable when scenes are inserted or display copy changes.
 export const SCENE_IDS = [
   'ecosystem', 'discover', 'command', 'choose', 'plan', 'progress',
-  'dependencies', 'save', 'export', 'restore', 'projectRestore', 'skills', 'manage', 'creators', 'notifications', 'finale',
+  'dependencies', 'save', 'export', 'restore', 'projectRestore', 'manage', 'skills', 'creators', 'notifications', 'finale',
 ] as const;
 export type SceneId = typeof SCENE_IDS[number];
 export const LEGACY_SCENE_IDS: readonly SceneId[] = [

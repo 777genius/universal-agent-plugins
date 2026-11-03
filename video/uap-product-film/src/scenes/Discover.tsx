@@ -4,7 +4,6 @@ import {HERO_COMMAND} from '../data';
 import {CATALOG, CatalogCard, CatalogSelect, CatalogTabs} from '../CatalogPrimitives';
 import {C, DecorativeGlyph, ease, Eyebrow, FlowLabel, Logo, mix, Pointer, Reveal, TerminalChrome, TypedCommand} from '../visuals';
 
-import {InstallScope} from './InstallScope';
 import {SignalRing, SurfaceSweep} from './SceneAccents';
 
 export function Discover({frame}: {frame: number}) {
@@ -76,7 +75,6 @@ export function Discover({frame}: {frame: number}) {
         whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline', gap: 23, opacity: command}}>
         <span style={{color: C.cyan}}>$</span><span><TypedCommand frame={frame} start={277} duration={78} text={HERO_COMMAND}/></span>
       </div>
-      <InstallScope opacity={ease(frame, 320, 345)}/>
     </Reveal>
     <div style={{position: 'absolute', left: 96, top: 119, opacity: ease(frame, 282, 316)}}>
       <Eyebrow>From discovery to your agents</Eyebrow>

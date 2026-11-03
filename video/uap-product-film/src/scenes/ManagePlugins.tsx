@@ -39,8 +39,8 @@ export function ManagePlugins({frame}: {frame: number}) {
     : removal.slice(0, Math.round(removal.length * progress(79, 105)));
   const editing = frame < 29 || (frame >= 66 && frame <= 105);
   const updated = ease(frame, 36, 44);
-  const remove = ease(frame, 116, 127);
-  const removed = ease(frame, 127, 135);
+  const remove = ease(frame, 108, 135);
+  const removed = ease(frame, 135, 142);
   const exit = 1 - ease(frame, 159, 165);
   return <AbsoluteFill style={{opacity: exit}}>
     <Reveal frame={frame} duration={10} style={{position: 'absolute', left: 96, top: 78}}>
@@ -66,11 +66,19 @@ export function ManagePlugins({frame}: {frame: number}) {
     </div>
     <div style={{position: 'absolute', left: 96, top: 640, width: 1728, height: 210,
       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 48,
-      opacity: ease(frame, 1, 10) * (1 - remove),
-      transform: `translateY(${remove * 18}px) scale(${1 - remove * .08})`}}>
+      opacity: ease(frame, 1, 10) * (1 - ease(remove, .82, 1)),
+      transform: `translate(${remove * 610}px, ${remove * 100 - Math.sin(remove * Math.PI) * 150}px) scale(${1 - remove * .96}) rotate(${remove * 18}deg)`}}>
       <DecorativeGlyph kind="plugin" size={84} color={updated > 0 ? C.green : C.violet}/>
       <span style={{fontSize: 112, fontWeight: 600, letterSpacing: '-.045em', lineHeight: 1.05}}>Superpowers</span>
       <RollingVersion frame={frame}/>
+    </div>
+    <div style={{position: 'absolute', left: 1490, top: 790, width: 160, height: 170,
+      color: C.muted, opacity: ease(frame, 96, 106), transform: `scale(${1 + .12 * Math.sin(Math.PI * ease(frame, 132, 150))})`}}>
+      <svg viewBox="0 0 120 130" width="140" height="150" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M30 40l6 77h48l6-77" fill="#101624"/>
+        <path d="M25 34h70M45 32v-9h30v9" style={{transformOrigin: '28px 34px', transform: `rotate(${-38 * Math.sin(Math.PI * ease(frame, 104, 139))}deg)`}}/>
+        <path d="M50 54v44M70 54v44"/>
+      </svg>
     </div>
   </AbsoluteFill>;
 }

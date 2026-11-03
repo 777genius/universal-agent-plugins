@@ -103,7 +103,6 @@ export function DependencyGraph({frame, versions = false}: {frame: number; versi
         padding: 25, borderRadius: 20, opacity: reveal, transform: `translateX(${(1 - reveal) * -28}px)`}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 16}}><DecorativeGlyph kind={index === 0 ? 'plugin' : 'code'} size={43} color={item.tint}/>
           <div style={{fontSize: 32, fontWeight: 600, letterSpacing: -.8}}>{item.name}</div></div>
-        <div style={{color: C.muted, fontSize: 21, marginTop: 12}}>Demonstration package</div>
         <div style={{marginTop: 17, display: 'flex', alignItems: 'center', gap: 9, fontSize: 23, color: done ? C.green : item.tint}}>
           {done && <StatusMark/>}{done ? 'Installed' : installing ? 'Installing…' : 'Dependencies included'}</div>
         <div style={{marginTop: 12, height: 8, borderRadius: 4, background: '#aebdff16', overflow: 'hidden'}}>
@@ -160,7 +159,7 @@ export function FileCard({kind, frame = 200, from = 0, compact = false, compactn
       opacity: 1 - ease(p, 0, .45)}}>{kind === 'toml' ? 'Plugins + agents' : 'Exact versions'}</div>
     {p < 1 && <div style={{opacity: 1 - ease(p, 0, .55)}}>
       <div className="mono" style={{padding: '22px 26px', fontSize: 18, lineHeight: '27px', whiteSpace: 'pre'}}>
-        {lines.map((line, i) => <div key={i} style={{color: i < 2 ? '#ced9ee' : color, opacity: ease(frame, from, from + 12)}}>{line || ' '}</div>)}
+        {lines.map((line, i) => <div key={i} style={{color: line.trim().startsWith('[') || line.includes('packages') ? color : '#c6d0e3', opacity: ease(frame, from, from + 12)}}>{line || ' '}</div>)}
       </div>
     </div>}
   </div>;
@@ -240,7 +239,7 @@ export function PackageGrid({frame = 300, installedFrom = 0, pins = true, pinOpa
     </div>;
   })}</div>;
   // Wide screens: one row per package, name and pinned version spread across the full column.
-  return <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '47px 40px'}}>{DEMO_PACKAGES.map((item, i) => {
+  return <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '35px 40px'}}>{DEMO_PACKAGES.map((item, i) => {
     const done = ease(frame, installedFrom + i * 4, installedFrom + i * 4 + 12);
     return <div key={item.id} style={{display: 'flex', alignItems: 'center', gap: 9, height: 30,
       opacity: done, transform: `translateY(${(1 - done) * 10}px)`}}>

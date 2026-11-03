@@ -19,8 +19,7 @@ export function ChoosePanel({frame}: {frame: number}) {
   const press = (frame >= 100 && frame <= 108) || (frame >= 150 && frame <= 158);
   return <div style={{padding: '40px 52px 0'}}>
     <div style={{display: 'flex', alignItems: 'baseline', gap: 27}}>
-      <div style={{fontSize: 41, fontWeight: 600, letterSpacing: -1.2}}>Detected clients</div>
-      <div className="muted" style={{fontSize: 26}}>3 installed clients · auto-detected</div>
+      <div style={{fontSize: 41, fontWeight: 600, letterSpacing: -1.2}}>Choose your agents</div>
     </div>
     <div className="mono" style={{fontSize: 28, color: '#b9b3dc', marginTop: 15}}>Choose targets (all selected by default)</div>
     <div style={{marginTop: 23, display: 'flex', flexDirection: 'column', gap: 11, position: 'relative'}}>
@@ -35,7 +34,6 @@ export function ChoosePanel({frame}: {frame: number}) {
           <Check selected={selected} size={34}/>
           <Logo file={client.icon} size={48}/>
           <div style={{fontSize: 37, fontWeight: 500}}>{client.name}</div>
-          <span className="mono muted" style={{fontSize: 25, marginLeft: 'auto'}}>{client.id}</span>
         </div>;
       })}
       <span className="mono" style={{position: 'absolute', left: 25, top: arrow * ROW_STEP + 37,

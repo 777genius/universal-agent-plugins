@@ -3,7 +3,6 @@ import {AbsoluteFill} from 'remotion';
 import {HERO_COMMAND} from '../data';
 import {C, ease, Eyebrow, FlowLabel, mix, TerminalChrome, TypedCommand} from '../visuals';
 import {ChoosePanel} from './Choose';
-import {InstallScope} from './InstallScope';
 
 export function Command({frame}: {frame: number}) {
   const shift = ease(frame, 96, 146);
@@ -23,7 +22,6 @@ export function Command({frame}: {frame: number}) {
         <span style={{color: C.cyan}}>$</span>
         <span style={{whiteSpace: 'nowrap'}}><TypedCommand frame={frame} start={0} duration={0} text={HERO_COMMAND}/></span>
       </div>
-      <InstallScope opacity={1 - ease(frame, 90, 110)}/>
       <div style={{opacity: panel}}>
         <ChoosePanel frame={0}/>
       </div>

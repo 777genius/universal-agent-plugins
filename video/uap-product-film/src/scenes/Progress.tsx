@@ -3,7 +3,7 @@ import {AbsoluteFill} from 'remotion';
 import {CLIENTS, type Client} from '../data';
 import {C, Check, ease, Eyebrow, FlowLabel, Logo, mix, Reveal, TerminalChrome} from '../visuals';
 
-const FINISH = [95, 132, 167] as const;
+const FINISH = [128, 178, 245] as const;
 const STATES = ['Preparing', 'Configuring', 'Installing'] as const;
 export const PROGRESS_BOUNDS = {left: 96, top: 281, width: 1728, height: 684} as const;
 
@@ -62,17 +62,13 @@ export function ProgressTerminal({frame, contentOpacity = 1, style}: {
 }
 
 export function Progress({frame}: {frame: number}) {
-  const exit = ease(frame, 275, 300);
+  const exit = ease(frame, 290, 300);
   return <AbsoluteFill style={{opacity: 1 - exit, transform: `translateX(${-exit * 40}px)`}}>
     <Reveal frame={frame} from={4} duration={18} style={{position: 'absolute', left: 96, top: 78}}>
       <Eyebrow>marketing-kit · 3 selected clients</Eyebrow>
       <h1 className="headline" style={{fontSize: 75, marginTop: 25}}>A clear result for each agent</h1>
     </Reveal>
     <ProgressTerminal frame={frame} style={{position: 'absolute', ...PROGRESS_BOUNDS}}/>
-    <Reveal frame={frame} from={24} duration={22} distance={12}
-      style={{position: 'absolute', left: 96, top: 992, display: 'flex', alignItems: 'center', gap: 18}}>
-      <Logo size={31}/><span style={{fontSize: 27, color: C.muted}}>Install · Update · Remove</span>
-    </Reveal>
     <FlowLabel/>
   </AbsoluteFill>;
 }

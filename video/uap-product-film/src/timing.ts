@@ -30,14 +30,14 @@ export const SCENE_DEFINITIONS = [
   {id: 'command', name: 'One command', baseDuration: 180, seconds: 5, voiceOffset: -27},
   {id: 'choose', name: 'Choose targets', baseDuration: 210, seconds: 3.5, voiceOffset: -36},
   {id: 'plan', name: 'Install plan', baseDuration: 300, seconds: 2.4, voiceOffset: 6},
-  {id: 'progress', name: 'Individual results', baseDuration: 300, seconds: 3.1, voiceOffset: 6},
+  {id: 'progress', name: 'Individual results', baseDuration: 300, seconds: 2.9, voiceOffset: -12},
   {id: 'dependencies', name: 'Automatic dependencies', baseDuration: 240, seconds: 6.2, voiceOffset: 15},
   {id: 'save', name: 'Saved automatically', baseDuration: 150, seconds: 4.6, voiceOffset: 6},
   {id: 'export', name: 'Export two files', baseDuration: 120, seconds: 4, voiceOffset: 6},
   {id: 'restore', name: 'Restore the same versions', baseDuration: 300, seconds: 8, voiceOffset: 6},
   {id: 'projectRestore', name: 'Project-specific versions across teammates', baseDuration: 210, seconds: 7, voiceOffset: 6},
-  {id: 'skills', name: 'Install skills', baseDuration: 300, seconds: 9.5, voiceOffset: 6},
   {id: 'manage', name: 'Update and remove plugins', baseDuration: 165, seconds: 5.5, voiceOffset: 21},
+  {id: 'skills', name: 'Install skills', baseDuration: 300, seconds: 9.5, voiceOffset: 6},
   {id: 'creators', name: 'Build plugins and integrate UAP', baseDuration: 540, seconds: 9, voiceOffset: 6},
   {id: 'notifications', name: 'Agent Notifications', baseDuration: 390, seconds: 9.5, voiceOffset: 6},
   {id: 'finale', name: 'Find your next plugin', baseDuration: 150, seconds: 4.8, voiceOffset: 0},
@@ -137,7 +137,7 @@ export function assertManifest(value: unknown): asserts value is AudioManifest {
     // Approved prelaps: command during catalog morph, detection as its panel appears,
     // and dependencies after progress speech ends. assertSchedule forbids speech overlap.
     if (c.offsetFrames !== undefined && (!Number.isInteger(c.offsetFrames) ||
-      (c.offsetFrames < 0 && !((id === 'command' && c.offsetFrames === -27) || (id === 'choose' && c.offsetFrames === -36) || (id === 'dependencies' && c.offsetFrames === -3)))))
+      (c.offsetFrames < 0 && !((id === 'command' && c.offsetFrames === -27) || (id === 'choose' && c.offsetFrames === -36) || (id === 'dependencies' && c.offsetFrames === -3) || (id === 'progress' && c.offsetFrames === -12)))))
       throw new Error('Voice offset must be nonnegative, except command (-27), choose (-36) and dependencies (-3) prelaps.');
     if (c.sceneDurationFrames !== undefined && (!Number.isInteger(c.sceneDurationFrames) || c.sceneDurationFrames < 1))
       throw new Error('Frozen scene duration must be a positive frame count.');

@@ -17,12 +17,12 @@ assertSchedule(schedule);
 // Independent edit contract: original scenes surround the new dependencies/transfer sequence.
 assert.deepEqual(schedule.map(scene => scene.id), [
   'ecosystem', 'discover', 'command', 'choose', 'plan', 'progress',
-  'dependencies', 'save', 'export', 'restore', 'projectRestore', 'skills', 'manage', 'creators', 'notifications', 'finale',
+  'dependencies', 'save', 'export', 'restore', 'projectRestore', 'manage', 'skills', 'creators', 'notifications', 'finale',
 ]);
-assert.equal(totalFrames(createSchedule()), 2766, 'The v31 timeline keeps the command interstitial to 5.5 seconds.');
-assert.equal(sceneTiming(createSchedule(), 'progress').duration, 93);
+assert.equal(totalFrames(createSchedule()), 2760, 'The v33 timeline keeps the command interstitial to 5.5 seconds.');
+assert.equal(sceneTiming(createSchedule(), 'progress').duration, 87);
 assert.equal(sceneTiming(schedule, 'manage').duration, 165, 'The command interstitial must remain exactly 5.5 seconds.');
-assert.equal(sceneTiming(schedule, 'manage').from, sceneTiming(schedule, 'skills').from + sceneTiming(schedule, 'skills').duration);
+assert.equal(sceneTiming(schedule, 'manage').from, sceneTiming(schedule, 'projectRestore').from + sceneTiming(schedule, 'projectRestore').duration);
 assert.equal(sceneTiming(createSchedule(), 'dependencies').voiceOffset, 15);
 assert.equal(sceneTiming(schedule, 'notifications').baseDuration, 390);
 assert.ok(sceneTiming(schedule, 'finale').duration >= 90);
@@ -37,8 +37,8 @@ assertSchedule(expanded);
 const restore = sceneTiming(expanded, 'restore');
 assert.ok(restore.duration >= 17.5 * FPS + restore.voiceOffset);
 assert.equal(sceneTiming(expanded, 'projectRestore').from, restore.from + restore.duration);
-assert.equal(sceneTiming(expanded, 'skills').from, sceneTiming(expanded, 'projectRestore').from + sceneTiming(expanded, 'projectRestore').duration);
-assert.ok(totalFrames(expanded) > 2766);
+assert.equal(sceneTiming(expanded, 'manage').from, sceneTiming(expanded, 'projectRestore').from + sceneTiming(expanded, 'projectRestore').duration);
+assert.ok(totalFrames(expanded) > 2760);
 
 // The approved nine-clip input cannot shift creators/notifications/finale into inserted scenes.
 const legacy: AudioManifest = {clips: [7, 8, 9].map(scene => ({scene, file: 'audio/test.wav', durationSeconds: 1}))};
