@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "sha256": "cd84c65bfd091502851cee9f94a1f067aae42fb6a1738bedef4cd145fe8e1685",
+  "bytes": 26152087,
+  "frames": 2797,
+  "seconds": 93.23333333333333,
+  "fullDecode": "PASS",
+  "sourceAndInputHashes": "PASS",
+  "staticFinalFrames": 90,
+  "staticTailWorstMeanGrayDifference": 0.0009336419753086419,
+  "loudnessLUFS": -16.16,
+  "truePeakDBTP": -1.91,
+  "audioStreamIdenticalToVerifiedMaster": true,
+  "baseVerification": "e2e-first-pass.json",
+  "baseSha256": "fbac0675c3db4dec689e3d95a70144c9671056ebcff1f5c3a3238c3d946ef9b3",
+  "patchSha256": "f6a8e93f2b54834d9f7ec000526d6084ae20fe512c7206714bade030ed494f6a",
+  "patchFrames": [
+    0,
+    185
+  ],
+  "revision": 34,
+  "sourceCommit": "f609a5720",
+  "artifact": "out/uap-product-film-v34.mp4",
+  "publication": "Local owner review only",
+  "voice": {
+    "scene": "command",
+    "gain": 0.8,
+    "delaySeconds": 0.5,
+    "startFrame": 312
+  },
+  "logo": {
+    "source": "https://universal-agent-plugins.com/icon.svg",
+    "sha256": "af1c2d074ac114be8ecc841cc325c63f4642b3b7ff197b19af8bdf2f833302ec"
+  },
+  "projectCards": {
+    "width": 720,
+    "height": 310,
+    "pathTop": 23,
+    "packageTop": 100,
+    "pairedFilesTop": 180,
+    "destinationCommandTop": 244
+  },
+  "particles": {
+    "count": 42,
+    "transitionFrames": 36,
+    "parallax": true
+  },
+  "encodedFramesReviewed": [
+    "final-ecosystem.png",
+    "final-projects.png",
+    "final-particle-transition.png"
+  ]
+}

@@ -318,3 +318,22 @@ Verified v33: `out/uap-product-film-v33.mp4`, 2797 frames / 93.233 seconds,
 1920×1080 at 30 fps. Full decode, source/input hashes, encoded layout review
 and static final 90 frames passed. Audio: -16.17 LUFS / -2.15 dBTP.
 See `revisions/v33.json` and `out/assembly-receipt.json`.
+
+## Revision 34 — current branding, aligned projects and spatial transitions
+
+Lower only One command narration to 80% gain and delay its start by 15 frames
+(0.5 seconds). Reuse all sixteen voice recordings at their natural rate.
+Use the icon fetched from the live landing in every UAP logo slot, including
+the separately configured ecosystem hub. Both project columns use 720×310
+cards with identical path, package/version and file positions; only destination
+cards add the install command in the reserved bottom row. Increase the field
+to 42 visible particles and accumulate smooth depth-dependent movement through
+every scene boundary, with brief streaks during travel.
+
+Verified v34: `out/uap-product-film-v34.mp4`, 2797 frames / 93.233 seconds,
+1920×1080 at 30 fps. Full decode, final source/input hashes, encoded layout
+review, copied mastered AAC identity and static 90-frame ending passed. Audio:
+-16.16 LUFS / -1.91 dBTP. See `revisions/v34.json`,
+`out/e2e-first-pass.json`, `out/e2e-verification-v34.json` and
+`out/logo-provenance.json`. The opening scene was corrected after visual QA;
+the remaining verified scenes and mastered audio were retained.
