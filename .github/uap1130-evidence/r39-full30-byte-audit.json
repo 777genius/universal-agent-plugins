@@ -1,0 +1,927 @@
+{
+  "run_id": 46156985765,
+  "job_id": 141015700631,
+  "audit_commit": "cb8069fc21eca5d451010adeca0282e4266805d7",
+  "status": "passed",
+  "steps_success": 10,
+  "original_decoded_log": {
+    "sha256": "56e5baf900741624c8d6e00ea1b46f42f269b9de1ede0ea209059bdf67992de4",
+    "bytes": 53040
+  },
+  "regression_tests": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 0.005
+  },
+  "receipt": {
+    "audit_kind": "selected full cohorts retained evidence only",
+    "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+    "core_blob": "eba3a13a35f78d960154779c772a8543eb64268e",
+    "coverage": "selected cohorts only; final three-cohort union checked separately",
+    "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "lane_count": 3,
+    "manifest_sha256": "d5a46ef1b9d099bc999b957ebb47fb2c4d947e20519b698e8192baf79b27b350",
+    "receipts": [
+      {
+        "archive_bytes": 219990,
+        "archive_sha256": "921da70a66c1863485b7af3c65af5d0bdf7e8da1c56479e9ac4a8b5f2a334521",
+        "artifact_id": 15266264738,
+        "audit_cli_version": "0.1.115",
+        "audit_kind": "full_cohort_retained_evidence",
+        "boundaries": [
+          "Original archive bytes, CRCs, member hashes, exact30 source order and retained assertions audited.",
+          "Run/job/artifact authenticity and clean actual checkout/tree are wrapper responsibilities.",
+          "No full native/saved/source filesystem frames are uploaded; no independent frame reconstruction.",
+          "Firebase closed runtime tuple, six saved observations, independent256MiB pools and projection oracle are source-pinned executed assertions; underlying captured frames/oracle inputs absent.",
+          "Codex successful app-server transcripts and complete public outputs are not retained; checkpoint booleans/hashes/tails cannot recreate original RPC or SQLite bytes.",
+          "Codex builtin residuals require exact source-pinned hashes and unchanged checkpoint proof; they do not grant atomic snapshots or writer closure.",
+          "Windsurf active cases retain original nativeBase64/publicstdout; prepared21 public outputs retain hashes/tails only. Foreign/state/Skill-byte custody remains source-pinned assertions.",
+          "No authentication, real-model, MCP tools/call, atomic snapshot or writer-closure claim granted."
+        ],
+        "decoded_job_log_bytes": 59378,
+        "decoded_job_log_sha256": "87af0e3c456f10a3b8faae37ad11a99fe81ce1cf0308e7bce12f083f71412648",
+        "directory_entries": 0,
+        "expanded_bytes": 2006092,
+        "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9",
+        "installer_authority": {
+          "build_checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "kind": "current PR source build",
+          "published_control_used": false,
+          "version_label": "0.1.115"
+        },
+        "job_id": 140989204701,
+        "job_steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install native Codex sandbox prerequisite"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install real native client binary, no login or model call"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build PR source CLI with current signed Registry eligibility version"
+          },
+          {
+            "conclusion": "success",
+            "name": "Attempt all 30 independent pinned sources in isolated profiles"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Verify the audited Cline version matches this workflow pin"
+          },
+          {
+            "conclusion": "success",
+            "name": "Upload all per-source installation outcomes (even on failures)"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job"
+          }
+        ],
+        "kind": "plugin",
+        "marketplace_remove_nonzero_or_unknown": 0,
+        "native_client_version": "0.153.4",
+        "native_pass": 30,
+        "native_rpc_streams_uploaded": false,
+        "pinned_system_residual_cases": 1,
+        "proof_scope": "retained lifecycle/checkpoint/hash assertions, not raw RPC reconstruction",
+        "report_member": "codex-plugin.json",
+        "report_sha256": "6ec024d43df45b76b3277c9e8d5569075953e4f3af9e6ede10fb93d32910b4e9",
+        "retained_files": 1,
+        "run_id": 46139633123,
+        "source": {
+          "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+          "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+        },
+        "source_blob_pins": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          ".github/workflows/live-install-remaining-clients.yml": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+          "scripts/codex_plugin_retention_audit.py": "d4d7a75645bbbda74999b159e4f2d49d51e04004",
+          "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "scripts/windsurf_global_skill_audit.py": "5c6ebe69d5ced9f6f44843171265f07c1988efbb",
+          "scripts/windsurf_installation_audit.py": "a2aa4976159c1664d916d4471475c6c6430858e7",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "status": "passed",
+        "target": "codex",
+        "verified_negatives": 0,
+        "whole_member_hash_inventory_sha256": "57af00ecc1e39105494b8906326c289a481b84d3b8b7ab5e543a9692c84d1820"
+      },
+      {
+        "archive_bytes": 263829,
+        "archive_sha256": "cc1da2424cfaf86971c91a2d8afc0726327a324096d57d61d3b063c2b9e7c557",
+        "artifact_id": 15267236654,
+        "audit_cli_version": "0.1.115",
+        "audit_kind": "full_cohort_retained_evidence",
+        "boundaries": [
+          "Original archive bytes, CRCs, member hashes, exact30 source order and retained assertions audited.",
+          "Run/job/artifact authenticity and clean actual checkout/tree are wrapper responsibilities.",
+          "No full native/saved/source filesystem frames are uploaded; no independent frame reconstruction.",
+          "Firebase closed runtime tuple, six saved observations, independent256MiB pools and projection oracle are source-pinned executed assertions; underlying captured frames/oracle inputs absent.",
+          "Codex successful app-server transcripts and complete public outputs are not retained; checkpoint booleans/hashes/tails cannot recreate original RPC or SQLite bytes.",
+          "Codex builtin residuals require exact source-pinned hashes and unchanged checkpoint proof; they do not grant atomic snapshots or writer closure.",
+          "Windsurf active cases retain original nativeBase64/publicstdout; prepared21 public outputs retain hashes/tails only. Foreign/state/Skill-byte custody remains source-pinned assertions.",
+          "No authentication, real-model, MCP tools/call, atomic snapshot or writer-closure claim granted."
+        ],
+        "decoded_job_log_bytes": 59341,
+        "decoded_job_log_sha256": "89801ffbfc94b7aa8cd9d8cf124d6c9b33bac54be477c3dc33a6ec3e489cac43",
+        "directory_entries": 0,
+        "expanded_bytes": 1914816,
+        "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9",
+        "installer_authority": {
+          "build_checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "kind": "current PR source build",
+          "published_control_used": false,
+          "version_label": "0.1.115"
+        },
+        "job_id": 140989204683,
+        "job_steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install native Codex sandbox prerequisite"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install real native client binary, no login or model call"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build PR source CLI with current signed Registry eligibility version"
+          },
+          {
+            "conclusion": "success",
+            "name": "Attempt all 30 independent pinned sources in isolated profiles"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Verify the audited Cline version matches this workflow pin"
+          },
+          {
+            "conclusion": "success",
+            "name": "Upload all per-source installation outcomes (even on failures)"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job"
+          }
+        ],
+        "kind": "skill",
+        "marketplace_remove_nonzero_or_unknown": 0,
+        "native_client_version": "0.153.4",
+        "native_pass": 30,
+        "native_rpc_streams_uploaded": false,
+        "pinned_system_residual_cases": 1,
+        "proof_scope": "retained lifecycle/checkpoint/hash assertions, not raw RPC reconstruction",
+        "report_member": "codex-skill.json",
+        "report_sha256": "b57e75d843f495709a0e841a2aad8ebed0d314d99ab80fbd8f569289cbd1ca91",
+        "retained_files": 1,
+        "run_id": 46139633123,
+        "source": {
+          "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+          "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+        },
+        "source_blob_pins": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          ".github/workflows/live-install-remaining-clients.yml": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+          "scripts/codex_plugin_retention_audit.py": "d4d7a75645bbbda74999b159e4f2d49d51e04004",
+          "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "scripts/windsurf_global_skill_audit.py": "5c6ebe69d5ced9f6f44843171265f07c1988efbb",
+          "scripts/windsurf_installation_audit.py": "a2aa4976159c1664d916d4471475c6c6430858e7",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "status": "passed",
+        "target": "codex",
+        "verified_negatives": 0,
+        "whole_member_hash_inventory_sha256": "0093fab13d6fd09336587b820a4e3d0b603b78518ebb22bdfdaf8cc4b6b017c7"
+      },
+      {
+        "active_skill_positive": 4,
+        "archive_bytes": 89453,
+        "archive_sha256": "41d9846e9418d5986ea554a09091cf186d44922fded5b6f8d34a8eef57bfa28a",
+        "artifact_id": 15266492584,
+        "audit_kind": "full_cohort_retained_evidence",
+        "boundaries": [
+          "Original archive bytes, CRCs, member hashes, exact30 source order and retained assertions audited.",
+          "Run/job/artifact authenticity and clean actual checkout/tree are wrapper responsibilities.",
+          "No full native/saved/source filesystem frames are uploaded; no independent frame reconstruction.",
+          "Firebase closed runtime tuple, six saved observations, independent256MiB pools and projection oracle are source-pinned executed assertions; underlying captured frames/oracle inputs absent.",
+          "Codex successful app-server transcripts and complete public outputs are not retained; checkpoint booleans/hashes/tails cannot recreate original RPC or SQLite bytes.",
+          "Codex builtin residuals require exact source-pinned hashes and unchanged checkpoint proof; they do not grant atomic snapshots or writer closure.",
+          "Windsurf active cases retain original nativeBase64/publicstdout; prepared21 public outputs retain hashes/tails only. Foreign/state/Skill-byte custody remains source-pinned assertions.",
+          "No authentication, real-model, MCP tools/call, atomic snapshot or writer-closure claim granted."
+        ],
+        "decoded_job_log_bytes": 108062,
+        "decoded_job_log_sha256": "195d16b820199ea18b17e8b24b4baf9b517e1b8c616a2dd4b6676f9f0bd5f532",
+        "devin_acquisition_proof_sha256": "fa618e7a20fa95a317ad8678ea80560b90b22d883764da00271b86c119c79917",
+        "directory_entries": 0,
+        "expanded_bytes": 789142,
+        "firebase_byte_pools": {
+          "ordinary": 268435456,
+          "qualified_runtime": 268435456
+        },
+        "firebase_capture_scope": "source-pinned in-memory assertions; frames not uploaded",
+        "firebase_saved_observations": 6,
+        "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9",
+        "installation_positive": 25,
+        "installer_authority": {
+          "build_checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "kind": "current PR source build",
+          "published_control_used": false,
+          "version_label": "0.1.115"
+        },
+        "job_id": 140964235677,
+        "job_steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Verify source-bound Cursor and Grok installation contracts"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Verify exact Kiro installation custody and refusal"
+          },
+          {
+            "conclusion": "success",
+            "name": "Verify Windsurf source/native custody separately"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Supply verified bubblewrap for ChatGPT native discovery"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Retain the selected Node runtime for Kiro"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Verify real Darwin no-ACL and hostile ACL/xattr refusals"
+          },
+          {
+            "conclusion": "success",
+            "name": "Refuse inherited real client profile overrides before live cases"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Check bounded Codex preserved-data custody"
+          },
+          {
+            "conclusion": "success",
+            "name": "Check reviewed Devin publisher admission before Plugin acquisition"
+          },
+          {
+            "conclusion": "success",
+            "name": "Acquire actual public vendor client where a headless Linux build exists"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Observe ordinary Cursor Editor Customize without a model"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Observe one finite ACP metadata session without authentication"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Build stable Docker CLI for Kiro preparation"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build CLI under test (not the already-published binary)"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run real acquisitions and report every source and outcome"
+          },
+          {
+            "conclusion": "success",
+            "name": "Preserve exact per-case evidence, even if vendor install or CLI fails"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job"
+          }
+        ],
+        "kind": "plugin",
+        "native_pass": 4,
+        "original_native_stream_hashes_sha256": "a8deed189dab87ae90ee160eec00b02dd3aacf8194c05679dde066511e7b8c08",
+        "original_native_streams": 32,
+        "prepared_positive": 21,
+        "report_member": "live-audit-report/windsurf-plugin.json",
+        "report_sha256": "29921df0db86e3587f86cbad8592c442bf3034405d7722ab40154bd263aa2999",
+        "retained_files": 5,
+        "run_id": 46139632929,
+        "source": {
+          "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+          "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+        },
+        "source_blob_pins": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          ".github/workflows/live-install-remaining-clients.yml": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+          "scripts/codex_plugin_retention_audit.py": "d4d7a75645bbbda74999b159e4f2d49d51e04004",
+          "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "scripts/windsurf_global_skill_audit.py": "5c6ebe69d5ced9f6f44843171265f07c1988efbb",
+          "scripts/windsurf_installation_audit.py": "a2aa4976159c1664d916d4471475c6c6430858e7",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "status": "passed",
+        "target": "windsurf",
+        "verified_negatives": 5,
+        "whole_member_hash_inventory_sha256": "3c8654caf89e180c510b03473c43e270005778163f017d844ecbe0f8f0063f1a"
+      }
+    ],
+    "remaining_lanes": [],
+    "selected_lanes": [
+      {
+        "kind": "plugin",
+        "target": "codex"
+      },
+      {
+        "kind": "skill",
+        "target": "codex"
+      },
+      {
+        "kind": "plugin",
+        "target": "windsurf"
+      }
+    ],
+    "status": "passed",
+    "three_cohort_matrix_qualified": false,
+    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+  },
+  "canonical_union": {
+    "status": "passed",
+    "source": {
+      "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+      "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221"
+    },
+    "core_blob": "eba3a13a35f78d960154779c772a8543eb64268e",
+    "source_pins": [
+      [
+        ".github/workflows/live-install-audit.yml",
+        "f1cec48991179933910e026195372ab8c5a0d5e8"
+      ],
+      [
+        ".github/workflows/live-install-remaining-clients.yml",
+        "8e63129f0d59c139abd57c7bedfe0025f9f75632"
+      ],
+      [
+        "scripts/codex_plugin_retention_audit.py",
+        "d4d7a75645bbbda74999b159e4f2d49d51e04004"
+      ],
+      [
+        "scripts/codex_runtime_audit.py",
+        "759b35886a434a7f17e2c36d8fd93d6a12bbe45d"
+      ],
+      [
+        "scripts/live-install-audit.py",
+        "ceab34554b6851be09fae9dbc5345fdd753bd0f8"
+      ],
+      [
+        "scripts/windsurf_global_skill_audit.py",
+        "5c6ebe69d5ced9f6f44843171265f07c1988efbb"
+      ],
+      [
+        "scripts/windsurf_installation_audit.py",
+        "a2aa4976159c1664d916d4471475c6c6430858e7"
+      ],
+      [
+        "tests/live-install/fixtures.json",
+        "6c8ed47be814d45629b0dee2b98d58e283486d32"
+      ]
+    ],
+    "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9",
+    "covered": [
+      "codex/plugin",
+      "codex/skill",
+      "windsurf/plugin"
+    ],
+    "missing": [],
+    "three_cohort_matrix_qualified": true,
+    "receipts": [
+      {
+        "archive_bytes": 219990,
+        "archive_sha256": "921da70a66c1863485b7af3c65af5d0bdf7e8da1c56479e9ac4a8b5f2a334521",
+        "artifact_id": 15266264738,
+        "audit_cli_version": "0.1.115",
+        "audit_kind": "full_cohort_retained_evidence",
+        "boundaries": [
+          "Original archive bytes, CRCs, member hashes, exact30 source order and retained assertions audited.",
+          "Run/job/artifact authenticity and clean actual checkout/tree are wrapper responsibilities.",
+          "No full native/saved/source filesystem frames are uploaded; no independent frame reconstruction.",
+          "Firebase closed runtime tuple, six saved observations, independent256MiB pools and projection oracle are source-pinned executed assertions; underlying captured frames/oracle inputs absent.",
+          "Codex successful app-server transcripts and complete public outputs are not retained; checkpoint booleans/hashes/tails cannot recreate original RPC or SQLite bytes.",
+          "Codex builtin residuals require exact source-pinned hashes and unchanged checkpoint proof; they do not grant atomic snapshots or writer closure.",
+          "Windsurf active cases retain original nativeBase64/publicstdout; prepared21 public outputs retain hashes/tails only. Foreign/state/Skill-byte custody remains source-pinned assertions.",
+          "No authentication, real-model, MCP tools/call, atomic snapshot or writer-closure claim granted."
+        ],
+        "decoded_job_log_bytes": 59378,
+        "decoded_job_log_sha256": "87af0e3c456f10a3b8faae37ad11a99fe81ce1cf0308e7bce12f083f71412648",
+        "directory_entries": 0,
+        "expanded_bytes": 2006092,
+        "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9",
+        "installer_authority": {
+          "build_checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "kind": "current PR source build",
+          "published_control_used": false,
+          "version_label": "0.1.115"
+        },
+        "job_id": 140989204701,
+        "job_steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install native Codex sandbox prerequisite"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install real native client binary, no login or model call"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build PR source CLI with current signed Registry eligibility version"
+          },
+          {
+            "conclusion": "success",
+            "name": "Attempt all 30 independent pinned sources in isolated profiles"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Verify the audited Cline version matches this workflow pin"
+          },
+          {
+            "conclusion": "success",
+            "name": "Upload all per-source installation outcomes (even on failures)"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job"
+          }
+        ],
+        "kind": "plugin",
+        "marketplace_remove_nonzero_or_unknown": 0,
+        "native_client_version": "0.153.4",
+        "native_pass": 30,
+        "native_rpc_streams_uploaded": false,
+        "pinned_system_residual_cases": 1,
+        "proof_scope": "retained lifecycle/checkpoint/hash assertions, not raw RPC reconstruction",
+        "report_member": "codex-plugin.json",
+        "report_sha256": "6ec024d43df45b76b3277c9e8d5569075953e4f3af9e6ede10fb93d32910b4e9",
+        "retained_files": 1,
+        "run_id": 46139633123,
+        "source": {
+          "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+          "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+        },
+        "source_blob_pins": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          ".github/workflows/live-install-remaining-clients.yml": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+          "scripts/codex_plugin_retention_audit.py": "d4d7a75645bbbda74999b159e4f2d49d51e04004",
+          "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "scripts/windsurf_global_skill_audit.py": "5c6ebe69d5ced9f6f44843171265f07c1988efbb",
+          "scripts/windsurf_installation_audit.py": "a2aa4976159c1664d916d4471475c6c6430858e7",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "status": "passed",
+        "target": "codex",
+        "verified_negatives": 0,
+        "whole_member_hash_inventory_sha256": "57af00ecc1e39105494b8906326c289a481b84d3b8b7ab5e543a9692c84d1820"
+      },
+      {
+        "archive_bytes": 263829,
+        "archive_sha256": "cc1da2424cfaf86971c91a2d8afc0726327a324096d57d61d3b063c2b9e7c557",
+        "artifact_id": 15267236654,
+        "audit_cli_version": "0.1.115",
+        "audit_kind": "full_cohort_retained_evidence",
+        "boundaries": [
+          "Original archive bytes, CRCs, member hashes, exact30 source order and retained assertions audited.",
+          "Run/job/artifact authenticity and clean actual checkout/tree are wrapper responsibilities.",
+          "No full native/saved/source filesystem frames are uploaded; no independent frame reconstruction.",
+          "Firebase closed runtime tuple, six saved observations, independent256MiB pools and projection oracle are source-pinned executed assertions; underlying captured frames/oracle inputs absent.",
+          "Codex successful app-server transcripts and complete public outputs are not retained; checkpoint booleans/hashes/tails cannot recreate original RPC or SQLite bytes.",
+          "Codex builtin residuals require exact source-pinned hashes and unchanged checkpoint proof; they do not grant atomic snapshots or writer closure.",
+          "Windsurf active cases retain original nativeBase64/publicstdout; prepared21 public outputs retain hashes/tails only. Foreign/state/Skill-byte custody remains source-pinned assertions.",
+          "No authentication, real-model, MCP tools/call, atomic snapshot or writer-closure claim granted."
+        ],
+        "decoded_job_log_bytes": 59341,
+        "decoded_job_log_sha256": "89801ffbfc94b7aa8cd9d8cf124d6c9b33bac54be477c3dc33a6ec3e489cac43",
+        "directory_entries": 0,
+        "expanded_bytes": 1914816,
+        "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9",
+        "installer_authority": {
+          "build_checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "kind": "current PR source build",
+          "published_control_used": false,
+          "version_label": "0.1.115"
+        },
+        "job_id": 140989204683,
+        "job_steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install native Codex sandbox prerequisite"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install real native client binary, no login or model call"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build PR source CLI with current signed Registry eligibility version"
+          },
+          {
+            "conclusion": "success",
+            "name": "Attempt all 30 independent pinned sources in isolated profiles"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Verify the audited Cline version matches this workflow pin"
+          },
+          {
+            "conclusion": "success",
+            "name": "Upload all per-source installation outcomes (even on failures)"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job"
+          }
+        ],
+        "kind": "skill",
+        "marketplace_remove_nonzero_or_unknown": 0,
+        "native_client_version": "0.153.4",
+        "native_pass": 30,
+        "native_rpc_streams_uploaded": false,
+        "pinned_system_residual_cases": 1,
+        "proof_scope": "retained lifecycle/checkpoint/hash assertions, not raw RPC reconstruction",
+        "report_member": "codex-skill.json",
+        "report_sha256": "b57e75d843f495709a0e841a2aad8ebed0d314d99ab80fbd8f569289cbd1ca91",
+        "retained_files": 1,
+        "run_id": 46139633123,
+        "source": {
+          "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+          "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+        },
+        "source_blob_pins": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          ".github/workflows/live-install-remaining-clients.yml": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+          "scripts/codex_plugin_retention_audit.py": "d4d7a75645bbbda74999b159e4f2d49d51e04004",
+          "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "scripts/windsurf_global_skill_audit.py": "5c6ebe69d5ced9f6f44843171265f07c1988efbb",
+          "scripts/windsurf_installation_audit.py": "a2aa4976159c1664d916d4471475c6c6430858e7",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "status": "passed",
+        "target": "codex",
+        "verified_negatives": 0,
+        "whole_member_hash_inventory_sha256": "0093fab13d6fd09336587b820a4e3d0b603b78518ebb22bdfdaf8cc4b6b017c7"
+      },
+      {
+        "active_skill_positive": 4,
+        "archive_bytes": 89453,
+        "archive_sha256": "41d9846e9418d5986ea554a09091cf186d44922fded5b6f8d34a8eef57bfa28a",
+        "artifact_id": 15266492584,
+        "audit_kind": "full_cohort_retained_evidence",
+        "boundaries": [
+          "Original archive bytes, CRCs, member hashes, exact30 source order and retained assertions audited.",
+          "Run/job/artifact authenticity and clean actual checkout/tree are wrapper responsibilities.",
+          "No full native/saved/source filesystem frames are uploaded; no independent frame reconstruction.",
+          "Firebase closed runtime tuple, six saved observations, independent256MiB pools and projection oracle are source-pinned executed assertions; underlying captured frames/oracle inputs absent.",
+          "Codex successful app-server transcripts and complete public outputs are not retained; checkpoint booleans/hashes/tails cannot recreate original RPC or SQLite bytes.",
+          "Codex builtin residuals require exact source-pinned hashes and unchanged checkpoint proof; they do not grant atomic snapshots or writer closure.",
+          "Windsurf active cases retain original nativeBase64/publicstdout; prepared21 public outputs retain hashes/tails only. Foreign/state/Skill-byte custody remains source-pinned assertions.",
+          "No authentication, real-model, MCP tools/call, atomic snapshot or writer-closure claim granted."
+        ],
+        "decoded_job_log_bytes": 108062,
+        "decoded_job_log_sha256": "195d16b820199ea18b17e8b24b4baf9b517e1b8c616a2dd4b6676f9f0bd5f532",
+        "devin_acquisition_proof_sha256": "fa618e7a20fa95a317ad8678ea80560b90b22d883764da00271b86c119c79917",
+        "directory_entries": 0,
+        "expanded_bytes": 789142,
+        "firebase_byte_pools": {
+          "ordinary": 268435456,
+          "qualified_runtime": 268435456
+        },
+        "firebase_capture_scope": "source-pinned in-memory assertions; frames not uploaded",
+        "firebase_saved_observations": 6,
+        "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9",
+        "installation_positive": 25,
+        "installer_authority": {
+          "build_checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "kind": "current PR source build",
+          "published_control_used": false,
+          "version_label": "0.1.115"
+        },
+        "job_id": 140964235677,
+        "job_steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Verify source-bound Cursor and Grok installation contracts"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Verify exact Kiro installation custody and refusal"
+          },
+          {
+            "conclusion": "success",
+            "name": "Verify Windsurf source/native custody separately"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Supply verified bubblewrap for ChatGPT native discovery"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Retain the selected Node runtime for Kiro"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Verify real Darwin no-ACL and hostile ACL/xattr refusals"
+          },
+          {
+            "conclusion": "success",
+            "name": "Refuse inherited real client profile overrides before live cases"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Check bounded Codex preserved-data custody"
+          },
+          {
+            "conclusion": "success",
+            "name": "Check reviewed Devin publisher admission before Plugin acquisition"
+          },
+          {
+            "conclusion": "success",
+            "name": "Acquire actual public vendor client where a headless Linux build exists"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Observe ordinary Cursor Editor Customize without a model"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Observe one finite ACP metadata session without authentication"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Build stable Docker CLI for Kiro preparation"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build CLI under test (not the already-published binary)"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run real acquisitions and report every source and outcome"
+          },
+          {
+            "conclusion": "success",
+            "name": "Preserve exact per-case evidence, even if vendor install or CLI fails"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job"
+          }
+        ],
+        "kind": "plugin",
+        "native_pass": 4,
+        "original_native_stream_hashes_sha256": "a8deed189dab87ae90ee160eec00b02dd3aacf8194c05679dde066511e7b8c08",
+        "original_native_streams": 32,
+        "prepared_positive": 21,
+        "report_member": "live-audit-report/windsurf-plugin.json",
+        "report_sha256": "29921df0db86e3587f86cbad8592c442bf3034405d7722ab40154bd263aa2999",
+        "retained_files": 5,
+        "run_id": 46139632929,
+        "source": {
+          "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+          "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+        },
+        "source_blob_pins": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          ".github/workflows/live-install-remaining-clients.yml": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+          "scripts/codex_plugin_retention_audit.py": "d4d7a75645bbbda74999b159e4f2d49d51e04004",
+          "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "scripts/windsurf_global_skill_audit.py": "5c6ebe69d5ced9f6f44843171265f07c1988efbb",
+          "scripts/windsurf_installation_audit.py": "a2aa4976159c1664d916d4471475c6c6430858e7",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "status": "passed",
+        "target": "windsurf",
+        "verified_negatives": 5,
+        "whole_member_hash_inventory_sha256": "3c8654caf89e180c510b03473c43e270005778163f017d844ecbe0f8f0063f1a"
+      }
+    ],
+    "boundaries": "Retained archive evidence and source-pinned assertions only; scopes in individual receipts remain authoritative; no transfer to merged main."
+  },
+  "independent_readback_confirmed": true
+}

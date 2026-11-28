@@ -925,5 +925,80 @@
     "original_automatic_run_qualified": false,
     "wrapper_template_blob": "e540057557884fca322c9c3d9a626fe6e0c0cfb8",
     "wrapper_template_execution_allowed": false
+  },
+  "marketing_replay": {
+    "run_id": 46158755440,
+    "event": "push",
+    "run_attempt": 1,
+    "head_branch": "codex/uap1130-r35-artifact-audit",
+    "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+    "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
+    "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+    "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+    "source_checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "jobs": [
+      {
+        "id": 141021109807,
+        "name": "npm 0.1.116 / copilot / real Project lifecycle",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141021109994,
+        "name": "npm 0.1.116 / claude / real Project lifecycle",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141021110029,
+        "name": "npm 0.1.116 / codex / real Project lifecycle",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141021110036,
+        "name": "npm 0.1.116 / opencode / real Project lifecycle",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141021110052,
+        "name": "npm 0.1.116 / gemini / real Project lifecycle",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141021110068,
+        "name": "npm 0.1.116 / cursor / real Project lifecycle",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "original_automatic_run": 46152361079,
+    "original_automatic_run_qualified": false,
+    "qualification": "pending six actual source-replay executions and original archives",
+    "archive_audit_preparation": {
+      "status": "static GO; runtime/archive qualification pending",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "source_parent": "aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8",
+      "runtime_run_id": 46158755440,
+      "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+      "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
+      "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+      "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+      "wrapper_blob": "7477b650493b9fcf6938c05cda1302e9abd5ec6b",
+      "core_change": "Only RUN46152361079 ->46158755440 from ce7b1a5f48548360b567b47dc430496e1878b55a",
+      "wrapper_change": "Separate manifest-bound workflow-origin commit/tree/exact workflow blob via authenticated three-level Git tree walk; run/job/artifact heads bind to workflow origin; product checkout/source pins stay ee6d; mandatory source identity step; explicit replay receipt label",
+      "per_lane_acceptance_unchanged": true,
+      "source_pin_count": 18,
+      "transport_unchanged": true,
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
+      ],
+      "original_cancelled_automatic_run_credit": false
+    }
   }
 }
