@@ -10,7 +10,7 @@ import (
 func TestGeminiPreparedSetupRequiresExactSupportedSkillProject(t *testing.T) {
 	project := t.TempDir()
 	root := filepath.Join(t.TempDir(), ".gemini")
-	request := domain.ActivationRequest{Client: domain.DetectedClient{ConfigRoot: root, ExecutablePath: "/native/gemini"}, Plan: domain.DeliveryPlan{Scope: domain.ScopeProject, InstallIntent: domain.InstallIntentAutomatic, NativeRegistryRoot: filepath.Join(project, ".gemini"), TargetContext: domain.TargetContext{Scope: domain.ScopeProject, ProjectRoot: project}, Components: []domain.ComponentDecision{{Kind: domain.ComponentSkill, Name: "audit", Support: domain.SupportNative}}}}
+	request := domain.ActivationRequest{Client: domain.DetectedClient{ConfigRoot: root, ExecutablePath: filepath.Join(t.TempDir(), "gemini")}, Plan: domain.DeliveryPlan{Scope: domain.ScopeProject, InstallIntent: domain.InstallIntentAutomatic, NativeRegistryRoot: filepath.Join(project, ".gemini"), TargetContext: domain.TargetContext{Scope: domain.ScopeProject, ProjectRoot: project}, Components: []domain.ComponentDecision{{Kind: domain.ComponentSkill, Name: "audit", Support: domain.SupportNative}}}}
 	outcome := domain.ActivationOutcome{Activation: domain.ActivationPrepared, Verification: domain.VerificationInstalled, Policy: domain.PolicyAllowed}
 	adapter := New()
 	if !adapter.CanCompletePreparedSetup(request, outcome) {
