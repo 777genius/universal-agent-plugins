@@ -13012,7 +13012,7 @@
   },
   "local_write": "blocked by explicitly unavailable executor; preserve richer a09 local checkpoint before reconciliation",
   "next": "Complete exact-source candidate validations and Claude causal diagnostic; qualify remaining Marketing lanes and Kiro aggregate. No new PR, main write, release or merge.",
-  "pr_body_length": 58481,
+  "pr_body_length": 58947,
   "pr_body_checkpoint": {
     "audit_commit": "bbd3b1b1aee15aea2411e3825068997d6c984e92",
     "path": ".github/uap1130-evidence/pr-description-fccd-progress.md",
@@ -13522,8 +13522,8 @@
     "workflow_template": "1130R39Full30AuditTemplates",
     "identity_review": "1130R39AuditorRebindReview"
   },
-  "audit_branch_head": "7f9fa3079b646c7292c84a5a91167b13a30c9b93",
-  "audit_branch_tree": "bc8ee94cf9fcbc851ec3e67c4dfc197cc73a440d",
+  "audit_branch_head": "c90b20472cdb10dccb2655344467515158a2487c",
+  "audit_branch_tree": "b7b5fe179744b881cfb342ae71e38e456974fda3",
   "audit_preparation_durable": {
     "commit": "dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
     "tree": "a5cf28254768916c6cf57eb123c7cc0796d8fe92",
@@ -24763,7 +24763,7 @@
         "audit_job_id": 141070841179
       },
       "claude_failure_diagnostic": {
-        "status": "published; awaiting exact-original causal diagnostic",
+        "status": "in_progress; exact-original fixture diagnostic, runtime_pass_qualified remains false",
         "helper_path": ".github/claude-preflight-diagnostic/observe_original.py",
         "helper_blob": "4e057e429e582265c381ea299257969461ff7870",
         "helper_sha256": {
@@ -26262,7 +26262,7 @@
         ]
       },
       "copilot_archive_preparation": {
-        "status": "prepared; original runtime passed, retained byte audit not yet published",
+        "status": "published; original retained-byte verification pending",
         "manifest": {
           "schema_version": 1,
           "repo": "777genius/universal-agent-plugins",
@@ -26312,7 +26312,11 @@
           "pm_pi_artifact_r31"
         ],
         "manifest_blob": "1e5f83a191e69d241a29a2f13d506c211d79fd15",
-        "workflow_blob": "75b736e453a327eaad939d16ae427db0dfe8e531"
+        "workflow_blob": "75b736e453a327eaad939d16ae427db0dfe8e531",
+        "audit_commit": "c90b20472cdb10dccb2655344467515158a2487c",
+        "audit_tree": "b7b5fe179744b881cfb342ae71e38e456974fda3",
+        "audit_run_id": 46180200199,
+        "audit_job_id": 141087803670
       },
       "terminal_runtime": {
         "status": "failure",
@@ -26326,6 +26330,895 @@
         "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
         "runtime_run_id": 46158755440,
         "original_automatic_marketing_run_status": "cancelled; zero jobs; unchanged"
+      },
+      "copilot_byte_audit": {
+        "status": "passed",
+        "audit_commit": "c90b20472cdb10dccb2655344467515158a2487c",
+        "audit_tree": "b7b5fe179744b881cfb342ae71e38e456974fda3",
+        "run_id": 46180200199,
+        "job_id": 141087803670,
+        "job_steps": {
+          "success": 9,
+          "skipped": 0,
+          "failed": 0
+        },
+        "original_job_log": {
+          "sha256": "8ea20677f5bc9f10ce638942d98103b0c9266721adddece6f99b355adddd4a40",
+          "bytes": 41532
+        },
+        "manifest_sha256": "6b12c2fad5df82d28a6c5838ba09f2d633cf212046b91b373a45b62b79f4b17e",
+        "helper_blob": "7477b650493b9fcf6938c05cda1302e9abd5ec6b",
+        "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+        "receipt": {
+          "audit_kind": "selected published Marketing retained-evidence audit batch",
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+          "coverage": "selected lanes only; final six-client union checked separately",
+          "execution_kind": "isolated source replay; not automatic main workflow",
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "lane_count": 1,
+          "manifest_sha256": "6b12c2fad5df82d28a6c5838ba09f2d633cf212046b91b373a45b62b79f4b17e",
+          "receipts": [
+            {
+              "B_restore": "explicitly preauthorized native folder, not virgin trust",
+              "archive_bytes": 5745,
+              "archive_sha256": "86ae1ada3909939058cfa07e8f7661a00e86dcf5dff6852c1f74f1e52b9eef07",
+              "artifact_id": 15276244647,
+              "audit_kind": "Marketing_six_retained_evidence",
+              "boundaries": [
+                "Archive CRC/size/SHA, all retained file hashes, original preflight logs and report audited.",
+                "Report has no source-commit field: authenticated job/checkout/source binding is wrapper duty.",
+                "Published UAP0.1.116 acquisition/version and signed policy authentication are source-executed assertions; release binaries, catalog signature bytes and complete CLI outputs are not uploaded.",
+                "Only Claude embeds original native streams. Other stages/checkpoint hashes are not complete CLI/RPC/FS reconstruction. Source/private0600/foreign/state/peer custody remains assertions.",
+                "Claude initialization uses strict empty MCP; one effective MCP listing is observational only.",
+                "Copilot coldDrefusal is compact result evidence; full refusal JSON and permitted runtime-link FS custody are source-pinned assertions, B positive restore has preauthorized native trust.",
+                "Workflow provisioning pins do not independently prove native binary bytes for every client. Cursor Agent+Editor hashes are checked by workflow; GUI/IDE execution remains unqualified.",
+                "No vendor-authentication, real-model, tools/call, physical Claude absence or writer-closure qualification is added by this audit."
+              ],
+              "client": "copilot",
+              "cold_D_expected_refusal_bindings": 4,
+              "cold_native_restore_qualified": false,
+              "cold_runtime_link_custody": "source-pinned regression and lifecycle assertions only",
+              "cursor_provisioning_pins": null,
+              "decoded_job_log_bytes": 108883,
+              "decoded_job_log_sha256": "1e6897a563a814c82edc2d46ccb74af63efa49a9d0fe788eadb1bcf1fa00e0fc",
+              "directory_entries": 0,
+              "expanded_bytes": 45025,
+              "installer_authority": {
+                "historical_0_1_115_launcher_cleanup": "not_applicable",
+                "kind": "published npm UAP control",
+                "source_CLI_build_used": false,
+                "version": "0.1.116"
+              },
+              "job_id": 141021109807,
+              "job_steps": [
+                {
+                  "conclusion": "success",
+                  "name": "Set up job"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Verify exact merged-source checkout and clean tree"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+                },
+                {
+                  "conclusion": "skipped",
+                  "name": "Install native Codex sandbox prerequisite"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Install real released UAP and native client"
+                },
+                {
+                  "conclusion": "skipped",
+                  "name": "Verify historical npm 0.1.115 launcher abort cleanup"
+                },
+                {
+                  "conclusion": "skipped",
+                  "name": "Verify published ChatGPT target safety fences"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Exercise actual signed Marketing Kit and three mandatory dependencies"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Preserve factual outcomes including failures"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Complete job"
+                }
+              ],
+              "lifecycle_stages": 18,
+              "native_provisioning_pin": "1.0.105",
+              "original_cold_refusal_JSON_uploaded": false,
+              "policy_snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+              "policy_snapshot_sequence": 49,
+              "preflight": {
+                "genuine_Claude_fixture": "expected_non_Claude_lane_skip",
+                "regression_log_sha256": "96b06cf1a5ad3ae64d302d74eb3c7517698e4e988bbf637d8e857c06ad97f606",
+                "retirement_log_sha256": "7c641bb054f09a0178971776530dab68b3ba6bcff73929a3fb20f0040537b030",
+                "tests_attempted": 296,
+                "tests_skipped": 1
+              },
+              "published_UAP": "0.1.116",
+              "report_sha256": "3f16c374c9f07e3dbca20cb220e88ecefc75e8a0043df82199894ce909fad4ed",
+              "retained_files": 3,
+              "run_id": 46158755440,
+              "signed_closure_sha256": "2d369ddaadcbec13a4a765d4cf7321bab720b26378f24c0cd8d80b9e85bba1e3",
+              "source": {
+                "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+              },
+              "source_blob_pins": {
+                ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+                "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+                "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+                "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+                "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+                "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+                "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+                "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+                "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+                "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+                "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+                "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+                "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+                "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+                "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+                "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+                "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+                "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+              },
+              "status": "passed",
+              "whole_member_hash_inventory_sha256": "a038a1fd87dd831a4687dc378f613d889aaaf33305de19c2d5b9e15703774d1d"
+            }
+          ],
+          "remaining_clients": [
+            "claude",
+            "codex",
+            "cursor",
+            "gemini",
+            "opencode"
+          ],
+          "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+          "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+          "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
+          "selected_clients": [
+            "copilot"
+          ],
+          "six_client_matrix_qualified": false,
+          "status": "passed",
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+        },
+        "reviewed_by": [
+          "root",
+          "pm_pi_artifact_r31"
+        ]
+      },
+      "five_client_byte_union": {
+        "status": "five_clients_byte_qualified",
+        "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "runtime_run_id": 46158755440,
+        "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+        "selected_clients": [
+          "codex",
+          "copilot",
+          "cursor",
+          "gemini",
+          "opencode"
+        ],
+        "receipts": [
+          {
+            "archive_bytes": 55325,
+            "archive_sha256": "34f5a8dd6964cca9274130c62056e6eb6bf878d0d8cadec31a3fd844bafd6a5f",
+            "artifact_id": 15272062253,
+            "audit_kind": "Marketing_six_retained_evidence",
+            "boundaries": [
+              "Archive CRC/size/SHA, all retained file hashes, original preflight logs and report audited.",
+              "Report has no source-commit field: authenticated job/checkout/source binding is wrapper duty.",
+              "Published UAP0.1.116 acquisition/version and signed policy authentication are source-executed assertions; release binaries, catalog signature bytes and complete CLI outputs are not uploaded.",
+              "Only Claude embeds original native streams. Other stages/checkpoint hashes are not complete CLI/RPC/FS reconstruction. Source/private0600/foreign/state/peer custody remains assertions.",
+              "Claude initialization uses strict empty MCP; one effective MCP listing is observational only.",
+              "Copilot coldDrefusal is compact result evidence; full refusal JSON and permitted runtime-link FS custody are source-pinned assertions, B positive restore has preauthorized native trust.",
+              "Workflow provisioning pins do not independently prove native binary bytes for every client. Cursor Agent+Editor hashes are checked by workflow; GUI/IDE execution remains unqualified.",
+              "No vendor-authentication, real-model, tools/call, physical Claude absence or writer-closure qualification is added by this audit."
+            ],
+            "client": "codex",
+            "cursor_provisioning_pins": null,
+            "decoded_job_log_bytes": 3054150,
+            "decoded_job_log_sha256": "0f88a60b5b30ec83806867e314498d1279cc887f3da1de8af43e39a39c44dd85",
+            "directory_entries": 0,
+            "expanded_bytes": 1776126,
+            "installer_authority": {
+              "historical_0_1_115_launcher_cleanup": "separate mock-transport test",
+              "kind": "published npm UAP control",
+              "source_CLI_build_used": false,
+              "version": "0.1.116"
+            },
+            "job_id": 141021110029,
+            "job_steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job"
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+              },
+              {
+                "conclusion": "success",
+                "name": "Verify exact merged-source checkout and clean tree"
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+              },
+              {
+                "conclusion": "success",
+                "name": "Install native Codex sandbox prerequisite"
+              },
+              {
+                "conclusion": "success",
+                "name": "Install real released UAP and native client"
+              },
+              {
+                "conclusion": "success",
+                "name": "Verify historical npm 0.1.115 launcher abort cleanup"
+              },
+              {
+                "conclusion": "success",
+                "name": "Verify published ChatGPT target safety fences"
+              },
+              {
+                "conclusion": "success",
+                "name": "Exercise actual signed Marketing Kit and three mandatory dependencies"
+              },
+              {
+                "conclusion": "success",
+                "name": "Preserve factual outcomes including failures"
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job"
+              }
+            ],
+            "lifecycle_stages": 18,
+            "native_provisioning_pin": "0.153.4",
+            "native_runtime_version_assertion": "0.153.4",
+            "original_RPC_uploaded": false,
+            "policy_snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+            "policy_snapshot_sequence": 49,
+            "preflight": {
+              "genuine_Claude_fixture": "expected_non_Claude_lane_skip",
+              "regression_log_sha256": "1c23294b493f34e1c6094102c21de3769c83834bfd221388bc3496ba96bac9b2",
+              "retirement_log_sha256": "d4e7c6387e461b4a71390d6bfe8c7d7d2abb19b788d2d2bbf2bfdff1827d52d9",
+              "tests_attempted": 296,
+              "tests_skipped": 1
+            },
+            "profile_families": [
+              "codex_runtime_profiles",
+              "codex_sqlite_profiles"
+            ],
+            "profiles_each": [
+              "A",
+              "B",
+              "C"
+            ],
+            "published_UAP": "0.1.116",
+            "report_sha256": "33c2531f363caf896066a1ba6e763ac23ba115c42591b498e5dbf1e3ca7b4cf3",
+            "retained_files": 3,
+            "run_id": 46158755440,
+            "signed_closure_sha256": "2d369ddaadcbec13a4a765d4cf7321bab720b26378f24c0cd8d80b9e85bba1e3",
+            "source": {
+              "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+              "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+              "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+            },
+            "source_blob_pins": {
+              ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+              "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+              "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+              "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+              "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+              "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+              "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+              "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+              "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+              "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+              "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+              "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+              "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+              "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+              "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+              "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+              "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+              "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+            },
+            "status": "passed",
+            "whole_member_hash_inventory_sha256": "8615b69ea0f8e87b02ea0f23a9bf626c07fbc3bac11af7ed6caa930c7d32fe6f"
+          },
+          {
+            "archive_bytes": 4547,
+            "archive_sha256": "b7f1cc8b116685481e3b5e554308e56011f5cc371d390fb9fa20346823c78b43",
+            "artifact_id": 15272077708,
+            "audit_kind": "Marketing_six_retained_evidence",
+            "boundaries": [
+              "Archive CRC/size/SHA, all retained file hashes, original preflight logs and report audited.",
+              "Report has no source-commit field: authenticated job/checkout/source binding is wrapper duty.",
+              "Published UAP0.1.116 acquisition/version and signed policy authentication are source-executed assertions; release binaries, catalog signature bytes and complete CLI outputs are not uploaded.",
+              "Only Claude embeds original native streams. Other stages/checkpoint hashes are not complete CLI/RPC/FS reconstruction. Source/private0600/foreign/state/peer custody remains assertions.",
+              "Claude initialization uses strict empty MCP; one effective MCP listing is observational only.",
+              "Copilot coldDrefusal is compact result evidence; full refusal JSON and permitted runtime-link FS custody are source-pinned assertions, B positive restore has preauthorized native trust.",
+              "Workflow provisioning pins do not independently prove native binary bytes for every client. Cursor Agent+Editor hashes are checked by workflow; GUI/IDE execution remains unqualified.",
+              "No vendor-authentication, real-model, tools/call, physical Claude absence or writer-closure qualification is added by this audit."
+            ],
+            "client": "cursor",
+            "cursor_provisioning_pins": {
+              "agent_archive_sha256": "85296944e4600a83c4b764f578d1502bf9c416db200d33a593e8f3ecabfdc294",
+              "editor_archive_sha256": "8b9198f7dde79f7e27cc83dabf3c66a93ca5303b6919719100c82f29d9498a65",
+              "editor_version": "3.22.12"
+            },
+            "decoded_job_log_bytes": 72983,
+            "decoded_job_log_sha256": "b60df132698dbb4b082744b743ee8d5f076902f3791fb6bb15528f67db352f48",
+            "directory_entries": 0,
+            "expanded_bytes": 27430,
+            "installer_authority": {
+              "historical_0_1_115_launcher_cleanup": "not_applicable",
+              "kind": "published npm UAP control",
+              "source_CLI_build_used": false,
+              "version": "0.1.116"
+            },
+            "job_id": 141021110068,
+            "job_steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job"
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+              },
+              {
+                "conclusion": "success",
+                "name": "Verify exact merged-source checkout and clean tree"
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Install native Codex sandbox prerequisite"
+              },
+              {
+                "conclusion": "success",
+                "name": "Install real released UAP and native client"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Verify historical npm 0.1.115 launcher abort cleanup"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Verify published ChatGPT target safety fences"
+              },
+              {
+                "conclusion": "success",
+                "name": "Exercise actual signed Marketing Kit and three mandatory dependencies"
+              },
+              {
+                "conclusion": "success",
+                "name": "Preserve factual outcomes including failures"
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job"
+              }
+            ],
+            "lifecycle_stages": 16,
+            "native_provisioning_pin": null,
+            "policy_snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+            "policy_snapshot_sequence": 49,
+            "preflight": {
+              "genuine_Claude_fixture": "expected_non_Claude_lane_skip",
+              "regression_log_sha256": "fa52dbbe8fd65a87a1fe9d659dfce88ad12785bf4b26e3ca76415694b794bd64",
+              "retirement_log_sha256": "c408c6dd9da3405586effd585bb21da4c7a5d6e205b16c0d08f4601fc5807626",
+              "tests_attempted": 296,
+              "tests_skipped": 1
+            },
+            "published_UAP": "0.1.116",
+            "report_sha256": "099964db5b5a515272339e250c3d639f27fa387a98520ec27cfb0340526b04d0",
+            "retained_files": 3,
+            "run_id": 46158755440,
+            "signed_closure_sha256": "2d369ddaadcbec13a4a765d4cf7321bab720b26378f24c0cd8d80b9e85bba1e3",
+            "source": {
+              "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+              "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+              "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+            },
+            "source_blob_pins": {
+              ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+              "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+              "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+              "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+              "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+              "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+              "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+              "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+              "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+              "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+              "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+              "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+              "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+              "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+              "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+              "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+              "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+              "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+            },
+            "status": "passed",
+            "whole_member_hash_inventory_sha256": "01506f439888f7298e5dc077799b0eb7402007e6389724ecee648e4074e9a8f9"
+          },
+          {
+            "archive_bytes": 4550,
+            "archive_sha256": "db3cca3608006860dc2c02271a4a12ac3208440064b30a5d49c39af2ecbe39b1",
+            "artifact_id": 15274382817,
+            "audit_kind": "Marketing_six_retained_evidence",
+            "boundaries": [
+              "Archive CRC/size/SHA, all retained file hashes, original preflight logs and report audited.",
+              "Report has no source-commit field: authenticated job/checkout/source binding is wrapper duty.",
+              "Published UAP0.1.116 acquisition/version and signed policy authentication are source-executed assertions; release binaries, catalog signature bytes and complete CLI outputs are not uploaded.",
+              "Only Claude embeds original native streams. Other stages/checkpoint hashes are not complete CLI/RPC/FS reconstruction. Source/private0600/foreign/state/peer custody remains assertions.",
+              "Claude initialization uses strict empty MCP; one effective MCP listing is observational only.",
+              "Copilot coldDrefusal is compact result evidence; full refusal JSON and permitted runtime-link FS custody are source-pinned assertions, B positive restore has preauthorized native trust.",
+              "Workflow provisioning pins do not independently prove native binary bytes for every client. Cursor Agent+Editor hashes are checked by workflow; GUI/IDE execution remains unqualified.",
+              "No vendor-authentication, real-model, tools/call, physical Claude absence or writer-closure qualification is added by this audit."
+            ],
+            "client": "gemini",
+            "cursor_provisioning_pins": null,
+            "decoded_job_log_bytes": 73760,
+            "decoded_job_log_sha256": "84a334d5e59f29fd45055a7be61f890dca0b7d69aea0f6c192c0daee29b5e319",
+            "directory_entries": 0,
+            "expanded_bytes": 27431,
+            "installer_authority": {
+              "historical_0_1_115_launcher_cleanup": "not_applicable",
+              "kind": "published npm UAP control",
+              "source_CLI_build_used": false,
+              "version": "0.1.116"
+            },
+            "job_id": 141021110052,
+            "job_steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job"
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+              },
+              {
+                "conclusion": "success",
+                "name": "Verify exact merged-source checkout and clean tree"
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Install native Codex sandbox prerequisite"
+              },
+              {
+                "conclusion": "success",
+                "name": "Install real released UAP and native client"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Verify historical npm 0.1.115 launcher abort cleanup"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Verify published ChatGPT target safety fences"
+              },
+              {
+                "conclusion": "success",
+                "name": "Exercise actual signed Marketing Kit and three mandatory dependencies"
+              },
+              {
+                "conclusion": "success",
+                "name": "Preserve factual outcomes including failures"
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job"
+              }
+            ],
+            "lifecycle_stages": 16,
+            "native_provisioning_pin": "0.66.0",
+            "policy_snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+            "policy_snapshot_sequence": 49,
+            "preflight": {
+              "genuine_Claude_fixture": "expected_non_Claude_lane_skip",
+              "regression_log_sha256": "60beb6ca7623cb8feea229a338cea168c930e100f169dd9f65f991f8e6c14485",
+              "retirement_log_sha256": "de17d9fa1fa74efaed893232d7cc14b0f8715cfbeedf1a1ba1859055abd91cb8",
+              "tests_attempted": 296,
+              "tests_skipped": 1
+            },
+            "published_UAP": "0.1.116",
+            "report_sha256": "2e6fc0d84ac74606fad1c80fb5bbd5406662c502f2c6ccabe0408ff8ab74967e",
+            "retained_files": 3,
+            "run_id": 46158755440,
+            "signed_closure_sha256": "2d369ddaadcbec13a4a765d4cf7321bab720b26378f24c0cd8d80b9e85bba1e3",
+            "source": {
+              "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+              "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+              "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+            },
+            "source_blob_pins": {
+              ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+              "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+              "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+              "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+              "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+              "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+              "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+              "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+              "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+              "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+              "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+              "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+              "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+              "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+              "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+              "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+              "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+              "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+            },
+            "status": "passed",
+            "whole_member_hash_inventory_sha256": "5db587653a64295d92631dc40322af84cf1bb3a37d0477d5e6b1bcef45b544f2"
+          },
+          {
+            "archive_bytes": 4549,
+            "archive_sha256": "23439ef67794efc521ab15f50d862ac524271b8a3e8190fe1fba31a56f06178e",
+            "artifact_id": 15275749550,
+            "audit_kind": "Marketing_six_retained_evidence",
+            "boundaries": [
+              "Archive CRC/size/SHA, all retained file hashes, original preflight logs and report audited.",
+              "Report has no source-commit field: authenticated job/checkout/source binding is wrapper duty.",
+              "Published UAP0.1.116 acquisition/version and signed policy authentication are source-executed assertions; release binaries, catalog signature bytes and complete CLI outputs are not uploaded.",
+              "Only Claude embeds original native streams. Other stages/checkpoint hashes are not complete CLI/RPC/FS reconstruction. Source/private0600/foreign/state/peer custody remains assertions.",
+              "Claude initialization uses strict empty MCP; one effective MCP listing is observational only.",
+              "Copilot coldDrefusal is compact result evidence; full refusal JSON and permitted runtime-link FS custody are source-pinned assertions, B positive restore has preauthorized native trust.",
+              "Workflow provisioning pins do not independently prove native binary bytes for every client. Cursor Agent+Editor hashes are checked by workflow; GUI/IDE execution remains unqualified.",
+              "No vendor-authentication, real-model, tools/call, physical Claude absence or writer-closure qualification is added by this audit."
+            ],
+            "client": "opencode",
+            "cursor_provisioning_pins": null,
+            "decoded_job_log_bytes": 72937,
+            "decoded_job_log_sha256": "2c56516f4a8ef244785d3dfb91ac2cc4beb025ccc9861b10b3e8fa9d4cfa96ec",
+            "directory_entries": 0,
+            "expanded_bytes": 27432,
+            "installer_authority": {
+              "historical_0_1_115_launcher_cleanup": "not_applicable",
+              "kind": "published npm UAP control",
+              "source_CLI_build_used": false,
+              "version": "0.1.116"
+            },
+            "job_id": 141021110036,
+            "job_steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job"
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+              },
+              {
+                "conclusion": "success",
+                "name": "Verify exact merged-source checkout and clean tree"
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Install native Codex sandbox prerequisite"
+              },
+              {
+                "conclusion": "success",
+                "name": "Install real released UAP and native client"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Verify historical npm 0.1.115 launcher abort cleanup"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Verify published ChatGPT target safety fences"
+              },
+              {
+                "conclusion": "success",
+                "name": "Exercise actual signed Marketing Kit and three mandatory dependencies"
+              },
+              {
+                "conclusion": "success",
+                "name": "Preserve factual outcomes including failures"
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job"
+              }
+            ],
+            "lifecycle_stages": 16,
+            "native_provisioning_pin": "1.18.34",
+            "policy_snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+            "policy_snapshot_sequence": 49,
+            "preflight": {
+              "genuine_Claude_fixture": "expected_non_Claude_lane_skip",
+              "regression_log_sha256": "e2928bdc6b6c192f829f74f7fdeca084f8211a40ae123fe2506f9ec97de54a87",
+              "retirement_log_sha256": "8ac82fac15f4a00ae25f768a8107ced4648041a459325ce3fed42c9e5a5ce3fe",
+              "tests_attempted": 296,
+              "tests_skipped": 1
+            },
+            "published_UAP": "0.1.116",
+            "report_sha256": "74a7d72a2de32a5ded0f7f2c45d28ea0185bd4ce49b17344889fd77bc3b43928",
+            "retained_files": 3,
+            "run_id": 46158755440,
+            "signed_closure_sha256": "2d369ddaadcbec13a4a765d4cf7321bab720b26378f24c0cd8d80b9e85bba1e3",
+            "source": {
+              "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+              "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+              "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+            },
+            "source_blob_pins": {
+              ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+              "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+              "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+              "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+              "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+              "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+              "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+              "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+              "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+              "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+              "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+              "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+              "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+              "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+              "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+              "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+              "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+              "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+            },
+            "status": "passed",
+            "whole_member_hash_inventory_sha256": "7ba9d42f40168cb060bb73a73391d724c28316794facbbfd0f59604eed771081"
+          },
+          {
+            "B_restore": "explicitly preauthorized native folder, not virgin trust",
+            "archive_bytes": 5745,
+            "archive_sha256": "86ae1ada3909939058cfa07e8f7661a00e86dcf5dff6852c1f74f1e52b9eef07",
+            "artifact_id": 15276244647,
+            "audit_kind": "Marketing_six_retained_evidence",
+            "boundaries": [
+              "Archive CRC/size/SHA, all retained file hashes, original preflight logs and report audited.",
+              "Report has no source-commit field: authenticated job/checkout/source binding is wrapper duty.",
+              "Published UAP0.1.116 acquisition/version and signed policy authentication are source-executed assertions; release binaries, catalog signature bytes and complete CLI outputs are not uploaded.",
+              "Only Claude embeds original native streams. Other stages/checkpoint hashes are not complete CLI/RPC/FS reconstruction. Source/private0600/foreign/state/peer custody remains assertions.",
+              "Claude initialization uses strict empty MCP; one effective MCP listing is observational only.",
+              "Copilot coldDrefusal is compact result evidence; full refusal JSON and permitted runtime-link FS custody are source-pinned assertions, B positive restore has preauthorized native trust.",
+              "Workflow provisioning pins do not independently prove native binary bytes for every client. Cursor Agent+Editor hashes are checked by workflow; GUI/IDE execution remains unqualified.",
+              "No vendor-authentication, real-model, tools/call, physical Claude absence or writer-closure qualification is added by this audit."
+            ],
+            "client": "copilot",
+            "cold_D_expected_refusal_bindings": 4,
+            "cold_native_restore_qualified": false,
+            "cold_runtime_link_custody": "source-pinned regression and lifecycle assertions only",
+            "cursor_provisioning_pins": null,
+            "decoded_job_log_bytes": 108883,
+            "decoded_job_log_sha256": "1e6897a563a814c82edc2d46ccb74af63efa49a9d0fe788eadb1bcf1fa00e0fc",
+            "directory_entries": 0,
+            "expanded_bytes": 45025,
+            "installer_authority": {
+              "historical_0_1_115_launcher_cleanup": "not_applicable",
+              "kind": "published npm UAP control",
+              "source_CLI_build_used": false,
+              "version": "0.1.116"
+            },
+            "job_id": 141021109807,
+            "job_steps": [
+              {
+                "conclusion": "success",
+                "name": "Set up job"
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+              },
+              {
+                "conclusion": "success",
+                "name": "Verify exact merged-source checkout and clean tree"
+              },
+              {
+                "conclusion": "success",
+                "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Install native Codex sandbox prerequisite"
+              },
+              {
+                "conclusion": "success",
+                "name": "Install real released UAP and native client"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Verify historical npm 0.1.115 launcher abort cleanup"
+              },
+              {
+                "conclusion": "skipped",
+                "name": "Verify published ChatGPT target safety fences"
+              },
+              {
+                "conclusion": "success",
+                "name": "Exercise actual signed Marketing Kit and three mandatory dependencies"
+              },
+              {
+                "conclusion": "success",
+                "name": "Preserve factual outcomes including failures"
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+              },
+              {
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+              },
+              {
+                "conclusion": "success",
+                "name": "Complete job"
+              }
+            ],
+            "lifecycle_stages": 18,
+            "native_provisioning_pin": "1.0.105",
+            "original_cold_refusal_JSON_uploaded": false,
+            "policy_snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+            "policy_snapshot_sequence": 49,
+            "preflight": {
+              "genuine_Claude_fixture": "expected_non_Claude_lane_skip",
+              "regression_log_sha256": "96b06cf1a5ad3ae64d302d74eb3c7517698e4e988bbf637d8e857c06ad97f606",
+              "retirement_log_sha256": "7c641bb054f09a0178971776530dab68b3ba6bcff73929a3fb20f0040537b030",
+              "tests_attempted": 296,
+              "tests_skipped": 1
+            },
+            "published_UAP": "0.1.116",
+            "report_sha256": "3f16c374c9f07e3dbca20cb220e88ecefc75e8a0043df82199894ce909fad4ed",
+            "retained_files": 3,
+            "run_id": 46158755440,
+            "signed_closure_sha256": "2d369ddaadcbec13a4a765d4cf7321bab720b26378f24c0cd8d80b9e85bba1e3",
+            "source": {
+              "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+              "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+              "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+            },
+            "source_blob_pins": {
+              ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+              "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+              "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+              "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+              "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+              "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+              "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+              "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+              "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+              "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+              "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+              "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+              "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+              "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+              "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+              "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+              "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+              "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+            },
+            "status": "passed",
+            "whole_member_hash_inventory_sha256": "a038a1fd87dd831a4687dc378f613d889aaaf33305de19c2d5b9e15703774d1d"
+          }
+        ],
+        "audit_batches": [
+          {
+            "run_id": 46167930121,
+            "job_id": 141049543215,
+            "clients": [
+              "codex",
+              "cursor"
+            ]
+          },
+          {
+            "run_id": 46174756424,
+            "job_id": 141070841179,
+            "clients": [
+              "gemini"
+            ]
+          },
+          {
+            "run_id": 46179246941,
+            "job_id": 141084846589,
+            "clients": [
+              "opencode"
+            ]
+          },
+          {
+            "run_id": 46180200199,
+            "job_id": 141087803670,
+            "clients": [
+              "copilot"
+            ]
+          }
+        ],
+        "remaining": {
+          "claude": "failed original genuine preflight; exact-original causal diagnostic in progress"
+        },
+        "six_client_matrix_qualified": false,
+        "original_automatic_main_run_qualified": false,
+        "source_and_policy_pins_identical": true,
+        "reviewed_by": [
+          "root",
+          "pm_pi_artifact_r31"
+        ]
       }
     },
     "landing_readiness_candidate": {
@@ -29374,23 +30267,53 @@
       }
     },
     "retained_archive_validation_preparation": {
+      "status": "reviewed corrected reader ready; actual V3 genuine job log and artifact tuple remain required before publication",
       "helper_blob": "78fa8d775c46ec4c6d46da29cc2d7c4fcd5b378e",
-      "superseded_helper_blob": "596e3621e2f61206bb99acd07e601e4fa46aa77e",
-      "status": "static GO; actual final-source runtime/log/artifact acquisition pending",
+      "manifest_template_blob": "51ee345647ad040f2a49bdb63860f1be679aeb24",
+      "bound_source_manifest": {
+        "schema_version": 1,
+        "repository": "777genius/universal-agent-plugins",
+        "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_commit": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "source_tree": "5baf40745c4945937919fa26638d5cbfb171e728",
+        "candidate_manifest_sha256": "6a4de8df73bb6ac479f626cadef6a678083355a0aaf48645c603c3f7ec9daaea",
+        "candidate_files": {
+          "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+          "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go": "dd16472f620032beba7bbff730568f985c2c0fc3"
+        },
+        "workflow_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+        "workflow_tree": "2d2d8dce8f13a92cffbcf71133ef56e5e436dbcf",
+        "workflow_blob": "c9d7ab7c04ea3c1f32933484006b520e9f5ccbff",
+        "workflow_path": ".github/workflows/uap1130-gemini-settlement-validation.yml",
+        "workflow_branch": "codex/uap1130-r35-artifact-audit",
+        "run_id": 46177787096,
+        "run_attempt": 1,
+        "job_id": 141080913399,
+        "job_log": {
+          "size": null,
+          "sha256": null
+        },
+        "artifact": {
+          "id": null,
+          "size": null,
+          "sha256": null
+        }
+      },
+      "workflow_path": ".github/workflows/uap1130-gemini-retained-audit.yml",
+      "helper_path": ".github/gemini-retained-audit/audit_skill30.py",
+      "manifest_path": ".github/gemini-retained-audit/manifest.json",
       "reviewed_by": [
         "root",
-        "r31_fixture_fix",
-        "pm_pi_artifact_r31"
+        "pm_pi_artifact_r31",
+        "r31_fixture_fix"
       ],
-      "root_full_read": true,
-      "source_required_correction": "Lease observations include baseline plus both public-repeat phases; exact three-transition guard preserves original observer schema.",
-      "source_pins": {
-        "producer": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
-        "observer": "829026ab529d1008ad9717f7c4251b8b96c730ba",
-        "fixtures": "6c8ed47be814d45629b0dee2b98d58e283486d32"
-      },
-      "runtime_qualified": false,
-      "corrected_helper_independent_author_review_confirmed": true
+      "boundary": "Read-only original retained bytes, no new native execution; candidate qualification awaits actual V3 genuine completion and exact archive receipt."
     },
     "portable_macos": {
       "status": "macOS portable contracts passed",
