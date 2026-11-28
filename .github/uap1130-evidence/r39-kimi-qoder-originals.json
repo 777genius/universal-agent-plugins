@@ -1,0 +1,621 @@
+{
+  "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+  "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+  "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+  "run_id": 46139633123,
+  "event": "pull_request",
+  "run_attempt": 1,
+  "source_cli_eligibility_version": "0.1.115",
+  "workflow_blob": "f1cec48991179933910e026195372ab8c5a0d5e8",
+  "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+  "fixtures_blob": "6c8ed47be814d45629b0dee2b98d58e283486d32",
+  "jobs": [
+    {
+      "job_id": 140989204785,
+      "target": "kimi",
+      "kind": "plugin",
+      "actual_native_version": "2.4.1",
+      "status": "passed_with_one_accepted_refusal",
+      "original_decoded_log": {
+        "sha256": "f47cc2953af78e779b302e6d4feccd27b37ce85dfa9fae923bcb2362ee08760b",
+        "bytes": 49614
+      },
+      "attempted": 30,
+      "native_pass": 29,
+      "verified_negative": 1,
+      "prepared_lifecycle": 0,
+      "summary_literal": "kimi plugin: 29/30 native PASS; verified_negative=1; attempted=30",
+      "indices": "exact unique ordered 0..29",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install native Codex sandbox prerequisite",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Install real native client binary, no login or model call",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Build PR source CLI with current signed Registry eligibility version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Attempt all 30 independent pinned sources in isolated profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Verify the audited Cline version matches this workflow pin",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Upload all per-source installation outcomes (even on failures)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ],
+      "positive_repeat_removal_sentinels_verified": true,
+      "failed_registration_or_residue": false,
+      "negative_rows": [
+        {
+          "target": "kimi",
+          "kind": "plugin",
+          "index": 13,
+          "status": "documented-or-source-unsupported",
+          "repeat_native_runtime_only": false,
+          "repeat_verified": false,
+          "removal_verified": false,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "unobserved"
+            },
+            "after-remove": {
+              "status": "unobserved"
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": false,
+            "removal_verified": false,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 1,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        }
+      ],
+      "negative_authority": "Canonical fixture plugin_aliases[13]=marketing-kit and pinned expected_negative_coverage rule; original producer summary verifies one accepted missing-target refusal. Compact rows omit stderr; original ZIP bytes remain unread.",
+      "prepared_scope": null,
+      "artifact": {
+        "id": 15273691352,
+        "name": "live-install-full-kimi-plugin",
+        "bytes": 48639,
+        "sha256": "0dba1a9a8075c150627e6a10639bdcaf4559c9c32750b565957774f5cb47b15f"
+      },
+      "archive_bytes_qualified": false,
+      "independent_readback_confirmed": true
+    },
+    {
+      "job_id": 140989204731,
+      "target": "kimi",
+      "kind": "skill",
+      "actual_native_version": "2.5.2",
+      "status": "passed",
+      "original_decoded_log": {
+        "sha256": "c448cfb751a82ae09098ffefb882e6aa7273b931607a3748df33e5cc816ac951",
+        "bytes": 49178
+      },
+      "attempted": 30,
+      "native_pass": 30,
+      "verified_negative": 0,
+      "prepared_lifecycle": 0,
+      "summary_literal": "kimi skill: 30/30 native PASS; verified_negative=0; attempted=30",
+      "indices": "exact unique ordered 0..29",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install native Codex sandbox prerequisite",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Install real native client binary, no login or model call",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Build PR source CLI with current signed Registry eligibility version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Attempt all 30 independent pinned sources in isolated profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Verify the audited Cline version matches this workflow pin",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Upload all per-source installation outcomes (even on failures)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ],
+      "positive_repeat_removal_sentinels_verified": true,
+      "failed_registration_or_residue": false,
+      "negative_rows": [],
+      "negative_authority": null,
+      "prepared_scope": null,
+      "artifact": {
+        "id": 15274385649,
+        "name": "live-install-full-kimi-skill",
+        "bytes": 17975,
+        "sha256": "83e7c0200bee06ca803216b90f44f620c62e5fabb0e3caeab2cfd9af98a6eedb"
+      },
+      "archive_bytes_qualified": false,
+      "independent_readback_confirmed": true
+    },
+    {
+      "job_id": 140989204752,
+      "target": "qoder",
+      "kind": "plugin",
+      "actual_native_version": "1.1.81",
+      "status": "passed_with_one_accepted_refusal",
+      "original_decoded_log": {
+        "sha256": "66190ef1234c138c84fb4f198f47e496166dabbf635318db3573016e8018ea98",
+        "bytes": 49772
+      },
+      "attempted": 30,
+      "native_pass": 29,
+      "verified_negative": 1,
+      "prepared_lifecycle": 0,
+      "summary_literal": "qoder plugin: 29/30 native PASS; verified_negative=1; attempted=30",
+      "indices": "exact unique ordered 0..29",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install native Codex sandbox prerequisite",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Install real native client binary, no login or model call",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Build PR source CLI with current signed Registry eligibility version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Attempt all 30 independent pinned sources in isolated profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Verify the audited Cline version matches this workflow pin",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Upload all per-source installation outcomes (even on failures)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ],
+      "positive_repeat_removal_sentinels_verified": true,
+      "failed_registration_or_residue": false,
+      "negative_rows": [
+        {
+          "target": "qoder",
+          "kind": "plugin",
+          "index": 13,
+          "status": "documented-or-source-unsupported",
+          "repeat_native_runtime_only": false,
+          "repeat_verified": false,
+          "removal_verified": false,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "unobserved"
+            },
+            "after-remove": {
+              "status": "unobserved"
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": false,
+            "removal_verified": false,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 1,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        }
+      ],
+      "negative_authority": "Canonical fixture plugin_aliases[13]=marketing-kit and pinned expected_negative_coverage rule; original producer summary verifies one accepted missing-target refusal. Compact rows omit stderr; original ZIP bytes remain unread.",
+      "prepared_scope": null,
+      "artifact": {
+        "id": 15273903939,
+        "name": "live-install-full-qoder-plugin",
+        "bytes": 17346,
+        "sha256": "2399cc1247b0f82c10d084023ac25805d482b9ab2efa91750dded27001a7a767"
+      },
+      "archive_bytes_qualified": false,
+      "independent_readback_confirmed": true
+    },
+    {
+      "job_id": 140989204776,
+      "target": "qoder",
+      "kind": "skill",
+      "actual_native_version": "1.1.81",
+      "status": "prepared_lifecycle_only",
+      "original_decoded_log": {
+        "sha256": "3ffaed3e9a0de7efdd07311338024ba38cd74a224ba173589674b8f802a20483",
+        "bytes": 79634
+      },
+      "attempted": 30,
+      "native_pass": 0,
+      "verified_negative": 0,
+      "prepared_lifecycle": 30,
+      "summary_literal": "qoder skill: 0/30 native PASS; verified_negative=0; attempted=30",
+      "indices": "exact unique ordered 0..29",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install native Codex sandbox prerequisite",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Install real native client binary, no login or model call",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Build PR source CLI with current signed Registry eligibility version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Attempt all 30 independent pinned sources in isolated profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Verify the audited Cline version matches this workflow pin",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Upload all per-source installation outcomes (even on failures)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ],
+      "positive_repeat_removal_sentinels_verified": true,
+      "failed_registration_or_residue": false,
+      "negative_rows": [],
+      "negative_authority": null,
+      "prepared_scope": "All30 public after-add/repeat materialized, activation prepared, authentication not_checked, installation_verified; after-remove zero installations/bindings. Zero native readiness credit.",
+      "artifact": {
+        "id": 15274076927,
+        "name": "live-install-full-qoder-skill",
+        "bytes": 298673,
+        "sha256": "eb9f189a2eaea0c248b03e01da65635e1f4e685b3ee4fee57770073e7e069a89"
+      },
+      "archive_bytes_qualified": false,
+      "independent_readback_confirmed": true
+    }
+  ],
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ],
+  "boundaries": [
+    "Original logs and authenticated artifact metadata only; no ZIP byte qualification.",
+    "Historical final-PR source only; no transfer to actual merged main.",
+    "Qoder Skill is prepared lifecycle only, with zero native/auth/model qualification."
+  ]
+}

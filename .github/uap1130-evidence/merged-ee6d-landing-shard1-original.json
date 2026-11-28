@@ -1,0 +1,173 @@
+{
+  "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "run_id": 46152361244,
+  "job_id": 141025375236,
+  "run_attempt": 1,
+  "event": "push",
+  "workflow_blob": "9d6e8641dac641ce3b85e8ac85c8a1b87212669e",
+  "original_decoded_log": {
+    "sha256": "dbe6f5c7f44307922cdb41f03091e21b5bbebf6cd065ef709798f255318282ab",
+    "bytes": 98033
+  },
+  "actual_steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Run pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Install browser test dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Download exact-run verified static site",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Check same-run staged inputs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Prefer configured canonical Ubuntu package mirrors",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Install Chromium browser",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Run browser E2E shard",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Preserve Marketing Kit and Skills scope screenshots from this shard",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "Verify real Skills API against staged install UI",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 12
+    },
+    {
+      "name": "Verify real Mux playback after one click",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 13
+    },
+    {
+      "name": "Upload isolated Playwright blob report",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "Preserve failed browser traces",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 15
+    },
+    {
+      "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 28
+    },
+    {
+      "name": "Post Run pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 29
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 30
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 31
+    }
+  ],
+  "browser": {
+    "attempted": 296,
+    "pass": 295,
+    "skip": 1,
+    "fail": 0,
+    "elapsed": "11.5m",
+    "source_skip": {
+      "path": "landing/tests/browser/hero-demo-video.spec.ts",
+      "blob": "a6c9859441431790f14e0093160b2081f0dc5a40",
+      "title": "owner-uploaded Mux film actually plays on desktop and mobile",
+      "condition": "process.env.UAP_E2E_LIVE_VIDEO !== '1'"
+    }
+  },
+  "artifact": {
+    "id": 15273092878,
+    "name": "landing-blob-1",
+    "bytes": 18049092,
+    "sha256": "6121645261ef5a93d8f1f861e7d9ed22dfd3c2237998184c80628e17eea3d8e7"
+  },
+  "original_static_build": {
+    "artifact_id": 15268369573,
+    "bytes": 119394384,
+    "sha256": "cf7c280dc00691c03c2194e3ff392b3a65f98f07931fe95fd99a34f588cb1226"
+  },
+  "artifact_zip_bytes_read": false,
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ],
+  "independent_readback_confirmed": true,
+  "whole_workflow_pass_qualified": false,
+  "original_two_shard_aggregate": {
+    "attempted": 542,
+    "pass": 539,
+    "skip": 2,
+    "fail": 1,
+    "status": "failed",
+    "failing_job_id": 141025375235,
+    "second_skip": {
+      "path": "landing/tests/browser/skills-live-api.spec.ts",
+      "blob": "d07bdc663cfee8b71b29c91ff4b0331509cee286",
+      "condition": "process.env.UAP_E2E_LIVE_SKILLS !== '1'"
+    }
+  }
+}

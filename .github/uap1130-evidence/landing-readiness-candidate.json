@@ -21,12 +21,16 @@
     "retries_added": 0,
     "full_shard": "2/2",
     "runtime_qualified": false,
-    "status": "reviewed and prepared for source-bound Actions validation",
+    "status": "queued",
     "reviewed_by": [
       "root",
       "pm_pi_artifact_r31"
     ],
-    "review_verdict": "Final static GO: exact candidate binding, original ZIP name equality, exact focused grep selection; browser results pending"
+    "review_verdict": "Final static GO: exact candidate binding, original ZIP name equality, exact focused grep selection; browser results pending",
+    "audit_commit": "9f1ee7e4d6940576cff441fd8aec591d8a0ca87e",
+    "audit_tree": "dbd3defacf3e6c484d813ba657b06f04e8b61a01",
+    "run_id": 46173163981,
+    "job_id": 141065899912
   },
   "original_failure": {
     "run_id": 46152361244,

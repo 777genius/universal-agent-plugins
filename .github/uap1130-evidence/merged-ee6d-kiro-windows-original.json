@@ -1,0 +1,161 @@
+{
+  "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "source_parent": "aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8",
+  "run_id": 46152361260,
+  "run_attempt": 1,
+  "event": "push",
+  "workflow_path": ".github/workflows/kiro-no-auth-installation.yml",
+  "workflow_blob": "23e657515d8e8f3f632e415c0a9503f30c701451",
+  "job_id": 141044246747,
+  "job_name": "UAP composed lifecycle (windows-2025)",
+  "runner_labels": [
+    "windows-2025"
+  ],
+  "original_decoded_log": {
+    "sha256": "cff4ccd2c5aaa44542535d9fc88bdf6c32b9e94343ea5b3f2e79cac2213da693",
+    "bytes": 133266
+  },
+  "actual_steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Bind exact clean source before execution",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Run actual CLI Git/ZIP lifecycle",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Run SDK repair cold-restart retained-data removal lifecycle",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Verify public Kiro CLI publisher approval install and repair",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Verify Kiro exact MCP approval and ownership lifecycles",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Admit actual named cases and unchanged source",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Preserve actual lifecycle logs and source admission",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    }
+  ],
+  "go_tests": {
+    "run": 71,
+    "pass": 71,
+    "skip": 0,
+    "fail": 0,
+    "top_level": [
+      "TestKiroUserArchivePreservesAuthoredSkillWithAutocrlf",
+      "TestKiroUserArchivePreservesAuthoredBytesWithAutocrlf",
+      "TestProjectKiroComposedSourceLifecycle",
+      "TestKiroContinuityRejectsDetachedAuthority",
+      "TestFacadeHostedPreparationPinsIntentAndSnapshot",
+      "TestFacadeHostedPreparationPreservesAutomaticAndOtherFailures",
+      "TestFacadeHostedPreparationRefusesAppearingRetainedInstallation",
+      "TestFacadeHostedPreparationPreservesRecordedModesAndOwnership",
+      "TestFacadeHostedPreparationEligibilityDoesNotBroadenScopeOrConsent",
+      "TestFacadeHostedPreparationRejectsRetainedStateAtMutationLock",
+      "TestProjectKiroPublicSDKStdioDataRepairRestartAndRemove",
+      "TestKiroPublisherMCPApprovalsFullCLI",
+      "TestKiroSkillsWithoutMCPApprovalFullCLI",
+      "TestKiroNamedMCPApprovalSchemaFailClosed",
+      "TestKiroApprovalWithoutSelectedMCPKeepsSkills",
+      "TestKiroApprovalPreviewAndNoUnselectedPrivilege",
+      "TestKiroExactApprovalPreservesNativeVerifierAndAutomaticActivation",
+      "TestKiroExactMCPApprovalDisposableLifecycle",
+      "TestKiroActiveApprovedToolsRefuseStaleReprojection",
+      "TestKiroUserEditedAutoApprovalBlocksRemoval",
+      "TestKiroProjectApprovalDoesNotForgeWorkspaceTrust"
+    ],
+    "packages": [
+      {
+        "package": "github.com/777genius/plugin-kit-ai/cli/cmd/agentplugins",
+        "elapsed": 52.926
+      },
+      {
+        "package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer",
+        "elapsed": 4.252
+      },
+      {
+        "package": "github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli",
+        "elapsed": 0.576
+      },
+      {
+        "package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/kiro",
+        "elapsed": 0.2
+      }
+    ],
+    "named_case_and_clean_source_admission": "successful original workflow step"
+  },
+  "artifact": {
+    "id": 15273978036,
+    "name": "kiro-no-auth-uap-windows-2025",
+    "bytes": 7181,
+    "sha256": "d588ab94fdab4d5843dcae378293397914cf0d6563ce89faf123120e866dfef8"
+  },
+  "archive_bytes_qualified": false,
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ],
+  "independent_readback_confirmed": true,
+  "qualification": "Public UAP Git/ZIP, SDK repair/cold restart/retained-data removal and publisher/exact MCP approval/ownership composed contracts only. Inert discovery/security/helper seams; no genuine native Kiro loading, model or authentication qualification.",
+  "whole_workflow_qualified": false
+}
