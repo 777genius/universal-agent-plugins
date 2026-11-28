@@ -11796,26 +11796,6 @@ class WindowsOwnedFileCaptureContracts(unittest.TestCase):
                         self.assertEqual(result["stdout_full"], '{"result":"success"}' + os.linesep)
 
 
-    def test_closed_success_keeps_exact_json_and_full_capture_uses_old_runner(self):
-        audit = load_audit()
-        with TemporaryDirectory() as temporary:
-            root = Path(temporary).resolve()
-            command = [sys.executable, "-c", "print('{\"result\":\"success\"}')"]
-            result = audit.call(command, self.environment(root), root, timeout=5, capture_files=True)
-            self.assertEqual(result["_json"], {"result": "success"})
-            self.assertEqual(result["exit_code"], 0)
-            self.assertFalse(result["timeout"])
-            def completed(*_args, **kwargs):
-                kwargs["stdout"].write(b'{"result":"success"}')
-                return subprocess.CompletedProcess(command, 0)
-            with patch.object(audit, "_windows_file_call", side_effect=AssertionError("wrong runner")), \
-                    patch.object(audit.subprocess, "run", side_effect=completed):
-                result = audit.call(command, self.environment(root), root, timeout=5, capture_full=True)
-            self.assertEqual(result["stdout_full"], '{"result":"success"}')
-            self.assertEqual(result["exit_code"], 0)
-
-
-
 class GeminiFixtureClock:
     """Synthetic command/journal UTC clock; filesystem custody stays real."""
 

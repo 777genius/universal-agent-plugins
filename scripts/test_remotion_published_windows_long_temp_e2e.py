@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -317,6 +317,95 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
                 AssertionError, r"protected scope snapshot unreadable: native entry$"):
             self.audit["scoped_snapshot"]([self.runner], snapshotter=lambda _roots: observed)
         self.assertEqual(observed[entry], "unreadable")
+
+
+class PublishedExecutableNamedParentLeaseTest(unittest.TestCase):
+    def setUp(self):
+        helper = run_path(str(ROOT / "scripts/gemini_windows_custody.py"))
+        self.refusal = helper["Refusal"]
+        self.facts = helper["Facts"](1, b"a" * 16, 1, 2, 3, 4, 5, 0, 1, 16, True)
+        self.path = Path("/")
+        self.lease = helper["Custody"].__new__(helper["Custody"])
+        self.lease.parents = {str(self.path): (10, self.facts)}
+        self.lease.leaves, self.lease.named_parents = {}, {}
+        self.lease._named_handle = Mock(return_value=20)
+        self.lease._name = Mock(return_value=str(self.path))
+        self.lease._facts = Mock(return_value=self.facts)
+        self.lease._close_handle = Mock()
+
+    def test_named_parent_is_verified_retained_and_closed_with_by_id_parent(self):
+        self.lease._hold_named_parent(self.path, self.facts)
+        self.lease._named_handle.assert_called_once_with(self.path, True)
+        self.lease._facts.assert_called_once_with(20, True)
+        self.lease._close_handle.assert_not_called()
+        self.assertEqual(self.lease.named_parents, {str(self.path): 20})
+        self.lease.close()
+        self.assertEqual(self.lease._close_handle.call_args_list,
+                         [unittest.mock.call(20), unittest.mock.call(10)])
+        self.assertEqual((self.lease.parents, self.lease.named_parents), ({}, {}))
+        self.lease.close()
+        self.assertEqual(self.lease._close_handle.call_count, 2)
+
+    def test_only_execution_hold_retains_named_pin_without_duplicate_handles(self):
+        for protected in (False, True):
+            with self.subTest(protect_execution=protected):
+                self.lease.parents, self.lease.named_parents = {}, {}
+                self.lease.protect_execution = protected
+                self.lease._path = Mock(return_value=self.path)
+                self.lease._named_handle = Mock(side_effect=[10, 20])
+                self.lease._volume, self.lease._named, self.lease.guard = Mock(), Mock(), Mock()
+                self.lease.hold(self.path)
+                self.lease.hold(self.path)
+                self.assertEqual(self.lease.parents, {str(self.path): (10, self.facts)})
+                self.assertEqual(self.lease.named_parents, {str(self.path): 20} if protected else {})
+                self.assertEqual(self.lease._named_handle.call_count, 2 if protected else 1)
+                self.assertEqual(self.lease._sharing(True), 3 if protected else 7)
+                self.assertEqual(self.lease._sharing(False), 1 if protected else 7)
+                self.lease.close()
+
+    def test_changed_name_identity_or_probe_failure_closes_unadmitted_handle(self):
+        for mutation in ("name", "identity", "probe"):
+            with self.subTest(mutation=mutation):
+                self.lease._close_handle.reset_mock()
+                self.lease._name.return_value = "different" if mutation == "name" else str(self.path)
+                self.lease._facts.return_value = (self.facts._replace(file_id=b"b" * 16)
+                                                   if mutation == "identity" else self.facts)
+                self.lease._facts.side_effect = OSError("probe failed") if mutation == "probe" else None
+                with self.assertRaises((self.refusal, OSError)):
+                    self.lease._hold_named_parent(self.path, self.facts)
+                self.assertEqual(self.lease.named_parents, {})
+                self.lease._close_handle.assert_called_once_with(20)
+
+    def test_guard_rejects_changed_retained_named_parent(self):
+        self.lease._hold_named_parent(self.path, self.facts)
+        self.lease._tick, self.lease._named = Mock(), Mock()
+        self.lease._entries = Mock(return_value={})
+        self.lease.guard()
+        self.lease._facts.side_effect = lambda handle, _directory: (
+            self.facts._replace(file_id=b"b" * 16) if handle == 20 else self.facts)
+        with self.assertRaisesRegex(self.refusal, "held execution parent changed"):
+            self.lease.guard()
+
+    def test_hold_failure_closes_all_previously_retained_handles(self):
+        self.lease._hold_named_parent(self.path, self.facts)
+        self.lease._hold = Mock(side_effect=self.refusal("later parent failed"))
+        with self.assertRaisesRegex(self.refusal, "later parent failed"):
+            self.lease.hold(self.path)
+        self.assertEqual(self.lease._close_handle.call_args_list,
+                         [unittest.mock.call(20), unittest.mock.call(10)])
+        self.assertEqual((self.lease.parents, self.lease.named_parents), ({}, {}))
+
+    def test_close_attempts_every_handle_after_one_close_refuses(self):
+        self.lease.named_parents = {str(self.path): 20, "child": 21}
+        def close(handle):
+            if handle == 21:
+                raise self.refusal("close refused")
+        self.lease._close_handle.side_effect = close
+        with self.assertRaisesRegex(self.refusal, "close refused"):
+            self.lease.close()
+        self.assertEqual(self.lease._close_handle.call_args_list,
+                         [unittest.mock.call(21), unittest.mock.call(20), unittest.mock.call(10)])
+        self.assertEqual((self.lease.parents, self.lease.named_parents), ({}, {}))
 
 
 @unittest.skipUnless(os.name == "nt", "requires real Windows loader and NTFS sharing")
