@@ -62,6 +62,11 @@ func runGeminiInventoryOnce(ctx context.Context, env clients.Env, command legacy
 }
 
 func runGeminiSettlement(ctx context.Context, env clients.Env, command legacyports.Command, first legacyports.CommandResult, profile, cwd *geminiInventoryProfile, lease *os.File) (legacyports.CommandResult, error) {
+	removed, closeObservation, err := observeGeminiInventoryRemoval(lease)
+	if err != nil {
+		return first, err
+	}
+	defer closeObservation()
 	if err := profile.validateLease(lease); err != nil {
 		return first, err
 	}
@@ -88,16 +93,16 @@ func runGeminiSettlement(ctx context.Context, env clients.Env, command legacypor
 	if err := cwd.validate(); err != nil {
 		return last, err
 	}
-	return last, profile.settled(lease)
+	return last, profile.settled(lease, removed)
 }
 
 const geminiInventoryLease = "projects.json.lock"
 
 type geminiInventoryProfile struct {
-	root *os.Root
-	path string
-	anchor string
-	missing []string
+	root      *os.Root
+	path      string
+	anchor    string
+	missing   []string
 	ancestors map[string]os.FileInfo
 	leaseInfo os.FileInfo
 }
@@ -256,7 +261,7 @@ func (profile *geminiInventoryProfile) validateLease(held *os.File) error {
 	return profile.validate()
 }
 
-func (profile *geminiInventoryProfile) settled(held *os.File) error {
+func (profile *geminiInventoryProfile) settled(held *os.File, removed func() error) error {
 	if err := profile.validate(); err != nil {
 		return err
 	}
@@ -267,10 +272,10 @@ func (profile *geminiInventoryProfile) settled(held *os.File) error {
 	if err != nil || !os.SameFile(profile.leaseInfo, after) || profile.leaseInfo.Mode() != after.Mode() {
 		return fmt.Errorf("Gemini held registry lease identity changed")
 	}
-	if err := unlinkedGeminiInventoryDirectory(held); err != nil {
+	if err := removed(); err != nil {
 		return err
 	}
-	if err := emptyGeminiInventoryDirectory(held); err != nil {
+	if err := emptyRemovedGeminiInventoryDirectory(held); err != nil {
 		return err
 	}
 	return profile.validate()

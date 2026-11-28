@@ -1,8 +1,9 @@
-//go:build !windows
+//go:build !windows && !darwin
 
 package gemini
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -29,4 +30,31 @@ func unlinkedGeminiInventoryDirectory(file *os.File) error {
 		return fmt.Errorf("Gemini registry lease was renamed instead of removed")
 	}
 	return nil
+}
+
+// Linux getdents returns ENOENT for an opened directory after rmdir.
+// This exception belongs only to the final removed-lease observation.
+func emptyRemovedGeminiInventoryDirectory(file *os.File) error {
+	if _, err := file.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	names, err := file.Readdirnames(1)
+	if len(names) == 0 && err == io.EOF {
+		return nil
+	}
+	if len(names) != 0 || !errors.Is(err, syscall.ENOENT) {
+		return fmt.Errorf("Gemini removed registry lease is not empty")
+	}
+	info, statErr := file.Stat()
+	if statErr != nil || !info.IsDir() {
+		return fmt.Errorf("Gemini removed registry lease is not an ordinary directory")
+	}
+	if err := unlinkedGeminiInventoryDirectory(file); err != nil {
+		return err
+	}
+	return nil
+}
+
+func observeGeminiInventoryRemoval(file *os.File) (func() error, func(), error) {
+	return func() error { return unlinkedGeminiInventoryDirectory(file) }, func() {}, nil
 }

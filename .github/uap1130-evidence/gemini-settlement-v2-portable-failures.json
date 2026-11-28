@@ -1,0 +1,266 @@
+{
+  "candidate_commit": "45d5ddbe80a9b719e009d7a3788f297f1a8e829b",
+  "candidate_tree": "50c5bc11fda17be34caf60c7c536553b13278dcc",
+  "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "audit_commit": "efaa5f6e2c90234183b7b82b70f50c0e0b934e53",
+  "run_id": 46172097345,
+  "status": "both portable hosts failed; Linux focused pass remains separately scoped",
+  "hosts": [
+    {
+      "host": "macos-15",
+      "job_id": 141062579016,
+      "original_decoded_log": {
+        "sha256": "9655c3fcd9ed9d00d2cb22326ff3539ce5a229f67ba2ebb3ee2068ce55226ec3",
+        "bytes": 236703
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Preserve exact source bytes on Windows",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 2
+        },
+        {
+          "name": "Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify portable native settlement and custody contracts",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7
+        },
+        {
+          "name": "Preserve bounded portable receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14
+        },
+        {
+          "name": "Post Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ],
+      "test_nodes": {
+        "run": 162,
+        "pass": 157,
+        "skip": 0,
+        "fail": 5
+      },
+      "failed_nodes": [
+        "TestGeminiRemovedLeaseFinalObservation/removed",
+        "TestGeminiRemovedLeaseFinalObservation",
+        "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+        "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+        "TestGeminiSkillsInventorySettlesOnlyCleanOrphan"
+      ],
+      "skipped_nodes": [],
+      "failure_outputs": [
+        {
+          "test": "TestGeminiRemovedLeaseFinalObservation/removed",
+          "output": "    native_inventory_settlement_custody_test.go:178: held directory final observation mode=removed err=Gemini registry lease was renamed instead of removed\n"
+        },
+        {
+          "test": "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+          "output": "    native_inventory_settlement_test.go:34: mode=settled calls=2 result={NoChildStarted:false CleanupComplete:true ExitCode:0 Stdout:[108 97 115 116] Stderr:[]} err=Gemini registry lease was renamed instead of removed\n"
+        },
+        {
+          "test": "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+          "output": "    native_inventory_settlement_test.go:34: mode=cold-settled calls=2 result={NoChildStarted:false CleanupComplete:true ExitCode:0 Stdout:[108 97 115 116] Stderr:[]} err=Gemini registry lease was renamed instead of removed\n"
+        }
+      ],
+      "package_outcome": [
+        {
+          "Time": "2026-11-28T18:27:41.834262Z",
+          "Action": "fail",
+          "Package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/gemini",
+          "Elapsed": 0.338
+        }
+      ],
+      "receipt_artifact_uploaded": false,
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix"
+      ],
+      "independent_readback_confirmed": true,
+      "cause": "Held removed directory does not satisfy Unix Nlink0 guard on this macOS filesystem; positive removed/settled/cold-settled nodes fail before final emptiness check. Bare F_GETPATH ENOENT is not accepted as a replacement without reliable unlink proof."
+    },
+    {
+      "host": "windows-2025",
+      "job_id": 141062579270,
+      "original_decoded_log": {
+        "sha256": "f6fd0f98c9aeead2c95e9cea1f2023e0eed3e6764b3e638088e811ba27e61e9e",
+        "bytes": 243393
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Preserve exact source bytes on Windows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify portable native settlement and custody contracts",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7
+        },
+        {
+          "name": "Preserve bounded portable receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14
+        },
+        {
+          "name": "Post Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ],
+      "test_nodes": {
+        "run": 162,
+        "pass": 156,
+        "skip": 5,
+        "fail": 1
+      },
+      "failed_nodes": [
+        "TestGeminiPreparedSetupRequiresExactSupportedSkillProject"
+      ],
+      "skipped_nodes": [
+        "TestGeminiSettlementRejectsChangedRootOrLease/root",
+        "TestGeminiSettlementRejectsChangedRootOrLease/ancestor",
+        "TestDetectionUsesNativeHomeParent/padded_relative",
+        "TestDetectionUsesNativeHomeParent/whitespace_is_nonempty",
+        "TestDetectionUsesNativeHomeParent/padded_absolute"
+      ],
+      "failure_outputs": [
+        {
+          "test": "TestGeminiPreparedSetupRequiresExactSupportedSkillProject",
+          "output": "    prepared_setup_test.go:17: supported exact skill project refused\n"
+        }
+      ],
+      "package_outcome": [
+        {
+          "Time": "2026-11-28T18:30:46.1504086Z",
+          "Action": "fail",
+          "Package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/gemini",
+          "Elapsed": 1.853
+        }
+      ],
+      "receipt_artifact_uploaded": false,
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
+      ],
+      "independent_readback_confirmed": true,
+      "cause": "Existing prepared setup fixture hardcodes POSIX /native/gemini, which fails production filepath.IsAbs on Windows. All settlement nodes, including removed and renamed real-OS cases, pass. Test-only host-native absolute path draft is under preparation."
+    }
+  ]
+}

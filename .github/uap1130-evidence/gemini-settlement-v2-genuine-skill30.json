@@ -1,0 +1,831 @@
+{
+  "status": "original-log qualified native30/30; archive bytes pending; portable failures remain",
+  "run_id": 46172097345,
+  "job_id": 141063230527,
+  "source_receipt": {
+    "e2e_oracle_modified": false,
+    "files": {
+      "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "779a9404534781957225b00549e46819420ba0fb",
+      "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "fd43dde354afd7f20d5c988c9a13e324ab89a932",
+      "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+      "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "30337ce26f2004d384fd3119437a400f47bb2f88",
+      "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "7014b266ce1433db792e2f095317a503e4e26d84",
+      "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
+    },
+    "kind": "gemini_settlement_source",
+    "manifest_sha256": "c57e1074872f80a82d6fd82d9c841f91bbab2507cce57e654753304485120a8f",
+    "runner_arch": "X64",
+    "runner_environment": "github-hosted",
+    "runner_os": "Linux",
+    "source": {
+      "head": "45d5ddbe80a9b719e009d7a3788f297f1a8e829b",
+      "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "tree": "50c5bc11fda17be34caf60c7c536553b13278dcc"
+    },
+    "status": "source-verified",
+    "unchanged_e2e_files": {
+      ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+      "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+      "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+      "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+    },
+    "workflow_origin_commit": "efaa5f6e2c90234183b7b82b70f50c0e0b934e53",
+    "workflow_run_attempt": "1",
+    "workflow_run_id": "46172097345"
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Check out immutable candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Check out this audit revision",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Verify candidate identity before any genuine execution",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Install real pinned Gemini binary, no login or model call",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Build candidate source CLI with current signed Registry eligibility version",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Attempt all 30 original independent Skill sources with the unchanged strict oracle",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Preserve original per-source proof even after native installation or oracle failure",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18
+    },
+    {
+      "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19
+    },
+    {
+      "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20
+    },
+    {
+      "name": "Post Check out this audit revision",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    },
+    {
+      "name": "Post Check out immutable candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23
+    }
+  ],
+  "original_decoded_log": {
+    "sha256": "847234c876f35a8515bf3645c68b55fcf46c68975e350d9d7d1d9f4526c56e01",
+    "bytes": 63085
+  },
+  "actual_native_version": "0.66.0",
+  "candidate_cli_eligibility_label": "0.1.115",
+  "attempted": 30,
+  "native_pass": 30,
+  "verified_negative": 0,
+  "rows": [
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 0,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 1,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 2,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 3,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 4,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 5,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 6,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 7,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 8,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 9,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 10,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 11,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 12,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 13,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 14,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 15,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 16,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 17,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 18,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 19,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 20,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 21,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 22,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 23,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 24,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 25,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 26,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 27,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 28,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    },
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 29,
+      "status": "passed",
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    }
+  ],
+  "artifact": {
+    "id": 15276067524,
+    "name": "gemini-settlement-full30-skill-46172097345-1",
+    "size": 37178,
+    "sha256": "9438c1fca18b4d97280720e4a1ed14fb9d13b90da209ef3bb468869564d244b3",
+    "original_upload_tuple_matches": true,
+    "archive_bytes_qualified": false
+  },
+  "reviewed_by": [
+    "root",
+    "pm_pi_artifact_r31"
+  ],
+  "independent_readback_confirmed": true,
+  "boundaries": [
+    "V2 Linux genuine source-bound runtime only",
+    "Original fccd Gemini failure remains failed",
+    "Both V2 portable jobs remain failed",
+    "No real authentication/model/GUI or full-filesystem claim",
+    "Full original report/custody archive bytes await qualified intake"
+  ]
+}

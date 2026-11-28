@@ -4,10 +4,12 @@
   "base_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
   "inputs": {
     "project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b",
-    "native_inventory_settlement.go": "dfbc9a0ea371eca1cc28aa208e4b11a0e2b06dc8",
-    "native_inventory_settlement_unix.go": "a66a472c5bc5b918407f1d408e586447affbdeff",
-    "native_inventory_settlement_windows.go": "bfac65324cfa6ed7835d563fd3894e718ba72de6",
-    "native_inventory_settlement_test.go": "c9b09243f2a4a932898594f8fd4952e823c1bbad",
-    "native_inventory_settlement_custody_test.go": "87b452fde8a7943f1eb79524e5ea509856d4282b"
+    "native_inventory_settlement.go": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+    "native_inventory_settlement_unix.go": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+    "native_inventory_settlement_windows.go": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+    "native_inventory_settlement_darwin.go": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+    "native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+    "native_inventory_settlement_custody_test.go": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+    "prepared_setup_test.go": "dd16472f620032beba7bbff730568f985c2c0fc3"
   }
 }

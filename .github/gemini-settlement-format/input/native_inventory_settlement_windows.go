@@ -48,7 +48,7 @@ func geminiInventoryOnlyDotEntries(body []byte) error {
 			if next < 104 || next%8 != 0 || next > len(body)-offset {
 				return fmt.Errorf("Gemini registry lease directory record is invalid")
 			}
-			end = offset+next
+			end = offset + next
 		}
 		if (length != 2 && length != 4) || offset+104+length > end ||
 			binary.LittleEndian.Uint16(body[offset+104:]) != '.' ||
@@ -73,4 +73,12 @@ func unlinkedGeminiInventoryDirectory(file *os.File) error {
 		return fmt.Errorf("Gemini registry lease was renamed instead of removed")
 	}
 	return nil
+}
+
+func emptyRemovedGeminiInventoryDirectory(file *os.File) error {
+	return emptyGeminiInventoryDirectory(file)
+}
+
+func observeGeminiInventoryRemoval(file *os.File) (func() error, func(), error) {
+	return func() error { return unlinkedGeminiInventoryDirectory(file) }, func() {}, nil
 }

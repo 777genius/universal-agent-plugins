@@ -1,0 +1,589 @@
+{
+  "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "run_id": 46152361260,
+  "composed_hosts": [
+    {
+      "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "source_parent": "aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8",
+      "run_id": 46152361260,
+      "run_attempt": 1,
+      "event": "push",
+      "workflow_path": ".github/workflows/kiro-no-auth-installation.yml",
+      "workflow_blob": "23e657515d8e8f3f632e415c0a9503f30c701451",
+      "job_id": 141044246747,
+      "job_name": "UAP composed lifecycle (windows-2025)",
+      "runner_labels": [
+        "windows-2025"
+      ],
+      "original_decoded_log": {
+        "sha256": "cff4ccd2c5aaa44542535d9fc88bdf6c32b9e94343ea5b3f2e79cac2213da693",
+        "bytes": 133266
+      },
+      "actual_steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Bind exact clean source before execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actual CLI Git/ZIP lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run SDK repair cold-restart retained-data removal lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify public Kiro CLI publisher approval install and repair",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify Kiro exact MCP approval and ownership lifecycles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Admit actual named cases and unchanged source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Preserve actual lifecycle logs and source admission",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        }
+      ],
+      "go_tests": {
+        "run": 71,
+        "pass": 71,
+        "skip": 0,
+        "fail": 0,
+        "top_level": [
+          "TestKiroUserArchivePreservesAuthoredSkillWithAutocrlf",
+          "TestKiroUserArchivePreservesAuthoredBytesWithAutocrlf",
+          "TestProjectKiroComposedSourceLifecycle",
+          "TestKiroContinuityRejectsDetachedAuthority",
+          "TestFacadeHostedPreparationPinsIntentAndSnapshot",
+          "TestFacadeHostedPreparationPreservesAutomaticAndOtherFailures",
+          "TestFacadeHostedPreparationRefusesAppearingRetainedInstallation",
+          "TestFacadeHostedPreparationPreservesRecordedModesAndOwnership",
+          "TestFacadeHostedPreparationEligibilityDoesNotBroadenScopeOrConsent",
+          "TestFacadeHostedPreparationRejectsRetainedStateAtMutationLock",
+          "TestProjectKiroPublicSDKStdioDataRepairRestartAndRemove",
+          "TestKiroPublisherMCPApprovalsFullCLI",
+          "TestKiroSkillsWithoutMCPApprovalFullCLI",
+          "TestKiroNamedMCPApprovalSchemaFailClosed",
+          "TestKiroApprovalWithoutSelectedMCPKeepsSkills",
+          "TestKiroApprovalPreviewAndNoUnselectedPrivilege",
+          "TestKiroExactApprovalPreservesNativeVerifierAndAutomaticActivation",
+          "TestKiroExactMCPApprovalDisposableLifecycle",
+          "TestKiroActiveApprovedToolsRefuseStaleReprojection",
+          "TestKiroUserEditedAutoApprovalBlocksRemoval",
+          "TestKiroProjectApprovalDoesNotForgeWorkspaceTrust"
+        ],
+        "packages": [
+          {
+            "package": "github.com/777genius/plugin-kit-ai/cli/cmd/agentplugins",
+            "elapsed": 52.926
+          },
+          {
+            "package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer",
+            "elapsed": 4.252
+          },
+          {
+            "package": "github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli",
+            "elapsed": 0.576
+          },
+          {
+            "package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/kiro",
+            "elapsed": 0.2
+          }
+        ],
+        "named_case_and_clean_source_admission": "successful original workflow step"
+      },
+      "artifact": {
+        "id": 15273978036,
+        "name": "kiro-no-auth-uap-windows-2025",
+        "bytes": 7181,
+        "sha256": "d588ab94fdab4d5843dcae378293397914cf0d6563ce89faf123120e866dfef8"
+      },
+      "archive_bytes_qualified": false,
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix"
+      ],
+      "independent_readback_confirmed": true,
+      "qualification": "Public UAP Git/ZIP, SDK repair/cold restart/retained-data removal and publisher/exact MCP approval/ownership composed contracts only. Inert discovery/security/helper seams; no genuine native Kiro loading, model or authentication qualification.",
+      "whole_workflow_qualified": false
+    },
+    {
+      "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "source_parent": "aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8",
+      "run_id": 46152361260,
+      "run_attempt": 1,
+      "event": "push",
+      "workflow_path": ".github/workflows/kiro-no-auth-installation.yml",
+      "workflow_blob": "23e657515d8e8f3f632e415c0a9503f30c701451",
+      "job_id": 141044246751,
+      "job_name": "UAP composed lifecycle (macos-15)",
+      "runner_labels": [
+        "macos-15"
+      ],
+      "original_decoded_log": {
+        "sha256": "0c20869e89d873f3c7e4b1a333af3945a5afda12d8f5aafa131ed6bb6547e147",
+        "bytes": 128596
+      },
+      "actual_steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Bind exact clean source before execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actual CLI Git/ZIP lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run SDK repair cold-restart retained-data removal lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify public Kiro CLI publisher approval install and repair",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify Kiro exact MCP approval and ownership lifecycles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Admit actual named cases and unchanged source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Preserve actual lifecycle logs and source admission",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        }
+      ],
+      "go_tests": {
+        "run": 71,
+        "pass": 71,
+        "skip": 0,
+        "fail": 0,
+        "top_level": [
+          "TestFacadeHostedPreparationEligibilityDoesNotBroadenScopeOrConsent",
+          "TestFacadeHostedPreparationPinsIntentAndSnapshot",
+          "TestFacadeHostedPreparationPreservesAutomaticAndOtherFailures",
+          "TestFacadeHostedPreparationPreservesRecordedModesAndOwnership",
+          "TestFacadeHostedPreparationRefusesAppearingRetainedInstallation",
+          "TestFacadeHostedPreparationRejectsRetainedStateAtMutationLock",
+          "TestKiroActiveApprovedToolsRefuseStaleReprojection",
+          "TestKiroApprovalPreviewAndNoUnselectedPrivilege",
+          "TestKiroApprovalWithoutSelectedMCPKeepsSkills",
+          "TestKiroContinuityRejectsDetachedAuthority",
+          "TestKiroExactApprovalPreservesNativeVerifierAndAutomaticActivation",
+          "TestKiroExactMCPApprovalDisposableLifecycle",
+          "TestKiroNamedMCPApprovalSchemaFailClosed",
+          "TestKiroProjectApprovalDoesNotForgeWorkspaceTrust",
+          "TestKiroPublisherMCPApprovalsFullCLI",
+          "TestKiroSkillsWithoutMCPApprovalFullCLI",
+          "TestKiroUserArchivePreservesAuthoredBytesWithAutocrlf",
+          "TestKiroUserArchivePreservesAuthoredSkillWithAutocrlf",
+          "TestKiroUserEditedAutoApprovalBlocksRemoval",
+          "TestProjectKiroComposedSourceLifecycle",
+          "TestProjectKiroPublicSDKStdioDataRepairRestartAndRemove"
+        ],
+        "packages": [
+          {
+            "package": "github.com/777genius/plugin-kit-ai/cli/cmd/agentplugins",
+            "elapsed": 25.689
+          },
+          {
+            "package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer",
+            "elapsed": 1.653
+          },
+          {
+            "package": "github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli",
+            "elapsed": 0.272
+          },
+          {
+            "package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/kiro",
+            "elapsed": 0.091
+          }
+        ],
+        "named_case_and_clean_source_admission": "successful original workflow step"
+      },
+      "artifact": {
+        "id": 15274387752,
+        "name": "kiro-no-auth-uap-macos-15",
+        "bytes": 7597,
+        "sha256": "90843e77aaa24424362d8c41ece8df543c21d0b63783d4913704ec8117917edc"
+      },
+      "archive_bytes_qualified": false,
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix"
+      ],
+      "independent_readback_confirmed": true,
+      "qualification": "Public UAP Git/ZIP, SDK repair/cold restart/retained-data removal and publisher/exact MCP approval/ownership composed contracts only. Inert discovery/security/helper seams; no genuine native Kiro loading, model or authentication qualification.",
+      "whole_workflow_qualified": false
+    },
+    {
+      "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "source_parent": "aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8",
+      "run_id": 46152361260,
+      "run_attempt": 1,
+      "event": "push",
+      "workflow_path": ".github/workflows/kiro-no-auth-installation.yml",
+      "workflow_blob": "23e657515d8e8f3f632e415c0a9503f30c701451",
+      "job_id": 141044246809,
+      "job_name": "UAP composed lifecycle (ubuntu-24.04)",
+      "runner_labels": [
+        "ubuntu-24.04"
+      ],
+      "original_decoded_log": {
+        "sha256": "8e48f77217aa61cbbdf8ccb471666318aaaa4d071ac07253a45022031c54f2db",
+        "bytes": 128871
+      },
+      "actual_steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Bind exact clean source before execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actual CLI Git/ZIP lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run SDK repair cold-restart retained-data removal lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify public Kiro CLI publisher approval install and repair",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify Kiro exact MCP approval and ownership lifecycles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Admit actual named cases and unchanged source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Preserve actual lifecycle logs and source admission",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        }
+      ],
+      "go_tests": {
+        "run": 71,
+        "pass": 71,
+        "skip": 0,
+        "fail": 0,
+        "top_level": [
+          "TestFacadeHostedPreparationEligibilityDoesNotBroadenScopeOrConsent",
+          "TestFacadeHostedPreparationPinsIntentAndSnapshot",
+          "TestFacadeHostedPreparationPreservesAutomaticAndOtherFailures",
+          "TestFacadeHostedPreparationPreservesRecordedModesAndOwnership",
+          "TestFacadeHostedPreparationRefusesAppearingRetainedInstallation",
+          "TestFacadeHostedPreparationRejectsRetainedStateAtMutationLock",
+          "TestKiroActiveApprovedToolsRefuseStaleReprojection",
+          "TestKiroApprovalPreviewAndNoUnselectedPrivilege",
+          "TestKiroApprovalWithoutSelectedMCPKeepsSkills",
+          "TestKiroContinuityRejectsDetachedAuthority",
+          "TestKiroExactApprovalPreservesNativeVerifierAndAutomaticActivation",
+          "TestKiroExactMCPApprovalDisposableLifecycle",
+          "TestKiroNamedMCPApprovalSchemaFailClosed",
+          "TestKiroProjectApprovalDoesNotForgeWorkspaceTrust",
+          "TestKiroPublisherMCPApprovalsFullCLI",
+          "TestKiroSkillsWithoutMCPApprovalFullCLI",
+          "TestKiroUserArchivePreservesAuthoredBytesWithAutocrlf",
+          "TestKiroUserArchivePreservesAuthoredSkillWithAutocrlf",
+          "TestKiroUserEditedAutoApprovalBlocksRemoval",
+          "TestProjectKiroComposedSourceLifecycle",
+          "TestProjectKiroPublicSDKStdioDataRepairRestartAndRemove"
+        ],
+        "packages": [
+          {
+            "package": "github.com/777genius/plugin-kit-ai/cli/cmd/agentplugins",
+            "elapsed": 27.711
+          },
+          {
+            "package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer",
+            "elapsed": 1.41
+          },
+          {
+            "package": "github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli",
+            "elapsed": 0.064
+          },
+          {
+            "package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/kiro",
+            "elapsed": 0.02
+          }
+        ],
+        "named_case_and_clean_source_admission": "successful original workflow step"
+      },
+      "artifact": {
+        "id": 15274667894,
+        "name": "kiro-no-auth-uap-ubuntu-24.04",
+        "bytes": 8139,
+        "sha256": "c0601edbc6a3497bd603688033b41ceb67a6e8dfaea3bc06faf33618333fcc76"
+      },
+      "archive_bytes_qualified": false,
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix"
+      ],
+      "independent_readback_confirmed": true,
+      "qualification": "Public UAP Git/ZIP, SDK repair/cold restart/retained-data removal and publisher/exact MCP approval/ownership composed contracts only. Inert discovery/security/helper seams; no genuine native Kiro loading, model or authentication qualification.",
+      "whole_workflow_qualified": false
+    }
+  ],
+  "native_observations": {
+    "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+    "run_id": 46152361260,
+    "run_attempt": 1,
+    "event": "push",
+    "job_id": 141044246509,
+    "job_name": "Pinned Kiro no-auth observations",
+    "workflow_blob": "23e657515d8e8f3f632e415c0a9503f30c701451",
+    "producer_blob": "f79d345f26a095adb687c4de0e151f5ce2a818b4",
+    "original_decoded_log": {
+      "sha256": "883f502b071c0f58188c6ea5e46c87f47feaa96e27ad1f4902a81f7706e4c143",
+      "bytes": 25105
+    },
+    "actual_steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Test finite no-auth routes and preservation contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Capture real pinned help validation and expected auth refusals",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Preserve original bounded native evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      }
+    ],
+    "python_tests": {
+      "attempted": 24,
+      "pass": 24,
+      "skip": 0,
+      "fail": 0
+    },
+    "producer_summary": {
+      "client": "kiro",
+      "collection_complete": true,
+      "finite_capture_complete": true,
+      "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "error": null
+    },
+    "qualification": {
+      "authentication": false,
+      "real_model": false,
+      "native_discovery": false,
+      "uap_native_lifecycle": false,
+      "mcp_initialize": false,
+      "mcp_tools_list": false,
+      "mcp_tools_call": false
+    },
+    "scope": "Pinned finite help and exact expected authentication-denial observations only; validation schema and native loading remain unqualified.",
+    "artifact": {
+      "id": 15274522433,
+      "name": "kiro-no-auth-native-linux-amd64",
+      "bytes": 5320,
+      "sha256": "69a8a3937ff6e5668850c0c5b9327e3880e8c0c5403028d7bc7b1f999e9fdcfc"
+    },
+    "artifact_zip_bytes_read": false,
+    "reviewed_by": [
+      "root",
+      "r31_fixture_fix"
+    ],
+    "independent_readback_confirmed": true,
+    "whole_workflow_pass_qualified": false
+  },
+  "aggregate_pending": true,
+  "aggregate_job_id": 141069262466,
+  "scope": "Each composed host71RUN/PASS, native capture separately limited to no-auth help/refusals; original ZIP bytes unread."
+}

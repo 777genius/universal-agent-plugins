@@ -111,7 +111,7 @@ func checkGeminiSettlement(t *testing.T, mode string) {
 			case "canceled":
 				cancel()
 			case "root-replaced":
-				moved := root+"-held"
+				moved := root + "-held"
 				if err := os.Rename(root, moved); err != nil {
 					return result, err
 				}

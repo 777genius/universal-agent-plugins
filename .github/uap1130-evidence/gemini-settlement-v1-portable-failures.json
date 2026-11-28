@@ -1,0 +1,258 @@
+{
+  "candidate_commit": "23d6854bdde4aab785d365ca9303f435ab7d6fa0",
+  "candidate_tree": "179cc9b934154ee3f3ac74d43a07d77792881a1d",
+  "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "audit_commit": "765cae79d36819b853d6d56ada8d0001bc95d4af",
+  "run_id": 46170543302,
+  "status": "failed on Linux and both portable hosts; genuine child skipped",
+  "hosts": [
+    {
+      "host": "macos-15",
+      "job_id": 141057735974,
+      "original_decoded_log": {
+        "sha256": "f47c72e430dd977f0d9e4618ace9bfcc3a26a5ba73c944c6cfe9ed04b3eec8d3",
+        "bytes": 234967
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Preserve exact source bytes on Windows",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 2
+        },
+        {
+          "name": "Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify portable native settlement and custody contracts",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7
+        },
+        {
+          "name": "Preserve bounded portable receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14
+        },
+        {
+          "name": "Post Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ],
+      "test_nodes": {
+        "run": 159,
+        "pass": 156,
+        "skip": 0,
+        "fail": 3
+      },
+      "failed_nodes": [
+        "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+        "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+        "TestGeminiSkillsInventorySettlesOnlyCleanOrphan"
+      ],
+      "skipped_nodes": [],
+      "failure_outputs": [
+        {
+          "test": "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+          "output": "    native_inventory_settlement_test.go:34: mode=settled calls=2 result={NoChildStarted:false CleanupComplete:true ExitCode:0 Stdout:[108 97 115 116] Stderr:[]} err=Gemini registry lease was renamed instead of removed\n"
+        },
+        {
+          "test": "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+          "output": "    native_inventory_settlement_test.go:34: mode=cold-settled calls=2 result={NoChildStarted:false CleanupComplete:true ExitCode:0 Stdout:[108 97 115 116] Stderr:[]} err=Gemini registry lease was renamed instead of removed\n"
+        }
+      ],
+      "package_outcome": [
+        {
+          "Time": "2026-11-28T18:26:36.541911Z",
+          "Action": "fail",
+          "Package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/gemini",
+          "Elapsed": 0.4
+        }
+      ],
+      "receipt_artifact_uploaded": false,
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
+      ],
+      "independent_readback_confirmed": true
+    },
+    {
+      "host": "windows-2025",
+      "job_id": 141057736013,
+      "original_decoded_log": {
+        "sha256": "5dec1af6f5b9cc1dec3d7eac9ee3bc8ba1cf7a079ef7fe3eeefc1273a96be3ba",
+        "bytes": 245105
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Preserve exact source bytes on Windows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify portable native settlement and custody contracts",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7
+        },
+        {
+          "name": "Preserve bounded portable receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14
+        },
+        {
+          "name": "Post Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ],
+      "test_nodes": {
+        "run": 159,
+        "pass": 153,
+        "skip": 5,
+        "fail": 1
+      },
+      "failed_nodes": [
+        "TestGeminiPreparedSetupRequiresExactSupportedSkillProject"
+      ],
+      "skipped_nodes": [
+        "TestGeminiSettlementRejectsChangedRootOrLease/root",
+        "TestGeminiSettlementRejectsChangedRootOrLease/ancestor",
+        "TestDetectionUsesNativeHomeParent/padded_relative",
+        "TestDetectionUsesNativeHomeParent/whitespace_is_nonempty",
+        "TestDetectionUsesNativeHomeParent/padded_absolute"
+      ],
+      "failure_outputs": [
+        {
+          "test": "TestGeminiPreparedSetupRequiresExactSupportedSkillProject",
+          "output": "    prepared_setup_test.go:17: supported exact skill project refused\n"
+        }
+      ],
+      "package_outcome": [
+        {
+          "Time": "2026-11-28T18:21:17.0399659Z",
+          "Action": "fail",
+          "Package": "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/gemini",
+          "Elapsed": 2.665
+        }
+      ],
+      "receipt_artifact_uploaded": false,
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
+      ],
+      "independent_readback_confirmed": true
+    }
+  ]
+}

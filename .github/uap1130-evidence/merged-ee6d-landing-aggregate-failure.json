@@ -1,0 +1,158 @@
+{
+  "status": "failed",
+  "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "workflow_blob": "9d6e8641dac641ce3b85e8ac85c8a1b87212669e",
+  "run_id": 46152361244,
+  "job_id": 141055547517,
+  "original_decoded_log": {
+    "sha256": "232462ebc4c9714045ffd0e88b64580723a4b9596e03d003747cc106b7bfaaea",
+    "bytes": 115847
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Run pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Install report merger dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Download exact-run shard reports",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Verify shard report cardinality",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Merge full Playwright report",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Download per-shard visual evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Require full-suite Marketing Kit visual evidence",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 10
+    },
+    {
+      "name": "Preserve consolidated Marketing Kit visual QA evidence",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 11
+    },
+    {
+      "name": "Require full-suite Skills scope visual evidence",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 12
+    },
+    {
+      "name": "Preserve consolidated Skills scope visual QA evidence",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 13
+    },
+    {
+      "name": "Require complete successful E2E",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 14
+    },
+    {
+      "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 26
+    },
+    {
+      "name": "Post Run pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 27
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 28
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 29
+    }
+  ],
+  "merged_original_shards": {
+    "attempted": 542,
+    "passed": 539,
+    "skipped": 2,
+    "failed": 1,
+    "blob_artifacts": [
+      {
+        "id": 15273092878,
+        "size": 18049092,
+        "sha256": "6121645261ef5a93d8f1f861e7d9ed22dfd3c2237998184c80628e17eea3d8e7"
+      },
+      {
+        "id": 15273307325,
+        "size": 5537193,
+        "sha256": "b136f21d316fd88b8f7bf1ab79e011103f0eee5eff650e8b5ef504ece13c6d17"
+      }
+    ],
+    "archive_bytes_independently_read": false
+  },
+  "failed_steps": [
+    {
+      "name": "Require full-suite Marketing Kit visual evidence",
+      "cause": "No landing-visual artifact matched; derived marketing-kit-visual-evidence directory absent."
+    },
+    {
+      "name": "Require complete successful E2E",
+      "cause": "PREP_RESULT success and SHARDS_RESULT failure; exact final gate correctly refuses."
+    }
+  ],
+  "source_explanation": "All17 Marketing and2 required Skills screenshot producers are in original failed shard2. Original workflow uploads those screenshots only if the entire browser-e2e step succeeded. Successful shard1 owns none of these producers. Missing visual artifacts follow from the failed shard; this does not establish a separate screenshot rendering defect.",
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ],
+  "independent_readback_confirmed": true,
+  "boundary": "Original aggregate remains failed even if a later test-only candidate passes. Blob merge success is not full E2E success; retained archive bytes and screenshot visual quality are not qualified by this original-log intake."
+}

@@ -1,0 +1,5182 @@
+{
+  "status": "original_log_intake_complete",
+  "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+  "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+  "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+  "run_id": 46139633123,
+  "event": "pull_request",
+  "run_attempt": 1,
+  "workflow_blob": "f1cec48991179933910e026195372ab8c5a0d5e8",
+  "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+  "fixtures_blob": "6c8ed47be814d45629b0dee2b98d58e283486d32",
+  "jobs": [
+    {
+      "job_id": 140989205879,
+      "job_name": "All 30 plugin / native registration pi",
+      "kind": "plugin",
+      "actual_native_version": "1.5.0",
+      "source_cli_eligibility_label": "0.1.115",
+      "original_decoded_log": {
+        "sha256": "12173f7cbf398fca9d9d071bbeaf91b2ae142ddcb2578dae3d0914bc1a684278",
+        "bytes": 76846
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install native Codex sandbox prerequisite",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Install real native client binary, no login or model call",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Build PR source CLI with current signed Registry eligibility version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Attempt all 30 independent pinned sources in isolated profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Verify the audited Cline version matches this workflow pin",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Upload all per-source installation outcomes (even on failures)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ],
+      "artifact": {
+        "id": 15274472462,
+        "name": "live-install-full-pi-plugin",
+        "bytes": 196065,
+        "sha256": "ce26a9b06528026476e7b3a7a06d35d20b9599a83dcaf28fef34d5738448b0d9"
+      },
+      "archive_bytes_qualified": false,
+      "cohorts": [
+        {
+          "acceptance": "pi-plugin-native-registration",
+          "attempted": 30,
+          "registration_lifecycle": 29,
+          "verified_negative": 1,
+          "native_pass": 0,
+          "summary": "pi plugin: 0/30 native PASS; verified_negative=1; attempted=30",
+          "negative_source": "github:obra/the-elements-of-style@05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
+          "source_contract_blob": "d33b6881bbd169d019477f04fdf15e330a3fa10e",
+          "public_state_note": "Four public rows at indices13,22,25,29 are active/not_required; others prepared/not_checked. All29 retain literal package-installed-native-unqualified and receive registration-only credit."
+        }
+      ],
+      "original_compact_rows": [
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 0,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 1,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 2,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 3,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 4,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 5,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 6,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 7,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 8,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 9,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 10,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 11,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 12,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 13,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "active",
+                  "authentication": "not_required",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "active",
+                  "authentication": "not_required",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 14,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 15,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 16,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 17,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 18,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 19,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 20,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 21,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 22,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "active",
+                  "authentication": "not_required",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "active",
+                  "authentication": "not_required",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 23,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 24,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 25,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "active",
+                  "authentication": "not_required",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "active",
+                  "authentication": "not_required",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 26,
+          "status": "documented-or-source-unsupported",
+          "repeat_native_runtime_only": false,
+          "repeat_verified": false,
+          "removal_verified": false,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "unobserved"
+            },
+            "after-remove": {
+              "status": "unobserved"
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": false,
+            "removal_verified": false,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 1,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 27,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 28,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "plugin",
+          "index": 29,
+          "status": "package-installed-native-unqualified",
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "active",
+                  "authentication": "not_required",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "active",
+                  "authentication": "not_required",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "job_id": 140989205882,
+      "job_name": "All 30 skill / foreign Prepared + clean native pi",
+      "kind": "skill",
+      "actual_native_version": "1.5.0",
+      "source_cli_eligibility_label": "0.1.115",
+      "original_decoded_log": {
+        "sha256": "e339e7ee4886e31a41103305a90bfc897a341f582cbefa9914cc68b39429962c",
+        "bytes": 90947
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install native Codex sandbox prerequisite",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Install real native client binary, no login or model call",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Build PR source CLI with current signed Registry eligibility version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Attempt all 30 independent pinned sources in isolated profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Verify the audited Cline version matches this workflow pin",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Upload all per-source installation outcomes (even on failures)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ],
+      "artifact": {
+        "id": 15275121134,
+        "name": "live-install-full-pi-skill",
+        "bytes": 884106,
+        "sha256": "b2e3f2dba77dbe37b9f0a4d8280c447e9adeeaddcded257eb1eff4a5e6e81ffb"
+      },
+      "archive_bytes_qualified": false,
+      "cohorts": [
+        {
+          "acceptance": "pi-foreign-prepared-skills-installation",
+          "attempted": 30,
+          "prepared_lifecycle": 30,
+          "native_pass": 0,
+          "summary": "Pi foreign-prepared: 30/30; native PASS=0"
+        },
+        {
+          "acceptance": "pi-clean-native-skills",
+          "attempted": 30,
+          "native_pass": 30,
+          "summary": "Pi clean-native: 30/30; native PASS=30"
+        }
+      ],
+      "original_compact_rows": [
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 0,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 1,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 2,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 3,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 4,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 5,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 6,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 7,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 8,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 9,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 10,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 11,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 12,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 13,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 14,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 15,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 16,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 17,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 18,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 19,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 20,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 21,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 22,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 23,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 24,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 25,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 26,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 27,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 28,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 29,
+          "status": "prepared-lifecycle-passed",
+          "public_skill_ready": {
+            "after-add": false,
+            "repeat-add": false
+          },
+          "repeat_native_unchanged": true,
+          "repeat_native_runtime_only": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "prepared",
+                  "authentication": "not_checked",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 0,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 1,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 2,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 3,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 4,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 5,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 6,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 7,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 8,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 9,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 10,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 11,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 12,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 13,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 14,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 15,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 16,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 17,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 18,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 19,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 20,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 21,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 22,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 23,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 24,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 25,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 26,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 27,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 28,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "pi",
+          "kind": "skill",
+          "index": 29,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ],
+  "independent_readback_confirmed": true,
+  "boundaries": [
+    "Pi plugin qualifies29 registration lifecycles and one source-pinned refusal, not native readiness/auth/model/tools-call.",
+    "Pi foreign Prepared and clean native are separate30-case cohorts; Prepared receives zero native credit.",
+    "Original compact log rows and authenticated artifact metadata checked; uploaded ZIP bytes are unread.",
+    "Historical full30 workflow still fails due Gemini Skill; no transfer to merged main."
+  ]
+}

@@ -14,6 +14,8 @@ EXPECTED_NAMES = {
     "native_inventory_settlement_windows.go",
     "native_inventory_settlement_test.go",
     "native_inventory_settlement_custody_test.go",
+    "native_inventory_settlement_darwin.go",
+    "prepared_setup_test.go",
 }
 
 def require(condition, message):
