@@ -124,13 +124,16 @@ export function parsePnpmLock(source) {
 
 // These exact advisory ranges, not arbitrary versions of the packages.
 export function vulnerabilityFor(key) {
-  const match = key.match(/^(glob|minimatch)@(\d+)\.(\d+)\.(\d+)(?:\(|$)/);
+  const match = key.match(/^(glob|minimatch|@modelcontextprotocol\/server)@(\d+)\.(\d+)\.(\d+)(?:\(|$)/);
   if (!match) {
-    if (/^(glob|minimatch)@/.test(key)) throw new Error(`Unsupported advisory package version: ${key}`);
+    if (/^(glob|minimatch|@modelcontextprotocol\/server)@/.test(key)) throw new Error(`Unsupported advisory package version: ${key}`);
     return null;
   }
   const [, name, major, minor, patch] = match;
   const [a, b, c] = [major, minor, patch].map(Number);
+  // GHSA-46jr-4wx8-v453 and GHSA-jm63-cq47-j5jp are fixed in 2.3.0;
+  // this floor also covers GHSA-f897-62hf-6gxq and GHSA-rvq5-wwqv-78pq.
+  if (name === '@modelcontextprotocol/server' && a === 2 && b < 3) return 'GHSA-46jr-4wx8-v453';
   if (name === 'glob' && a >= 9 && (a < 14 || (a === 14 && (b === 0 && c < 2)))) return 'GHSA-3g3m-2fjr-6pw4';
   if (name === 'minimatch' && a >= 7 && (a < 11 || (a === 11 && b === 0 && c < 1))) return 'GHSA-g3hv-75wg-m249';
   return null;
@@ -154,7 +157,7 @@ export function auditLock(source) {
       }
       // Peer-qualified snapshots can install peers absent from child dependency mappings.
       // Preserve reachability of both scoped advisory targets through those peer qualifiers.
-      for (const [, name, version] of key.matchAll(/\((glob|minimatch)@([^()]+)(?=[()])/g)) {
+      for (const [, name, version] of key.matchAll(/\((glob|minimatch|@modelcontextprotocol\/server)@([^()]+)(?=[()])/g)) {
         const peer = `${name}@${version}`;
         const advisory = vulnerabilityFor(peer);
         if (advisory) findings.set(`${scope}:${peer}`, { scope, package: peer, advisory, path: [...path, peer] });

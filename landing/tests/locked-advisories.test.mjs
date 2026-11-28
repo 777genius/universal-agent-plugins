@@ -57,6 +57,21 @@ test('does not flag unaffected 3/5 or fixed 11/14 majors', () => {
   assert.equal(vulnerabilityFor('minimatch@9.0.9'), 'GHSA-g3hv-75wg-m249');
 });
 
+test('rejects the introduced MCP server advisory range through transitive and peer edges', () => {
+  for (const version of ['2.0.0', '2.1.0', '2.2.99']) {
+    const key = `@modelcontextprotocol/server@${version}`;
+    assert.equal(vulnerabilityFor(key), 'GHSA-46jr-4wx8-v453');
+    const graph = fixture.replace('      glob: 13.0.6', `      '@modelcontextprotocol/server': ${version}`)
+      .replace('  glob@13.0.6:', `  '@modelcontextprotocol/server@${version}':`);
+    assert.ok(auditLock(graph).some(({ package: pkg, path }) => pkg === key && path.length > 1));
+  }
+  for (const version of ['2.3.0', '2.4.0', '3.0.0'])
+    assert.equal(vulnerabilityFor(`@modelcontextprotocol/server@${version}`), null);
+  const peerGraph = fixture.replaceAll('peer@2.0.0', '@modelcontextprotocol/server@2.0.0');
+  assert.ok(auditLock(peerGraph).some(({ package: pkg }) => pkg === '@modelcontextprotocol/server@2.0.0'));
+  assert.throws(() => vulnerabilityFor('@modelcontextprotocol/server@next'), /Unsupported advisory package version/);
+});
+
 test('fails closed for a lockfile without snapshots', () => {
   assert.throws(() => parsePnpmLock('importers:\n  .:\n    dependencies: {}\n'));
 });
