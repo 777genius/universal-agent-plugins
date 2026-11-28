@@ -19,7 +19,8 @@ class ClaudeRemovalDiscoveryContracts(unittest.TestCase):
         classifier = (root / ".github/workflows/pr-changes.yml").read_text()
         paths = ("scripts/marketing_kit_claude_retirement.py", "scripts/marketing_kit_claude_discovery.py",
                  "scripts/test_marketing_kit_claude_retirement.py", "scripts/test_marketing_kit_claude_discovery.py")
-        self.assertIn("python3 -m unittest discover -s scripts -p 'test_marketing_kit_claude_*.py'", workflow)
+        self.assertIn("python3 -m unittest discover -s scripts -p test_marketing_kit_claude_retirement.py", workflow)
+        self.assertIn("python3 -m unittest discover -s scripts -p 'test_marketing_kit_claude_discovery.py'", workflow)
         script = textwrap.dedent(classifier.split("        run: |\n", 1)[1])
         with TemporaryDirectory() as temporary:
             location = Path(temporary)
