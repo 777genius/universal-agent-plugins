@@ -929,7 +929,11 @@ test('v3 detail page opens install advice before installation and explains the m
   ).toBe(true);
   await expect(page.locator('#plugin-install')).toContainText('i18n-state-00');
   await assessment.locator('.skillspector__dialog-close').click();
+  // Wait for the Vue close lifecycle and its accessible focus restoration.
+  await expect(assessment.locator('.skillspector__dialog')).toHaveCount(0);
+  await expect(assessment.locator(':scope > summary')).toBeFocused();
   await page.locator('.plugin-detail__status').focus();
+  await expect(page.locator('.plugin-detail__status')).toBeFocused();
   await expect(
     page.locator('.app-tooltip').filter({ hasText: 'The listing and metadata were reviewed.' }),
   ).toBeVisible();
