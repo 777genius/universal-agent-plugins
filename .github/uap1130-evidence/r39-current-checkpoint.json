@@ -13012,7 +13012,7 @@
   },
   "local_write": "blocked by explicitly unavailable executor; preserve richer a09 local checkpoint before reconciliation",
   "next": "Complete exact-source candidate validations and Claude causal diagnostic; qualify remaining Marketing lanes and Kiro aggregate. No new PR, main write, release or merge.",
-  "pr_body_length": 60747,
+  "pr_body_length": 18310,
   "pr_body_checkpoint": {
     "audit_commit": "bbd3b1b1aee15aea2411e3825068997d6c984e92",
     "path": ".github/uap1130-evidence/pr-description-fccd-progress.md",
@@ -13522,8 +13522,8 @@
     "workflow_template": "1130R39Full30AuditTemplates",
     "identity_review": "1130R39AuditorRebindReview"
   },
-  "audit_branch_head": "1d51c6eff9457890a960f86c7a9549abe8e6de0a",
-  "audit_branch_tree": "214e4cbd47b8c3c37905d1ffd72fdae6a1f2e105",
+  "audit_branch_head": "76d57b7586d41c40aa074ed8582ec7b6e1681de6",
+  "audit_branch_tree": "13703f0d9dca6b335e741ea1737f464d5e9ff5af",
   "audit_preparation_durable": {
     "commit": "dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
     "tree": "a5cf28254768916c6cf57eb123c7cc0796d8fe92",
@@ -32524,5 +32524,221 @@
     "path": ".github/uap1130-evidence/pr-description-fccd-progress.md",
     "chars": 63750,
     "retained_exact_before_condensing_historical_sections": true
+  },
+  "e2e_completion_integration_plan": {
+    "status": "combined exact11blob source branch published for review; Gemini andLanding isolated validations passed, Claude pending",
+    "base": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "base_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+    "source_candidates": [
+      "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+      "c02be3588fefa74fe3b89cb6dd23a6c87fd899f0",
+      "17e41299d8e9161d89073fc5f6ae3ef19f62af50"
+    ],
+    "files": [
+      {
+        "path": "install/integrationctl/agentplugins/clients/gemini/project_observation.go",
+        "sha": "da74b19610658726dcf865b8ee5cb1582370e96b",
+        "source_candidate": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "scope": "Gemini bounded native settlement"
+      },
+      {
+        "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go",
+        "sha": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+        "source_candidate": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "scope": "Gemini bounded native settlement"
+      },
+      {
+        "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go",
+        "sha": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+        "source_candidate": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "scope": "Gemini bounded native settlement"
+      },
+      {
+        "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go",
+        "sha": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+        "source_candidate": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "scope": "Gemini bounded native settlement"
+      },
+      {
+        "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go",
+        "sha": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+        "source_candidate": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "scope": "Gemini bounded native settlement"
+      },
+      {
+        "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go",
+        "sha": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+        "source_candidate": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "scope": "Gemini bounded native settlement"
+      },
+      {
+        "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go",
+        "sha": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+        "source_candidate": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "scope": "Gemini bounded native settlement"
+      },
+      {
+        "path": "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go",
+        "sha": "dd16472f620032beba7bbff730568f985c2c0fc3",
+        "source_candidate": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "scope": "Gemini bounded native settlement"
+      },
+      {
+        "path": "landing/tests/browser/skillspector-v3.spec.ts",
+        "sha": "ce6a5ef503d0a8cee569e3a4bb8252af6be5f328",
+        "source_candidate": "c02be3588fefa74fe3b89cb6dd23a6c87fd899f0",
+        "scope": "Landing dialog/focus readiness"
+      },
+      {
+        "path": ".github/workflows/marketing-kit-project-release-e2e.yml",
+        "sha": "43b74949ae4420b56dbd848f71775338e217e67d",
+        "source_candidate": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+        "scope": "Claude CI duplicate removal and existing workflow contract"
+      },
+      {
+        "path": "scripts/test_marketing_kit_claude_discovery.py",
+        "sha": "7bef17e6cadd821a1a23142d6e0db96ce9ab210c",
+        "source_candidate": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+        "scope": "Claude CI duplicate removal and existing workflow contract"
+      }
+    ],
+    "validated": [
+      "Gemini source candidate scoped runtime and retained bytes",
+      "Landing test-only candidate scoped runtime and retained bytes"
+    ],
+    "pending": [
+      "Claude CI two-file candidate full307preflights and signed Project/User lifecycle, then retained-byte verification"
+    ],
+    "new_PR_or_main_write_authorized": false,
+    "static_review": {
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix"
+      ],
+      "all_three_candidates_same_sole_parent": true,
+      "changed_paths_disjoint": true,
+      "files": 11,
+      "added": 6,
+      "modified": 5,
+      "deleted": 0,
+      "renamed": 0,
+      "additions": 913,
+      "deletions": 11,
+      "classification": {
+        "production_go": 5,
+        "tests": 5,
+        "ci_workflows": 1
+      },
+      "concrete_cross_feature_conflict_found": false,
+      "combined_runtime_qualification_claimed": false,
+      "condition": "Claude full unique-preflight and signed-lifecycle candidate validation remains pending"
+    },
+    "combined_commit": "a3b61ec721270101d62e87f55a517f169c1d4935",
+    "combined_tree": "7b050ee648bc5b49ef8f226ec3e357e36e4d8d62",
+    "combined_branch": "codex/uap1130-e2e-completion",
+    "combined_runtime_qualification_claimed": false,
+    "original_git_readback": {
+      "status": "exact source composition verified",
+      "sha": "a3b61ec721270101d62e87f55a517f169c1d4935",
+      "tree": "7b050ee648bc5b49ef8f226ec3e357e36e4d8d62",
+      "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "files": [
+        {
+          "path": ".github/workflows/marketing-kit-project-release-e2e.yml",
+          "sha": "43b74949ae4420b56dbd848f71775338e217e67d",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1
+        },
+        {
+          "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go",
+          "sha": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+          "status": "added",
+          "additions": 282,
+          "deletions": 0
+        },
+        {
+          "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go",
+          "sha": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+          "status": "added",
+          "additions": 197,
+          "deletions": 0
+        },
+        {
+          "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go",
+          "sha": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+          "status": "added",
+          "additions": 78,
+          "deletions": 0
+        },
+        {
+          "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go",
+          "sha": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+          "status": "added",
+          "additions": 202,
+          "deletions": 0
+        },
+        {
+          "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go",
+          "sha": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+          "status": "added",
+          "additions": 60,
+          "deletions": 0
+        },
+        {
+          "path": "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go",
+          "sha": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+          "status": "added",
+          "additions": 84,
+          "deletions": 0
+        },
+        {
+          "path": "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go",
+          "sha": "dd16472f620032beba7bbff730568f985c2c0fc3",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1
+        },
+        {
+          "path": "install/integrationctl/agentplugins/clients/gemini/project_observation.go",
+          "sha": "da74b19610658726dcf865b8ee5cb1582370e96b",
+          "status": "modified",
+          "additions": 2,
+          "deletions": 8
+        },
+        {
+          "path": "landing/tests/browser/skillspector-v3.spec.ts",
+          "sha": "ce6a5ef503d0a8cee569e3a4bb8252af6be5f328",
+          "status": "modified",
+          "additions": 4,
+          "deletions": 0
+        },
+        {
+          "path": "scripts/test_marketing_kit_claude_discovery.py",
+          "sha": "7bef17e6cadd821a1a23142d6e0db96ce9ab210c",
+          "status": "modified",
+          "additions": 2,
+          "deletions": 1
+        }
+      ],
+      "counts": {
+        "added": 6,
+        "modified": 5,
+        "additions": 913,
+        "deletions": 11
+      },
+      "combined_runtime_qualification_claimed": false,
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix"
+      ],
+      "full_recursive_tree_independently_compared": true
+    }
+  },
+  "public_history_archive_1940": {
+    "commit": "76d57b7586d41c40aa074ed8582ec7b6e1681de6",
+    "path": ".github/uap1130-evidence/pr-description-fccd-progress.md",
+    "body_characters": 60747,
+    "reason": "Condensed current evidence while preserving full immutable history and exact feature/acceptance/release/boundary text"
   }
 }
