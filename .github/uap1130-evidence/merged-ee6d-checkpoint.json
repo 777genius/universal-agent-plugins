@@ -8939,6 +8939,1012 @@
         "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
         "scope_note": "Exact ee6 harness and published UAP.116 signed Marketing Project/User lifecycle; archive bytes pending; no real model/authentication/full-filesystem qualification.",
         "native_version_stdout": "1.18.34"
+      },
+      "copilot": {
+        "status": "passed",
+        "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+        "runtime_run_id": 46158755440,
+        "job_id": 141021109807,
+        "job_steps": {
+          "success": 10,
+          "skipped": 3,
+          "failure": 0
+        },
+        "original_job_log": {
+          "sha256": "1e6897a563a814c82edc2d46ccb74af63efa49a9d0fe788eadb1bcf1fa00e0fc",
+          "bytes": 108883
+        },
+        "artifact": {
+          "id": 15276244647,
+          "name": "marketing-kit-0.1.116-copilot",
+          "size": 5745,
+          "sha256": "86ae1ada3909939058cfa07e8f7661a00e86dcf5dff6852c1f74f1e52b9eef07",
+          "expired": false
+        },
+        "published_UAP": "0.1.116",
+        "native_provisioning_pin": "@github/copilot@1.0.105",
+        "actual_native_version_stdout_claimed": false,
+        "preflight": {
+          "groups": [
+            78,
+            174,
+            5,
+            12,
+            4,
+            21,
+            2
+          ],
+          "attempted": 296,
+          "passed": 295,
+          "skipped": 1
+        },
+        "report": {
+          "cli_version": "0.1.116",
+          "target": "copilot",
+          "source": "real signed marketing-kit",
+          "steps": [
+            {
+              "stage": "add",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "repeat add",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "update",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "repair intact",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "cold Copilot Project folder consent refused",
+              "exit_code": 1,
+              "result": "expected_refusal",
+              "reason": "missing_remembered_folder_consent",
+              "bindings": 4,
+              "cold_native_restore_qualified": false
+            },
+            {
+              "stage": "corrupt Project signed lock refused before install",
+              "exit_code": 1,
+              "result": "passed"
+            },
+            {
+              "stage": "cold locked restore",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "remove B",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "remove A",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "User add",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "User repeat add",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "User update",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "User repair intact",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "corrupt User signed lock refused before install",
+              "exit_code": 1,
+              "result": "passed"
+            },
+            {
+              "stage": "User cold locked restore C",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "User remove C",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "User remove",
+              "exit_code": 0,
+              "result": "passed"
+            },
+            {
+              "stage": "Current-production VS Code User boundary: saved_management_capability",
+              "target": "vscode",
+              "scope": "user",
+              "contract": "saved_management_capability",
+              "exit_code": 1,
+              "result": "expected_refusal",
+              "reason": "unsupported_saved_target",
+              "policy": {
+                "source_mode": "production_default",
+                "snapshot_sequence": 49,
+                "snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+                "root_target_compatibility": {
+                  "codex": {
+                    "scopes": [
+                      "user"
+                    ],
+                    "delivery": "managed"
+                  },
+                  "cursor": {
+                    "scopes": [
+                      "user"
+                    ],
+                    "delivery": "managed"
+                  },
+                  "copilot": {
+                    "scopes": [
+                      "user"
+                    ],
+                    "delivery": "managed"
+                  },
+                  "vscode": {
+                    "scopes": [
+                      "user"
+                    ],
+                    "delivery": "prepared"
+                  },
+                  "claude": {
+                    "scopes": [
+                      "user"
+                    ],
+                    "delivery": "managed"
+                  },
+                  "gemini": {
+                    "scopes": [
+                      "user"
+                    ],
+                    "delivery": "managed"
+                  },
+                  "opencode": {
+                    "scopes": [
+                      "user"
+                    ],
+                    "delivery": "managed"
+                  },
+                  "hermes": {
+                    "scopes": [
+                      "user"
+                    ],
+                    "delivery": "managed"
+                  },
+                  "antigravity": {
+                    "scopes": [
+                      "user"
+                    ],
+                    "delivery": "managed"
+                  },
+                  "pi": {
+                    "scopes": [
+                      "user"
+                    ],
+                    "delivery": "managed"
+                  }
+                },
+                "closure": {
+                  "777genius/marketing-kit": {
+                    "release_sequence": 1,
+                    "package_version": "0.1.0",
+                    "repository": "777genius/universal-agent-plugins-registry",
+                    "package_path": "plugins/marketing-kit",
+                    "resolved_revision": "c5bcedd4ecf12585a8a50401852e57a44891ebec",
+                    "tree_digest": "sha256:8918c0f0222bd735fd0eef3cacf90b5a9351fb213483d1558a65b9911624e68a",
+                    "manifest_digest": "sha256:40b18a6b33c6392134aff7beafb9a91eaeecf46ce765e0e888cdc743dd284ea2"
+                  },
+                  "777genius/notion": {
+                    "release_sequence": 1,
+                    "package_version": "0.1.0",
+                    "repository": "777genius/universal-agent-plugins",
+                    "package_path": "plugins/notion",
+                    "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+                    "tree_digest": "sha256:860fa6dd1830d0da2b8fed38195fa6ad6307082ac12d708118e5eb1c5d10f9b7",
+                    "manifest_digest": "sha256:bbab30a4f062218d7a5fce2f6c818680d3c7adfaebdbaa3e523e15942a2f57e5"
+                  },
+                  "777genius/hubspot-crm": {
+                    "release_sequence": 1,
+                    "package_version": "0.1.0",
+                    "repository": "777genius/universal-agent-plugins",
+                    "package_path": "plugins/hubspot-crm",
+                    "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+                    "tree_digest": "sha256:09a0b151c384235c3d7b3929398695d24cd7b07c75993a0a73f1a218198ededd",
+                    "manifest_digest": "sha256:20334e86a1b599d2759e04bfaef37dc2ddb7f6b0f3994b5d66d4eca12fbec941"
+                  },
+                  "777genius/playwright-bridge": {
+                    "release_sequence": 2,
+                    "package_version": "0.0.80",
+                    "repository": "777genius/universal-agent-plugins-registry",
+                    "package_path": "plugins/playwright",
+                    "resolved_revision": "d9c8d778200d51ae941d86bb69af23534cd1c8f7",
+                    "tree_digest": "sha256:ff3c74bb5760fea47003130f3984d48234892330325a7cad35a7bc973acc9cf6",
+                    "manifest_digest": "sha256:8419b5c9e67894c2312048c4fe30e3ea920d00101d02641230183dd7ab4d3b31"
+                  }
+                }
+              },
+              "native_editor_runtime": "not_qualified"
+            }
+          ],
+          "status": "passed",
+          "qualification_scope": "user_and_project",
+          "two_scope_lifecycle_qualified": true,
+          "positive_policy": {
+            "source_mode": "production_default",
+            "snapshot_sequence": 49,
+            "snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+            "root_target_compatibility": {
+              "codex": {
+                "scopes": [
+                  "user"
+                ],
+                "delivery": "managed"
+              },
+              "cursor": {
+                "scopes": [
+                  "user"
+                ],
+                "delivery": "managed"
+              },
+              "copilot": {
+                "scopes": [
+                  "user"
+                ],
+                "delivery": "managed"
+              },
+              "vscode": {
+                "scopes": [
+                  "user"
+                ],
+                "delivery": "prepared"
+              },
+              "claude": {
+                "scopes": [
+                  "user"
+                ],
+                "delivery": "managed"
+              },
+              "gemini": {
+                "scopes": [
+                  "user"
+                ],
+                "delivery": "managed"
+              },
+              "opencode": {
+                "scopes": [
+                  "user"
+                ],
+                "delivery": "managed"
+              },
+              "hermes": {
+                "scopes": [
+                  "user"
+                ],
+                "delivery": "managed"
+              },
+              "antigravity": {
+                "scopes": [
+                  "user"
+                ],
+                "delivery": "managed"
+              },
+              "pi": {
+                "scopes": [
+                  "user"
+                ],
+                "delivery": "managed"
+              }
+            },
+            "closure": {
+              "777genius/marketing-kit": {
+                "release_sequence": 1,
+                "package_version": "0.1.0",
+                "repository": "777genius/universal-agent-plugins-registry",
+                "package_path": "plugins/marketing-kit",
+                "resolved_revision": "c5bcedd4ecf12585a8a50401852e57a44891ebec",
+                "tree_digest": "sha256:8918c0f0222bd735fd0eef3cacf90b5a9351fb213483d1558a65b9911624e68a",
+                "manifest_digest": "sha256:40b18a6b33c6392134aff7beafb9a91eaeecf46ce765e0e888cdc743dd284ea2"
+              },
+              "777genius/notion": {
+                "release_sequence": 1,
+                "package_version": "0.1.0",
+                "repository": "777genius/universal-agent-plugins",
+                "package_path": "plugins/notion",
+                "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+                "tree_digest": "sha256:860fa6dd1830d0da2b8fed38195fa6ad6307082ac12d708118e5eb1c5d10f9b7",
+                "manifest_digest": "sha256:bbab30a4f062218d7a5fce2f6c818680d3c7adfaebdbaa3e523e15942a2f57e5"
+              },
+              "777genius/hubspot-crm": {
+                "release_sequence": 1,
+                "package_version": "0.1.0",
+                "repository": "777genius/universal-agent-plugins",
+                "package_path": "plugins/hubspot-crm",
+                "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+                "tree_digest": "sha256:09a0b151c384235c3d7b3929398695d24cd7b07c75993a0a73f1a218198ededd",
+                "manifest_digest": "sha256:20334e86a1b599d2759e04bfaef37dc2ddb7f6b0f3994b5d66d4eca12fbec941"
+              },
+              "777genius/playwright-bridge": {
+                "release_sequence": 2,
+                "package_version": "0.0.80",
+                "repository": "777genius/universal-agent-plugins-registry",
+                "package_path": "plugins/playwright",
+                "resolved_revision": "d9c8d778200d51ae941d86bb69af23534cd1c8f7",
+                "tree_digest": "sha256:ff3c74bb5760fea47003130f3984d48234892330325a7cad35a7bc973acc9cf6",
+                "manifest_digest": "sha256:8419b5c9e67894c2312048c4fe30e3ea920d00101d02641230183dd7ab4d3b31"
+              }
+            }
+          },
+          "logical_owner_evidence": {
+            "scope": "user",
+            "logical_owner": "copilot",
+            "packages": [
+              "777genius/hubspot-crm",
+              "777genius/marketing-kit",
+              "777genius/notion",
+              "777genius/playwright-bridge"
+            ],
+            "affected_surfaces": [
+              "copilot",
+              "vscode"
+            ],
+            "separate_vscode_binding": false,
+            "native_editor_runtime": "not_qualified"
+          },
+          "final_policy_observation": {
+            "status": "passed",
+            "source_profile": "E",
+            "profile_usage": "never_installed",
+            "policy": {
+              "source_mode": "production_default",
+              "snapshot_sequence": 49,
+              "snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+              "root_target_compatibility": {
+                "codex": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "cursor": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "copilot": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "vscode": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "prepared"
+                },
+                "claude": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "gemini": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "opencode": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "hermes": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "antigravity": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "pi": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                }
+              },
+              "closure": {
+                "777genius/marketing-kit": {
+                  "release_sequence": 1,
+                  "package_version": "0.1.0",
+                  "repository": "777genius/universal-agent-plugins-registry",
+                  "package_path": "plugins/marketing-kit",
+                  "resolved_revision": "c5bcedd4ecf12585a8a50401852e57a44891ebec",
+                  "tree_digest": "sha256:8918c0f0222bd735fd0eef3cacf90b5a9351fb213483d1558a65b9911624e68a",
+                  "manifest_digest": "sha256:40b18a6b33c6392134aff7beafb9a91eaeecf46ce765e0e888cdc743dd284ea2"
+                },
+                "777genius/notion": {
+                  "release_sequence": 1,
+                  "package_version": "0.1.0",
+                  "repository": "777genius/universal-agent-plugins",
+                  "package_path": "plugins/notion",
+                  "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+                  "tree_digest": "sha256:860fa6dd1830d0da2b8fed38195fa6ad6307082ac12d708118e5eb1c5d10f9b7",
+                  "manifest_digest": "sha256:bbab30a4f062218d7a5fce2f6c818680d3c7adfaebdbaa3e523e15942a2f57e5"
+                },
+                "777genius/hubspot-crm": {
+                  "release_sequence": 1,
+                  "package_version": "0.1.0",
+                  "repository": "777genius/universal-agent-plugins",
+                  "package_path": "plugins/hubspot-crm",
+                  "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+                  "tree_digest": "sha256:09a0b151c384235c3d7b3929398695d24cd7b07c75993a0a73f1a218198ededd",
+                  "manifest_digest": "sha256:20334e86a1b599d2759e04bfaef37dc2ddb7f6b0f3994b5d66d4eca12fbec941"
+                },
+                "777genius/playwright-bridge": {
+                  "release_sequence": 2,
+                  "package_version": "0.0.80",
+                  "repository": "777genius/universal-agent-plugins-registry",
+                  "package_path": "plugins/playwright",
+                  "resolved_revision": "d9c8d778200d51ae941d86bb69af23534cd1c8f7",
+                  "tree_digest": "sha256:ff3c74bb5760fea47003130f3984d48234892330325a7cad35a7bc973acc9cf6",
+                  "manifest_digest": "sha256:8419b5c9e67894c2312048c4fe30e3ea920d00101d02641230183dd7ab4d3b31"
+                }
+              }
+            }
+          },
+          "current_vscode_user_boundary": {
+            "expectation": "authenticated_current_policy_boundary",
+            "status": "refused_as_expected",
+            "contract": "saved_management_capability",
+            "reason": "unsupported_saved_target",
+            "policy": {
+              "source_mode": "production_default",
+              "snapshot_sequence": 49,
+              "snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+              "root_target_compatibility": {
+                "codex": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "cursor": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "copilot": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "vscode": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "prepared"
+                },
+                "claude": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "gemini": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "opencode": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "hermes": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "antigravity": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                },
+                "pi": {
+                  "scopes": [
+                    "user"
+                  ],
+                  "delivery": "managed"
+                }
+              },
+              "closure": {
+                "777genius/marketing-kit": {
+                  "release_sequence": 1,
+                  "package_version": "0.1.0",
+                  "repository": "777genius/universal-agent-plugins-registry",
+                  "package_path": "plugins/marketing-kit",
+                  "resolved_revision": "c5bcedd4ecf12585a8a50401852e57a44891ebec",
+                  "tree_digest": "sha256:8918c0f0222bd735fd0eef3cacf90b5a9351fb213483d1558a65b9911624e68a",
+                  "manifest_digest": "sha256:40b18a6b33c6392134aff7beafb9a91eaeecf46ce765e0e888cdc743dd284ea2"
+                },
+                "777genius/notion": {
+                  "release_sequence": 1,
+                  "package_version": "0.1.0",
+                  "repository": "777genius/universal-agent-plugins",
+                  "package_path": "plugins/notion",
+                  "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+                  "tree_digest": "sha256:860fa6dd1830d0da2b8fed38195fa6ad6307082ac12d708118e5eb1c5d10f9b7",
+                  "manifest_digest": "sha256:bbab30a4f062218d7a5fce2f6c818680d3c7adfaebdbaa3e523e15942a2f57e5"
+                },
+                "777genius/hubspot-crm": {
+                  "release_sequence": 1,
+                  "package_version": "0.1.0",
+                  "repository": "777genius/universal-agent-plugins",
+                  "package_path": "plugins/hubspot-crm",
+                  "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+                  "tree_digest": "sha256:09a0b151c384235c3d7b3929398695d24cd7b07c75993a0a73f1a218198ededd",
+                  "manifest_digest": "sha256:20334e86a1b599d2759e04bfaef37dc2ddb7f6b0f3994b5d66d4eca12fbec941"
+                },
+                "777genius/playwright-bridge": {
+                  "release_sequence": 2,
+                  "package_version": "0.0.80",
+                  "repository": "777genius/universal-agent-plugins-registry",
+                  "package_path": "plugins/playwright",
+                  "resolved_revision": "d9c8d778200d51ae941d86bb69af23534cd1c8f7",
+                  "tree_digest": "sha256:ff3c74bb5760fea47003130f3984d48234892330325a7cad35a7bc973acc9cf6",
+                  "manifest_digest": "sha256:8419b5c9e67894c2312048c4fe30e3ea920d00101d02641230183dd7ab4d3b31"
+                }
+              }
+            }
+          },
+          "scope_results": {
+            "project": {
+              "expectation": "positive_lifecycle",
+              "status": "passed"
+            },
+            "user": {
+              "expectation": "positive_lifecycle",
+              "status": "passed"
+            }
+          },
+          "historical_policy_results": {
+            "signed45": {
+              "status": "separate_point_in_time_audit",
+              "required_for_current_qualification": false
+            }
+          },
+          "cold_native_restore_qualified": false,
+          "copilot_negative_cold_profile": "D",
+          "copilot_project_b_trust_fixture": {
+            "status": "authored-native-prerequisite",
+            "source_profile": "B",
+            "trusted_folders": [
+              "/tmp/uap-real-marketing-kit-kdpncg_6/B/project"
+            ],
+            "config_path": "/tmp/uap-real-marketing-kit-kdpncg_6/B/home/.copilot/config.json",
+            "config_sha256_at_creation": "85a7180d980e2e405af0412cecb46427b30eb1b2e3c3e2c3c920724c4feeabbc",
+            "config_identity_at_creation": {
+              "device": 2049,
+              "inode": 4739399,
+              "mode": 384,
+              "uid": 1001,
+              "gid": 1001
+            },
+            "restore_scope": "cold-UAP-state-with-preauthorized-native-folder",
+            "uap_state_empty_before": true,
+            "virgin_native_trust_qualified": false,
+            "ui_consent_observed": false,
+            "product_trust_grant_claimed": false
+          },
+          "copilot_user_c_settings_shape": {
+            "before": {
+              "hubspot-crm": {
+                "status": "absent"
+              },
+              "marketing-kit": {
+                "status": "absent"
+              },
+              "notion": {
+                "status": "absent"
+              },
+              "playwright": {
+                "status": "absent"
+              }
+            },
+            "after_restore": {
+              "hubspot-crm": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 1
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 1,
+                  "false": 0,
+                  "non_boolean": 0
+                }
+              },
+              "marketing-kit": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 4
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 1,
+                  "false": 0,
+                  "non_boolean": 0
+                }
+              },
+              "notion": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 1
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 1,
+                  "false": 0,
+                  "non_boolean": 0
+                }
+              },
+              "playwright": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 1
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 1,
+                  "false": 0,
+                  "non_boolean": 0
+                }
+              }
+            },
+            "after_remove": {
+              "hubspot-crm": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 0
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 0,
+                  "false": 1,
+                  "non_boolean": 0
+                }
+              },
+              "marketing-kit": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 0
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 0,
+                  "false": 1,
+                  "non_boolean": 0
+                }
+              },
+              "notion": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 0
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 0,
+                  "false": 1,
+                  "non_boolean": 0
+                }
+              },
+              "playwright": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 0
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 0,
+                  "false": 1,
+                  "non_boolean": 0
+                }
+              }
+            }
+          },
+          "copilot_user_c_native_state": {
+            "before": {
+              "status": "installed",
+              "managed_count": 4
+            },
+            "after": {
+              "status": "absent",
+              "managed_count": 0
+            },
+            "disabled_only": true
+          },
+          "copilot_user_a_native_state": {
+            "before": {
+              "status": "installed",
+              "managed_count": 4
+            },
+            "after": {
+              "status": "absent",
+              "managed_count": 0
+            },
+            "disabled_only": true
+          },
+          "copilot_user_a_settings_shape": {
+            "before": {
+              "hubspot-crm": {
+                "status": "absent"
+              },
+              "marketing-kit": {
+                "status": "absent"
+              },
+              "notion": {
+                "status": "absent"
+              },
+              "playwright": {
+                "status": "absent"
+              }
+            },
+            "after_restore": {
+              "hubspot-crm": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 1
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 1,
+                  "false": 0,
+                  "non_boolean": 0
+                }
+              },
+              "marketing-kit": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 4
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 1,
+                  "false": 0,
+                  "non_boolean": 0
+                }
+              },
+              "notion": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 1
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 1,
+                  "false": 0,
+                  "non_boolean": 0
+                }
+              },
+              "playwright": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 1
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 1,
+                  "false": 0,
+                  "non_boolean": 0
+                }
+              }
+            },
+            "after_remove": {
+              "hubspot-crm": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 0
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 0,
+                  "false": 1,
+                  "non_boolean": 0
+                }
+              },
+              "marketing-kit": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 0
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 0,
+                  "false": 1,
+                  "non_boolean": 0
+                }
+              },
+              "notion": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 0
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 0,
+                  "false": 1,
+                  "non_boolean": 0
+                }
+              },
+              "playwright": {
+                "status": "parsed",
+                "allowed_sections": [
+                  "enabledPlugins"
+                ],
+                "match_counts": {
+                  "exact_key": 0,
+                  "qualified_key": 1,
+                  "reference_key": 0,
+                  "exact_value": 0,
+                  "qualified_value": 0,
+                  "reference_value": 0
+                },
+                "enabled_plugin_value_counts": {
+                  "true": 0,
+                  "false": 1,
+                  "non_boolean": 0
+                }
+              }
+            }
+          }
+        },
+        "artifact_bytes_qualified": false,
+        "reviewed_by": [
+          "root",
+          "pm_pi_artifact_r31"
+        ]
       }
     },
     "ready2_archive_preparation": {
@@ -10913,6 +11919,72 @@
         "root",
         "pm_pi_artifact_r31"
       ]
+    },
+    "copilot_archive_preparation": {
+      "status": "prepared; original runtime passed, retained byte audit not yet published",
+      "manifest": {
+        "schema_version": 1,
+        "repo": "777genius/universal-agent-plugins",
+        "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "event": "push",
+        "run_id": 46158755440,
+        "run_attempt": 1,
+        "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+        "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+        "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
+        "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+        "selected_clients": [
+          "copilot"
+        ],
+        "lanes": [
+          {
+            "client": "copilot",
+            "job_id": 141021109807,
+            "artifact_id": 15276244647,
+            "archive_size": 5745,
+            "archive_sha256": "86ae1ada3909939058cfa07e8f7661a00e86dcf5dff6852c1f74f1e52b9eef07"
+          }
+        ]
+      },
+      "manifest_content": "{\n  \"schema_version\": 1,\n  \"repo\": \"777genius/universal-agent-plugins\",\n  \"head\": \"ee6d714f9f684a5baf4b6740e4e8cb0481918be5\",\n  \"checkout\": \"ee6d714f9f684a5baf4b6740e4e8cb0481918be5\",\n  \"tree\": \"fa9f279164dc3060ebe300db608963060a9d4d19\",\n  \"event\": \"push\",\n  \"run_id\": 46158755440,\n  \"run_attempt\": 1,\n  \"core_blob\": \"7986e843a0add03b5c1b5ba0b08de086a1099788\",\n  \"runtime_workflow_commit\": \"acfc8bf3448350e357a55e762d4d0325d74b8ce1\",\n  \"runtime_workflow_tree\": \"7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2\",\n  \"runtime_workflow_blob\": \"fea85d8453407109179ab055923a49a9eebdce6d\",\n  \"selected_clients\": [\n    \"copilot\"\n  ],\n  \"lanes\": [\n    {\n      \"client\": \"copilot\",\n      \"job_id\": 141021109807,\n      \"artifact_id\": 15276244647,\n      \"archive_size\": 5745,\n      \"archive_sha256\": \"86ae1ada3909939058cfa07e8f7661a00e86dcf5dff6852c1f74f1e52b9eef07\"\n    }\n  ]\n}\n",
+      "manifest_hash": {
+        "sha256": "6b12c2fad5df82d28a6c5838ba09f2d633cf212046b91b373a45b62b79f4b17e",
+        "bytes": 860
+      },
+      "workflow": "name: UAP1130 ee6d Marketing source-replay archive verification\non:\n  push:\n    branches: [codex/uap1130-r35-artifact-audit]\n    paths:\n      - '.github/main-marketing-audit/selected-manifest.json'\n      - '.github/workflows/uap1130-ee6d-marketing-byte-audit.yml'\npermissions:\n  contents: read\n  actions: read\njobs:\n  verify-selected-replay-archives:\n    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'\n    runs-on: ${{ vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-24.04' }}\n    timeout-minutes: 15\n    env:\n      PYTHONDONTWRITEBYTECODE: '1'\n    steps:\n      - name: Check out immutable reviewed archive auditor\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          ref: ${{ github.sha }}\n          persist-credentials: false\n      - name: Check out exact merged product and harness source ee6d\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          ref: ee6d714f9f684a5baf4b6740e4e8cb0481918be5\n          path: source\n          persist-credentials: false\n      - name: Provision Python for independent retained-byte analysis\n        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1\n        with:\n          python-version: '3.12'\n      - name: Verify only completed Copilot source-replay archive\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          python3 .github/main-marketing-audit/marketing_replay_readonly_runner.py \\\n            --manifest .github/main-marketing-audit/selected-manifest.json \\\n            --manifest-sha256 6b12c2fad5df82d28a6c5838ba09f2d633cf212046b91b373a45b62b79f4b17e \\\n            --source source \\\n            --core .github/main-marketing-audit/marketing_replay_audit.py\n",
+      "manifest_path": ".github/main-marketing-audit/selected-manifest.json",
+      "workflow_path": ".github/workflows/uap1130-ee6d-marketing-byte-audit.yml",
+      "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+      "wrapper_blob": "7477b650493b9fcf6938c05cda1302e9abd5ec6b",
+      "per_lane_acceptance_unchanged": true,
+      "six_client_matrix_qualified": false,
+      "disjoint_from_previous": [
+        "codex",
+        "cursor",
+        "gemini",
+        "opencode"
+      ],
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
+      ],
+      "manifest_blob": "1e5f83a191e69d241a29a2f13d506c211d79fd15",
+      "workflow_blob": "75b736e453a327eaad939d16ae427db0dfe8e531"
+    },
+    "terminal_runtime": {
+      "status": "failure",
+      "jobs": {
+        "success": 5,
+        "failure": 1,
+        "queued": 0,
+        "in_progress": 0
+      },
+      "failed_client": "claude",
+      "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "runtime_run_id": 46158755440,
+      "original_automatic_marketing_run_status": "cancelled; zero jobs; unchanged"
     }
   },
   "landing_readiness_candidate": {

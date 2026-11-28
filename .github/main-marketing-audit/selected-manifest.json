@@ -12,15 +12,15 @@
   "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
   "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
   "selected_clients": [
-    "opencode"
+    "copilot"
   ],
   "lanes": [
     {
-      "client": "opencode",
-      "job_id": 141021110036,
-      "artifact_id": 15275749550,
-      "archive_size": 4549,
-      "archive_sha256": "23439ef67794efc521ab15f50d862ac524271b8a3e8190fe1fba31a56f06178e"
+      "client": "copilot",
+      "job_id": 141021109807,
+      "artifact_id": 15276244647,
+      "archive_size": 5745,
+      "archive_sha256": "86ae1ada3909939058cfa07e8f7661a00e86dcf5dff6852c1f74f1e52b9eef07"
     }
   ]
 }

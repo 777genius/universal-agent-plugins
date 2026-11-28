@@ -31,12 +31,12 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
-      - name: Verify only completed OpenCode source-replay archive
+      - name: Verify only completed Copilot source-replay archive
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 .github/main-marketing-audit/marketing_replay_readonly_runner.py \
             --manifest .github/main-marketing-audit/selected-manifest.json \
-            --manifest-sha256 a3f897282f5870d817cc6a0a07d1557212797eb17794301fb218f81a3fa09a9d \
+            --manifest-sha256 6b12c2fad5df82d28a6c5838ba09f2d633cf212046b91b373a45b62b79f4b17e \
             --source source \
             --core .github/main-marketing-audit/marketing_replay_audit.py
