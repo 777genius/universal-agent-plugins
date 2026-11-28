@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "repo": "777genius/universal-agent-plugins",
+  "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+  "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+  "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+  "core_blob": "c91af38ed9d1950d1026577c6868248f8b2b8425",
+  "event": "pull_request",
+  "runs": {
+    "remaining": {
+      "run_id": 46139632929,
+      "run_attempt": 1
+    },
+    "live": {
+      "run_id": 46139633123,
+      "run_attempt": 1
+    }
+  },
+  "lanes": [
+    {
+      "target": "codex",
+      "kind": "plugin",
+      "job_id": 140989204701,
+      "artifact_id": 15266264738,
+      "archive_size": 219990,
+      "archive_sha256": "921da70a66c1863485b7af3c65af5d0bdf7e8da1c56479e9ac4a8b5f2a334521"
+    },
+    {
+      "target": "windsurf",
+      "kind": "plugin",
+      "job_id": 140964235677,
+      "artifact_id": 15266492584,
+      "archive_size": 89453,
+      "archive_sha256": "41d9846e9418d5986ea554a09091cf186d44922fded5b6f8d34a8eef57bfa28a"
+    }
+  ],
+  "selected_lanes": [
+    {
+      "target": "codex",
+      "kind": "plugin"
+    },
+    {
+      "target": "windsurf",
+      "kind": "plugin"
+    }
+  ]
+}

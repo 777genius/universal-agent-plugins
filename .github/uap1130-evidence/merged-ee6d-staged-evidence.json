@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "event": "push",
+  "run_id": 46152361212,
+  "run_attempt": 1,
+  "job_id": 141001563326,
+  "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "decoded_log": {
+    "sha256": "4000558d36491fc3c29aa548798ed0efa39eda8100a83b62ec2b313f0903495f",
+    "bytes": 17037
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Run hermetic staged-package test",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    }
+  ],
+  "tap_summary": [
+    "ok 1 - staged package tests are hermetic to repository layout and caller cwd",
+    "# tests 1",
+    "# suites 0",
+    "# pass 1",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 245141.958996"
+  ],
+  "scope": "Actual merge source hermetic staged package test; not inherited from final PR."
+}
