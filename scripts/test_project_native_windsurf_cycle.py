@@ -133,6 +133,110 @@ class WindsurfCycleContracts(unittest.TestCase):
                 value["cache"]["after_parent"]["Inode"]+=1
         with self.assertRaises(ValueError):self.admit()
 
+    def test_retained_noop_lock_requires_exact_prior_bytes_and_inode(self):
+        old_time = cycle.stamp("2030-03-17T00:00:00Z")
+        start = cycle.stamp("2030-03-17T00:01:00Z")
+        end = cycle.stamp("2030-03-17T00:01:01Z")
+        raw = cycle.compact({"pid": 4321, "acquired_at": "2030-03-17T00:00:00Z"}) + b"\n"
+        recorded = {"Modified": [old_time // 10**9, 0],
+                    "Changed": [old_time // 10**9, 0], "Inode": 20}
+        root = "/held"
+        previous = {"mutation_lock": wire(raw),
+                    "frames": {root: {"mutation.lock": copy.deepcopy(recorded)}}}
+        for stage in ("repeat-add-a", "unchanged-update-a"):
+            self.assertTrue(cycle.verified_mutation_lock_time(
+                stage, raw, recorded, previous, root, start, end))
+        for stage in ("intact-repair-a", "add-a",
+                      "update-a", "remove-a", "missing-repair-a"):
+            self.assertFalse(cycle.verified_mutation_lock_time(
+                stage, raw, recorded, previous, root, start, end))
+        self.assertFalse(cycle.verified_mutation_lock_time(
+            "repeat-add-a", raw, recorded, None, root, start, end))
+        self.assertFalse(cycle.verified_mutation_lock_time(
+            "repeat-add-a", raw + b"x", recorded, previous, root, start, end))
+        replaced = copy.deepcopy(recorded)
+        replaced["Inode"] += 1
+        self.assertFalse(cycle.verified_mutation_lock_time(
+            "repeat-add-a", raw, replaced, previous, root, start, end))
+
+    def reuse_prior_lock(self, stage):
+        index=next(i for i,row in enumerate(self.proofs) if row["stage"]==stage)
+        value=self.proofs[index]["value"]
+        prior=next(row["value"] for row in reversed(self.proofs[:index])
+                   if row["stage"] in cycle.PUBLIC and row["value"]["scope"]==value["scope"])
+        path=self.result["component_layout"][value["scope"]]
+        lock=copy.deepcopy(prior["frames"][path+"/.uap"]["mutation.lock"])
+        value["frames"][path+"/.uap"]["mutation.lock"]=lock
+        value["frames"][path][".uap/mutation.lock"]=copy.deepcopy(lock)
+        value["mutation_lock"]=copy.deepcopy(prior["mutation_lock"])
+        return value,lock,path
+
+    def test_verified_repeat_add_preserves_exact_prior_lock_without_writer_apply(self):
+        value,lock,path=self.reuse_prior_lock("repeat-add-a")
+        command=next(row["value"] for row in self.commands if row["stage"]=="repeat-add-a")
+        prior_time=cycle.stamp(cycle.load(cycle.stream(value["mutation_lock"]))["acquired_at"])
+        self.assertLess(prior_time,cycle.stamp(command["started_at"]))
+        self.assertFalse(cycle.times(lock,cycle.stamp(command["started_at"]),
+                                     cycle.stamp(command["ended_at"])))
+        self.assertEqual(self.admit(),self.result)
+
+    def test_noop_old_window_requires_exact_raw_lock_and_full_record(self):
+        baseline=copy.deepcopy(self.proofs)
+        for stage in ("repeat-add-a","unchanged-update-a"):
+            for field in ("Kind","Mode","Device","Inode","UID","GID","Links","Size","SHA256",
+                          "Modified","Changed","raw","coherent_raw"):
+                self.proofs=copy.deepcopy(baseline)
+                value,lock,path=self.reuse_prior_lock(stage)
+                if field in ("raw","coherent_raw"):
+                    body=cycle.load(cycle.stream(value["mutation_lock"]))
+                    body["pid"]+=1
+                    raw=cycle.compact(body)+b"\n"
+                    value["mutation_lock"]=wire(raw)
+                    if field=="coherent_raw":
+                        lock.update(Size=len(raw),SHA256=cycle.sha(raw))
+                elif field=="Kind":
+                    lock[field]="directory"
+                elif field in ("Modified","Changed"):
+                    lock[field][1]+=1
+                elif field=="SHA256":
+                    lock[field]="0"*64
+                else:
+                    lock[field]+=1
+                value["frames"][path][".uap/mutation.lock"]=copy.deepcopy(lock)
+                with self.subTest(stage=stage,field=field),self.assertRaises(ValueError):
+                    self.admit()
+        self.proofs=baseline
+
+    def test_repeat_add_changed_lock_still_requires_its_current_window(self):
+        baseline=copy.deepcopy(self.proofs)
+        for field in ("acquired_at","Modified","Changed"):
+            self.proofs=copy.deepcopy(baseline)
+            value=next(row["value"] for row in self.proofs if row["stage"]=="repeat-add-a")
+            path=self.result["component_layout"]["a"]
+            lock=value["frames"][path+"/.uap"]["mutation.lock"]
+            if field=="acquired_at":
+                body=cycle.load(cycle.stream(value["mutation_lock"]))
+                body[field]="2000-01-01T00:00:00Z"
+                raw=cycle.compact(body)+b"\n"
+                value["mutation_lock"]=wire(raw)
+                lock.update(Size=len(raw),SHA256=cycle.sha(raw))
+            else:
+                lock[field][0]-=1000
+            value["frames"][path][".uap/mutation.lock"]=copy.deepcopy(lock)
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                self.admit()
+        self.proofs=baseline
+
+    def test_other_public_calls_cannot_replay_a_prior_lock(self):
+        baseline=copy.deepcopy(self.proofs)
+        for stage in ("intact-repair-a","update-a",
+                      "missing-repair-a","remove-a","remove-b"):
+            self.proofs=copy.deepcopy(baseline)
+            self.reuse_prior_lock(stage)
+            with self.subTest(stage=stage),self.assertRaises(ValueError):
+                self.admit()
+        self.proofs=baseline
+
     def test_repeat_remove_cannot_refresh_unchanged_lock(self):
         value=next(row["value"] for row in self.proofs if row["stage"]=="repeat-remove-a")
         command=next(row["value"] for row in self.commands if row["stage"]=="repeat-remove-a")
@@ -144,6 +248,49 @@ class WindsurfCycleContracts(unittest.TestCase):
         value["frames"][self.result["component_layout"]["a"]][".uap/mutation.lock"]=copy.deepcopy(lock)
         value["mutation_lock"]=wire(raw)
         with self.assertRaises(ValueError):self.admit()
+
+    def retain_previous_lock(self, stage):
+        index=next(i for i,row in enumerate(self.proofs) if row["stage"]==stage)
+        selected=cycle.scope(stage)
+        previous=next(row["value"] for row in reversed(self.proofs[:index])
+                      if row["stage"] in cycle.PUBLIC and cycle.scope(row["stage"])==selected)
+        value=self.proofs[index]["value"]
+        project=self.result["component_layout"][selected]
+        root=project+"/.uap"
+        value["mutation_lock"]=copy.deepcopy(previous["mutation_lock"])
+        lock=copy.deepcopy(previous["frames"][root]["mutation.lock"])
+        value["frames"][root]["mutation.lock"]=lock
+        value["frames"][project][".uap/mutation.lock"]=copy.deepcopy(lock)
+        return value,root,project
+
+    def test_unchanged_reconciliation_can_retain_exact_prior_lock(self):
+        baseline=copy.deepcopy(self.proofs)
+        for stage in ("repeat-add-a","unchanged-update-a"):
+            with self.subTest(stage=stage):
+                self.proofs=copy.deepcopy(baseline)
+                self.retain_previous_lock(stage)
+                self.assertEqual(self.admit(),self.result)
+        self.proofs=baseline
+
+    def test_retained_lock_requires_same_bytes_metadata_and_noop_stage(self):
+        baseline=copy.deepcopy(self.proofs)
+        for mutation in ("body","metadata","mutating-stage"):
+            with self.subTest(mutation=mutation):
+                self.proofs=copy.deepcopy(baseline)
+                value,root,project=self.retain_previous_lock(
+                    "intact-repair-a" if mutation=="mutating-stage" else "repeat-add-a")
+                lock=value["frames"][root]["mutation.lock"]
+                if mutation=="body":
+                    body=cycle.load(cycle.stream(value["mutation_lock"]))
+                    body["pid"]+=1
+                    raw=json.dumps(body,separators=(",",":")).encode()+b"\n"
+                    value["mutation_lock"]=wire(raw)
+                    lock.update(Size=len(raw),SHA256=cycle.sha(raw))
+                elif mutation=="metadata":
+                    lock["Changed"][1]+=1
+                value["frames"][project][".uap/mutation.lock"]=copy.deepcopy(lock)
+                with self.assertRaises(ValueError):self.admit()
+        self.proofs=baseline
 
     def test_native_skill_revision_and_removal_are_same_frame_facts(self):
         original=copy.deepcopy(self.proofs)
@@ -199,6 +346,16 @@ class WindsurfCycleContracts(unittest.TestCase):
         row["frames"][root][old]["Inode"]+=1
         with self.assertRaises(ValueError):self.admit()
 
+    def test_repeat_progress_matches_the_public_noop_path(self):
+        row=next(row["value"] for row in self.commands if row["stage"]=="repeat-add-a")
+        resolving=b"Resolving and validating one Agent Plugin package for every selected target...\n"
+        row["stderr"]=wire(resolving)
+        self.assertEqual(self.admit(),self.result)
+        for invalid in (resolving+b"Applying transactional client package...\n",b"",resolving+resolving):
+            with self.subTest(stderr=invalid):
+                row["stderr"]=wire(invalid)
+                with self.assertRaises(ValueError):self.admit()
+
     def test_noop_and_whole_catalog_controls_refuse(self):
         original=copy.deepcopy(self.commands)
         row=next(row["value"] for row in self.commands if row["stage"]=="updated-a-skills")
@@ -209,6 +366,17 @@ class WindsurfCycleContracts(unittest.TestCase):
         row=next(row["value"] for row in self.commands if row["stage"]=="repeat-add-a")
         value=cycle.load(cycle.stream(row["stdout"]));value["data"]["result"].pop("no_change");row["stdout"]=wire(cycle.compact(value))
         with self.assertRaises(ValueError):self.admit()
+
+    def test_repeat_noop_progress_requires_resolver_only(self):
+        # Keep this expectation independent from progress(), which authors the
+        # inert fixture. The native Go proof and public NoChange path agree.
+        expected = b"Resolving and validating one Agent Plugin package for every selected target...\n"
+        row = next(row["value"] for row in self.commands if row["stage"] == "repeat-add-a")
+        row["stderr"] = wire(expected)
+        self.assertEqual(self.admit(), self.result)
+        row["stderr"] = wire(expected + b"Applying transactional client package...\n")
+        with self.assertRaises(ValueError):
+            self.admit()
 
     def test_per_record_privacy_keeps_nested_stream_and_node_limits(self):
         aggregate=self.bodies()[cycle.MEMBERS[1]]

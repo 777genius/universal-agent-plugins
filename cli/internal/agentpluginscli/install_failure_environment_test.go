@@ -132,9 +132,27 @@ func TestEnvironmentClassificationStaysGenericForLookalikes(t *testing.T) {
 	}
 }
 
-// A refusal only gets the plain public error when the person can fix the cause
-// and the technical chain really landed in a log; every other case keeps the
-// original error and writes nothing.
+// A socket permission refusal is not a folder permission error, and a TLS
+// trust failure nested in a net.OpError is not lack of network connectivity.
+func TestEnvironmentClassificationDoesNotMislabelNetworkCauses(t *testing.T) {
+	t.Parallel()
+	cases := map[string]error{
+		"socket dial permission": fmt.Errorf("fetch: %w", &net.OpError{Op: "dial", Net: "tcp", Err: syscall.EACCES}),
+		"nested TLS authority":   &url.Error{Op: "Get", URL: "https://example.test", Err: &net.OpError{Op: "dial", Net: "tcp", Err: x509.UnknownAuthorityError{}}},
+	}
+	for name, err := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			if got := failureKindOf(err); got != failureUnknown {
+				t.Fatalf("wrong user-facing cause: %s", got)
+			}
+		})
+	}
+}
+
+// Refusals outside the existing fixable machine-error policy keep their
+// established error and no-log behavior. Disabled and failed machine-error
+// recording are qualified separately by the command diagnostic tests.
 func TestRefusedGroupKeepsOriginalErrorWhenPlainWordingWouldLoseDetail(t *testing.T) {
 	permission := fmt.Errorf("create client target root: %w", &fs.PathError{Op: "mkdir", Path: "/p", Err: syscall.EACCES})
 	cases := map[string]struct {
@@ -145,7 +163,6 @@ func TestRefusedGroupKeepsOriginalErrorWhenPlainWordingWouldLoseDetail(t *testin
 	}{
 		"planned phase":         {"planned", "human", true, permission},
 		"json output":           {"preparation_failed", "json", true, permission},
-		"no log directory":      {"preparation_failed", "human", false, permission},
 		"cancel in url error":   {"preparation_failed", "human", true, &url.Error{Op: "Get", URL: "https://x", Err: context.Canceled}},
 		"recovery and denied":   {"preparation_failed", "human", true, fmt.Errorf("%w: %w", installer.ErrRecoveryRequired, permission)},
 		"tls authority failure": {"preparation_failed", "human", true, &url.Error{Op: "Get", URL: "https://x", Err: x509.UnknownAuthorityError{}}},

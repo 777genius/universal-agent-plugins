@@ -7,12 +7,29 @@ on:
       - 'landing/**'
       - 'scripts/marketing-kit-project-release-e2e.py'
       - 'scripts/marketing-kit-published-launcher-abort.js'
+      - 'scripts/marketing_kit_claude_retirement.py'
+      - 'scripts/marketing_kit_claude_discovery.py'
+      - 'scripts/test_marketing_kit_claude_discovery.py'
+      - 'scripts/test_marketing_kit_codex_sqlite.py'
+      - 'scripts/marketing_kit_codex_profile.py'
+      - 'scripts/test_marketing_kit_claude_retirement.py'
+      - 'scripts/test_marketing_kit_codex_profile.py'
+      - 'scripts/test_marketing_kit_policy_boundary.py'
+      - 'scripts/test_marketing_kit_copilot_refusal.py'
+      - 'scripts/test_marketing_kit_peer_initialization.py'
+      - 'scripts/codex_runtime_audit.py'
+      - 'scripts/claude_cache_retirement_audit.py'
+      - 'scripts/native_client_project_artifacts.py'
       - 'scripts/test_live_install_audit_env.py'
       - 'scripts/live-install-audit.py'
-      - 'scripts/marketing_kit_*.py'
-      - 'scripts/test_marketing_kit_*.py'
-      - 'scripts/codex_runtime_audit.py'
+      - 'scripts/native_client_research.py'
       - 'scripts/prepare-codex-linux-sandbox.sh'
+      - 'scripts/prepared_installation_audit.py'
+      - 'scripts/test_prepared_installation_audit.py'
+      - 'scripts/windsurf_installation_audit.py'
+      - 'scripts/test_windsurf_installation_audit.py'
+      - 'scripts/published_codex_baseline.py'
+      - 'scripts/test_published_codex_baseline.py'
       - '.github/workflows/marketing-kit-project-release-e2e.yml'
   push:
     branches: [main]
@@ -20,12 +37,29 @@ on:
       - 'landing/**'
       - 'scripts/marketing-kit-project-release-e2e.py'
       - 'scripts/marketing-kit-published-launcher-abort.js'
+      - 'scripts/marketing_kit_claude_retirement.py'
+      - 'scripts/marketing_kit_claude_discovery.py'
+      - 'scripts/test_marketing_kit_claude_discovery.py'
+      - 'scripts/test_marketing_kit_codex_sqlite.py'
+      - 'scripts/marketing_kit_codex_profile.py'
+      - 'scripts/test_marketing_kit_claude_retirement.py'
+      - 'scripts/test_marketing_kit_codex_profile.py'
+      - 'scripts/test_marketing_kit_policy_boundary.py'
+      - 'scripts/test_marketing_kit_copilot_refusal.py'
+      - 'scripts/test_marketing_kit_peer_initialization.py'
+      - 'scripts/codex_runtime_audit.py'
+      - 'scripts/claude_cache_retirement_audit.py'
+      - 'scripts/native_client_project_artifacts.py'
       - 'scripts/test_live_install_audit_env.py'
       - 'scripts/live-install-audit.py'
-      - 'scripts/marketing_kit_*.py'
-      - 'scripts/test_marketing_kit_*.py'
-      - 'scripts/codex_runtime_audit.py'
+      - 'scripts/native_client_research.py'
       - 'scripts/prepare-codex-linux-sandbox.sh'
+      - 'scripts/prepared_installation_audit.py'
+      - 'scripts/test_prepared_installation_audit.py'
+      - 'scripts/windsurf_installation_audit.py'
+      - 'scripts/test_windsurf_installation_audit.py'
+      - 'scripts/published_codex_baseline.py'
+      - 'scripts/test_published_codex_baseline.py'
       - '.github/workflows/marketing-kit-project-release-e2e.yml'
   workflow_dispatch:
 
@@ -64,6 +98,10 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Install native Codex sandbox prerequisite
+        if: ${{ matrix.target == 'codex' }}
+        shell: bash
+        run: bash scripts/prepare-codex-linux-sandbox.sh
       - name: Install real released UAP and native client
         env:
           NATIVE_PACKAGE: ${{ matrix.package }}
@@ -117,6 +155,13 @@ jobs:
             # its privileged SUID sandbox correctly makes GUI startup refuse.
             # Version was checked above from exact SHA-pinned Debian metadata;
             # runtime discovery, model auth and MCP tools/call are separate gates.
+          elif [[ "$TARGET" == opencode ]]; then
+            # The pinned npm entrypoint needs its own postinstall to select the native binary.
+            [[ "$NATIVE_PACKAGE" == opencode-ai@1.18.34 ]]
+            npm install --global --allow-scripts=opencode-ai "$NATIVE_PACKAGE"
+            opencode_version="$(timeout --kill-after=5s 25s opencode --version)"
+            printf '%s\n' "$opencode_version"
+            [[ "$opencode_version" == 1.18.34 ]]
           else
             npm install --global "$NATIVE_PACKAGE"
           fi
@@ -175,16 +220,14 @@ jobs:
             fi
             sleep "$((attempt * 5))"
           done
-      - name: Install native Codex sandbox prerequisite
-        if: matrix.target == 'codex'
-        run: bash scripts/prepare-codex-linux-sandbox.sh
-      - name: Verify published launcher abort cleanup
+      - name: Verify historical npm 0.1.115 launcher abort cleanup
         if: matrix.target == 'codex'
         run: |
           set -euo pipefail
-          # Real pinned npm 0.1.116 module, with only the HTTPS request stalled.
-          # A mock transport here proves cleanup, not a native-client tools/call.
-          UAP_GLOBAL_NPM_ROOT="$(npm root -g)" timeout 20s node scripts/marketing-kit-published-launcher-abort.js
+          # Historical npm 0.1.115 launcher, separate from the 0.1.116 lifecycle.
+          # Mock transport proves cleanup only, never native tools/call.
+          npm install --prefix "$RUNNER_TEMP/uap-legacy" --no-audit --no-fund universal-agent-plugins@0.1.115
+          UAP_GLOBAL_NPM_ROOT="$RUNNER_TEMP/uap-legacy/node_modules" timeout 20s node scripts/marketing-kit-published-launcher-abort.js
       - name: Verify published ChatGPT target safety fences
         if: matrix.target == 'codex'
         run: |
@@ -218,9 +261,17 @@ jobs:
           # Preserve preflight failures even when no lifecycle report is written.
           mkdir -p "$RUNNER_TEMP/marketing-kit-project"
           set -o pipefail
+          python3 -m unittest discover -s scripts -p test_marketing_kit_claude_retirement.py -v 2>&1 | tee "$RUNNER_TEMP/marketing-kit-project/claude-retirement-regressions.log"
           python3 -m unittest scripts/test_live_install_audit_env.py -k marketing_kit_ 2>&1 | tee "$RUNNER_TEMP/marketing-kit-project/regressions.log"
-          python3 -m unittest discover -s scripts -p 'test_marketing_kit_*.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
-          python3 scripts/marketing-kit-project-release-e2e.py             --target "$TARGET" --cli "$(command -v agentplugins)"             --report "$RUNNER_TEMP/marketing-kit-project/report.json"
+          python3 -m unittest scripts/test_marketing_kit_codex_sqlite.py 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
+          if [[ "$TARGET" == claude ]]; then
+            python3 -m unittest discover -s scripts -p 'test_marketing_kit_claude_*.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
+          fi
+          python3 -m unittest discover -s scripts -p 'test_marketing_kit_codex_profile.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
+          python3 -m unittest discover -s scripts -p 'test_marketing_kit_policy_boundary.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
+          python3 -m unittest discover -s scripts -p 'test_marketing_kit_copilot_refusal.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
+          python3 -m unittest discover -s scripts -p 'test_marketing_kit_peer_initialization.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
+          python3 scripts/marketing-kit-project-release-e2e.py             --target "$TARGET" --cli "$(command -v agentplugins)" --cli-version 0.1.116             --report "$RUNNER_TEMP/marketing-kit-project/report.json"
       - name: Preserve factual outcomes including failures
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.0

@@ -23,7 +23,7 @@ func (e *SkillsSelectionError) Error() string { return "selected skill could not
 func (e *SkillsSelectionError) Unwrap() error { return e.Cause }
 
 func (candidate *skillsBatchCandidate) selectSkills(ctx context.Context, app App, selections []SkillsSelection, targets []string) error {
-	prefetch := candidate.prefetchRawSkills(ctx, app, selections)
+	prefetch := candidate.prefetchRawSkills(ctx, app, selections, targets)
 	defer prefetch.close()
 	seen := map[string]bool{}
 	for _, selection := range selections {
@@ -46,7 +46,7 @@ func (candidate *skillsBatchCandidate) selectSkills(ctx context.Context, app App
 // prefetchRawSkills starts the fresh GitHub Skill fetches that selectSkill will
 // request, with exactly the arguments resolveSkill passes for a new selection.
 // Selections that keep a saved requirement or fail validation are not fetched.
-func (candidate *skillsBatchCandidate) prefetchRawSkills(ctx context.Context, app App, selections []SkillsSelection) *rawSkillPrefetch {
+func (candidate *skillsBatchCandidate) prefetchRawSkills(ctx context.Context, app App, selections []SkillsSelection, targets []string) *rawSkillPrefetch {
 	acquirer, err := app.rawSkillAcquirer()
 	if err != nil {
 		return nil
@@ -57,6 +57,9 @@ func (candidate *skillsBatchCandidate) prefetchRawSkills(ctx context.Context, ap
 		if err != nil || req.Git == nil {
 			continue
 		}
+		if err := app.checkEnterpriseRequirement(ctx, req, targets); err != nil {
+			continue
+		}
 		// resolveSkill rejects this selection before downloading; do not either.
 		if skillDirectoryMismatch(req.Git.Skill, req.Git.Path) {
 			continue
@@ -64,7 +67,7 @@ func (candidate *skillsBatchCandidate) prefetchRawSkills(ctx context.Context, ap
 		if old, ok := candidate.requirements.Dependencies[req.Alias]; ok && mustSourceKey(old) == mustSourceKey(req) {
 			continue
 		}
-		keys = append(keys, rawSkillKey{repository: req.Git.Repository, commit: selection.Commit, path: req.Git.Path})
+		keys = append(keys, rawSkillKey{repository: req.Git.Repository, url: req.Git.URL, commit: selection.Commit, path: req.Git.Path})
 	}
 	if len(keys) < 2 {
 		return nil
@@ -81,7 +84,9 @@ func (candidate *skillsBatchCandidate) selectSkill(ctx context.Context, app App,
 		resolver := dependencyResolver{app: app, requirements: candidate.requirements, dryRun: true, rawSkills: prefetch}
 		var pin environment.LockedPackage
 		var err error
-		if req.Web != nil {
+		if req.Local != nil {
+			pin, err = resolver.resolveLocalSkill(ctx, req, targets)
+		} else if req.Web != nil {
 			pin, err = resolver.resolveWebSkill(ctx, req, targets)
 		} else {
 			pin, err = resolver.resolveSkill(ctx, req, targets, nil, selection.Commit, "", "", nil)
@@ -109,11 +114,18 @@ func (candidate *skillsBatchCandidate) selectSkill(ctx context.Context, app App,
 }
 
 func skillSelectionRequirement(wanted environment.Requirements, selection SkillsSelection) (environment.Requirement, error) {
+	if err := validateLocalSkillSelection(selection); err != nil {
+		return environment.Requirement{}, err
+	}
 	selector := selection.Selector
 	if selector.Kind == "" {
 		selector = environment.Selector{Kind: environment.SelectorCommit, Value: selection.Commit}
 	}
-	req := environment.Requirement{Alias: defaultSkillAlias(selection), Git: &environment.GitSource{Kind: environment.SkillKind, Skill: selection.Name, Repository: strings.ToLower(selection.Repository), Path: selection.Path, Selector: selector}}
+	req := environment.Requirement{Alias: defaultSkillAlias(selection), Git: &environment.GitSource{Kind: environment.SkillKind, Skill: selection.Name, Repository: strings.ToLower(selection.Repository), URL: selection.URL, Path: selection.Path, Selector: selector}}
+	if selection.LocalPath != "" {
+		req.Git = nil
+		req.Local = &environment.LocalSource{Path: selection.LocalPath, Skill: selection.Name}
+	}
 	if selection.Website != "" {
 		req.Git = nil
 		endpoint, err := environment.NormalizeWebURL(selection.Website)
@@ -156,7 +168,11 @@ func defaultSkillAlias(selection SkillsSelection) string {
 	if selection.Alias != "" {
 		return selection.Alias
 	}
-	probe := environment.Requirement{Alias: selection.Name, Git: &environment.GitSource{Repository: selection.Repository, Selector: environment.Selector{Kind: environment.SelectorDefault}}}
+	probe := environment.Requirement{Alias: selection.Name, Git: &environment.GitSource{Repository: selection.Repository, URL: selection.URL, Selector: environment.Selector{Kind: environment.SelectorDefault}}}
+	if selection.LocalPath != "" {
+		probe.Git = nil
+		probe.Local = &environment.LocalSource{Path: selection.LocalPath, Skill: selection.Name}
+	}
 	if selection.Website != "" {
 		probe.Git = nil
 		// An invalid publisher URL normalizes to "", which fails Validate and keeps the hashed alias.

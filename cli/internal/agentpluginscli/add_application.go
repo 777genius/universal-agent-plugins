@@ -2,6 +2,7 @@ package agentpluginscli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -51,6 +52,7 @@ func runAddLoaded(ctx context.Context, cmd *cobra.Command, app App, opts *option
 		OriginMode:                       loaded.origin, DirectoryResolution: cloneDirectoryOrigin(loaded.directory),
 		DistributionSuspended: loaded.distributionSuspended, ReleaseRevoked: loaded.releaseRevoked,
 	}
+	input = withEnterprisePins(input, loaded)
 	planned, err := service.Add(ctx, input)
 	if err != nil {
 		if planned.Plan.Status == domain.PlanUnsupported {
@@ -95,9 +97,9 @@ func applyPlannedAdd(ctx context.Context, cmd *cobra.Command, app App, opts *opt
 	input.Confirmed = true
 	input.InstallationID = planned.InstallationID
 	result, err := service.Add(ctx, input)
-	app.recordSingleAdd(cmd, opts, input.Client.ClientID, loaded.envelope.Manifest.Name, err)
-	if renderErr := renderAddResultErrorWithSecurity(cmd.OutOrStdout(), opts.format, loaded.envelope, loaded.security, result, false, err); renderErr != nil && err == nil {
-		err = renderErr
+	err = app.recordSingleAdd(cmd, opts, input.Client.ClientID, loaded.envelope.Manifest.Name, err)
+	if renderErr := renderAddResultErrorWithSecurity(cmd.OutOrStdout(), opts.format, loaded.envelope, loaded.security, result, false, err); renderErr != nil {
+		err = errors.Join(err, installOutputError(renderErr))
 	}
 	if err == nil && freshInstall && opts.format == "human" && app.Terminal && !opts.yes {
 		return resumeInteractiveLifecycle(ctx, cmd, service, input, loaded.envelope, result)
@@ -137,14 +139,14 @@ func confirmPlannedAdd(ctx context.Context, cmd *cobra.Command, app App, opts *o
 	return promptYesNoDefault(cmd.Context(), cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr(), question, true)
 }
 
-func promptTargetChoices(cmd *cobra.Command, app App, detected []domain.DetectedClient, skipped []targetSkip, allClients []domain.DetectedClient) ([]domain.ClientID, []domain.DetectedClient, error) {
+func promptTargetChoices(cmd *cobra.Command, app App, detected []domain.DetectedClient, skipped []targetSkip, allClients []domain.DetectedClient, annotations ...map[domain.ClientID]prompt.TargetChoice) ([]domain.ClientID, []domain.DetectedClient, error) {
 	detected = append([]domain.DetectedClient(nil), detected...)
 	skipped = append([]targetSkip(nil), skipped...)
 	sort.SliceStable(detected, func(i, j int) bool { return targetOrder(detected[i].ClientID) < targetOrder(detected[j].ClientID) })
 	sort.SliceStable(skipped, func(i, j int) bool { return targetOrder(skipped[i].Client) < targetOrder(skipped[j].Client) })
 	request := prompt.TargetSelectionRequest{}
 	for _, c := range detected {
-		request.Choices = append(request.Choices, prompt.TargetChoice{ID: c.ClientID, Label: prompt.SafeText(c.DisplayName)})
+		request.Choices = append(request.Choices, targetChoiceFor(c, annotations...))
 		request.DefaultIDs = append(request.DefaultIDs, c.ClientID)
 	}
 	for _, c := range skipped {
@@ -152,7 +154,7 @@ func promptTargetChoices(cmd *cobra.Command, app App, detected []domain.Detected
 		if definition, ok := domain.ClientDefinitionFor(c.Client); ok {
 			label = definition.DisplayName
 		}
-		request.SkippedLabels = append(request.SkippedLabels, prompt.SafeText(label+": "+c.Reason))
+		request.Skipped = append(request.Skipped, prompt.SkippedTarget{ID: c.Client, Label: label, Target: publicCLITargetName(c.Client), Kind: c.Kind, Reason: c.Reason})
 	}
 	if len(detected) > 0 {
 		if err := prompt.ValidateRequest(request); err != nil {
@@ -161,7 +163,7 @@ func promptTargetChoices(cmd *cobra.Command, app App, detected []domain.Detected
 	}
 	personalPreparationChoice := len(detected) == 1 && requiresPersonalMapping(detected[0].ClientID) && strings.Contains(detected[0].DisplayName, "prepare personal marketplace")
 	if len(detected) <= 1 && !personalPreparationChoice {
-		if notice := prompt.SkippedClientsNotice(request.SkippedLabels); notice != "" {
+		if notice := prompt.SkippedClientsNotice(request.Skipped); notice != "" {
 			if _, err := fmt.Fprint(reviewWriter(cmd, app), notice); err != nil {
 				return nil, nil, err
 			}

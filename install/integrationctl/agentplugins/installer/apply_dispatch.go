@@ -40,13 +40,16 @@ func (e *Engine) Apply(ctx context.Context, prepared *PreparedOperation, decisio
 }
 
 func (e *Engine) preflightApply(ctx context.Context, prepared *PreparedOperation, op Operation) (Result, error) {
+	if err := e.recheckInstallationPolicy(ctx, prepared); err != nil {
+		return installationPolicyFailure(op, err)
+	}
 	var result Result
 	var err error
 	// Preserve the prepared root-identity refusal before the stored journal
 	// scanner touches a root that may have been replaced by a symlink.
 	if err := checkOpenCodeHostRoots(prepared); err != nil {
 		result = Result{Operation: op, Outcome: OutcomeConflict, Reason: "plan_changed"}
-		attachNextActions(&result)
+		attachNextActions(&result, err)
 		return result, err
 	}
 	if err := e.checkPreparedProfiles(ctx, prepared); err != nil {
@@ -63,21 +66,17 @@ func (e *Engine) preflightApply(ctx context.Context, prepared *PreparedOperation
 		}
 		result = Result{Operation: op, Outcome: OutcomeRecovery, Reason: reason}
 		err = fmt.Errorf("%w: %s", ErrRecoveryRequired, reason)
-		attachNextActions(&result)
+		attachNextActions(&result, err)
 		return result, err
 	}
 	if err := e.confirmPreparedPlan(ctx, prepared); err != nil {
-		reason := "plan_changed"
-		if errors.Is(err, ErrUpdateRequired) {
-			reason = "update_required"
-		}
-		result = Result{Operation: op, Outcome: OutcomeConflict, Reason: reason}
-		attachNextActions(&result)
+		result, _ = confirmationFailure(op, err)
+		attachNextActions(&result, err)
 		return result, err
 	}
 	if err := e.revalidateOpenCodeHost(ctx, prepared); err != nil {
 		result = Result{Operation: op, Outcome: OutcomeConflict, Reason: "plan_changed"}
-		attachNextActions(&result)
+		attachNextActions(&result, err)
 		return result, err
 	}
 	return e.prepareApplyResources(ctx, prepared, op)
@@ -91,7 +90,7 @@ func (e *Engine) prepareApplyResources(ctx context.Context, prepared *PreparedOp
 	if op == OpInstall || op == OpUpdate || op == OpRepair || op == OpRefreshProjection {
 		if _, err := e.preparedHelper(prepared); err != nil {
 			result = Result{Operation: op, Outcome: OutcomeIncomplete, Reason: err.Error()}
-			attachNextActions(&result)
+			attachNextActions(&result, err)
 			return result, err
 		}
 	}
@@ -100,7 +99,7 @@ func (e *Engine) prepareApplyResources(ctx context.Context, prepared *PreparedOp
 	}
 	if err := e.ensureDirs(); err != nil {
 		result = Result{Operation: op, Outcome: OutcomeIncomplete, Reason: err.Error()}
-		attachNextActions(&result)
+		attachNextActions(&result, err)
 		return result, err
 	}
 	return Result{}, nil
@@ -111,8 +110,8 @@ func (e *Engine) applyPreparedOperation(ctx context.Context, prepared *PreparedO
 	var err error
 	e.report(ProgressPreflight)
 	if err := e.confirmDeliveries(ctx, prepared); err != nil {
-		result = Result{Operation: op, Outcome: OutcomeConflict, Reason: "plan_changed"}
-		attachNextActions(&result)
+		result, _ = confirmationFailure(op, err)
+		attachNextActions(&result, err)
 		return result, err
 	}
 	if len(prepared.req.Targets) > 1 {
@@ -134,7 +133,7 @@ func (e *Engine) applyPreparedOperation(ctx context.Context, prepared *PreparedO
 			return Result{}, err
 		}
 	}
-	attachNextActions(&result)
+	attachNextActions(&result, err)
 	return result, err
 }
 

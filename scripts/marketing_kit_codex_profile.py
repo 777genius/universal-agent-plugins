@@ -59,8 +59,6 @@ class CodexProfile:
     def evidence(self):
         self.guard()
         return {**self.runtime.evidence(),
-                "preinstall_native_initialization": True,
-                "virgin_unstarted_native_profile": False,
                 "runtime_semantics_unchanged": self.final_verified and self.failed_phase is None,
                 "final_checkpoint": ("failed" if self.failed_phase is not None else
                                      "passed" if self.final_verified else "not_run"),

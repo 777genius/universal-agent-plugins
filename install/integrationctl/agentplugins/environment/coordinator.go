@@ -80,7 +80,7 @@ func (coordinator Coordinator) ResolveSelected(ctx context.Context, requirements
 func MovingRequirement(selected Requirement) bool {
 	return selected.Git != nil && selected.Git.Selector.Kind != SelectorCommit ||
 		selected.Registry != nil && selected.Registry.Selector.Kind == SelectorRange ||
-		selected.Archive != nil && selected.Archive.SHA256 == "" || selected.Web != nil
+		selected.Archive != nil && selected.Archive.SHA256 == "" || selected.Web != nil || selected.Local != nil
 }
 
 func pinOrNil(pkg LockedPackage, exists bool) *LockedPackage {
@@ -160,7 +160,7 @@ func (coordinator Coordinator) prepareSync(requirements Requirements, lock Lock,
 		byAliasTarget[item.Alias+"\x00"+item.ClientID] = item
 	}
 	if err := appendDesiredBindings(&plan, lock, observed, byAliasTarget, selected, attestation, targets); err != nil {
-		return PreparedSync{}, err
+		return PreparedSync{}, withForeignRoot(err, requirements, lock)
 	}
 
 	for key, current := range byAliasTarget {
@@ -285,10 +285,10 @@ func validateDesiredBinding(pkg LockedPackage, target string, current BindingObs
 	if current.Pending {
 		return current, installer.ErrRecoveryRequired
 	}
+	if err := CheckSourceOwnership(pkg, observed); err != nil {
+		return current, err
+	}
 	for _, existing := range observed {
-		if !existing.Managed && existing.SourceKey == pkg.SourceKey {
-			return current, fmt.Errorf("foreign: %s has an unmanaged binding in installation %s; remove it before adding the dependency", pkg.Alias, existing.InstallationID)
-		}
 		if existing.Managed && existing.Alias == pkg.Alias && existing.SourceKey != pkg.SourceKey {
 			return current, ErrSourceChange
 		}
@@ -316,6 +316,9 @@ func sortSyncBindings(bindings []PreparedBinding) {
 }
 
 func lockedRevision(pkg LockedPackage) string {
+	if pkg.Source.Local != nil {
+		return pkg.Source.Local.RawTreeDigest
+	}
 	if pkg.Source.Web != nil {
 		return pkg.Source.Web.RawTreeDigest
 	}

@@ -29,6 +29,7 @@ type dependencySyncRequest struct {
 	targets           []string
 	attestation       *environment.Attestation
 	repairOnly        bool
+	removalOnly       bool
 	policyFingerprint string
 }
 
@@ -48,7 +49,7 @@ func runDependencySync(cmd *cobra.Command, app App, opts *options, lockedOnly, y
 // dependencyConverge runs after the manifest and lock candidate is validated
 // but before any planned action is derived, so a fail-closed candidate refusal
 // can never race a converge-side repair write.
-type dependencyConverge func(app App) (bool, error)
+type dependencyConverge func(app App, recheck func() error) (bool, error)
 
 func runDependencySyncConverge(cmd *cobra.Command, app App, opts *options, lockedOnly, yes bool, converge dependencyConverge) error {
 	if err := requireDependencyMutationReady(app); err != nil {
@@ -80,7 +81,13 @@ func runDependencySyncConverge(cmd *cobra.Command, app App, opts *options, locke
 	}
 	request.policyFingerprint = policyFingerprint
 	if converge != nil {
-		proceed, convergeErr := converge(app)
+		recheck := func() error {
+			if err := request.checkInputs(); err != nil {
+				return err
+			}
+			return request.recheckDependencyPolicy(cmd.Context(), app, opts.dependencyPolicyFile)
+		}
+		proceed, convergeErr := converge(app, recheck)
 		if convergeErr != nil || !proceed {
 			return convergeErr
 		}
@@ -91,6 +98,9 @@ func runDependencySyncConverge(cmd *cobra.Command, app App, opts *options, locke
 	}
 	actions, err := dependencyActions(state, request.requirements, request.lock, app.environmentID())
 	if err != nil {
+		if cmd.Name() == "sync" {
+			return earlyForeignBinding(app, err)
+		}
 		return err
 	}
 	if err := validateDependencyRemovals(opts, actions); err != nil {
@@ -164,11 +174,7 @@ func renderDependencySync(cmd *cobra.Command, opts *options, actions []dependenc
 		}
 	}
 	for _, action := range actions {
-		reason := ""
-		if action.Reason != "" {
-			reason = ": " + action.Reason
-		}
-		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s %s/%s%s\n", action.Action, action.Alias, action.ClientID, reason); err != nil {
+		if _, err := fmt.Fprintln(cmd.OutOrStdout(), humanDependencyPlanLine(action)); err != nil {
 			return err
 		}
 	}
@@ -201,15 +207,8 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 		if err := request.checkInputs(); err != nil {
 			return err
 		}
-		// User confirmation may be long-lived. Re-read explicit policy at the
-		// final pre-write boundary, after input revalidation. A stale allowance
-		// must not authorize a different policy observed during actual apply.
-		observedPolicy, err := evaluateLocalDependencyPolicy(ctx, app, opts.dependencyPolicyFile, request.lock)
-		if err != nil {
+		if err := request.recheckDependencyPolicy(ctx, app, opts.dependencyPolicyFile); err != nil {
 			return err
-		}
-		if observedPolicy != request.policyFingerprint {
-			return fmt.Errorf("local dependency policy changed after confirmation: %w", installer.ErrPlanChanged)
 		}
 		actions, err = request.recheck(cmd, app, opts)
 		if err == nil && !reflect.DeepEqual(actions, prepared) {
@@ -219,15 +218,13 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 	}
 	applied, applyErr := applyPreparedDependencies(cmd.Context(), app, &request, adapter, checked)
 	stop()
-	results := applied.Results()
-	app.finishInstall(opts, cmd.CommandPath(), outcomeAgentItems(applied.Outcomes))
-	if renderErr := renderDependencyResults(cmd, opts, prepared, results, applyErr); renderErr != nil && applyErr == nil {
-		return renderErr
-	}
+	app.finishInstall(opts, cmd.CommandPath(), appliedAgentItems(prepared, applied.Outcomes, applyErr))
+	renderErr := renderDependencyAppliedResults(cmd, app, opts, request, applied, applyErr)
 	if applyErr != nil {
-		return fmt.Errorf("dependency sync stopped; inspect binding results and next actions: %w", applyErr)
+		cause := fmt.Errorf("dependency sync stopped; inspect binding results and next actions: %w", applyErr)
+		return errors.Join(humanInstallApplyError(opts.format, opts.installResult, cause), installOutputError(renderErr))
 	}
-	return nil
+	return renderErr
 }
 
 func detectDependencyClients(ctx context.Context, app App) (map[domain.ClientID]domain.DetectedClient, error) {

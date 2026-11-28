@@ -1,6 +1,7 @@
 package agentpluginscli
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -55,9 +56,11 @@ func newInstallCommand(app App, opts *options) *cobra.Command {
 			var converge func() error
 			converge = func() error {
 				opts.installResult = nil
-				err := runDependencySyncConverge(cmd, app, opts, lockedOnly, yes, func(convergeApp App) (bool, error) {
-					return repairDeclaredEnvironmentDrift(cmd, convergeApp, opts, yes)
+				opts.declaredRepairs = nil
+				err := runDependencySyncConverge(cmd, app, opts, lockedOnly, yes, func(convergeApp App, recheck func() error) (bool, error) {
+					return repairDeclaredEnvironmentDrift(cmd, convergeApp, opts, yes, recheck)
 				})
+				err = finishDeclaredRepairPresentation(cmd, opts, err)
 				// Running install again converges only what is still missing.
 				return retryConverge(cmd, app, opts, err, converge)
 			}
@@ -82,7 +85,7 @@ func newInstallCommand(app App, opts *options) *cobra.Command {
 // repair machinery of the repair command. Foreign bindings and pending
 // transactions keep the fail-closed sync behavior untouched. It reports whether
 // the caller should continue with the sync convergence.
-func repairDeclaredEnvironmentDrift(cmd *cobra.Command, app App, opts *options, yes bool) (bool, error) {
+func repairDeclaredEnvironmentDrift(cmd *cobra.Command, app App, opts *options, yes bool, recheck func() error) (bool, error) {
 	if opts.dryRun {
 		// Dry runs never mutate; sync's own fail-closed drift refusal is the
 		// truthful no-changes plan for a damaged projection.
@@ -106,7 +109,7 @@ func repairDeclaredEnvironmentDrift(cmd *cobra.Command, app App, opts *options, 
 	if len(actions) == 0 {
 		return true, nil
 	}
-	return true, applyDeclaredEnvironmentRepairs(cmd, app, opts, actions, yes)
+	return true, applyDeclaredEnvironmentRepairs(cmd, app, opts, actions, yes, recheck)
 }
 
 // driftedEnvironmentBindings maps each installation ID to the clients whose
@@ -144,7 +147,7 @@ func buildDeclaredEnvironmentRepairs(cmd *cobra.Command, app App, drifted map[st
 	return actions, nil
 }
 
-func applyDeclaredEnvironmentRepairs(cmd *cobra.Command, app App, opts *options, actions []dependencyAction, yes bool) error {
+func applyDeclaredEnvironmentRepairs(cmd *cobra.Command, app App, opts *options, actions []dependencyAction, yes bool, recheck func() error) error {
 	detected, err := detectDependencyClients(cmd.Context(), app)
 	if err != nil {
 		return err
@@ -165,16 +168,25 @@ func applyDeclaredEnvironmentRepairs(cmd *cobra.Command, app App, opts *options,
 	if err != nil || !confirmed {
 		return err
 	}
-	adapter := &dependencyInstaller{app: app, opts: opts, cmd: cmd, detected: detected, consent: consent}
+	adapter := &dependencyInstaller{app: app, opts: opts, cmd: cmd, detected: detected, consent: consent,
+		beforeApply: func() error {
+			if err := recheck(); err != nil {
+				return err
+			}
+			return checkEnterpriseRepairPolicies(cmd.Context(), app, prepared, false)
+		}}
 	outcomes, applyErr := (environment.Coordinator{EnvironmentID: app.environmentID(), Mutator: adapter}).ApplySync(cmd.Context(), environment.PreparedSync{EnvironmentID: app.environmentID(), Bindings: prepared}, true)
-	app.finishInstall(opts, cmd.CommandPath(), outcomeAgentItems(outcomes))
-	if renderErr := renderDependencyResults(cmd, opts, prepared, environment.Results(outcomes), applyErr); renderErr != nil && applyErr == nil {
-		return renderErr
+	app.finishInstall(opts, cmd.CommandPath(), appliedAgentItems(prepared, outcomes, applyErr))
+	if opts.format == "json" && applyErr == nil {
+		retainDeclaredRepairPresentation(opts, prepared, outcomes)
+		return nil
 	}
+	renderErr := renderDependencyBindingResults(cmd, opts, prepared, outcomes, applyErr)
 	if applyErr != nil {
-		return fmt.Errorf("dependency install stopped; inspect binding results and next actions: %w", applyErr)
+		cause := fmt.Errorf("dependency install stopped; inspect binding results and next actions: %w", applyErr)
+		return errors.Join(humanInstallApplyError(opts.format, opts.installResult, cause), installOutputError(renderErr))
 	}
-	return nil
+	return installOutputError(renderErr)
 }
 
 // Only the argumentless install verb infers a project, and only in the exact

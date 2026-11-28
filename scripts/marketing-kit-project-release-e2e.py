@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Actual public npm 0.1.116 + signed Marketing Kit Project lifecycle, no mocks."""
+"""Actual pinned published npm CLI and signed Marketing Kit Project lifecycle, no mocks."""
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
+from contextvars import ContextVar
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -11,19 +13,24 @@ import runpy
 import shutil
 import stat
 import tempfile
-from time import sleep
+from time import sleep, time
 import traceback
+import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 audit = runpy.run_path(str(ROOT / "scripts/live-install-audit.py"))
 CodexProfile = runpy.run_path(str(ROOT / "scripts/marketing_kit_codex_profile.py"))["CodexProfile"]
-copilot_project = runpy.run_path(str(ROOT / "scripts/marketing_kit_copilot_project.py"))
 claude_retirement = runpy.run_path(str(ROOT / "scripts/marketing_kit_claude_retirement.py"))
 SignedClosureRetirement = claude_retirement["SignedClosureRetirement"]
 observe_claude_checkpoint = claude_retirement["observe_project_checkpoint"]
-ClaudeProjectDiscovery = runpy.run_path(str(ROOT / "scripts/marketing_kit_claude_discovery.py"))["ClaudeProjectDiscovery"]
+claude_discovery_helpers = runpy.run_path(str(ROOT / "scripts/marketing_kit_claude_discovery.py"))
+RemovalDiscovery = claude_discovery_helpers["RemovalDiscovery"]
+claude_owned_runtime_links = claude_discovery_helpers["owned_runtime_link_entries"]
 isolated_env = audit["isolated_client_env"]
+_CLI_VERSION = ContextVar("marketing_kit_cli_version", default="0.1.115")
 invoke = audit["call"]
+
+
 REQUIRED_DISTRIBUTIONS = audit["MARKETING_KIT_DISTRIBUTIONS"]
 EXPECTED = set(REQUIRED_DISTRIBUTIONS.values())
 # Versions declared by the immutable, published Marketing Kit uap.toml.
@@ -182,13 +189,21 @@ def verified(result, stage, operation=None, target=None, scope=None):
     raise AssertionError(f"{stage}: CLI did not succeed with JSON: {result}")
 
 
-def require_exact_published_version(result):
+def published_cli_version(value):
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", value):
+        raise argparse.ArgumentTypeError("expected an exact published CLI version")
+    return value
+
+
+def require_exact_published_version(result, expected_version=None):
     """Reject a dev/newer/wrong binary even if its output contains the pinned version."""
+    expected_version = published_cli_version(
+        _CLI_VERSION.get() if expected_version is None else expected_version)
     stdout = result.get("stdout_tail")
     if (result.get("exit_code") != 0 or result.get("timeout")
             or not isinstance(stdout, str)
-            or stdout.strip() != "agentplugins 0.1.116"):
-        raise AssertionError("not exact published agentplugins 0.1.116")
+            or stdout.strip() != "agentplugins " + expected_version):
+        raise AssertionError("not exact published agentplugins " + expected_version)
 
 
 def verify_pinned_launcher(cli, env, project):
@@ -201,6 +216,29 @@ def verify_pinned_launcher(cli, env, project):
         if attempt < 2:
             sleep((attempt + 1) * 5)
     require_exact_published_version(result)
+
+
+def signed_identity_diagnostic(data, distribution, pinned):
+    """Preserve trusted public literals; fingerprint unexpected string values."""
+    expected = {"id": distribution, "release_status": "active", **pinned}
+    def public_value(field, value):
+        if value is None:
+            return None
+        if type(value) is str:
+            if type(expected.get(field)) is str and value == expected[field]:
+                return expected[field]
+            return {"type": "str", "length": len(value),
+                    "sha256": hashlib.sha256(value.encode("utf-8", errors="surrogatepass")).hexdigest()}
+        if field == "release_sequence" and type(value) is int and 0 < value < 1 << 64:
+            return value
+        return {"type": type(value).__name__}
+    release = data.get("selected_release")
+    return {"cli_version": _CLI_VERSION.get(), "distribution": distribution,
+            "snapshot_sequence": data["snapshot_sequence"], "snapshot_digest": data["snapshot_digest"],
+            "selected_distribution": public_value("id", data.get("selected_distribution")),
+            "expected_release": expected,
+            "observed_release": {key: public_value(key, release.get(key) if isinstance(release, dict) else None)
+                                 for key in expected}}
 
 
 def inspect_signed_closure(cli, env, project, target, expected_policy=None):
@@ -230,7 +268,8 @@ def inspect_signed_closure(cli, env, project, target, expected_policy=None):
                 or release.get("release_status") != "active"
                 or type(release.get("release_sequence")) is not int
                 or any(release.get(field) != value for field, value in pinned.items())):
-            raise AssertionError("signed Directory immutable source identity changed")
+            raise AssertionError("signed Directory immutable source identity changed: " + json.dumps(
+                signed_identity_diagnostic(data, distribution, pinned), sort_keys=True))
         if target == "vscode":
             targets = release.get("target_compatibility")
             if (not isinstance(targets, list) or any(not isinstance(item, dict) for item in targets)
@@ -661,6 +700,98 @@ def run_case(cli, target, root, name, portable=None):
     return env, project, user_foreign, project_foreign, native_foreign
 
 
+def prepare_copilot_project_b_trust(env, project, root):
+    """Author one explicit native prerequisite, not UAP consent or observed UI."""
+    if (not hasattr(os, "getuid") or os.open not in os.supports_dir_fd
+            or not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY")):
+        raise AssertionError("Copilot trust fixture requires safe POSIX directory descriptors")
+    case, home, data = root / "B", root / "B/home", root / "B/data"
+    profile = home / ".copilot"
+    if (project != case / "project" or env.get("HOME") != str(home)
+            or env.get("AGENTPLUGINS_HOME") != str(data)
+            or env.get("COPILOT_HOME", str(profile)) != str(profile)
+            or root.resolve(strict=True) != root):
+        raise AssertionError("Copilot trust fixture requires canonical fresh Project B")
+    roots = (root, case, home, data, project, profile)
+
+    def identity(path):
+        item = path.lstat()
+        if (not stat.S_ISDIR(item.st_mode) or item.st_uid != os.getuid()
+                or not audit["path_inside_case"](path, root)):
+            raise AssertionError("Copilot trust fixture root is unsafe")
+        return item.st_mode, item.st_dev, item.st_ino, item.st_uid, item.st_gid
+
+    anchors = [(path, identity(path)) for path in roots]
+
+    def guard_roots():
+        if any(identity(path) != expected for path, expected in anchors):
+            raise AssertionError("Copilot trust fixture root changed")
+
+    # Neither install nor sync grants trust in published .115. Keep B's UAP
+    # state cold while explicitly authoring the documented native user choice.
+    if (any(data.iterdir()) or (project / ".uap").exists()
+            or (project / ".uap").is_symlink()):
+        raise AssertionError("Copilot trust fixture requires empty UAP state")
+    config = profile / "config.json"
+    document = {"trustedFolders": [str(project)]}
+    body = (json.dumps(document, sort_keys=True) + "\n").encode()
+    descriptors = []
+    try:
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        parent = os.open(root, flags)
+        descriptors.append(parent)
+        for name, expected_path in (("B", case), ("home", home), (".copilot", profile)):
+            opened = os.fstat(parent)
+            expected = dict(anchors)[expected_path.parent]
+            if (opened.st_mode, opened.st_dev, opened.st_ino, opened.st_uid, opened.st_gid) != expected:
+                raise AssertionError("Copilot trust fixture parent changed")
+            parent = os.open(name, flags, dir_fd=parent)
+            descriptors.append(parent)
+        opened = os.fstat(parent)
+        if (opened.st_mode, opened.st_dev, opened.st_ino, opened.st_uid, opened.st_gid) != dict(anchors)[profile]:
+            raise AssertionError("Copilot trust fixture profile changed")
+        guard_roots()
+        descriptor = os.open("config.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                             0o600, dir_fd=parent)
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(body)
+            stream.flush()
+            created = os.fstat(stream.fileno())
+        guard_roots()
+    except OSError as error:
+        raise AssertionError("Copilot trust fixture refused unsafe or occupied config") from error
+    finally:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+
+    def guard():
+        try:
+            guard_roots()
+            before = config.lstat()
+            text, status = audit["copilot_settings_read"](config, root)
+            after = config.lstat()
+            stamp = lambda item: (item.st_mode, item.st_dev, item.st_ino, item.st_uid,
+                                  item.st_gid, item.st_nlink, item.st_size, item.st_mtime_ns)
+            if (status is not None or not stat.S_ISREG(before.st_mode)
+                    or before.st_uid != os.getuid() or before.st_nlink != 1
+                    or stat.S_IMODE(before.st_mode) != 0o600 or stamp(before) != stamp(after)
+                    or audit["copilot_json_document"](text) != document):
+                raise AssertionError("Copilot trust fixture authority changed")
+            guard_roots()
+        except (OSError, ValueError, RuntimeError) as error:
+            raise AssertionError("Copilot trust fixture authority unreadable or unsafe") from error
+
+    guard()
+    return {"status": "authored-native-prerequisite", "source_profile": "B",
+            "trusted_folders": [str(project)], "config_path": str(config),
+            "config_sha256_at_creation": hashlib.sha256(body).hexdigest(),
+            "config_identity_at_creation": {"device": created.st_dev, "inode": created.st_ino,
+                "mode": stat.S_IMODE(created.st_mode), "uid": created.st_uid, "gid": created.st_gid},
+            "restore_scope": "cold-UAP-state-with-preauthorized-native-folder",
+            "uap_state_empty_before": True, "virgin_native_trust_qualified": False,
+            "ui_consent_observed": False, "product_trust_grant_claimed": False}, guard
+
+
 def pin_foreign(entries, case_root):
     """Pin unmanaged file identities and the directories containing them."""
     pinned = []
@@ -769,19 +900,33 @@ def check_refusal_profile_unchanged(env, project, before):
     current = refusal_profile_snapshot(env, project, {})
     if current["protected"] != before["protected"] or current["parent"] != before["parent"]:
         raise AssertionError("corrupt restore changed protected native/Project state")
-    previous, observed = before["data"], current["data"]
+    check_refusal_data_unchanged(data, before, current["data"])
+
+
+def check_refusal_data_unchanged(data, before, observed, *, store_pins=(), consent_log=None):
+    """Keep durable User data strict; grant only finite verified cold caches."""
+    previous = before["data"]
+    store_files, store_directories = copilot_cold_store_additions(data, previous, observed, store_pins)
+    log_files, log_directories = copilot_consent_log_additions(data, previous, observed, consent_log)
     created_root = (previous.get("root-kind:0") == "absent"
                     and observed.get("root-kind:0") == "directory")
     for key, value in previous.items():
         if created_root and key == "root-kind:0":
             continue
         if observed.get(key) != value:
-            raise AssertionError("corrupt restore changed existing data entry")
+            # Preserve refusal; share only bounded sanitized keys and hashes.
+            delta = audit["copilot_snapshot_delta"](previous, observed)
+            raise AssertionError("corrupt restore changed existing data entry: "
+                                 + json.dumps(delta, sort_keys=True))
     files = {"directory-v1-cache.json", "directory-v1-cache.json.lock"}
     if not before.get("directory_only"):
         files.update((REFUSAL_SCANNER_PATH, *before["subjects"]))
+    files.update(store_files)
+    files.update(log_files)
     directories = {parent.as_posix() for name in files
                    for parent in Path(name).parents if parent != Path(".")}
+    directories.update(store_directories)
+    directories.update(log_directories)
     allowed = set()
     if created_root:
         entry = data.lstat()
@@ -800,7 +945,8 @@ def check_refusal_profile_unchanged(env, project, before):
             allowed.update((key, f"directory:0:{relative}"))
         elif (stat.S_ISREG(entry.st_mode) and entry.st_nlink == 1
               and relative in files):
-            mode = 0o700 if relative == REFUSAL_SCANNER_PATH else 0o600
+            mode = (store_files[relative] if relative in store_files else
+                    0o700 if relative == REFUSAL_SCANNER_PATH else 0o600)
             if stat.S_IMODE(entry.st_mode) != mode:
                 raise AssertionError("corrupt restore created unsafe cache file")
             digest_key = f"{data.name}/{Path(relative)}"
@@ -817,18 +963,170 @@ def check_refusal_profile_unchanged(env, project, before):
                         or assessment.get("policy") != REFUSAL_CACHE_POLICY
                         or assessment.get("schema_version") != 1):
                     raise AssertionError("corrupt restore created unrelated assessment")
-            elif relative.endswith(".lock") and entry.st_size != 0:
+            elif relative == "store/store.lock":
+                body, status = audit["copilot_settings_read"](path, data.parent)
+                if (status is not None or re.fullmatch(
+                        r'\{"pid":[1-9][0-9]*,"acquired_at":"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z"\}\n', body) is None):
+                    raise AssertionError("cold Copilot created invalid store coordination lock")
+            elif relative.endswith(".lock") and relative not in store_files and entry.st_size != 0:
                 raise AssertionError("corrupt restore created invalid Directory cache lock")
             allowed.update((key, digest_key))
         else:
-            raise AssertionError("corrupt restore created unexpected cache/data entry")
-    if (observed.keys() - previous.keys()) - allowed:
-        raise AssertionError("corrupt restore created unexpected data state")
+            delta = audit["copilot_snapshot_delta"]({}, {key: observed[key]})
+            raise AssertionError("corrupt restore created unexpected cache/data entry: "
+                                 + json.dumps(delta, sort_keys=True))
+    uncovered = (observed.keys() - previous.keys()) - allowed
+    if uncovered:
+        delta = audit["copilot_snapshot_delta"]({}, {key: observed[key] for key in uncovered})
+        raise AssertionError("corrupt restore created unexpected data state: "
+                             + json.dumps(delta, sort_keys=True))
+
+
+def copilot_consent_log_additions(data, previous, observed, consent_log):
+    """Admit only the pinned writer's record of an already-verified refusal.
+
+    npm 0.1.116 resolves to release commit 4858d973afcf6cf31b49bba98bdf06482dce6226.
+    deps_apply.go calls finishInstall before rendering its incomplete receipts;
+    install_report.go and cli/internal/installlog/log.go synchronously write one
+    private User diagnostic, even for Project scope. Keep its bytes and identity
+    in the complete snapshot; neither native process logs nor arbitrary logs
+    acquire permission here.
+    """
+    if consent_log is None or "metadata:0:logs" not in observed:
+        return set(), set()
+    receipts, started_at, finished_at = consent_log
+    if (_CLI_VERSION.get() != "0.1.116" or "metadata:0:logs" in previous
+            or len(receipts) != len(UPDATE_ALIASES)
+            or {alias for alias, _ in receipts} != UPDATE_ALIASES
+            or len({identity for _, identity in receipts}) != len(receipts)
+            or any(not isinstance(identity, str) or not identity.strip() for _, identity in receipts)
+            or not 0 <= started_at <= finished_at):
+        raise AssertionError("cold Copilot diagnostic lacks exact verified refusal authority")
+    directory = data / "logs"
+    entry = directory.lstat()
+    if (not hasattr(os, "getuid") or not stat.S_ISDIR(entry.st_mode)
+            or stat.S_IMODE(entry.st_mode) != 0o700 or entry.st_uid != os.getuid()):
+        raise AssertionError("cold Copilot diagnostic directory is unsafe")
+    names = tuple(directory.iterdir())
+    if len(names) != 1:
+        raise AssertionError("cold Copilot refusal must create only one diagnostic")
+    path = names[0]
+    match = re.fullmatch(r"install-([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{8}\.jsonl", path.name)
+    entry = path.lstat()
+    if (match is None or not stat.S_ISREG(entry.st_mode) or entry.st_nlink != 1
+            or stat.S_IMODE(entry.st_mode) != 0o600 or entry.st_uid != os.getuid()
+            or entry.st_size > 16 << 10):
+        raise AssertionError("cold Copilot diagnostic file is unsafe")
+    body, status = audit["copilot_settings_read"](path, data.parent.resolve(strict=True))
+    relative = path.relative_to(data).as_posix()
+    if (status is not None or not isinstance(body, str) or not body.endswith("\n")
+            or hashlib.sha256(body.encode()).hexdigest() != observed.get(f"{data.name}/{relative}")):
+        raise AssertionError("cold Copilot diagnostic bytes changed or are unreadable")
+    try:
+        records = [audit["copilot_json_document"](line) for line in body.splitlines()]
+        header = records[0]
+        if not isinstance(header, dict):
+            raise ValueError("invalid header")
+        stamp = datetime.strptime(header.get("time", ""), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        if (stamp.strftime("%Y%m%dT%H%M%SZ") != match[1]
+                or not int(started_at) <= stamp.timestamp() <= int(finished_at)
+                or type(header.get("schema_version")) is not int
+                or type(header.get("attempt")) is not int
+                or header != {"type": "run", "schema_version": 1, "time": stamp.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                              "command": "agentplugins install", "version": "0.1.116",
+                              "scope": "project", "attempt": 1, "os": "linux", "arch": "amd64"}):
+            raise ValueError("unrelated header")
+        reason = "copilot has not remembered the selected project folder; rerun installation to restore folder trust"
+        expected = [{"type": "binding", "alias": alias, "client": "copilot", "status": "incomplete",
+                     "code": "FAILED", "summary": "The installation did not complete for this agent.",
+                     "detail": reason} for alias, _ in receipts]
+        if records[1:] != expected:
+            raise ValueError("unrelated binding records")
+    except (ValueError, TypeError, IndexError) as error:
+        raise AssertionError("cold Copilot diagnostic differs from verified consent refusal") from error
+    # A descriptor read cannot authorize a replacement, concurrent addition or
+    # changed file after the complete checkpoint used for the refusal guard.
+    if copilot_cold_data_snapshot(data) != observed:
+        raise AssertionError("cold Copilot data changed during diagnostic custody check")
+    return {relative}, {"logs"}
+
+
+def copilot_cold_store_additions(data, previous, observed, pins):
+    """Use the existing held-tree digest authority for exact new store entries.
+
+    Published agentplugins-v0.1.116 (4f6b29938d02b91cbe1f42533d100468883a094e)
+    compose.go keeps EnvironmentStoreRoot at cacheRoot/store for Project scope.
+    environmentstore/store.go publishes only metadata.json and package below
+    packages/<algorithm>/<digest>; processlock owns store.lock. Deferred staging
+    cleanup may leave the .staging directory, never entries beneath it.
+    """
+    if not pins:
+        return {}, set()
+    helpers = audit["WINDSURF_GLOBAL_AUDIT"]
+    custody = audit["CLAUDE_RETIREMENT_AUDIT"]
+    files, directories = {"store/store.lock": 0o600}, {"store", "store/.staging"}
+    for pin in pins:
+        entry = "store/packages/agentplugins-tree-sha256-v1/" + pin["tree_digest"][7:]
+        # Existing content and directory membership acquire no new allowance.
+        if "metadata:0:" + entry in previous or "metadata:0:" + entry not in observed:
+            continue
+        root = data / entry
+        metadata, _ = copilot_owned_json(root / "metadata.json", data.parent)
+        if (not isinstance(metadata, dict)
+                or set(metadata) - {"schema_version", "digest_algorithm", "tree_digest", "executable_files", "source"}
+                or type(metadata.get("schema_version")) is not int or metadata["schema_version"] != 1
+                or metadata.get("digest_algorithm") != "agentplugins-tree-sha256-v1"
+                or metadata.get("tree_digest") != pin["tree_digest"]):
+            raise AssertionError("cold Copilot created unrelated immutable store metadata")
+        descriptor = custody["open_directory"](root / "package")
+        try:
+            frame = helpers["frame"](descriptor)
+            if helpers["immutable_source_digest"](descriptor, frame) != pin["tree_digest"]:
+                raise AssertionError("cold Copilot created unpinned immutable source bytes")
+            executables = sorted(name for name, value in frame.items()
+                                 if value["kind"] == "file" and value["mode"] & 0o111)
+            if metadata.get("executable_files", []) != executables:
+                raise AssertionError("cold Copilot store executable inventory changed")
+            custody["named_directory"](root / "package", descriptor)
+            if helpers["frame"](descriptor) != frame:
+                raise AssertionError("cold Copilot source changed during custody check")
+        finally:
+            os.close(descriptor)
+        files[entry + "/metadata.json"] = 0o600
+        directories.add(entry)
+        for name, value in frame.items():
+            relative = entry + "/package" + ("/" + name if name else "")
+            if value["kind"] == "dir":
+                directories.add(relative)
+            else:
+                files[relative] = 0o700 if value["mode"] & 0o111 else 0o600
+    return files, directories
 
 
 def profile_snapshot(env, project):
     """Hash all files and directory entries in HOME, UAP data and Project."""
     return scoped_snapshot([Path(env["HOME"]), Path(env["AGENTPLUGINS_HOME"]), project])
+
+
+def claude_observation_snapshot(env, project, case):
+    """Reject unsafe entries while retaining owned npm links in the full image."""
+    canonical = case.resolve(strict=True)
+    for candidate in (Path(env["HOME"]), Path(env["AGENTPLUGINS_HOME"]), project):
+        if not (audit["path_inside_case"](candidate, case)
+                or audit["path_inside_case"](candidate, canonical)):
+            raise AssertionError("Claude native observation root is unsafe")
+    complete = profile_snapshot(env, project)
+    allowed = claude_owned_runtime_links(audit, env, project, canonical, complete, FIXED_SIGNED_CLOSURE)
+    unsafe = {key: value for key, value in complete.items()
+              if key not in allowed and (key.startswith(("root-link:", "link:"))
+              or value in ("symlink", "non-regular"))}
+    if unsafe:
+        # Targets and native bytes remain private; the shared reporter hashes
+        # values. Validated bin links are never excluded from complete.
+        delta = audit["copilot_snapshot_delta"]({}, unsafe)
+        raise AssertionError("Claude native observation contains an unsafe entry: "
+                             + json.dumps(delta, sort_keys=True))
+    return complete
 
 
 def settled_profile_snapshot(env, project, *, attempts=12, interval=5, guard=None):
@@ -1178,7 +1476,7 @@ def copilot_project_mcp_residuals(project, identities, stage, case_root):
 
 
 def native_component_residuals(target, home, case_root, stage, project_scope=False):
-    """Retain every raw native MCP and Skill finding after scoped removal."""
+    """Refuse native MCP and Skill remnants after an empty scoped inventory."""
     # isolated_client_env() canonicalizes HOME. On macOS TemporaryDirectory
     # can return /var/... while canonical HOME is /private/var/... . Accept
     # either spelling of the *same disposable root*, without resolving a
@@ -1262,9 +1560,9 @@ def native_component_residuals(target, home, case_root, stage, project_scope=Fal
 
 
 def check_removed_native_components(target, home, case_root, stage, project_scope=False,
-                                    copilot_disabled_proof=None, codex_profile=None,
-                                    claude_retirement=None, cleanup=None,
-                                    keep_claude_retirement=False, retained_claude_retirement=None):
+                                    copilot_disabled_proof=None, claude_retirement=None,
+                                    cleanup=None, codex_profile=None, keep_claude_retirement=False,
+                                    retained_claude_retirement=None):
     leftovers = native_component_residuals(target, home, case_root, stage, project_scope)
     if retained_claude_retirement is not None:
         if target != "claude" or project_scope or claude_retirement is not None or cleanup is not None:
@@ -1308,7 +1606,7 @@ def bind_pinned_launcher_cache(env, cache, sandbox):
     env["AGENTPLUGINS_CACHE_DIR"] = str(cache)
 
 
-def execute(cli, env, project, target, label, *args, existing_installations=None, capture=None):
+def execute(cli, env, project, target, label, *args, checkpoint=None, capture=None):
     # Published dependency JSON includes the resolved scope. A wrong-scope
     # success receipt cannot qualify the caller's explicit User/Project request.
     if args.count("--scope") != 1:
@@ -1316,29 +1614,214 @@ def execute(cli, env, project, target, label, *args, existing_installations=None
     selected = args.index("--scope") + 1
     if selected >= len(args) or args[selected] not in ("user", "project"):
         raise AssertionError(f"{label}: invalid explicit scope")
-    if existing_installations is not None and (
-            target != "copilot" or args[selected] != "project" or args[0] != "install"
-            or args.count("--locked") != 1):
-        raise AssertionError("existing-installation proof is only for Copilot's post-consent locked Project restore")
-    result = invoke([cli, *args, "--format", "json"], env, project, 180,
-                    **({"capture_full": True} if existing_installations is not None else {}))
-    if existing_installations is None:
-        envelope = verified(result, label, args[0], target, args[selected])
-    else:
-        envelope = copilot_project["verified_unchanged_locked_result"](
-            result, project, existing_installations, audit)
+    try:
+        result = invoke([cli, *args, "--format", "json"], env, project, 180)
+    finally:
+        # Observe the mutation before a subsequent inventory can touch runtime
+        # state, including when the actual public command failed.
+        if checkpoint is not None:
+            checkpoint("after-public-mutation-" + label)
+    envelope = verified(result, label, args[0], target, args[selected])
     if args[0] in ("add", "update", "install", "repair"):
         # Active results and retained no-op action IDs both belong to the
         # selected client/scope. Cold planned installs may omit action IDs.
         current = identities(
             inventory(cli, env, project, target, args[selected]),
             target, args[selected])
-        if existing_installations is not None and current != existing_installations:
-            raise AssertionError("post-consent Copilot locked restore changed its verified installations")
         verify_applied_receipt_inventory(envelope, current)
     if capture is not None:
-        capture(envelope)
+        capture(envelope.get("data", envelope))
     return {"stage": label, "exit_code": result["exit_code"], "result": "passed"}
+
+
+def check_copilot_cold_project_unchanged(project, before, receipts, *, env=None):
+    """Protect the whole Project while allowing exact private install artifacts."""
+    # CLI compose.go puts committed packages/state here before verify-only
+    # activation refuses missing consent. Directory journals are removed by
+    # dirswap.Commit before activation; staging must leave no private residue.
+    directories = {".uap", ".uap/managed", ".uap/managed/clients", ".uap/managed/clients/copilot",
+                   ".uap/plugin-data", ".uap/operations-v2", ".uap/installer-tmp"}
+    files = {".uap/state-v2.json", ".uap/mutation.lock", ".uap/environment.lock"}
+    packages = set()
+    for alias, installation_id in receipts:
+        physical = alias + "-" + hashlib.sha256(installation_id.encode()).hexdigest()[:12]
+        packages.update((".uap/managed/clients/copilot/" + physical, ".uap/plugin-data/" + physical))
+    after = scoped_snapshot([project])
+    def refuse(message, reason):
+        error = AssertionError(message)
+        try:
+            value = after[key] if key in after else before[key]
+            value_class = next((label for kind, label in ((str, "string"), (tuple, "tuple"),
+                (bool, "boolean"), (int, "integer"), (dict, "object"), (list, "array"))
+                if type(value) is kind), "other")
+            key_prefix = next((prefix for prefix in ("metadata:0:", "directory:0:", "link:0:",
+                "root-link:", "root-kind:") if key.startswith(prefix)),
+                "file" if key.startswith(project.name + "/") else "other")
+            value_prefix = next((prefix for prefix in ("unreadable", "non-regular", "symlink") if type(value) is str
+                and (value == prefix or value.startswith(prefix + ":"))), None)
+            if type(value) is tuple and value and type(value[0]) is int:
+                value_prefix = next((label for predicate, label in ((stat.S_ISDIR, "directory"),
+                    (stat.S_ISREG, "file"), (stat.S_ISLNK, "symlink"), (stat.S_ISFIFO, "fifo"),
+                    (stat.S_ISSOCK, "socket"), (stat.S_ISCHR, "character"), (stat.S_ISBLK, "block"))
+                    if predicate(value[0])), "other")
+            detail = {"reason": reason, "key_prefix": key_prefix,
+                      "value_class": value_class, "value_prefix": value_prefix,
+                      "delta": audit["copilot_snapshot_delta"](
+                          {key: before[key]} if key in before else {},
+                          {key: after[key]} if key in after else {})}
+            error.args = (message + ": " + json.dumps(detail, sort_keys=True),)
+        except Exception:
+            # Diagnostics cannot replace the original custody refusal.
+            pass
+        raise error
+    # Existing bytes, identities and deletions refuse before any new-link grant.
+    for key in before.keys() | after.keys():
+        if key in before and (key not in after or before[key] != after[key]):
+            refuse("cold Copilot locked install modified existing Project state", "existing-project-state")
+    allowed_runtime = set()
+    if env is not None and any(key.startswith("link:0:") and key not in before for key in after):
+        try:
+            if (len(receipts) != len(UPDATE_ALIASES) or {alias for alias, _ in receipts} != UPDATE_ALIASES
+                    or len({installation_id for _, installation_id in receipts}) != len(receipts)):
+                raise ValueError("cold closure receipts are unresolved")
+            selected = [installation_id for alias, installation_id in receipts if alias == "playwright"]
+            if len(selected) != 1 or type(selected[0]) is not str or not selected[0]:
+                raise ValueError("cold Playwright receipt is unresolved")
+            physical = "playwright-" + hashlib.sha256(selected[0].encode()).hexdigest()[:12]
+            # Reuse the existing Project (index 2) pinned-runtime authority.
+            # The complete Project image below retains all original entries.
+            project_image = {(("link:2:" + key.removeprefix("link:0:")) if key.startswith("link:0:") else
+                              ("metadata:2:" + key.removeprefix("metadata:0:")) if key.startswith("metadata:0:") else key): value
+                             for key, value in after.items()}
+            canonical = project.parent.resolve(strict=True)
+            if not audit["path_inside_case"](project, canonical):
+                raise ValueError("cold Project root is unsafe")
+            admitted = claude_owned_runtime_links(audit, env, project, canonical, project_image,
+                FIXED_SIGNED_CLOSURE, client_id="copilot", installation_ids={physical: selected[0]})
+            allowed_runtime = {("link:0:" + key.removeprefix("link:2:")) if key.startswith("link:2:") else
+                               ("metadata:0:" + key.removeprefix("metadata:2:")) if key.startswith("metadata:2:") else key
+                               for key in admitted}
+        except Exception:
+            # Invalid authority keeps the original per-entry refusal/diagnostic.
+            allowed_runtime = set()
+    for key in before.keys() | after.keys():
+        if key in before and key in after and before[key] == after[key]:
+            continue
+        # Even existing private files/empty directories remain protected.
+        if key in before or key not in after:
+            refuse("cold Copilot locked install modified existing Project state", "existing-project-state")
+        if key in allowed_runtime:
+            continue
+        if key.startswith("metadata:0:"):
+            relative, value = key.removeprefix("metadata:0:"), after[key]
+            kind = ("directory" if isinstance(value, tuple) and stat.S_ISDIR(value[0]) else
+                    "file" if isinstance(value, tuple) and stat.S_ISREG(value[0]) else None)
+        elif key.startswith("directory:0:"):
+            relative, kind = key.removeprefix("directory:0:"), "directory"
+        elif key.startswith(project.name + "/") and re.fullmatch(r"[0-9a-f]{64}", str(after[key])):
+            relative, kind = key.removeprefix(project.name + "/").replace("\\", "/"), "file"
+        else:
+            refuse("cold Copilot locked install created unsafe Project state", "unsafe-project-state")
+        owned_package = any(relative == root or relative.startswith(root + "/") for root in packages)
+        if (kind is None or not (owned_package or kind == "directory" and relative in directories
+                                 or kind == "file" and relative in files)):
+            refuse("cold Copilot locked install modified native or unowned Project state", "unowned-project-state")
+
+
+def copilot_cold_data_snapshot(data):
+    """Enrich only this custody checkpoint with link, owner and ctime facts."""
+    observed = scoped_snapshot([data])
+    for key, value in tuple(observed.items()):
+        if not key.startswith("metadata:0:"):
+            continue
+        entry = (data / key.removeprefix("metadata:0:")).lstat()
+        identity = (entry.st_mode, entry.st_dev, entry.st_ino)
+        if stat.S_ISREG(entry.st_mode):
+            identity += (entry.st_mtime_ns,)
+        if identity != value:
+            raise AssertionError("cold Copilot data changed during custody snapshot")
+        # Directory link counts/ctime change when legitimate cache children appear.
+        observed[key] = (*value, entry.st_uid, entry.st_gid)
+        if not stat.S_ISDIR(entry.st_mode):
+            observed[key] += (entry.st_nlink, entry.st_ctime_ns)
+    return observed
+
+
+def verify_copilot_cold_project_refusal(cli, env, project):
+    """A locked agreement cannot grant Copilot's remembered folder consent."""
+    reason = "copilot has not remembered the selected project folder; rerun installation to restore folder trust"
+    trust = Path(env["HOME"]) / ".copilot/config.json"
+    guard = audit["copilot_native_roots_guard"](Path(env["HOME"]), env, project)
+    guard()
+    # macOS temp profiles may spell the trusted ancestor /var or /private/var.
+    # Anchor the reader to the held canonical case after verifying its identity.
+    case_root = project.parent.resolve(strict=True)
+    read_trust = lambda: audit["copilot_settings_read"](trust, case_root)
+    if read_trust() != (None, "absent"):
+        raise AssertionError("cold Copilot Project already has native folder trust config")
+    native_home = scoped_snapshot([Path(env["HOME"])])
+    project_before = scoped_snapshot([project])
+    data_before = refusal_profile_snapshot(env, project, {"packages": list(FIXED_SIGNED_CLOSURE.values())})
+    data_before["data"] = copilot_cold_data_snapshot(Path(env["AGENTPLUGINS_HOME"]))
+    agreement = {name: (project / name).read_bytes() for name in ("uap.toml", "uap.lock")}
+    receipts = ()
+    consent_log = None
+    started_at = time()
+    try:
+        refused = invoke([cli, "install", "--locked", "--yes", "--scope", "project",
+                          "--project-root", str(project), "--format", "json"], env, project, 180)
+        data = refused.get("_json")
+        if (refused.get("exit_code") != 1 or refused.get("timeout")
+                or not isinstance(data, dict) or data.get("schema_version") != 1
+                or data.get("command") != "agentplugins install"
+                or data.get("result") != "failure" or data.get("outcome") != "partial"
+                or data.get("scope") != "project" or data.get("scope_selection_reason") != "explicit"):
+            raise AssertionError("cold Copilot Project did not return exact consent refusal")
+        actions, results = data.get("actions"), data.get("results")
+        if (not isinstance(actions, list) or len(actions) != len(UPDATE_ALIASES)
+                or not all(isinstance(row, dict) for row in actions)
+                or {row.get("alias") for row in actions} != UPDATE_ALIASES
+                or not isinstance(results, list) or len(results) != len(actions)):
+            raise AssertionError("cold Copilot consent refusal lacks complete closure receipts")
+        if (data.get("bindings") != [{"alias": action["alias"], "client_id": "copilot",
+                                      "status": "incomplete", "code": "FAILED"} for action in actions]
+                or data.get("selection") != {
+                    "scope": "project", "scope_selection_reason": "explicit",
+                    "project_root": str(project), "manifest_path": str(project / "uap.toml"),
+                    "lock_path": str(project / "uap.lock")}):
+            raise AssertionError("cold Copilot consent refusal differs from selected Project closure")
+        for action, result in zip(actions, results):
+            pin = FIXED_SIGNED_CLOSURE[REQUIRED_DISTRIBUTIONS[action["alias"]]]
+            if (action.get("client_id") != "copilot" or action.get("action") != "install"
+                    or action.get("package_digest") != pin["tree_digest"]
+                    or action.get("revision") != pin["resolved_revision"]
+                    or not isinstance(result, dict) or result.get("client_id") != "copilot"
+                    or result.get("operation") != "install" or result.get("outcome") != "incomplete"
+                    or result.get("reason") != reason
+                    or result.get("next_actions") != [{"kind": "activate", "reason": reason}]
+                    or not isinstance(result.get("installation_id"), str)
+                    or not result["installation_id"].strip()
+                    or ("installation_id" in action and action["installation_id"] != result["installation_id"])):
+                raise AssertionError("cold Copilot closure failed for a reason other than folder consent")
+        if len({row["installation_id"] for row in results}) != len(results):
+            raise AssertionError("cold Copilot consent refusal reused installation receipts")
+        receipts = tuple((action["alias"], result["installation_id"]) for action, result in zip(actions, results))
+        consent_log = (receipts, started_at, time())
+        return {"stage": "cold Copilot Project folder consent refused", "exit_code": 1,
+                "result": "expected_refusal", "reason": "missing_remembered_folder_consent",
+                "bindings": len(results), "cold_native_restore_qualified": False}
+    finally:
+        guard()
+        check_refusal_data_unchanged(Path(env["AGENTPLUGINS_HOME"]), data_before,
+            copilot_cold_data_snapshot(Path(env["AGENTPLUGINS_HOME"])),
+            store_pins=tuple(FIXED_SIGNED_CLOSURE.values()), consent_log=consent_log)
+        if scoped_snapshot([Path(env["HOME"])]) != native_home:
+            raise AssertionError("cold Copilot locked install modified native HOME")
+        check_copilot_cold_project_unchanged(project, project_before, receipts, env=env)
+        if read_trust() != (None, "absent"):
+            raise AssertionError("cold Copilot locked install wrote native folder trust")
+        if any((project / name).read_bytes() != value for name, value in agreement.items()):
+            raise AssertionError("cold Copilot locked install modified portable agreement")
 
 
 def check_all_guards(checks):
@@ -1480,13 +1963,19 @@ def current_vscode_boundary_kind(policy):
             or policy.get("closure") != FIXED_SIGNED_CLOSURE):
         raise AssertionError("current VS Code boundary requires authenticated positive policy")
     targets = policy.get("root_target_compatibility")
-    if targets == managed:
+    # The authenticated Directory may add other clients without changing this
+    # Copilot/VS Code boundary. Keep every required grant exact, and validate
+    # additional User grants rather than pinning the entire feed's client set.
+    if (not isinstance(targets, dict)
+            or any(targets.get(client) != grant for client, grant in managed.items())
+            or any(not isinstance(client, str) or not client
+                   or grant != {"scopes": ["user"], "delivery": "managed"}
+                   for client, grant in targets.items()
+                   if client not in managed and client != "vscode")):
+        raise AssertionError("current VS Code boundary has unqualified signed target shape")
+    if "vscode" not in targets:
         return "signed_grant_refusal"
-    if targets == {**managed, "vscode": {"scopes": ["user"], "delivery": "prepared"}}:
-        return "saved_management_capability"
-    current_managed = {**managed, **{client: {"scopes": ["user"], "delivery": "managed"}
-        for client in ("hermes", "antigravity", "pi")}}
-    if targets == {**current_managed, "vscode": {"scopes": ["user"], "delivery": "prepared"}}:
+    if targets["vscode"] == {"scopes": ["user"], "delivery": "prepared"}:
         return "saved_management_capability"
     raise AssertionError("current VS Code boundary has unqualified signed target shape")
 
@@ -1585,15 +2074,109 @@ def verify_final_production_observation(cli, env, project, target, expected_poli
             raise failures[0]
 
 
+@contextmanager
+def unchanged_profile(env, project, stage):
+    before = settled_profile_snapshot(env, project)
+    try:
+        yield before
+    finally:
+        check_profile_unchanged(env, project, before, stage)
+
+
+def prepare_codex_sqlite(binary, env, project):
+    """Admit only exact authored pins and the existing native bootstrap proof."""
+    home, case = Path(env["HOME"]), project.parent
+    protected = scoped_snapshot((home, project, Path(env["AGENTPLUGINS_HOME"])))
+    # Even --version creates native arg0 helpers. Keep that
+    # version probe in its own disposable profile, outside the child TMPDIR, while
+    # requiring zero changes to the lifecycle HOME/project/data authorities.
+    with tempfile.TemporaryDirectory(prefix="codex-version-", dir=case) as version_home:
+        version = invoke([binary, "--version"], {**env, "CODEX_HOME": version_home}, project, 30, capture_full=True)
+    if (version.get("exit_code") != 0 or version.get("timeout")
+            or version.get("stdout_full", "").strip() != "codex-cli 0.153.4"
+            or scoped_snapshot((home, project, Path(env["AGENTPLUGINS_HOME"]))) != protected):
+        raise AssertionError("Codex SQLite audit requires unchanged native 0.153.4 version probe")
+    return CodexProfile(audit, case.parent, env, project)
+
+
+class MarketingCodexSQLiteProfiles:
+    """Explicit A/B/C runtime custody; native registration scans stay unchanged."""
+    def __init__(self, target):
+        self.target = target
+        self.profiles = {}
+        self.failed_checkpoints = {}
+        self.verified_final = set()
+
+    def prepare(self, name, env, project):
+        if self.target != "codex":
+            return
+        if name not in ("A", "B", "C") or name in self.profiles:
+            raise AssertionError("Codex runtime requires a fresh lifecycle profile")
+        self.checkpoint("before-prepare-" + name)
+        binary = audit["AGENT_BINARIES"].get("codex")
+        if not binary or not Path(binary).is_absolute() or not Path(binary).is_file():
+            raise AssertionError("pinned native Codex executable unavailable")
+        peers = [(observer.case, scoped_snapshot((observer.case,)))
+                 for observer in self.profiles.values()]
+        home = Path(env["HOME"])
+        original_home = scoped_snapshot((home,))
+        delivery = (project, Path(env["AGENTPLUGINS_HOME"]))
+        original_delivery = scoped_snapshot(delivery)
+        try:
+            observer = prepare_codex_sqlite(binary, env, project)
+        finally:
+            current_home = scoped_snapshot((home,))
+            if (any(current_home.get(key) != value for key, value in original_home.items())
+                    or scoped_snapshot(delivery) != original_delivery):
+                raise AssertionError("Codex bootstrap changed pre-existing foreign or delivery state")
+            for case, previous in peers:
+                if scoped_snapshot((case,)) != previous:
+                    raise AssertionError("Codex bootstrap changed another lifecycle profile")
+            self.checkpoint("after-prepare-attempt-" + name)
+        self.profiles[name] = observer
+        self.checkpoint("after-prepare-" + name)
+        return observer
+
+    def checkpoint(self, phase):
+        for name, observer in self.profiles.items():
+            try:
+                observer.checkpoint(phase)
+            except BaseException:
+                self.failed_checkpoints[name] = phase
+                raise
+            if phase == "final-qualification":
+                self.verified_final.add(name)
+
+    def call(self, phase, action):
+        self.checkpoint("before-" + phase)
+        try:
+            return action()
+        finally:
+            self.checkpoint("after-" + phase)
+
+    def evidence(self):
+        result = {}
+        for name, observer in self.profiles.items():
+            proof = observer.evidence()
+            failed = self.failed_checkpoints.get(name) or proof.get("failed_phase")
+            final = name in self.verified_final and proof.get("final_checkpoint") == "passed"
+            result[name] = {**proof,
+                            "runtime_semantics_unchanged": final and not failed and proof["runtime_semantics_unchanged"],
+                            "final_checkpoint": "failed" if failed else "passed" if final else "not_run",
+                            "failed_phase": failed}
+        return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", required=True, choices=["codex", "cursor", "claude", "gemini", "opencode", "copilot"])
     parser.add_argument("--report", required=True)
     parser.add_argument("--cli", default="agentplugins")
+    parser.add_argument("--cli-version", type=published_cli_version, default="0.1.115")
     options = parser.parse_args()
     report_path = Path(options.report)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report = {"cli_version": "0.1.116", "target": options.target, "source": "real signed marketing-kit", "steps": [], "status": "failed",
+    report = {"cli_version": options.cli_version, "target": options.target, "source": "real signed marketing-kit", "steps": [], "status": "failed",
               "qualification_scope": "user_and_project", "two_scope_lifecycle_qualified": False,
               "positive_policy": None, "logical_owner_evidence": None,
               "final_policy_observation": {"status": "not_run", "source_profile": "E",
@@ -1601,16 +2184,38 @@ def main():
               "current_vscode_user_boundary": {
                   "expectation": "authenticated_current_policy_boundary",
                   "status": "not_run" if options.target == "copilot" else "not_applicable"},
-              "scope_results": {"project": {
-                  "expectation": "owner_confirmed_lifecycle_with_cold_refusal" if options.target == "copilot" else "positive_lifecycle",
-                  "cold_native_restore_qualified": False, "status": "not_run"},
+              "scope_results": {"project": {"expectation": "positive_lifecycle", "status": "not_run"},
                                 "user": {"expectation": "positive_lifecycle", "status": "not_run"}},
               "historical_policy_results": {"signed45": {
                   "status": "separate_point_in_time_audit", "required_for_current_qualification": False}}}
+    codex_sqlite = MarketingCodexSQLiteProfiles(options.target)
     claude_checkpoint_diagnostics = {}
+    if options.target == "copilot":
+        report["cold_native_restore_qualified"] = False
+    version_token = _CLI_VERSION.set(options.cli_version)
     try:
         with tempfile.TemporaryDirectory(prefix="uap-real-marketing-kit-") as location, ExitStack() as custody:
+            # Canonicalize this newly owned root before deriving fixture paths;
+            # macOS temporary parents may use /var for canonical /private/var.
             root = Path(location).resolve(strict=True)
+            if options.target == "codex":
+                # ExitStack captures guarded evidence before TemporaryDirectory
+                # removes the authority roots, on both success and failure.
+                custody.callback(lambda: report.update(codex_sqlite_profiles=codex_sqlite.evidence()))
+            claude_discovery = None
+            if options.target == "claude":
+                if options.cli_version not in ("0.1.115", "0.1.116"):
+                    raise AssertionError("Claude native removal proof requires reviewed published producer contract")
+                report["claude_native_observations"] = []
+                report["native_removal_qualification"] = {
+                    "status": "not_run", "full_native_removal_qualified": False,
+                    "plugin_registration_absence_qualified": False, "skill_discovery_absence_qualified": False,
+                    "physical_absence_qualified": False, "writer_closure_qualified": False,
+                    "mcp_discovery_absence_qualified": False,
+                    "contract": "owned cache retirement and fresh registration/Skill absence; effective MCP absence unqualified"}
+                report["qualification_scope"] = "user_and_project_installation_lifecycle_with_retained_Claude_bytes"
+                claude_discovery = RemovalDiscovery(audit["AGENT_BINARIES"].get("claude", ""),
+                    root, report["claude_native_observations"])
             # The pinned npm launcher validates the SHA-256 on every cache hit.
             # Keep one private executable cache for A/B: cold restore is still
             # independent in lock, receipts, clients and native HOME/profile.
@@ -1622,57 +2227,58 @@ def main():
                                            (project_foreign_a, "unmanaged project data\n"),
                                            *native_foreign_a], root)
             foreign_files = list(foreign_a_files)
-            codex_profiles = {}
-            copilot_project_trust = None
+            copilot_b_trust_guard = lambda: None
             claude_a_retirement = None
-            claude_a_discovery = None
-
-            def check_codex_profiles(phase):
-                check_all_guards(lambda proof=proof: proof.checkpoint(phase)
-                                 for proof in codex_profiles.values())
-
+            claude_profiles = [(env, project_a)]
+            def check_fixture_guards():
+                check_all_guards((lambda: check_foreign(foreign_files, root),
+                                  copilot_b_trust_guard,
+                                  lambda: claude_a_retirement.checkpoint() if claude_a_retirement else None))
+            codex_profiles = {}
             def prepare_codex(e, p):
                 try:
                     if options.target == "codex":
-                        codex_profiles[p] = CodexProfile(audit, root, e, p)
+                        codex_profiles[p] = codex_sqlite.prepare(p.parent.name, e, p)
                 finally:
-                    check_all_guards((lambda: check_foreign(foreign_files, root),
+                    check_all_guards((lambda: check_fixture_guards(),
                                       lambda: check_codex_profiles("after-profile-preparation")))
-
-            def native_cleanup(e, p, label, project_scope=False, **kwargs):
-                proof = check_removed_native_components(
-                    options.target, p if project_scope else Path(e["HOME"]), root, label,
-                    project_scope=project_scope,
-                    codex_profile=None if project_scope else codex_profiles.get(p), **kwargs)
-                if proof is not None:
-                    report.setdefault("native_cleanup_proofs", []).append({"stage": label, **proof})
-
+            def check_codex_profiles(phase):
+                check_all_guards(lambda proof=proof: proof.checkpoint(phase)
+                                 for proof in codex_profiles.values())
             prepare_codex(env, project_a)
             project_before_user = None
             protected_b = None
             protected_c_project = None
             protected_c_profile = None
-            verify_pinned_launcher(options.cli, env, project_a)
-            report["positive_policy"] = observe_production_policy(
+            def read_inventory(*args):
+                return codex_sqlite.call("inventory", lambda: inventory(*args))
+
+            def read_policy(*args, **kwargs):
+                return codex_sqlite.call("policy", lambda: observe_production_policy(*args, **kwargs))
+
+            def corrupt_refusal(*args):
+                return codex_sqlite.call("corrupt-lock", lambda: verify_corrupt_lock_refusal(*args))
+
+            def removed(*args, **kwargs):
+                return codex_sqlite.call("native-cleanup", lambda: check_removed_native_components(*args, **kwargs))
+
+            codex_sqlite.call("published-version", lambda: verify_pinned_launcher(options.cli, env, project_a))
+            report["positive_policy"] = read_policy(
                 options.cli, env, project_a, options.target,
-                guards=(lambda: check_foreign(foreign_files, root),))
-            def run(e, p, label, *args, existing_installations=None, capture=None):
+                guards=(lambda: check_fixture_guards(),))
+            def run(e, p, label, *args, capture=None):
                 try:
                     check_codex_profiles("before-" + label)
                     if claude_a_retirement is not None:
                         claude_a_retirement.checkpoint()
-                    report["steps"].append(execute(options.cli, e, p, options.target, label, *args,
-                        **({"existing_installations": existing_installations}
-                           if existing_installations is not None else {}),
-                        **({"capture": capture} if capture is not None else {})))
+                    report["steps"].append(codex_sqlite.call(label,
+                        lambda: execute(options.cli, e, p, options.target, label, *args,
+                                        checkpoint=codex_sqlite.checkpoint,
+                                        **({"capture": capture} if capture is not None else {}))))
                 finally:
-                    # Also protect foreign state when a lifecycle command refuses/fails.
-                    checks = [lambda: check_foreign(foreign_files, root),
+                    # Keep every peer/foreign guard independent of a failed native proof.
+                    checks = [lambda: check_fixture_guards(),
                               lambda: check_codex_profiles("after-" + label)]
-                    if copilot_project_trust is not None:
-                        checks.append(copilot_project_trust.unchanged)
-                    if claude_a_retirement is not None:
-                        checks.append(claude_a_retirement.checkpoint)
                     if project_before_user is not None:
                         checks.append(lambda: check_user_project_unchanged(project_a, project_before_user, label))
                     if protected_b is not None:
@@ -1715,7 +2321,7 @@ def main():
                 try:
                     return action()
                 finally:
-                    checks = [own_check, lambda: check_foreign(foreign_files, root), project_check]
+                    checks = [own_check, lambda: check_fixture_guards(), project_check]
                     checks.extend(lambda pe=pe, pp=pp, before=before, guard=guard:
                                   peer_check(pe, pp, before, guard)
                                   for pe, pp, before, guard in peers)
@@ -1728,53 +2334,132 @@ def main():
                     if failures:
                         raise failures[0]
 
-            def remove_project(e, p, label, scoped_args, keep_retirement=False):
-                retirement, native = None, None
-                receipt, checkpoint = [], []
-                retained = False
+            def claude_read(e, p, action, initializing=False, pending_user_initialize=False):
+                # The pre-remove positive control initializes this profile
+                # after the real install/restore; never warm cold B/C first.
+                # Its runtime baseline has no path-name exceptions. Foreign,
+                # Project/data and peers remain protected during initialization.
+                complete = claude_observation_snapshot(e, p, root)
+                check_foreign(foreign_files, root)
+                own = scoped_snapshot((p, Path(e["AGENTPLUGINS_HOME"]))) if initializing else complete
+                runtime_before = complete if initializing else None
+                peers = [(pe, pp, profile_snapshot(pe, pp)) for pe, pp in claude_profiles if pe is not e]
+                def own_check():
+                    if pending_user_initialize:
+                        current = claude_observation_snapshot(e, p, root)
+                        # Only the separately held, pending same-JSON main
+                        # replacement may differ; all other own native bytes
+                        # and metadata keep the original complete guard.
+                        permitted = {Path(e["HOME"]).name + "/.claude/.claude.json",
+                                     "metadata:0:.claude/.claude.json"}
+                        if ({key: value for key, value in current.items() if key not in permitted}
+                                != {key: value for key, value in complete.items() if key not in permitted}):
+                            raise AssertionError("Claude after-remove initialize changed unrelated profile bytes")
+                    elif initializing:
+                        if scoped_snapshot((p, Path(e["AGENTPLUGINS_HOME"]))) != own:
+                            raise AssertionError("Claude initialization changed Project/installer bytes")
+                        runtime_after = profile_snapshot(e, p)
+                        changed = sorted(key for key in runtime_before.keys() | runtime_after.keys()
+                            if runtime_before.get(key) != runtime_after.get(key))
+                        report.setdefault("claude_runtime_initialization", []).append({
+                            "profile": p.parent.name, "diagnostic_only": True,
+                            "changed_entry_count": len(changed),
+                            "changed_key_sha256": [hashlib.sha256(key.encode()).hexdigest() for key in changed[:12]],
+                            "before_sha256": hashlib.sha256(json.dumps(runtime_before, sort_keys=True).encode()).hexdigest(),
+                            "after_sha256": hashlib.sha256(json.dumps(runtime_after, sort_keys=True).encode()).hexdigest()})
+                    else:
+                        check_profile_unchanged(e, p, own, "Claude native observation")
+                return guarded_native_attestation(action, (
+                    lambda: check_foreign(foreign_files, root),
+                    own_check,
+                    *(lambda pe=pe, pp=pp, before=before: check_profile_unchanged(
+                        pe, pp, before, "Claude native read peer") for pe, pp, before in peers)))
+
+            def claude_before_remove(e, p, scope, label):
+                if claude_discovery is None:
+                    return None
+                probe_options = {}
+                authority = None
+                if scope == "user" and e is env and p == project_a and claude_a_retirement is not None:
+                    authority = claude_a_retirement.user_initialize_authority(
+                        Path(e["AGENTPLUGINS_HOME"]), read_inventory(options.cli, e, p, "claude", "user"))
+                    def initialize(action, native_rows):
+                        return claude_a_retirement.stage_user_initialize(authority, action, native_rows,
+                            observer=lambda capture: claude_retirement["observe_user_initialize_diagnostic"](
+                                claude_a_retirement, capture,
+                                report.setdefault("claude_user_initialize_diagnostics", [])))
+                    probe_options["initialize"] = initialize
                 try:
-                    if options.target == "claude":
-                        listed = inventory(options.cli, e, p, options.target)
-                        try:
-                            retirement = SignedClosureRetirement(root, Path(e["HOME"]), p,
-                                listed, FIXED_SIGNED_CLOSURE, audit, checkpoint_diagnostics=checkpoint)
-                        finally:
-                            key = "project_a_before_remove" if p == project_a else "project_b_before_remove"
-                            claude_checkpoint_diagnostics[key] = checkpoint[0] if checkpoint else {"status": "unavailable"}
+                    before = claude_read(e, p, lambda: claude_discovery.before_remove(
+                        e, p, scope, label, **probe_options), initializing=True)
+                    if authority is not None:
+                        claude_a_retirement.commit_user_initialize(authority, before)
+                    return before
+                except BaseException:
+                    if authority is not None:
+                        claude_a_retirement.close()
+                    raise
+
+            def claude_after_remove(e, p, before, label):
+                if claude_discovery is not None:
+                    authority = (claude_a_retirement.user_usage if e is env and p == project_a
+                        and before["scope"] == "user" and claude_a_retirement is not None else None)
+                    options = {}
+                    if authority is not None:
+                        options["initialize"] = lambda action, rows: claude_a_retirement.stage_user_initialize(
+                            authority, action, rows, removed=True)
+                    try:
+                        proof = claude_read(e, p, lambda: claude_discovery.after_remove(
+                            e, p, before, label, **options), pending_user_initialize=authority is not None)
+                        if authority is not None:
+                            claude_a_retirement.commit_user_initialize(authority, proof)
+                    except BaseException:
+                        if authority is not None:
+                            claude_a_retirement.close()
+                        raise
+                    report.setdefault("claude_fresh_removal_discovery", []).append({"stage": label, **{
+                        key: value for key, value in proof.items() if key not in ("home", "project", "native_rows")}})
+
+            def remove_project(e, p, label, scoped_args, keep_retirement=False):
+                before = claude_before_remove(e, p, "project", label)
+                retirement = None
+                receipt = []
+                retained = False
+                if options.target == "claude":
+                    listed = inventory(options.cli, e, p, options.target)
+                    checkpoint = []
+                    try:
+                        retirement = SignedClosureRetirement(root, Path(e["HOME"]), p,
+                            listed, FIXED_SIGNED_CLOSURE, audit, checkpoint_diagnostics=checkpoint)
+                    finally:
+                        key = "project_a_before_remove" if p == project_a else "project_b_before_remove"
+                        claude_checkpoint_diagnostics[key] = checkpoint[0] if checkpoint else {"status": "unavailable"}
+                    if keep_retirement:
                         custody.callback(retirement.close)
-                        native = ClaudeProjectDiscovery(retirement, e, invoke)
+                try:
                     run(e, p, label, "remove", "marketing-kit", *scoped_args,
                         capture=receipt.append if retirement is not None else None)
-                    if inventory(options.cli, e, p, options.target):
+                    if identities(inventory(options.cli, e, p, options.target), options.target):
                         raise AssertionError(f"{label}: Project retains root or mandatory children")
-                    # Hold cache authority across the fresh native process as
-                    # well. Retirement alone never qualifies native absence.
-                    native_cleanup(e, p, label + " native HOME", claude_retirement=retirement,
+                    claude_after_remove(e, p, before, label)
+                    proof = check_removed_native_components(options.target, Path(e["HOME"]), root,
+                        label + " native HOME", claude_retirement=retirement,
                         cleanup=receipt[0] if retirement is not None else None,
-                        keep_claude_retirement=retirement is not None)
-                    native_cleanup(e, p, label + " native Project", project_scope=True)
-                    if native is not None:
-                        report.setdefault("claude_project_discovery", []).append(
-                            {"stage": label, **native.removed()})
+                        codex_profile=codex_profiles.get(p),
+                        keep_claude_retirement=keep_retirement)
+                    if proof is not None:
+                        report.setdefault("native_cleanup_proofs", []).append({"stage": label, **proof})
+                    check_removed_native_components(options.target, p, root,
+                        label + " native Project", project_scope=True)
                     retained = keep_retirement and retirement is not None
-                    return (retirement, native) if retained else (None, None)
+                    return retirement if retained else None
                 finally:
-                    checks = [lambda: check_foreign(foreign_files, root)]
-                    if p != project_a:
-                        checks.append(lambda: check_profile_unchanged(env, project_a, native_a_before_b,
-                                                                      label + " peer Project A"))
-                    if protected_b is not None:
-                        checks.append(lambda: check_profile_unchanged(env_b, project_b, protected_b,
-                                                                      label + " peer Project B"))
-                    try:
-                        check_all_guards(checks)
-                    finally:
-                        if retirement is not None and not retained:
-                            retirement.close()
+                    if retirement is not None and not retained:
+                        retirement.close()
 
             scoped = ("--scope", "project", "--project-root", str(project_a))
             run(env, project_a, "add", "add", "marketing-kit", "--target", options.target, *scoped)
-            first = identities(inventory(options.cli, env, project_a, options.target), options.target)
+            first = identities(read_inventory(options.cli, env, project_a, options.target), options.target)
             if set(first) != EXPECTED:
                 raise AssertionError(f"mandatory Marketing Kit closure incomplete: {sorted(first)}")
             for name in ("uap.toml", "uap.lock"):
@@ -1786,14 +2471,14 @@ def main():
                 raise AssertionError(f"wrong locked signed source set: {sorted(project_pins)}")
             portable_lock = (project_a / "uap.lock").read_bytes()
             run(env, project_a, "repeat add", "add", "marketing-kit", "--target", options.target, *scoped)
-            if identities(inventory(options.cli, env, project_a, options.target), options.target) != first:
+            if identities(read_inventory(options.cli, env, project_a, options.target), options.target) != first:
                 raise AssertionError("repeat add changed installation identities")
             if (project_a / "uap.lock").read_bytes() != portable_lock:
                 raise AssertionError("repeat add changed the immutable lock")
             # Real update command, not a mocked planner; unchanged upstream pins
             # are still an observable no-update lifecycle.
             run(env, project_a, "update", "update", "marketing-kit", *scoped)
-            identities_after_update = identities(inventory(options.cli, env, project_a, options.target), options.target)
+            identities_after_update = identities(read_inventory(options.cli, env, project_a, options.target), options.target)
             if set(identities_after_update) != EXPECTED:
                 raise AssertionError("update lost a mandatory dependency")
             check_noop_update(identities_after_update, first,
@@ -1805,89 +2490,78 @@ def main():
             manifest_after_update = (project_a / "uap.toml").read_bytes()
             run(env, project_a, "repair intact", "repair", "marketing-kit",
                 "--target", options.target, *scoped)
-            if identities(inventory(options.cli, env, project_a, options.target), options.target) != identities_after_update:
+            repaired_rows = inventory(options.cli, env, project_a, options.target)
+            if identities(repaired_rows, options.target) != identities_after_update:
                 raise AssertionError("repair changed installation identities")
             if (project_a / "uap.lock").read_bytes() != pinned_after_update:
                 raise AssertionError("repair changed the signed lock")
             if options.target == "claude":
                 claude_checkpoint_diagnostics["project_a_after_repair"] = observe_claude_checkpoint(
-                    root, project_a, inventory(options.cli, env, project_a, options.target), audit)
+                    root, project_a, repaired_rows, audit)
+            del repaired_rows
             native_a_before_b = settled_profile_snapshot(env, project_a)
+            if options.target == "copilot":
+                # Independent virgin Project D qualifies the exact cold-refusal
+                # without weakening B's separately pinned positive restore.
+                env_d, project_d, foreign_d, project_foreign_d, native_foreign_d = run_case(
+                    options.cli, options.target, root, "D", project_a)
+                bind_pinned_launcher_cache(env_d, launcher_cache, root)
+                foreign_files.extend(pin_foreign([
+                    (foreign_d, "unmanaged user data\n"),
+                    (project_foreign_d, "unmanaged project data\n"),
+                    *native_foreign_d], root))
+                try:
+                    report["steps"].append(verify_copilot_cold_project_refusal(
+                        options.cli, env_d, project_d))
+                finally:
+                    check_all_guards((check_fixture_guards,
+                        lambda: check_profile_unchanged(env, project_a, native_a_before_b,
+                                                       "virgin Copilot Project D refusal")))
+                report["cold_native_restore_qualified"] = False
+                report["copilot_negative_cold_profile"] = "D"
             env_b, project_b, foreign_b, project_foreign_b, native_foreign_b = run_case(options.cli, options.target, root, "B", project_a)
+            claude_profiles.append((env_b, project_b))
             bind_pinned_launcher_cache(env_b, launcher_cache, root)
             foreign_b_files = pin_foreign([(foreign_b, "unmanaged user data\n"),
                                            (project_foreign_b, "unmanaged project data\n"),
                                            *native_foreign_b], root)
             foreign_files.extend(foreign_b_files)
             prepare_codex(env_b, project_b)
+            if options.target == "copilot":
+                try:
+                    proof, copilot_b_trust_guard = prepare_copilot_project_b_trust(env_b, project_b, root)
+                    report["copilot_project_b_trust_fixture"] = proof
+                finally:
+                    check_all_guards((check_fixture_guards,
+                        lambda: check_profile_unchanged(env, project_a, native_a_before_b,
+                                                       "Copilot Project B trust fixture preparation")))
             # A new disposable B fixture cannot change an already-settled A.
             # Check before B's first CLI call to distinguish fixture drift from
             # a genuine cross-profile mutation by B's locked restore.
             check_profile_unchanged(env, project_a, native_a_before_b,
                                     "Project B fixture preparation")
-            observe_production_policy(options.cli, env_b, project_b, options.target,
+            read_policy(options.cli, env_b, project_b, options.target,
                 report["positive_policy"], (
-                    lambda: check_foreign(foreign_files, root),
+                    lambda: check_fixture_guards(),
                     lambda: check_profile_unchanged(env, project_a, native_a_before_b, "Project B policy"),
                 ))
             scoped_b = ("--scope", "project", "--project-root", str(project_b))
             # The genuine published CLI must refuse a corrupted child pin
             # without modifying native or durable state in cold Project B.
-            negative_exit = verify_corrupt_lock_refusal(
+            negative_exit = corrupt_refusal(
                 options.cli, env_b, project_b, options.target, "project", (
-                    lambda: check_foreign(foreign_files, root),
+                    lambda: check_fixture_guards(),
                     lambda: check_profile_unchanged(
                         env, project_a, native_a_before_b, "corrupt Project B restore"),
                 ))
             report["steps"].append({
                 "stage": "corrupt Project signed lock refused before install",
                 "exit_code": negative_exit, "result": "passed"})
-            if options.target == "copilot":
-                # Public116 deliberately refuses new permanent Project trust
-                # during locked sync. Preserve that negative before the owner
-                # explicitly installs; never seed/copy a native trust document.
-                consent = copilot_project["ProjectTrustObservation"](audit, env_b, project_b)
-                refusal = guarded_native_attestation(
-                    lambda: copilot_project["verify_cold_refusal"](
-                        invoke([options.cli, "install", "--locked", "--yes", *scoped_b,
-                                "--format", "json"], env_b, project_b, 180, capture_full=True),
-                        project_b, audit), (
-                            consent.unchanged,
-                            lambda: check_foreign(foreign_files, root),
-                            lambda: check_profile_unchanged(env, project_a, native_a_before_b,
-                                                            "cold Copilot trust refusal"),
-                        ))
-                refusal["native_trust_unchanged"] = True
-                report["copilot_project_restore"] = {
-                    "cold_native_restore_qualified": False, "cold_untrusted_restore": refusal,
-                    "owner_confirmed_add": {"status": "not_run"},
-                    "locked_restore_after_owner_consent": {"status": "not_run"}}
-                report["steps"].append({"stage": "cold locked restore refused without Project trust",
-                                        "exit_code": 1, "result": "refused_as_expected"})
-                # Incomplete bindings can own staged package bytes. Remove them
-                # with UAP and prove cleanup before a new explicit owner add.
-                # This is a recorded negative lifecycle, not a profile reset.
-                run(env_b, project_b, "remove refused B bindings", "remove", "marketing-kit", *scoped_b)
-                if inventory(options.cli, env_b, project_b, options.target):
-                    raise AssertionError("refused Copilot Project bindings survived cleanup")
-                native_cleanup(env_b, project_b, "refused Copilot B HOME cleanup")
-                native_cleanup(env_b, project_b, "refused Copilot B Project cleanup", project_scope=True)
-                consent.unchanged()
-                report["copilot_project_restore"]["refusal_cleanup"] = {"status": "passed"}
-                run(env_b, project_b, "explicit owner Project add B", "add", "marketing-kit",
-                    "--target", "copilot", "--yes", *scoped_b)
-                report["copilot_project_restore"]["owner_confirmed_add"] = consent.owner_add_completed()
-                copilot_project_trust = consent
-                owner_installed = identities(inventory(options.cli, env_b, project_b, options.target), options.target)
-                run(env_b, project_b, "locked restore after explicit Project consent", "install", "--locked", "--yes",
-                    *scoped_b, existing_installations=owner_installed)
-                report["copilot_project_restore"]["locked_restore_after_owner_consent"] = {
-                    "status": "passed", "installed_identities_unchanged": True,
-                    "cold_native_restore_qualified": False}
-            else:
-                run(env_b, project_b, "cold locked restore", "install", "--locked", "--yes", *scoped_b)
+            # Project B is a separate positive cohort: preauthorized native
+            # folder trust is explicit, never inferred from the D refusal.
+            run(env_b, project_b, "cold locked restore", "install", "--locked", "--yes", *scoped_b)
             check_profile_unchanged(env, project_a, native_a_before_b, "cold restore B")
-            restored = identities(inventory(options.cli, env_b, project_b, options.target), options.target)
+            restored = identities(read_inventory(options.cli, env_b, project_b, options.target), options.target)
             check_cold_restore(restored, identities_after_update, pinned_after_update,
                                (project_b / "uap.lock").read_bytes(),
                                manifest_after_update, (project_b / "uap.toml").read_bytes(),
@@ -1895,35 +2569,28 @@ def main():
             if (project_a / "uap.toml").read_bytes() != manifest_after_update:
                 raise AssertionError("Project B restore rewrote Project A portable manifest")
             check_project_a_unchanged(
-                identities(inventory(options.cli, env, project_a, options.target), options.target),
+                identities(read_inventory(options.cli, env, project_a, options.target), options.target),
                 identities_after_update, (project_a / "uap.lock").read_bytes(),
                 pinned_after_update, "cold restore B")
             native_a_before_b = profile_snapshot(env, project_a)
             remove_project(env_b, project_b, "remove B", scoped_b)
             check_profile_unchanged(env, project_a, native_a_before_b, "remove B")
-            if identities(inventory(options.cli, env_b, project_b, options.target), options.target):
-                raise AssertionError("Project B retains root or mandatory children after remove")
-            # Empty signed inventory must also imply native absence in both
-            # the isolated client HOME and the Project's own client settings.
             check_project_a_unchanged(
-                identities(inventory(options.cli, env, project_a, options.target), options.target),
+                identities(read_inventory(options.cli, env, project_a, options.target), options.target),
                 identities_after_update, (project_a / "uap.lock").read_bytes(),
                 pinned_after_update, "remove B")
             if (project_a / "uap.toml").read_bytes() != manifest_after_update:
                 raise AssertionError("Project B remove rewrote Project A portable manifest")
             # A's remaining lifecycle and User C must not mutate the removed B profile.
             protected_b = settled_profile_snapshot(env_b, project_b)
-            claude_a_retirement, claude_a_discovery = remove_project(
-                env, project_a, "remove A", scoped, keep_retirement=options.target == "claude")
-            if identities(inventory(options.cli, env, project_a, options.target), options.target):
-                raise AssertionError("Project A retains root or mandatory children after remove")
+            claude_a_retirement = remove_project(env, project_a, "remove A", scoped,
+                                                keep_retirement=options.target == "claude")
             for e in (env, env_b):
                 if (Path(e["AGENTPLUGINS_HOME"]) / "uap.toml").exists():
                     raise AssertionError("Project installation unexpectedly wrote User manifest")
-            check_foreign(foreign_files, root)
+            check_fixture_guards()
             check_profile_unchanged(env_b, project_b, protected_b, "Project final inventory")
             report["scope_results"]["project"]["status"] = "passed"
-            report["scope_results"]["project"]["cold_native_restore_qualified"] = options.target != "copilot"
             # Check the same signed closure through a real, separate User lifecycle.
             # Every User command must preserve all of Project A, not just the
             # portable agreement or known foreign sentinels.
@@ -1936,7 +2603,7 @@ def main():
                                 if options.target == "copilot" else None)
             user_scoped = ("--scope", "user")
             def user_inventory():
-                return identities(inventory(options.cli, env, project_a, options.target, "user"),
+                return identities(read_inventory(options.cli, env, project_a, options.target, "user"),
                                   options.target, "user")
             run(env, project_a, "User add", "add", "marketing-kit",
                 "--target", options.target, *user_scoped)
@@ -1951,7 +2618,7 @@ def main():
             if lock_ids(user_portable, options.target, expected_sources=FIXED_SIGNED_CLOSURE) != expected_pins:
                 raise AssertionError("User add did not pin complete signed closure")
             user_initial_lock = (user_portable / "uap.lock").read_bytes()
-            if identities(inventory(options.cli, env, project_a, options.target), options.target):
+            if identities(read_inventory(options.cli, env, project_a, options.target), options.target):
                 raise AssertionError("User add recreated removed Project installations")
             run(env, project_a, "User repeat add", "add", "marketing-kit",
                 "--target", options.target, *user_scoped)
@@ -1981,10 +2648,14 @@ def main():
 
             # Project B has previously installed packages; a true cold User
             # restore needs a third HOME with no prior installs or native state.
-            env_c, project_c, foreign_c, project_foreign_c, native_foreign_c = (
-                run_case(options.cli, options.target, root, "C"))
-            bind_pinned_launcher_cache(env_c, launcher_cache, root)
-            prepare_codex(env_c, project_c)
+            # Keep the baseline for subsequent User C operations, and check
+            # initialization in finally so a failed peer cannot rebaseline A.
+            with unchanged_profile(env, project_a, "User C initialization") as user_a_native_before_c:
+                env_c, project_c, foreign_c, project_foreign_c, native_foreign_c = (
+                    run_case(options.cli, options.target, root, "C"))
+                claude_profiles.append((env_c, project_c))
+                bind_pinned_launcher_cache(env_c, launcher_cache, root)
+                prepare_codex(env_c, project_c)
             # User operations must not mutate their own working Project C.
             protected_c_project = scoped_snapshot([project_c])
             foreign_files.extend(pin_foreign([(foreign_c, "unmanaged user data\n"),
@@ -2000,17 +2671,16 @@ def main():
             user_portable_c.mkdir(parents=True, exist_ok=True)
             for name in ("uap.toml", "uap.lock"):
                 shutil.copyfile(user_portable / name, user_portable_c / name)
-            user_a_native_before_c = settled_profile_snapshot(env, project_a)
-            observe_production_policy(options.cli, env_c, project_c, options.target,
+            read_policy(options.cli, env_c, project_c, options.target,
                 report["positive_policy"], (
-                    lambda: check_foreign(foreign_files, root),
+                    lambda: check_fixture_guards(),
                     lambda: check_profile_unchanged(env, project_a, user_a_native_before_c, "User C policy"),
                     lambda: check_profile_unchanged(env_b, project_b, protected_b, "User C policy"),
                     lambda: check_user_project_unchanged(project_c, protected_c_project, "User C policy"),
                 ))
-            negative_exit = verify_corrupt_lock_refusal(
+            negative_exit = corrupt_refusal(
                 options.cli, env_c, project_c, options.target, "user", (
-                    lambda: check_foreign(foreign_files, root),
+                    lambda: check_fixture_guards(),
                     lambda: check_profile_unchanged(
                         env, project_a, user_a_native_before_c, "corrupt User C restore"),
                     lambda: check_profile_unchanged(
@@ -2026,7 +2696,7 @@ def main():
             check_profile_unchanged(env, project_a, user_a_native_before_c,
                                    "User cold restore C")
             restored_user_c = identities(
-                inventory(options.cli, env_c, project_c, options.target, "user"),
+                read_inventory(options.cli, env_c, project_c, options.target, "user"),
                 options.target, "user")
             check_cold_restore(restored_user_c, user_after_update, user_lock_after_update,
                                (user_portable_c / "uap.lock").read_bytes(),
@@ -2048,9 +2718,10 @@ def main():
             remove_c_attestation = ()
             if options.target == "codex":
                 remove_c_attestation = guarded_native_attestation(
-                    lambda: codex_user_native_remove_attestation(env_c, project_c),
+                    lambda: codex_sqlite.call("native-uninstall-C",
+                        lambda: codex_user_native_remove_attestation(env_c, project_c)),
                     (
-                        lambda: check_foreign(foreign_files, root),
+                        lambda: check_fixture_guards(),
                         lambda: check_codex_profiles("User C native uninstall"),
                         lambda: check_profile_unchanged(
                             env, project_a, user_a_native_before_c, "User C native uninstall"),
@@ -2068,11 +2739,13 @@ def main():
             native_c_before = (copilot_read(env_c, project_c,
                 lambda: copilot_native_scope_state(env_c, project_c, owners_c), 2)
                 if copilot_c_shapes is not None else None)
+            claude_c_before = claude_before_remove(env_c, project_c, "user", "User C remove")
             run(env_c, project_c, "User remove C", "remove", "marketing-kit",
                 *user_scoped, *remove_c_attestation)
+            claude_after_remove(env_c, project_c, claude_c_before, "User C remove")
             check_profile_unchanged(env, project_a, user_a_native_before_c,
                                    "User remove C")
-            if identities(inventory(options.cli, env_c, project_c, options.target, "user"),
+            if identities(read_inventory(options.cli, env_c, project_c, options.target, "user"),
                           options.target, "user"):
                 raise AssertionError("User C remove retained required closure")
             copilot_c_disabled = False
@@ -2086,8 +2759,10 @@ def main():
                     "before": copilot_native_public_state(native_c_before),
                     "after": copilot_native_public_state(native_c_after),
                     "disabled_only": bool(copilot_c_disabled)}
-            native_cleanup(env_c, project_c, "User C remove",
-                           copilot_disabled_proof=copilot_c_disabled)
+            removed(options.target, Path(env_c["HOME"]),
+                                            root, "User C remove",
+                                            copilot_disabled_proof=copilot_c_disabled,
+                                            codex_profile=codex_profiles.get(project_c))
             if user_inventory() != user_after_update:
                 raise AssertionError("User C remove mutated User A installations")
             if (user_portable / "uap.lock").read_bytes() != user_lock_after_update:
@@ -2102,9 +2777,10 @@ def main():
             user_remove_attestation = ()
             if options.target == "codex":
                 user_remove_attestation = guarded_native_attestation(
-                    lambda: codex_user_native_remove_attestation(env, project_a),
+                    lambda: codex_sqlite.call("native-uninstall-A",
+                        lambda: codex_user_native_remove_attestation(env, project_a)),
                     (
-                        lambda: check_foreign(foreign_files, root),
+                        lambda: check_fixture_guards(),
                         lambda: check_codex_profiles("User A native uninstall"),
                         lambda: check_user_project_unchanged(
                             project_a, project_before_user, "User A native uninstall"),
@@ -2124,8 +2800,12 @@ def main():
             native_a_before = (copilot_read(env, project_a,
                 lambda: copilot_native_scope_state(env, project_a, owners_a), 2)
                 if copilot_a_shapes is not None else None)
+            claude_user_before = claude_before_remove(env, project_a, "user", "User A remove")
             run(env, project_a, "User remove", "remove", "marketing-kit",
-                *user_scoped, *user_remove_attestation)
+                *user_scoped, *user_remove_attestation,
+                capture=(lambda receipt: claude_a_retirement.user_remove_receipt(
+                    claude_a_retirement.user_usage, receipt)) if claude_a_retirement is not None else None)
+            claude_after_remove(env, project_a, claude_user_before, "User A remove")
             if user_inventory():
                 raise AssertionError("User removal retained Marketing Kit or mandatory children")
             copilot_a_disabled = False
@@ -2139,24 +2819,25 @@ def main():
                     "after": copilot_native_public_state(native_a_after),
                     "disabled_only": bool(copilot_a_disabled)}
                 report["copilot_user_a_settings_shape"] = copilot_a_shapes
-            native_cleanup(env, project_a, "User A remove",
-                           copilot_disabled_proof=copilot_a_disabled,
-                           retained_claude_retirement=claude_a_retirement)
-            if claude_a_discovery is not None:
-                native = guarded_native_attestation(claude_a_discovery.removed, (
-                    lambda: check_foreign(foreign_files, root),
-                    lambda: check_user_project_unchanged(project_a, project_before_user, "Claude final native absence"),
-                    lambda: check_profile_unchanged(env_b, project_b, protected_b, "Claude final native absence"),
-                    lambda: check_profile_unchanged(env_c, project_c, protected_c_profile, "Claude final native absence"),
-                ))
-                report.setdefault("claude_project_discovery", []).append({"stage": "User A remove", **native})
+            retained_proof = guarded_native_attestation(
+                lambda: check_removed_native_components(options.target, Path(env["HOME"]),
+                    root, "User A remove", copilot_disabled_proof=copilot_a_disabled,
+                    codex_profile=codex_profiles.get(project_a),
+                    retained_claude_retirement=claude_a_retirement),
+                (check_fixture_guards,
+                 lambda: check_user_project_unchanged(project_a, project_before_user, "User A cleanup"),
+                 lambda: check_profile_unchanged(env_b, project_b, protected_b, "User A cleanup"),
+                 lambda: check_user_project_unchanged(project_c, protected_c_project, "User A cleanup"),
+                 lambda: check_profile_unchanged(env_c, project_c, protected_c_profile, "User A cleanup")))
+            if retained_proof is not None:
+                report.setdefault("native_cleanup_proofs", []).append({"stage": "User A remove", **retained_proof})
             for name, expected_bytes in project_files.items():
                 path = project_a / name
                 current_bytes = path.read_bytes() if path.exists() else None
                 if current_bytes != expected_bytes:
                     raise AssertionError(f"User lifecycle modified Project artifact {name}")
             # The last inventory/read assertions are outside run()'s finally.
-            check_foreign(foreign_files, root)
+            check_fixture_guards()
             check_user_project_unchanged(project_a, project_before_user, "User final inventory")
             check_profile_unchanged(env_b, project_b, protected_b, "User final inventory")
             check_user_project_unchanged(project_c, protected_c_project, "User final inventory")
@@ -2172,7 +2853,8 @@ def main():
             foreign_files.extend(pin_foreign([(foreign_e, "unmanaged user data\n"),
                 (project_foreign_e, "unmanaged project data\n"), *native_foreign_e], root))
             guards = (
-                lambda: check_foreign(foreign_files, root),
+                lambda: codex_sqlite.checkpoint("final-production-policy"),
+                lambda: check_fixture_guards(),
                 lambda: check_profile_unchanged(env, project_a, protected_a, "final production policy"),
                 lambda: check_profile_unchanged(env_b, project_b, protected_b, "final production policy"),
                 lambda: check_profile_unchanged(env_c, project_c, protected_c_profile, "final production policy"),
@@ -2193,15 +2875,18 @@ def main():
                 report["current_vscode_user_boundary"].update(
                     status="refused_as_expected", contract=boundary["contract"],
                     reason=boundary["reason"], policy=boundary["policy"])
+            codex_sqlite.checkpoint("final-qualification")
             check_codex_profiles("final-lifecycle")
-            if claude_a_retirement is not None:
-                claude_a_retirement.checkpoint()
-            if copilot_project_trust is not None:
-                copilot_project_trust.unchanged()
             if codex_profiles:
                 report["codex_runtime_profiles"] = {p.parent.name: proof.evidence()
                                                     for p, proof in codex_profiles.items()}
             report["scope_results"]["user"]["status"] = "passed"
+            if claude_discovery is not None:
+                if len(report.get("claude_fresh_removal_discovery", [])) != 4:
+                    raise AssertionError("Claude removal lacks all four fresh discovery checkpoints")
+                report["native_removal_qualification"]["status"] = "registration-and-skill-absence-qualified; effective-MCP-absence-unqualified"
+                report["native_removal_qualification"].update(
+                    plugin_registration_absence_qualified=True, skill_discovery_absence_qualified=True)
         # TemporaryDirectory cleanup is part of qualification; exceptions from
         # its __exit__ must never leave a successful two-scope result behind.
         report["two_scope_lifecycle_qualified"] = True
@@ -2209,10 +2894,13 @@ def main():
     except Exception as error:
         report["status"] = "failed"
         report["failure"] = str(error)[:2500]
+        if options.target == "claude" and hasattr(error, "claude_temporary_bound_diagnostic"):
+            report["claude_temporary_bound_diagnostic"] = error.claude_temporary_bound_diagnostic
         if options.target == "claude" and claude_checkpoint_diagnostics:
             report["claude_project_checkpoint_diagnostics"] = claude_checkpoint_diagnostics
         traceback.print_exc()
     finally:
+        _CLI_VERSION.reset(version_token)
         report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0 if report["status"] == "passed" else 1

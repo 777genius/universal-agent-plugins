@@ -47,7 +47,7 @@ class PortableReadTests(unittest.TestCase):
 @unittest.skipUnless(os.name == "posix", "requires POSIX process-group signaling")
 class GroupCleanupTests(unittest.TestCase):
     def process(self, returncode):
-        process = Mock(spec=["pid", "poll"], pid=43210)
+        process = Mock(spec=["pid", "poll", "wait"], pid=43210)
         process.poll.return_value = returncode
         return process
 
@@ -59,16 +59,61 @@ class GroupCleanupTests(unittest.TestCase):
                     research.kill_group(process)
                 kill.assert_called_once_with(43210, research.signal.SIGKILL)
                 process.poll.assert_not_called()
+                process.wait.assert_not_called()
 
     def test_permission_error_with_live_child_preserves_original_failure(self):
         process = self.process(None)
+        process.wait.side_effect = subprocess.TimeoutExpired(["owned-child"], 5)
         denied = PermissionError(errno.EPERM, "original group refusal")
         with patch.object(research.os, "killpg", side_effect=denied) as kill:
             with self.assertRaises(PermissionError) as raised:
                 research.kill_group(process)
         self.assertIs(raised.exception, denied)
         process.poll.assert_called_once_with()
+        process.wait.assert_called_once_with(timeout=5)
         kill.assert_called_once_with(43210, research.signal.SIGKILL)
+
+    def test_permission_error_waits_for_exiting_child_then_requires_original_group_absence(self):
+        process = self.process(None)
+        denied = PermissionError(errno.EPERM, "exiting group")
+
+        def reap(*, timeout):
+            self.assertEqual(timeout, 5)
+            process.pid = 54321
+            return 0
+
+        process.wait.side_effect = reap
+        with patch.object(research.os, "killpg", side_effect=[denied, ProcessLookupError(errno.ESRCH, "missing group")]) as kill:
+            research.kill_group(process)
+        process.poll.assert_called_once_with()
+        process.wait.assert_called_once_with(timeout=5)
+        self.assertEqual(kill.call_args_list, [call(43210, research.signal.SIGKILL), call(43210, 0)])
+
+    def test_reaped_late_child_does_not_admit_present_or_ambiguous_group(self):
+        for outcome in (None, PermissionError(errno.EPERM, "probe refusal"), OSError(errno.EIO, "probe error")):
+            with self.subTest(outcome=outcome):
+                process = self.process(None)
+                process.wait.return_value = 0
+                denied = PermissionError(errno.EPERM, "original group refusal")
+                with patch.object(research.os, "killpg", side_effect=[denied, outcome]) as kill:
+                    with self.assertRaises(PermissionError) as raised:
+                        research.kill_group(process)
+                self.assertIs(raised.exception, denied)
+                process.wait.assert_called_once_with(timeout=5)
+                self.assertEqual(kill.call_args_list, [call(43210, research.signal.SIGKILL), call(43210, 0)])
+
+    def test_wait_failure_or_interruption_is_not_hidden_by_absence_probe(self):
+        for failure in (OSError(errno.EIO, "wait failure"), RuntimeError("unexpected wait failure"), KeyboardInterrupt("interrupted wait")):
+            with self.subTest(failure=type(failure).__name__):
+                process = self.process(None)
+                process.wait.side_effect = failure
+                denied = PermissionError(errno.EPERM, "original group refusal")
+                with patch.object(research.os, "killpg", side_effect=denied) as kill:
+                    with self.assertRaises(type(failure)) as raised:
+                        research.kill_group(process)
+                self.assertIs(raised.exception, failure)
+                process.wait.assert_called_once_with(timeout=5)
+                kill.assert_called_once_with(43210, research.signal.SIGKILL)
 
     def test_exited_child_accepts_only_absence_of_original_group(self):
         process = self.process(0)
@@ -82,6 +127,7 @@ class GroupCleanupTests(unittest.TestCase):
         with patch.object(research.os, "killpg", side_effect=[denied, ProcessLookupError(errno.ESRCH, "missing group")]) as kill:
             research.kill_group(process)
         process.poll.assert_called_once_with()
+        process.wait.assert_not_called()
         self.assertEqual(kill.call_args_list, [call(43210, research.signal.SIGKILL), call(43210, 0)])
 
     def test_present_or_ambiguous_group_preserves_original_permission_failure(self):
@@ -113,6 +159,47 @@ class GroupCleanupTests(unittest.TestCase):
 class CaptureTests(unittest.TestCase):
     def run_child(self, root, body, label="probe", **kwargs):
         return research.run_probe([sys.executable, "-c", body], root, {}, root, label, **kwargs)
+
+    def test_optional_child_umask_keeps_parent_mask_on_success_exit_and_startup_failure(self):
+        body = ("import os,sys; fd=os.open(sys.argv[1], os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o666); "
+                "os.write(fd, b'private child bytes'); os.close(fd); sys.exit(int(sys.argv[2]))")
+        original = os.umask(0o022)
+        try:
+            with tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                for label, mask, exit_code in (("inherited", None, 0), ("private", 0o077, 0),
+                                               ("failed", 0o077, 7)):
+                    with self.subTest(label=label):
+                        path = root / label
+                        options = {} if mask is None else {"umask": mask}
+                        record, stdout, stderr = research.run_probe(
+                            [sys.executable, "-c", body, str(path), str(exit_code)],
+                            root, {}, root, label, memory_only=True, **options)
+                        self.assertEqual((record["exit"], record["error"], stdout, stderr),
+                                         (exit_code, None, b"", b""))
+                        self.assertEqual(path.read_bytes(), b"private child bytes")
+                        self.assertEqual(path.stat().st_mode & 0o777, 0o644 if mask is None else 0o600)
+                        self.assertEqual(os.umask(0o022), 0o022)
+                record, stdout, stderr = research.run_probe(
+                    [str(root / "missing-executable")], root, {}, root, "missing",
+                    memory_only=True, umask=0o077)
+                self.assertIsNone(record["exit"])
+                self.assertIsNotNone(record["error"])
+                self.assertEqual((stdout, stderr), (b"", b""))
+                self.assertEqual(os.umask(0o022), 0o022)
+                self.assertEqual({path.name for path in root.iterdir()}, {"inherited", "private", "failed"})
+        finally:
+            os.umask(original)
+
+    def test_invalid_child_umask_refuses_before_capture_files_or_spawn(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for mask in (True, False, -1, 0o1000, "077", 0.0):
+                with self.subTest(mask=mask), patch.object(research.subprocess, "Popen") as spawn:
+                    with self.assertRaisesRegex(ValueError, "probe umask"):
+                        research.run_probe(["never-executed"], root, {}, root, "invalid", umask=mask)
+                    spawn.assert_not_called()
+                    self.assertEqual(list(root.iterdir()), [])
 
     def test_exact_cap_eof_and_each_stream_overflow(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -176,6 +263,30 @@ class CaptureTests(unittest.TestCase):
             with patch.object(research.os, "killpg", side_effect=signal_unreaped_group):
                 research.kill_group(process)
             self.assertEqual(process.returncode, 0)
+
+    def test_group_permission_error_waits_for_owned_child_exiting_after_poll(self):
+        signal_group = os.killpg
+        denied = PermissionError(errno.EPERM, "leader exit transition")
+        with subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.buffer.read()"],
+                              stdin=subprocess.PIPE, start_new_session=True) as process:
+            poll = process.poll
+
+            def begin_exit():
+                result = poll()
+                self.assertIsNone(result, "owned child must still wait for EOF")
+                process.stdin.close()
+                return result
+
+            def deny_kill(pid, signum):
+                if signum == research.signal.SIGKILL:
+                    raise denied
+                return signal_group(pid, signum)
+
+            with patch.object(process, "poll", side_effect=begin_exit), patch.object(research.os, "killpg", side_effect=deny_kill) as kill:
+                research.kill_group(process)
+            self.assertEqual(process.returncode, 0)
+            self.assertEqual(kill.call_args_list, [
+                call(process.pid, research.signal.SIGKILL), call(process.pid, 0)])
 
     def test_group_permission_error_remains_an_error_for_live_or_denied_group(self):
         for exited in (False, True):

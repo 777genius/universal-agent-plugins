@@ -44,7 +44,21 @@
     "prune-drift-after-lock",
     "competing-lock-writers",
     "selective-cache-hydration",
-    "git-pull-shared-owner-drift"
+    "git-pull-shared-owner-drift",
+    "update-all-actual-outcomes",
+    "repeat-add-project-guidance",
+    "update-add-process-contention",
+    "update-attention-classification",
+    "update-mixed-peer-attention",
+    "update-apply-output-causes",
+    "update-all-current-projection",
+    "update-current-noop",
+    "update-all-current-refusals",
+    "update-all-preflight-causes",
+    "update-all-detection-cause",
+    "update-all-preview-output",
+    "remove-partial-stage-retry",
+    "remove-success-retained-data"
   ],
   "adversarial": [
     "foreign-native-settings",
@@ -61,6 +75,9 @@
     "native-config-obstruction"
   ],
   "agreement": [
+    "local-skill-snapshot-lifecycle",
+    "local-skill-cold-source-integrity",
+    "local-skill-foreign-os-warm-replay",
     "manifest-rejections",
     "saved-source-admission-refusal",
     "oversized-agreement-refusal",
@@ -76,6 +93,7 @@
     "lock-read-only-no-publication",
     "lock-only-preserves-installed",
     "source-origin-rebind-refusal",
+    "retained-directory-reinstall",
     "lock-empty-existing-refusal",
     "absent-empty-distinct",
     "direct-source-promotion",

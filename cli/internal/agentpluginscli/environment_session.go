@@ -93,8 +93,13 @@ func snapshotEnvironmentContext(ctx context.Context, app App, verifyPrevious ...
 // runSavedEnvironment shares preflight, confirmation and publication with deps sync.
 // The candidate is fully validated before either intent file is published.
 func runSavedEnvironment(cmd *cobra.Command, app App, opts *options, snapshot environmentSnapshot, requirements environment.Requirements, locked environment.Lock, manifest []byte, aliases []string, attest *environment.Attestation, targets []string) error {
-	request, err := prepareSavedSync(cmd, app, opts, snapshot, requirements, locked, manifest, aliases, attest, targets)
+	stop := startCommandActivity(cmd, app, opts, "Preparing saved dependency review")
+	request, err := prepareSavedSync(cmd, stopPluginActivityOnWrite(app, stop), opts, snapshot, requirements, locked, manifest, aliases, attest, targets)
+	stop()
 	if err != nil {
+		if opts.environmentOutput != nil {
+			return earlyForeignBinding(app, err)
+		}
 		return err
 	}
 	if opts.dryRun {
@@ -110,7 +115,7 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	if err := locked.Validate(requirements); err != nil {
 		return request, err
 	}
-	if err := verifyDependencyDeclarations(cmd.Context(), app, locked); err != nil {
+	if err := verifySelectedPolicyDeclarations(cmd.Context(), app, locked, aliases, cmd.Name() == "remove"); err != nil {
 		return request, err
 	}
 	aliases = savedClosureAliases(snapshot.Lock, locked, aliases)
@@ -125,11 +130,11 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	if err != nil {
 		return request, err
 	}
-	if err := renderSavedTargetNotice(cmd, opts, locked, aliases, targets); err != nil {
-		return request, err
-	}
 	prepared, err := (environment.Coordinator{EnvironmentID: app.environmentID()}).PrepareSyncForTargets(requirements, locked, observed, aliases, attest, targets)
 	if err != nil {
+		return request, err
+	}
+	if err := renderSavedTargetNotice(cmd, opts, locked, aliases, targets); err != nil {
 		return request, err
 	}
 	prepared.Bindings, err = reviewedSavedAddActions(cmd, app, opts, targets, prepared.Bindings)
@@ -156,7 +161,7 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	if err := validateDependencyCandidateFiles(manifest, body); err != nil {
 		return request, err
 	}
-	request = dependencySyncRequest{targets: targets, requirements: requirements, lock: locked, intent: snapshot.intent(manifest, body), prepared: actions, detected: detected, consent: consent, aliases: aliases, attestation: attest}
+	request = dependencySyncRequest{targets: targets, requirements: requirements, lock: locked, intent: snapshot.intent(manifest, body), prepared: actions, detected: detected, consent: consent, aliases: aliases, attestation: attest, removalOnly: cmd.Name() == "remove"}
 	return request, nil
 }
 
@@ -280,7 +285,9 @@ func dependencyIntentEdits(previous, wanted environment.Requirements) []manifest
 // It keeps source-specific serialization separate from intent diffing.
 func manifestDependencyValue(value environment.Requirement) *manifestedit.Dependency {
 	v := &manifestedit.Dependency{}
-	if value.Web != nil {
+	if value.Local != nil {
+		v.Local, v.Kind, v.Skill = value.Local.Path, environment.SkillKind, value.Local.Skill
+	} else if value.Web != nil {
 		v.Website, v.Kind, v.Skill = value.Web.URL, environment.SkillKind, value.Web.Skill
 	} else if value.Git != nil {
 		v.Git = value.Git.Endpoint()
