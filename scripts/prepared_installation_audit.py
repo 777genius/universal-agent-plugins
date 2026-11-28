@@ -688,6 +688,17 @@ class KiroInstallationAudit:
                 fd, expected, _ = self.protected_files[path]
                 kiro_require(path.lstat().st_ctime_ns == os.fstat(fd).st_ctime_ns == expected.st_ctime_ns)
             self.guard()
+            if exact(self.saved_initial, {"dependencies": {}, "dev-dependencies": {}, "targets": {}, "packages": []}):
+                manifest = tomllib.loads(self.protected_files[paths[0]][2].decode("utf-8", errors="strict"))
+                lock = json.loads(self.protected_files[paths[1]][2], object_pairs_hook=kiro_unique_pairs,
+                                  parse_constant=kiro_nonfinite)
+                # Preserve the original closed empty agreement while the
+                # existing saved-authority comparison owns nonempty foreign graphs.
+                empty_intent = "sha256:" + hashlib.sha256(b'{"schema_version":1,"dependencies":null,"targets":null}').hexdigest()
+                kiro_require(exact(manifest.get("schema_version"), 1)
+                             and set(manifest) <= {"schema_version", "dependencies", "dev-dependencies", "targets"}
+                             and all(exact(manifest.get(key, {}), {}) for key in ("dependencies", "dev-dependencies", "targets"))
+                             and exact(lock, {"lock_version": 1, "manifest_digest": empty_intent, "packages": []}))
             for path in paths:
                 fd, expected, _ = self.protected_files[path]
                 kiro_require(path.lstat().st_ctime_ns == os.fstat(fd).st_ctime_ns == expected.st_ctime_ns)

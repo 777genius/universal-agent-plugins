@@ -245,7 +245,8 @@ class KiroInstallationTests(unittest.TestCase):
     def test_saved_removal_requires_empty_held_project_receipts(self):
         for position, mutation in ((4, "missing"), (4, "malformed-lock"), (4, "manifest-schema"),
                                    (4, "residual-dependency"), (4, "residual-target"), (4, "foreign-lock"),
-                                   (4, "symlink"), (4, "hardlink"), (5, "same-byte-replacement"),
+                                   (4, "symlink"), (4, "hardlink"), (4, "wrong-digest"), (4, "missing-digest"),
+                                   (4, "extra-field"), (5, "same-byte-replacement"),
                                    (5, "same-byte-rewrite"), (5, "missing"), (5, "foreign-lock")):
             with self.subTest(position=position, mutation=mutation), tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
                 observer = self.fixture(Path(directory).resolve(), "skill", resources)
@@ -268,6 +269,12 @@ class KiroInstallationTests(unittest.TestCase):
                         elif mutation == "foreign-lock":
                             document = json.loads(lock.read_bytes())
                             document["packages"] = [{"alias": "foreign"}]
+                            lock.write_text(json.dumps(document))
+                        elif mutation in ("wrong-digest", "missing-digest", "extra-field"):
+                            document = json.loads(lock.read_bytes())
+                            if mutation == "wrong-digest": document["manifest_digest"] = "sha256:" + "0" * 64
+                            elif mutation == "missing-digest": document.pop("manifest_digest", None)
+                            else: document["unexpected"] = "not an empty saved lock"
                             lock.write_text(json.dumps(document))
                         elif mutation == "symlink":
                             foreign = lock.with_suffix(".foreign")
@@ -342,8 +349,10 @@ class KiroInstallationTests(unittest.TestCase):
                                 if residue == "target":
                                     manifest += '[targets]\nkiro = ["owned"]\n'
                                 (saved / "uap.toml").write_text(manifest)
-                                (saved / "uap.lock").write_text(json.dumps({"lock_version": 1, "packages":
-                                    [{"alias": "owned"}] if residue == "package" else []}))
+                                (saved / "uap.lock").write_text(json.dumps({"lock_version": 1,
+                                    "manifest_digest": "sha256:" + hashlib.sha256(
+                                        b'{"schema_version":1,"dependencies":null,"targets":null}').hexdigest(),
+                                    "packages": [{"alias": "owned"}] if residue == "package" else []}))
                                 if residue == "malformed":
                                     (saved / "uap.lock").write_text('{"lock_version":1,"packages":[]')
                                 if residue == "symlink":
@@ -862,7 +871,10 @@ class KiroInstallationTests(unittest.TestCase):
                         if kind == "skill":
                             shutil.rmtree(skill.parent)
                             (project / "uap.toml").write_text("schema_version = 1\n")
-                            (project / "uap.lock").write_text('{"lock_version":1,"packages":[]}')
+                            (project / "uap.lock").write_text(json.dumps({"lock_version": 1,
+                                "manifest_digest": "sha256:" + hashlib.sha256(
+                                    b'{"schema_version":1,"dependencies":null,"targets":null}').hexdigest(),
+                                "packages": []}))
                         else:
                             if index in prepared.KIRO_ACTIVE:
                                 shutil.rmtree(mcp.parent.parent / "skills" / identity)
