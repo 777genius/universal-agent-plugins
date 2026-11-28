@@ -3652,6 +3652,162 @@
         "final_policy_observation_status": "passed",
         "policy_sequence": 49,
         "policy_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452"
+      },
+      "copilot": {
+        "client": "copilot",
+        "run_id": 46139632998,
+        "run_attempt": 1,
+        "job_id": 140962469582,
+        "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "event": "pull_request",
+        "artifact": {
+          "client": "copilot",
+          "job_id": 140962469582,
+          "artifact_id": 15268510138,
+          "archive_size": 5744,
+          "archive_sha256": "2a0d2a5e0cb2524d73b643c4fe800e59e0ffae4a0307c9b885c91722fe6dce63"
+        },
+        "decoded_log": {
+          "sha256": "917d7730b3c9f7d35b7ce64c4f8da641291586058e9fbd55acbb57f25c7e4329",
+          "bytes": 108056
+        },
+        "status": "passed",
+        "archive_bytes_qualified": false,
+        "steps_success": 9,
+        "steps_skipped": 3,
+        "step_skips": "Codex-only sandbox, historical launcher and ChatGPT safety controls",
+        "native_package": "@github/copilot@1.0.105",
+        "native_version_stdout_observed": false,
+        "published_cli_version": "0.1.116",
+        "preflight": {
+          "attempted": 296,
+          "passed": 295,
+          "skipped": 1,
+          "skip_reason": "genuine Claude fixture unavailable on non-Claude target"
+        },
+        "lifecycle_stage_count": 18,
+        "stage_exit_codes": [
+          {
+            "stage": "add",
+            "exit_code": 0
+          },
+          {
+            "stage": "repeat add",
+            "exit_code": 0
+          },
+          {
+            "stage": "update",
+            "exit_code": 0
+          },
+          {
+            "stage": "repair intact",
+            "exit_code": 0
+          },
+          {
+            "stage": "cold Copilot Project folder consent refused",
+            "exit_code": 1
+          },
+          {
+            "stage": "corrupt Project signed lock refused before install",
+            "exit_code": 1
+          },
+          {
+            "stage": "cold locked restore",
+            "exit_code": 0
+          },
+          {
+            "stage": "remove B",
+            "exit_code": 0
+          },
+          {
+            "stage": "remove A",
+            "exit_code": 0
+          },
+          {
+            "stage": "User add",
+            "exit_code": 0
+          },
+          {
+            "stage": "User repeat add",
+            "exit_code": 0
+          },
+          {
+            "stage": "User update",
+            "exit_code": 0
+          },
+          {
+            "stage": "User repair intact",
+            "exit_code": 0
+          },
+          {
+            "stage": "corrupt User signed lock refused before install",
+            "exit_code": 1
+          },
+          {
+            "stage": "User cold locked restore C",
+            "exit_code": 0
+          },
+          {
+            "stage": "User remove C",
+            "exit_code": 0
+          },
+          {
+            "stage": "User remove",
+            "exit_code": 0
+          },
+          {
+            "stage": "Current-production VS Code User boundary: saved_management_capability",
+            "exit_code": 1
+          }
+        ],
+        "two_scope_lifecycle_qualified": true,
+        "scope_results": {
+          "project": {
+            "expectation": "positive_lifecycle",
+            "status": "passed"
+          },
+          "user": {
+            "expectation": "positive_lifecycle",
+            "status": "passed"
+          }
+        },
+        "final_policy_observation_status": "passed",
+        "policy_sequence": 49,
+        "policy_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+        "cold_native_restore_qualified": false,
+        "project_b_restore_scope": "cold-UAP-state-with-preauthorized-native-folder",
+        "project_b_uap_state_empty_before": true,
+        "virgin_native_trust_qualified": false,
+        "ui_consent_observed": false,
+        "product_trust_grant_claimed": false,
+        "user_removal": {
+          "a": {
+            "before": {
+              "status": "installed",
+              "managed_count": 4
+            },
+            "after": {
+              "status": "absent",
+              "managed_count": 0
+            },
+            "disabled_only": true
+          },
+          "c": {
+            "before": {
+              "status": "installed",
+              "managed_count": 4
+            },
+            "after": {
+              "status": "absent",
+              "managed_count": 0
+            },
+            "disabled_only": true
+          }
+        },
+        "current_vscode_user_boundary": "refused_as_expected",
+        "independent_original_intake": true
       }
     },
     "core_workflow": {
@@ -6178,6 +6334,214 @@
         "tests": "Four reviewed unittest roots with twelve residual negative subcases, three missing-custody subcases and independent owned-leftover rejection",
         "status": "static GO; fresh CI regression and original archive results required"
       }
+    },
+    "full30_fixed_audit": {
+      "run_id": 46156985765,
+      "commit": "cb8069fc21eca5d451010adeca0282e4266805d7",
+      "tree": "490453476455f84de58033bd4957a4e7a2c54007",
+      "core_blob": "eba3a13a35f78d960154779c772a8543eb64268e",
+      "wrapper_blob": "2450fea2151303030647328138a44078c085dd9b",
+      "manifest_sha256": "d5a46ef1b9d099bc999b957ebb47fb2c4d947e20519b698e8192baf79b27b350",
+      "regressions": 4,
+      "status": "queued",
+      "coverage": "All three original source-bound cohorts; original source workloads are not rerun"
+    },
+    "marketing_opencode_byte_audit": {
+      "run_id": 46156985768,
+      "commit": "cb8069fc21eca5d451010adeca0282e4266805d7",
+      "tree": "490453476455f84de58033bd4957a4e7a2c54007",
+      "core_blob": "b273b92fc290c09ba81de92516302ad7fc04250d",
+      "wrapper_blob": "b758287fbf12f13c7c7c08d03226cdf11235990e",
+      "manifest_sha256": "8f304b6d32db68b2226fe81c1907849b41324fa19d7618015919fc67c80ebc9d",
+      "status": "queued",
+      "selected_clients": [
+        "opencode"
+      ]
+    },
+    "marketing_copilot_original_intake": {
+      "client": "copilot",
+      "run_id": 46139632998,
+      "run_attempt": 1,
+      "job_id": 140962469582,
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+      "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+      "event": "pull_request",
+      "artifact": {
+        "client": "copilot",
+        "job_id": 140962469582,
+        "artifact_id": 15268510138,
+        "archive_size": 5744,
+        "archive_sha256": "2a0d2a5e0cb2524d73b643c4fe800e59e0ffae4a0307c9b885c91722fe6dce63"
+      },
+      "decoded_log": {
+        "sha256": "917d7730b3c9f7d35b7ce64c4f8da641291586058e9fbd55acbb57f25c7e4329",
+        "bytes": 108056
+      },
+      "status": "passed",
+      "archive_bytes_qualified": false,
+      "steps_success": 9,
+      "steps_skipped": 3,
+      "step_skips": "Codex-only sandbox, historical launcher and ChatGPT safety controls",
+      "native_package": "@github/copilot@1.0.105",
+      "native_version_stdout_observed": false,
+      "published_cli_version": "0.1.116",
+      "preflight": {
+        "attempted": 296,
+        "passed": 295,
+        "skipped": 1,
+        "skip_reason": "genuine Claude fixture unavailable on non-Claude target"
+      },
+      "lifecycle_stage_count": 18,
+      "stage_exit_codes": [
+        {
+          "stage": "add",
+          "exit_code": 0
+        },
+        {
+          "stage": "repeat add",
+          "exit_code": 0
+        },
+        {
+          "stage": "update",
+          "exit_code": 0
+        },
+        {
+          "stage": "repair intact",
+          "exit_code": 0
+        },
+        {
+          "stage": "cold Copilot Project folder consent refused",
+          "exit_code": 1
+        },
+        {
+          "stage": "corrupt Project signed lock refused before install",
+          "exit_code": 1
+        },
+        {
+          "stage": "cold locked restore",
+          "exit_code": 0
+        },
+        {
+          "stage": "remove B",
+          "exit_code": 0
+        },
+        {
+          "stage": "remove A",
+          "exit_code": 0
+        },
+        {
+          "stage": "User add",
+          "exit_code": 0
+        },
+        {
+          "stage": "User repeat add",
+          "exit_code": 0
+        },
+        {
+          "stage": "User update",
+          "exit_code": 0
+        },
+        {
+          "stage": "User repair intact",
+          "exit_code": 0
+        },
+        {
+          "stage": "corrupt User signed lock refused before install",
+          "exit_code": 1
+        },
+        {
+          "stage": "User cold locked restore C",
+          "exit_code": 0
+        },
+        {
+          "stage": "User remove C",
+          "exit_code": 0
+        },
+        {
+          "stage": "User remove",
+          "exit_code": 0
+        },
+        {
+          "stage": "Current-production VS Code User boundary: saved_management_capability",
+          "exit_code": 1
+        }
+      ],
+      "two_scope_lifecycle_qualified": true,
+      "scope_results": {
+        "project": {
+          "expectation": "positive_lifecycle",
+          "status": "passed"
+        },
+        "user": {
+          "expectation": "positive_lifecycle",
+          "status": "passed"
+        }
+      },
+      "final_policy_observation_status": "passed",
+      "policy_sequence": 49,
+      "policy_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+      "cold_native_restore_qualified": false,
+      "project_b_restore_scope": "cold-UAP-state-with-preauthorized-native-folder",
+      "project_b_uap_state_empty_before": true,
+      "virgin_native_trust_qualified": false,
+      "ui_consent_observed": false,
+      "product_trust_grant_claimed": false,
+      "user_removal": {
+        "a": {
+          "before": {
+            "status": "installed",
+            "managed_count": 4
+          },
+          "after": {
+            "status": "absent",
+            "managed_count": 0
+          },
+          "disabled_only": true
+        },
+        "c": {
+          "before": {
+            "status": "installed",
+            "managed_count": 4
+          },
+          "after": {
+            "status": "absent",
+            "managed_count": 0
+          },
+          "disabled_only": true
+        }
+      },
+      "current_vscode_user_boundary": "refused_as_expected",
+      "independent_original_intake": true
+    },
+    "marketing_copilot_audit_preparation": {
+      "manifest": {
+        "schema_version": 1,
+        "repo": "777genius/universal-agent-plugins",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+        "core_blob": "b273b92fc290c09ba81de92516302ad7fc04250d",
+        "event": "pull_request",
+        "run_id": 46139632998,
+        "run_attempt": 1,
+        "lanes": [
+          {
+            "client": "copilot",
+            "job_id": 140962469582,
+            "artifact_id": 15268510138,
+            "archive_size": 5744,
+            "archive_sha256": "2a0d2a5e0cb2524d73b643c4fe800e59e0ffae4a0307c9b885c91722fe6dce63"
+          }
+        ],
+        "selected_clients": [
+          "copilot"
+        ]
+      },
+      "manifest_sha256": "a66a70bcba031692857d6f2aab180b82acf0d9eaabe58b38b87de66b6aed6615",
+      "core_blob": "b273b92fc290c09ba81de92516302ad7fc04250d",
+      "wrapper_blob": "b758287fbf12f13c7c7c08d03226cdf11235990e",
+      "status": "prepared"
     }
   },
   "runs": {
@@ -6207,11 +6571,11 @@
     "linux_contracts": 140962468819
   },
   "latest_counts": {
-    "at": "2026-11-28T14:44:00Z",
+    "at": "2026-11-28T14:54:00Z",
     "success": 151,
     "skipped": 9,
-    "queued": 15,
-    "running": 0,
+    "queued": 14,
+    "running": 1,
     "failure": 0,
     "cancelled": 0,
     "timed_out": 0,
@@ -7035,7 +7399,13 @@
   "local_write": "blocked by explicitly unavailable executor; preserve richer a09 local checkpoint before reconciliation",
   "next": "Qualify actual current fccd Core/Required/platform/native logs and original artifacts, including 21 Copilot preflight tests plus genuine cold refusal/full lifecycle; ordinary expected-head squash; then verify actual merged-main applicable gates.",
   "pr_body_length": 46437,
-  "pr_body_checkpoint": "Actual immutable merged-main ee6d pending, final PR PM4/Pi3/native6/Marketing4 archive evidence retained",
+  "pr_body_checkpoint": {
+    "audit_commit": "cb8069fc21eca5d451010adeca0282e4266805d7",
+    "path": ".github/uap1130-evidence/pr-description-fccd-progress.md",
+    "chars": 49243,
+    "readback_exact": true,
+    "updated_at": "2026-11-28T14:54:06Z"
+  },
   "pr_evidence_recorded_at": "2026-11-28T14:11:44Z",
   "synthetic_parents": [
     "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
@@ -7538,8 +7908,8 @@
     "workflow_template": "1130R39Full30AuditTemplates",
     "identity_review": "1130R39AuditorRebindReview"
   },
-  "audit_branch_head": "f4879c5c0e477570a1f0f3400dcf1ca1cbf4b4b1",
-  "audit_branch_tree": "e5625e2a5000ba92703b0dc1f5c5dceb233a24ba",
+  "audit_branch_head": "cb8069fc21eca5d451010adeca0282e4266805d7",
+  "audit_branch_tree": "490453476455f84de58033bd4957a4e7a2c54007",
   "audit_preparation_durable": {
     "commit": "dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
     "tree": "a5cf28254768916c6cf57eb123c7cc0796d8fe92",
@@ -9055,9 +9425,54 @@
           46152361073
         ],
         "limits": "All original checkouts exact ee6d; nonverbose Go individual test/pass/skip counts unavailable; static analysis is not native runtime qualification."
+      },
+      "other_jobs_next_two": {
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "event": "push",
+        "run_attempt": 1,
+        "qualified_by": "r31 independent original logs and metadata",
+        "jobs": [
+          {
+            "run_id": 46152361147,
+            "job_id": 141001562654,
+            "steps_success": 14,
+            "log_bytes": 71325,
+            "log_sha256": "2343f9c36a9f08546759c1e09f1af02f6f3196a66022a7086b1ba30bfed9b01d",
+            "receipt_tests": {
+              "attempted": 192,
+              "passed": 191,
+              "skipped": 1,
+              "skip": "actual Windows owned job descendant cleanup"
+            },
+            "native_file_custody_tests_passed": 13,
+            "frozen_policy_adapter_go_package": "PASS 0.698s",
+            "public_manual_native_released_control_qualified": false
+          },
+          {
+            "run_id": 46152361259,
+            "job_id": 141001562992,
+            "steps_success": 7,
+            "log_bytes": 27134,
+            "log_sha256": "9fc81b59591e78d540e80836090b425db2195486f82063c4c450e23c6b25c263",
+            "platform": "darwin/arm64",
+            "go": "1.26.11",
+            "go_package_pass_invocations": 3,
+            "uncached": true,
+            "selector": "^Test(Session|ClineProjectSession)",
+            "individual_test_counts_available": false,
+            "native_vendor_model_auth_qualified": false
+          }
+        ],
+        "whole_workflow_success": [
+          46152361147
+        ],
+        "incomplete_workflows": [
+          46152361259
+        ]
       }
     },
-    "qualification": "pending; do not reuse PR pass as merged-tree proof",
+    "qualification": "Incomplete; original Marketing push cancelled with zero jobs; exact-source replay being prepared; remaining push gates pending",
     "marketing_audit_preparation": {
       "state": "root and independent review passed; no actual runtime/archive credit",
       "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
@@ -9106,6 +9521,23 @@
         ],
         "review": "PR-only SDK Linux runner routing; product code and push behavior unchanged; immutable ee6d merge remains qualification target",
         "observed_at": "2026-11-28T14:10:13Z"
+      },
+      {
+        "head": "8a12d9034bff3012caad6313624dee679855ae4e",
+        "tree": "d02f416f531b9bf7c79451a2daf339df38760405",
+        "parent": "60b654f2ecf04662b2ad9500dc97f502ef5369b7",
+        "scope": "Ten added offline evidence/auditor/test/fixture files; source proof reuse reviewed; no marketing push-filter match",
+        "target_unchanged": true
+      },
+      {
+        "head": "a8e0f1716f207f210be5118d930d2c7df2803e7b",
+        "tree": "9f6c6e26e9ad30e4688d3248c9707a029455caea",
+        "parents": [
+          "6ad0022ed5f03250bcadd06fc90939817a52c9f3",
+          "18e49a88b5247af66f07a90ce318c9a58322b385"
+        ],
+        "scope": "landing/pnpm-lock.yaml launch-editor dependency bump; marketing landing/** push-filter matched; monitor pending-run supersession",
+        "target_unchanged": true
       }
     ],
     "checkpoint": {
@@ -9155,10 +9587,10 @@
       }
     ],
     "latest_counts": {
-      "at": "2026-11-28T14:44:00Z",
-      "success": 10,
+      "at": "2026-11-28T14:54:00Z",
+      "success": 12,
       "skipped": 4,
-      "queued": 43,
+      "queued": 41,
       "running": 0,
       "failure": 0,
       "cancelled": 0,
@@ -9166,6 +9598,58 @@
       "action_required": 0,
       "unknown": 0,
       "run_count": 24
+    },
+    "latest_repository_main": "a8e0f1716f207f210be5118d930d2c7df2803e7b",
+    "marketing_cancellation": {
+      "original_run": 46152361079,
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "event": "push",
+      "branch": "main",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-28T13:59:55Z",
+      "updated_at": "2026-11-28T14:52:42Z",
+      "job_count": 0,
+      "qualification": false,
+      "reason_inference": "No API cancellation reason field. Original ref-based main concurrency plus newer eligible landing pushes/pending same-ref runs is consistent with pending-run supersession.",
+      "original_triggering_actor_not_cancel_actor_proof": "777genius",
+      "recovery": {
+        "mode": "isolated push-triggered exact merged-source replay",
+        "source_checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "workflow_path": ".github/workflows/uap1130-ee6d-marketing-replay.yml",
+        "workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+        "source_workflow_blob": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+        "six_client_matrix_unchanged": true,
+        "runtime_commands_byte_identical": true,
+        "original_run_credit": false,
+        "status": "independent static GO; ready for isolated replay"
+      }
+    },
+    "marketing_replay_preparation": {
+      "workflow_path": ".github/workflows/uap1130-ee6d-marketing-replay.yml",
+      "workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+      "source_workflow_blob": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "independent_review": "r31 GO; all runtime bytes from setup-node onward identical; source helper uses actual Git HEAD, no GITHUB_SHA rewrite",
+      "matrix_clients": [
+        "codex",
+        "cursor",
+        "claude",
+        "gemini",
+        "opencode",
+        "copilot"
+      ],
+      "max_parallel": 2,
+      "timeout_minutes": 35,
+      "runner": "ubuntu-24.04",
+      "runtime_workflow_head": "pending publication",
+      "runtime_run_id": null,
+      "original_automatic_run_qualified": false,
+      "wrapper_template_blob": "e540057557884fca322c9c3d9a626fe6e0c0cfb8",
+      "wrapper_template_execution_allowed": false
     }
   },
   "postmerge_pr_cancellation_skip": {

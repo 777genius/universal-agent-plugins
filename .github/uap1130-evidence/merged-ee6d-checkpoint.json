@@ -700,9 +700,54 @@
         46152361073
       ],
       "limits": "All original checkouts exact ee6d; nonverbose Go individual test/pass/skip counts unavailable; static analysis is not native runtime qualification."
+    },
+    "other_jobs_next_two": {
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "qualified_by": "r31 independent original logs and metadata",
+      "jobs": [
+        {
+          "run_id": 46152361147,
+          "job_id": 141001562654,
+          "steps_success": 14,
+          "log_bytes": 71325,
+          "log_sha256": "2343f9c36a9f08546759c1e09f1af02f6f3196a66022a7086b1ba30bfed9b01d",
+          "receipt_tests": {
+            "attempted": 192,
+            "passed": 191,
+            "skipped": 1,
+            "skip": "actual Windows owned job descendant cleanup"
+          },
+          "native_file_custody_tests_passed": 13,
+          "frozen_policy_adapter_go_package": "PASS 0.698s",
+          "public_manual_native_released_control_qualified": false
+        },
+        {
+          "run_id": 46152361259,
+          "job_id": 141001562992,
+          "steps_success": 7,
+          "log_bytes": 27134,
+          "log_sha256": "9fc81b59591e78d540e80836090b425db2195486f82063c4c450e23c6b25c263",
+          "platform": "darwin/arm64",
+          "go": "1.26.11",
+          "go_package_pass_invocations": 3,
+          "uncached": true,
+          "selector": "^Test(Session|ClineProjectSession)",
+          "individual_test_counts_available": false,
+          "native_vendor_model_auth_qualified": false
+        }
+      ],
+      "whole_workflow_success": [
+        46152361147
+      ],
+      "incomplete_workflows": [
+        46152361259
+      ]
     }
   },
-  "qualification": "pending; do not reuse PR pass as merged-tree proof",
+  "qualification": "Incomplete; original Marketing push cancelled with zero jobs; exact-source replay being prepared; remaining push gates pending",
   "marketing_audit_preparation": {
     "state": "root and independent review passed; no actual runtime/archive credit",
     "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
@@ -751,6 +796,23 @@
       ],
       "review": "PR-only SDK Linux runner routing; product code and push behavior unchanged; immutable ee6d merge remains qualification target",
       "observed_at": "2026-11-28T14:10:13Z"
+    },
+    {
+      "head": "8a12d9034bff3012caad6313624dee679855ae4e",
+      "tree": "d02f416f531b9bf7c79451a2daf339df38760405",
+      "parent": "60b654f2ecf04662b2ad9500dc97f502ef5369b7",
+      "scope": "Ten added offline evidence/auditor/test/fixture files; source proof reuse reviewed; no marketing push-filter match",
+      "target_unchanged": true
+    },
+    {
+      "head": "a8e0f1716f207f210be5118d930d2c7df2803e7b",
+      "tree": "9f6c6e26e9ad30e4688d3248c9707a029455caea",
+      "parents": [
+        "6ad0022ed5f03250bcadd06fc90939817a52c9f3",
+        "18e49a88b5247af66f07a90ce318c9a58322b385"
+      ],
+      "scope": "landing/pnpm-lock.yaml launch-editor dependency bump; marketing landing/** push-filter matched; monitor pending-run supersession",
+      "target_unchanged": true
     }
   ],
   "checkpoint": {
@@ -800,10 +862,10 @@
     }
   ],
   "latest_counts": {
-    "at": "2026-11-28T14:44:00Z",
-    "success": 10,
+    "at": "2026-11-28T14:54:00Z",
+    "success": 12,
     "skipped": 4,
-    "queued": 43,
+    "queued": 41,
     "running": 0,
     "failure": 0,
     "cancelled": 0,
@@ -811,5 +873,57 @@
     "action_required": 0,
     "unknown": 0,
     "run_count": 24
+  },
+  "latest_repository_main": "a8e0f1716f207f210be5118d930d2c7df2803e7b",
+  "marketing_cancellation": {
+    "original_run": 46152361079,
+    "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "event": "push",
+    "branch": "main",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "cancelled",
+    "created_at": "2026-11-28T13:59:55Z",
+    "updated_at": "2026-11-28T14:52:42Z",
+    "job_count": 0,
+    "qualification": false,
+    "reason_inference": "No API cancellation reason field. Original ref-based main concurrency plus newer eligible landing pushes/pending same-ref runs is consistent with pending-run supersession.",
+    "original_triggering_actor_not_cancel_actor_proof": "777genius",
+    "recovery": {
+      "mode": "isolated push-triggered exact merged-source replay",
+      "source_checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "workflow_path": ".github/workflows/uap1130-ee6d-marketing-replay.yml",
+      "workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+      "source_workflow_blob": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+      "six_client_matrix_unchanged": true,
+      "runtime_commands_byte_identical": true,
+      "original_run_credit": false,
+      "status": "independent static GO; ready for isolated replay"
+    }
+  },
+  "marketing_replay_preparation": {
+    "workflow_path": ".github/workflows/uap1130-ee6d-marketing-replay.yml",
+    "workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+    "source_workflow_blob": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+    "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+    "independent_review": "r31 GO; all runtime bytes from setup-node onward identical; source helper uses actual Git HEAD, no GITHUB_SHA rewrite",
+    "matrix_clients": [
+      "codex",
+      "cursor",
+      "claude",
+      "gemini",
+      "opencode",
+      "copilot"
+    ],
+    "max_parallel": 2,
+    "timeout_minutes": 35,
+    "runner": "ubuntu-24.04",
+    "runtime_workflow_head": "pending publication",
+    "runtime_run_id": null,
+    "original_automatic_run_qualified": false,
+    "wrapper_template_blob": "e540057557884fca322c9c3d9a626fe6e0c0cfb8",
+    "wrapper_template_execution_allowed": false
   }
 }

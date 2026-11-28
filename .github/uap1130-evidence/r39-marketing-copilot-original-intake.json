@@ -1,0 +1,156 @@
+{
+  "client": "copilot",
+  "run_id": 46139632998,
+  "run_attempt": 1,
+  "job_id": 140962469582,
+  "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+  "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+  "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+  "event": "pull_request",
+  "artifact": {
+    "client": "copilot",
+    "job_id": 140962469582,
+    "artifact_id": 15268510138,
+    "archive_size": 5744,
+    "archive_sha256": "2a0d2a5e0cb2524d73b643c4fe800e59e0ffae4a0307c9b885c91722fe6dce63"
+  },
+  "decoded_log": {
+    "sha256": "917d7730b3c9f7d35b7ce64c4f8da641291586058e9fbd55acbb57f25c7e4329",
+    "bytes": 108056
+  },
+  "status": "passed",
+  "archive_bytes_qualified": false,
+  "steps_success": 9,
+  "steps_skipped": 3,
+  "step_skips": "Codex-only sandbox, historical launcher and ChatGPT safety controls",
+  "native_package": "@github/copilot@1.0.105",
+  "native_version_stdout_observed": false,
+  "published_cli_version": "0.1.116",
+  "preflight": {
+    "attempted": 296,
+    "passed": 295,
+    "skipped": 1,
+    "skip_reason": "genuine Claude fixture unavailable on non-Claude target"
+  },
+  "lifecycle_stage_count": 18,
+  "stage_exit_codes": [
+    {
+      "stage": "add",
+      "exit_code": 0
+    },
+    {
+      "stage": "repeat add",
+      "exit_code": 0
+    },
+    {
+      "stage": "update",
+      "exit_code": 0
+    },
+    {
+      "stage": "repair intact",
+      "exit_code": 0
+    },
+    {
+      "stage": "cold Copilot Project folder consent refused",
+      "exit_code": 1
+    },
+    {
+      "stage": "corrupt Project signed lock refused before install",
+      "exit_code": 1
+    },
+    {
+      "stage": "cold locked restore",
+      "exit_code": 0
+    },
+    {
+      "stage": "remove B",
+      "exit_code": 0
+    },
+    {
+      "stage": "remove A",
+      "exit_code": 0
+    },
+    {
+      "stage": "User add",
+      "exit_code": 0
+    },
+    {
+      "stage": "User repeat add",
+      "exit_code": 0
+    },
+    {
+      "stage": "User update",
+      "exit_code": 0
+    },
+    {
+      "stage": "User repair intact",
+      "exit_code": 0
+    },
+    {
+      "stage": "corrupt User signed lock refused before install",
+      "exit_code": 1
+    },
+    {
+      "stage": "User cold locked restore C",
+      "exit_code": 0
+    },
+    {
+      "stage": "User remove C",
+      "exit_code": 0
+    },
+    {
+      "stage": "User remove",
+      "exit_code": 0
+    },
+    {
+      "stage": "Current-production VS Code User boundary: saved_management_capability",
+      "exit_code": 1
+    }
+  ],
+  "two_scope_lifecycle_qualified": true,
+  "scope_results": {
+    "project": {
+      "expectation": "positive_lifecycle",
+      "status": "passed"
+    },
+    "user": {
+      "expectation": "positive_lifecycle",
+      "status": "passed"
+    }
+  },
+  "final_policy_observation_status": "passed",
+  "policy_sequence": 49,
+  "policy_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+  "cold_native_restore_qualified": false,
+  "project_b_restore_scope": "cold-UAP-state-with-preauthorized-native-folder",
+  "project_b_uap_state_empty_before": true,
+  "virgin_native_trust_qualified": false,
+  "ui_consent_observed": false,
+  "product_trust_grant_claimed": false,
+  "user_removal": {
+    "a": {
+      "before": {
+        "status": "installed",
+        "managed_count": 4
+      },
+      "after": {
+        "status": "absent",
+        "managed_count": 0
+      },
+      "disabled_only": true
+    },
+    "c": {
+      "before": {
+        "status": "installed",
+        "managed_count": 4
+      },
+      "after": {
+        "status": "absent",
+        "managed_count": 0
+      },
+      "disabled_only": true
+    }
+  },
+  "current_vscode_user_boundary": "refused_as_expected",
+  "independent_original_intake": true
+}

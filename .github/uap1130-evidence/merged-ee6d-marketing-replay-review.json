@@ -1,0 +1,24 @@
+{
+  "workflow_path": ".github/workflows/uap1130-ee6d-marketing-replay.yml",
+  "workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+  "source_workflow_blob": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+  "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "independent_review": "r31 GO; all runtime bytes from setup-node onward identical; source helper uses actual Git HEAD, no GITHUB_SHA rewrite",
+  "matrix_clients": [
+    "codex",
+    "cursor",
+    "claude",
+    "gemini",
+    "opencode",
+    "copilot"
+  ],
+  "max_parallel": 2,
+  "timeout_minutes": 35,
+  "runner": "ubuntu-24.04",
+  "runtime_workflow_head": "pending publication",
+  "runtime_run_id": null,
+  "original_automatic_run_qualified": false,
+  "wrapper_template_blob": "e540057557884fca322c9c3d9a626fe6e0c0cfb8",
+  "wrapper_template_execution_allowed": false
+}
