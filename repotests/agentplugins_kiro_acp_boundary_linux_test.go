@@ -115,7 +115,12 @@ func (e *kiroBoundaryExchange) response(scanner *bufio.Scanner, id string) (map[
 			if !valid || name == "" || hasResult || hasError {
 				return nil, fmt.Errorf("invalid ACP server message")
 			}
-			if _, requested := row["id"]; requested {
+			if identifier, requested := row["id"]; requested {
+				switch identifier.(type) {
+				case json.Number, string:
+				default:
+					return nil, fmt.Errorf("invalid ACP request identity")
+				}
 				e.stop = e.phase + "-server-request-unanswered"
 				return nil, nil
 			}
@@ -373,6 +378,7 @@ func TestKiroBoundaryInertExchange(t *testing.T) {
 		{"session-error", initial + "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-2,\"message\":\"boundary\"}}\n", "session-new-server-error", 2, false},
 		{"session-result", initial + "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"sessionId\":\"inert\"}}\n", "session-new-result-observed", 2, false},
 		{"server-request", "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"session/request_permission\",\"params\":{}}\n", "initialize-server-request-unanswered", 1, false},
+		{"boolean-server-id", "{\"jsonrpc\":\"2.0\",\"id\":true,\"method\":\"session/request_permission\",\"params\":{}}\n", "", 1, true},
 		{"unknown-protocol", strings.Replace(initial, "Version\":1", "Version\":2", 1), "initialize-result-unrecognized", 1, false},
 		{"duplicate", "{\"jsonrpc\":\"2.0\",\"id\":0,\"id\":0,\"result\":{}}\n", "", 1, true},
 		{"nonfinite", "{\"jsonrpc\":\"2.0\",\"id\":0,\"result\":{\"x\":1e999}}\n", "", 1, true},

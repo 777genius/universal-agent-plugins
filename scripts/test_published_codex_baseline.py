@@ -605,159 +605,417 @@ class HistoricalOrchestrationTest(unittest.TestCase):
                              ["before-install", "installed", "repeat-installed", "removed"])
 
 
+class HistoricalPluginArchiveTest(unittest.TestCase):
+    def fixtures(self):
+        return json.loads((Path(__file__).resolve().parents[1] / "tests/live-install/fixtures.json").read_text())
 
-class TestExpiredPublishedPluginRefusal(unittest.TestCase):
+    def observer(self, root):
+        from types import SimpleNamespace
+        root = root.resolve()
+        for name in ("home", "uap-data", "project"):
+            (root / name).mkdir()
+        return SimpleNamespace(home=root / "home", project=root / "project",
+            launcher=Path("/actual-npm/bin/agentplugins.js"),
+            environment={"HOME": str(root / "home"), "AGENTPLUGINS_HOME": str(root / "uap-data")})
+
+    def refusal(self):
+        error = ("agentplugins: load signed Directory: directory snapshot is expired: "
+                 "expires_at=2026-10-30T20:03:50Z now=2026-11-21T23:16:22Z\n")
+        return {"exit_code": 1, "timeout": False, "stdout_tail": "", "stdout_full": "",
+                "stderr_tail": error, "stderr_full": error}
+
+    def info(self, source):
+        pin = self.fixtures()["signed_release_pins"][source]
+        value = {"exit_code": 0, "timeout": False, "stdout_tail": "bounded output", "stderr_tail": "", "stderr_full": "",
+            "_json": {"schema_version": 1, "command": "info", "result": "success", "data": {
+                "snapshot_sequence": 48, "snapshot_digest": "sha256:" + BASELINE.ARCHIVE_DIGEST,
+                "selected_distribution": pin["distribution"], "selected_release": {
+                    key: pin[field] for key, field in (("repository", "repository"), ("package_path", "path"),
+                        ("resolved_revision", "revision"), ("release_sequence", "sequence"),
+                        ("tree_digest", "tree_digest"), ("manifest_digest", "manifest_digest"))}}}}
+        value["stdout_full"] = json.dumps(value["_json"])
+        return value
+
+    def proof(self, source):
+        return {"scope": "immutable-official-historical-feed", "origin": BASELINE.ARCHIVE_ORIGIN,
+                "ledger_commit": BASELINE.ARCHIVE_COMMIT, "sequence": 48, "key_id": BASELINE.ARCHIVE_KEY,
+                "snapshot_sha256": BASELINE.ARCHIVE_DIGEST, "envelope_sha256": BASELINE.ARCHIVE_ENVELOPE_DIGEST,
+                "generated_at": BASELINE.ARCHIVE_GENERATED, "expires_at": BASELINE.ARCHIVE_EXPIRES,
+                "original_cli_trust_unchanged": True, "release_pin": self.fixtures()["signed_release_pins"][source]}
+
+    def feed(self, source):
+        return {"current_default": {"status": "current-default-compatibility-failed",
+                    "origin": BASELINE.DEFAULT_ORIGIN, "compatibility_passed": False, "native_passed": False,
+                    "complete_output_verified": True,
+                    "started_at": "2026-11-21T23:16:21+00:00", "ended_at": "2026-11-21T23:16:23+00:00",
+                    "observation": self.refusal()},
+                "archive": self.proof(source),
+                "archive_info": {**BASELINE.bounded_command(self.info(source)), "complete_output_verified": True}}
+
     def report(self):
-        expiry = ("agentplugins: load signed Directory: directory snapshot is expired: "
-                  "expires_at=2026-10-30T20:03:50Z now=2026-11-21T16:19:54Z\n")
-        row = {"target": "codex", "kind": "plugin", "index": 0,
-               "source": "atlassian", "status": "install-failed",
-               "install": {"exit_code": 1, "stdout_tail": "",
-                           "stderr_tail": expiry, "timeout": False},
-               "list": {"exit_code": 0, "stderr_tail": "", "timeout": False},
-               "historical_npm_proof": {
-                   "package": "universal-agent-plugins", "version": "0.1.95",
-                   "commit": BASELINE.COMMIT, "binary_sha256": BASELINE.DIGEST,
-                   "binary_size": BASELINE.SIZE, "launcher_sources_verified": True,
-                   "commands_verified": 2},
-               "failed_install_registered": False, "failed_install_residue": False,
-               "native_file_delta": 0, "native_identity_files": [],
-               "native_component_candidates": [], "matched_installation_ids": [],
-               "native_residuals": [], "lock_written": False,
-               "historical_scope_lock_absence": {
-                   "before-add": True, "after-add": True,
-                   "after-list": True, "final": True},
-               "historical_native_unchanged": {
-                   "after-add": True, "after-list": True, "final": True},
-               "listed_identity": False, "sentinels_preserved": True,
-               "post_remove_identity_registered": False,
-               "public_target_states": {
-                   "after-add": {"status": "observed", "selected_installations": 0,
-                                 "selected_bindings": 0, "invalid_rows": 0,
-                                 "states": [], "truncated": False},
-                   "repeat-add": {"status": "unobserved"},
-                   "after-remove": {"status": "unobserved"}}}
-        second = copy.deepcopy(row)
-        second.update(index=1, source="context7")
-        return {"acceptance": BASELINE.EXPIRED_PLUGIN_ACCEPTANCE, "target": "codex",
-                "kind": "plugin", "platform": "linux", "architecture": "x86_64",
-                "cases_attempted": 2, "passed": 0, "verified_negative_coverage": 0,
-                "cli_version": {"status": "reported", "value": "agentplugins 0.1.95",
-                                "exit_code": 0},
-                "client_version": {"status": "reported", "value": "codex-cli 0.153.4",
-                                   "exit_code": 0},
-                "results": [row, second]}
+        rows = []
+        for index, source in enumerate(BASELINE.ARCHIVE_SOURCES):
+            row = {"index": index, "source": source, "identity": source, "kind": "plugin", "target": "codex",
+                   "status": "historical-archive-lifecycle-observed", "historical_archive_status": "passed",
+                   "historical_plugin_feed": self.feed(source),
+                   "historical_npm_proof": {"package": "universal-agent-plugins", "version": "0.1.95",
+                       "commit": BASELINE.COMMIT, "binary_sha256": BASELINE.DIGEST, "binary_size": BASELINE.SIZE,
+                       "launcher_sources_verified": True, "commands_verified": 8},
+                   "matched_installation_ids": ["id-" + source], "repeat_installation_ids": ["id-" + source],
+                   "native_residuals": [], "native_uninstall": {"completed": True, "native_plugin_absent": True,
+                       "native_marketplace_absent": True},
+                   "codex_plugin_sqlite_proof": {"native_version": "0.153.4", "runtime_semantics_unchanged": True,
+                       "observations": [{"phase": "after-public-command", "runtime_files_fully_read": {}}]}}
+            for key in ("repeat_verified", "repeat_native_unchanged", "repeat_lock_unchanged", "removal_verified",
+                        "sentinels_preserved", "listed_identity", "post_list_schema_valid"):
+                row[key] = True
+            for key in ("failed_install_registered", "failed_install_residue", "post_remove_identity_registered"):
+                row[key] = False
+            for phase in ("install", "list", "repeat_add", "repeat_list", "cleanup", "post_remove_list"):
+                row[phase] = {"exit_code": 0, "timeout": False}
+            rows.append(row)
+        return {"acceptance": BASELINE.PLUGIN_ACCEPTANCE, "target": "codex", "kind": "plugin",
+                "platform": "linux", "architecture": "x86_64", "cases_attempted": 2, "passed": 0,
+                "verified_negative_coverage": 0, "full_coverage": False, "source_selection_complete": False,
+                "cli_version": {"status": "reported", "value": "agentplugins 0.1.95", "exit_code": 0},
+                "client_version": {"status": "reported", "value": "codex-cli 0.153.4", "exit_code": 0}, "results": rows}
 
-    def test_only_genuine_untouched_expired_baseline_is_a_historical_negative(self):
-        doc = {"plugin_aliases": ["atlassian", "context7"]}
-        candidate = self.report()
-        self.assertTrue(BASELINE.expired_plugin_refusals(candidate, doc))
-        for key, value in (
-                ("status", "passed"), ("failed_install_residue", True),
-                ("failed_install_registered", True), ("native_file_delta", 1),
-                ("sentinels_preserved", False), ("matched_installation_ids", ["foreign"]),
-                ("native_identity_files", ["foreign"]), ("lock_written", True)):
-            mutated = copy.deepcopy(candidate)
-            mutated["results"][0][key] = value
-            self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc), key)
-        for phase in ("before-add", "after-add", "after-list", "final"):
-            mutated = copy.deepcopy(candidate)
-            mutated["results"][0]["historical_scope_lock_absence"][phase] = False
-            self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc), phase)
-        mutated = copy.deepcopy(candidate)
-        mutated["results"][0].pop("historical_scope_lock_absence")
-        self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc))
-        for phase in ("after-add", "after-list", "final"):
-            mutated = copy.deepcopy(candidate)
-            mutated["results"][0]["historical_native_unchanged"][phase] = False
-            self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc), phase)
-        mutated = copy.deepcopy(candidate)
-        mutated["results"][0].pop("historical_native_unchanged")
-        self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc))
-        for bad in ("agentplugins: success\n", "directory snapshot is expired\n",
-                    candidate["results"][0]["install"]["stderr_tail"].replace(
-                        "2026-10-30T20:03:50Z", "2026-11-20T20:03:50Z")):
-            mutated = copy.deepcopy(candidate)
-            mutated["results"][0]["install"]["stderr_tail"] = bad
-            self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc))
-        for key, value in (
-                ("binary_sha256", "0" * 64), ("launcher_sources_verified", False),
-                ("commands_verified", 0), ("version", "0.1.115")):
-            mutated = copy.deepcopy(candidate)
-            mutated["results"][0]["historical_npm_proof"][key] = value
-            self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc), key)
-        mutated = copy.deepcopy(candidate)
-        mutated["cli_version"]["value"] = "agentplugins 0.1.115"
-        self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc))
-        mutated = copy.deepcopy(candidate)
-        mutated["results"].pop()
-        self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc))
+    def test_default_failure_is_observed_before_exact_archive_selection(self):
+        now = BASELINE.instant("2026-11-21T23:16:22Z")
+        for source in BASELINE.ARCHIVE_SOURCES:
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as temporary:
+                observer = self.observer(Path(temporary)); calls = []
+                def invoke(argv, environment, project, timeout, *, capture_full=False):
+                    self.assertEqual(argv, [str(observer.launcher), "info", source, "--target", "codex", "--format", "json"])
+                    self.assertEqual(project, observer.project)
+                    self.assertEqual(timeout, 80)
+                    self.assertTrue(capture_full)
+                    calls.append(dict(environment))
+                    return self.refusal() if len(calls) == 1 else self.info(source)
+                with patch.object(BASELINE, "utc_now", return_value=now), patch.object(
+                        BASELINE, "archive_cache", return_value=self.proof(source)):
+                    feed = BASELINE.prepare_plugin_archive(observer, invoke, source,
+                        self.fixtures()["signed_release_pins"][source])
+                self.assertNotIn("AGENTPLUGINS_DIRECTORY_ORIGIN", calls[0])
+                self.assertEqual(calls[1]["AGENTPLUGINS_DIRECTORY_ORIGIN"], BASELINE.ARCHIVE_ORIGIN)
+                self.assertTrue(BASELINE.recorded_default_refusal(feed["current_default"]))
+                self.assertFalse(feed["current_default"]["compatibility_passed"])
+                self.assertEqual(observer.plugin_archive, (source, self.fixtures()["signed_release_pins"][source]))
 
-    def test_phase_evidence_rejects_truthy_numbers_and_wrong_keys(self):
-        doc = {"plugin_aliases": ["atlassian", "context7"]}
-        candidate = self.report()
-        for field, phases in (
-                ("historical_scope_lock_absence", ("before-add", "after-add", "after-list", "final")),
-                ("historical_native_unchanged", ("after-add", "after-list", "final"))):
-            for phase in phases:
-                for invalid in (1, 1.0, "true", None):
-                    with self.subTest(field=field, phase=phase, invalid=invalid):
-                        mutated = copy.deepcopy(candidate)
-                        mutated["results"][0][field][phase] = invalid
-                        self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc))
-            for mutation in ("extra", "missing"):
-                mutated = copy.deepcopy(candidate)
-                if mutation == "extra":
-                    mutated["results"][0][field]["unrecognized"] = True
+    def test_unexpected_default_and_archive_outcomes_preserve_failure_evidence(self):
+        now = BASELINE.instant("2026-11-21T23:16:22Z")
+        for mutation in ("default-success", "default-timeout", "default-text", "default-time",
+                         "default-leading-stderr", "default-leading-stdout", "default-truncated-capture",
+                         "archive-exit", "archive-json", "archive-scope", "archive-sequence", "archive-pin",
+                         "archive-stderr-prefix", "archive-missing-full"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temporary:
+                observer = self.observer(Path(temporary)); default, archived = self.refusal(), self.info("atlassian")
+                if mutation == "default-success": default["exit_code"] = 0
+                elif mutation == "default-timeout": default["timeout"] = True
+                elif mutation == "default-text": default["stderr_full"] = default["stderr_tail"] = "another error"
+                elif mutation == "default-time":
+                    default["stderr_full"] = default["stderr_tail"] = default["stderr_tail"].replace("23:16:22", "23:17:22")
+                elif mutation == "default-leading-stderr": default["stderr_full"] = "hidden prefix\n" + " " * 2000 + default["stderr_tail"]
+                elif mutation == "default-leading-stdout": default["stdout_full"] = "hidden prefix\n" + " " * 2000
+                elif mutation == "default-truncated-capture": default.pop("stderr_full")
+                elif mutation == "archive-exit": archived["exit_code"] = 1
+                elif mutation == "archive-json": archived["_json"] = None
+                elif mutation == "archive-scope": archived["_json"]["command"] = "list"
+                elif mutation == "archive-sequence": archived["_json"]["data"]["snapshot_sequence"] = True
+                elif mutation == "archive-stderr-prefix": archived["stderr_full"] = "hidden prefix\n" + " " * 2000
+                elif mutation == "archive-missing-full": archived.pop("stdout_full")
+                else: archived["_json"]["data"]["selected_release"]["resolved_revision"] = "f" * 40
+                with patch.object(BASELINE, "utc_now", return_value=now), patch.object(
+                        BASELINE, "archive_cache") as cache:
+                    responses = iter((default, archived))
+                    with self.assertRaises(BASELINE.ArchiveUnavailable) as failure:
+                        BASELINE.prepare_plugin_archive(observer, lambda *args, **kwargs: next(responses), "atlassian",
+                            self.fixtures()["signed_release_pins"]["atlassian"])
+                cache.assert_not_called()
+                self.assertIs(failure.exception.observation, observer.plugin_feed)
+                self.assertNotIn("archive", observer.plugin_feed)
+                self.assertFalse(hasattr(observer, "plugin_archive"))
+                if mutation.startswith("default-"):
+                    observation = observer.plugin_feed["current_default"]["observation"]
+                    self.assertNotIn("stdout_full", observation)
+                    self.assertNotIn("stderr_full", observation)
+                    self.assertNotIn("complete_output_verified", observer.plugin_feed["current_default"])
+                if mutation.startswith("archive-"):
+                    self.assertNotIn("stdout_full", observer.plugin_feed["archive_info"])
+                    self.assertNotIn("stderr_full", observer.plugin_feed["archive_info"])
+                    self.assertNotIn("complete_output_verified", observer.plugin_feed["archive_info"])
+
+    def test_cache_requires_exact_bounded_private_unmodified_original_bytes(self):
+        import base64
+        import hashlib
+        now = BASELINE.instant("2026-11-21T23:16:22Z")
+        pin = self.fixtures()["signed_release_pins"]["atlassian"]
+        snapshot = {"sequence": 48, "generated_at": BASELINE.ARCHIVE_GENERATED,
+            "expires_at": BASELINE.ARCHIVE_EXPIRES, "distributions": [{"id": pin["distribution"], "status": "active",
+                "releases": [{"sequence": pin["sequence"], "package_source": {"repository": pin["repository"],
+                    "path": pin["path"], "revision": pin["revision"]}, "tree_digest": pin["tree_digest"],
+                    "manifest_digest": pin["manifest_digest"]}]}]}
+        raw = json.dumps(snapshot).encode(); digest = hashlib.sha256(raw).hexdigest()
+        envelope = json.dumps({"sequence": 48, "key_id": BASELINE.ARCHIVE_KEY,
+                              "snapshot_digest": "sha256:" + digest}).encode()
+        for mutation in ("none", "bytes", "symlink", "hardlink", "mode", "parent", "expired", "wrong-pin", "duplicate", "during-read"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temporary:
+                observer = self.observer(Path(temporary))
+                observer.environment["AGENTPLUGINS_DIRECTORY_ORIGIN"] = BASELINE.ARCHIVE_ORIGIN
+                cache = Path(observer.environment["AGENTPLUGINS_HOME"]) / "directory-v1-cache.json"
+                record = {"schema_version": 1, "sequence": 48, "snapshot": base64.b64encode(raw).decode(),
+                          "envelope": base64.b64encode(envelope).decode()}
+                cache.write_text(json.dumps(record)); cache.chmod(0o600)
+                selected = copy.deepcopy(pin)
+                if mutation == "bytes": cache.write_text(json.dumps({**record, "snapshot": "Zg=="}))
+                elif mutation in ("symlink", "hardlink"):
+                    target = observer.project / "foreign"; cache.rename(target)
+                    if mutation == "symlink": cache.symlink_to(target)
+                    else: os.link(target, cache)
+                elif mutation == "mode": cache.chmod(0o644)
+                elif mutation == "parent":
+                    saved = cache.parent.with_name("saved-data"); cache.parent.rename(saved); cache.parent.symlink_to(saved, target_is_directory=True)
+                elif mutation == "wrong-pin": selected["tree_digest"] = "sha256:" + "f" * 64
+                elif mutation == "duplicate": cache.write_text(json.dumps(record)[:-1] + ',"sequence":48}')
+                clock = BASELINE.instant(BASELINE.ARCHIVE_EXPIRES) if mutation == "expired" else now
+                original_read = BASELINE.regular_bytes
+                def read(*args, **kwargs):
+                    body = original_read(*args, **kwargs)
+                    if mutation == "during-read": cache.chmod(0o644)
+                    return body
+                with patch.object(BASELINE, "ARCHIVE_DIGEST", digest), patch.object(BASELINE, "ARCHIVE_ENVELOPE_DIGEST",
+                        hashlib.sha256(envelope).hexdigest()), patch.object(BASELINE, "utc_now", return_value=clock), \
+                        patch.object(BASELINE, "regular_bytes", side_effect=read):
+                    if mutation == "none":
+                        proof = BASELINE.archive_cache(observer, "atlassian", selected)
+                        self.assertEqual(proof["release_pin"], pin)
+                    else:
+                        with self.assertRaises((ValueError, OSError)):
+                            BASELINE.archive_cache(observer, "atlassian", selected)
+
+    def test_original_binary_checkpoint_also_rechecks_the_archive_each_time(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve(); home = root / "home"; home.mkdir()
+            binary = home / "cache/binary"; binary.parent.mkdir(); binary.write_bytes(b"pinned")
+            observer = object.__new__(BASELINE.PublishedBaseline)
+            observer.home, observer.binary = home, binary
+            observer.home_identity = BASELINE.directory_chain(home, home)
+            observer.metadata, observer.commands = {"binary": str(binary)}, 0
+            observer.plugin_archive = "atlassian", self.fixtures()["signed_release_pins"]["atlassian"]
+            observer.plugin_feed = self.feed("atlassian")
+            with patch.object(observer, "read_metadata", return_value=observer.metadata), \
+                    patch.object(BASELINE, "SIZE", 6), patch.object(BASELINE, "DIGEST", hashlib.sha256(b"pinned").hexdigest()), \
+                    patch.object(BASELINE, "archive_cache") as cache:
+                observer.after_command()
+                cache.assert_called_once_with(observer, *observer.plugin_archive)
+                cache.side_effect = ValueError("archive changed after another original command")
+                with self.assertRaises(BASELINE.ArchiveUnavailable) as failure:
+                    observer.after_command()
+                self.assertIs(failure.exception.observation, observer.plugin_feed)
+                self.assertEqual(cache.call_count, 2)
+
+    def test_archive_summary_keeps_native_zero_and_all_lifecycle_guards(self):
+        now = BASELINE.instant("2026-11-21T23:16:22Z")
+        with patch.object(BASELINE, "utc_now", return_value=now):
+            report = self.report(); original = copy.deepcopy(report)
+            summary = BASELINE.plugin_summary(report, self.fixtures())
+            self.assertTrue(summary["historical_plugin_observation_complete"])
+            self.assertEqual(summary["archived_plugin_lifecycles_observed"], 2)
+            self.assertFalse(summary["current_default_compatibility_passed"])
+            self.assertEqual(summary["current_default_native_passed"], 0)
+            self.assertEqual(report, original)
+            mutations = [lambda r: r.update(passed=2), lambda r: r.update(passed=False),
+                lambda r: r.update(cases_attempted=True), lambda r: r.update(kind="skill"),
+                lambda r: r.update(acceptance="native"), lambda r: r["cli_version"].update(exit_code=False),
+                lambda r: r["results"][0].update(source="foreign"),
+                lambda r: r["results"][0].update(status="passed"),
+                lambda r: r["results"][0].update(historical_archive_status="cleanup-failed"),
+                lambda r: r["results"][0]["historical_npm_proof"].update(commands_verified=6),
+                lambda r: r["results"][0]["historical_plugin_feed"]["archive"].update(sequence=True),
+                lambda r: r["results"][0]["historical_plugin_feed"]["current_default"].pop("complete_output_verified"),
+                lambda r: r["results"][0]["historical_plugin_feed"]["current_default"]["observation"].update(stderr_full="hidden prefix"),
+                lambda r: r["results"][0]["historical_plugin_feed"]["archive_info"].pop("complete_output_verified"),
+                lambda r: r["results"][0]["historical_plugin_feed"]["archive"]["release_pin"].update(revision="f" * 40),
+                lambda r: r["results"][0].update(native_residuals=["unexpected"]),
+                lambda r: r["results"][0]["native_uninstall"].update(native_plugin_absent=False),
+                lambda r: r["results"][0]["codex_plugin_sqlite_proof"].update(runtime_semantics_unchanged=False)]
+            for key in ("repeat_verified", "repeat_native_unchanged", "repeat_lock_unchanged", "removal_verified",
+                        "sentinels_preserved", "listed_identity", "post_list_schema_valid"):
+                mutations.append(lambda r, key=key: r["results"][0].update({key: False}))
+            for phase in ("install", "list", "repeat_add", "repeat_list", "cleanup", "post_remove_list"):
+                mutations.append(lambda r, phase=phase: r["results"][0][phase].update(timeout=True))
+            for index, mutate in enumerate(mutations):
+                with self.subTest(mutation=index):
+                    report = self.report(); mutate(report)
+                    self.assertFalse(BASELINE.plugin_summary(report, self.fixtures())["historical_plugin_observation_complete"])
+
+    def test_main_requires_explicit_archive_mode_and_preserves_default_failure(self):
+        for acceptance, mutation in ((BASELINE.PLUGIN_ACCEPTANCE, None), ("native", None),
+                                     (BASELINE.PLUGIN_ACCEPTANCE, "unavailable")):
+            with self.subTest(acceptance=acceptance, mutation=mutation), tempfile.TemporaryDirectory() as temporary:
+                live = HistoricalModeTest().load_live()
+                cli = Path(temporary) / "launcher"
+                cli.write_text("inert integration fixture")
+                sample = self.report()
+                def version(argv, *args):
+                    return sample["cli_version"] if argv[0] == str(cli) else sample["client_version"]
+                def case(*args, **kwargs):
+                    self.assertEqual(kwargs, {"historical_plugin_archive": True}
+                                     if acceptance == BASELINE.PLUGIN_ACCEPTANCE else {})
+                    if mutation:
+                        raise live.HISTORICAL_CODEX["ArchiveUnavailable"](self.feed(args[3]))
+                    return copy.deepcopy(sample["results"][args[4]])
+                summary_globals = live.HISTORICAL_CODEX["plugin_summary"].__globals__
+                with patch.dict(os.environ, {"AUDIT_VENDOR_OUTCOME": "success"}), \
+                        patch.dict(live.AGENT_BINARIES, {"codex": "/inert/codex"}), \
+                        patch("sys.argv", ["audit", "--cli", str(cli), "--target", "codex", "--kind", "plugin",
+                            "--limit", "2", "--report-dir", temporary, "--acceptance", acceptance]), \
+                        patch.object(live, "version_evidence", side_effect=version), \
+                        patch.object(live, "do_case", side_effect=case) as observed, \
+                        patch.object(live.sys, "platform", "linux"), \
+                        patch.object(live.platform, "machine", return_value="x86_64"), \
+                        patch.dict(summary_globals, {"utc_now": lambda: BASELINE.instant("2026-11-21T23:16:22Z")}), \
+                        patch("builtins.print"):
+                    self.assertEqual(live.main(), 0 if acceptance == BASELINE.PLUGIN_ACCEPTANCE and not mutation else 1)
+                    self.assertEqual(observed.call_count, 2)
+                report = json.loads((Path(temporary) / "codex-plugin.json").read_text())
+                self.assertEqual(report["passed"], 0)
+                self.assertFalse(report["full_coverage"])
+                if acceptance == BASELINE.PLUGIN_ACCEPTANCE:
+                    self.assertFalse(report["current_default_compatibility_passed"])
+                    self.assertEqual(report["current_default_refusals_observed"], 2)
+                    self.assertIs(report["historical_plugin_observation_complete"], mutation is None)
                 else:
-                    mutated["results"][0][field].pop(phases[0])
-                self.assertFalse(BASELINE.expired_plugin_refusals(mutated, doc),
-                                 (field, mutation))
+                    self.assertNotIn("historical_plugin_observation_complete", report)
+                if mutation:
+                    self.assertEqual([row["status"] for row in report["results"]], ["harness-error"] * 2)
+                    self.assertTrue(all("historical_plugin_feed" in row for row in report["results"]))
 
-    def test_report_rejects_boolean_as_integer_or_float_as_count(self):
-        doc = {"plugin_aliases": ["atlassian", "context7"]}
-        base = self.report()
-        self.assertTrue(BASELINE.expired_plugin_refusals(base, doc))
-        for field, value in (
-                ("cases_attempted", 2.0),
-                ("passed", False),
-                ("verified_negative_coverage", False)):
-            with self.subTest(field=field):
-                report = copy.deepcopy(base)
-                report[field] = value
-                self.assertFalse(BASELINE.expired_plugin_refusals(report, doc))
-        for field in ("cli_version", "client_version"):
-            with self.subTest(field=field):
-                report = copy.deepcopy(base)
-                report[field]["exit_code"] = False
-                self.assertFalse(BASELINE.expired_plugin_refusals(report, doc))
-        for field, value in (
-                ("index", False),
-                ("native_file_delta", False)):
-            with self.subTest(field=field):
-                report = copy.deepcopy(base)
-                report["results"][0][field] = value
-                self.assertFalse(BASELINE.expired_plugin_refusals(report, doc))
-        for field, value in (("install", True), ("list", False)):
-            with self.subTest(field=field):
-                report = copy.deepcopy(base)
-                report["results"][0][field]["exit_code"] = value
-                self.assertFalse(BASELINE.expired_plugin_refusals(report, doc))
-        for field, value in (("launcher_sources_verified", 1), ("binary_size", float(BASELINE.SIZE))):
-            with self.subTest(field=field):
-                report = copy.deepcopy(base)
-                report["results"][0]["historical_npm_proof"][field] = value
-                self.assertFalse(BASELINE.expired_plugin_refusals(report, doc))
-        for field, value in (
-                ("selected_installations", False),
-                ("selected_bindings", False),
-                ("invalid_rows", False),
-                ("truncated", 0)):
-            with self.subTest(field=field):
-                report = copy.deepcopy(base)
-                report["results"][0]["public_target_states"]["after-add"][field] = value
-                self.assertFalse(BASELINE.expired_plugin_refusals(report, doc))
+    def test_archive_mode_rejects_wrong_client_scope_count_or_host_before_execution(self):
+        live = HistoricalModeTest().load_live()
+        for target, kind, count, system, machine in (
+                ("cursor", "plugin", 2, "linux", "x86_64"), ("codex", "skill", 2, "linux", "x86_64"),
+                ("codex", "plugin", 30, "linux", "x86_64"), ("codex", "plugin", 2, "win32", "x86_64"),
+                ("codex", "plugin", 2, "linux", "aarch64")):
+            with self.subTest(case=(target, kind, count, system, machine)), \
+                    patch("sys.argv", ["audit", "--cli", "/inert", "--target", target, "--kind", kind,
+                        "--limit", str(count), "--report-dir", "/inert", "--acceptance", BASELINE.PLUGIN_ACCEPTANCE]), \
+                    patch.object(live.sys, "platform", system), \
+                    patch.object(live.platform, "machine", return_value=machine), \
+                    patch.object(live, "do_case") as observed, patch("sys.stderr"):
+                with self.assertRaises(SystemExit) as rejected:
+                    live.main()
+                self.assertEqual(rejected.exception.code, 2)
+                observed.assert_not_called()
+
+
+
 class ArchivedPluginFeedTest(unittest.TestCase):
+    def test_real_plugin_orchestration_keeps_feed_provenance_without_skill_observer(self):
+        live = HistoricalModeTest().load_live()
+        fixtures = self.fixtures()
+        for index, source in enumerate(BASELINE.ARCHIVE_SOURCES):
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as temporary:
+                events, observers = [], []
+                pin = fixtures["signed_release_pins"][source]
+                identifier = "00000000-0000-4000-8000-000000000001"
+                registered, native_file = False, None
+                class Observer:
+                    def __init__(self, launcher, environment, project):
+                        self.launcher, self.environment = Path(launcher), environment
+                        self.project, self.home = project, Path(environment["HOME"])
+                        self.proof = {"package": "universal-agent-plugins", "version": "0.1.95",
+                            "commit": BASELINE.COMMIT, "binary_sha256": BASELINE.DIGEST,
+                            "binary_size": BASELINE.SIZE, "launcher_sources_verified": True,
+                            "commands_verified": 0}
+                        observers.append(self)
+                    def after_command(self):
+                        self.proof["commands_verified"] += 1
+                        events.append(("observe", self.proof["commands_verified"]))
+                installed = {"installation_id": identifier, "name": source,
+                    "source": pin["repository"] + "/" + pin["path"],
+                    "directory": {"product_id": source, "recorded_distribution": pin["distribution"],
+                        "recorded_revision": pin["revision"], "recorded_release_sequence": pin["sequence"]},
+                    "clients": [{"client_id": "codex", "scope": "user",
+                        "materialization": "materialized", "activation": "active",
+                        "verification": "installation_verified", "authentication": "not_checked",
+                        "policy": "allowed", "package_revision": {
+                            "distribution_id": pin["distribution"], "resolved_revision": pin["revision"],
+                            "release_sequence": pin["sequence"], "tree_digest": pin["tree_digest"],
+                            "manifest_digest": pin["manifest_digest"]}}]}
+                def invoke(argv, environment, project, *args, **kwargs):
+                    nonlocal registered, native_file
+                    operation = argv[1]
+                    origin = environment.get("AGENTPLUGINS_DIRECTORY_ORIGIN")
+                    events.append(("command", operation))
+                    if operation == "info":
+                        if origin is None:
+                            return self.default()
+                        self.assertEqual(origin, BASELINE.ARCHIVE_ORIGIN)
+                        return self.info(source)
+                    self.assertEqual(origin, BASELINE.ARCHIVE_ORIGIN)
+                    if operation == "add":
+                        if not registered:
+                            native_file = Path(environment["HOME"]) / ".codex/plugins" / (source + ".json")
+                            native_file.parent.mkdir(parents=True)
+                            native_file.write_text(source)
+                        registered = True
+                        document = {"schema_version": 1, "command": "add", "result": "success"}
+                    elif operation == "remove":
+                        self.assertIn("--external-uninstalled", argv)
+                        self.assertFalse(native_file.exists())
+                        registered = False
+                        document = {"schema_version": 1, "command": "remove", "result": "success"}
+                    else:
+                        self.assertEqual(operation, "list")
+                        document = {"schema_version": 1, "command": "list", "result": "success",
+                            "data": {"installations": [copy.deepcopy(installed)] if registered else []}}
+                    return {"exit_code": 0, "timeout": False, "stdout_tail": "", "stderr_tail": "",
+                            "_json": document}
+                def uninstall(identity, home, case, environment, project):
+                    self.assertEqual(identity, source)
+                    self.assertEqual(native_file.read_text(), source)
+                    native_file.unlink()
+                    events.append(("native", "uninstall"))
+                    return {"completed": True, "native_plugin_absent": True, "native_marketplace_absent": True}
+                archive_globals = live.HISTORICAL_CODEX["prepare_plugin_archive"].__globals__
+                with patch.object(live, "call", side_effect=invoke), patch.object(
+                        live, "initialize_codex_plugin_profile", return_value=(None, None)), patch.object(
+                        live, "uninstall_native_codex_plugin", side_effect=uninstall), patch.dict(
+                        live.AGENT_BINARIES, {"codex": "/inert/codex"}), patch.dict(
+                        live.HISTORICAL_CODEX, {"PublishedBaseline": Observer}), patch.dict(
+                        archive_globals, {"utc_now": lambda: BASELINE.instant("2026-11-21T12:43:09Z"),
+                            "archive_cache": lambda *args: self.proof(source)}), patch.dict(
+                        live.HISTORICAL_CODEX, {"historical_add": unittest.mock.Mock(
+                            side_effect=AssertionError("raw Skill observer must not receive a plugin"))}):
+                    row = live.do_case("/inert/npm-launcher", "codex", "plugin", source, index,
+                        Path(temporary) / "run", fixtures["plugin_declared_names"],
+                        fixtures["signed_release_pins"], historical_plugin_archive=True)
+                    live.HISTORICAL_CODEX["historical_add"].assert_not_called()
+                self.assertEqual([value for kind, value in events if kind == "command"],
+                                 ["info", "info", "add", "list", "add", "list", "remove", "list"])
+                self.assertEqual([value for kind, value in events if kind == "observe"], list(range(1, 9)))
+                self.assertLess(events.index(("native", "uninstall")), events.index(("command", "remove")))
+                self.assertEqual(row["historical_npm_proof"]["commands_verified"], 8)
+                self.assertEqual(len(observers), 1)
+                self.assertIsNone(row["skill_path"])
+                self.assertIs(row["historical_add_verified"], False)
+                self.assertIs(row["historical_repeat_add_verified"], False)
+                for key in ("repeat_verified", "removal_verified", "sentinels_preserved", "listed_identity"):
+                    self.assertIs(row[key], True, key)
+                self.assertEqual(row["status"], "historical-archive-lifecycle-observed")
+                self.assertEqual(row["historical_archive_status"], "passed")
+                self.assertEqual(row["native_residuals"], [])
+                self.assertFalse(native_file.exists())
+                self.assertIs(row["post_remove_identity_registered"], False)
+                self.assertTrue(all(row["native_uninstall"][key] for key in (
+                    "completed", "native_plugin_absent", "native_marketplace_absent")))
+                feed = row["historical_plugin_feed"]
+                self.assertTrue(BASELINE.recorded_default_refusal(feed["current_default"]))
+                self.assertEqual(feed["archive"], self.proof(source))
+                self.assertEqual(feed["archive_info"]["exit_code"], 0)
+
     def test_real_plugin_repeat_keeps_skill_path_absent_and_finishes_both_lifecycles(self):
         """Inert processes exercise orchestration; they are not vendor evidence."""
         live = HistoricalModeTest().load_live()
@@ -812,7 +1070,8 @@ class ArchivedPluginFeedTest(unittest.TestCase):
                     def checkpoint(runtime, phase):
                         events.append(("runtime", phase))
                     def evidence(runtime):
-                        return {"observations": runtime.observations}
+                        return {"native_version": "0.153.4", "runtime_semantics_unchanged": True,
+                                "observations": runtime.observations}
 
                 def archive(observer, selected, selected_pin):
                     self.assertEqual(selected, source)
@@ -888,7 +1147,8 @@ class ArchivedPluginFeedTest(unittest.TestCase):
                                  ["info", "info", "add", "list", "add", "list", "remove", "list"])
                 self.assertEqual([entry[1] for entry in events if entry[0] == "provenance"], list(range(1, 9)))
                 self.assertEqual(len([entry for entry in events if entry[0] == "native"]), 2)
-                self.assertEqual(row["status"], "passed")
+                self.assertEqual(row["status"], "historical-archive-lifecycle-observed")
+                self.assertEqual(row["historical_archive_status"], "passed")
                 self.assertIsNone(row["skill_path"])
                 self.assertIsNone(row["codex_public_add_ready"])
                 self.assertIs(row["historical_repeat_add_verified"], False)
@@ -951,19 +1211,21 @@ class ArchivedPluginFeedTest(unittest.TestCase):
         return json.loads((Path(__file__).resolve().parents[1] / "tests/live-install/fixtures.json").read_text())
 
     def default(self):
-        return {"exit_code": 1, "timeout": False, "stdout_tail": "",
-                "stderr_tail": "agentplugins: load signed Directory: directory snapshot is expired: "
-                "expires_at=2026-10-30T20:03:50Z now=2026-11-21T12:43:09Z\n"}
+        error = ("agentplugins: load signed Directory: directory snapshot is expired: "
+                 "expires_at=2026-10-30T20:03:50Z now=2026-11-21T12:43:09Z\n")
+        return {"exit_code": 1, "timeout": False, "stdout_tail": "", "stdout_full": "",
+                "stderr_tail": error, "stderr_full": error}
 
     def info(self, source):
         pin = self.fixtures()["signed_release_pins"][source]
+        document = {"schema_version": 1, "command": "info", "result": "success", "data": {
+            "snapshot_sequence": 48, "snapshot_digest": "sha256:" + BASELINE.ARCHIVE_DIGEST,
+            "selected_distribution": pin["distribution"], "selected_release": {
+                key: pin[field] for key, field in (("repository", "repository"), ("package_path", "path"),
+                    ("resolved_revision", "revision"), ("release_sequence", "sequence"),
+                    ("tree_digest", "tree_digest"), ("manifest_digest", "manifest_digest"))}}}
         return {"exit_code": 0, "timeout": False, "stdout_tail": "bounded public info", "stderr_tail": "",
-            "_json": {"result": "success", "data": {"snapshot_sequence": 48,
-                "snapshot_digest": "sha256:" + BASELINE.ARCHIVE_DIGEST,
-                "selected_distribution": pin["distribution"], "selected_release": {
-                    key: pin[field] for key, field in (("repository", "repository"), ("package_path", "path"),
-                        ("resolved_revision", "revision"), ("release_sequence", "sequence"),
-                        ("tree_digest", "tree_digest"), ("manifest_digest", "manifest_digest"))}}}}
+                "stdout_full": json.dumps(document), "stderr_full": "", "_json": document}
 
     def observer(self, root):
         from types import SimpleNamespace
@@ -985,8 +1247,9 @@ class ArchivedPluginFeedTest(unittest.TestCase):
             with self.subTest(source=source), tempfile.TemporaryDirectory() as temporary:
                 observer = self.observer(Path(temporary))
                 calls = []
-                def call(argv, env, cwd, timeout):
+                def call(argv, env, cwd, timeout, *, capture_full=False):
                     calls.append(dict(env))
+                    self.assertTrue(capture_full)
                     self.assertEqual(argv, [str(observer.launcher), "info", source, "--target", "codex", "--format", "json"])
                     self.assertEqual(cwd, observer.project)
                     return self.default() if len(calls) == 1 else self.info(source)
@@ -1008,7 +1271,7 @@ class ArchivedPluginFeedTest(unittest.TestCase):
                 observer = self.observer(Path(temporary))
                 with patch.object(BASELINE, "utc_now", return_value=BASELINE.instant("2026-11-21T12:43:09Z")):
                     calls = []
-                    def call(*args): calls.append(True); return {**self.default(), **change}
+                    def call(*args, **kwargs): calls.append(True); return {**self.default(), **change}
                     with self.assertRaises(BASELINE.ArchiveUnavailable) as refused:
                         BASELINE.prepare_plugin_archive(observer, call, "atlassian",
                             self.fixtures()["signed_release_pins"]["atlassian"])
@@ -1035,7 +1298,7 @@ class ArchivedPluginFeedTest(unittest.TestCase):
                 with patch.object(BASELINE, "utc_now", return_value=BASELINE.instant("2026-11-21T12:43:09Z")), \
                      patch.object(BASELINE, "archive_cache", side_effect=ValueError("invalid cache")):
                     with self.assertRaises(BASELINE.ArchiveUnavailable) as refused:
-                        BASELINE.prepare_plugin_archive(observer, lambda *a: next(results), "atlassian",
+                        BASELINE.prepare_plugin_archive(observer, lambda *a, **kwargs: next(results), "atlassian",
                             self.fixtures()["signed_release_pins"]["atlassian"])
                 self.assertTrue(BASELINE.recorded_default_refusal(refused.exception.observation["current_default"]))
 
@@ -1078,22 +1341,35 @@ class ArchivedPluginFeedTest(unittest.TestCase):
     def report(self):
         rows = []
         for index, source in enumerate(BASELINE.ARCHIVE_SOURCES):
-            row = {"index": index, "source": source, "identity": source, "kind": "plugin", "target": "codex", "status": "passed",
-                "historical_npm_proof": {"package": "universal-agent-plugins", "version": "0.1.95", "commit": BASELINE.COMMIT,
-                    "binary_sha256": BASELINE.DIGEST, "binary_size": BASELINE.SIZE, "launcher_sources_verified": True, "commands_verified": 8},
-                "historical_plugin_feed": {"archive": self.proof(source), "archive_info": {"exit_code": 0, "timeout": False, "stderr_tail": ""},
-                    "current_default": {"status": "current-default-compatibility-failed", "origin": BASELINE.DEFAULT_ORIGIN,
-                        "compatibility_passed": False, "native_passed": False, "started_at": "2026-11-21T12:43:09Z",
-                        "ended_at": "2026-11-21T12:43:10Z", "observation": self.default()}},
-                "native_uninstall": {"completed": True, "native_plugin_absent": True, "native_marketplace_absent": True}}
-            row.update(dict.fromkeys(("repeat_verified", "removal_verified", "sentinels_preserved", "listed_identity", "post_list_schema_valid"), True))
-            row.update(dict.fromkeys(("failed_install_registered", "failed_install_residue", "post_remove_identity_registered"), False))
-            row.update({name: {"exit_code": 0, "timeout": False} for name in ("install", "list", "repeat_add", "repeat_list", "cleanup", "post_remove_list")})
+            row = {"index": index, "source": source, "identity": source, "kind": "plugin", "target": "codex",
+                   "status": "historical-archive-lifecycle-observed", "historical_archive_status": "passed",
+                   "historical_npm_proof": {"package": "universal-agent-plugins", "version": "0.1.95", "commit": BASELINE.COMMIT,
+                       "binary_sha256": BASELINE.DIGEST, "binary_size": BASELINE.SIZE,
+                       "launcher_sources_verified": True, "commands_verified": 8},
+                   "historical_plugin_feed": {"archive": self.proof(source),
+                       "archive_info": {**BASELINE.bounded_command(self.info(source)), "complete_output_verified": True},
+                       "current_default": {"status": "current-default-compatibility-failed", "origin": BASELINE.DEFAULT_ORIGIN,
+                           "compatibility_passed": False, "native_passed": False, "complete_output_verified": True,
+                           "started_at": "2026-11-21T12:43:09Z", "ended_at": "2026-11-21T12:43:10Z",
+                           "observation": self.default()}},
+                   "matched_installation_ids": ["id-" + source], "repeat_installation_ids": ["id-" + source],
+                   "native_residuals": [], "native_uninstall": {"completed": True, "native_plugin_absent": True,
+                       "native_marketplace_absent": True},
+                   "codex_plugin_sqlite_proof": {"native_version": "0.153.4", "runtime_semantics_unchanged": True,
+                       "observations": [{"phase": "after-public-command", "runtime_files_fully_read": {}}]}}
+            for key in ("repeat_verified", "repeat_native_unchanged", "repeat_lock_unchanged", "removal_verified",
+                        "sentinels_preserved", "listed_identity", "post_list_schema_valid"):
+                row[key] = True
+            for key in ("failed_install_registered", "failed_install_residue", "post_remove_identity_registered"):
+                row[key] = False
+            for phase in ("install", "list", "repeat_add", "repeat_list", "cleanup", "post_remove_list"):
+                row[phase] = {"exit_code": 0, "timeout": False}
             rows.append(row)
-        return {"acceptance": BASELINE.PLUGIN_ACCEPTANCE, "target": "codex", "kind": "plugin", "platform": "linux", "architecture": "x86_64",
-            "cli_version": {"status": "reported", "value": "agentplugins 0.1.95", "exit_code": 0},
-            "client_version": {"status": "reported", "value": "codex-cli 0.153.4", "exit_code": 0},
-            "full_coverage": False, "source_selection_complete": False, "cases_attempted": 2, "passed": 2, "results": rows}
+        return {"acceptance": BASELINE.PLUGIN_ACCEPTANCE, "target": "codex", "kind": "plugin",
+                "platform": "linux", "architecture": "x86_64", "cases_attempted": 2, "passed": 0,
+                "verified_negative_coverage": 0, "full_coverage": False, "source_selection_complete": False,
+                "cli_version": {"status": "reported", "value": "agentplugins 0.1.95", "exit_code": 0},
+                "client_version": {"status": "reported", "value": "codex-cli 0.153.4", "exit_code": 0}, "results": rows}
 
     def test_summary_keeps_current_default_nonpass_and_actual_archive_counts(self):
         self.assertIsNone(BASELINE.plugin_summary({"results": []}, self.fixtures())["current_default_compatibility_passed"])
@@ -1117,6 +1393,7 @@ class ArchivedPluginFeedTest(unittest.TestCase):
         changed = copy.deepcopy(report)
         changed["results"][0]["historical_plugin_feed"]["archive"]["release_pin"]["sequence"] = True
         self.assertFalse(BASELINE.plugin_summary(changed, self.fixtures())["historical_plugin_observation_complete"])
+
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ package agentpluginscli
 import (
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"io/fs"
 	"net"
@@ -89,17 +90,36 @@ func environmentFailureKind(err error) failureKind {
 	// permission case: an unexecutable binary is not a write problem.
 	case errors.Is(err, exec.ErrNotFound), errors.As(err, &execErr):
 		return failureAgentMissing
-	case errors.Is(err, fs.ErrPermission):
-		return failurePermission
-	case errors.As(err, &opErr) && !tlsAlert(opErr, err), errors.As(err, &dnsErr):
-		// Only connection-level causes. TLS, URL syntax and other errors that
-		// merely implement net.Error stay generic, and a timeout is a timeout.
+	case errors.As(err, &opErr), errors.As(err, &dnsErr):
+		// Network-shaped failures are not automatically connectivity defects:
+		// socket permission and wrapped certificate/TLS errors stay generic.
 		if timeoutCause(err) {
 			return failureTimeout
 		}
+		if errors.Is(err, fs.ErrPermission) || certificateValidationFailure(err) {
+			return failureUnknown
+		}
+		if opErr != nil && tlsAlert(opErr, err) {
+			return failureUnknown
+		}
 		return failureNetwork
+	case errors.Is(err, fs.ErrPermission):
+		return failurePermission
 	}
 	return failureUnknown
+}
+
+// Certificate validation errors may occur inside net.OpError. They are not
+// evidence that the network is unreachable, even when a dial failed.
+func certificateValidationFailure(err error) bool {
+	var (
+		unknownAuthority x509.UnknownAuthorityError
+		invalid          x509.CertificateInvalidError
+		hostname         x509.HostnameError
+		roots            x509.SystemRootsError
+	)
+	return errors.As(err, &unknownAuthority) || errors.As(err, &invalid) ||
+		errors.As(err, &hostname) || errors.As(err, &roots)
 }
 
 // tlsAlert reports a TLS failure that surfaces as a net.OpError: an alert sent
@@ -132,6 +152,9 @@ type installFailure struct {
 	Next      string
 	Retryable bool
 	Detail    string
+
+	// Keep the run-wide stop policy when a binding's displayed kind becomes SKIPPED.
+	stopsNamespaceRetry bool
 }
 
 // describeBindingFailure explains why one binding did not succeed. A binding
@@ -150,6 +173,7 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 		}
 	}
 	cause := failure.Kind
+	failure.stopsNamespaceRetry = cause == failureProcessCleanup || cause == failureRecovery
 	if outcome.Status == environment.BindingNotAttempted && cause != failureProcessCleanup {
 		failure.Kind = failureSkipped
 	}
@@ -158,6 +182,7 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 		// A skipped agent is only worth retrying when what stopped the run can be fixed by retrying.
 		_, _, failure.Retryable = applyFailureWording(cause)
 	}
+	explainRetainedRevision(&failure, cause, outcome.Err)
 	return &failure
 }
 
@@ -166,7 +191,21 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 func describeSyncFailure(err error) *installFailure {
 	failure := installFailure{Kind: failureKindOf(err), Detail: errorText(err)}
 	failure.Summary, failure.Next, failure.Retryable = applyFailureWording(failure.Kind)
+	explainRetainedRevision(&failure, failure.Kind, err)
 	return &failure
+}
+
+const retainedRevisionSummary = "This Directory installation has no installed targets."
+const retainedRevisionGuidance = "Replacing its recorded release through add is not supported, and update requires an installed target. The recorded revision is kept."
+
+func explainRetainedRevision(failure *installFailure, cause failureKind, err error) {
+	if cause != failureUpdateRequired || !errors.Is(err, domain.ErrRetainedRevisionChange) {
+		return
+	}
+	if failure.Kind != failureSkipped {
+		failure.Summary = retainedRevisionSummary
+	}
+	failure.Next, failure.Retryable = retainedRevisionGuidance, false
 }
 
 func failureKindOfOutcome(outcome installer.Outcome) failureKind {
@@ -186,7 +225,7 @@ func applyFailureWording(kind failureKind) (summary, next string, retryable bool
 	case failureProcessCleanup:
 		return "The agent's process cleanup could not be confirmed.", "Confirm the agent's processes have stopped before starting another installation.", false
 	case failureRecovery:
-		return "An earlier installation was interrupted and needs recovery first.", "Run `agentplugins doctor`, follow its steps, then try again.", false
+		return "The installation needs recovery before more changes.", "Run `agentplugins doctor`, follow its steps, then try again.", false
 	case failureSecurityBlocked:
 		return "The automated security check blocked this item.", "Review the findings before installing it.", false
 	case failureForeignTarget:
@@ -218,7 +257,7 @@ func applyFailureWording(kind failureKind) (summary, next string, retryable bool
 	case failureSkipped:
 		return "Not attempted because an earlier problem stopped the installation.", "Retry this agent once the earlier problem is resolved.", true
 	}
-	return "The installation did not complete for this agent.", "Retry, or hand the technical log to an agent to diagnose.", true
+	return "The installation did not complete for this agent.", "Retry, or ask an agent to diagnose the per-agent results and failure codes.", true
 }
 
 // installFailureWithCause keeps a classifiable cause without putting its

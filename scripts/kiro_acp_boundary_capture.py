@@ -293,6 +293,8 @@ def admit_complete_exchange(report, identity, sent, received):
             if not isinstance(row["method"], str) or not row["method"] or "result" in row or "error" in row:
                 raise ValueError("malformed complete ACP server message")
             if "id" in row:
+                if type(row["id"]) not in (int, float, str):
+                    raise ValueError("malformed complete ACP server request identity")
                 stop = phase + "-server-request-unanswered"
             continue
         if (type(row.get("id")) is not int or row["id"] != expected_id

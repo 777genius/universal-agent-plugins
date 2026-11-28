@@ -283,9 +283,9 @@ class GrokProfileWiringTests(unittest.TestCase):
         defaults = '["cursor","kiro","windsurf","grok","chatgpt"]'
         pretrusted = '[{"target":"grok","kind":"skill","project_profile":"owner-pretrusted"}]'
         self.assertEqual(matrix["target"],
-                         "${{ fromJSON(needs.changes.outputs.remaining_clients || '" + defaults + "') }}")
+                         "${{ fromJSON(needs.changes.result == 'success' && needs.changes.outputs.remaining_clients || '" + defaults + "') }}")
         self.assertEqual(matrix["include"],
-                         "${{ fromJSON(contains(fromJSON(needs.changes.outputs.remaining_clients || '"
+                         "${{ fromJSON(contains(fromJSON(needs.changes.result == 'success' && needs.changes.outputs.remaining_clients || '"
                          + defaults + "'), 'grok') && '" + pretrusted + "' || '[]') }}")
         self.assertEqual(matrix["kind"], ["plugin", "skill"])
         self.assertEqual(matrix["project_profile"], ["cold"])
@@ -323,13 +323,12 @@ class GrokProfileWiringTests(unittest.TestCase):
         native = live["jobs"]["real-native-cli-matrix"]
         self.assertNotIn("include", native["strategy"]["matrix"])
         pi_plugin = "matrix.target == 'pi' && matrix.kind == 'plugin'"
-        self.assertIn(pi_plugin + " && 'installation' || 'native'", native["name"])
-        lifecycle = next(step for step in native["steps"]
-                         if step.get("name") == "Verify the selected installation lifecycle contract")
-        self.assertEqual(lifecycle["if"], "${{ " + pi_plugin + " }}")
-        run = next(step for step in native["steps"] if "AUDIT_ACCEPTANCE" in step.get("env", {}))
-        self.assertEqual(run["env"]["AUDIT_ACCEPTANCE"],
-                         "${{ " + pi_plugin + " && 'pi-installation' || 'native' }}")
+        # The newer main authority independently proves native registration;
+        # this additive Grok scenario must not replace it with installation-only evidence.
+        self.assertIn(pi_plugin + " && 'native registration'", native["name"])
+        commands = "\n".join(str(step.get("run", "")) for step in native["steps"])
+        self.assertIn("acceptance=pi-plugin-native-registration", commands)
+
 
 
 if __name__ == "__main__":

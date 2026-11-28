@@ -2,6 +2,7 @@ package agentpluginscli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -52,6 +53,7 @@ type updateAllSession struct {
 	result          updateAllResult
 	preparedItems   []preparedUpdateAllItem
 	preflightFailed bool
+	preflightCauses []error
 	bundle          directoryv1.VerifiedBundle
 	bundleOK        bool
 	detected        map[domain.ClientID]domain.DetectedClient
@@ -151,6 +153,7 @@ func (session *updateAllSession) cleanupPrepared() {
 func (session *updateAllSession) preflightAll() error {
 	if err := session.prepareSaved(); err != nil {
 		session.preflightFailed = true
+		session.preflightCauses = append(session.preflightCauses, err)
 		session.result.Failed++
 		session.result.Installations = append(session.result.Installations, updateAllInstallation{Name: "saved environment", Saved: true, Status: "preflight_failed", Reason: err.Error()})
 	}
@@ -160,14 +163,21 @@ func (session *updateAllSession) preflightAll() error {
 	if !session.preflightFailed {
 		if err := session.checkPrepared(); err != nil {
 			session.preflightFailed = true
+			session.preflightCauses = append(session.preflightCauses, err)
 			session.result.Failed++
 			session.result.Installations = append(session.result.Installations, updateAllInstallation{Name: "batch", Status: "preflight_failed", Reason: err.Error()})
 		}
 	}
 	if session.preflightFailed {
 		session.result.Status = "preflight_failed"
-		_ = renderUpdateAll(session.cmd, session.opts, session.result)
-		return fmt.Errorf("update --all preflight failed; no installation was changed")
+		renderErr := renderUpdateAll(session.cmd, session.opts, session.result)
+		return installFailureWithCause{
+			summary: "update --all preflight failed; no installation was changed",
+			// This batch owns the attempted result, including a partial write.
+			cause: &declaredInstallResultError{cause: errors.Join(
+				errors.Join(session.preflightCauses...), installOutputError(renderErr),
+			)},
+		}
 	}
 	return nil
 }
@@ -215,7 +225,28 @@ func (session *updateAllSession) classifyInstallation(installation domain.Instal
 		session.recordSkipCurrent(prepared, &item)
 		return
 	}
+	if err := session.authorizePrepared(prepared); err != nil {
+		session.recordPreflightFailure(&item, prepared, err)
+		return
+	}
 	session.recordPlanned(installation, prepared, &item)
+}
+
+// Keep the batch response as the sole JSON owner while reusing the ordinary
+// security decision with the original input, context and human output channels.
+func (session *updateAllSession) authorizePrepared(prepared *preparedUpdateMany) error {
+	for index := range prepared.result.Targets {
+		prepared.result.Targets[index].Output.Security = prepared.loaded.security
+	}
+	command := session.cmd
+	if session.opts.format == "json" {
+		command = &cobra.Command{Use: session.cmd.Name()}
+		command.SetContext(session.cmd.Context())
+		command.SetIn(session.cmd.InOrStdin())
+		command.SetOut(io.Discard)
+		command.SetErr(session.cmd.ErrOrStderr())
+	}
+	return authorizeSecurityAssessment(command, session.app, session.opts, &prepared.loaded)
 }
 
 func (session *updateAllSession) skipDirectoryStatus(installation domain.Installation, item *updateAllInstallation) bool {
@@ -223,22 +254,21 @@ func (session *updateAllSession) skipDirectoryStatus(installation domain.Install
 		return false
 	}
 	status := inspectOutdatedInstallation(session.bundle, session.bundleOK, session.detected, session.detectionErr, session.app.Version, installation, session.opts.scope)
-	switch status.Status {
-	case "current":
-		item.Status, item.Reason = "skipped", status.Reason
-		session.result.Skipped++
-		return true
-	case "blocked", "unknown":
-		item.Status, item.Reason = "preflight_failed", status.Reason
-		session.result.Failed++
-		session.preflightFailed = true
-		return true
+	if status.Status != "blocked" && status.Status != "unknown" {
+		return false
 	}
-	return false
+	item.Status, item.Reason = "preflight_failed", status.Reason
+	session.result.Failed++
+	session.preflightFailed = true
+	if status.Status == "unknown" && session.bundleOK && session.detectionErr != nil {
+		session.preflightCauses = append(session.preflightCauses, session.detectionErr)
+	}
+	return true
 }
 
 func (session *updateAllSession) recordPreflightFailure(item *updateAllInstallation, prepared *preparedUpdateMany, prepareErr error) {
 	item.Status, item.Reason = "preflight_failed", prepareErr.Error()
+	session.preflightCauses = append(session.preflightCauses, prepareErr)
 	if prepared != nil {
 		plan := prepared.result
 		item.Plan = &plan
@@ -273,35 +303,43 @@ func (session *updateAllSession) applyAll() error {
 	if err := session.applySaved(); err != nil {
 		session.recordSavedPreApplyFailure()
 		markUnattemptedUpdateAll(&session.result, session.preparedItems, 0)
-		_ = renderUpdateAll(session.cmd, session.opts, session.result)
-		return err
+		renderErr := renderUpdateAll(session.cmd, session.opts, session.result)
+		return errors.Join(humanInstallApplyError(session.opts.format, session.opts.installResult, err), installOutputError(renderErr))
 	}
 	for index := range session.preparedItems {
 		item := &session.preparedItems[index]
 		if err := checkPreparedImperativeUpdate(session.ctx, item.prepared); err != nil {
-			view := &session.result.Installations[item.resultIndex]
-			view.Status, view.Reason = "apply_failed", err.Error()
-			session.result.Failed++
-			session.result.Status = "partial_failure"
-			markUnattemptedUpdateAll(&session.result, session.preparedItems, index+1)
-			_ = renderUpdateAll(session.cmd, session.opts, session.result)
-			return err
+			return session.failImperativeUpdate(index, nil, err)
 		}
 		applied, applyErr := applyPreparedUpdate(session.ctx, item.prepared)
 		view := &session.result.Installations[item.resultIndex]
 		view.Plan = &applied
 		if applyErr != nil {
-			view.Status, view.Reason = "apply_failed", applyErr.Error()
-			session.result.Failed++
-			session.result.Status = "partial_failure"
-			markUnattemptedUpdateAll(&session.result, session.preparedItems, index+1)
-			_ = renderUpdateAll(session.cmd, session.opts, session.result)
-			return applyErr
+			return session.failImperativeUpdate(index, &applied, applyErr)
 		}
-		view.Status = "updated"
-		session.result.Updated++
+		if selectedUpdatesUnchanged(applied) {
+			view.Status, view.Reason = "skipped", "installed package and every selected target are current"
+			session.result.Skipped++
+		} else {
+			view.Status = "updated"
+			session.result.Updated++
+		}
 	}
 	return renderUpdateAll(session.cmd, session.opts, session.result)
+}
+
+func selectedUpdatesUnchanged(applied updateMultiResult) bool {
+	selected := false
+	for _, target := range applied.Targets {
+		if !target.Selected {
+			continue
+		}
+		selected = true
+		if !target.Output.Result.NoChange || target.Output.Result.Mutated {
+			return false
+		}
+	}
+	return selected
 }
 
 func markUnattemptedUpdateAll(result *updateAllResult, prepared []preparedUpdateAllItem, start int) {
@@ -353,7 +391,10 @@ func renderUpdateAll(cmd *cobra.Command, opts *options, result updateAllResult) 
 		}
 		return writeJSONResult(cmd.OutOrStdout(), "update", overall, result)
 	}
-	return renderUpdateAllHuman(cmd.OutOrStdout(), result)
+	if err := renderUpdateAllHuman(cmd.OutOrStdout(), updateAllHumanFailureResult(result, opts.installResult)); err != nil {
+		return installOutputError(err)
+	}
+	return renderInstallAttention(cmd, opts)
 }
 
 func renderUpdateAllHuman(writer io.Writer, result updateAllResult) error {

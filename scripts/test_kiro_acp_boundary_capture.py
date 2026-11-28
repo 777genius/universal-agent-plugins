@@ -185,6 +185,13 @@ class KiroACPBoundaryContracts(unittest.TestCase):
                 self.stream(past_stop, "stdout", wire + json.dumps(notice).encode() + b"\n")
                 with self.assertRaises(ValueError):
                     capture.admit_report(capture.MARKER + json.dumps(past_stop).encode() + b"\n", identity, service)
+                if "method" in terminal and "id" in terminal:
+                    for invalid_id in (True, False, None, {}, []):
+                        broken = dict(report)
+                        wrong = [*records[:-1], {**terminal, "id": invalid_id}]
+                        self.stream(broken, "stdout", b"".join(json.dumps(row).encode() + b"\n" for row in wrong))
+                        with self.assertRaises(ValueError):
+                            capture.admit_report(capture.MARKER + json.dumps(broken).encode() + b"\n", identity, service)
                 if phase == "session-new":
                     for changed in ({**session, "params": {"cwd": original["cwd"], "mcpServers": [{}]}},
                                     {**session, "params": {"cwd": "/foreign", "mcpServers": []}},

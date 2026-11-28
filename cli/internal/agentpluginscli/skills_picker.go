@@ -18,6 +18,9 @@ import (
 type SkillsPickerRequest struct {
 	Input, Ref, Path string
 	PathSet          bool
+	// Explicit CLI targets are known before remote catalog discovery.
+	// A public picker without selected targets still checks source authority.
+	TargetIDs []string
 }
 
 type skillsCatalogSession struct {
@@ -42,10 +45,12 @@ func (app App) skillSourceAcquirer(scratch string) (skillsource.Acquirer, error)
 		a = *value
 	case skillsource.Acquirer:
 		value.TempRoot = scratch
+		value.NativeGit = true
 		return value, nil
 	case *skillsource.Acquirer:
 		acquirer := *value
 		acquirer.TempRoot = scratch
+		acquirer.NativeGit = true
 		return acquirer, nil
 	case interface {
 		SkillsAcquirer(string) skillsource.Acquirer
@@ -55,12 +60,33 @@ func (app App) skillSourceAcquirer(scratch string) (skillsource.Acquirer, error)
 		return skillsource.Acquirer{}, errors.New("source acquisition does not support raw Skills")
 	}
 	a.TempRoot = scratch
-	return skillsource.Acquirer{Acquirer: a}, nil
+	return skillsource.Acquirer{Acquirer: a, NativeGit: true}, nil
 }
 
 func (app App) openSkillsCatalog(ctx context.Context, input SkillsPickerRequest) (*skillsCatalogSession, error) {
+	return app.openSkillsCatalogWithAdmission(ctx, input, true)
+}
+
+// Read-only listing can inspect even a source that current install policy
+// refuses. Only the install/picker entrypoints admit sources before fetch.
+func (app App) openSkillsCatalogReadOnly(ctx context.Context, input SkillsPickerRequest) (*skillsCatalogSession, error) {
+	return app.openSkillsCatalogWithAdmission(ctx, input, false)
+}
+
+func (app App) openSkillsCatalogWithAdmission(ctx context.Context, input SkillsPickerRequest, install bool) (*skillsCatalogSession, error) {
 	if err := app.checkSkillsContext(nil); err != nil {
 		return nil, err
+	}
+	// Known Git authority and original pin intent are available without fetching
+	// refs or cloning. Reject a denied source before any picker acquisition.
+	if install && app.InstallationPolicy != nil {
+		requested, err := skillsource.RequestedGitIntent(input.Input, input.Ref)
+		if err != nil {
+			return nil, err
+		}
+		if err := app.checkEnterpriseGitTargets(ctx, requested, input.TargetIDs); err != nil {
+			return nil, err
+		}
 	}
 	scratch, err := os.MkdirTemp("", "agentplugins-skills-")
 	if err != nil {
@@ -114,7 +140,7 @@ func (app App) StartSkillsPicker(ctx context.Context, input SkillsPickerRequest)
 		return nil, err
 	}
 	revision := session.source.Commit
-	server, err := skillspicker.Start(ctx, skillspicker.Options{Source: skillspicker.Source{Repository: session.source.Repository, SourceRevision: &revision, Scope: session.source.RequestedPath}, Callbacks: session.callbacks(), OnClose: session.cleanup})
+	server, err := skillspicker.Start(ctx, skillspicker.Options{Source: skillspicker.Source{Repository: session.source.Location(), SourceRevision: &revision, Scope: session.source.RequestedPath}, Callbacks: session.callbacks(), OnClose: session.cleanup})
 	if err != nil {
 		session.cleanup()
 		return nil, err

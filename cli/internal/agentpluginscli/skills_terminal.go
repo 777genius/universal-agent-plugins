@@ -17,8 +17,8 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
 
-func runSkillsTerminal(cmd *cobra.Command, app App, opts *options, s *skillsCatalogSession, names []string, interactive, yes bool) error {
-	candidates, err := selectSkillsTerminal(cmd, opts, s, names, interactive)
+func runSkillsTerminal(cmd *cobra.Command, app App, opts *options, s *skillsCatalogSession, names []string, interactive, yes, all bool) error {
+	candidates, err := selectSkillsTerminal(cmd, opts, s, names, interactive, all)
 	if err != nil {
 		return err
 	}
@@ -68,7 +68,7 @@ func (s *skillsCatalogSession) exactTerminalCandidate(ctx context.Context, names
 	}
 	return &candidate, nil
 }
-func selectSkillsTerminal(cmd *cobra.Command, opts *options, s *skillsCatalogSession, names []string, interactive bool) ([]skillsource.Candidate, error) {
+func selectSkillsTerminal(cmd *cobra.Command, opts *options, s *skillsCatalogSession, names []string, interactive, all bool) ([]skillsource.Candidate, error) {
 	candidate, err := s.exactTerminalCandidate(cmd.Context(), names)
 	if err != nil {
 		var issue skillsSelectionError
@@ -80,44 +80,24 @@ func selectSkillsTerminal(cmd *cobra.Command, opts *options, s *skillsCatalogSes
 	if candidate != nil {
 		return []skillsource.Candidate{*candidate}, nil
 	}
+	// Full collection selection must scan category scopes, not the exact-folder shortcut.
+	if all && !s.source.ExactPath {
+		s.mu.Lock()
+		s.scanned = true
+		s.mu.Unlock()
+	}
 	stop := startCommandActivity(cmd, s.app, opts, "Scanning Skills catalog")
 	catalog, err := s.scan(cmd.Context(), s.source.RequestedPath)
 	stop()
 	if err != nil {
 		return nil, err
 	}
-	if len(names) > 0 {
-		return selectNamedSkills(cmd, opts, s, catalog, names)
-	}
-	if !interactive {
-		return nil, skillsMissingSelection(cmd, opts, "SELECTION_REQUIRED", "Use --skill or --path with --target in a non-interactive session", catalog.Candidates)
-	}
-	return promptSkillsCatalog(cmd, s, catalog, opts)
+	return selectSkillCandidates(cmd, s.app, opts, catalog, s.candidates, names, all, interactive)
 }
 func selectNamedSkills(cmd *cobra.Command, opts *options, s *skillsCatalogSession, catalog skillspicker.Catalog, names []string) ([]skillsource.Candidate, error) {
-	if !catalog.Complete {
-		return nil, skillsMissingSelection(cmd, opts, "CATALOG_INCOMPLETE", "The catalog is incomplete; narrow the source with an exact --path", catalog.Candidates)
-	}
-	candidates := []skillsource.Candidate{}
-	seen := map[string]bool{}
-	for _, name := range names {
-		if name == "" || seen[name] {
-			return nil, skillsMissingSelection(cmd, opts, "INVALID_SELECTION", "--skill requires unique non-empty exact names", []skillspicker.Candidate{})
-		}
-		seen[name] = true
-		matches := []skillsource.Candidate{}
-		for _, candidate := range s.candidates {
-			if candidate.Name == name {
-				matches = append(matches, candidate)
-			}
-		}
-		if issue := namedSkillIssue(name, matches, catalog.Candidates); issue != nil {
-			return nil, emitSkillsSelectionIssue(cmd, opts, *issue)
-		}
-		candidates = append(candidates, matches[0])
-	}
-	return candidates, nil
+	return selectSkillCandidates(cmd, s.app, opts, catalog, s.candidates, names, false, false)
 }
+
 func numberedSkillSelection(line string, available []skillsource.Candidate) ([]skillsource.Candidate, error) {
 	result := []skillsource.Candidate{}
 	seen := map[int]bool{}
@@ -149,12 +129,12 @@ func skillsTerminalTargets(cmd *cobra.Command, app App, opts *options, interacti
 	if err != nil {
 		return nil, err
 	}
-	request := prompt.TargetSelectionRequest{}
-	for _, target := range choices {
-		if target.Available {
-			request.Choices = append(request.Choices, prompt.TargetChoice{ID: domain.ClientID(target.Id), Label: target.Label})
-			request.DefaultIDs = append(request.DefaultIDs, domain.ClientID(target.Id))
+	request := skillsTargetSelectionRequest(choices)
+	if len(request.Choices) == 0 {
+		if _, err := fmt.Fprint(&planWriter{writer: reviewWriter(cmd, app)}, prompt.SkippedClientsNotice(request.Skipped)); err != nil {
+			return nil, err
 		}
+		return nil, errors.New("no eligible detected agent; install or configure a supported agent, then retry with --target <agent>")
 	}
 	selected, err := app.Prompter.SelectTargets(cmd.Context(), request)
 	if err != nil {
@@ -168,21 +148,16 @@ func runSkillsReviewedPlan(cmd *cobra.Command, app App, opts *options, prepared 
 	if opts.format == "json" && opts.dryRun {
 		return renderSkillsDryRun(cmd, review)
 	}
-	if confirm {
+	if confirm && !opts.dryRun {
 		var err error
 		app, err = withPrompter(cmd, app, opts)
 		if err != nil {
 			return err
 		}
 	}
-	richReview := false
-	if rich, ok := app.Prompter.(interface{ RichReview() bool }); ok {
-		richReview = confirm && !opts.plain && opts.format == "human" && rich.RichReview()
-	}
-	if opts.format != "json" && !richReview {
-		if err := renderHumanSkillsReview(cmd, review); err != nil {
-			return err
-		}
+	richReview := skillsUsesRichReview(app, opts, confirm)
+	if err := renderSkillsTerminalReview(cmd, app, opts, review, confirm, richReview); err != nil {
+		return err
 	}
 	if opts.dryRun {
 		return nil
@@ -193,17 +168,39 @@ func runSkillsReviewedPlan(cmd *cobra.Command, app App, opts *options, prepared 
 			return err
 		}
 		if !accepted {
-			_, err = fmt.Fprintln(cmd.OutOrStdout(), "Installation canceled. No changes applied.")
+			_, err = fmt.Fprintln(&planWriter{writer: reviewWriter(cmd, app)}, "Installation canceled. No changes applied.")
 			return err
 		}
 		if opts.format == "human" {
-			if _, err := fmt.Fprintln(&planWriter{writer: cmd.OutOrStdout()}, "\nSkills installation confirmed."); err != nil {
+			if _, err := fmt.Fprintln(&planWriter{writer: reviewWriter(cmd, app)}, "\nSkills installation confirmed."); err != nil {
 				return err
 			}
 		}
 	}
 	return applySkillsWithRecovery(cmd, app, opts, prepared, confirm && opts.format != "json")
 }
+
+// Rich review is a consent surface. Dry runs always render their plan data to
+// stdout, even when a rich interaction host was resolved for earlier choices.
+func skillsUsesRichReview(app App, opts *options, confirm bool) bool {
+	if !confirm || opts.dryRun || opts.plain || opts.format != "human" {
+		return false
+	}
+	rich, ok := app.Prompter.(interface{ RichReview() bool })
+	return ok && rich.RichReview()
+}
+
+func renderSkillsTerminalReview(cmd *cobra.Command, app App, opts *options, review skillspicker.Plan, confirm, rich bool) error {
+	if opts.format == "json" || rich {
+		return nil
+	}
+	writer := cmd.OutOrStdout()
+	if confirm && !opts.dryRun {
+		writer = reviewWriter(cmd, app)
+	}
+	return renderHumanSkillsReviewTo(writer, review)
+}
+
 func confirmSkillsReview(cmd *cobra.Command, app App, review skillspicker.Plan, rich bool) (bool, error) {
 	request := prompt.ConfirmationRequest{Title: "Install these Skills?", Default: true}
 	if rich {
@@ -211,7 +208,7 @@ func confirmSkillsReview(cmd *cobra.Command, app App, review skillspicker.Plan, 
 	}
 	answer, err := app.Prompter.Confirm(cmd.Context(), request)
 	if errors.Is(err, prompt.ErrReviewTooLarge) {
-		if err := renderHumanSkillsReview(cmd, review); err != nil {
+		if err := renderHumanSkillsReviewTo(reviewWriter(cmd, app), review); err != nil {
 			return false, err
 		}
 		answer, err = app.Prompter.Confirm(cmd.Context(), prompt.ConfirmationRequest{Title: "Install the reviewed Skills?", Default: true})

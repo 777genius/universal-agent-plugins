@@ -12,6 +12,40 @@ import time
 _FILES = run_path(str(Path(__file__).with_name("native_client_project_artifacts.py")))
 
 
+def _npm_log_facts(body):
+    """Recognize fixed records, never evidence of writer closure or liveness.
+
+    Format: npm CLI 11.19.1 lib/utils/{log-file,format,timers}.js and
+    lib/cli/exit-handler.js. Each physical line has an index/level/title prefix;
+    timing records are optional. Ignore incomplete lines and unknown formats.
+    """
+    phases = ("npm", "npm-ci:rm", "reify", "reify:unpack", "reify:build",
+              "build:link", "reify:save")
+    completed = set()
+    exit_code = None
+    observed = conflicting = False
+    for line in body.split(b"\n")[:-1]:
+        if line.endswith(b"\r"):
+            line = line[:-1]
+        match = re.fullmatch(rb"[0-9]{1,10} verbose exit (-?(?:0|[1-9][0-9]{0,9}))", line)
+        if match:
+            code = int(match[1])
+            if -(1 << 31) <= code < 1 << 32:
+                conflicting |= observed and exit_code != code
+                exit_code = code
+                observed = True
+            continue
+        match = re.fullmatch(rb"[0-9]{1,10} timing ([a-zA-Z0-9:-]{1,32}) Completed in [0-9]{1,10}ms", line)
+        if match:
+            phase = match[1].decode("ascii")
+            if phase in phases:
+                completed.add(phase)
+    return {"terminal_exit_observed": observed,
+            "terminal_exit_code": exit_code if not conflicting else None,
+            "terminal_exit_conflicting": conflicting,
+            "timing_completed": [phase for phase in phases if phase in completed]}
+
+
 def _unique(pairs):
     result = {}
     for key, value in pairs:
@@ -95,7 +129,10 @@ def collect(case):
             body = read(path)
         except FileNotFoundError:
             return {"present": False}
-        return {"present": True, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+        result = {"present": True, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+        if log:
+            result["npm_facts"] = _npm_log_facts(body)
+        return result
 
     def dir_fact(path):
         try:
@@ -117,6 +154,19 @@ def collect(case):
             raise ValueError("staging-env")
         backend = Path(env["PLUGIN_DATA"])
         if not backend.is_absolute() or backend.parent != data:
+            # Classify only an owned root's spelling, not the untrusted
+            # vendor path. This cannot change the fail-closed verdict.
+            try:
+                directory(data)
+                physical_parent = str(data.resolve(strict=True))
+            except (OSError, ValueError):
+                physical_parent = None
+            refused["staging_parent_probe"] = {
+                "absolute": backend.is_absolute(),
+                "lexical_parent": backend.parent == data,
+                "physical_parent": physical_parent is not None
+                                   and str(backend.parent) == physical_parent,
+            }
             raise ValueError("staging-data-parent")
         if not re.fullmatch(r"firebase-[a-f0-9]{12}", backend.name):
             raise ValueError("staging-data-identity")
@@ -132,6 +182,11 @@ def collect(case):
         if not case.is_absolute() or case.name != "plugin-06" or ".." in case.parts:
             raise ValueError("case authority")
         directory(case)
+        canonical_case = case.resolve(strict=True)
+        directory(canonical_case)
+        if directories[case] != directories[canonical_case]:
+            raise ValueError("case authority")
+        case = canonical_case
         refusal_phase = "native-projection"
         source_facts = []
         entrypoint = None
@@ -204,12 +259,42 @@ def collect(case):
                 receipt = owner.get("data_receipt_id")
                 allowed = {"data_receipt_id", "physical_backend_id", "scope", "locator",
                            "ownership_digest", "state", "created_at", "updated_at"}
-                if (not set(owner) <= allowed or not isinstance(receipt, str)
-                        or not re.fullmatch(r"data_[a-f0-9]{24}", receipt)
-                        or owner.get("state") != "owned" or owner.get("locator") != str(backend)
-                        or owner.get("scope") != "user" or owner.get("physical_backend_id") != backend.name
-                        or owner.get("ownership_digest") != "sha256:" + hashlib.sha256(
-                            ("agentplugins-plugin-data-v1\0" + receipt + "\0" + str(backend)).encode()).hexdigest()):
+                receipt_bounded = isinstance(receipt, str) and bool(
+                    re.fullmatch(r"data_[a-f0-9]{24}", receipt))
+                lexical_locator = str(backend)
+                lexical_digest = ("sha256:" + hashlib.sha256(
+                    ("agentplugins-plugin-data-v1\0" + receipt + "\0"
+                     + lexical_locator).encode()).hexdigest()) if receipt_bounded else None
+                if (not set(owner) <= allowed or not receipt_bounded
+                        or owner.get("state") != "owned"
+                        or owner.get("locator") != lexical_locator
+                        or owner.get("scope") != "user"
+                        or owner.get("physical_backend_id") != backend.name
+                        or owner.get("ownership_digest") != lexical_digest):
+                    # The directory and all its ancestors have already been
+                    # checked without following reparse points. Resolved spelling
+                    # is diagnostic only and never admits or rewrites ownership.
+                    try:
+                        physical_locator = str(backend.resolve(strict=True))
+                    except (OSError, ValueError):
+                        physical_locator = None
+                    physical_digest = ("sha256:" + hashlib.sha256(
+                        ("agentplugins-plugin-data-v1\0" + receipt + "\0"
+                         + physical_locator).encode()).hexdigest()
+                        if receipt_bounded and physical_locator is not None else None)
+                    refused["owned_data_probe"] = {
+                        "receipt_bounded": receipt_bounded,
+                        "owner_fields_bounded": set(owner) <= allowed,
+                        "state_owned": owner.get("state") == "owned",
+                        "scope_user": owner.get("scope") == "user",
+                        "backend_identity": owner.get("physical_backend_id") == backend.name,
+                        "locator_lexical": owner.get("locator") == lexical_locator,
+                        "locator_physical": (physical_locator is not None
+                                             and owner.get("locator") == physical_locator),
+                        "digest_lexical": owner.get("ownership_digest") == lexical_digest,
+                        "digest_physical": (physical_digest is not None
+                                            and owner.get("ownership_digest") == physical_digest),
+                    }
                     raise ValueError("data authority")
                 refusal_phase = "locked-npm-runtime"
                 runtime = backend / "npm-runtime"

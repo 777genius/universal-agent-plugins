@@ -193,11 +193,10 @@ func (c *windProjectCycle) publicProof(t *testing.T, label string, r *windCompon
 	w.freezeProof(t, r)
 }
 
-// The mixed Windsurf package still takes the public apply path on repeat.
-// Grok's completed pure-Skills no-op omits that second progress line.
+// The observed exact no-change repeat emits only resolver progress. This
+// assertion does not waive any native, state, cache or foreign-tree checks.
 func windCycleProgress(stage string) string {
 	if stage == "repeat-add-a" {
-		// A verified repeat add is a public no-op: no transactional apply message.
 		return "Resolving and validating one Agent Plugin package for every selected target...\n"
 	}
 	if stage == "add-user" {

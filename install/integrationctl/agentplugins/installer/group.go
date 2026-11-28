@@ -88,13 +88,16 @@ func (e *Engine) groupAddInputs(req Request, envelopes []domain.PackageEnvelope,
 	for i, target := range req.Targets {
 		client, err := e.detectedClient(Request{
 			Operation: req.Operation, ClientID: target.ClientID,
-			ClientConfigRoot: target.ClientConfigRoot, ClientExecutable: firstNonEmpty(target.ClientExecutable, req.ClientExecutable),
+			ClientConfigRoot: target.ClientConfigRoot, ClientExecutable: firstNonEmpty(target.ClientExecutable, req.ClientExecutable), ClientSurfaces: target.ClientSurfaces,
 		})
 		if err != nil {
 			return nil, nil, err
 		}
+		gitPinned, archivePinned := targetPolicyPins(req, target)
 		inputs = append(inputs, usecase.AddInput{
 			Envelope: envelopes[i], Client: client, Scope: e.scope(), DryRun: dry, Confirmed: confirmed,
+			OriginMode: domain.OriginModeDirect,
+			GitPinned:  gitPinned, ArchivePinned: archivePinned,
 			PersistAuthoritativeObservations: e.persistObservations,
 			InstallationID:                   req.InstallationID, OperationID: req.OperationID,
 			BackendExecutable: client.ExecutablePath,

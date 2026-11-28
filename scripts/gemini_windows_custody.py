@@ -77,7 +77,7 @@ def join_member(parent, entry, child):
 class Custody:
     """Keep native directory handles and CRT-owned file handles until close."""
 
-    def __init__(self, deadline):
+    def __init__(self, deadline, *, protect_execution=False):
         if sys.platform != "win32" or os.name != "nt":
             _refuse("actual Windows required")
         import ctypes
@@ -94,6 +94,7 @@ class Custody:
             _refuse("CRT descriptor capability")
         self.ctypes, self.msvcrt, self.deadline = ctypes, msvcrt, deadline
         self.parents, self.leaves = {}, {}
+        self.protect_execution = protect_execution
         self.kernel = ctypes.WinDLL("kernel32", use_last_error=True)
         handle, dword, pointer = wintypes.HANDLE, ctypes.c_uint32, ctypes.c_void_p
 
@@ -237,11 +238,16 @@ class Custody:
                 or not flags.value & 0x01000000):  # FILE_SUPPORTS_OPEN_BY_FILE_ID
             _refuse("non-NTFS volume or serial disagreement")
 
+    def _sharing(self, directory):
+        # Executable leases allow reads and directory child creation, while
+        # refusing writes to the image and deletion/rename of held ancestry.
+        return (3 if directory else 1) if self.protect_execution else 7
+
     def _named_handle(self, path, directory):
         self._tick()
         flags = 0x00200000 | (0x02000000 if directory else 0)
         return self._handle(self.kernel.CreateFileW(
-            str(path), 0x80000000, 7, None, 3, flags, None), "named open")
+            str(path), 0x80000000, self._sharing(directory), None, 3, flags, None), "named open")
 
     def _named(self, path, handle, expected):
         if self._name(handle) != str(path):
@@ -290,7 +296,7 @@ class Custody:
         descriptor.value.index = self.ctypes.c_int64(entry[1]).value
         flags = 0x00200000 | (0x02000000 if directory else 0)
         handle = self._handle(self.kernel.OpenFileById(
-            parent_handle, self.ctypes.byref(descriptor), 0x80000000, 7, None, flags), "ID open")
+            parent_handle, self.ctypes.byref(descriptor), 0x80000000, self._sharing(directory), None, flags), "ID open")
         try:
             facts = self._facts(handle, directory)
             join_member(parent_facts, entry, facts)

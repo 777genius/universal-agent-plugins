@@ -4,32 +4,41 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
+      - '.github/workflows/pr-changes.yml'
       - 'scripts/prepare-codex-linux-sandbox.sh'
       - 'scripts/live-install-audit.py'
       - 'scripts/prepared_installation_audit.py'
+      - 'scripts/test_prepared_installation_audit.py'
       - 'scripts/windsurf_installation_audit.py'
       - 'scripts/windsurf_global_skill_audit.py'
       - 'scripts/pi_qoder_installation_audit.py'
       - 'scripts/test_pi_qoder_installation_audit.py'
+      - 'scripts/test_windsurf_installation_audit.py'
       - 'scripts/pi_project_skill_audit.py'
       - 'scripts/test_pi_project_skill_audit.py'
+      - 'scripts/pi_plugin_catalog_audit.py'
+      - 'scripts/test_pi_plugin_catalog_*.py'
+      - 'scripts/test_native_client_research.py'
       - 'scripts/qoder_prepared_skill_audit.py'
       - 'scripts/test_qoder_prepared_skill_audit.py'
       - 'scripts/native_client_research.py'
-      - 'scripts/test_native_client_research.py'
       - 'scripts/published_codex_baseline.py'
       - 'scripts/test_published_codex_baseline.py'
       - 'scripts/test_live_install_audit_env.py'
+      - 'scripts/test_live_install_audit_components.py'
       - 'scripts/test_live_install_audit_opencode_negative.py'
       - 'scripts/test_kimi_repeat_log_audit.py'
       - 'scripts/codex_runtime_audit.py'
-      - 'scripts/claude_cache_retirement_audit.py'
-      - 'scripts/gemini_runtime_audit.py'
+      - 'scripts/codex_plugin_retention_audit.py'
       - 'scripts/gemini_windows_custody.py'
       - 'scripts/test_gemini_windows_runtime_audit.py'
-      - 'scripts/test_codex_runtime_audit.py'
       - 'scripts/opencode_bootstrap_audit.py'
       - 'scripts/test_opencode_bootstrap_audit.py'
+      - 'scripts/test_codex_plugin_retention_audit.py'
+      - 'scripts/gemini_runtime_audit.py'
+      - 'scripts/claude_cache_retirement_audit.py'
+      - 'scripts/windows_owned_job.py'
+      - 'scripts/test_codex_runtime_audit.py'
       - 'tests/live-install/fixtures.json'
       - 'install/integrationctl/agentplugins/adapters/securityscan/scanner*.go'
       - '.github/workflows/live-install-audit.yml'
@@ -42,8 +51,6 @@ permissions:
 env:
   # pull_request runs check out a synthetic merge commit; retain the source branch HEAD too.
   AUDIT_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
-  # Keep the npm-selected Cline version during bootstrap and its version probe.
-  CLINE_NO_AUTO_UPDATE: '1'
 
 concurrency:
   group: live-install-audit-${{ github.event_name }}-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && github.event.pull_request.number || github.run_id }}
@@ -58,7 +65,7 @@ jobs:
   native-pilot:
     needs: changes
     name: Real ${{ matrix.target }} / ${{ matrix.kind }} source install (pilot)
-    if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -91,18 +98,22 @@ jobs:
           codex --version
       # The Go source defaults to 0.1.0-development; signed directory policies
       # require an ordinary release-semver CLI. This is still the PR source
-      # binary, NOT the published agentplugins-v0.1.115 release.
+      # binary, NOT a published release binary; historical 0.1.95 stays separate.
       - name: Refuse ambient native-profile and Git configuration leakage
         run: |
           python3 -m unittest discover -s scripts -p 'test_live_install_audit_env.py'
           python3 -m unittest discover -s scripts -p 'test_qoder_prepared_skill_audit.py'
-          python3 -m unittest discover -s scripts -p 'test_native_client_research.py'
+          python3 -m unittest discover -s scripts -p 'test_pi_qoder_installation_audit.py'
           python3 -m unittest discover -s scripts -p 'test_pi_project_skill_audit.py'
+          python3 -m unittest discover -s scripts -p 'test_pi_plugin_catalog_*.py'
+          python3 -m unittest discover -s scripts -p 'test_native_client_research.py'
+          python3 -m unittest discover -s scripts -p 'test_live_install_audit_components.py'
           python3 -m unittest discover -s scripts -p 'test_live_install_audit_opencode_negative.py'
           python3 -m unittest discover -s scripts -p 'test_kimi_repeat_log_audit.py'
           python3 -m unittest discover -s scripts -p 'test_gemini_windows_runtime_audit.py'
-          python3 -m unittest discover -s scripts -p 'test_codex_runtime_audit.py'
           python3 -m unittest discover -s scripts -p 'test_opencode_bootstrap_audit.py'
+          python3 -m unittest discover -s scripts -p 'test_codex_runtime_audit.py'
+          python3 -m unittest discover -s scripts -p 'test_codex_plugin_retention_audit.py'
       - name: Verify exact empty-stderr LintAI exit diagnostic
         run: go test ./install/integrationctl/agentplugins/adapters/securityscan -run '^TestCommandScannerIncludesNonzeroExitWhenStderrIsEmpty$' -count=1
       - name: Build actual PR CLI with current eligible directory version policy
@@ -154,13 +165,15 @@ jobs:
           npm install --global universal-agent-plugins@0.1.95 @openai/codex@0.153.4
           agentplugins version
           codex --version
-      - name: Real published-package smoke (two sources per kind)
+      - name: Observe default refusal and archived plugin / Skills lifecycles
         env:
           AUDIT_VENDOR_OUTCOME: ${{ steps.published-install.outcome }}
         run: |
           mkdir -p "$RUNNER_TEMP/published-proof"
           result=0
           for kind in plugin skill; do
+            # Record the real expired default feed separately; the immutable
+            # archive retains the original CLI's signature and expiry checks.
             # Keep this immutable release's lifecycle distinct from current Ready.
             # Observe the default feed refusal separately; only the plugin
             # lifecycle uses the unexpired, original-key official sequence 48.
@@ -181,15 +194,16 @@ jobs:
           retention-days: 14
 
   real-native-cli-matrix:
-    name: All 30 ${{ matrix.kind }} / ${{ matrix.target == 'pi' && matrix.kind == 'skill' && 'foreign Prepared + clean native' || matrix.target == 'qoder' && matrix.kind == 'skill' && 'Prepared installation' || matrix.target == 'pi' && matrix.kind == 'plugin' && 'installation' || 'native' }} ${{ matrix.target }}
+    name: All 30 ${{ matrix.kind }} / ${{ matrix.target == 'pi' && matrix.kind == 'skill' && 'foreign Prepared + clean native' || matrix.target == 'pi' && matrix.kind == 'plugin' && 'native registration' || matrix.target == 'qoder' && matrix.kind == 'skill' && 'Prepared installation' || 'native' }} ${{ matrix.target }}
     needs: [changes, native-pilot]
+    if: ${{ !cancelled() && needs.native-pilot.result == 'success' && (needs.changes.result != 'success' || needs.changes.outputs.live_clients != '[]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     strategy:
       fail-fast: false
       max-parallel: 6
       matrix:
-        target: ${{ fromJSON(needs.changes.outputs.live_clients || '["codex","claude","opencode","gemini","copilot","cline","kimi","qoder","pi"]') }}
+        target: ${{ fromJSON(needs.changes.result == 'success' && needs.changes.outputs.live_clients || '["codex","claude","opencode","gemini","copilot","cline","kimi","qoder","pi"]') }}
         kind: [plugin, skill]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -209,9 +223,6 @@ jobs:
         if: ${{ matrix.target == 'codex' }}
         shell: bash
         run: bash scripts/prepare-codex-linux-sandbox.sh
-      - name: Verify the selected installation lifecycle contract
-        if: ${{ matrix.target == 'pi' && matrix.kind == 'plugin' }}
-        run: python3 -m unittest discover -s scripts -p 'test_pi_qoder_installation_audit.py'
       - name: Install real native client binary, no login or model call
         id: native-install
         env:
@@ -255,7 +266,6 @@ jobs:
           TARGET: ${{ matrix.target }}
           KIND: ${{ matrix.kind }}
           AUDIT_VENDOR_OUTCOME: ${{ steps.native-install.outcome }}
-          AUDIT_ACCEPTANCE: ${{ matrix.target == 'pi' && matrix.kind == 'plugin' && 'pi-installation' || 'native' }}
         run: |
           if [[ "$TARGET" == pi && "$KIND" == skill ]]; then
             # Two independent fresh invocations: never move or remove a foreign
@@ -270,9 +280,11 @@ jobs:
               --report-dir "$RUNNER_TEMP/full-proof/pi-clean-native" || native_status=$?
             [[ "$foreign_status" -eq 0 && "$native_status" -eq 0 ]]
           else
-            acceptance="$AUDIT_ACCEPTANCE"
+            acceptance=native
             if [[ "$TARGET" == qoder && "$KIND" == skill ]]; then
               acceptance=qoder-prepared-skills-installation
+            elif [[ "$TARGET" == pi && "$KIND" == plugin ]]; then
+              acceptance=pi-plugin-native-registration
             fi
             python3 scripts/live-install-audit.py --cli "$RUNNER_TEMP/agentplugins-audit" \
               --target "$TARGET" --kind "$KIND" --limit 30 --acceptance "$acceptance" \

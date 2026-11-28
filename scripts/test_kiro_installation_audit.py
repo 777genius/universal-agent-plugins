@@ -1,6 +1,7 @@
 """Inert filesystem/public-call tests; no Kiro discovery or runtime claim."""
 from copy import deepcopy
 from contextlib import ExitStack, redirect_stdout, redirect_stderr
+import base64
 import hashlib
 import io
 import json
@@ -8,8 +9,10 @@ import os
 from pathlib import Path
 from runpy import run_path
 import shutil
+import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from unittest.mock import patch
 import uuid
@@ -73,6 +76,8 @@ def raw(kind, index, project):
             for result in data["results"]:
                 result.update(client_id="kiro", installation_id=node["installation_id"])
     state = prepared.expected_state(kind, "kiro")
+    if kind == "plugin":
+        state["install_intent"] = "automatic" if index in prepared.KIRO_ACTIVE else "prepare"
     if kind == "plugin" and index in prepared.KIRO_ACTIVE:
         state.update(activation="active", verification="installation_verified")
     node["clients"][0].update(client_id="kiro", **state)
@@ -141,12 +146,10 @@ def clear_state(observer, kind):
         for binding in record["clients"].values():
             shutil.rmtree(binding["target_locator"])
     state.write_text('{"schema_version":5,"installations":[]}')
-    if kind == "skill":
-        (observer.project / "uap.toml").write_text("schema_version = 1\n")
-        (observer.project / "uap.lock").write_text(json.dumps({"lock_version": 1,
-            "manifest_digest": "sha256:2110fb382f40916fd7f7b674ece50f3969d1ad918fd7e316b863085f3cef0613",
-            "packages": []}))
-
+    if kind == "skill" and not any((observer.project / name).exists() for name in ("uap.toml", "uap.lock")):
+        (observer.project / "uap.toml").write_text("schema_version = 1\n[dependencies]\n[targets]\n")
+        empty = "sha256:" + hashlib.sha256(b'{"schema_version":1,"dependencies":null,"targets":null}').hexdigest()
+        (observer.project / "uap.lock").write_text(json.dumps({"lock_version": 1, "manifest_digest": empty, "packages": []}))
 
 
 class KiroInstallationTests(unittest.TestCase):
@@ -154,14 +157,16 @@ class KiroInstallationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.audit = run_path(str(ROOT / "scripts/live-install-audit.py"))
 
-    def fixture(self, root, kind):
+    def fixture(self, root, kind, resources, seed=None):
         case = root / "case"
         for relative in ("home/.config", "home/.cache", "home/.local/share", "project", "uap-data"):
             (case / relative).mkdir(parents=True)
         env = self.audit["isolated_client_env"](case / "home", case, case / "uap-data")
+        if seed is not None:
+            seed(case)
         with patch.object(sys, "platform", "darwin"):
             observer = prepared.KiroInstallationAudit("/fixture/agentplugins", env, case / "project", case, self.audit, kind)
-        self.addCleanup(observer.close)
+        resources.callback(observer.close)
         return observer
 
     @staticmethod
@@ -177,9 +182,10 @@ class KiroInstallationTests(unittest.TestCase):
         identity = item["name"] if kind == "skill" else FIXTURES["plugin_declared_names"].get(item, item)
         row = {"index": index, "target": "kiro", "kind": kind, "source": item["source"] if kind == "skill" else item,
                "identity": identity, "status": "incomplete-native-proof" if kind == "skill" else
-                   "package-installed-native-unqualified" if index in prepared.KIRO_ACTIVE else "prepared-lifecycle-passed",
+                   "installation-lifecycle-observed" if index in prepared.KIRO_ACTIVE else "incomplete-native-proof",
                "matched_installation_ids": [node["installation_id"]], "repeat_installation_ids": [node["installation_id"]],
                "prepared_binding": kind == "plugin" and index not in prepared.KIRO_ACTIVE,
+               "kiro_prepared_lifecycle_verified": kind == "plugin" and index not in prepared.KIRO_ACTIVE,
                "prepared_components_only": False, "public_skill_ready": {"after-add": False, "repeat-add": False} if kind == "skill" else None,
                "native_file_delta": 0 if kind == "skill" else 1, "native_identity_files": [] if kind == "skill" else [".kiro/skills/owned/SKILL.md"],
                "native_component_candidates": [], "signed_release_observation": [], "native_residuals": [],
@@ -236,35 +242,13 @@ class KiroInstallationTests(unittest.TestCase):
         item = FIXTURES["skills" if kind == "skill" else "plugin_aliases"][index]
         return observer.finish(row, item, index, FIXTURES), row
 
-    @unittest.skipUnless(hasattr(os, "mkfifo") and hasattr(os, "O_NONBLOCK"), "POSIX FIFO custody")
-    def test_receipt_fifo_refuses_without_a_blocking_open(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            observer = self.fixture(Path(temporary).resolve(), "skill")
-            receipt = observer.project / "receipt.json"
-            receipt.write_bytes(b"{}")
-            self.assertEqual(observer.read_bytes(receipt), b"{}")
-            receipt.unlink()
-            os.mkfifo(receipt)
-            real_open = os.open
-
-            def checked_open(path, flags, *args, **kwargs):
-                # Fail before opening on a regression; a real FIFO with no
-                # writer would otherwise hang the entire test process.
-                self.assertEqual(flags & (os.O_NOFOLLOW | os.O_NONBLOCK),
-                                 os.O_NOFOLLOW | os.O_NONBLOCK)
-                return real_open(path, flags, *args, **kwargs)
-
-            with patch.object(prepared.os, "open", side_effect=checked_open):
-                with self.assertRaises(ValueError):
-                    observer.read_bytes(receipt)
-
     def test_saved_removal_requires_empty_held_project_receipts(self):
         for position, mutation in ((4, "missing"), (4, "malformed-lock"), (4, "manifest-schema"),
                                    (4, "residual-dependency"), (4, "residual-target"), (4, "foreign-lock"),
                                    (4, "symlink"), (4, "hardlink"), (5, "same-byte-replacement"),
                                    (5, "same-byte-rewrite"), (5, "missing"), (5, "foreign-lock")):
-            with self.subTest(position=position, mutation=mutation), tempfile.TemporaryDirectory() as directory:
-                observer = self.fixture(Path(directory).resolve(), "skill")
+            with self.subTest(position=position, mutation=mutation), tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
+                observer = self.fixture(Path(directory).resolve(), "skill", resources)
                 original, calls = observer.observe, []
                 manifest, lock = observer.project / "uap.toml", observer.project / "uap.lock"
                 def adversarial(argv, outcome):
@@ -305,13 +289,14 @@ class KiroInstallationTests(unittest.TestCase):
                     self.finish(observer, "skill", 0, raw("skill", 0, observer.project))
                 self.assertEqual(len(calls), position + 1)
 
+
     def test_all_sources_keep_exact_states_and_complete_six_envelopes(self):
         for kind in ("plugin", "skill"):
             for index in range(30):
                 if kind == "plugin" and index == 13:
                     continue
-                with self.subTest(kind=kind, index=index), tempfile.TemporaryDirectory() as directory:
-                    observer = self.fixture(Path(directory).resolve(), kind)
+                with self.subTest(kind=kind, index=index), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                    observer = self.fixture(Path(directory).resolve(), kind, case_resources)
                     documents = raw(kind, index, observer.project)
                     row = self.row(kind, index, documents)
                     original_status = row["status"]
@@ -323,8 +308,8 @@ class KiroInstallationTests(unittest.TestCase):
                     self.assertEqual(row["public_target_states"]["after-add"]["states"], [proof["public_state"]])
 
     def test_exact_signed_marketing_refusal_only(self):
-        with tempfile.TemporaryDirectory() as directory:
-            observer = self.fixture(Path(directory).resolve(), "plugin")
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+            observer = self.fixture(Path(directory).resolve(), "plugin", case_resources)
             diagnostic = ('agentplugins: no eligible directory release for "marketing-kit": '
                           '777genius/marketing-kit: release does not support complete target set; missing kiro\n')
             add = [observer.cli, "add", "marketing-kit", "--target", "kiro", "--scope", "user", "--format", "json"]
@@ -338,6 +323,158 @@ class KiroInstallationTests(unittest.TestCase):
             observer.observations[0][1]["stderr_full"] += "other failure\n"
             with self.assertRaises(ValueError):
                 observer.finish(row, "marketing-kit", 13, FIXTURES)
+
+    def test_removed_saved_authorities_are_empty_at_remove_and_final_list(self):
+        for kind in ("plugin", "skill"):
+            for phase in (4, 5):
+                for residue in ("dependency", "dev-dependency", "target", "package", "malformed", "symlink", "empty"):
+                    with self.subTest(kind=kind, phase=phase, residue=residue), tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
+                        observer = self.fixture(Path(directory).resolve(), kind, resources)
+                        documents = raw(kind, 0, observer.project)
+                        saved = observer.project if kind == "skill" else observer.data
+                        original = observer.observe
+                        def observe_saved(argv, outcome):
+                            if len(observer.observations) == phase and not (kind == "skill" and phase == 5 and residue == "empty"):
+                                manifest = 'schema_version = 1\n'
+                                if residue in ("dependency", "dev-dependency"):
+                                    section = "dependencies" if residue == "dependency" else "dev-dependencies"
+                                    manifest += f'[{section}]\nowned = "*"\n'
+                                if residue == "target":
+                                    manifest += '[targets]\nkiro = ["owned"]\n'
+                                (saved / "uap.toml").write_text(manifest)
+                                (saved / "uap.lock").write_text(json.dumps({"lock_version": 1, "packages":
+                                    [{"alias": "owned"}] if residue == "package" else []}))
+                                if residue == "malformed":
+                                    (saved / "uap.lock").write_text('{"lock_version":1,"packages":[]')
+                                if residue == "symlink":
+                                    (saved / "uap.lock").unlink()
+                                    (saved / "uap.lock").symlink_to(observer.mcp)
+                            return original(argv, outcome)
+                        with patch.object(observer, "observe", observe_saved):
+                            if residue == "empty":
+                                proof, _ = self.finish(observer, kind, 0, documents)
+                                self.assertEqual(proof["status"], "verified-installation-lifecycle")
+                            else:
+                                with self.assertRaises((ValueError, OSError)):
+                                    self.finish(observer, kind, 0, documents)
+
+    def test_marketing_refusal_protects_saved_state_managed_and_foreign_data_at_both_calls(self):
+        for phase in (0, 1):
+            for relative in ("uap.toml", "uap.lock", "state-v2.json", "managed/clients/kiro/orphan/payload", "foreign-data", "security/assessment"):
+                with self.subTest(phase=phase, relative=relative), tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
+                    observer = self.fixture(Path(directory).resolve(), "plugin", resources)
+                    add = [observer.cli, "add", "marketing-kit", "--target", "kiro", "--scope", "user", "--format", "json"]
+                    listed = [observer.cli, "list", "--target", "kiro", "--scope", "user", "--format", "json"]
+                    refusal = self.outcome(None, 1, 'agentplugins: no eligible directory release for "marketing-kit": '
+                        '777genius/marketing-kit: release does not support complete target set; missing kiro\n')
+                    inventory = self.outcome({"schema_version": 1, "command": "list", "result": "success", "data": {"installations": []}})
+                    if phase:
+                        observer.observe(add, refusal)
+                    path = observer.data / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("forbidden mutation")
+                    with self.assertRaises(ValueError):
+                        observer.observe(listed if phase else add, inventory if phase else refusal)
+
+    def test_marketing_refusal_allows_exact_cache_producer_files(self):
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
+            observer = self.fixture(Path(directory).resolve(), "plugin", resources)
+            inputs = ROOT / "cli/cmd/agentplugins/directory_bootstrap_inputs"
+            snapshot = (inputs / "snapshot.json").read_bytes()
+            cache = {"schema_version": 1, "sequence": json.loads(snapshot)["sequence"],
+                     "snapshot": base64.b64encode(snapshot).decode(),
+                     "envelope": base64.b64encode((inputs / "envelope.json").read_bytes()).decode()}
+            diagnostic = ('agentplugins: no eligible directory release for "marketing-kit": '
+                          '777genius/marketing-kit: release does not support complete target set; missing kiro\n')
+            for argv, outcome in (
+                    ([observer.cli, "add", "marketing-kit", "--target", "kiro", "--scope", "user", "--format", "json"], self.outcome(None, 1, diagnostic)),
+                    ([observer.cli, "list", "--target", "kiro", "--scope", "user", "--format", "json"], self.outcome({"schema_version": 1, "command": "list", "result": "success", "data": {"installations": []}}))):
+                path = observer.data / "directory-v1-cache.json"
+                temporary = observer.data / ".directory-v1-cache.fixture.tmp"
+                # JSON whitespace preserves the real signed artifacts and
+                # yields a valid producer record beyond the default 1 MiB.
+                temporary.write_text(json.dumps(cache) + "\n" + " " * (1 << 20))
+                self.assertGreater(temporary.stat().st_size, 1 << 20)
+                temporary.chmod(0o600)
+                temporary.replace(path)
+                lock = observer.data / "directory-v1-cache.json.lock"
+                lock.touch(mode=0o600, exist_ok=True)
+                observer.observe(argv, outcome)
+            row = {"index": 13, "identity": "marketing-kit", "source": "marketing-kit", "target": "kiro", "kind": "plugin",
+                   "status": "documented-or-source-unsupported", "sentinels_preserved": True, "native_residuals": [],
+                   **{k: False for k in ("listed_identity", "failed_install_registered", "failed_install_residue", "post_remove_identity_registered")}}
+            self.assertEqual(observer.finish(row, "marketing-kit", 13, FIXTURES)["status"], "verified-installation-negative")
+
+    def test_refusal_preserves_preexisting_data_bytes_identity_and_links(self):
+        for mutation in ("bytes", "replacement", "hardlink", "attach-unlink", "symlink", "mode", "lock-bytes"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
+                def seed(case):
+                    path = case / "uap-data/foreign-file"
+                    path.write_bytes(b"foreign bytes")
+                observer = self.fixture(Path(directory).resolve(), "plugin", resources, seed)
+                path = observer.data / "foreign-file"
+                if mutation == "bytes": path.write_bytes(b"changed")
+                elif mutation == "replacement":
+                    temporary = path.with_suffix(".new"); temporary.write_bytes(path.read_bytes()); temporary.replace(path)
+                elif mutation == "hardlink": os.link(path, observer.case / "hardlink")
+                elif mutation == "attach-unlink":
+                    alias = observer.case / "hardlink"
+                    os.link(path, alias); alias.unlink()
+                elif mutation == "symlink": path.unlink(); path.symlink_to(observer.mcp)
+                elif mutation == "mode": path.chmod(0o600)
+                else:
+                    lock = observer.data / "directory-v1-cache.json.lock"
+                    lock.write_bytes(b"intent hidden in cache lock"); lock.chmod(0o600)
+                with self.assertRaises(ValueError):
+                    observer.observe([observer.cli, "add", "marketing-kit"], self.outcome(None, 1))
+
+    def test_refusal_cache_reads_use_producer_bounds_without_widening_foreign_files(self):
+        encoded = lambda length: 4 * ((length + 2) // 3)
+        limits = {"directory-v1-cache.json": encoded(4 << 20) + encoded(16 << 10) + 4096,
+                  "discovery-v1-cache.json": encoded((16 << 10) + (16 << 20) + (16 << 10) + (10 << 20)) + 4096,
+                  "foreign-file": 1 << 20}
+        for name, limit in limits.items():
+            for size in ((1 << 20) + 128, limit + 1):
+                with self.subTest(name=name, size=size), tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
+                    observer = self.fixture(Path(directory).resolve(), "plugin", resources)
+                    path = observer.data / name
+                    # These are inert complete cache-shaped JSON records. Trust
+                    # verification remains the producer's job; this tests its
+                    # permitted wire size without adding a second cache engine.
+                    body = {"schema_version": 1, "sequence": 1, "snapshot": "e30=", "envelope": "e30="}
+                    if name.startswith("discovery"):
+                        body.update(pointer="e30=", search="e30=")
+                    with path.open("wb") as stream:
+                        stream.write(json.dumps(body).encode())
+                        stream.write(b" " * (size - stream.tell()))
+                    path.chmod(0o600)
+                    if name != "foreign-file" and size <= limit:
+                        self.assertEqual(observer.refusal_image(), observer.refusal_initial)
+                    else:
+                        with self.assertRaises(ValueError): observer.refusal_image()
+
+    def test_removal_preserves_unrelated_saved_entries(self):
+        for kind in ("plugin", "skill"):
+            for mutate in (False, True):
+                with self.subTest(kind=kind, mutate=mutate), tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
+                    def seed(case):
+                        saved = case / ("project" if kind == "skill" else "uap-data")
+                        (saved / "uap.toml").write_text('schema_version = 1\n[dependencies]\nforeign = "1.0.0"\n[targets]\nclaude = ["foreign"]\n')
+                        (saved / "uap.lock").write_text('{"lock_version":1,"packages":[{"alias":"foreign","version":"1.0.0"}]}')
+                    observer = self.fixture(Path(directory).resolve(), kind, resources, seed)
+                    original = observer.observe
+                    def observe_saved(argv, outcome):
+                        if mutate and len(observer.observations) == 4:
+                            saved = observer.project if kind == "skill" else observer.data
+                            (saved / "uap.lock").write_text('{"lock_version":1,"packages":[]}')
+                        return original(argv, outcome)
+                    with patch.object(observer, "observe", observe_saved):
+                        if mutate:
+                            with self.assertRaises(ValueError):
+                                self.finish(observer, kind, 0, raw(kind, 0, observer.project))
+                        else:
+                            proof, _ = self.finish(observer, kind, 0, raw(kind, 0, observer.project))
+                            self.assertEqual(proof["status"], "verified-installation-lifecycle")
 
     def test_direct_prepared_source_match_preserves_default_pinned_lifecycle(self):
         item = FIXTURES["plugin_aliases"][21]
@@ -354,12 +491,12 @@ class KiroInstallationTests(unittest.TestCase):
     def test_installation_admission_does_not_reclassify_or_trust_native_status(self):
         for status in ("package-installed-native-unqualified", "installation-lifecycle-observed",
                        "passed", "incomplete-native-proof"):
-            with self.subTest(status=status), tempfile.TemporaryDirectory() as directory:
-                observer = self.fixture(Path(directory).resolve(), "plugin")
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                observer = self.fixture(Path(directory).resolve(), "plugin", case_resources)
                 documents = raw("plugin", 22, observer.project)
                 row = self.row("plugin", 22, documents)
                 row["status"] = status
-                if status == "package-installed-native-unqualified":
+                if status == "installation-lifecycle-observed":
                     proof, _ = self.finish(observer, "plugin", 22, documents, row)
                     self.assertEqual(proof["status"], "verified-installation-lifecycle")
                     self.assertIs(proof["native_runtime_qualified"], False)
@@ -369,8 +506,8 @@ class KiroInstallationTests(unittest.TestCase):
                 self.assertEqual(row["status"], status)
         # The normal raw-Skill status is also insufficient without the six
         # actual public observations and held source/ownership projections.
-        with tempfile.TemporaryDirectory() as directory:
-            observer = self.fixture(Path(directory).resolve(), "skill")
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+            observer = self.fixture(Path(directory).resolve(), "skill", case_resources)
             documents = raw("skill", 0, observer.project)
             row = self.row("skill", 0, documents)
             self.assertEqual(row["status"], "incomplete-native-proof")
@@ -380,8 +517,8 @@ class KiroInstallationTests(unittest.TestCase):
     def test_unknown_cache_foreign_bytes_mode_hardlink_and_parent_changes_refuse(self):
         for change in ("cache", "foreign", "mode", "hardlink", "symlink", "parent",
                        "data-mode", "data-parent", "wrong-scope"):
-            with self.subTest(change=change), tempfile.TemporaryDirectory() as directory:
-                observer = self.fixture(Path(directory).resolve(), "plugin")
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                observer = self.fixture(Path(directory).resolve(), "plugin", case_resources)
                 documents = raw("plugin", 0, observer.project)
                 if change == "cache":
                     (observer.home / "unknown-native-cache").write_text("leftover")
@@ -406,8 +543,8 @@ class KiroInstallationTests(unittest.TestCase):
                     self.finish(observer, "plugin", 0, documents)
 
     def test_atomic_shared_replacement_requires_exact_returned_bytes_and_held_original(self):
-        with tempfile.TemporaryDirectory() as directory:
-            observer = self.fixture(Path(directory).resolve(), "plugin")
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+            observer = self.fixture(Path(directory).resolve(), "plugin", case_resources)
             documents = raw("plugin", 0, observer.project)
             row = self.row("plugin", 0, documents)
             sequence = self.sequence(observer, "plugin", 0, documents)
@@ -434,18 +571,18 @@ class KiroInstallationTests(unittest.TestCase):
                      lambda d: d["cleanup"]["results"][0].update(installation_id="reminted"),
                      lambda d: d["post_remove_list"]["data"]["installations"].append({"foreign": True})]
         for mutate in mutations:
-            with self.subTest(mutation=mutate), tempfile.TemporaryDirectory() as directory:
-                observer = self.fixture(Path(directory).resolve(), "skill")
+            with self.subTest(mutation=mutate), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                observer = self.fixture(Path(directory).resolve(), "skill", case_resources)
                 documents = raw("skill", 0, observer.project); mutate(documents)
                 with self.assertRaises(ValueError): self.finish(observer, "skill", 0, documents)
 
     def test_owned_skill_bytes_and_shared_foreign_member_are_checked_in_held_reads(self):
-        with tempfile.TemporaryDirectory() as directory:
-            observer = self.fixture(Path(directory).resolve(), "skill")
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+            observer = self.fixture(Path(directory).resolve(), "skill", case_resources)
             with patch(__name__ + ".skill_body", return_value=b"wrong upstream bytes"), self.assertRaises(ValueError):
                 self.finish(observer, "skill", 0, raw("skill", 0, observer.project))
-        with tempfile.TemporaryDirectory() as directory:
-            observer = self.fixture(Path(directory).resolve(), "plugin")
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+            observer = self.fixture(Path(directory).resolve(), "plugin", case_resources)
             documents = raw("plugin", 0, observer.project)
             row = self.row("plugin", 0, documents)
             # Full successful envelopes without any actual owned native image
@@ -474,8 +611,8 @@ class KiroInstallationTests(unittest.TestCase):
 
     def test_reviewed_transient_native_projection_iid_and_foreign_alias_attacks_are_rejected(self):
         for mutation in ("top-level-member", "transient-cache", "wrong-mcp-value", "fresh-iid", "foreign-hardlink"):
-            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
-                observer = self.fixture(Path(directory).resolve(), "plugin")
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                observer = self.fixture(Path(directory).resolve(), "plugin", case_resources)
                 documents = raw("plugin", 0, observer.project)
                 if mutation == "fresh-iid":
                     documents["install"]["data"]["actions"][0]["installation_id"] = "11111111-1111-4111-8111-111111111111"
@@ -503,8 +640,8 @@ class KiroInstallationTests(unittest.TestCase):
     def test_source_bound_private_receipt_and_projection_cannot_be_substituted(self):
         for mutation in ("receipt-source", "receipt-id", "receipt-profile", "receipt-user-profile",
                          "receipt-null-profile", "receipt-locator", "projection", "extra-object"):
-            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
-                observer = self.fixture(Path(directory).resolve(), "plugin")
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                observer = self.fixture(Path(directory).resolve(), "plugin", case_resources)
                 documents = raw("plugin", 0, observer.project)
                 original = observer.observe
                 positions = []
@@ -530,8 +667,8 @@ class KiroInstallationTests(unittest.TestCase):
 
     def test_project_private_profile_cannot_use_unbound_user_semantics(self):
         for mutation in ("missing", "empty", "user"):
-            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
-                observer = self.fixture(Path(directory).resolve(), "skill")
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                observer = self.fixture(Path(directory).resolve(), "skill", case_resources)
                 documents = raw("skill", 0, observer.project)
                 original = observer.observe
                 def adversarial(argv, outcome):
@@ -548,8 +685,8 @@ class KiroInstallationTests(unittest.TestCase):
 
     def test_native_writer_lock_is_held_before_calls_and_immutable_afterward(self):
         for mutation in (None, "bytes", "mode", "replace", "hardlink", "symlink", "remove"):
-            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
-                observer = self.fixture(Path(directory).resolve(), "plugin")
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                observer = self.fixture(Path(directory).resolve(), "plugin", case_resources)
                 lock = observer.mcp.with_name(observer.mcp.name + ".agentplugins.lock")
                 self.assertIn(lock, observer.initial_paths)
                 self.assertIn(lock, observer.protected_files)
@@ -572,8 +709,8 @@ class KiroInstallationTests(unittest.TestCase):
     def test_owned_active_root_cleanup_and_deterministic_private_physical_identity(self):
         for kind in ("plugin", "skill"):
             for mutation in ("retained-active", "reminted-private", "late-receipt-change"):
-                with self.subTest(kind=kind, mutation=mutation), tempfile.TemporaryDirectory() as directory:
-                    observer = self.fixture(Path(directory).resolve(), kind)
+                with self.subTest(kind=kind, mutation=mutation), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                    observer = self.fixture(Path(directory).resolve(), kind, case_resources)
                     documents = raw(kind, 0, observer.project)
                     original, calls, active = observer.observe, [], []
                     def adversarial(argv, outcome):
@@ -602,10 +739,60 @@ class KiroInstallationTests(unittest.TestCase):
                     observer.observe = adversarial
                     with self.assertRaises(ValueError): self.finish(observer, kind, 0, documents)
 
+    def test_fixture_closes_custody_before_directory_cleanup_even_on_failure(self):
+        for fail in (False, True):
+            with self.subTest(fail=fail), tempfile.TemporaryDirectory() as directory:
+                try:
+                    with ExitStack() as resources:
+                        observer = self.fixture(Path(directory).resolve(), "plugin", resources)
+                        descriptors = [observer.mcp_fd, *(entry[0] for entry in observer.protected_files.values())]
+                        if fail:
+                            raise AssertionError("controlled fixture failure")
+                except AssertionError as error:
+                    self.assertTrue(fail)
+                    self.assertEqual(str(error), "controlled fixture failure")
+                self.assertTrue(Path(directory).is_dir())
+                self.assertIsNone(observer.mcp_fd)
+                self.assertFalse(observer.protected_files)
+                for fd in descriptors:
+                    with self.assertRaises(OSError):
+                        os.fstat(fd)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "POSIX FIFO evidence fixture")
+    def test_evidence_fifo_refuses_without_waiting_for_writer(self):
+        program = textwrap.dedent('''
+            from contextlib import ExitStack
+            from pathlib import Path
+            import os
+            import tempfile
+            from test_kiro_installation_audit import KiroInstallationTests
+
+            KiroInstallationTests.setUpClass()
+            fixture = KiroInstallationTests()
+            with tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
+                observer = fixture.fixture(Path(directory).resolve(), "plugin", resources)
+                ordinary = observer.data / "ordinary.json"
+                ordinary.write_bytes(b'{"ordinary":true}')
+                assert observer.read_bytes(ordinary) == b'{"ordinary":true}'
+                fifo = observer.data / "state-v2.json"
+                os.mkfifo(fifo, 0o600)
+                try:
+                    observer.read_document(fifo)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("non-regular evidence was accepted")
+            print("ordinary-read-and-fifo-refusal-confirmed")
+        ''')
+        result = subprocess.run([sys.executable, "-c", program], cwd=ROOT / "scripts",
+                                capture_output=True, text=True, timeout=10, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "ordinary-read-and-fifo-refusal-confirmed")
+
     def test_constructor_closes_every_opened_descriptor_on_stat_or_held_read_failure(self):
         original_open, original_read, original_stat = os.open, os.pread, os.fstat
         for failure in ("read", "stat"):
-            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
                 opened, reads, failures = [], [], []
                 def tracked_open(*args, **kwargs):
                     fd = original_open(*args, **kwargs); opened.append(fd); return fd
@@ -619,7 +806,7 @@ class KiroInstallationTests(unittest.TestCase):
                     return original_stat(fd)
                 with patch.object(os, "open", tracked_open), patch.object(os, "pread", read), \
                      patch.object(os, "fstat", descriptor_stat), self.assertRaises(OSError):
-                    self.fixture(Path(directory).resolve(), "plugin")
+                    self.fixture(Path(directory).resolve(), "plugin", case_resources)
                 self.assertEqual(len(opened), 2)
                 for fd in opened:
                     with self.assertRaises(OSError): original_stat(fd)
@@ -674,6 +861,8 @@ class KiroInstallationTests(unittest.TestCase):
                         self.assertEqual(argv[2], documents["list"]["data"]["installations"][0]["installation_id"])
                         if kind == "skill":
                             shutil.rmtree(skill.parent)
+                            (project / "uap.toml").write_text("schema_version = 1\n")
+                            (project / "uap.lock").write_text('{"lock_version":1,"packages":[]}')
                         else:
                             if index in prepared.KIRO_ACTIVE:
                                 shutil.rmtree(mcp.parent.parent / "skills" / identity)
@@ -693,9 +882,101 @@ class KiroInstallationTests(unittest.TestCase):
                 self.assertEqual(len(calls), 2 if index == 13 else 6)
                 self.assertEqual(row["kiro_installation_custody"]["status"],
                                  "verified-installation-negative" if index == 13 else "verified-installation-lifecycle")
+                if kind == "plugin" and index not in (*prepared.KIRO_ACTIVE, 13):
+                    self.assertEqual(row["status"], "incomplete-native-proof")
+                    self.assertIs(row["kiro_prepared_lifecycle_verified"], True)
                 serialized = json.dumps(row)
                 for field in ('"_json"', '"stdout_full"', '"stderr_full"'):
                     self.assertNotIn(field, serialized)
+
+    def unresolved_public_calls(self, mismatch):
+        """Keep the real observer/finalizer; supply only inert public calls."""
+        calls = []
+        def public_call(argv, env, cwd, timeout=105, **kwargs):
+            self.assertIs(kwargs.get("capture_full"), True)
+            calls.append(list(argv))
+            self.assertLessEqual(len(calls), 2)
+            if not mismatch:
+                if len(calls) == 1:
+                    return self.outcome(None, 1, "agentplugins: injected initial admission refusal\n")
+                return self.outcome({"schema_version": 1, "command": "list", "result": "success",
+                                     "data": {"installations": []}})
+            documents = raw("plugin", 1, cwd)
+            if len(calls) == 1:
+                from types import SimpleNamespace
+                observer = SimpleNamespace(project=cwd, home=Path(env["HOME"]),
+                                           data=Path(env["AGENTPLUGINS_HOME"]))
+                mcp = observer.home / ".kiro/settings/mcp.json"
+                body = json.loads(mcp.read_bytes())
+                body["mcpServers"]["context7"] = {"command": "inert"}
+                replacement = mcp.with_suffix(".new")
+                replacement.write_text(json.dumps(body))
+                replacement.chmod(mcp.stat().st_mode & 0o777)
+                replacement.replace(mcp)
+                write_projection(observer, "plugin", 1, documents)
+                return self.outcome(documents["install"])
+            documents["list"]["data"]["installations"][0]["directory"]["recorded_revision"] = "f" * 40
+            return self.outcome(documents["list"])
+        return public_call, calls
+
+    def test_actual_do_case_preserves_initial_refusal_and_signed_mismatch_on_finalization_failure(self):
+        run = self.audit["do_case"]
+        for mismatch in (False, True):
+            with self.subTest(mismatch=mismatch), tempfile.TemporaryDirectory() as directory:
+                public_call, calls = self.unresolved_public_calls(mismatch)
+                with patch.dict(run.__globals__, {"call": public_call}), patch.object(sys, "platform", "darwin"), \
+                     self.assertRaisesRegex(ValueError, "Kiro installation evidence is unresolved") as raised:
+                    run("/fixture/agentplugins", "kiro", "plugin", "context7", 1, Path(directory).resolve(),
+                        FIXTURES["plugin_declared_names"], FIXTURES["signed_release_pins"],
+                        installation_audit="kiro-installation", installation_fixtures=FIXTURES)
+                diagnostic = raised.exception.kiro_installation_diagnostics
+                self.assertEqual([argv[1] for argv in calls], ["add", "list"])
+                self.assertEqual(diagnostic["observation_count"], 2)
+                self.assertEqual(diagnostic["status"], "unresolved")
+                self.assertIs(diagnostic["listed_identity"], False)
+                self.assertEqual(diagnostic["commands"]["install"]["exit_code"], 0 if mismatch else 1)
+                self.assertEqual(diagnostic["commands"]["list"]["exit_code"], 0)
+                self.assertTrue(all(diagnostic["commands"][phase] is None for phase in prepared.COMMANDS[2:]))
+                if mismatch:
+                    self.assertEqual(diagnostic["signed_release_observation"][0]["recorded_revision"], "f" * 40)
+                    self.assertEqual(diagnostic["public_status"], "incomplete-native-proof")
+                else:
+                    self.assertEqual(diagnostic["commands"]["install"]["stderr_tail"],
+                                     "agentplugins: injected initial admission refusal\n")
+                    self.assertEqual(diagnostic["public_status"], "install-failed")
+                for field in ('"_json"', '"stdout_full"', '"stderr_full"'):
+                    self.assertNotIn(field, json.dumps(diagnostic))
+
+    def test_main_retains_real_case_finalization_diagnostic_and_refuses_acceptance(self):
+        main, run = self.audit["main"], self.audit["do_case"]
+        good = self.complete_report("plugin")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            cli = root / "agentplugins"; cli.write_text("inert")
+            fixture_file = root / "fixtures.json"; fixture_file.write_text(json.dumps(FIXTURES))
+            public_call, calls = self.unresolved_public_calls(False)
+            def case(*args, **kwargs):
+                return run(*args, **kwargs) if args[4] == 1 else deepcopy(good["results"][args[4]])
+            substitutions = {"do_case": case, "call": public_call, "FIXTURES": fixture_file,
+                "vendor_bootstrap_attested": lambda: True, "AGENT_BINARIES": {"kiro-cli": "/fixture/kiro-cli"},
+                "version_evidence": lambda argv, *args: deepcopy(good["cli_version"] if argv[1] == "version" else good["client_version"]),
+                "published_audit_temp_parent": lambda: None}
+            argv = ["audit", "--cli", str(cli), "--target", "kiro", "--kind", "plugin", "--limit", "30",
+                    "--report-dir", str(root / "report"), "--acceptance", "kiro-installation"]
+            with patch.dict(main.__globals__, substitutions), patch("sys.argv", argv), \
+                 patch.object(sys, "platform", "darwin"), patch("platform.machine", return_value="arm64"), \
+                 redirect_stdout(io.StringIO()):
+                self.assertEqual(main(), 1)
+            report = json.loads((root / "report/kiro-plugin.json").read_text())
+            row = report["results"][1]
+            self.assertEqual(row["status"], "harness-error")
+            self.assertEqual(row["kiro_installation_diagnostics"]["observation_count"], 2)
+            self.assertEqual(row["kiro_installation_diagnostics"]["commands"]["install"]["stderr_tail"],
+                             "agentplugins: injected initial admission refusal\n")
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(report["cases_attempted"], 30)
+            self.assertEqual(report["passed"], 0)
+            self.assertIs(report["installation_acceptance_passed"], False)
 
     def test_unapproved_route_fails_before_public_calls(self):
         run = self.audit["do_case"]
@@ -706,8 +987,8 @@ class KiroInstallationTests(unittest.TestCase):
     def complete_report(self, kind):
         rows = []
         for index in range(30):
-            with tempfile.TemporaryDirectory() as directory:
-                observer = self.fixture(Path(directory).resolve(), kind)
+            with tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                observer = self.fixture(Path(directory).resolve(), kind, case_resources)
                 if kind == "plugin" and index == 13:
                     row = {"index": 13, "identity": "marketing-kit", "source": "marketing-kit", "target": "kiro", "kind": kind,
                            "status": "documented-or-source-unsupported", "native_file_delta": 0,
@@ -759,7 +1040,10 @@ class KiroInstallationTests(unittest.TestCase):
                     value = deepcopy(good); mutate(value)
                     self.assertFalse(prepared.kiro_summary(value, FIXTURES, mode)["installation_acceptance_passed"])
             if kind == "plugin":
-                for status in ("installation-lifecycle-observed", "passed", "incomplete-native-proof"):
+                for index, marker in ((0, False), (0, None), (22, True)):
+                    changed = deepcopy(good); changed["results"][index]["kiro_prepared_lifecycle_verified"] = marker
+                    self.assertFalse(prepared.kiro_summary(changed, FIXTURES, mode)["installation_acceptance_passed"])
+                for status in ("package-installed-native-unqualified", "passed", "incomplete-native-proof"):
                     changed = deepcopy(good); changed["results"][22]["status"] = status
                     self.assertFalse(prepared.kiro_summary(changed, FIXTURES, mode)["installation_acceptance_passed"])
                 for key, value in (("native_residuals", ["unknown"]), ("status", "passed"), ("sentinels_preserved", False)):
@@ -768,32 +1052,121 @@ class KiroInstallationTests(unittest.TestCase):
 
     def test_actual_main_opt_in_keeps_native_default_failure_and_complete_forwarding(self):
         main = self.audit["main"]
-        good = self.complete_report("skill")
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory).resolve(); cli = root / "agentplugins"; cli.write_text("inert")
-            fixture_file = root / "fixtures.json"; fixture_file.write_text(json.dumps(FIXTURES))
-            calls = []
-            def case(*args, **kwargs):
-                calls.append(kwargs)
-                return deepcopy(good["results"][args[4]])
-            substitutions = {"do_case": case, "vendor_bootstrap_attested": lambda: True,
-                "FIXTURES": fixture_file,
-                "AGENT_BINARIES": {"kiro-cli": "/fixture/kiro-cli"},
-                "version_evidence": lambda argv, *args: deepcopy(good["cli_version"] if argv[1] == "version" else good["client_version"]),
-                "published_audit_temp_parent": lambda: None, "isolated_client_env": lambda *args: {}}
-            for mode, code in (("native", 1), ("kiro-skills-installation", 0)):
-                calls.clear()
-                argv = ["audit", "--cli", str(cli), "--target", "kiro", "--kind", "skill", "--limit", "30",
-                        "--report-dir", str(root / mode), "--acceptance", mode]
-                with patch.dict(main.__globals__, substitutions), patch("sys.argv", argv), patch.object(sys, "platform", "darwin"), \
-                     patch("platform.machine", return_value="arm64"), redirect_stdout(io.StringIO()):
-                    self.assertEqual(main(), code)
-                written = json.loads((root / mode / "kiro-skill.json").read_text())
-                self.assertEqual(written["passed"], 0)
-                self.assertEqual(len(calls), 30)
-                expected = {} if mode == "native" else {"installation_audit": mode, "installation_fixtures": FIXTURES}
-                self.assertTrue(all(call == expected for call in calls))
-                if mode != "native": self.assertTrue(written["installation_acceptance_passed"])
+        for kind in ("skill", "plugin"):
+            good = self.complete_report(kind)
+            acceptance = "kiro-skills-installation" if kind == "skill" else "kiro-installation"
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve(); cli = root / "agentplugins"; cli.write_text("inert")
+                fixture_file = root / "fixtures.json"; fixture_file.write_text(json.dumps(FIXTURES))
+                calls = []
+                def case(*args, **kwargs):
+                    calls.append(kwargs)
+                    return deepcopy(good["results"][args[4]])
+                substitutions = {"do_case": case, "vendor_bootstrap_attested": lambda: True,
+                    "FIXTURES": fixture_file,
+                    "AGENT_BINARIES": {"kiro-cli": "/fixture/kiro-cli"},
+                    "version_evidence": lambda argv, *args: deepcopy(good["cli_version"] if argv[1] == "version" else good["client_version"]),
+                    "published_audit_temp_parent": lambda: None, "isolated_client_env": lambda *args: {}}
+                for mode, code in (("native", 1), (acceptance, 0)):
+                    calls.clear()
+                    argv = ["audit", "--cli", str(cli), "--target", "kiro", "--kind", kind, "--limit", "30",
+                            "--report-dir", str(root / mode), "--acceptance", mode]
+                    with patch.dict(main.__globals__, substitutions), patch("sys.argv", argv), patch.object(sys, "platform", "darwin"), \
+                         patch("platform.machine", return_value="arm64"), redirect_stdout(io.StringIO()):
+                        self.assertEqual(main(), code)
+                    written = json.loads((root / mode / f"kiro-{kind}.json").read_text())
+                    self.assertEqual(written["passed"], 0)
+                    self.assertEqual(written["prepared_lifecycle_passed"], 23 if kind == "plugin" else 0)
+                    self.assertEqual(len(calls), 30)
+                    expected = {} if mode == "native" else {"installation_audit": mode, "installation_fixtures": FIXTURES}
+                    self.assertTrue(all(call == expected for call in calls))
+                    if mode != "native": self.assertTrue(written["installation_acceptance_passed"])
+
+    def test_unprotected_state_and_projection_fifos_refuse_before_blocking_open(self):
+        for kind in ("plugin", "skill"):
+            for role in ("state", "projection"):
+                with self.subTest(kind=kind, role=role), tempfile.TemporaryDirectory() as temporary, ExitStack() as case_resources:
+                    observer = self.fixture(Path(temporary).resolve(), kind, case_resources)
+                    state_root = observer.data if kind == "plugin" else observer.project / ".uap"
+                    path = state_root / ("state-v2.json" if role == "state" else "managed/mcp.json")
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    os.mkfifo(path, 0o600)
+                    # Neither native snapshot root contains this authority file.
+                    observer.image()
+                    original_open = os.open
+                    opened = []
+
+                    def nonblocking_open(candidate, flags, *args, **kwargs):
+                        if Path(candidate) == path:
+                            self.assertTrue(flags & os.O_NOFOLLOW)
+                            self.assertTrue(flags & os.O_NONBLOCK)
+                            opened.append(Path(candidate))
+                        return original_open(candidate, flags, *args, **kwargs)
+
+                    with patch.object(prepared.os, "open", side_effect=nonblocking_open):
+                        with self.assertRaises(ValueError):
+                            observer.read_document(path)
+                    self.assertEqual(opened, [path])
+                    self.assertTrue(path.is_fifo())
+                    observer.guard()
+
+    def test_held_nonregular_file_refuses_before_any_read(self):
+        with tempfile.TemporaryDirectory() as temporary, ExitStack() as case_resources:
+            path = Path(temporary) / "fifo"
+            os.mkfifo(path, 0o600)
+            descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                with patch.object(prepared.os, "pread", side_effect=AssertionError("nonregular read attempted")):
+                    with self.assertRaises(ValueError):
+                        prepared.KiroInstallationAudit.held_bytes(descriptor)
+            finally:
+                os.close(descriptor)
+
+    def test_constructor_fifo_refusal_closes_all_acquired_descriptors(self):
+        with tempfile.TemporaryDirectory() as temporary, ExitStack() as case_resources:
+            case = Path(temporary).resolve() / "case"
+            for relative in ("home/.config", "home/.cache", "home/.local/share", "project", "uap-data"):
+                (case / relative).mkdir(parents=True)
+            env = self.audit["isolated_client_env"](case / "home", case, case / "uap-data")
+            fifo = case / "home/unowned-fifo"
+            os.mkfifo(fifo, 0o600)
+            original_open = os.open
+            descriptors = []
+
+            def nonblocking_open(path, flags, *args, **kwargs):
+                if Path(path) == fifo:
+                    self.assertTrue(flags & os.O_NOFOLLOW)
+                    self.assertTrue(flags & os.O_NONBLOCK)
+                descriptor = original_open(path, flags, *args, **kwargs)
+                descriptors.append(descriptor)
+                return descriptor
+
+            with patch.object(sys, "platform", "darwin"), \
+                    patch.object(prepared.os, "open", side_effect=nonblocking_open):
+                with self.assertRaises(ValueError):
+                    prepared.KiroInstallationAudit("/fixture/agentplugins", env,
+                        case / "project", case, self.audit, "plugin")
+            self.assertTrue(descriptors)
+            for descriptor in descriptors:
+                with self.assertRaises(OSError):
+                    os.fstat(descriptor)
+            self.assertTrue(fifo.is_fifo())
+
+    def test_prepared_user_intent_is_required_in_both_inventories(self):
+        for index in (0, 21):
+            for phases in (("list",), ("repeat_list",), ("list", "repeat_list")):
+                for intent in (None, "automatic"):
+                    with self.subTest(index=index, phases=phases, intent=intent), tempfile.TemporaryDirectory() as directory, ExitStack() as case_resources:
+                        observer = self.fixture(Path(directory).resolve(), "plugin", case_resources)
+                        documents = raw("plugin", index, observer.project)
+                        for phase in phases:
+                            client = documents[phase]["data"]["installations"][0]["clients"][0]
+                            if intent is None:
+                                client.pop("install_intent")
+                            else:
+                                client["install_intent"] = intent
+                        with self.assertRaises(ValueError):
+                            self.finish(observer, "plugin", index, documents)
 
 
 if __name__ == "__main__":

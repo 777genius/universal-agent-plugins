@@ -9,6 +9,8 @@ on:
       - 'repotests/agentplugins_kiro_acp_boundary_linux_test.go'
       - 'repotests/agentplugins_project_native_runtime_test.go'
       - 'scripts/project_native_research.py'
+      - 'scripts/research-grok-native.py'
+      - 'scripts/run-native-client-matrix.py'
       - 'scripts/project_native_runtime.py'
       - 'scripts/native_client_research.py'
       - 'scripts/native_client_project_artifacts.py'

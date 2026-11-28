@@ -87,7 +87,7 @@ func validateGraph(lock Lock, requirements Requirements) error {
 			return fmt.Errorf("%s: %w", pkg.Alias, err)
 		}
 		if source := pkg.Source.Git; source != nil && source.Kind == SkillKind {
-			identity := strings.ToLower(source.Repository) + "\x00" + source.Commit + "\x00" + source.ResolvedSkillPath
+			identity := (GitSource{Repository: strings.ToLower(source.Repository), URL: source.URL}).Endpoint() + "\x00" + source.Commit + "\x00" + source.ResolvedSkillPath
 			if previous := resolvedSkills[identity]; previous != "" {
 				return fmt.Errorf("aliases %s and %s select the same Skill", previous, pkg.Alias)
 			}
@@ -180,6 +180,9 @@ func validateEdges(packages map[string]LockedPackage) error {
 }
 
 func validateRequiredBySource(pkg LockedPackage, edge RequiredBy) error {
+	if pkg.Source.Local != nil {
+		return errors.New("local Skills are root-only dependencies")
+	}
 	if pkg.Source.Git != nil {
 		if edge.Selector != pkg.Source.Git.Requested {
 			return fmt.Errorf("%s: Git selector differs from consumer %s", pkg.Alias, edge.Alias)

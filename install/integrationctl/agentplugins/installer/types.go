@@ -33,7 +33,8 @@ const (
 
 // Request is copied by Prepare. Subsequent caller edits do not change the handle.
 type Request struct {
-	// ConfirmPluginEnable is transient single-Project repair consent.
+	// ConfirmPluginEnable applies only to one explicit Project repair. It is
+	// captured by Prepare and cannot be granted by diagnostic JSON or Apply.
 	ConfirmPluginEnable bool `json:"-"`
 	Scope               domain.InstallScope
 	ProjectRoot         string `json:"-"`
@@ -56,12 +57,16 @@ type Request struct {
 	// AcquiredSnapshot preserves verified acquisition provenance for one
 	// single-target request. Prepare reseals PackageRoot and refuses any digest,
 	// executable inventory or source-provenance rewrite.
-	AcquiredSnapshot     *domain.AcquiredSnapshot
-	EnvironmentAuthority *domain.EnvironmentAuthority
-	ClientID             string
-	ClientConfigRoot     string
-	ClientExecutable     string
-	// ClientSurfaces holds actual host detections, never inferred authority.
+	AcquiredSnapshot *domain.AcquiredSnapshot
+	// Pin facts attest the original acquisition request, not resolved content.
+	// Nil stays unknown and cannot satisfy a policy requiring a requested pin.
+	GitPinned, ArchivePinned *bool `json:"-"`
+	EnvironmentAuthority     *domain.EnvironmentAuthority
+	ClientID                 string
+	ClientConfigRoot         string
+	ClientExecutable         string
+	// ClientSurfaces preserves actual host observations, including unavailable
+	// or incompatible surfaces. It grants no authority inferred from paths.
 	ClientSurfaces []domain.ClientSurface `json:"-"`
 	// ClientNativeConfigRoot preserves an independently observed User profile
 	// for a single target opting into UserNativeRegistryLayout, including read-only
@@ -109,8 +114,11 @@ func (req Request) acquiredCompatibility() domain.CompatibilityHints {
 // Group removal retains the published Claude/Codex boundary.
 type ClientTarget struct {
 	ClientID, ClientConfigRoot, ClientExecutable string
+	ClientSurfaces                               []domain.ClientSurface `json:"-"`
 	PackageRoot                                  string
-	ExternalUninstalled                          bool
+	// Per-target facts override the common request for mixed-revision repairs.
+	GitPinned, ArchivePinned *bool `json:"-"`
+	ExternalUninstalled      bool
 }
 
 // TargetFacts is the request-scoped host view of one existing client binding.
@@ -121,6 +129,11 @@ type TargetFacts struct {
 	BindingID     string
 	ConfigRoot    string
 	Executable    string
+	Surfaces      []domain.ClientSurface `json:"-"`
+	// NativeConfigRoot and Version retain independently observed native User
+	// authority for an unselected sibling. Neither is read from owned state.
+	NativeConfigRoot string `json:"-"`
+	Version          string `json:"-"`
 }
 
 // Decision is host UI confirmation, outside mutation locks.

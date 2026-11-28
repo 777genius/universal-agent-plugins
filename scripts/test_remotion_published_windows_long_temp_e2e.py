@@ -47,7 +47,7 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
         path.mkdir()
         (path / "foreign.txt").write_bytes(b"foreign replacement must survive\n")
 
-    def run_main(self, *, aliases=False, fault=None, outcome=None, version="agentplugins 0.1.102\n"):
+    def run_main(self, *, aliases=False, fault=None, outcome=None, version="agentplugins 0.1.116\n"):
         """Run actual main and real authority helpers, replacing child transports only."""
         original_resolve, original_lstat = Path.resolve, Path.lstat
         foreign = self.base / "foreign-resolution"
@@ -107,7 +107,7 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
             if outcome is not None:
                 return outcome(len(self.calls))
             # This synthetic row tests wrapper routing only, not the native verifier.
-            return {"status": "passed", "unit_transport_only": True}
+            return {"status": "passed", "unit_transport_only": True, "codex_runtime_proof": {"unit_only": True}}
 
         native = SimpleNamespace(validate_fixtures=self.audit["validate_fixtures"],
                                  bounded_error_traceback=self.audit["bounded_error_traceback"],
@@ -127,10 +127,11 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
         commands = SimpleNamespace(run=version_call, check_output=lambda *args, **kwargs:
                                   "inert-wrapper-source" if kwargs.get("text") else self.fixture_bytes)
         environment = SimpleNamespace(name="nt", environ={"RUNNER_TEMP": str(self.runner)})
+        lease = SimpleNamespace(guard=lambda: None, close=lambda: None)
         def acquire():
             self.assertEqual(self.created, [], "published acquisition must precede custody profiles")
-            return self.cli, {"package_name": "universal-agent-plugins", "package_version": "0.1.102",
-                              "sha256_verified": True, "acquisition_scope": "runner-before-isolated-cases"}
+            return self.cli, {"package_name": "universal-agent-plugins", "package_version": "0.1.116",
+                              "sha256_verified": True, "acquisition_scope": "runner-before-isolated-cases"}, lease
 
         main = self.script["main"]
         error = None
@@ -146,21 +147,21 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
             except SystemExit as caught:
                 error = str(caught)
             delete.assert_not_called()
-        self.assertEqual(len(versions), 2 if version.strip() == "agentplugins 0.1.102" else 1)
-        report = self.runner / "remotion-windows-published-0.1.102.json"
+        self.assertEqual(len(versions), 2 if version.strip() == "agentplugins 0.1.116" else 1)
+        report = self.runner / "remotion-windows-published-0.1.116.json"
         return error, json.loads(report.read_text()) if report.exists() else None
 
     def test_same_object_alias_reaches_actual_main_as_physical_root_before_cases(self):
         error, report = self.run_main(aliases=True)
         self.assertIsNone(error)
         self.assertEqual(len(self.calls), 2)
-        self.assertEqual(report["published_version"], "agentplugins 0.1.102")
-        self.assertEqual(report["published_tag"], "agentplugins-v0.1.102")
+        self.assertEqual(report["published_version"], "agentplugins 0.1.116")
+        self.assertEqual(report["published_tag"], "agentplugins-v0.1.116")
         self.assertEqual(report["cli_path_kind"], "published-npm-acquired-windows-executable")
         for label, (lexical, physical, previous) in zip(
                 ("runner-temp", "default-windows-temp"), self.created):
             retained = report["temp_roots"][label]
-            self.assertEqual(retained["created_path"], str(lexical))
+            self.assertNotIn("created_path", retained)
             self.assertEqual(retained["created_root_chars"], len(str(lexical / "skill-24")))
             self.assertEqual(retained["root_chars"], len(str(physical / "skill-24")))
             self.assertEqual(retained["cleanup"], "retained-for-evidence")
@@ -180,7 +181,7 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
                     self.assertEqual(separate.calls, [])
                     self.assertEqual(report["results"], {})
                     self.assertEqual(report["setup_error"]["error_type"], "ValueError")
-                    self.assertLessEqual(len(report["setup_error"]["error_traceback"]), 8192)
+                    self.assertNotIn("error_traceback", report["setup_error"])
                     expected = "retained-for-evidence" if fault == "foreign-resolution" else "retained-unverified"
                     self.assertEqual(report["temp_roots"]["default-windows-temp"]["cleanup"], expected)
                     self.assertTrue(all(physical.is_dir() for _, physical, _ in separate.created))
@@ -213,22 +214,21 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
         for label, kind in (("runner-temp", "AssertionError"), ("default-windows-temp", "ValueError")):
             row = report["results"][label]
             self.assertEqual(row["error_type"], kind)
-            self.assertIn("inert failure marker", row["error_traceback"])
-            self.assertIn(kind, row["error_traceback"])
-            self.assertLessEqual(len(row["error_traceback"]), 8192)
+            self.assertNotIn("error_traceback", row)
+            self.assertNotIn("inert failure marker", json.dumps(row))
             self.assertNotIn("case", row)
             self.assertEqual(report["temp_roots"][label]["cleanup"], "retained-for-evidence")
 
     def test_nonpassed_row_and_wrong_published_version_still_fail(self):
         error, report = self.run_main(outcome=lambda _: {"status": "incomplete-native-proof"})
-        self.assertIn("native E2E case did not PASS", error)
+        self.assertIn("runner-temp: RuntimeError at remotion_published_windows_long_temp_e2e.py:", error)
         self.assertEqual({r["case"]["status"] for r in report["results"].values()}, {"incomplete-native-proof"})
         # A separate case asserts version refusal before any TEMP/profile is authored.
         separate = PublishedRemotionTempRootTest(methodName="test_same_object_alias_reaches_actual_main_as_physical_root_before_cases")
         separate.setUp()
         try:
             error, report = separate.run_main(version="agentplugins 0.1.103\n")
-            self.assertIn("does not match 0.1.102", error)
+            self.assertIn("does not match 0.1.116", error)
             self.assertEqual(separate.created, [])
             self.assertEqual(separate.calls, [])
             self.assertIsNone(report)
@@ -242,15 +242,16 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
         """Exercise actual acquisition, replacing only subprocess and NTFS transport."""
         acquire = self.script["acquire_published_cli"]
         original = self.cli.read_bytes()
-        payload = {"binary_path": str(self.cli), "version": "0.1.102",
-                   "package_name": "universal-agent-plugins", "package_version": "0.1.102",
-                   "asset": {"file": "agentplugins_0.1.102_windows_amd64.exe",
+        payload = {"binary_path": str(self.cli), "version": "0.1.116",
+                   "package_name": "universal-agent-plugins", "package_version": "0.1.116",
+                   "asset": {"file": "agentplugins_0.1.116_windows_amd64.exe",
                              "size": len(original),
                              "sha256": digest or hashlib.sha256(original).hexdigest()}}
         self.cli.write_bytes(original + extra)
         calls, held = [], []
         class InertCustody:
-            def __init__(backend, deadline):
+            def __init__(backend, deadline, *, protect_execution=False):
+                self.assertTrue(protect_execution)
                 backend.fd, backend.guards, backend.closed = None, 0, False
                 backend.parent = None
                 held.append(backend)
@@ -279,7 +280,11 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
                     "subprocess": SimpleNamespace(run=transport),
                     "_WINDOWS_CUSTODY": {"Custody": InertCustody}}), \
                     patch.object(shutil, "which", side_effect=lambda name: name):
-                return acquire()
+                result = acquire()
+                self.assertFalse(held[0].closed)
+                result[2].guard()
+                result[2].close()
+                return result
         finally:
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(held), 1)
@@ -293,11 +298,11 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
             self.acquisition(digest="0" * 64)
 
     def test_acquisition_binds_digest_and_preserves_held_parent_refusal(self):
-        cli, receipt = self.acquisition()
+        cli, receipt, lease = self.acquisition()
         self.assertEqual(cli, self.cli)
         self.assertTrue(receipt["sha256_verified"])
         self.assertEqual(receipt["binary_verification"], "held-ntfs-parents-and-file")
-        self.assertTrue(receipt["verification_custody_closed_before_lifecycle"])
+        self.assertFalse(receipt["verification_custody_closed_before_lifecycle"])
         with self.assertRaisesRegex(ValueError, "held parent changed"):
             self.acquisition(mutation="held parent changed")
 
@@ -309,9 +314,50 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
         entry = "runner/.codex/state_5.sqlite-wal"
         observed = {entry: "unreadable", "runner/.codex/config.toml": "retained-hash"}
         with self.assertRaisesRegex(
-                AssertionError, r"protected scope snapshot unreadable: native entry: runner/\.codex/state_5\.sqlite-wal"):
+                AssertionError, r"protected scope snapshot unreadable: native entry$"):
             self.audit["scoped_snapshot"]([self.runner], snapshotter=lambda _roots: observed)
         self.assertEqual(observed[entry], "unreadable")
+
+
+@unittest.skipUnless(os.name == "nt", "requires real Windows loader and NTFS sharing")
+class PublishedExecutableLeaseWindowsTest(unittest.TestCase):
+    def test_loader_runs_while_writes_replacement_and_parent_rename_are_denied(self):
+        import time
+        helper = run_path(str(ROOT / "scripts/gemini_windows_custody.py"))
+        with tempfile.TemporaryDirectory(prefix="uap-execution-lease-") as temporary:
+            root = Path(temporary).resolve(strict=True)
+            parent = root / "image"
+            parent.mkdir()
+            executable = parent / "inert-cmd.exe"
+            shutil.copyfile(Path(os.environ["SYSTEMROOT"]) / "System32/cmd.exe", executable)
+            expected = hashlib.sha256(executable.read_bytes()).hexdigest()
+            def execute():
+                result = subprocess.run([str(executable), "/d", "/c", "exit", "37"],
+                                        capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 37)
+            execute()
+            deadline = time.monotonic() + 30
+            lease = helper["Custody"](lambda: deadline, protect_execution=True)
+            try:
+                lease.hold(parent)
+                descriptor, size = lease.open_file(executable, executable.stat().st_size)
+                self.assertEqual(hashlib.sha256(os.read(descriptor, size + 1)).hexdigest(), expected)
+                lease.guard()
+                execute()
+                with self.assertRaises(PermissionError):
+                    with executable.open("wb"):
+                        pass
+                replacement = root / "replacement.exe"
+                shutil.copyfile(executable, replacement)
+                with self.assertRaises(PermissionError):
+                    replacement.replace(executable)
+                with self.assertRaises(PermissionError):
+                    parent.rename(root / "renamed-image")
+                lease.guard()
+            finally:
+                lease.close()
+            execute()
+            self.assertEqual(hashlib.sha256(executable.read_bytes()).hexdigest(), expected)
 
 
 if __name__ == "__main__":
