@@ -165,6 +165,15 @@ for (const width of [1440, 390]) {
     await projections(page, index);
     await navigate(page, '/', 'en', '?q=i18n-state-00');
     const card = page.locator('.plugin-card[data-install-source="i18n-state-00"]');
+    // Scrolling starts the real reveal. Its transform outlasts opacity and can
+    // move the trigger between pointer targeting and dispatch on narrow screens.
+    await card.scrollIntoViewIfNeeded();
+    const reveal = card.locator('xpath=ancestor::*[@data-scroll-reveal][1]');
+    await expect(reveal).toHaveClass(/scroll-reveal--visible/);
+    await expect(reveal).toHaveCSS('opacity', '1');
+    await expect.poll(() => reveal.evaluate(element =>
+      new DOMMatrixReadOnly(getComputedStyle(element).transform).isIdentity,
+    )).toBe(true);
     await openCardInstall(page, card);
     await targets(page, card, ['Codex']);
     await page.getByRole('dialog').getByRole('button', { name: 'This project', exact: true }).click();
