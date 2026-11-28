@@ -13132,7 +13132,7 @@
         "pm_pi_artifact_r31"
       ],
       "validation": {
-        "status": "reviewed full-Claude validation prepared; runtime pending",
+        "status": "published; full source-bound Claude validation pending",
         "workflow_path": ".github/workflows/uap1130-claude-preflight-validation.yml",
         "workflow_blob": "47c031e125949dc32a4c07ba47e0fe4902b0028b",
         "helper_path": ".github/claude-preflight-validation/validate_selection.py",
@@ -13172,7 +13172,57 @@
           "root",
           "r31_fixture_fix",
           "pm_pi_artifact_r31"
-        ]
+        ],
+        "audit_commit": "1d51c6eff9457890a960f86c7a9549abe8e6de0a",
+        "audit_tree": "214e4cbd47b8c3c37905d1ffd72fdae6a1f2e105",
+        "run_id": 46181799042,
+        "job_id": 141092802307
+      },
+      "retained_archive_validation_preparation": {
+        "status": "strict reader statically reviewed; actual runtime original log/artifact tuples required before publication",
+        "core_blob": "2fb57dbb98b792063d7a459f86bbe7c97040b66a",
+        "wrapper_blob": "80cb3fe25fc710ee22be98bd0af43325b72300bb",
+        "manifest_template_blob": "8e1563f4f76726e909be60e272b66fa3fa1506b5",
+        "manifest_template": {
+          "schema_version": 1,
+          "repo": "777genius/universal-agent-plugins",
+          "head": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+          "checkout": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+          "tree": "c6c70563195d6f646eb03f6a174372b411e973d4",
+          "event": "push",
+          "run_id": 46181799042,
+          "run_attempt": 1,
+          "core_blob": "2fb57dbb98b792063d7a459f86bbe7c97040b66a",
+          "runtime_workflow_commit": "1d51c6eff9457890a960f86c7a9549abe8e6de0a",
+          "runtime_workflow_tree": "214e4cbd47b8c3c37905d1ffd72fdae6a1f2e105",
+          "runtime_workflow_blob": "47c031e125949dc32a4c07ba47e0fe4902b0028b",
+          "selected_clients": [
+            "claude"
+          ],
+          "lanes": [
+            {
+              "client": "claude",
+              "job_id": 141092802307,
+              "artifact_id": null,
+              "archive_size": null,
+              "archive_sha256": null,
+              "job_log_bytes": null,
+              "job_log_sha256": null
+            }
+          ]
+        },
+        "workflow_path": ".github/workflows/uap1130-claude-preflight-byte-audit.yml",
+        "core_path": ".github/claude-preflight-byte-audit/core.py",
+        "wrapper_path": ".github/claude-preflight-byte-audit/audit_original.py",
+        "manifest_path": ".github/claude-preflight-byte-audit/manifest.json",
+        "reviewed_by": [
+          "root",
+          "r31_fixture_fix",
+          "pm_pi_artifact_r31"
+        ],
+        "old_385_alternative_admitted": false,
+        "strict_claude_capture_custody_checks_unchanged": true,
+        "six_client_matrix_qualified": false
       }
     }
   },

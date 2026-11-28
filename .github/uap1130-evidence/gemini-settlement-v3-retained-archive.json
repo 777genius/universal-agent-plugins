@@ -1,0 +1,75 @@
+{
+  "status": "passed",
+  "audit_commit": "1d51c6eff9457890a960f86c7a9549abe8e6de0a",
+  "audit_tree": "214e4cbd47b8c3c37905d1ffd72fdae6a1f2e105",
+  "run_id": 46181799192,
+  "job_id": 141092802632,
+  "job_steps": {
+    "success": 7,
+    "skipped": 0,
+    "failed": 0
+  },
+  "original_job_log": {
+    "sha256": "de7645b6b85681a936de8682c6372e2557e1f1ec4aa181c3f64efa8f3d9b6cac",
+    "bytes": 21898
+  },
+  "manifest_sha256": "8f611a4944bdf9d540a545086eb04837c93bc18ebb21b5adc5accbd8fa706a23",
+  "helper_blob": "78fa8d775c46ec4c6d46da29cc2d7c4fcd5b378e",
+  "workflow_blob": "438a16b8bfcfbedbb9fac41f0e28802364ea6864",
+  "receipt": {
+    "artifact": {
+      "id": 15277083100,
+      "sha256": "a643bd2aa705e7f6afa596d20195375b8acfe3fb4cde9db667fc8b6ab21eec1e",
+      "size": 37239
+    },
+    "boundaries": [
+      "Original retained report/source receipt, ZIP CRC/size/SHA and all member hashes audited.",
+      "Native repeat/remove/sentinel/custody are the unchanged pinned producer and observer's executed assertions.",
+      "Original whole filesystem snapshots, native executable bytes and complete public/native streams are not retained.",
+      "Journal/lease metadata and hashes do not reconstruct original file contents or prove writer attribution.",
+      "No vendor-authentication, real-model, GUI, full filesystem or all-platform qualification."
+    ],
+    "case19_passed": true,
+    "job_id": 141080913399,
+    "kind": "gemini_candidate_skill30_retained_archive_audit",
+    "manifest_sha256": "8f611a4944bdf9d540a545086eb04837c93bc18ebb21b5adc5accbd8fa706a23",
+    "members": [
+      {
+        "bytes": 2083,
+        "path": "candidate-source.json",
+        "sha256": "43a92bb28afade400ac77a9eae39ef38ecd61492b15e113ef62de41ace976cff"
+      },
+      {
+        "bytes": 588776,
+        "path": "gemini-skill.json",
+        "sha256": "4536906528c7be265c012bee58022f3d9dc56be2a205ba27e823e24ceed58804"
+      }
+    ],
+    "native_passed": 30,
+    "observer_status_counts": {
+      "metadata-only-new-records": 0,
+      "startup-environment-new-records": 30,
+      "unchanged": 0
+    },
+    "original_log": {
+      "sha256": "4c6c952026cc530ebe3ac2b6b994c239d067fa53df247b81c097a1ca794d2fe0",
+      "size": 63338
+    },
+    "run_id": 46177787096,
+    "source": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+    "status": "passed",
+    "tree": "5baf40745c4945937919fa26638d5cbfb171e728",
+    "unchanged_oracle_pins": {
+      ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+      "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+      "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+      "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+    },
+    "verified_negatives": 0,
+    "workflow_origin": "eff248e2934caff8d8959148d3325f516cb240ba"
+  },
+  "reviewed_by": [
+    "root",
+    "pm_pi_artifact_r31"
+  ]
+}

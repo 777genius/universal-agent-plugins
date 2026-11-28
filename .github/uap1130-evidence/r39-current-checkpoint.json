@@ -13012,7 +13012,7 @@
   },
   "local_write": "blocked by explicitly unavailable executor; preserve richer a09 local checkpoint before reconciliation",
   "next": "Complete exact-source candidate validations and Claude causal diagnostic; qualify remaining Marketing lanes and Kiro aggregate. No new PR, main write, release or merge.",
-  "pr_body_length": 60146,
+  "pr_body_length": 60747,
   "pr_body_checkpoint": {
     "audit_commit": "bbd3b1b1aee15aea2411e3825068997d6c984e92",
     "path": ".github/uap1130-evidence/pr-description-fccd-progress.md",
@@ -13522,8 +13522,8 @@
     "workflow_template": "1130R39Full30AuditTemplates",
     "identity_review": "1130R39AuditorRebindReview"
   },
-  "audit_branch_head": "06c57a28e9098b1afb49e942d142056735479af7",
-  "audit_branch_tree": "6be3d5910864013e61a5a264d057506a398c7cb2",
+  "audit_branch_head": "1d51c6eff9457890a960f86c7a9549abe8e6de0a",
+  "audit_branch_tree": "214e4cbd47b8c3c37905d1ffd72fdae6a1f2e105",
   "audit_preparation_durable": {
     "commit": "dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
     "tree": "a5cf28254768916c6cf57eb123c7cc0796d8fe92",
@@ -27473,7 +27473,7 @@
           "pm_pi_artifact_r31"
         ],
         "validation": {
-          "status": "reviewed full-Claude validation prepared; runtime pending",
+          "status": "published; full source-bound Claude validation pending",
           "workflow_path": ".github/workflows/uap1130-claude-preflight-validation.yml",
           "workflow_blob": "47c031e125949dc32a4c07ba47e0fe4902b0028b",
           "helper_path": ".github/claude-preflight-validation/validate_selection.py",
@@ -27513,7 +27513,57 @@
             "root",
             "r31_fixture_fix",
             "pm_pi_artifact_r31"
-          ]
+          ],
+          "audit_commit": "1d51c6eff9457890a960f86c7a9549abe8e6de0a",
+          "audit_tree": "214e4cbd47b8c3c37905d1ffd72fdae6a1f2e105",
+          "run_id": 46181799042,
+          "job_id": 141092802307
+        },
+        "retained_archive_validation_preparation": {
+          "status": "strict reader statically reviewed; actual runtime original log/artifact tuples required before publication",
+          "core_blob": "2fb57dbb98b792063d7a459f86bbe7c97040b66a",
+          "wrapper_blob": "80cb3fe25fc710ee22be98bd0af43325b72300bb",
+          "manifest_template_blob": "8e1563f4f76726e909be60e272b66fa3fa1506b5",
+          "manifest_template": {
+            "schema_version": 1,
+            "repo": "777genius/universal-agent-plugins",
+            "head": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+            "checkout": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+            "tree": "c6c70563195d6f646eb03f6a174372b411e973d4",
+            "event": "push",
+            "run_id": 46181799042,
+            "run_attempt": 1,
+            "core_blob": "2fb57dbb98b792063d7a459f86bbe7c97040b66a",
+            "runtime_workflow_commit": "1d51c6eff9457890a960f86c7a9549abe8e6de0a",
+            "runtime_workflow_tree": "214e4cbd47b8c3c37905d1ffd72fdae6a1f2e105",
+            "runtime_workflow_blob": "47c031e125949dc32a4c07ba47e0fe4902b0028b",
+            "selected_clients": [
+              "claude"
+            ],
+            "lanes": [
+              {
+                "client": "claude",
+                "job_id": 141092802307,
+                "artifact_id": null,
+                "archive_size": null,
+                "archive_sha256": null,
+                "job_log_bytes": null,
+                "job_log_sha256": null
+              }
+            ]
+          },
+          "workflow_path": ".github/workflows/uap1130-claude-preflight-byte-audit.yml",
+          "core_path": ".github/claude-preflight-byte-audit/core.py",
+          "wrapper_path": ".github/claude-preflight-byte-audit/audit_original.py",
+          "manifest_path": ".github/claude-preflight-byte-audit/manifest.json",
+          "reviewed_by": [
+            "root",
+            "r31_fixture_fix",
+            "pm_pi_artifact_r31"
+          ],
+          "old_385_alternative_admitted": false,
+          "strict_claude_capture_custody_checks_unchanged": true,
+          "six_client_matrix_qualified": false
         }
       }
     },
@@ -28151,7 +28201,7 @@
     "reported_change": "Source-authorized unchanged Codex system-file residual; independent post-removal-leftovers and Windsurf custody presence guards"
   },
   "gemini_settlement_candidate": {
-    "status": "V3 all four runtime jobs passed; exact original genuine archive verification pending",
+    "status": "isolated V3 source candidate validated: all three host package jobs, genuine Linux Skill30 and exact original retained report passed; not landed",
     "base": {
       "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
       "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
@@ -30563,7 +30613,7 @@
       }
     },
     "retained_archive_validation_preparation": {
-      "status": "reviewed reader with actual completed V3 original bindings; publication pending",
+      "status": "published; exact original Gemini V3 retained-byte audit pending",
       "helper_blob": "78fa8d775c46ec4c6d46da29cc2d7c4fcd5b378e",
       "manifest_blob": "568b188cd245610b941948c9e0dfb876941a05a8",
       "manifest_sha256": "8f611a4944bdf9d540a545086eb04837c93bc18ebb21b5adc5accbd8fa706a23",
@@ -30612,7 +30662,11 @@
         "pm_pi_artifact_r31",
         "r31_fixture_fix"
       ],
-      "artifact_bytes_qualified": false
+      "artifact_bytes_qualified": false,
+      "audit_commit": "1d51c6eff9457890a960f86c7a9549abe8e6de0a",
+      "audit_tree": "214e4cbd47b8c3c37905d1ffd72fdae6a1f2e105",
+      "run_id": 46181799192,
+      "job_id": 141092802632
     },
     "portable_macos": {
       "status": "macOS portable contracts passed",
@@ -32387,7 +32441,83 @@
         "pm_pi_artifact_r31"
       ],
       "boundary": "V3 genuine source CLI and unchanged strict Skill30 only; original fccd failure and V1/V2 outcomes remain separate; no authentication/model call."
-    }
+    },
+    "retained_archive_validation": {
+      "status": "passed",
+      "audit_commit": "1d51c6eff9457890a960f86c7a9549abe8e6de0a",
+      "audit_tree": "214e4cbd47b8c3c37905d1ffd72fdae6a1f2e105",
+      "run_id": 46181799192,
+      "job_id": 141092802632,
+      "job_steps": {
+        "success": 7,
+        "skipped": 0,
+        "failed": 0
+      },
+      "original_job_log": {
+        "sha256": "de7645b6b85681a936de8682c6372e2557e1f1ec4aa181c3f64efa8f3d9b6cac",
+        "bytes": 21898
+      },
+      "manifest_sha256": "8f611a4944bdf9d540a545086eb04837c93bc18ebb21b5adc5accbd8fa706a23",
+      "helper_blob": "78fa8d775c46ec4c6d46da29cc2d7c4fcd5b378e",
+      "workflow_blob": "438a16b8bfcfbedbb9fac41f0e28802364ea6864",
+      "receipt": {
+        "artifact": {
+          "id": 15277083100,
+          "sha256": "a643bd2aa705e7f6afa596d20195375b8acfe3fb4cde9db667fc8b6ab21eec1e",
+          "size": 37239
+        },
+        "boundaries": [
+          "Original retained report/source receipt, ZIP CRC/size/SHA and all member hashes audited.",
+          "Native repeat/remove/sentinel/custody are the unchanged pinned producer and observer's executed assertions.",
+          "Original whole filesystem snapshots, native executable bytes and complete public/native streams are not retained.",
+          "Journal/lease metadata and hashes do not reconstruct original file contents or prove writer attribution.",
+          "No vendor-authentication, real-model, GUI, full filesystem or all-platform qualification."
+        ],
+        "case19_passed": true,
+        "job_id": 141080913399,
+        "kind": "gemini_candidate_skill30_retained_archive_audit",
+        "manifest_sha256": "8f611a4944bdf9d540a545086eb04837c93bc18ebb21b5adc5accbd8fa706a23",
+        "members": [
+          {
+            "bytes": 2083,
+            "path": "candidate-source.json",
+            "sha256": "43a92bb28afade400ac77a9eae39ef38ecd61492b15e113ef62de41ace976cff"
+          },
+          {
+            "bytes": 588776,
+            "path": "gemini-skill.json",
+            "sha256": "4536906528c7be265c012bee58022f3d9dc56be2a205ba27e823e24ceed58804"
+          }
+        ],
+        "native_passed": 30,
+        "observer_status_counts": {
+          "metadata-only-new-records": 0,
+          "startup-environment-new-records": 30,
+          "unchanged": 0
+        },
+        "original_log": {
+          "sha256": "4c6c952026cc530ebe3ac2b6b994c239d067fa53df247b81c097a1ca794d2fe0",
+          "size": 63338
+        },
+        "run_id": 46177787096,
+        "source": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "status": "passed",
+        "tree": "5baf40745c4945937919fa26638d5cbfb171e728",
+        "unchanged_oracle_pins": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "verified_negatives": 0,
+        "workflow_origin": "eff248e2934caff8d8959148d3325f516cb240ba"
+      },
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
+      ]
+    },
+    "artifact_bytes_qualified": true
   },
   "public_history_archive_1838": {
     "commit": "20f7c25d2678bda00c3f539ea1ba888a623e50b9",
