@@ -84,8 +84,8 @@ records the latest read-only metadata capture on 2026-11-28
 | Windsurf plugin, all 30 sources | PASS: 21 Prepared, four retained native, five verified refusals; 32 original native streams |
 | Codex plugin, all 30 sources | PASS: 30 lifecycle/checkpoint assertions; one verified unchanged pinned system-file residual |
 | Codex Skill, all 30 sources | PASS: 30 native lifecycle/checkpoint assertions |
-| Marketing Claude / Codex / Cursor / Gemini | Four archive PASS; published UAP 0.1.116 scope only |
-| Marketing OpenCode / Copilot | In progress / queued at capture; unqualified |
+| Marketing Claude / Codex / Cursor / Gemini / OpenCode | Five archive PASS; published UAP 0.1.116 scope only |
+| Marketing Copilot | Queued at capture; unqualified |
 
 The full-30 auditor also rejected a source-authorized Codex builtin residual:
 row eight's `skill-creator/scripts/generate_openai_yaml.py`. The pinned harness
@@ -145,3 +145,15 @@ still owns actual Cursor lifecycle requalification against the merged #1142 fix.
 Neither the representation regression nor the six-lane collection audit proves
 that downstream product's full E2E. No release, tag or package publication is
 part of this follow-up.
+
+
+## Final review controls
+
+The collector revalidates the run attempt after its artifact listing so a rerun
+cannot mix a new artifact set with attempt-one jobs. Codex plugin leftovers
+are rejected independently of the native residual list. Unchanged Windsurf
+custody requires both observations; two missing values cannot satisfy equality.
+All three regressions fail against the previous committed validators and pass
+after correction. The final native-reader suite has 119 passing tests, and
+separate technical review found no blocking issue. Existing ZIPs were re-read
+with the final guards; no native client workload was replayed.

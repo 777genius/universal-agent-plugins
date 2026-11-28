@@ -3,7 +3,7 @@
   "lane_count": 6,
   "run_id": 46139633140,
   "auditor_sha256": "33e3fe843884209dbb6649aeada4319bb3e0dd39d431a38d60081a967cbe6e91",
-  "acquisition_sha256": "c61523f43f2fb7d8126a451cdc06761ac745e101adf57fe1aee82f4aa42e5b8b",
+  "acquisition_sha256": "97320fb4bfd979b06e551cc374191b77c6d3e9774db2e52423429075c5ad1f05",
   "source": {
     "commit": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
     "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"

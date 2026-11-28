@@ -4,6 +4,7 @@ import json
 import ntpath
 import posixpath
 import unittest
+import tempfile
 from unittest.mock import patch
 
 import native_client_collection_evidence as audit
@@ -97,6 +98,22 @@ class CodexCollectionEvidenceTests(unittest.TestCase):
 
 
 class AcquisitionIdentityTests(unittest.TestCase):
+    def test_rerun_during_artifact_listing_refuses_before_lane_selection(self):
+        run = {"id": acquire.RUN, "head_sha": audit.COMMIT, "path": acquire.WORKFLOW,
+               "event": "pull_request", "run_attempt": 1,
+               "repository": {"full_name": acquire.REPO},
+               "head_repository": {"full_name": acquire.REPO}}
+        responses = [run, {"total_count": 0, "jobs": []},
+                     {"total_count": 0, "artifacts": []}, dict(run, run_attempt=2)]
+        with tempfile.TemporaryDirectory() as temp, patch.object(acquire, "source_texts", return_value={
+            "scripts/run-native-client-matrix.py": "fixture", acquire.WORKFLOW: "fixture"
+        }), patch.object(audit, "authorities"), patch.object(acquire, "command",
+            side_effect=[json.dumps(value).encode() for value in responses]) as command:
+            with self.assertRaisesRegex(ValueError, "historical run identity mismatch"):
+                acquire.collect(acquire.Path("source"), acquire.Path(temp) / "evidence")
+            self.assertEqual(command.call_count, 4)
+            self.assertFalse(any("/zip" in str(call) for call in command.call_args_list))
+
     def test_only_original_source_run_is_admitted(self):
         run = {"id": acquire.RUN, "head_sha": audit.COMMIT, "path": acquire.WORKFLOW,
                "event": "pull_request", "run_attempt": 1,

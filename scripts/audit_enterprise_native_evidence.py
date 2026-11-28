@@ -121,6 +121,7 @@ def collect(repo, destination):
     validate_run(run)
     jobs = audit.document(gh(f"actions/runs/{RUN}/attempts/1/jobs?per_page=100", "jobs.json"))
     artifacts = audit.document(gh(f"actions/runs/{RUN}/artifacts?per_page=100", "artifacts.json"))
+    validate_run(audit.document(gh(f"actions/runs/{RUN}", "run-after-artifacts.json")))
     audit.require(jobs.get("total_count") == len(jobs.get("jobs", []))
                   and artifacts.get("total_count") == len(artifacts.get("artifacts", [])),
                   "incomplete native metadata page")

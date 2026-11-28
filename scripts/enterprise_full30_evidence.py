@@ -483,6 +483,7 @@ def codex_report(report, fixtures, kind):
     marketplace_nonzero = 0
     for row in report["results"]:
         require(row.get("status") == "passed"
+                and row.get("post_removal_leftovers") == []
                 and all(row.get(key) is True for key in (
                     "listed_identity", "repeat_verified", "repeat_lock_unchanged",
                     "removal_verified", "post_list_schema_valid"))
@@ -671,6 +672,7 @@ def native_reference(row, source, identity, index, constants):
             == ["before", "add", "repeat", "remove"]
             and all(v.get("verified") is True and type(v.get("custody")) is dict
                     and (v["custody"].get("unchanged") is True
+                        and v["custody"].get("before") is not None
                         and v["custody"].get("before") == v["custody"].get("after")
                         and v["custody"].get("native_cache_only") is False
                          or v["custody"].get("unchanged") is False
