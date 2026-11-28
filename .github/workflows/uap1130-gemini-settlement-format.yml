@@ -1,0 +1,34 @@
+name: UAP1130 Gemini settlement source formatting
+on:
+  push:
+    branches: [codex/uap1130-r35-artifact-audit]
+    paths:
+      - '.github/gemini-settlement-format/**'
+      - '.github/workflows/uap1130-gemini-settlement-format.yml'
+permissions:
+  contents: read
+jobs:
+  format-pinned-source:
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'
+    runs-on: ${{ vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GOTOOLCHAIN: local
+    steps:
+      - name: Check out immutable formatter inputs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Provision pinned Go formatter
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - name: Provision Python for bounded source receipts
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Format source data and emit exact resulting bytes
+        run: python3 .github/gemini-settlement-format/format_sources.py

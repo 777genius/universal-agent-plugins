@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "base_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "inputs": {
+    "project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b",
+    "native_inventory_settlement.go": "dfbc9a0ea371eca1cc28aa208e4b11a0e2b06dc8",
+    "native_inventory_settlement_unix.go": "a66a472c5bc5b918407f1d408e586447affbdeff",
+    "native_inventory_settlement_windows.go": "bfac65324cfa6ed7835d563fd3894e718ba72de6",
+    "native_inventory_settlement_test.go": "c9b09243f2a4a932898594f8fd4952e823c1bbad",
+    "native_inventory_settlement_custody_test.go": "87b452fde8a7943f1eb79524e5ea509856d4282b"
+  }
+}

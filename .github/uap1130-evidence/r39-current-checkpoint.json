@@ -12311,8 +12311,8 @@
     "workflow_template": "1130R39Full30AuditTemplates",
     "identity_review": "1130R39AuditorRebindReview"
   },
-  "audit_branch_head": "107552177fdaaec50e9c88343493e297a3ae76bc",
-  "audit_branch_tree": "9f0555da2220730404fe1f4d7bbf301c2adf5694",
+  "audit_branch_head": "53aff8048c0e3ab56ca4b0033ac9f96428987641",
+  "audit_branch_tree": "cc89593fc261a38094075743cacd37687d4f7350",
   "audit_preparation_durable": {
     "commit": "dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
     "tree": "a5cf28254768916c6cf57eb123c7cc0796d8fe92",
@@ -13008,9 +13008,10 @@
     "scope_boundary": "Published UAP 0.1.116 control remains published CLI, not source-built product."
   },
   "durable_checkpoint": {
-    "commit": "345b04c5f493e29d9b00d74fc3d49fb48586c275",
     "path": ".github/uap1130-evidence/r39-current-checkpoint.json",
-    "pr_body_length": 42661
+    "publication_parent": "53aff8048c0e3ab56ca4b0033ac9f96428987641",
+    "pr_body_length": 61220,
+    "checkpoint_kind": "formatter preparation plus exact completed runtime evidence; candidate not executed"
   },
   "queue_diagnostic_1322": {
     "observed_at": "2026-11-28T13:22:44Z",
@@ -18563,6 +18564,908 @@
         "scope": "Executed module vulnerability analysis; not native/test/archive qualification.",
         "status": "success",
         "whole_workflow_success": true
+      },
+      "other_jobs_followup_seven": {
+        "status": "passed-original-log-source-intake",
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "jobs": [
+          {
+            "name": "grok",
+            "job_id": 141016241754,
+            "job_name": "Genuine native tools call through installed stdio lifecycle",
+            "run_id": 46152361446,
+            "status": "original-log-passed",
+            "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "event": "push",
+            "run_attempt": 1,
+            "workflow": ".github/workflows/grok-noauth-call.yml",
+            "workflow_blob": "0e1dd5db5482524e82c2f094fcb3b66ce37fa4c7",
+            "original_decoded_log": {
+              "sha256": "80508c43c9ef503a99dffc03fa30ec3a1970365162da49601ebb58630d25f5d3",
+              "bytes": 152147
+            },
+            "actual_steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2
+              },
+              {
+                "name": "Verify exact source and inert contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3
+              },
+              {
+                "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4
+              },
+              {
+                "name": "Provision the signature-verified Noble runtime and pinned Bubblewrap",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5
+              },
+              {
+                "name": "Retain bounded failed runtime setup log",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 6
+              },
+              {
+                "name": "Preserve bounded runtime setup failure",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 7
+              },
+              {
+                "name": "Install the pinned per-bwrap policy and prove the clean-runtime child",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 8
+              },
+              {
+                "name": "Preserve fixed clean-runtime provisioning provenance",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9
+              },
+              {
+                "name": "Build ordinary installer and existing credential-free probe",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10
+              },
+              {
+                "name": "Verify public saved CLI consent and decline contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11
+              },
+              {
+                "name": "Run genuine Grok through deterministic local provider",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 12
+              },
+              {
+                "name": "Preserve original bounded protocol evidence",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 13
+              },
+              {
+                "name": "Require the original native result to pass",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 14
+              },
+              {
+                "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 27
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 28
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 29
+              }
+            ],
+            "counts": {
+              "python_attempted": 279,
+              "python_pass": 279,
+              "python_skipped": 0,
+              "consent_go_counts": "not counted; JSON redirected to retained evidence"
+            },
+            "original_test_summaries": [
+              "Ran 18 tests in 0.697s",
+              "OK",
+              "Ran 79 tests in 1.415s",
+              "OK",
+              "Ran 182 tests in 52.696s",
+              "OK"
+            ],
+            "literal_skip_lines": [],
+            "source_checkout_verified": true,
+            "original_zip_bytes_read": false
+          },
+          {
+            "name": "hermes_legacy_windows",
+            "job_id": 141025360810,
+            "job_name": "Hermes 0.23 actual legacy driver tools/call (windows-2025)",
+            "run_id": 46152361269,
+            "status": "original-log-passed",
+            "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "event": "push",
+            "run_attempt": 1,
+            "workflow": ".github/workflows/hermes-noauth-tool-call.yml",
+            "workflow_blob": "ef0195b380c86951e244bb97914d1b680eba6636",
+            "original_decoded_log": {
+              "sha256": "6abb1869aa63211de43721703ee48d03c3457349e85fa50a537de01328ae1fd7",
+              "bytes": 155191
+            },
+            "actual_steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2
+              },
+              {
+                "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3
+              },
+              {
+                "name": "Inert provider, nonce and unchanged shared wire contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4
+              },
+              {
+                "name": "Build exact source UAP executable",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5
+              },
+              {
+                "name": "Install pinned Hermes from the official committed source",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 6
+              },
+              {
+                "name": "Install pinned native Windows Hermes and resolve its real runtime",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 7
+              },
+              {
+                "name": "Resolve official POSIX installed runtime command",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 8
+              },
+              {
+                "name": "Inert custom-root contracts in official dependency-prepared runtime",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9
+              },
+              {
+                "name": "Real pinned Hermes legacy driver User MCP calls without vendor authentication",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10
+              },
+              {
+                "name": "Retain original nonce, provider, native process and lifecycle evidence",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11
+              },
+              {
+                "name": "Observe the official source runtime with bytecode disabled and preserved User authority",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 12
+              },
+              {
+                "name": "Retain original source custom-root observations",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 13
+              },
+              {
+                "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 25
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 26
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 27
+              }
+            ],
+            "counts": {
+              "inert_python_pass": 7,
+              "native_contract_python_attempted": 247,
+              "native_contract_python_pass": 241,
+              "native_contract_python_skipped": 6
+            },
+            "original_test_summaries": [
+              "Ran 7 tests in 4.674s",
+              "OK",
+              "Ran 247 tests in 29.912s",
+              "OK (skipped=6)"
+            ],
+            "literal_skip_lines": [
+              "test_payload_records_link_text_and_never_opens_escaping_target (test_hermes_profile_admission.BundledRuntimeContracts.test_payload_records_link_text_and_never_opens_escaping_target) ... skipped 'physical POSIX symlink capture; graph validation runs on every OS'",
+              "test_fifo_swap_is_nonblocking_and_refused_before_any_read (test_hermes_profile_admission.ProfileAdmissionContracts.test_fifo_swap_is_nonblocking_and_refused_before_any_read) ... skipped 'POSIX FIFO replacement contract'",
+              "test_posix_ordinary_parent_replacement_never_reads_foreign_same_name (test_hermes_profile_admission.ProfileAdmissionContracts.test_posix_ordinary_parent_replacement_never_reads_foreign_same_name) ... skipped 'Windows held directory denies rename instead'",
+              "test_original_source_interpreter_link_target_cannot_be_reselected (test_hermes_profile_admission.SourceNativeCommandContracts.test_original_source_interpreter_link_target_cannot_be_reselected) ... skipped 'POSIX installed store Python symlink shape'",
+              "test_captured_link_target_is_rejoined_without_following_a_foreign_substitution (test_hermes_profile_admission.SourceObserverContracts.test_captured_link_target_is_rejoined_without_following_a_foreign_substitution) ... skipped 'POSIX source interpreter symlink shape'",
+              "test_external_reap_refuses_without_any_later_numeric_signal (test_hermes_passive_history_control.HeldHistoryProcesses.test_external_reap_refuses_without_any_later_numeric_signal) ... skipped 'waitpid external-reap control is POSIX only'"
+            ],
+            "source_checkout_verified": true,
+            "original_zip_bytes_read": false
+          },
+          {
+            "name": "hermes_legacy_macos",
+            "job_id": 141025360512,
+            "job_name": "Hermes 0.23 actual legacy driver tools/call (macos-15)",
+            "run_id": 46152361269,
+            "status": "original-log-passed",
+            "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "event": "push",
+            "run_attempt": 1,
+            "workflow": ".github/workflows/hermes-noauth-tool-call.yml",
+            "workflow_blob": "ef0195b380c86951e244bb97914d1b680eba6636",
+            "original_decoded_log": {
+              "sha256": "09150dd2af1b22018417f7aa7b60eeb478f688973a81ceed2ff20c4990a3d5a5",
+              "bytes": 136664
+            },
+            "actual_steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2
+              },
+              {
+                "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3
+              },
+              {
+                "name": "Inert provider, nonce and unchanged shared wire contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4
+              },
+              {
+                "name": "Build exact source UAP executable",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5
+              },
+              {
+                "name": "Install pinned Hermes from the official committed source",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 6
+              },
+              {
+                "name": "Install pinned native Windows Hermes and resolve its real runtime",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 7
+              },
+              {
+                "name": "Resolve official POSIX installed runtime command",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 8
+              },
+              {
+                "name": "Inert custom-root contracts in official dependency-prepared runtime",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9
+              },
+              {
+                "name": "Real pinned Hermes legacy driver User MCP calls without vendor authentication",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10
+              },
+              {
+                "name": "Retain original nonce, provider, native process and lifecycle evidence",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11
+              },
+              {
+                "name": "Observe the official source runtime with bytecode disabled and preserved User authority",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 12
+              },
+              {
+                "name": "Retain original source custom-root observations",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 13
+              },
+              {
+                "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 25
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 26
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 27
+              }
+            ],
+            "counts": {
+              "inert_python_pass": 7,
+              "native_contract_python_attempted": 247,
+              "native_contract_python_pass": 239,
+              "native_contract_python_skipped": 8
+            },
+            "original_test_summaries": [
+              "Ran 7 tests in 2.637s",
+              "OK",
+              "Ran 247 tests in 18.377s",
+              "OK (skipped=8)"
+            ],
+            "literal_skip_lines": [
+              "test_windows_lock_capture_does_not_renew_budget_during_read_or_final_rejoin (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_lock_capture_does_not_renew_budget_during_read_or_final_rejoin) ... skipped 'actual Windows deadline and held-directory final rejoin'",
+              "test_windows_lock_capture_keeps_zero_cap_and_original_deadline (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_lock_capture_keeps_zero_cap_and_original_deadline) ... skipped 'actual Windows bounded original lock read'",
+              "test_windows_lock_continuity_allows_log_creation_but_not_lock_drift (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_lock_continuity_allows_log_creation_but_not_lock_drift) ... skipped 'actual Windows cross-command full-stat continuity'",
+              "test_windows_logs_directory_changes_during_read_are_not_admitted (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_logs_directory_changes_during_read_are_not_admitted) ... skipped 'actual Windows before/after held directory fence'",
+              "test_windows_original_ancestors_are_rejoined_before_lock_read (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_original_ancestors_are_rejoined_before_lock_read) ... skipped 'actual Windows ancestor admission before bytes'",
+              "test_windows_read_requires_the_original_empty_ordinary_captured_member (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_read_requires_the_original_empty_ordinary_captured_member) ... skipped 'actual Windows named/held lock admission'",
+              "test_windows_source_empty_lease_has_no_locked_byte_to_capture (test_hermes_profile_admission.SourceRuntimeContracts.test_windows_source_empty_lease_has_no_locked_byte_to_capture) ... skipped 'actual Windows CRT byte-range lock'",
+              "test_windows_identity_fault_after_start_uses_original_handle_cleanup (test_hermes_passive_history_control.HeldHistoryProcesses.test_windows_identity_fault_after_start_uses_original_handle_cleanup) ... skipped 'original Windows handle acquisition fault'"
+            ],
+            "source_checkout_verified": true,
+            "original_zip_bytes_read": false
+          },
+          {
+            "name": "hermes_legacy_linux",
+            "job_id": 141025360769,
+            "job_name": "Hermes 0.23 actual legacy driver tools/call (ubuntu-24.04)",
+            "run_id": 46152361269,
+            "status": "original-log-passed",
+            "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "event": "push",
+            "run_attempt": 1,
+            "workflow": ".github/workflows/hermes-noauth-tool-call.yml",
+            "workflow_blob": "ef0195b380c86951e244bb97914d1b680eba6636",
+            "original_decoded_log": {
+              "sha256": "c6d50fbbe56b780ec7b1d7738a756867ec61165103c12ae07a3858f33e131a11",
+              "bytes": 138721
+            },
+            "actual_steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2
+              },
+              {
+                "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3
+              },
+              {
+                "name": "Inert provider, nonce and unchanged shared wire contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4
+              },
+              {
+                "name": "Build exact source UAP executable",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5
+              },
+              {
+                "name": "Install pinned Hermes from the official committed source",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 6
+              },
+              {
+                "name": "Install pinned native Windows Hermes and resolve its real runtime",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 7
+              },
+              {
+                "name": "Resolve official POSIX installed runtime command",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 8
+              },
+              {
+                "name": "Inert custom-root contracts in official dependency-prepared runtime",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9
+              },
+              {
+                "name": "Real pinned Hermes legacy driver User MCP calls without vendor authentication",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10
+              },
+              {
+                "name": "Retain original nonce, provider, native process and lifecycle evidence",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11
+              },
+              {
+                "name": "Observe the official source runtime with bytecode disabled and preserved User authority",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 12
+              },
+              {
+                "name": "Retain original source custom-root observations",
+                "status": "completed",
+                "conclusion": "skipped",
+                "number": 13
+              },
+              {
+                "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 25
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 26
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 27
+              }
+            ],
+            "counts": {
+              "inert_python_pass": 7,
+              "native_contract_python_attempted": 247,
+              "native_contract_python_pass": 239,
+              "native_contract_python_skipped": 8
+            },
+            "original_test_summaries": [
+              "Ran 7 tests in 2.707s",
+              "OK",
+              "Ran 247 tests in 13.138s",
+              "OK (skipped=8)"
+            ],
+            "literal_skip_lines": [
+              "test_windows_lock_capture_does_not_renew_budget_during_read_or_final_rejoin (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_lock_capture_does_not_renew_budget_during_read_or_final_rejoin) ... skipped 'actual Windows deadline and held-directory final rejoin'",
+              "test_windows_lock_capture_keeps_zero_cap_and_original_deadline (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_lock_capture_keeps_zero_cap_and_original_deadline) ... skipped 'actual Windows bounded original lock read'",
+              "test_windows_lock_continuity_allows_log_creation_but_not_lock_drift (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_lock_continuity_allows_log_creation_but_not_lock_drift) ... skipped 'actual Windows cross-command full-stat continuity'",
+              "test_windows_logs_directory_changes_during_read_are_not_admitted (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_logs_directory_changes_during_read_are_not_admitted) ... skipped 'actual Windows before/after held directory fence'",
+              "test_windows_original_ancestors_are_rejoined_before_lock_read (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_original_ancestors_are_rejoined_before_lock_read) ... skipped 'actual Windows ancestor admission before bytes'",
+              "test_windows_read_requires_the_original_empty_ordinary_captured_member (test_hermes_profile_admission.PublicWindowsLogLockContracts.test_windows_read_requires_the_original_empty_ordinary_captured_member) ... skipped 'actual Windows named/held lock admission'",
+              "test_windows_source_empty_lease_has_no_locked_byte_to_capture (test_hermes_profile_admission.SourceRuntimeContracts.test_windows_source_empty_lease_has_no_locked_byte_to_capture) ... skipped 'actual Windows CRT byte-range lock'",
+              "test_windows_identity_fault_after_start_uses_original_handle_cleanup (test_hermes_passive_history_control.HeldHistoryProcesses.test_windows_identity_fault_after_start_uses_original_handle_cleanup) ... skipped 'original Windows handle acquisition fault'"
+            ],
+            "source_checkout_verified": true,
+            "original_zip_bytes_read": false
+          },
+          {
+            "name": "hermes_custom_linux",
+            "job_id": 141025360757,
+            "job_name": "Hermes 0.23 bundled custom-root admission (ubuntu-24.04)",
+            "run_id": 46152361269,
+            "status": "original-log-passed",
+            "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "event": "push",
+            "run_attempt": 1,
+            "workflow": ".github/workflows/hermes-noauth-tool-call.yml",
+            "workflow_blob": "ef0195b380c86951e244bb97914d1b680eba6636",
+            "original_decoded_log": {
+              "sha256": "4b9672c4d9157147c6f39eb0c835476b2e6701df3015cf688a494af73879b9c1",
+              "bytes": 238658
+            },
+            "actual_steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2
+              },
+              {
+                "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3
+              },
+              {
+                "name": "Compile exact source public UAP and cold restore scenario",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4
+              },
+              {
+                "name": "Inert owned build alias cleanup contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5
+              },
+              {
+                "name": "Inert held-sibling control contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 6
+              },
+              {
+                "name": "Build the unmodified official standalone Hermes payload",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 7
+              },
+              {
+                "name": "Observe bundled custom-root MCP selection and preservation",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 8
+              },
+              {
+                "name": "Retain original custom-root admission evidence",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9
+              },
+              {
+                "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 17
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 18
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 19
+              }
+            ],
+            "counts": {
+              "python_attempted": 38,
+              "python_pass": 37,
+              "python_skipped": 1,
+              "nonverbose_go_packages_pass": 1
+            },
+            "original_test_summaries": [
+              "ok  \tgithub.com/777genius/plugin-kit-ai/repotests/testdata/agentplugins_native_probe\t3.957s",
+              "Ran 16 tests in 0.024s",
+              "OK",
+              "Ran 22 tests in 1.196s",
+              "OK (skipped=1)"
+            ],
+            "literal_skip_lines": [
+              "test_windows_identity_fault_after_start_uses_original_handle_cleanup (test_hermes_passive_history_control.HeldHistoryProcesses.test_windows_identity_fault_after_start_uses_original_handle_cleanup) ... skipped 'original Windows handle acquisition fault'"
+            ],
+            "source_checkout_verified": true,
+            "original_zip_bytes_read": false
+          },
+          {
+            "name": "hermes_custom_macos",
+            "job_id": 141025360835,
+            "job_name": "Hermes 0.23 bundled custom-root admission (macos-15)",
+            "run_id": 46152361269,
+            "status": "original-log-passed",
+            "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "event": "push",
+            "run_attempt": 1,
+            "workflow": ".github/workflows/hermes-noauth-tool-call.yml",
+            "workflow_blob": "ef0195b380c86951e244bb97914d1b680eba6636",
+            "original_decoded_log": {
+              "sha256": "ca69c3f798479628944c5f54a262d2ce41840f31e6d8df112ebc2fc7cbf58310",
+              "bytes": 205424
+            },
+            "actual_steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2
+              },
+              {
+                "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3
+              },
+              {
+                "name": "Compile exact source public UAP and cold restore scenario",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4
+              },
+              {
+                "name": "Inert owned build alias cleanup contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5
+              },
+              {
+                "name": "Inert held-sibling control contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 6
+              },
+              {
+                "name": "Build the unmodified official standalone Hermes payload",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 7
+              },
+              {
+                "name": "Observe bundled custom-root MCP selection and preservation",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 8
+              },
+              {
+                "name": "Retain original custom-root admission evidence",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9
+              },
+              {
+                "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 17
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 18
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 19
+              }
+            ],
+            "counts": {
+              "python_attempted": 38,
+              "python_pass": 37,
+              "python_skipped": 1,
+              "nonverbose_go_packages_pass": 1
+            },
+            "original_test_summaries": [
+              "ok  \tgithub.com/777genius/plugin-kit-ai/repotests/testdata/agentplugins_native_probe\t4.806s",
+              "Ran 16 tests in 0.143s",
+              "OK",
+              "Ran 22 tests in 3.104s",
+              "OK (skipped=1)"
+            ],
+            "literal_skip_lines": [
+              "test_windows_identity_fault_after_start_uses_original_handle_cleanup (test_hermes_passive_history_control.HeldHistoryProcesses.test_windows_identity_fault_after_start_uses_original_handle_cleanup) ... skipped 'original Windows handle acquisition fault'"
+            ],
+            "source_checkout_verified": true,
+            "original_zip_bytes_read": false
+          },
+          {
+            "name": "hermes_custom_windows",
+            "job_id": 141025360930,
+            "job_name": "Hermes 0.23 bundled custom-root admission (windows-2025)",
+            "run_id": 46152361269,
+            "status": "original-log-passed",
+            "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "event": "push",
+            "run_attempt": 1,
+            "workflow": ".github/workflows/hermes-noauth-tool-call.yml",
+            "workflow_blob": "ef0195b380c86951e244bb97914d1b680eba6636",
+            "original_decoded_log": {
+              "sha256": "488697abe18b739dfa3cfcd83c9386c0553af5863fe45ef76407d98041d5c139",
+              "bytes": 286045
+            },
+            "actual_steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2
+              },
+              {
+                "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3
+              },
+              {
+                "name": "Compile exact source public UAP and cold restore scenario",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4
+              },
+              {
+                "name": "Inert owned build alias cleanup contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5
+              },
+              {
+                "name": "Inert held-sibling control contracts",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 6
+              },
+              {
+                "name": "Build the unmodified official standalone Hermes payload",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 7
+              },
+              {
+                "name": "Observe bundled custom-root MCP selection and preservation",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 8
+              },
+              {
+                "name": "Retain original custom-root admission evidence",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9
+              },
+              {
+                "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 17
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 18
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 19
+              }
+            ],
+            "counts": {
+              "python_attempted": 38,
+              "python_pass": 33,
+              "python_skipped": 5,
+              "nonverbose_go_packages_pass": 1
+            },
+            "original_test_summaries": [
+              "ok  \tgithub.com/777genius/plugin-kit-ai/repotests/testdata/agentplugins_native_probe\t10.345s",
+              "Ran 16 tests in 0.166s",
+              "OK (skipped=4)",
+              "Ran 22 tests in 2.175s",
+              "OK (skipped=1)"
+            ],
+            "literal_skip_lines": [
+              "test_external_reap_refuses_without_any_later_numeric_signal (test_hermes_passive_history_control.HeldHistoryProcesses.test_external_reap_refuses_without_any_later_numeric_signal) ... skipped 'waitpid external-reap control is POSIX only'"
+            ],
+            "source_checkout_verified": true,
+            "original_zip_bytes_read": false
+          }
+        ],
+        "whole_workflows_pass": [
+          46152361446,
+          46152361269
+        ],
+        "independent_readback_confirmed": true,
+        "reviewed_by": [
+          "root",
+          "r31_fixture_fix"
+        ],
+        "boundaries": [
+          "Native producer and original-result checks passed at the exact merged source; original ZIP payloads were not opened in this intake.",
+          "Individual redirected Go consent results are not counted; nonverbose Go output qualifies the package only.",
+          "Grok uses a deterministic local provider and Hermes uses the official pinned runtime. Vendor authentication, real-model behavior and full retained protocol/filesystem reconstruction are not newly qualified.",
+          "Optional dispatch-only Hermes source custom-root research did not execute; declared platform/failure-only skips are not PASS."
+        ]
       }
     },
     "qualification": "Incomplete; Required and PM6/Pi3 archives passed on actual merged source. Original automatic Marketing had zero-job cancellation; exact-source replay and remaining applicable push gates are pending. Final-PR Gemini Skill failure remains separately open.",
@@ -18692,19 +19595,18 @@
       }
     ],
     "latest_counts": {
-      "at": "2026-11-28T16:17:31Z",
+      "at": "2026-11-28T17:16:27Z",
       "source": "ci_r21 authenticated immutable-source scan",
-      "success": 52,
+      "success": 60,
       "skipped": 5,
-      "queued": 10,
-      "running": 0,
+      "queued": 4,
+      "running": 2,
       "failure": 0,
       "job_cancelled": 0,
       "run_count": 24,
-      "workflow_success": 18,
-      "workflow_queued": 4,
-      "workflow_pending": 1,
-      "workflow_running": 0,
+      "workflow_success": 21,
+      "workflow_queued": 1,
+      "workflow_running": 1,
       "workflow_cancelled": 1,
       "workflow_cancelled_zero_jobs": [
         46152361079
@@ -18775,40 +19677,40 @@
       "source_checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
       "jobs": [
         {
-          "id": 141021109807,
+          "job_id": 141021109807,
           "name": "npm 0.1.116 / copilot / real Project lifecycle",
           "status": "queued",
           "conclusion": null
         },
         {
-          "id": 141021109994,
+          "job_id": 141021109994,
           "name": "npm 0.1.116 / claude / real Project lifecycle",
           "status": "queued",
           "conclusion": null
         },
         {
-          "id": 141021110029,
+          "job_id": 141021110029,
           "name": "npm 0.1.116 / codex / real Project lifecycle",
-          "status": "queued",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
-          "id": 141021110036,
+          "job_id": 141021110036,
           "name": "npm 0.1.116 / opencode / real Project lifecycle",
           "status": "queued",
           "conclusion": null
         },
         {
-          "id": 141021110052,
+          "job_id": 141021110052,
           "name": "npm 0.1.116 / gemini / real Project lifecycle",
           "status": "queued",
           "conclusion": null
         },
         {
-          "id": 141021110068,
+          "job_id": 141021110068,
           "name": "npm 0.1.116 / cursor / real Project lifecycle",
-          "status": "queued",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         }
       ],
       "original_automatic_run": 46152361079,
@@ -18835,6 +19737,537 @@
           "pm_pi_artifact_r31"
         ],
         "original_cancelled_automatic_run_credit": false
+      },
+      "runtime_original_intakes": {
+        "codex": {
+          "client": "codex",
+          "job_id": 141021110029,
+          "artifact_id": 15272062253,
+          "archive_size": 55325,
+          "archive_sha256": "34f5a8dd6964cca9274130c62056e6eb6bf878d0d8cadec31a3fd844bafd6a5f",
+          "status": "success",
+          "original_decoded_log": {
+            "sha256": "0f88a60b5b30ec83806867e314498d1279cc887f3da1de8af43e39a39c44dd85",
+            "bytes": 3054150
+          },
+          "steps_success": 13,
+          "steps_skipped": 0,
+          "step_skips": [],
+          "lifecycle_stages": 18,
+          "scopes": {
+            "project": {
+              "expectation": "positive_lifecycle",
+              "status": "passed"
+            },
+            "user": {
+              "expectation": "positive_lifecycle",
+              "status": "passed"
+            }
+          },
+          "final_policy": "passed",
+          "policy_sequence": 49,
+          "policy_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+          "preflight": {
+            "attempted": 296,
+            "passed": 295,
+            "skipped": 1,
+            "groups": [
+              78,
+              174,
+              5,
+              12,
+              4,
+              21,
+              2
+            ],
+            "skip_reason": "Declared non-Claude native fixture"
+          },
+          "installer": {
+            "authority": "published npm control",
+            "version": "0.1.116",
+            "source_cli_build": false
+          },
+          "source_identity_step": "success",
+          "artifact_metadata_matches_original_upload": true,
+          "archive_bytes_qualified": false
+        },
+        "cursor": {
+          "client": "cursor",
+          "job_id": 141021110068,
+          "artifact_id": 15272077708,
+          "archive_size": 4547,
+          "archive_sha256": "b7f1cc8b116685481e3b5e554308e56011f5cc371d390fb9fa20346823c78b43",
+          "status": "success",
+          "original_decoded_log": {
+            "sha256": "b60df132698dbb4b082744b743ee8d5f076902f3791fb6bb15528f67db352f48",
+            "bytes": 72983
+          },
+          "steps_success": 10,
+          "steps_skipped": 3,
+          "step_skips": [
+            "Install native Codex sandbox prerequisite",
+            "Verify historical npm 0.1.115 launcher abort cleanup",
+            "Verify published ChatGPT target safety fences"
+          ],
+          "lifecycle_stages": 16,
+          "scopes": {
+            "project": {
+              "expectation": "positive_lifecycle",
+              "status": "passed"
+            },
+            "user": {
+              "expectation": "positive_lifecycle",
+              "status": "passed"
+            }
+          },
+          "final_policy": "passed",
+          "policy_sequence": 49,
+          "policy_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+          "preflight": {
+            "attempted": 296,
+            "passed": 295,
+            "skipped": 1,
+            "groups": [
+              78,
+              174,
+              5,
+              12,
+              4,
+              21,
+              2
+            ],
+            "skip_reason": "Declared non-Claude native fixture"
+          },
+          "installer": {
+            "authority": "published npm control",
+            "version": "0.1.116",
+            "source_cli_build": false
+          },
+          "source_identity_step": "success",
+          "artifact_metadata_matches_original_upload": true,
+          "archive_bytes_qualified": false
+        }
+      },
+      "ready2_archive_preparation": {
+        "status": "published_selected_archive_audit_pending",
+        "manifest": {
+          "schema_version": 1,
+          "repo": "777genius/universal-agent-plugins",
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+          "event": "push",
+          "run_id": 46158755440,
+          "run_attempt": 1,
+          "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+          "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+          "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
+          "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+          "selected_clients": [
+            "codex",
+            "cursor"
+          ],
+          "lanes": [
+            {
+              "client": "codex",
+              "job_id": 141021110029,
+              "artifact_id": 15272062253,
+              "archive_size": 55325,
+              "archive_sha256": "34f5a8dd6964cca9274130c62056e6eb6bf878d0d8cadec31a3fd844bafd6a5f"
+            },
+            {
+              "client": "cursor",
+              "job_id": 141021110068,
+              "artifact_id": 15272077708,
+              "archive_size": 4547,
+              "archive_sha256": "b7f1cc8b116685481e3b5e554308e56011f5cc371d390fb9fa20346823c78b43"
+            }
+          ]
+        },
+        "manifest_hash": {
+          "sha256": "9e90fc88f3669b9929c2673b6eddfe8803359b33e38c86ce69f6baa49816d906",
+          "bytes": 1093
+        },
+        "manifest_path": ".github/main-marketing-audit/selected-manifest.json",
+        "workflow_path": ".github/workflows/uap1130-ee6d-marketing-byte-audit.yml",
+        "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+        "wrapper_blob": "7477b650493b9fcf6938c05cda1302e9abd5ec6b",
+        "per_lane_acceptance_unchanged": true,
+        "six_client_matrix_qualified": false,
+        "audit_commit": "53aff8048c0e3ab56ca4b0033ac9f96428987641",
+        "audit_tree": "cc89593fc261a38094075743cacd37687d4f7350"
+      },
+      "ready2_archive_audit": {
+        "status": "passed",
+        "audit_run_id": 46167930121,
+        "audit_job_id": 141049543215,
+        "audit_commit": "53aff8048c0e3ab56ca4b0033ac9f96428987641",
+        "audit_tree": "cc89593fc261a38094075743cacd37687d4f7350",
+        "audit_workflow": ".github/workflows/uap1130-ee6d-marketing-byte-audit.yml",
+        "audit_event": "push",
+        "audit_attempt": 1,
+        "decoded_original_log": {
+          "sha256": "086cb2a933a630697877d0e7a2be5688b22b8fd899c07af0c17873fbcc98e36a",
+          "bytes": 47306
+        },
+        "actual_steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Check out immutable reviewed archive auditor",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Check out exact merged product and harness source ee6d",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Provision Python for independent retained-byte analysis",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify only completed Codex and Cursor source-replay archives",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Provision Python for independent retained-byte analysis",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Check out exact merged product and harness source ee6d",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Check out immutable reviewed archive auditor",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ],
+        "receipt": {
+          "audit_kind": "selected published Marketing retained-evidence audit batch",
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+          "coverage": "selected lanes only; final six-client union checked separately",
+          "execution_kind": "isolated source replay; not automatic main workflow",
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "lane_count": 2,
+          "manifest_sha256": "9e90fc88f3669b9929c2673b6eddfe8803359b33e38c86ce69f6baa49816d906",
+          "receipts": [
+            {
+              "archive_bytes": 55325,
+              "archive_sha256": "34f5a8dd6964cca9274130c62056e6eb6bf878d0d8cadec31a3fd844bafd6a5f",
+              "artifact_id": 15272062253,
+              "audit_kind": "Marketing_six_retained_evidence",
+              "boundaries": [
+                "Archive CRC/size/SHA, all retained file hashes, original preflight logs and report audited.",
+                "Report has no source-commit field: authenticated job/checkout/source binding is wrapper duty.",
+                "Published UAP0.1.116 acquisition/version and signed policy authentication are source-executed assertions; release binaries, catalog signature bytes and complete CLI outputs are not uploaded.",
+                "Only Claude embeds original native streams. Other stages/checkpoint hashes are not complete CLI/RPC/FS reconstruction. Source/private0600/foreign/state/peer custody remains assertions.",
+                "Claude initialization uses strict empty MCP; one effective MCP listing is observational only.",
+                "Copilot coldDrefusal is compact result evidence; full refusal JSON and permitted runtime-link FS custody are source-pinned assertions, B positive restore has preauthorized native trust.",
+                "Workflow provisioning pins do not independently prove native binary bytes for every client. Cursor Agent+Editor hashes are checked by workflow; GUI/IDE execution remains unqualified.",
+                "No vendor-authentication, real-model, tools/call, physical Claude absence or writer-closure qualification is added by this audit."
+              ],
+              "client": "codex",
+              "cursor_provisioning_pins": null,
+              "decoded_job_log_bytes": 3054150,
+              "decoded_job_log_sha256": "0f88a60b5b30ec83806867e314498d1279cc887f3da1de8af43e39a39c44dd85",
+              "directory_entries": 0,
+              "expanded_bytes": 1776126,
+              "installer_authority": {
+                "historical_0_1_115_launcher_cleanup": "separate mock-transport test",
+                "kind": "published npm UAP control",
+                "source_CLI_build_used": false,
+                "version": "0.1.116"
+              },
+              "job_id": 141021110029,
+              "job_steps": [
+                {
+                  "conclusion": "success",
+                  "name": "Set up job"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Verify exact merged-source checkout and clean tree"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Install native Codex sandbox prerequisite"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Install real released UAP and native client"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Verify historical npm 0.1.115 launcher abort cleanup"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Verify published ChatGPT target safety fences"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Exercise actual signed Marketing Kit and three mandatory dependencies"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Preserve factual outcomes including failures"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Complete job"
+                }
+              ],
+              "lifecycle_stages": 18,
+              "native_provisioning_pin": "0.153.4",
+              "native_runtime_version_assertion": "0.153.4",
+              "original_RPC_uploaded": false,
+              "policy_snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+              "policy_snapshot_sequence": 49,
+              "preflight": {
+                "genuine_Claude_fixture": "expected_non_Claude_lane_skip",
+                "regression_log_sha256": "1c23294b493f34e1c6094102c21de3769c83834bfd221388bc3496ba96bac9b2",
+                "retirement_log_sha256": "d4e7c6387e461b4a71390d6bfe8c7d7d2abb19b788d2d2bbf2bfdff1827d52d9",
+                "tests_attempted": 296,
+                "tests_skipped": 1
+              },
+              "profile_families": [
+                "codex_runtime_profiles",
+                "codex_sqlite_profiles"
+              ],
+              "profiles_each": [
+                "A",
+                "B",
+                "C"
+              ],
+              "published_UAP": "0.1.116",
+              "report_sha256": "33c2531f363caf896066a1ba6e763ac23ba115c42591b498e5dbf1e3ca7b4cf3",
+              "retained_files": 3,
+              "run_id": 46158755440,
+              "signed_closure_sha256": "2d369ddaadcbec13a4a765d4cf7321bab720b26378f24c0cd8d80b9e85bba1e3",
+              "source": {
+                "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+              },
+              "source_blob_pins": {
+                ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+                "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+                "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+                "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+                "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+                "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+                "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+                "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+                "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+                "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+                "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+                "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+                "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+                "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+                "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+                "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+                "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+                "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+              },
+              "status": "passed",
+              "whole_member_hash_inventory_sha256": "8615b69ea0f8e87b02ea0f23a9bf626c07fbc3bac11af7ed6caa930c7d32fe6f"
+            },
+            {
+              "archive_bytes": 4547,
+              "archive_sha256": "b7f1cc8b116685481e3b5e554308e56011f5cc371d390fb9fa20346823c78b43",
+              "artifact_id": 15272077708,
+              "audit_kind": "Marketing_six_retained_evidence",
+              "boundaries": [
+                "Archive CRC/size/SHA, all retained file hashes, original preflight logs and report audited.",
+                "Report has no source-commit field: authenticated job/checkout/source binding is wrapper duty.",
+                "Published UAP0.1.116 acquisition/version and signed policy authentication are source-executed assertions; release binaries, catalog signature bytes and complete CLI outputs are not uploaded.",
+                "Only Claude embeds original native streams. Other stages/checkpoint hashes are not complete CLI/RPC/FS reconstruction. Source/private0600/foreign/state/peer custody remains assertions.",
+                "Claude initialization uses strict empty MCP; one effective MCP listing is observational only.",
+                "Copilot coldDrefusal is compact result evidence; full refusal JSON and permitted runtime-link FS custody are source-pinned assertions, B positive restore has preauthorized native trust.",
+                "Workflow provisioning pins do not independently prove native binary bytes for every client. Cursor Agent+Editor hashes are checked by workflow; GUI/IDE execution remains unqualified.",
+                "No vendor-authentication, real-model, tools/call, physical Claude absence or writer-closure qualification is added by this audit."
+              ],
+              "client": "cursor",
+              "cursor_provisioning_pins": {
+                "agent_archive_sha256": "85296944e4600a83c4b764f578d1502bf9c416db200d33a593e8f3ecabfdc294",
+                "editor_archive_sha256": "8b9198f7dde79f7e27cc83dabf3c66a93ca5303b6919719100c82f29d9498a65",
+                "editor_version": "3.22.12"
+              },
+              "decoded_job_log_bytes": 72983,
+              "decoded_job_log_sha256": "b60df132698dbb4b082744b743ee8d5f076902f3791fb6bb15528f67db352f48",
+              "directory_entries": 0,
+              "expanded_bytes": 27430,
+              "installer_authority": {
+                "historical_0_1_115_launcher_cleanup": "not_applicable",
+                "kind": "published npm UAP control",
+                "source_CLI_build_used": false,
+                "version": "0.1.116"
+              },
+              "job_id": 141021110068,
+              "job_steps": [
+                {
+                  "conclusion": "success",
+                  "name": "Set up job"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Verify exact merged-source checkout and clean tree"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+                },
+                {
+                  "conclusion": "skipped",
+                  "name": "Install native Codex sandbox prerequisite"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Install real released UAP and native client"
+                },
+                {
+                  "conclusion": "skipped",
+                  "name": "Verify historical npm 0.1.115 launcher abort cleanup"
+                },
+                {
+                  "conclusion": "skipped",
+                  "name": "Verify published ChatGPT target safety fences"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Exercise actual signed Marketing Kit and three mandatory dependencies"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Preserve factual outcomes including failures"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Complete job"
+                }
+              ],
+              "lifecycle_stages": 16,
+              "native_provisioning_pin": null,
+              "policy_snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+              "policy_snapshot_sequence": 49,
+              "preflight": {
+                "genuine_Claude_fixture": "expected_non_Claude_lane_skip",
+                "regression_log_sha256": "fa52dbbe8fd65a87a1fe9d659dfce88ad12785bf4b26e3ca76415694b794bd64",
+                "retirement_log_sha256": "c408c6dd9da3405586effd585bb21da4c7a5d6e205b16c0d08f4601fc5807626",
+                "tests_attempted": 296,
+                "tests_skipped": 1
+              },
+              "published_UAP": "0.1.116",
+              "report_sha256": "099964db5b5a515272339e250c3d639f27fa387a98520ec27cfb0340526b04d0",
+              "retained_files": 3,
+              "run_id": 46158755440,
+              "signed_closure_sha256": "2d369ddaadcbec13a4a765d4cf7321bab720b26378f24c0cd8d80b9e85bba1e3",
+              "source": {
+                "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+              },
+              "source_blob_pins": {
+                ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+                "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+                "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+                "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+                "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+                "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+                "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+                "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+                "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+                "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+                "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+                "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+                "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+                "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+                "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+                "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+                "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+                "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+              },
+              "status": "passed",
+              "whole_member_hash_inventory_sha256": "01506f439888f7298e5dc077799b0eb7402007e6389724ecee648e4074e9a8f9"
+            }
+          ],
+          "remaining_clients": [
+            "claude",
+            "copilot",
+            "gemini",
+            "opencode"
+          ],
+          "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+          "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+          "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
+          "selected_clients": [
+            "codex",
+            "cursor"
+          ],
+          "six_client_matrix_qualified": false,
+          "status": "passed",
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+        },
+        "independent_readback_confirmed": true,
+        "reviewed_by": [
+          "root",
+          "pm_pi_artifact_r31"
+        ],
+        "six_client_matrix_qualified": false,
+        "original_automatic_main_run_qualified": false
       }
     }
   },
@@ -18856,5 +20289,56 @@
     "old_full30_core": "c91af38ed9d1950d1026577c6868248f8b2b8425",
     "review": "Root and independent r31 static GO; fresh CI required",
     "reported_change": "Source-authorized unchanged Codex system-file residual; independent post-removal-leftovers and Windsurf custody presence guards"
+  },
+  "gemini_settlement_candidate": {
+    "status": "V4 reviewed by root; formatter-only preparation; independent final review in progress",
+    "base": {
+      "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+    },
+    "unchanged_runtime_pins": {
+      "gemini": "0.66.0",
+      "node": "24",
+      "go": "1.26.11",
+      "python": "3.12",
+      "cli_eligibility_label": "0.1.115"
+    },
+    "unchanged_producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+    "unchanged_observer_blob": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+    "unchanged_fixtures_blob": "6c8ed47be814d45629b0dee2b98d58e283486d32",
+    "historical_failed_run": 46139633123,
+    "historical_failed_job": 140989204761,
+    "contract": "One extra exact official skills list --all only after clean process-tree closure and observed ordinary empty lease; same original 20-second budget, no UAP lock mutation; native must remove held original lease and leave namespace absent.",
+    "prevalidation": [
+      "pinned formatter-only receipt",
+      "whole Gemini package plus race on Linux",
+      "standalone settled regression fails meaningfully on original ee6d",
+      "portable Windows and macOS custody tests"
+    ],
+    "real_e2e": "unchanged Skill30 fixture/producer/observer and official0.66.0 on literal hosted ubuntu-24.04",
+    "runtime_qualified": false,
+    "candidate_inputs": {
+      "project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b",
+      "native_inventory_settlement.go": "dfbc9a0ea371eca1cc28aa208e4b11a0e2b06dc8",
+      "native_inventory_settlement_unix.go": "a66a472c5bc5b918407f1d408e586447affbdeff",
+      "native_inventory_settlement_windows.go": "bfac65324cfa6ed7835d563fd3894e718ba72de6",
+      "native_inventory_settlement_test.go": "c9b09243f2a4a932898594f8fd4952e823c1bbad",
+      "native_inventory_settlement_custody_test.go": "87b452fde8a7943f1eb79524e5ea509856d4282b"
+    },
+    "formatter": {
+      "workflow": ".github/workflows/uap1130-gemini-settlement-format.yml",
+      "helper": ".github/gemini-settlement-format/format_sources.py",
+      "helper_sha256": "1e62515f4296fb3de083bcd9683055af88342cc4f3a5155da551638162fb8768",
+      "manifest_sha256": "bd67149a7adc12d52667c6a938a8bef8d7ef4610778b9ee6036d0cd6ad83d4c1",
+      "toolchain": "go1.26.11",
+      "candidate_product_code_executed": false
+    },
+    "static_findings_resolved": [
+      "cold native-created profile with held ancestor authority",
+      "still-uncreated or partly-created profile returns first inventory without inspecting unrelated ancestor lease",
+      "fresh held-directory enumeration on Unix and Windows",
+      "original lease must be removed, not renamed or replaced",
+      "single ordinary official follow-up in unchanged20s budget"
+    ]
   }
 }

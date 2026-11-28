@@ -1,0 +1,51 @@
+{
+  "status": "V4 reviewed by root; formatter-only preparation; independent final review in progress",
+  "base": {
+    "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+  },
+  "unchanged_runtime_pins": {
+    "gemini": "0.66.0",
+    "node": "24",
+    "go": "1.26.11",
+    "python": "3.12",
+    "cli_eligibility_label": "0.1.115"
+  },
+  "unchanged_producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+  "unchanged_observer_blob": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+  "unchanged_fixtures_blob": "6c8ed47be814d45629b0dee2b98d58e283486d32",
+  "historical_failed_run": 46139633123,
+  "historical_failed_job": 140989204761,
+  "contract": "One extra exact official skills list --all only after clean process-tree closure and observed ordinary empty lease; same original 20-second budget, no UAP lock mutation; native must remove held original lease and leave namespace absent.",
+  "prevalidation": [
+    "pinned formatter-only receipt",
+    "whole Gemini package plus race on Linux",
+    "standalone settled regression fails meaningfully on original ee6d",
+    "portable Windows and macOS custody tests"
+  ],
+  "real_e2e": "unchanged Skill30 fixture/producer/observer and official0.66.0 on literal hosted ubuntu-24.04",
+  "runtime_qualified": false,
+  "candidate_inputs": {
+    "project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b",
+    "native_inventory_settlement.go": "dfbc9a0ea371eca1cc28aa208e4b11a0e2b06dc8",
+    "native_inventory_settlement_unix.go": "a66a472c5bc5b918407f1d408e586447affbdeff",
+    "native_inventory_settlement_windows.go": "bfac65324cfa6ed7835d563fd3894e718ba72de6",
+    "native_inventory_settlement_test.go": "c9b09243f2a4a932898594f8fd4952e823c1bbad",
+    "native_inventory_settlement_custody_test.go": "87b452fde8a7943f1eb79524e5ea509856d4282b"
+  },
+  "formatter": {
+    "workflow": ".github/workflows/uap1130-gemini-settlement-format.yml",
+    "helper": ".github/gemini-settlement-format/format_sources.py",
+    "helper_sha256": "1e62515f4296fb3de083bcd9683055af88342cc4f3a5155da551638162fb8768",
+    "manifest_sha256": "bd67149a7adc12d52667c6a938a8bef8d7ef4610778b9ee6036d0cd6ad83d4c1",
+    "toolchain": "go1.26.11",
+    "candidate_product_code_executed": false
+  },
+  "static_findings_resolved": [
+    "cold native-created profile with held ancestor authority",
+    "still-uncreated or partly-created profile returns first inventory without inspecting unrelated ancestor lease",
+    "fresh held-directory enumeration on Unix and Windows",
+    "original lease must be removed, not renamed or replaced",
+    "single ordinary official follow-up in unchanged20s budget"
+  ]
+}
