@@ -13012,13 +13012,13 @@
   },
   "local_write": "blocked by explicitly unavailable executor; preserve richer a09 local checkpoint before reconciliation",
   "next": "Complete exact-source candidate validations and Claude causal diagnostic; qualify remaining Marketing lanes and Kiro aggregate. No new PR, main write, release or merge.",
-  "pr_body_length": 55378,
+  "pr_body_length": 55774,
   "pr_body_checkpoint": {
-    "audit_commit": "2479672234342bbe7a00405468f3a33c776f7cd2",
+    "audit_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
     "path": ".github/uap1130-evidence/pr-description-fccd-progress.md",
-    "chars": 54956,
+    "chars": 55378,
     "readback_exact": true,
-    "updated_at": "2026-11-28T18:42:49Z"
+    "updated_at": "2026-11-28T18:48:14Z"
   },
   "pr_evidence_recorded_at": "2026-11-28T14:11:44Z",
   "synthetic_parents": [
@@ -13522,8 +13522,8 @@
     "workflow_template": "1130R39Full30AuditTemplates",
     "identity_review": "1130R39AuditorRebindReview"
   },
-  "audit_branch_head": "2479672234342bbe7a00405468f3a33c776f7cd2",
-  "audit_branch_tree": "4f91a2a4d9f627ac1dc0bd6f0a10a38986a20583",
+  "audit_branch_head": "eff248e2934caff8d8959148d3325f516cb240ba",
+  "audit_branch_tree": "2d2d8dce8f13a92cffbcf71133ef56e5e436dbcf",
   "audit_preparation_durable": {
     "commit": "dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
     "tree": "a5cf28254768916c6cf57eb123c7cc0796d8fe92",
@@ -14220,9 +14220,9 @@
   },
   "durable_checkpoint": {
     "path": ".github/uap1130-evidence/r39-current-checkpoint.json",
-    "publication_parent": "2479672234342bbe7a00405468f3a33c776f7cd2",
-    "pr_body_length": 55378,
-    "checkpoint_kind": "Immutable Gemini V3 portable-removal correction and exact-source runtime validation"
+    "publication_parent": "eff248e2934caff8d8959148d3325f516cb240ba",
+    "pr_body_length": 55774,
+    "checkpoint_kind": "Gemini V3 three-host original package proof with explicit Windows skips; final retained-byte validator reviewed"
   },
   "queue_diagnostic_1322": {
     "observed_at": "2026-11-28T13:22:44Z",
@@ -24077,7 +24077,7 @@
     "reported_change": "Source-authorized unchanged Codex system-file residual; independent post-removal-leftovers and Windsurf custody presence guards"
   },
   "gemini_settlement_candidate": {
-    "status": "V3 eight-file candidate published; formatter and independent static review passed; source-bound validation pending",
+    "status": "V3 Linux, macOS and Windows package contracts passed; genuine Skill30 queued",
     "base": {
       "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
       "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
@@ -24147,7 +24147,7 @@
     "source_parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
     "source_branch": "codex/uap1130-gemini-registry-settlement-v3",
     "validation": {
-      "status": "prepared; immutable source-bound validation publication pending",
+      "status": "All three package hosts passed with explicit Windows skips; genuine Skill30 queued",
       "manifest_path": ".github/gemini-settlement-validation/manifest.json",
       "manifest_blob": "f2082dccedb625c236ee184fc08da2ecb4407a3c",
       "manifest_sha256": "6a4de8df73bb6ac479f626cadef6a678083355a0aaf48645c603c3f7ec9daaea",
@@ -24159,7 +24159,17 @@
         "root",
         "pm_pi_artifact_r31"
       ],
-      "product_code_executed": false
+      "product_code_executed": true,
+      "audit_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+      "audit_tree": "2d2d8dce8f13a92cffbcf71133ef56e5e436dbcf",
+      "run_id": 46177787096,
+      "jobs": {
+        "focused_linux": 141080305154,
+        "portable_windows": 141080305007,
+        "portable_macos": 141080305221,
+        "genuine_skills30": 141080913399
+      },
+      "metadata_source": "ci_r21 authenticated discovery"
     },
     "source_files": {
       "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b",
@@ -26233,7 +26243,1309 @@
           "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
         }
       }
-    ]
+    ],
+    "focused_linux": {
+      "status": "Linux focused contracts and unchanged-source counterfactual passed",
+      "run_id": 46177787096,
+      "job_id": 141080305154,
+      "audit_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+      "audit_tree": "2d2d8dce8f13a92cffbcf71133ef56e5e436dbcf",
+      "original_decoded_log": {
+        "sha256": "195611168fa7d869f361d145b2c6e7aeaa4bb1de34dac7ec1e28159da3d8cc44",
+        "bytes": 260854
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Check out exact unchanged merged-source control",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify exact source and run positive race and unchanged-source counterfactual",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Preserve bounded focused receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Check out exact unchanged merged-source control",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ],
+      "receipt": {
+        "control_source": {
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "parent": "",
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+        },
+        "counterfactual": {
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-timeout=8m",
+            "-json",
+            "-race",
+            "-run",
+            "^TestGeminiSkillsInventorySettlesOnlyCleanOrphan$/^settled$",
+            "./agentplugins/clients/gemini"
+          ],
+          "exit_code": 1,
+          "failed_nodes": [
+            "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+            "TestGeminiSkillsInventorySettlesOnlyCleanOrphan"
+          ],
+          "mode": "counterfactual",
+          "package_elapsed": 0.024,
+          "pass_nodes": 0,
+          "run_nodes": 2,
+          "skip_nodes": [],
+          "stderr_bytes": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_bytes": 3278,
+          "stdout_sha256": "eb06e341fa917035a2cdcef8abe8e755783862b7abe775244d4f690cd1262573"
+        },
+        "e2e_oracle_modified": false,
+        "files": {
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+          "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go": "dd16472f620032beba7bbff730568f985c2c0fc3",
+          "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
+        },
+        "formatting": {
+          "files": [
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go",
+            "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go",
+            "install/integrationctl/agentplugins/clients/gemini/project_observation.go"
+          ],
+          "status": "passed",
+          "toolchain": "go1.26.11"
+        },
+        "kind": "gemini_settlement_contracts",
+        "manifest_sha256": "6a4de8df73bb6ac479f626cadef6a678083355a0aaf48645c603c3f7ec9daaea",
+        "positive": {
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-timeout=8m",
+            "-json",
+            "-race",
+            "./agentplugins/clients/gemini"
+          ],
+          "exit_code": 0,
+          "failed_nodes": [],
+          "mode": "positive",
+          "package_elapsed": 1.182,
+          "pass_nodes": 162,
+          "run_nodes": 162,
+          "skip_nodes": [],
+          "stderr_bytes": 266,
+          "stderr_sha256": "deba382dfa7fbd460e3ec231478203b9fd959d8d8dea63f15dd6c7c9485ed053",
+          "stdout_bytes": 177298,
+          "stdout_sha256": "c84a41c9711967174b6210ed3b7ef19ccd824cfa40619415b6a1177ee3763d7f"
+        },
+        "runner_arch": "X64",
+        "runner_environment": "self-hosted",
+        "runner_os": "Linux",
+        "source": {
+          "head": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+          "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "tree": "5baf40745c4945937919fa26638d5cbfb171e728"
+        },
+        "status": "contracts-passed",
+        "unchanged_e2e_files": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "workflow_origin_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+        "workflow_run_attempt": "1",
+        "workflow_run_id": "46177787096"
+      },
+      "root_reconstructed_go_stdout": [
+        {
+          "mode": "positive",
+          "stdout": {
+            "sha256": "c84a41c9711967174b6210ed3b7ef19ccd824cfa40619415b6a1177ee3763d7f",
+            "bytes": 177298
+          },
+          "nodes": {
+            "run": 162,
+            "pass": 162,
+            "skip": 0,
+            "fail": 0
+          }
+        },
+        {
+          "mode": "counterfactual",
+          "stdout": {
+            "sha256": "eb06e341fa917035a2cdcef8abe8e755783862b7abe775244d4f690cd1262573",
+            "bytes": 3278
+          },
+          "nodes": {
+            "run": 2,
+            "pass": 0,
+            "skip": 0,
+            "fail": 2
+          }
+        }
+      ],
+      "root_verified_required_regressions_without_skips": true,
+      "control_parent_receipt_note": "Original control checkout is shallow: receipt parent string empty; independently authenticated ee6 commit parent is aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8.",
+      "artifact": {
+        "id": 15276541216,
+        "size": 1597,
+        "sha256": "9e7284424d9e09ba65fc506959d299e3d19536b3fefd1e5854de700eb64f5d71",
+        "archive_bytes_qualified": false
+      },
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
+      ],
+      "independent_readback_confirmed": true,
+      "boundary": "Focused Linux source+race+counterfactual only; no whole-candidate/portable/genuine V3 PASS.",
+      "root_reconstructed_positive_stderr": {
+        "sha256": "deba382dfa7fbd460e3ec231478203b9fd959d8d8dea63f15dd6c7c9485ed053",
+        "bytes": 266
+      }
+    },
+    "retained_archive_validation_preparation": {
+      "helper_blob": "78fa8d775c46ec4c6d46da29cc2d7c4fcd5b378e",
+      "superseded_helper_blob": "596e3621e2f61206bb99acd07e601e4fa46aa77e",
+      "status": "static GO; actual final-source runtime/log/artifact acquisition pending",
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix",
+        "pm_pi_artifact_r31"
+      ],
+      "root_full_read": true,
+      "source_required_correction": "Lease observations include baseline plus both public-repeat phases; exact three-transition guard preserves original observer schema.",
+      "source_pins": {
+        "producer": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+        "observer": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+        "fixtures": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+      },
+      "runtime_qualified": false,
+      "corrected_helper_independent_author_review_confirmed": true
+    },
+    "portable_macos": {
+      "status": "macOS portable contracts passed",
+      "run_id": 46177787096,
+      "job_id": 141080305221,
+      "audit_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+      "audit_tree": "2d2d8dce8f13a92cffbcf71133ef56e5e436dbcf",
+      "original_decoded_log": {
+        "sha256": "c9de6957f2212add7b0cfa9af923d7c072393bf4309d9bb4eae3cedd58c6dbfc",
+        "bytes": 239982
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Preserve exact source bytes on Windows",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 2
+        },
+        {
+          "name": "Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify portable native settlement and custody contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Preserve bounded portable receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ],
+      "receipt": {
+        "e2e_oracle_modified": false,
+        "files": {
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+          "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go": "dd16472f620032beba7bbff730568f985c2c0fc3",
+          "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
+        },
+        "formatting": {
+          "files": [
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go",
+            "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go",
+            "install/integrationctl/agentplugins/clients/gemini/project_observation.go"
+          ],
+          "status": "passed",
+          "toolchain": "go1.26.11"
+        },
+        "kind": "gemini_settlement_contracts",
+        "manifest_sha256": "6a4de8df73bb6ac479f626cadef6a678083355a0aaf48645c603c3f7ec9daaea",
+        "positive": {
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-timeout=8m",
+            "-json",
+            "./agentplugins/clients/gemini"
+          ],
+          "exit_code": 0,
+          "failed_nodes": [],
+          "mode": "positive",
+          "package_elapsed": 0.287,
+          "pass_nodes": 163,
+          "run_nodes": 163,
+          "skip_nodes": [],
+          "stderr_bytes": 266,
+          "stderr_sha256": "cab84d9bae01cf238a5752087ae2c2c865f963022d6e6a6633fffea18f77f664",
+          "stdout_bytes": 176431,
+          "stdout_sha256": "a4e7598e561fe4d171c87381d18e81b381ada271abe3077d16d6515499cbd331"
+        },
+        "runner_arch": "ARM64",
+        "runner_environment": "github-hosted",
+        "runner_os": "macOS",
+        "source": {
+          "head": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+          "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "tree": "5baf40745c4945937919fa26638d5cbfb171e728"
+        },
+        "status": "contracts-passed",
+        "unchanged_e2e_files": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "workflow_origin_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+        "workflow_run_attempt": "1",
+        "workflow_run_id": "46177787096"
+      },
+      "root_reconstructed_go_stdout": {
+        "sha256": "a4e7598e561fe4d171c87381d18e81b381ada271abe3077d16d6515499cbd331",
+        "bytes": 176431
+      },
+      "root_reconstructed_go_stderr": {
+        "sha256": "cab84d9bae01cf238a5752087ae2c2c865f963022d6e6a6633fffea18f77f664",
+        "bytes": 266
+      },
+      "mandatory_regression_passes": [
+        "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+        "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+        "TestGeminiRemovedLeaseFinalObservation/removed",
+        "TestGeminiRemovedLeaseFinalObservation/renamed",
+        "TestGeminiRemovedLeaseFinalObservation/renamed-then-removed",
+        "TestGeminiPreparedSetupRequiresExactSupportedSkillProject"
+      ],
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
+      ],
+      "independent_readback_confirmed": true,
+      "artifact": {
+        "id": 15276786612,
+        "size": 1332,
+        "sha256": "5009f88152c41c02ec922c4a3a07c925e2cf2694aac6de750517ba545f9a9997",
+        "archive_bytes_qualified": false
+      },
+      "boundary": "macOS ARM64 package contracts only; genuine Linux Skill30 remains separately pending."
+    },
+    "portable_windows": {
+      "status": "Windows portable package passed with five explicit platform skips",
+      "run_id": 46177787096,
+      "job_id": 141080305007,
+      "audit_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+      "audit_tree": "2d2d8dce8f13a92cffbcf71133ef56e5e436dbcf",
+      "original_decoded_log": {
+        "sha256": "4c62ab79784fcd6869fefb574b16d144b8a980df28c8bdf9ed195de46064f068",
+        "bytes": 246709
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Preserve exact source bytes on Windows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify portable native settlement and custody contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Preserve bounded portable receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Check out immutable candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ],
+      "receipt": {
+        "e2e_oracle_modified": false,
+        "files": {
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+          "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go": "dd16472f620032beba7bbff730568f985c2c0fc3",
+          "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
+        },
+        "formatting": {
+          "files": [
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go",
+            "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go",
+            "install/integrationctl/agentplugins/clients/gemini/project_observation.go"
+          ],
+          "status": "passed",
+          "toolchain": "go1.26.11"
+        },
+        "kind": "gemini_settlement_contracts",
+        "manifest_sha256": "6a4de8df73bb6ac479f626cadef6a678083355a0aaf48645c603c3f7ec9daaea",
+        "positive": {
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-timeout=8m",
+            "-json",
+            "./agentplugins/clients/gemini"
+          ],
+          "exit_code": 0,
+          "failed_nodes": [],
+          "mode": "positive",
+          "package_elapsed": 1.7229999999999999,
+          "pass_nodes": 157,
+          "run_nodes": 162,
+          "skip_nodes": [
+            "TestGeminiSettlementRejectsChangedRootOrLease/root",
+            "TestGeminiSettlementRejectsChangedRootOrLease/ancestor",
+            "TestDetectionUsesNativeHomeParent/padded_relative",
+            "TestDetectionUsesNativeHomeParent/whitespace_is_nonempty",
+            "TestDetectionUsesNativeHomeParent/padded_absolute"
+          ],
+          "stderr_bytes": 266,
+          "stderr_sha256": "bea9b0a05ba1e13b4ec7e671ac360e9f892643b135bf573cbd1fae7446c68a15",
+          "stdout_bytes": 178476,
+          "stdout_sha256": "39eeb6afc1ff26a534ba6d97548c33b5c4a7bd910e65b4adcf1e56f098c51be8"
+        },
+        "runner_arch": "X64",
+        "runner_environment": "github-hosted",
+        "runner_os": "Windows",
+        "source": {
+          "head": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+          "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "tree": "5baf40745c4945937919fa26638d5cbfb171e728"
+        },
+        "status": "contracts-passed",
+        "unchanged_e2e_files": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "workflow_origin_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+        "workflow_run_attempt": "1",
+        "workflow_run_id": "46177787096"
+      },
+      "root_reconstructed_go_stdout": {
+        "sha256": "39eeb6afc1ff26a534ba6d97548c33b5c4a7bd910e65b4adcf1e56f098c51be8",
+        "bytes": 178476
+      },
+      "root_reconstructed_go_stderr": {
+        "sha256": "bea9b0a05ba1e13b4ec7e671ac360e9f892643b135bf573cbd1fae7446c68a15",
+        "bytes": 266
+      },
+      "mandatory_regression_passes": [
+        "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+        "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+        "TestGeminiRemovedLeaseFinalObservation/removed",
+        "TestGeminiRemovedLeaseFinalObservation/renamed",
+        "TestGeminiPreparedSetupRequiresExactSupportedSkillProject"
+      ],
+      "skips": {
+        "names": [
+          "TestGeminiSettlementRejectsChangedRootOrLease/root",
+          "TestGeminiSettlementRejectsChangedRootOrLease/ancestor",
+          "TestDetectionUsesNativeHomeParent/padded_relative",
+          "TestDetectionUsesNativeHomeParent/whitespace_is_nonempty",
+          "TestDetectionUsesNativeHomeParent/padded_absolute"
+        ],
+        "reason": "Held root/ancestor directory rename prevented by host sharing permissions; three existing trailing-space profile identity cases defer Windows qualification. Skips are not executed PASS."
+      },
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix"
+      ],
+      "independent_readback_confirmed": true,
+      "artifact": {
+        "id": 15276159581,
+        "size": 1452,
+        "sha256": "979063dab01481b2aae060c700967f96cb2f2d4746f4016d11632f412a49d73c",
+        "archive_bytes_qualified": false
+      },
+      "boundary": "Windows package contracts only; five skipped tests retain their stated limits; genuine V3 Linux Skill30 pending."
+    },
+    "platform_union": {
+      "status": "three-host package contracts passed; genuine Skill30 pending",
+      "source_commit": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+      "source_tree": "5baf40745c4945937919fa26638d5cbfb171e728",
+      "source_parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "workflow_origin": "eff248e2934caff8d8959148d3325f516cb240ba",
+      "run_id": 46177787096,
+      "focused_linux": {
+        "status": "Linux focused contracts and unchanged-source counterfactual passed",
+        "run_id": 46177787096,
+        "job_id": 141080305154,
+        "audit_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+        "audit_tree": "2d2d8dce8f13a92cffbcf71133ef56e5e436dbcf",
+        "original_decoded_log": {
+          "sha256": "195611168fa7d869f361d145b2c6e7aeaa4bb1de34dac7ec1e28159da3d8cc44",
+          "bytes": 260854
+        },
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Check out immutable candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Check out exact unchanged merged-source control",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Check out this audit revision",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify exact source and run positive race and unchanged-source counterfactual",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Preserve bounded focused receipt",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Post Check out this audit revision",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Check out exact unchanged merged-source control",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Check out immutable candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ],
+        "receipt": {
+          "control_source": {
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "parent": "",
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+          },
+          "counterfactual": {
+            "command": [
+              "go",
+              "test",
+              "-count=1",
+              "-timeout=8m",
+              "-json",
+              "-race",
+              "-run",
+              "^TestGeminiSkillsInventorySettlesOnlyCleanOrphan$/^settled$",
+              "./agentplugins/clients/gemini"
+            ],
+            "exit_code": 1,
+            "failed_nodes": [
+              "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+              "TestGeminiSkillsInventorySettlesOnlyCleanOrphan"
+            ],
+            "mode": "counterfactual",
+            "package_elapsed": 0.024,
+            "pass_nodes": 0,
+            "run_nodes": 2,
+            "skip_nodes": [],
+            "stderr_bytes": 0,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_bytes": 3278,
+            "stdout_sha256": "eb06e341fa917035a2cdcef8abe8e755783862b7abe775244d4f690cd1262573"
+          },
+          "e2e_oracle_modified": false,
+          "files": {
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+            "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go": "dd16472f620032beba7bbff730568f985c2c0fc3",
+            "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
+          },
+          "formatting": {
+            "files": [
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go",
+              "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go",
+              "install/integrationctl/agentplugins/clients/gemini/project_observation.go"
+            ],
+            "status": "passed",
+            "toolchain": "go1.26.11"
+          },
+          "kind": "gemini_settlement_contracts",
+          "manifest_sha256": "6a4de8df73bb6ac479f626cadef6a678083355a0aaf48645c603c3f7ec9daaea",
+          "positive": {
+            "command": [
+              "go",
+              "test",
+              "-count=1",
+              "-timeout=8m",
+              "-json",
+              "-race",
+              "./agentplugins/clients/gemini"
+            ],
+            "exit_code": 0,
+            "failed_nodes": [],
+            "mode": "positive",
+            "package_elapsed": 1.182,
+            "pass_nodes": 162,
+            "run_nodes": 162,
+            "skip_nodes": [],
+            "stderr_bytes": 266,
+            "stderr_sha256": "deba382dfa7fbd460e3ec231478203b9fd959d8d8dea63f15dd6c7c9485ed053",
+            "stdout_bytes": 177298,
+            "stdout_sha256": "c84a41c9711967174b6210ed3b7ef19ccd824cfa40619415b6a1177ee3763d7f"
+          },
+          "runner_arch": "X64",
+          "runner_environment": "self-hosted",
+          "runner_os": "Linux",
+          "source": {
+            "head": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+            "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "tree": "5baf40745c4945937919fa26638d5cbfb171e728"
+          },
+          "status": "contracts-passed",
+          "unchanged_e2e_files": {
+            ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+            "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+            "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+            "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+          },
+          "workflow_origin_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+          "workflow_run_attempt": "1",
+          "workflow_run_id": "46177787096"
+        },
+        "root_reconstructed_go_stdout": [
+          {
+            "mode": "positive",
+            "stdout": {
+              "sha256": "c84a41c9711967174b6210ed3b7ef19ccd824cfa40619415b6a1177ee3763d7f",
+              "bytes": 177298
+            },
+            "nodes": {
+              "run": 162,
+              "pass": 162,
+              "skip": 0,
+              "fail": 0
+            }
+          },
+          {
+            "mode": "counterfactual",
+            "stdout": {
+              "sha256": "eb06e341fa917035a2cdcef8abe8e755783862b7abe775244d4f690cd1262573",
+              "bytes": 3278
+            },
+            "nodes": {
+              "run": 2,
+              "pass": 0,
+              "skip": 0,
+              "fail": 2
+            }
+          }
+        ],
+        "root_verified_required_regressions_without_skips": true,
+        "control_parent_receipt_note": "Original control checkout is shallow: receipt parent string empty; independently authenticated ee6 commit parent is aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8.",
+        "artifact": {
+          "id": 15276541216,
+          "size": 1597,
+          "sha256": "9e7284424d9e09ba65fc506959d299e3d19536b3fefd1e5854de700eb64f5d71",
+          "archive_bytes_qualified": false
+        },
+        "reviewed_by": [
+          "root",
+          "pm_pi_artifact_r31"
+        ],
+        "independent_readback_confirmed": true,
+        "boundary": "Focused Linux source+race+counterfactual only; no whole-candidate/portable/genuine V3 PASS.",
+        "root_reconstructed_positive_stderr": {
+          "sha256": "deba382dfa7fbd460e3ec231478203b9fd959d8d8dea63f15dd6c7c9485ed053",
+          "bytes": 266
+        }
+      },
+      "portable_macos": {
+        "status": "macOS portable contracts passed",
+        "run_id": 46177787096,
+        "job_id": 141080305221,
+        "audit_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+        "audit_tree": "2d2d8dce8f13a92cffbcf71133ef56e5e436dbcf",
+        "original_decoded_log": {
+          "sha256": "c9de6957f2212add7b0cfa9af923d7c072393bf4309d9bb4eae3cedd58c6dbfc",
+          "bytes": 239982
+        },
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Preserve exact source bytes on Windows",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 2
+          },
+          {
+            "name": "Check out immutable candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Check out this audit revision",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify portable native settlement and custody contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Preserve bounded portable receipt",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Check out this audit revision",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Check out immutable candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ],
+        "receipt": {
+          "e2e_oracle_modified": false,
+          "files": {
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+            "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go": "dd16472f620032beba7bbff730568f985c2c0fc3",
+            "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
+          },
+          "formatting": {
+            "files": [
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go",
+              "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go",
+              "install/integrationctl/agentplugins/clients/gemini/project_observation.go"
+            ],
+            "status": "passed",
+            "toolchain": "go1.26.11"
+          },
+          "kind": "gemini_settlement_contracts",
+          "manifest_sha256": "6a4de8df73bb6ac479f626cadef6a678083355a0aaf48645c603c3f7ec9daaea",
+          "positive": {
+            "command": [
+              "go",
+              "test",
+              "-count=1",
+              "-timeout=8m",
+              "-json",
+              "./agentplugins/clients/gemini"
+            ],
+            "exit_code": 0,
+            "failed_nodes": [],
+            "mode": "positive",
+            "package_elapsed": 0.287,
+            "pass_nodes": 163,
+            "run_nodes": 163,
+            "skip_nodes": [],
+            "stderr_bytes": 266,
+            "stderr_sha256": "cab84d9bae01cf238a5752087ae2c2c865f963022d6e6a6633fffea18f77f664",
+            "stdout_bytes": 176431,
+            "stdout_sha256": "a4e7598e561fe4d171c87381d18e81b381ada271abe3077d16d6515499cbd331"
+          },
+          "runner_arch": "ARM64",
+          "runner_environment": "github-hosted",
+          "runner_os": "macOS",
+          "source": {
+            "head": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+            "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "tree": "5baf40745c4945937919fa26638d5cbfb171e728"
+          },
+          "status": "contracts-passed",
+          "unchanged_e2e_files": {
+            ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+            "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+            "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+            "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+          },
+          "workflow_origin_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+          "workflow_run_attempt": "1",
+          "workflow_run_id": "46177787096"
+        },
+        "root_reconstructed_go_stdout": {
+          "sha256": "a4e7598e561fe4d171c87381d18e81b381ada271abe3077d16d6515499cbd331",
+          "bytes": 176431
+        },
+        "root_reconstructed_go_stderr": {
+          "sha256": "cab84d9bae01cf238a5752087ae2c2c865f963022d6e6a6633fffea18f77f664",
+          "bytes": 266
+        },
+        "mandatory_regression_passes": [
+          "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+          "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+          "TestGeminiRemovedLeaseFinalObservation/removed",
+          "TestGeminiRemovedLeaseFinalObservation/renamed",
+          "TestGeminiRemovedLeaseFinalObservation/renamed-then-removed",
+          "TestGeminiPreparedSetupRequiresExactSupportedSkillProject"
+        ],
+        "reviewed_by": [
+          "root",
+          "pm_pi_artifact_r31"
+        ],
+        "independent_readback_confirmed": true,
+        "artifact": {
+          "id": 15276786612,
+          "size": 1332,
+          "sha256": "5009f88152c41c02ec922c4a3a07c925e2cf2694aac6de750517ba545f9a9997",
+          "archive_bytes_qualified": false
+        },
+        "boundary": "macOS ARM64 package contracts only; genuine Linux Skill30 remains separately pending."
+      },
+      "portable_windows": {
+        "status": "Windows portable package passed with five explicit platform skips",
+        "run_id": 46177787096,
+        "job_id": 141080305007,
+        "audit_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+        "audit_tree": "2d2d8dce8f13a92cffbcf71133ef56e5e436dbcf",
+        "original_decoded_log": {
+          "sha256": "4c62ab79784fcd6869fefb574b16d144b8a980df28c8bdf9ed195de46064f068",
+          "bytes": 246709
+        },
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Preserve exact source bytes on Windows",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Check out immutable candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Check out this audit revision",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify portable native settlement and custody contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Preserve bounded portable receipt",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Check out this audit revision",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Check out immutable candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ],
+        "receipt": {
+          "e2e_oracle_modified": false,
+          "files": {
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+            "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+            "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go": "dd16472f620032beba7bbff730568f985c2c0fc3",
+            "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
+          },
+          "formatting": {
+            "files": [
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go",
+              "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go",
+              "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go",
+              "install/integrationctl/agentplugins/clients/gemini/project_observation.go"
+            ],
+            "status": "passed",
+            "toolchain": "go1.26.11"
+          },
+          "kind": "gemini_settlement_contracts",
+          "manifest_sha256": "6a4de8df73bb6ac479f626cadef6a678083355a0aaf48645c603c3f7ec9daaea",
+          "positive": {
+            "command": [
+              "go",
+              "test",
+              "-count=1",
+              "-timeout=8m",
+              "-json",
+              "./agentplugins/clients/gemini"
+            ],
+            "exit_code": 0,
+            "failed_nodes": [],
+            "mode": "positive",
+            "package_elapsed": 1.7229999999999999,
+            "pass_nodes": 157,
+            "run_nodes": 162,
+            "skip_nodes": [
+              "TestGeminiSettlementRejectsChangedRootOrLease/root",
+              "TestGeminiSettlementRejectsChangedRootOrLease/ancestor",
+              "TestDetectionUsesNativeHomeParent/padded_relative",
+              "TestDetectionUsesNativeHomeParent/whitespace_is_nonempty",
+              "TestDetectionUsesNativeHomeParent/padded_absolute"
+            ],
+            "stderr_bytes": 266,
+            "stderr_sha256": "bea9b0a05ba1e13b4ec7e671ac360e9f892643b135bf573cbd1fae7446c68a15",
+            "stdout_bytes": 178476,
+            "stdout_sha256": "39eeb6afc1ff26a534ba6d97548c33b5c4a7bd910e65b4adcf1e56f098c51be8"
+          },
+          "runner_arch": "X64",
+          "runner_environment": "github-hosted",
+          "runner_os": "Windows",
+          "source": {
+            "head": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+            "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "tree": "5baf40745c4945937919fa26638d5cbfb171e728"
+          },
+          "status": "contracts-passed",
+          "unchanged_e2e_files": {
+            ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+            "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+            "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+            "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+          },
+          "workflow_origin_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+          "workflow_run_attempt": "1",
+          "workflow_run_id": "46177787096"
+        },
+        "root_reconstructed_go_stdout": {
+          "sha256": "39eeb6afc1ff26a534ba6d97548c33b5c4a7bd910e65b4adcf1e56f098c51be8",
+          "bytes": 178476
+        },
+        "root_reconstructed_go_stderr": {
+          "sha256": "bea9b0a05ba1e13b4ec7e671ac360e9f892643b135bf573cbd1fae7446c68a15",
+          "bytes": 266
+        },
+        "mandatory_regression_passes": [
+          "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+          "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+          "TestGeminiRemovedLeaseFinalObservation/removed",
+          "TestGeminiRemovedLeaseFinalObservation/renamed",
+          "TestGeminiPreparedSetupRequiresExactSupportedSkillProject"
+        ],
+        "skips": {
+          "names": [
+            "TestGeminiSettlementRejectsChangedRootOrLease/root",
+            "TestGeminiSettlementRejectsChangedRootOrLease/ancestor",
+            "TestDetectionUsesNativeHomeParent/padded_relative",
+            "TestDetectionUsesNativeHomeParent/whitespace_is_nonempty",
+            "TestDetectionUsesNativeHomeParent/padded_absolute"
+          ],
+          "reason": "Held root/ancestor directory rename prevented by host sharing permissions; three existing trailing-space profile identity cases defer Windows qualification. Skips are not executed PASS."
+        },
+        "reviewed_by": [
+          "root",
+          "r31_fixture_fix"
+        ],
+        "independent_readback_confirmed": true,
+        "artifact": {
+          "id": 15276159581,
+          "size": 1452,
+          "sha256": "979063dab01481b2aae060c700967f96cb2f2d4746f4016d11632f412a49d73c",
+          "archive_bytes_qualified": false
+        },
+        "boundary": "Windows package contracts only; five skipped tests retain their stated limits; genuine V3 Linux Skill30 pending."
+      },
+      "all_three_originals_independently_checked": true,
+      "all_platform_native_runtime_qualified": false,
+      "limitations": [
+        "Windows has five explicit skipped tests",
+        "Only Linux focused command uses race and unchanged-source counterfactual",
+        "No genuine Windows/macOS Gemini native runtime claim",
+        "Per-host receipt ZIPs unread; original Go streams independently reconstructed",
+        "Genuine source-bound Linux Skill30 and full report archive still pending"
+      ]
+    }
   },
   "public_history_archive_1838": {
     "commit": "20f7c25d2678bda00c3f539ea1ba888a623e50b9",

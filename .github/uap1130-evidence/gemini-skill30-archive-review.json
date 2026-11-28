@@ -1,0 +1,19 @@
+{
+  "helper_blob": "78fa8d775c46ec4c6d46da29cc2d7c4fcd5b378e",
+  "superseded_helper_blob": "596e3621e2f61206bb99acd07e601e4fa46aa77e",
+  "status": "static GO; actual final-source runtime/log/artifact acquisition pending",
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix",
+    "pm_pi_artifact_r31"
+  ],
+  "root_full_read": true,
+  "source_required_correction": "Lease observations include baseline plus both public-repeat phases; exact three-transition guard preserves original observer schema.",
+  "source_pins": {
+    "producer": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+    "observer": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+    "fixtures": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+  },
+  "runtime_qualified": false,
+  "corrected_helper_independent_author_review_confirmed": true
+}
