@@ -76,15 +76,16 @@ remain in the private acquisition directory; the checked-in receipt contains
 only bounded identities, hashes, counts and qualification limits.
 
 The [broad receipt](evidence/enterprise-policy-20261128/broad-qualification.json)
-records metadata read between 14:18 and 14:19 UTC on 2026-11-28:
+records the latest read-only metadata capture on 2026-11-28
+(UTC interval is retained in its JSON receipt):
 
 | Lane | Retained-evidence result |
 | --- | --- |
 | Windsurf plugin, all 30 sources | PASS: 21 Prepared, four retained native, five verified refusals; 32 original native streams |
 | Codex plugin, all 30 sources | PASS: 30 lifecycle/checkpoint assertions; one verified unchanged pinned system-file residual |
-| Codex Skill, all 30 sources | Queued; unqualified |
+| Codex Skill, all 30 sources | PASS: 30 native lifecycle/checkpoint assertions |
 | Marketing Claude / Codex / Cursor / Gemini | Four archive PASS; published UAP 0.1.116 scope only |
-| Marketing OpenCode / Copilot | Queued; unqualified |
+| Marketing OpenCode / Copilot | In progress / queued at capture; unqualified |
 
 The full-30 auditor also rejected a source-authorized Codex builtin residual:
 row eight's `skill-creator/scripts/generate_openai_yaml.py`. The pinned harness
@@ -101,7 +102,7 @@ controls cover this exception. Actual builtin bytes are not uploaded, so this
 remains verification of source-pinned checkpoint assertions.
 
 The [merged-main snapshot](evidence/enterprise-policy-20261128/merged-main-snapshot.json)
-observed one successful workflow and 23 queued/pending workflows on `ee6d714f`,
+observed 1 successful workflows and 23 queued/pending workflows on `ee6d714f`,
 with no completed failure. This is an incomplete snapshot, not a merge-commit
 PASS or qualification of a later `main` commit. Existing pending runs must
 finish before claiming their results; #1148 remains open while those results

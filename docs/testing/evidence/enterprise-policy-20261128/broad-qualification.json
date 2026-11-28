@@ -137,9 +137,61 @@
       "kind": "skill",
       "job_name": "All 30 skill / native codex",
       "job_id": 140989204683,
-      "job_status": "queued",
-      "job_conclusion": null,
-      "qualification": "not-qualified"
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "qualification": "retained-evidence-passed",
+      "receipt": {
+        "audit_kind": "full_cohort_retained_evidence",
+        "status": "passed",
+        "source": {
+          "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+          "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+        },
+        "run_id": 46139633123,
+        "job_id": 140989204683,
+        "target": "codex",
+        "kind": "skill",
+        "archive_sha256": "cc1da2424cfaf86971c91a2d8afc0726327a324096d57d61d3b063c2b9e7c557",
+        "archive_bytes": 263829,
+        "retained_files": 1,
+        "directory_entries": 0,
+        "expanded_bytes": 1914816,
+        "report_member": "codex-skill.json",
+        "report_sha256": "b57e75d843f495709a0e841a2aad8ebed0d314d99ab80fbd8f569289cbd1ca91",
+        "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9",
+        "whole_member_hash_inventory_sha256": "0093fab13d6fd09336587b820a4e3d0b603b78518ebb22bdfdaf8cc4b6b017c7",
+        "source_blob_pins": {
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "scripts/windsurf_installation_audit.py": "a2aa4976159c1664d916d4471475c6c6430858e7",
+          "scripts/windsurf_global_skill_audit.py": "5c6ebe69d5ced9f6f44843171265f07c1988efbb",
+          "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+          "scripts/codex_plugin_retention_audit.py": "d4d7a75645bbbda74999b159e4f2d49d51e04004",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32",
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          ".github/workflows/live-install-remaining-clients.yml": "8e63129f0d59c139abd57c7bedfe0025f9f75632"
+        },
+        "native_pass": 30,
+        "verified_negatives": 0,
+        "native_client_version": "0.153.4",
+        "audit_cli_version": "0.1.115",
+        "native_rpc_streams_uploaded": false,
+        "marketplace_remove_nonzero_or_unknown": 0,
+        "pinned_system_residual_cases": 1,
+        "proof_scope": "retained lifecycle/checkpoint/hash assertions, not raw RPC reconstruction",
+        "boundaries": [
+          "Original archive bytes, CRCs, member hashes, exact30 source order and retained assertions audited.",
+          "Run/job/artifact authenticity and clean actual checkout/tree are wrapper responsibilities.",
+          "No full native/saved/source filesystem frames are uploaded; no independent frame reconstruction.",
+          "Firebase closed runtime tuple, six saved observations, independent256MiB pools and projection oracle are source-pinned executed assertions; underlying captured frames/oracle inputs absent.",
+          "Codex successful app-server transcripts and complete public outputs are not retained; checkpoint booleans/hashes/tails cannot recreate original RPC or SQLite bytes.",
+          "Codex builtin residuals require exact source-pinned hashes and unchanged checkpoint proof; they do not grant atomic snapshots or writer closure.",
+          "Windsurf active cases retain original nativeBase64/publicstdout; prepared21 public outputs retain hashes/tails only. Foreign/state/Skill-byte custody remains source-pinned assertions.",
+          "No authentication, real-model, MCP tools/call, atomic snapshot or writer-closure claim granted."
+        ]
+      },
+      "artifact_id": 15267236654,
+      "decoded_log_sha256": "89801ffbfc94b7aa8cd9d8cf124d6c9b33bac54be477c3dc33a6ec3e489cac43"
     },
     {
       "run_id": 46139632998,
@@ -469,7 +521,7 @@
       "kind": null,
       "job_name": "npm 0.1.116 / opencode / real Project lifecycle",
       "job_id": 140962469486,
-      "job_status": "queued",
+      "job_status": "in_progress",
       "job_conclusion": null,
       "qualification": "not-qualified"
     },
@@ -488,7 +540,7 @@
   "full30_auditor_git_blob": "aa4baeaa78d165c24b1ba9194e908d45cf42a1b3",
   "marketing_auditor_git_blob": "b273b92fc290c09ba81de92516302ad7fc04250d",
   "metadata_capture_range_utc": [
-    "2026-11-28T14:18:15.952965+00:00",
-    "2026-11-28T14:19:02.623603+00:00"
+    "2026-11-28T14:33:58.869121+00:00",
+    "2026-11-28T14:34:08.546846+00:00"
   ]
 }
