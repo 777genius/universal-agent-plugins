@@ -215,6 +215,17 @@ export async function context7InstallExample(page: Page, client: ClientID) {
 
 export async function openCardInstall(page: Page, card: Locator) {
   const trigger = card.locator('.plugin-card__install-toggle');
+  // Position the control without inheriting the page's smooth route scroll.
+  // This is preparatory scrolling, not a test of scrolling or reduced motion.
+  await trigger.evaluate(element => element.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  const reveal = card.locator('xpath=ancestor::*[@data-scroll-reveal][1]');
+  if (await reveal.count()) {
+    await expect(reveal).toHaveClass(/scroll-reveal--visible/);
+    await expect(reveal).toHaveCSS('opacity', '1');
+    await expect.poll(() => reveal.evaluate(element =>
+      new DOMMatrixReadOnly(getComputedStyle(element).transform).isIdentity,
+    )).toBe(true);
+  }
   await trigger.click({ trial: true });
   await trigger.click();
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
