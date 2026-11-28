@@ -1,5 +1,5 @@
 {
-  "status": "Formatted exact six-file candidate published to isolated branch; runtime validation pending",
+  "status": "V2 narrow Linux removed-directory correction statically reviewed; exact-source validation prepared",
   "base": {
     "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
     "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
@@ -26,24 +26,12 @@
   "real_e2e": "unchanged Skill30 fixture/producer/observer and official0.66.0 on literal hosted ubuntu-24.04",
   "runtime_qualified": false,
   "candidate_inputs": {
-    "project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b",
-    "native_inventory_settlement.go": "dfbc9a0ea371eca1cc28aa208e4b11a0e2b06dc8",
-    "native_inventory_settlement_unix.go": "a66a472c5bc5b918407f1d408e586447affbdeff",
-    "native_inventory_settlement_windows.go": "bfac65324cfa6ed7835d563fd3894e718ba72de6",
-    "native_inventory_settlement_test.go": "c9b09243f2a4a932898594f8fd4952e823c1bbad",
-    "native_inventory_settlement_custody_test.go": "87b452fde8a7943f1eb79524e5ea509856d4282b"
-  },
-  "formatter": {
-    "workflow": ".github/workflows/uap1130-gemini-settlement-format.yml",
-    "helper": ".github/gemini-settlement-format/format_sources.py",
-    "helper_sha256": "1e62515f4296fb3de083bcd9683055af88342cc4f3a5155da551638162fb8768",
-    "manifest_sha256": "bd67149a7adc12d52667c6a938a8bef8d7ef4610778b9ee6036d0cd6ad83d4c1",
-    "toolchain": "go1.26.11",
-    "candidate_product_code_executed": false,
-    "audit_commit": "59588eaf22a661f567fe8794dc156edfedf8339e",
-    "audit_tree": "d73ca7b09ef788be1d11843bff43d90232f78544",
-    "run_id": 46169681910,
-    "job_id": 141055036094
+    "native_inventory_settlement.go": "779a9404534781957225b00549e46819420ba0fb",
+    "native_inventory_settlement_custody_test.go": "fd43dde354afd7f20d5c988c9a13e324ab89a932",
+    "native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+    "native_inventory_settlement_unix.go": "30337ce26f2004d384fd3119437a400f47bb2f88",
+    "native_inventory_settlement_windows.go": "7014b266ce1433db792e2f095317a503e4e26d84",
+    "project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
   },
   "static_findings_resolved": [
     "cold native-created profile with held ancestor authority",
@@ -58,176 +46,316 @@
       "r31_fixture_fix",
       "pm_pi_artifact_r31"
     ],
-    "candidate_blobs": {
-      "project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b",
-      "native_inventory_settlement.go": "dfbc9a0ea371eca1cc28aa208e4b11a0e2b06dc8",
-      "native_inventory_settlement_unix.go": "a66a472c5bc5b918407f1d408e586447affbdeff",
-      "native_inventory_settlement_windows.go": "bfac65324cfa6ed7835d563fd3894e718ba72de6",
-      "native_inventory_settlement_test.go": "c9b09243f2a4a932898594f8fd4952e823c1bbad",
-      "native_inventory_settlement_custody_test.go": "87b452fde8a7943f1eb79524e5ea509856d4282b"
-    },
-    "independent_verdict": "GO for formatting and focused prevalidation only",
-    "validation_helper_blob": "6745d13048e50567b294a7cf30212019f6fc784f",
-    "runtime_qualified": false
+    "verdict": "GO for fresh source-bound prevalidation; no runtime PASS",
+    "new_removed_directory_contract": "Live emptiness unchanged; post-unlink ENOENT accepts only zero names plus held ordinary-directory and fresh Nlink0 proof; Windows retains strict existing observation."
   },
-  "source_commit": "23d6854bdde4aab785d365ca9303f435ab7d6fa0",
-  "source_tree": "179cc9b934154ee3f3ac74d43a07d77792881a1d",
+  "source_commit": "45d5ddbe80a9b719e009d7a3788f297f1a8e829b",
+  "source_tree": "50c5bc11fda17be34caf60c7c536553b13278dcc",
   "source_parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
-  "source_branch": "codex/uap1130-gemini-registry-settlement",
-  "formatted_files": {
-    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "804b885f7923ea5e918500afe65a278731dff0e7",
-    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "e6a254016224a39b8911e7cca5fcb459bc46675f",
-    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
-    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "a66a472c5bc5b918407f1d408e586447affbdeff",
-    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "68e4cc845565e3afa44d915de263c3b68d1489ab",
-    "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
-  },
-  "formatter_evidence": {
-    "status": "formatting-complete",
-    "run_id": 46169681910,
-    "job_id": 141055036094,
-    "audit_commit": "59588eaf22a661f567fe8794dc156edfedf8339e",
-    "audit_tree": "d73ca7b09ef788be1d11843bff43d90232f78544",
-    "original_decoded_log": {
-      "sha256": "f45d3f66e5519c21f1ff151ffaac27341c884a4c3a828301178c137e97174db8",
-      "bytes": 62083
-    },
-    "steps": [
-      {
-        "name": "Set up job",
-        "status": "completed",
-        "conclusion": "success",
-        "number": 1
-      },
-      {
-        "name": "Check out immutable formatter inputs",
-        "status": "completed",
-        "conclusion": "success",
-        "number": 2
-      },
-      {
-        "name": "Provision pinned Go formatter",
-        "status": "completed",
-        "conclusion": "success",
-        "number": 3
-      },
-      {
-        "name": "Provision Python for bounded source receipts",
-        "status": "completed",
-        "conclusion": "success",
-        "number": 4
-      },
-      {
-        "name": "Format source data and emit exact resulting bytes",
-        "status": "completed",
-        "conclusion": "success",
-        "number": 5
-      },
-      {
-        "name": "Post Provision Python for bounded source receipts",
-        "status": "completed",
-        "conclusion": "success",
-        "number": 8
-      },
-      {
-        "name": "Post Provision pinned Go formatter",
-        "status": "completed",
-        "conclusion": "success",
-        "number": 9
-      },
-      {
-        "name": "Post Check out immutable formatter inputs",
-        "status": "completed",
-        "conclusion": "success",
-        "number": 10
-      },
-      {
-        "name": "Complete job",
-        "status": "completed",
-        "conclusion": "success",
-        "number": 11
-      }
-    ],
-    "summary": {
-      "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
-      "candidate_product_code_executed": false,
-      "files": [
-        {
-          "bytes": 9443,
-          "file": "native_inventory_settlement.go",
-          "formatted_blob": "804b885f7923ea5e918500afe65a278731dff0e7",
-          "input_blob": "dfbc9a0ea371eca1cc28aa208e4b11a0e2b06dc8",
-          "kind": "gofmt_source",
-          "sha256": "d185437ea9681bd73d54ffae8f82c7c30db110be38109c84333f914eac7249bf"
-        },
-        {
-          "bytes": 4135,
-          "file": "native_inventory_settlement_custody_test.go",
-          "formatted_blob": "e6a254016224a39b8911e7cca5fcb459bc46675f",
-          "input_blob": "87b452fde8a7943f1eb79524e5ea509856d4282b",
-          "kind": "gofmt_source",
-          "sha256": "86cfe4cad40c661fd21155af5b577760d9e9a599a935d00f6d951062fac15f6d"
-        },
-        {
-          "bytes": 6873,
-          "file": "native_inventory_settlement_test.go",
-          "formatted_blob": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
-          "input_blob": "c9b09243f2a4a932898594f8fd4952e823c1bbad",
-          "kind": "gofmt_source",
-          "sha256": "8038e8b13b92bbf333f6623e07e3bcb7f61144542ce7a812dce94d49b5c92df6"
-        },
-        {
-          "bytes": 620,
-          "file": "native_inventory_settlement_unix.go",
-          "formatted_blob": "a66a472c5bc5b918407f1d408e586447affbdeff",
-          "input_blob": "a66a472c5bc5b918407f1d408e586447affbdeff",
-          "kind": "gofmt_source",
-          "sha256": "08c4016866138f713f7e472d704dc9264d4c64ef339d48ac7036cd8f33aa84ba"
-        },
-        {
-          "bytes": 2297,
-          "file": "native_inventory_settlement_windows.go",
-          "formatted_blob": "68e4cc845565e3afa44d915de263c3b68d1489ab",
-          "input_blob": "bfac65324cfa6ed7835d563fd3894e718ba72de6",
-          "kind": "gofmt_source",
-          "sha256": "87da458fe81a7bd6115b41e7caee6e107e40c6972dcbd90ec884af3474816851"
-        },
-        {
-          "bytes": 7576,
-          "file": "project_observation.go",
-          "formatted_blob": "da74b19610658726dcf865b8ee5cb1582370e96b",
-          "input_blob": "da74b19610658726dcf865b8ee5cb1582370e96b",
-          "kind": "gofmt_source",
-          "sha256": "b87cae674812bc1a1e62f62eb4d3a78f311cf16dda44fc1cf90bc3dd801c2042"
-        }
-      ],
-      "kind": "gofmt_summary",
-      "manifest_sha256": "bd67149a7adc12d52667c6a938a8bef8d7ef4610778b9ee6036d0cd6ad83d4c1",
-      "status": "formatting-complete",
-      "toolchain": "go1.26.11"
-    },
-    "root_verified_output_hashes": true,
-    "root_verified_whitespace_only_diff": true,
-    "independent_readback_confirmed": true,
-    "product_runtime_qualified": false,
-    "reviewed_by": [
-      "root",
-      "pm_pi_artifact_r31"
-    ]
-  },
+  "source_branch": "codex/uap1130-gemini-registry-settlement-v2",
   "validation": {
     "status": "prepared; not executed",
     "manifest_path": ".github/gemini-settlement-validation/manifest.json",
-    "manifest_sha256": "56c4e2475684e7606c61a6e5cd5b4c191528e210ddf5b2154631c9d7ecb7a731",
+    "manifest_sha256": "c57e1074872f80a82d6fd82d9c841f91bbab2507cce57e654753304485120a8f",
     "helper_path": ".github/gemini-settlement-validation/validate_candidate.py",
-    "helper_blob": "6745d13048e50567b294a7cf30212019f6fc784f",
+    "helper_blob": "e1988984816b0f44978e832ce533dfdd30e12da6",
     "workflow_path": ".github/workflows/uap1130-gemini-settlement-validation.yml",
-    "static_reviewed_by": [
+    "reviewed_by": [
       "root",
       "pm_pi_artifact_r31"
     ],
-    "source_commit": "23d6854bdde4aab785d365ca9303f435ab7d6fa0",
-    "source_tree": "179cc9b934154ee3f3ac74d43a07d77792881a1d",
     "product_code_executed": false
-  }
+  },
+  "source_files": {
+    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "779a9404534781957225b00549e46819420ba0fb",
+    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "fd43dde354afd7f20d5c988c9a13e324ab89a932",
+    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "30337ce26f2004d384fd3119437a400f47bb2f88",
+    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "7014b266ce1433db792e2f095317a503e4e26d84",
+    "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
+  },
+  "formatting": {
+    "status": "required CI gate pending",
+    "toolchain": "go1.26.11",
+    "command": "absolute GOROOT gofmt -l on all six immutable candidate source files",
+    "source_is_mutated": false
+  },
+  "prior_candidates": [
+    {
+      "commit": "23d6854bdde4aab785d365ca9303f435ab7d6fa0",
+      "tree": "179cc9b934154ee3f3ac74d43a07d77792881a1d",
+      "branch": "codex/uap1130-gemini-registry-settlement",
+      "formatting": {
+        "status": "formatting-complete",
+        "run_id": 46169681910,
+        "job_id": 141055036094,
+        "audit_commit": "59588eaf22a661f567fe8794dc156edfedf8339e",
+        "audit_tree": "d73ca7b09ef788be1d11843bff43d90232f78544",
+        "original_decoded_log": {
+          "sha256": "f45d3f66e5519c21f1ff151ffaac27341c884a4c3a828301178c137e97174db8",
+          "bytes": 62083
+        },
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Check out immutable formatter inputs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Provision pinned Go formatter",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Provision Python for bounded source receipts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Format source data and emit exact resulting bytes",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Provision Python for bounded source receipts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Provision pinned Go formatter",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Check out immutable formatter inputs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ],
+        "summary": {
+          "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "candidate_product_code_executed": false,
+          "files": [
+            {
+              "bytes": 9443,
+              "file": "native_inventory_settlement.go",
+              "formatted_blob": "804b885f7923ea5e918500afe65a278731dff0e7",
+              "input_blob": "dfbc9a0ea371eca1cc28aa208e4b11a0e2b06dc8",
+              "kind": "gofmt_source",
+              "sha256": "d185437ea9681bd73d54ffae8f82c7c30db110be38109c84333f914eac7249bf"
+            },
+            {
+              "bytes": 4135,
+              "file": "native_inventory_settlement_custody_test.go",
+              "formatted_blob": "e6a254016224a39b8911e7cca5fcb459bc46675f",
+              "input_blob": "87b452fde8a7943f1eb79524e5ea509856d4282b",
+              "kind": "gofmt_source",
+              "sha256": "86cfe4cad40c661fd21155af5b577760d9e9a599a935d00f6d951062fac15f6d"
+            },
+            {
+              "bytes": 6873,
+              "file": "native_inventory_settlement_test.go",
+              "formatted_blob": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+              "input_blob": "c9b09243f2a4a932898594f8fd4952e823c1bbad",
+              "kind": "gofmt_source",
+              "sha256": "8038e8b13b92bbf333f6623e07e3bcb7f61144542ce7a812dce94d49b5c92df6"
+            },
+            {
+              "bytes": 620,
+              "file": "native_inventory_settlement_unix.go",
+              "formatted_blob": "a66a472c5bc5b918407f1d408e586447affbdeff",
+              "input_blob": "a66a472c5bc5b918407f1d408e586447affbdeff",
+              "kind": "gofmt_source",
+              "sha256": "08c4016866138f713f7e472d704dc9264d4c64ef339d48ac7036cd8f33aa84ba"
+            },
+            {
+              "bytes": 2297,
+              "file": "native_inventory_settlement_windows.go",
+              "formatted_blob": "68e4cc845565e3afa44d915de263c3b68d1489ab",
+              "input_blob": "bfac65324cfa6ed7835d563fd3894e718ba72de6",
+              "kind": "gofmt_source",
+              "sha256": "87da458fe81a7bd6115b41e7caee6e107e40c6972dcbd90ec884af3474816851"
+            },
+            {
+              "bytes": 7576,
+              "file": "project_observation.go",
+              "formatted_blob": "da74b19610658726dcf865b8ee5cb1582370e96b",
+              "input_blob": "da74b19610658726dcf865b8ee5cb1582370e96b",
+              "kind": "gofmt_source",
+              "sha256": "b87cae674812bc1a1e62f62eb4d3a78f311cf16dda44fc1cf90bc3dd801c2042"
+            }
+          ],
+          "kind": "gofmt_summary",
+          "manifest_sha256": "bd67149a7adc12d52667c6a938a8bef8d7ef4610778b9ee6036d0cd6ad83d4c1",
+          "status": "formatting-complete",
+          "toolchain": "go1.26.11"
+        },
+        "root_verified_output_hashes": true,
+        "root_verified_whitespace_only_diff": true,
+        "independent_readback_confirmed": true,
+        "product_runtime_qualified": false,
+        "reviewed_by": [
+          "root",
+          "pm_pi_artifact_r31"
+        ]
+      },
+      "focused_failure": {
+        "status": "failed",
+        "candidate_commit": "23d6854bdde4aab785d365ca9303f435ab7d6fa0",
+        "candidate_tree": "179cc9b934154ee3f3ac74d43a07d77792881a1d",
+        "candidate_base": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "audit_commit": "765cae79d36819b853d6d56ada8d0001bc95d4af",
+        "run_id": 46170543302,
+        "job_id": 141057735750,
+        "original_decoded_log": {
+          "sha256": "036ae330df64abe417be5a01e0c0ae83a460cac661c4047d3c021e5f65338972",
+          "bytes": 250953
+        },
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Check out immutable candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Check out exact unchanged merged-source control",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Check out this audit revision",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify exact source and run positive race and unchanged-source counterfactual",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 7
+          },
+          {
+            "name": "Preserve bounded focused receipt",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 12
+          },
+          {
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 13
+          },
+          {
+            "name": "Post Check out this audit revision",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Check out exact unchanged merged-source control",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Check out immutable candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ],
+        "run_nodes": 159,
+        "pass_nodes": 156,
+        "skip_nodes": 0,
+        "failed_nodes": [
+          "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+          "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+          "TestGeminiSkillsInventorySettlesOnlyCleanOrphan"
+        ],
+        "package_elapsed": 0.201,
+        "failed_outputs": [
+          "    native_inventory_settlement_test.go:34: mode=settled calls=2 result={NoChildStarted:false CleanupComplete:true ExitCode:0 Stdout:[108 97 115 116] Stderr:[]} err=Gemini registry lease is not empty\n",
+          "    native_inventory_settlement_test.go:34: mode=cold-settled calls=2 result={NoChildStarted:false CleanupComplete:true ExitCode:0 Stdout:[108 97 115 116] Stderr:[]} err=Gemini registry lease is not empty\n"
+        ],
+        "data_race_warning_observed": false,
+        "counterfactual_executed": false,
+        "genuine_child": {
+          "job_id": 141058970422,
+          "status": "skipped",
+          "reason": "failed focused dependency",
+          "runtime_pass_qualified": false
+        },
+        "receipt_artifact_uploaded": false,
+        "independent_readback_confirmed": true,
+        "reviewed_by": [
+          "root",
+          "r31_fixture_fix",
+          "pm_pi_artifact_r31"
+        ],
+        "diagnosis": "Post-unlink directory enumeration rejected Linux ENOENT after original directory identity and Nlink0 checks passed; live emptiness is not being relaxed.",
+        "primary_sources": [
+          {
+            "url": "https://github.com/torvalds/linux/blob/v6.8/fs/readdir.c",
+            "blob": "278bc025473274e77ca924f801ddfd5333d7c2cf"
+          },
+          {
+            "url": "https://github.com/golang/go/blob/go1.26.11/src/os/dir_unix.go",
+            "blob": "8f1aabec52b4c730441cff35c6742226a7071dc7"
+          }
+        ]
+      }
+    }
+  ]
 }

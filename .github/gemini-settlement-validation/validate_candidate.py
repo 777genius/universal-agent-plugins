@@ -71,6 +71,7 @@ def execute_test(root, mode, race):
             "TestGeminiOtherInventoryDoesNotEnterSettlement",
             "TestGeminiSettlementRejectsSymlinkLease",
             "TestGeminiColdProfileRejectsNativeCreatedAlias",
+            "TestGeminiRemovedLeaseFinalObservation",
         }
         require(required <= {event.get("Test") for event in tests if event.get("Action") in {"pass", "skip"}}, "all focused contract roots ran")
         require(any(event.get("Test") == "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled" and event.get("Action") == "pass" for event in tests), "positive settlement regression passed")
@@ -114,6 +115,11 @@ receipt = {
 }
 if not args.identity_only:
     require(subprocess.check_output(["go", "env", "GOVERSION"], cwd=source, timeout=30, text=True).strip() == "go1.26.11", "pinned Go toolchain")
+    goroot = subprocess.check_output(["go", "env", "GOROOT"], cwd=source, timeout=30, text=True).strip()
+    formatter = Path(goroot) / "bin" / ("gofmt.exe" if os.name == "nt" else "gofmt")
+    unformatted = subprocess.check_output([str(formatter), "-l", *manifest["files"]], cwd=source, timeout=30)
+    require(not unformatted, "all six candidate files must pass pinned gofmt")
+    receipt["formatting"] = {"status": "passed", "toolchain": "go1.26.11", "files": sorted(manifest["files"])}
     receipt["positive"] = execute_test(source, "positive", args.race)
     if args.control:
         control = args.control.resolve()

@@ -29,7 +29,7 @@ jobs:
       - name: Check out immutable candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 23d6854bdde4aab785d365ca9303f435ab7d6fa0
+          ref: 45d5ddbe80a9b719e009d7a3788f297f1a8e829b
           path: source
           fetch-depth: 2
           persist-credentials: false
@@ -87,7 +87,7 @@ jobs:
       - name: Check out immutable candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 23d6854bdde4aab785d365ca9303f435ab7d6fa0
+          ref: 45d5ddbe80a9b719e009d7a3788f297f1a8e829b
           path: source
           fetch-depth: 2
           persist-credentials: false
@@ -132,7 +132,7 @@ jobs:
       - name: Check out immutable candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 23d6854bdde4aab785d365ca9303f435ab7d6fa0
+          ref: 45d5ddbe80a9b719e009d7a3788f297f1a8e829b
           path: source
           fetch-depth: 2
           persist-credentials: false

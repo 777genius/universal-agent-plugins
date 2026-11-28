@@ -6502,7 +6502,109 @@
       "reviewed_by": [
         "root",
         "r31_fixture_fix"
-      ]
+      ],
+      "diagnostic_preparation": {
+        "status": "prepared-static-GO",
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "original_run_id": 46152361244,
+        "original_job_id": 141025375235,
+        "original_log": {
+          "sha256": "e8d55c40001c64ce56f8c47d252c095ecc1782039854ba401f245b05a6c0ff38",
+          "bytes": 95130
+        },
+        "artifact": {
+          "id": 15273361997,
+          "name": "landing-browser-failure-2",
+          "bytes": 7229936,
+          "sha256": "bc15f2f29987d5a877dfd473627216ac258cc418d46bc643dbccbc90357040e8"
+        },
+        "helper_path": ".github/landing-failure-diagnostic/inspect_failure.py",
+        "helper_blob": "60b327ea5978d15e0a6015cb5d250da2c62c5f72",
+        "workflow_path": ".github/workflows/uap1130-ee6d-landing-failure.yml",
+        "reviewed_by": [
+          "root",
+          "r31_fixture_fix",
+          "pm_pi_artifact_r31"
+        ],
+        "runtime_pass_qualified": false,
+        "product_code_executed": false,
+        "boundaries": [
+          "Reads hash-bound original failed archive and nested trace without filesystem extraction.",
+          "Prints bounded original error context, source-linked trace before/after events, snapshot fragments and member hashes; does not print trace network payloads.",
+          "No runtime retry, product execution, accepted fixture relaxation or causal attribution is performed."
+        ],
+        "audit_commit": "aa52c801d18b4e79320c9417f477b88afc89dc57",
+        "audit_tree": "bd76ea7a4bb44c3c95323e30f59eb401acfef90c"
+      },
+      "original_archive_integrity_verified": true,
+      "original_archive_inspection": {
+        "status": "diagnostic-complete",
+        "run_id": 46171030069,
+        "job_id": 141059257828,
+        "audit_commit": "aa52c801d18b4e79320c9417f477b88afc89dc57",
+        "audit_tree": "bd76ea7a4bb44c3c95323e30f59eb401acfef90c",
+        "original_decoded_log": {
+          "sha256": "7d6358c664de618ab779c5d194a367d489abbb9de526bed2b5953e62fbae0018",
+          "bytes": 53513
+        },
+        "actual_steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Inspect only the original source-bound failed archive",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ],
+        "independent_readback_confirmed": true,
+        "reviewed_by": [
+          "root",
+          "r31_fixture_fix",
+          "pm_pi_artifact_r31"
+        ],
+        "causal_limit": "Retained close/focus/expect timings and closed badge state do not retain an actual active-element timeline. Delayed focus restoration remains a source-supported hypothesis.",
+        "runtime_pass_qualified": false,
+        "receipt_path": ".github/uap1130-evidence/merged-ee6d-landing-failure-inspection.json",
+        "outer_retained_files": 22,
+        "trace_members": 140,
+        "original_trace_sha256": "0ceab2c8598a0e548375bca26ede3dc826ac7d97e88eb7cbb598eebc926fb97b"
+      }
     }
   },
   "qualification": "Incomplete; Required and PM6/Pi3 archives passed on actual merged source. Original automatic Marketing had zero-job cancellation; exact-source replay and remaining applicable push gates are pending. Final-PR Gemini Skill failure remains separately open.",

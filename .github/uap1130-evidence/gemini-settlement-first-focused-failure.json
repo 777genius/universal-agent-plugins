@@ -1,0 +1,138 @@
+{
+  "status": "failed",
+  "candidate_commit": "23d6854bdde4aab785d365ca9303f435ab7d6fa0",
+  "candidate_tree": "179cc9b934154ee3f3ac74d43a07d77792881a1d",
+  "candidate_base": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "audit_commit": "765cae79d36819b853d6d56ada8d0001bc95d4af",
+  "run_id": 46170543302,
+  "job_id": 141057735750,
+  "original_decoded_log": {
+    "sha256": "036ae330df64abe417be5a01e0c0ae83a460cac661c4047d3c021e5f65338972",
+    "bytes": 250953
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Check out immutable candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Check out exact unchanged merged-source control",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Check out this audit revision",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Verify exact source and run positive race and unchanged-source counterfactual",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 7
+    },
+    {
+      "name": "Preserve bounded focused receipt",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 12
+    },
+    {
+      "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 13
+    },
+    {
+      "name": "Post Check out this audit revision",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "Post Check out exact unchanged merged-source control",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    },
+    {
+      "name": "Post Check out immutable candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17
+    }
+  ],
+  "run_nodes": 159,
+  "pass_nodes": 156,
+  "skip_nodes": 0,
+  "failed_nodes": [
+    "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+    "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+    "TestGeminiSkillsInventorySettlesOnlyCleanOrphan"
+  ],
+  "package_elapsed": 0.201,
+  "failed_outputs": [
+    "    native_inventory_settlement_test.go:34: mode=settled calls=2 result={NoChildStarted:false CleanupComplete:true ExitCode:0 Stdout:[108 97 115 116] Stderr:[]} err=Gemini registry lease is not empty\n",
+    "    native_inventory_settlement_test.go:34: mode=cold-settled calls=2 result={NoChildStarted:false CleanupComplete:true ExitCode:0 Stdout:[108 97 115 116] Stderr:[]} err=Gemini registry lease is not empty\n"
+  ],
+  "data_race_warning_observed": false,
+  "counterfactual_executed": false,
+  "genuine_child": {
+    "job_id": 141058970422,
+    "status": "skipped",
+    "reason": "failed focused dependency",
+    "runtime_pass_qualified": false
+  },
+  "receipt_artifact_uploaded": false,
+  "independent_readback_confirmed": true,
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix",
+    "pm_pi_artifact_r31"
+  ],
+  "diagnosis": "Post-unlink directory enumeration rejected Linux ENOENT after original directory identity and Nlink0 checks passed; live emptiness is not being relaxed.",
+  "primary_sources": [
+    {
+      "url": "https://github.com/torvalds/linux/blob/v6.8/fs/readdir.c",
+      "blob": "278bc025473274e77ca924f801ddfd5333d7c2cf"
+    },
+    {
+      "url": "https://github.com/golang/go/blob/go1.26.11/src/os/dir_unix.go",
+      "blob": "8f1aabec52b4c730441cff35c6742226a7071dc7"
+    }
+  ]
+}

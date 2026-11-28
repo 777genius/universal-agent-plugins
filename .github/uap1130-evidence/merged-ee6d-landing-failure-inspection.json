@@ -1,0 +1,456 @@
+{
+  "status": "diagnostic-complete",
+  "run_id": 46171030069,
+  "job_id": 141059257828,
+  "audit_commit": "aa52c801d18b4e79320c9417f477b88afc89dc57",
+  "audit_tree": "bd76ea7a4bb44c3c95323e30f59eb401acfef90c",
+  "original_decoded_log": {
+    "sha256": "7d6358c664de618ab779c5d194a367d489abbb9de526bed2b5953e62fbae0018",
+    "bytes": 53513
+  },
+  "actual_steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Inspect only the original source-bound failed archive",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    }
+  ],
+  "receipt": {
+    "archive_bytes": 7229936,
+    "archive_sha256": "bc15f2f29987d5a877dfd473627216ac258cc418d46bc643dbccbc90357040e8",
+    "artifact_id": 15273361997,
+    "boundary": "Original failure bytes only; no rerun or product execution.",
+    "error_context": "# Instructions\n\n- Following Playwright test failed.\n- Explain why, be concise, respect Playwright best practices.\n- Provide a snippet of code with the fix, if possible.\n\n# Test info\n\n- Name: skillspector-v3.spec.ts >> v3 detail page opens install advice before installation and explains the metadata badge\n- Location: tests/browser/skillspector-v3.spec.ts:903:1\n\n# Error details\n\n```\nError: expect(locator).toBeVisible() failed\n\nLocator: locator('.app-tooltip').filter({ hasText: 'The listing and metadata were reviewed.' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.app-tooltip').filter({ hasText: 'The listing and metadata were reviewed.' })\n\n```\n\n```yaml\n- banner:\n  - link \"Universal Agent Plugins home\":\n    - /url: /universal-agent-plugins/\n    - text: Universal Agent Plugins multi-agent CLI\n  - navigation:\n    - link \"VIDEO\":\n      - /url: /universal-agent-plugins/#demo\n    - link \"Plugins\":\n      - /url: /universal-agent-plugins/plugins/\n    - link \"Supported agents\":\n      - /url: /universal-agent-plugins/#agent-support\n    - link \"FAQ\":\n      - /url: /universal-agent-plugins/#faq\n  - link \"View docs\":\n    - /url: https://777genius.github.io/universal-agent-plugins/docs/en/\n    - text: Docs\n  - link \"Open GitHub\":\n    - /url: https://github.com/777genius/universal-agent-plugins\n  - 'button \"Language: English\"'\n  - button \"Light\"\n- main:\n  - link \"Back to plugin directory\":\n    - /url: /universal-agent-plugins/plugins/\n  - navigation \"Breadcrumb\":\n    - link \"Plugins\":\n      - /url: /universal-agent-plugins/plugins/\n    - text: I18n State 00\n  - heading \"I18n State 00\" [level=1]\n  - paragraph: Deterministic state regression package\n  - text: Agent Plugins 1.0 Reviewed state-large\n  - paragraph: Listing and metadata reviewed. If present, the security scan covers only that revision; runtime behavior is not audited.\n  - button \"Install plugin\"\n  - link \"View source\":\n    - /url: https://github.com/777genius/universal-agent-plugins-registry/tree/4d7d8e075e1b0d899965496bacf2811be5d94091/plugins/cloudflare\n  - paragraph: Plugin overview\n  - text: Managed by CLI\n  - link \"Codex CLI\":\n    - /url: /universal-agent-plugins/agents/codex/?plugin=i18n-state-00\n  - link \"ChatGPT Desktop\":\n    - /url: /universal-agent-plugins/agents/chatgpt/?plugin=i18n-state-00\n  - link \"Cursor\":\n    - /url: /universal-agent-plugins/agents/cursor/?plugin=i18n-state-00\n  - link \"GitHub Copilot CLI\":\n    - /url: /universal-agent-plugins/agents/github-copilot-cli/?plugin=i18n-state-00\n  - link \"Kiro\":\n    - /url: /universal-agent-plugins/agents/kiro/?plugin=i18n-state-00\n  - link \"Claude Code\":\n    - /url: /universal-agent-plugins/agents/claude-code/?plugin=i18n-state-00\n  - link \"Gemini CLI\":\n    - /url: /universal-agent-plugins/agents/gemini-cli/?plugin=i18n-state-00\n  - link \"OpenCode\":\n    - /url: /universal-agent-plugins/agents/opencode/?plugin=i18n-state-00\n  - link \"Cline\":\n    - /url: /universal-agent-plugins/agents/cline/?plugin=i18n-state-00\n  - text: Requires a final step in the app\n  - link \"Windsurf\":\n    - /url: /universal-agent-plugins/agents/windsurf/?plugin=i18n-state-00\n  - text: Components\n  - list:\n    - listitem: skills\n  - text: Package\n  - list:\n    - listitem: Version 0.1.0\n    - listitem: See source\n  - group: Skill scan · 13/13 checked · 10 not fully checked\n  - complementary \"Use with your agent\":\n    - paragraph: Installer\n    - heading \"Use with your agent\" [level=2]\n    - link \"Run with npx\":\n      - /url: https://github.com/777genius/universal-agent-plugins#quick-start\n    - text: Agents\n    - strong: Choose target agents\n    - text: Auto-detect\n    - button \"Choose agents in terminal The command lets you choose agents before installation.\" [pressed]:\n      - strong: Choose agents in terminal\n      - text: The command lets you choose agents before installation.\n    - text: Or choose specific agents Search agents…\n    - searchbox \"Search agents…\"\n    - group \"Choose target agents\":\n      - checkbox \"Codex CLI Managed install\"\n      - checkbox \"ChatGPT Desktop Local desktop connection\"\n      - checkbox \"Cursor Managed install\"\n      - checkbox \"GitHub Copilot CLI Managed install\"\n      - checkbox \"Kiro Managed install\"\n      - checkbox \"Claude Code Managed install\"\n      - checkbox \"Gemini CLI Managed install\"\n      - checkbox \"OpenCode Managed install\"\n      - checkbox \"Cline Managed install\"\n      - checkbox \"Windsurf Prepared; client import remains\"\n      - checkbox \"Grok Build This plugin has not been published for Grok Build yet.\" [disabled]\n      - checkbox \"Kimi Code This plugin has not been published for Kimi Code yet.\" [disabled]\n      - checkbox \"Qoder This plugin has not been published for Qoder yet.\" [disabled]\n      - checkbox \"Hermes Agent This plugin has not been published for Hermes Agent yet.\" [disabled]\n      - checkbox \"Google Antigravity This plugin has not been published for Google Antigravity yet.\" [disabled]\n      - checkbox \"Pi This plugin has not been published for Pi yet.\" [disabled]\n    - text: Your terminal\n    - button \"Copy command\": Copy\n    - code: npx -y universal-agent-plugins@latest add i18n-state-00\n    - status\n    - checkbox \"Use installed agentplugins CLI instead of npx\"\n    - text: Use installed agentplugins CLI instead of npx\n    - paragraph: Saved for your user account in uap.toml and uap.lock. Locate them with npx -y universal-agent-plugins@latest deps status. Remove affects all saved targets.\n    - text: Update\n    - button \"Copy command\": Copy\n    - code: npx -y universal-agent-plugins@latest update i18n-state-00\n    - status\n    - text: Repair\n    - button \"Copy command\": Copy\n    - code: npx -y universal-agent-plugins@latest repair i18n-state-00\n    - status\n    - text: Remove\n    - button \"Copy command\": Copy\n    - code: npx -y universal-agent-plugins@latest remove i18n-state-00\n    - status\n    - paragraph:\n      - strong: Choose agents in terminal\n      - text: \"The CLI checks installed local agents and lets you confirm compatible targets. ChatGPT Web is separate: eligible apps can be prepared, but the connection is completed inside ChatGPT.\"\n    - paragraph: Before changing files, the CLI checks agents and shows setup steps. OAuth credentials stay with the agent.\n- contentinfo:\n  - text: © 2026\n  - link \"777genius\":\n    - /url: https://github.com/777genius\n  - text: · Install once. Manage plugins across your AI agents.\n  - link \"GitHub\":\n    - /url: https://github.com/777genius/universal-agent-plugins\n  - link \"Apache 2.0 license\":\n    - /url: https://www.apache.org/licenses/LICENSE-2.0\n    - text: Apache 2.0\n- tooltip\n```\n\n# Test source\n\n```ts\n  835  |   test(`v3 keeps ${mode} explicit`, async ({ page }) => {\n  836  |     const { assessment, errors } = await setup(page, mode);\n  837  |     await expect(assessment).toHaveClass(\n  838  |       new RegExp(`skillspector--${mode === 'invalid' ? 'unavailable' : mode}`),\n  839  |     );\n  840  |     await expect(assessment.locator(':scope > summary')).not.toContainText('No static findings');\n  841  |     if (mode === 'stale') {\n  842  |       // A source revision mismatch has no verified current inventory denominator.\n  843  |       // Report prior evidence without implying that the old 13 roots are current.\n  844  |       await expect(assessment.locator(':scope > summary')).toContainText('Needs a new scan');\n  845  |     }\n  846  |     await assessment.locator(':scope > summary').click();\n  847  |     if (mode === 'stale') {\n  848  |       await expect(assessment.locator('.skillspector__advice')).toContainText(\n  849  |         'Selected Skills scanned: 0 of 13',\n  850  |       );\n  851  |       await expect(assessment.locator('.skillspector__outcomes')).toContainText(\n  852  |         'Older report only',\n  853  |       );\n  854  |       await expect(assessment.locator('.skillspector__record-summary').first()).toContainText(\n  855  |         'Outdated scan',\n  856  |       );\n  857  |     }\n  858  |     if (mode === 'stale' || mode === 'unsupported') {\n  859  |       await expect(assessment.locator('.skillspector__coverage')).not.toContainText(\n  860  |         'Incomplete check',\n  861  |       );\n  862  |       await expect(assessment.locator('.skillspector__coverage > strong')).toHaveText(\n  863  |         'Coverage and reference context',\n  864  |       );\n  865  |     } else await expect(assessment.locator('.skillspector__coverage')).toHaveCount(0);\n  866  |     if (mode === 'unavailable' || mode === 'invalid')\n  867  |       await expect(assessment).toContainText('could not be loaded');\n  868  |     if (mode === 'unavailable')\n  869  |       await expect(assessment.getByRole('button', { name: 'Try loading again' })).toBeVisible();\n  870  |     if (mode === 'invalid')\n  871  |       await expect(assessment.locator('.skillspector__retry')).toHaveCount(0);\n  872  |     expect(errors).toEqual([]);\n  873  |   });\n  874  | }\n  875  | \n  876  | \n  877  | test('v3 report recovers from 503 in the same open card without losing coverage', async ({\n  878  |   page,\n  879  | }) => {\n  880  |   const { assessment, errors, manifest, body } = await setup(page, 'unavailable');\n  881  |   await expect(assessment.locator(':scope > summary')).toContainText('Report unavailable');\n  882  |   await assessment.locator(':scope > summary').click();\n  883  |   const retry = assessment.getByRole('button', { name: 'Try loading again' });\n  884  |   await expect(retry).toBeVisible();\n  885  |   const requests: string[] = [];\n  886  |   await page.route('**/reports/skillspector/v3/**', (route) => {\n  887  |     const isManifest = route.request().url().endsWith('/index.json');\n  888  |     requests.push(isManifest ? 'manifest' : 'shard');\n  889  |     return isManifest\n  890  |       ? route.fulfill({ json: manifest })\n  891  |       : route.fulfill({ body, contentType: 'application/json' });\n  892  |   });\n  893  |   await retry.click();\n  894  |   await expect(assessment.locator(':scope > summary')).toContainText('13/13 checked · 10 not fully checked');\n  895  |   await expect(assessment.locator('.skillspector__advice')).toContainText(\n  896  |     'Skills scanned: 13 of 13',\n  897  |   );\n  898  |   await expect(retry).toHaveCount(0);\n  899  |   expect(requests).toEqual(['manifest', 'shard']);\n  900  |   expect(errors).toEqual([]);\n  901  | });\n  902  | \n  903  | test('v3 detail page opens install advice before installation and explains the metadata badge', async ({\n  904  |   page,\n  905  | }) => {\n  906  |   const { plugin, errors } = await setup(page);\n  907  |   await navigate(page, `/plugins/${plugin.name}/`, 'en');\n  908  |   const assessment = page.locator('.plugin-detail .skillspector');\n  909  |   await expect(assessment).not.toHaveAttribute('open');\n  910  |   await expect(assessment.locator(':scope > summary')).toContainText(\n  911  |     'Skill scan · 13/13 checked · 10 not fully checked',\n  912  |   );\n  913  |   await assessment.locator(':scope > summary').click();\n  914  |   await expect(assessment.locator('.skillspector__dialog')).toBeVisible();\n  915  |   await expect(assessment.locator('.skillspector__advice')).toContainText(\n  916  |     'Skills scanned: 13 of 13',\n  917  |   );\n  918  |   await expect(assessment.locator('.skillspector__advice')).toContainText('Before installing');\n  919  |   await expect(assessment.locator('.skillspector__advice')).toContainText(\n  920  |     'Other plugin components are not checked by SkillSpector.',\n  921  |   );\n  922  |   expect(\n  923  |     await assessment.evaluate((element) =>\n  924  |       Boolean(\n  925  |         element.compareDocumentPosition(document.querySelector('#plugin-install')!) &\n  926  |         Node.DOCUMENT_POSITION_FOLLOWING,\n  927  |       ),\n  928  |     ),\n  929  |   ).toBe(true);\n  930  |   await expect(page.locator('#plugin-install')).toContainText('i18n-state-00');\n  931  |   await assessment.locator('.skillspector__dialog-close').click();\n  932  |   await page.locator('.plugin-detail__status').focus();\n  933  |   await expect(\n  934  |     page.locator('.app-tooltip').filter({ hasText: 'The listing and metadata were reviewed.' }),\n> 935  |   ).toBeVisible();\n       |     ^ Error: expect(locator).toBeVisible() failed\n  936  |   expect(errors).toEqual([]);\n  937  | });\n  938  | \n  939  | test('v3 distinguishes selected roots from known complete plugin inventory', async ({ page }) => {\n  940  |   const { assessment, errors } = await setup(page, 'selected');\n  941  |   // Every selected Skill has an executed partial or complete scan. The absent\n  942  |   // package inventory changes the denominator's provenance, not the result.\n  943  |   await expect(assessment.locator(':scope > summary')).toContainText(\n  944  |     'Skill scan · Incomplete scan',\n  945  |   );\n  946  |   await assessment.locator(':scope > summary').click();\n  947  |   await expect(assessment.locator('.skillspector__advice')).toContainText(\n  948  |     'Selected Skills scanned: 13 of 13',\n  949  |   );\n  950  |   expect(errors).toEqual([]);\n  951  | });\n  952  | \n  953  | test('locale navigation waits for the replacement catalog before report interaction', async ({ page }) => {\n  954  |   const { errors } = await setup(page);\n  955  |   const requested = deferred();\n  956  |   const catalog = deferred();\n  957  |   await page.route('**/api/registry/catalog', async (route) => {\n  958  |     requested.release();\n  959  |     await catalog.promise;\n  960  |     await route.fallback();\n  961  |   });\n  962  |   let finished = false;\n  963  |   const navigation = navigate(page, '/plugins/', 'ru', '?q=i18n-state-00').then(() => {\n  964  |     finished = true;\n  965  |   });\n  966  |   try {\n  967  |     await requested.promise;\n  968  |     // The outgoing page can already show Russian text while the replacement\n  969  |     // awaits its catalog. Matching wording alone cannot identify the final page.\n  970  |     await expect(page.locator('.plugin-card[data-install-source=\"i18n-state-00\"] .skillspector > summary')).toContainText(\n  971  |       'Проверка скиллов · Проверено 13/13 · 10 не полностью',\n  972  |     );\n  973  |     expect(finished).toBe(false);\n  974  |   } finally {\n  975  |     catalog.release();\n  976  |     await navigation;\n  977  |   }\n  978  |   const card = page.locator('.plugin-card[data-install-source=\"i18n-state-00\"]');\n  979  |   await card.locator('.skillspector > summary').focus();\n  980  |   await page.keyboard.press('Enter');\n  981  |   await expect(card.locator('.skillspector__dialog')).toBeVisible();\n  982  |   await expect(card.locator('.skillspector__advice')).toContainText('Скиллов проверено: 13 из 13');\n  983  |   await expect(card.locator('.skillspector__advice')).toContainText(\n  984  |     'SkillSpector не проверяет другие компоненты плагина.',\n  985  |   );\n  986  |   await page.keyboard.press('Escape');\n  987  |   await expect(card.locator('.skillspector > summary')).toBeFocused();\n  988  |   expect(errors).toEqual([]);\n  989  | });\n  990  | \n  991  | for (const width of [1280, 390]) {\n  992  |   test(`v3 Russian wording identifies the listing review, scan scope and known Skill coverage (${width})`, async ({\n  993  |     page,\n  994  |   }) => {\n  995  |     await page.setViewportSize({ width, height: 900 });\n  996  |     const { errors } = await setup(page);\n  997  |     await navigate(page, '/plugins/', 'ru', '?q=i18n-state-00');\n  998  |     const card = page.locator('.plugin-card[data-install-source=\"i18n-state-00\"]');\n  999  |     await expect(card.locator('.skillspector > summary')).toContainText(\n  1000 |       'Проверка скиллов · Проверено 13/13 · 10 не полностью',\n  1001 |     );\n  1002 |     await card.locator('.skillspector > summary').focus();\n  1003 |     await page.keyboard.press('Enter');\n  1004 |     await expect(card.locator('.skillspector__advice')).toContainText(\n  1005 |       'Скиллов проверено: 13 из 13',\n  1006 |     );\n  1007 |     await expect(card.locator('.skillspector__advice')).toContainText(\n  1008 |       'SkillSpector не проверяет другие компоненты плагина.',\n  1009 |     );\n  1010 |     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(\n  1011 |       true,\n  1012 |     );\n  1013 |     const screenshots = process.env.UAP_LANDING_SCREENSHOT_DIR;\n  1014 |     if (screenshots) {\n  1015 |       mkdirSync(screenshots, { recursive: true });\n  1016 |       await card.locator('.skillspector__dialog').screenshot({\n  1017 |         path: `${screenshots}/report-ru-${width}.png`,\n  1018 |       });\n  1019 |     }\n  1020 |     await card.locator('.skillspector__dialog-close').click();\n  1021 |     await expect(card.locator('.plugin-card__ribbon')).toHaveText('Проверено');\n  1022 |     await card.locator('.plugin-card__ribbon').focus();\n  1023 |     await expect(\n  1024 |       page.locator('.app-tooltip').filter({ hasText: 'Проверены карточка и метаданные.' }),\n  1025 |     ).toBeVisible();\n  1026 |     expect(errors).toEqual([]);\n  1027 |   });\n  1028 | }\n  1029 | \n  1030 | for (const locale of ['en', 'ru'] as const) {\n  1031 |   for (const width of [1280, 390]) {\n  1032 |     test(`known MCP-only metadata shows an explicit no-Skills state on card and detail without report requests (${locale}, ${width})`, async ({\n  1033 |       page,\n  1034 |     }) => {\n  1035 |       await page.setViewportSize({ width, height: 900 });\n```",
+    "error_context_member": "skillspector-v3-v3-detail--90425-explains-the-metadata-badge/error-context.md",
+    "job_id": 141025375235,
+    "kind": "original_landing_failure_diagnostic_only",
+    "member_inventory": [
+      {
+        "bytes": 11374,
+        "path": "restore-team-manifest-morp-3c84d--accessible-and-dismissible/marketing-kit-manifest-expanded.png",
+        "sha256": "b0423db4038c93d22a0e844574efc6b38a237c55c47d29422c97c04620f6f788"
+      },
+      {
+        "bytes": 127129,
+        "path": "restore-team-marketing-kit-restore-ar-dark-at-390px/marketing-kit-global-dark-ar-390.png",
+        "sha256": "d5c6e7704fa30f338b811cca34ce1635066d9ba5f85f15b530679f5d8449dab8"
+      },
+      {
+        "bytes": 122919,
+        "path": "restore-team-marketing-kit-restore-ar-dark-at-390px/marketing-kit-project-dark-ar-390.png",
+        "sha256": "49ac4aaf32058899c19032fc549574f7a20ded3f37ba142cad25c23a3bc7bffa"
+      },
+      {
+        "bytes": 133130,
+        "path": "restore-team-marketing-kit-restore-ar-light-at-390px/marketing-kit-global-light-ar-390.png",
+        "sha256": "8af84791eea74f2c9877ba11737d506651ce44bb811a880c8d6594293a551572"
+      },
+      {
+        "bytes": 129010,
+        "path": "restore-team-marketing-kit-restore-ar-light-at-390px/marketing-kit-project-light-ar-390.png",
+        "sha256": "5236e6472ab2436cddd9de223b21b7138fc951b7516dbc8e173df300efb07870"
+      },
+      {
+        "bytes": 218289,
+        "path": "restore-team-marketing-kit-restore-en-dark-at-1440px/marketing-kit-global-dark-en-1440.png",
+        "sha256": "27d7f36389c87064ed8f4b75722c907095bdaab31ee6cf1e98e97b6f6b725205"
+      },
+      {
+        "bytes": 209177,
+        "path": "restore-team-marketing-kit-restore-en-dark-at-1440px/marketing-kit-project-dark-en-1440.png",
+        "sha256": "777ed4916b4c4c2929253ed02bb4ebdaf22cc6399ec6fb617ec4e36041c1abeb"
+      },
+      {
+        "bytes": 97879,
+        "path": "restore-team-marketing-kit-restore-en-dark-at-280px/marketing-kit-global-dark-en-280.png",
+        "sha256": "2a0beee89101592f39617be36baab4a7ef38a5d3e0b67a5f085b3710624cd477"
+      },
+      {
+        "bytes": 88014,
+        "path": "restore-team-marketing-kit-restore-en-dark-at-280px/marketing-kit-project-dark-en-280.png",
+        "sha256": "469b9bf8e1b7b05cae98c6369e1fa0e5537d38ddb5e63923f87396aa09ccc708"
+      },
+      {
+        "bytes": 132494,
+        "path": "restore-team-marketing-kit-restore-en-dark-at-390px/marketing-kit-global-dark-en-390.png",
+        "sha256": "5456a859c32da598fedd514d94e70d48eff92a2ffe63a7d012668e70e30d183d"
+      },
+      {
+        "bytes": 128314,
+        "path": "restore-team-marketing-kit-restore-en-dark-at-390px/marketing-kit-project-dark-en-390.png",
+        "sha256": "ee392aa1a8160314e414dd1435d6283d2f5df983459427766b4a8703a2ff2920"
+      },
+      {
+        "bytes": 221696,
+        "path": "restore-team-marketing-kit-restore-en-light-at-1440px/marketing-kit-global-light-en-1440.png",
+        "sha256": "15846e4c31d7bb5a0bbca231a87d791a2c2e246027440e1eaec5fc9f680f9c0c"
+      },
+      {
+        "bytes": 213614,
+        "path": "restore-team-marketing-kit-restore-en-light-at-1440px/marketing-kit-project-light-en-1440.png",
+        "sha256": "253d59bf336009c3d1257645d5206172e68e6f342c404a73d97e94ee9f4d4260"
+      },
+      {
+        "bytes": 101090,
+        "path": "restore-team-marketing-kit-restore-en-light-at-280px/marketing-kit-global-light-en-280.png",
+        "sha256": "e45e2695611d8609f3c5f6157525c29d4fa664aa239409b64ccb7d06708d22e4"
+      },
+      {
+        "bytes": 91439,
+        "path": "restore-team-marketing-kit-restore-en-light-at-280px/marketing-kit-project-light-en-280.png",
+        "sha256": "b8fa2a7510ae3ce35b5baf7bbc8571eb330ce40a5b0ded719b3700d7154b6648"
+      },
+      {
+        "bytes": 139300,
+        "path": "restore-team-marketing-kit-restore-en-light-at-390px/marketing-kit-global-light-en-390.png",
+        "sha256": "b68a6da27838d3d2bf6d7c068d5d4108409ad6ce0c5e7d223475b07247e48cf9"
+      },
+      {
+        "bytes": 135610,
+        "path": "restore-team-marketing-kit-restore-en-light-at-390px/marketing-kit-project-light-en-390.png",
+        "sha256": "da434e06682b83a8e94592359752fc8ba95e6d4eb0cf1364823898e0d97fab6f"
+      },
+      {
+        "bytes": 71044,
+        "path": "skills-catalog-Skills-cata-a8cc1-nd-copy-the-project-command/skills-card-project-mobile.png",
+        "sha256": "89db660648e7fb87ad3c9449ee26effa7d2ca3f59c771321caf256474e5b16a0"
+      },
+      {
+        "bytes": 130439,
+        "path": "skills-catalog-Skills-cata-a8cc1-nd-copy-the-project-command/skills-detail-project-mobile.png",
+        "sha256": "0b8a732a6dfd915cac9a81bc715a74cfd844fb9cde1740bf1b7b69de2451706c"
+      },
+      {
+        "bytes": 118912,
+        "path": "skills-catalog-Skills-cata-a8cc1-nd-copy-the-project-command/skills-install-scope-mobile.png",
+        "sha256": "20589b2ea9f046995118e08e5738d3ca05949f269755cbea0f4ab944c8d5dc71"
+      },
+      {
+        "bytes": 17703,
+        "path": "skillspector-v3-v3-detail--90425-explains-the-metadata-badge/error-context.md",
+        "sha256": "4964af74cabb1950beff121da9a08af4ebec26214434c3a617728dcb4d829471"
+      },
+      {
+        "bytes": 4658020,
+        "path": "skillspector-v3-v3-detail--90425-explains-the-metadata-badge/trace.zip",
+        "sha256": "0ceab2c8598a0e548375bca26ede3dc826ac7d97e88eb7cbb598eebc926fb97b"
+      }
+    ],
+    "original_log_sha256": "e8d55c40001c64ce56f8c47d252c095ecc1782039854ba401f245b05a6c0ff38",
+    "run_id": 46152361244,
+    "runtime_pass_qualified": false,
+    "source": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "status": "diagnostic-complete",
+    "trace_member": "skillspector-v3-v3-detail--90425-explains-the-metadata-badge/trace.zip",
+    "trace_summary": {
+      "actions": [
+        {
+          "after": {
+            "afterSnapshot": null,
+            "endTime": 453980.168,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": null,
+          "callId": "pw:api@138",
+          "method": "pw:api",
+          "selector": ".plugin-detail .skillspector >> :scope > summary",
+          "startTime": 453886.896,
+          "trace_member": "test.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": null,
+            "endTime": 455963.312,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": null,
+          "callId": "pw:api@147",
+          "method": "pw:api",
+          "selector": ".plugin-detail .skillspector",
+          "startTime": 455879.174,
+          "trace_member": "test.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": null,
+            "endTime": 456282.097,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": null,
+          "callId": "pw:api@150",
+          "method": "pw:api",
+          "selector": ".plugin-detail .skillspector >> .skillspector__dialog-close",
+          "startTime": 456039.367,
+          "trace_member": "test.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": null,
+            "endTime": 456347.177,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": null,
+          "callId": "pw:api@151",
+          "method": "pw:api",
+          "selector": ".plugin-detail__status",
+          "startTime": 456282.714,
+          "trace_member": "test.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20627",
+            "endTime": 453730.963,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20627",
+          "callId": "call@20627",
+          "method": "expect",
+          "selector": ".plugin-detail .skillspector",
+          "startTime": 453719.149,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20633",
+            "endTime": 453883.385,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20633",
+          "callId": "call@20633",
+          "method": "expect",
+          "selector": ".plugin-detail .skillspector >> :scope > summary",
+          "startTime": 453876.591,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20635",
+            "endTime": 453977.462,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20635",
+          "callId": "call@20635",
+          "method": "click",
+          "selector": ".plugin-detail .skillspector >> :scope > summary",
+          "startTime": 453887.048,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20641",
+            "endTime": 454252.058,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20641",
+          "callId": "call@20641",
+          "method": "expect",
+          "selector": ".plugin-detail .skillspector >> .skillspector__dialog",
+          "startTime": 453981.485,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20645",
+            "endTime": 455596.962,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20645",
+          "callId": "call@20645",
+          "method": "expect",
+          "selector": ".plugin-detail .skillspector >> .skillspector__advice",
+          "startTime": 455532.447,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20649",
+            "endTime": 455737.719,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20649",
+          "callId": "call@20649",
+          "method": "expect",
+          "selector": ".plugin-detail .skillspector >> .skillspector__advice",
+          "startTime": 455651.074,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20651",
+            "endTime": 455836.018,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20651",
+          "callId": "call@20651",
+          "method": "expect",
+          "selector": ".plugin-detail .skillspector >> .skillspector__advice",
+          "startTime": 455782.152,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20653",
+            "endTime": 455922.237,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20653",
+          "callId": "call@20653",
+          "method": "waitForSelector",
+          "selector": ".plugin-detail .skillspector",
+          "startTime": 455879.323,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20659",
+            "endTime": 456265.04,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20659",
+          "callId": "call@20659",
+          "method": "click",
+          "selector": ".plugin-detail .skillspector >> .skillspector__dialog-close",
+          "startTime": 456039.547,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20661",
+            "endTime": 456332.979,
+            "error": null
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20661",
+          "callId": "call@20661",
+          "method": "focus",
+          "selector": ".plugin-detail__status",
+          "startTime": 456283.68,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "after": {
+            "afterSnapshot": "after@call@20663",
+            "endTime": 461351.885,
+            "error": "{'message': 'Expect failed', 'stack': 'ExpectError: Expect failed\\n    at _Frame.expect (/home/runner/work/universal-agent-plugins/universal-agent-plugins/landing/node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:23785:17)\\n    at _FrameDispatcher.expect (/home/runner/work/universal-agent-plugins/universal-agent-plugins/landing/node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:54544:11)\\n    at _ProgressController.run (/home/runner/work/universal-agent-plugins/universal-agent-plugins/landing/node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:12149:27)\\n    at DispatcherConnection.dispatch (/home/runner/work/universal-agent-plugins/universal-agent-plugins/landing/node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:18775:27)', 'name': 'ExpectError'}"
+          },
+          "apiName": null,
+          "beforeSnapshot": "before@call@20663",
+          "callId": "call@20663",
+          "method": "expect",
+          "selector": ".app-tooltip >> internal:has-text=\"The listing and metadata were reviewed.\"i",
+          "startTime": 456348.681,
+          "trace_member": "0-trace.trace"
+        }
+      ],
+      "interpretation_boundary": "Bounded original before/after events and snapshot fragments; not a complete focus timeline or causal attribution.",
+      "members": 140,
+      "snapshots": [
+        {
+          "callId": "call@20623",
+          "focus_markers": [],
+          "html_fragments": [
+            {
+              "fragment": "s\": \"plugin-detail__type\"}, \"Agent Plugins 1.0\"], \"\", \"\", \"\", [\"SPAN\", {\"data-v-d109218c\": \"\", \"data-state\": \"closed\", \"data-grace-area-trigger\": \"\", \"class\": \"plugin-detail__status\", \"tabindex\": \"0\"}, \"Reviewed\"], \"\", \"\", \"\", \"\", \"\", \"\", [\"SPAN\", {\"data-v-d109218c\": \"\", \"class\": \"plugin-detail__category\"}, \"state-large\"], \"\"], [\"P\", {\"data-v-d109218c\": \"\", \"class\": \"plugin-detail__summary\"}, \"Listing and metadata reviewed. If present, the security scan covers only that revision; runtime behavior is not audited.\"], [\"DIV\", {\"data-v-d109218c\": \"\", \"class\": \"plugin-detail__actions\"}, [\"BUTTON\", {\"data-v-d109218c\": \"\", \"type\": \"button\", \"class\": \"v-btn v-btn--elevated v-theme--dark v-btn--density-default v-btn--size-x-large v-btn--variant-elevated plugin-detail",
+              "needle": "plugin-detail__status"
+            },
+            {
+              "fragment": "e--is-ltr\"}, [\"DETAILS\", {\"data-v-5556ef3d\": \"\", \"data-v-d109218c\": \"\", \"class\": \"skillspector skillspector--incomplete\"}, [\"SUMMARY\", {\"data-v-5556ef3d\": \"\", \"aria-haspopup\": \"dialog\", \"aria-label\": \"I18n State 00: Skill scan \\u00b7 13/13 checked \\u00b7 10 not fully checked. Open details\"}, [\"svg\", {\"data-v-5556ef3d\": \"\", \"class\": \"skillspector__icon\", \"aria-hidden\": \"true\", \"viewBox\": \"0 0 24 24\", \"fill\": \"none\", \"stroke\": \"currentColor\", \"stroke-width\": \"1.8\", \"stroke-linecap\": \"round\", \"stroke-linejoin\": \"round\"}, [\"circle\", {\"data-v-5556ef3d\": \"\", \"cx\": \"12\", \"cy\": \"12\", \"r\": \"10\"}], [\"path\", {\"data-v-5556ef3d\": \"\", \"d\": \"M12 10.5v5.5M12 7.5h.01\"}]], [\"SPAN\", {\"data-v-5556ef3d\": \"\"}, \"Skill scan \\u00b7 13/13 checked \\u00b7 10 not fully checked\"], [\"svg\"",
+              "needle": "aria-haspopup"
+            }
+          ],
+          "snapshotName": "after@call@20623",
+          "timestamp": 453715.543,
+          "tooltip_text_present": false,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "callId": "call@20661",
+          "focus_markers": [],
+          "html_fragments": [
+            {
+              "fragment": "4, 46]], [[24, 47]], [[24, 48]], [\"SPAN\", {\"__playwright_target__\": \"\", \"data-v-d109218c\": \"\", \"data-state\": \"closed\", \"data-grace-area-trigger\": \"\", \"class\": \"plugin-detail__status\", \"tabindex\": \"0\"}, [[24, 49]]], [[24, 51]], [[24, 52]], [[24, 53]], [[24, 54]], [[24, 55]], [[24, 56]], [[24, 58]], [[24, 59]]], [[24, 62]], [[24, 91]]], [[24, 155]]]]], [\"SECTION\", {\"data-v-d109218c\": \"\", \"class\": \"plugin-detail__installer section\"}, [\"DIV\", {\"data-v-d109218c\": \"\", \"class\": \"v-container v-locale--is-ltr\"}, [\"DETAILS\", {\"data-v-5556ef3d\": \"\", \"data-v-d109218c\": \"\", \"class\": \"skillspector skillspector--incomplete\"}, [[16, 0]]]]], [[4, 0]]]], [[40, 348]]]]], [[40, 352]], [[40, 353]], [[36, 62]], [[36, 63]], [[36, 64]], [[36, 65]], [[36, 66]], [[36, 67]], [[36, 68]",
+              "needle": "plugin-detail__status"
+            }
+          ],
+          "snapshotName": "after@call@20661",
+          "timestamp": 456346.935,
+          "tooltip_text_present": false,
+          "trace_member": "0-trace.trace"
+        },
+        {
+          "callId": "call@20663",
+          "focus_markers": [],
+          "html_fragments": [
+            {
+              "fragment": "ail__chips\"}, [[25, 45]], [[25, 46]], [[25, 47]], [[25, 48]], [\"SPAN\", {\"data-v-d109218c\": \"\", \"data-state\": \"closed\", \"data-grace-area-trigger\": \"\", \"class\": \"plugin-detail__status\", \"tabindex\": \"0\"}, [[25, 49]]], [[25, 51]], [[25, 52]], [[25, 53]], [[25, 54]], [[25, 55]], [[25, 56]], [[25, 58]], [[25, 59]]], [[25, 62]], [[25, 91]]], [[25, 155]]]]], [[1, 8]], [[5, 0]]]], [[41, 348]]]]], [[41, 352]], [[41, 353]], [[37, 62]], [[37, 63]], [[37, 64]], [[37, 65]], [[37, 66]], [[37, 67]], [[37, 68]], [[25, 474]], [[25, 475]], [[25, 476]], [[25, 477]]]]",
+              "needle": "plugin-detail__status"
+            }
+          ],
+          "snapshotName": "before@call@20663",
+          "timestamp": 456351.58,
+          "tooltip_text_present": false,
+          "trace_member": "0-trace.trace"
+        }
+      ]
+    },
+    "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+  },
+  "independent_readback_confirmed": true,
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix",
+    "pm_pi_artifact_r31"
+  ],
+  "causal_limit": "Retained close/focus/expect timings and closed badge state do not retain an actual active-element timeline. Delayed focus restoration remains a source-supported hypothesis.",
+  "runtime_pass_qualified": false
+}

@@ -2,14 +2,14 @@
   "schema_version": 1,
   "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
   "base_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
-  "candidate_commit": "23d6854bdde4aab785d365ca9303f435ab7d6fa0",
-  "candidate_tree": "179cc9b934154ee3f3ac74d43a07d77792881a1d",
+  "candidate_commit": "45d5ddbe80a9b719e009d7a3788f297f1a8e829b",
+  "candidate_tree": "50c5bc11fda17be34caf60c7c536553b13278dcc",
   "files": {
-    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "804b885f7923ea5e918500afe65a278731dff0e7",
-    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "e6a254016224a39b8911e7cca5fcb459bc46675f",
+    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "779a9404534781957225b00549e46819420ba0fb",
+    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "fd43dde354afd7f20d5c988c9a13e324ab89a932",
     "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
-    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "a66a472c5bc5b918407f1d408e586447affbdeff",
-    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "68e4cc845565e3afa44d915de263c3b68d1489ab",
+    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "30337ce26f2004d384fd3119437a400f47bb2f88",
+    "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "7014b266ce1433db792e2f095317a503e4e26d84",
     "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
   },
   "unchanged_e2e_files": {
@@ -27,5 +27,11 @@
     "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
     "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
     "status": "failed; preserved"
+  },
+  "prior_candidate_failure": {
+    "candidate": "23d6854bdde4aab785d365ca9303f435ab7d6fa0",
+    "run_id": 46170543302,
+    "job_id": 141057735750,
+    "status": "positive focused failure before counterfactual; genuine child skipped"
   }
 }
