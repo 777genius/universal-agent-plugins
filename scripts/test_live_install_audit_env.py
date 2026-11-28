@@ -9939,13 +9939,19 @@ module.exports = {
         failed = {"exit_code": 1, "stdout_tail": "", "stderr_tail": "test refusal",
                   "timeout": False, "_json": {"data": {"installations": []}}}
         original_call = audit.call
-        def fake_call(argv, env, cwd, timeout=105):
+        capture_modes = []
+        def fake_call(argv, env, cwd, timeout=105, *, capture_full=False):
             if argv[0] == audit.GIT_EXECUTABLE:
+                self.assertFalse(capture_full)
                 return original_call(argv, env, cwd, timeout)
             self.assertTrue((cwd / ".git").is_dir())
-            return dict(failed)
+            self.assertIs(capture_full, target == "copilot")
+            capture_modes.append(capture_full)
+            return {**failed, **({"stdout_full": json.dumps(failed["_json"]), "stderr_full": ""}
+                                if capture_full else {})}
         for target in ("grok", "copilot"):
             with self.subTest(target=target), TemporaryDirectory() as temporary:
+                capture_modes.clear()
                 root = Path(temporary).resolve()
                 with patch.object(audit, "call", side_effect=fake_call):
                     result = audit.do_case("/unused/agentplugins", target, "skill",
@@ -9953,6 +9959,7 @@ module.exports = {
                 project = root / "skill-00/project"
                 self.assertEqual(result["status"], "install-failed")  # mocked add is not PASS
                 self.assertTrue(result["sentinels_preserved"])
+                self.assertEqual(set(capture_modes), {target == "copilot"})
                 self.assertTrue((project / ".git").is_dir())
                 self.assertFalse((project / ".git").is_symlink())
                 checked = subprocess.run([audit.GIT_EXECUTABLE, "-C", str(project),
@@ -12846,7 +12853,7 @@ class LiveAuditNativeVersionRoutingTests(unittest.TestCase):
                                         ("opencode", "skill", True),
                                         ("opencode", "plugin", True),
                                         ("qoder", "skill", True),
-                                        ("qoder", "plugin", False)):
+                                        ("qoder", "plugin", True)):
             with self.subTest(target=target, kind=kind), TemporaryDirectory() as temporary:
                 audit = load_audit()
                 native_version = {"status": "reported", "exit_code": 0,
