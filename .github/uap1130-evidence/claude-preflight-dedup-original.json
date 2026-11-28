@@ -1,0 +1,578 @@
+{
+  "schema_version": 1,
+  "status": "original runtime passed; retained ZIP-byte validation pending",
+  "source_commit": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+  "source_tree": "c6c70563195d6f646eb03f6a174372b411e973d4",
+  "source_parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "runtime_origin": "1d51c6eff9457890a960f86c7a9549abe8e6de0a",
+  "runtime_tree": "214e4cbd47b8c3c37905d1ffd72fdae6a1f2e105",
+  "runtime_workflow_blob": "47c031e125949dc32a4c07ba47e0fe4902b0028b",
+  "run_id": 46181799042,
+  "run_attempt": 1,
+  "job_id": 141092802307,
+  "workflow_conclusion": "success",
+  "original_log": {
+    "sha256": "fa367f64ab85f88c97efa4468d88785a9563709f189b1beacd0f9f493a7ab442",
+    "bytes": 364228
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "number": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check out immutable reviewed source-selection validator",
+      "number": 2,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check out exact two-file CI candidate",
+      "number": 3,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify exact source and unchanged unique preflight coverage",
+      "number": 4,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "number": 5,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install native Codex sandbox prerequisite",
+      "number": 6,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Install real released UAP and native client",
+      "number": 7,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify historical npm 0.1.115 launcher abort cleanup",
+      "number": 8,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Verify published ChatGPT target safety fences",
+      "number": 9,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Exercise actual signed Marketing Kit and three mandatory dependencies",
+      "number": 10,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Preserve factual outcomes including failures",
+      "number": 11,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "number": 20,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Check out exact two-file CI candidate",
+      "number": 21,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Check out immutable reviewed source-selection validator",
+      "number": 22,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "number": 23,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "step_totals": {
+    "success": 12,
+    "skipped": 3,
+    "failed": 0
+  },
+  "source_selection_receipt": {
+    "all_unique_count": 307,
+    "boundary": "Source-only exact coverage deduplication; does not prove or fix the original native empty-temporary cause.",
+    "candidate": {
+      "head": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+      "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "tree": "c6c70563195d6f646eb03f6a174372b411e973d4"
+    },
+    "changed_files": {
+      ".github/workflows/marketing-kit-project-release-e2e.yml": "43b74949ae4420b56dbd848f71775338e217e67d",
+      "scripts/test_marketing_kit_claude_discovery.py": "7bef17e6cadd821a1a23142d6e0db96ce9ab210c"
+    },
+    "claude_id_bytes": 12546,
+    "claude_id_sha256": "1d594ad128a4b1ca4e10eac86ae67811b27d49dd52837931677a2bb428061bcd",
+    "claude_unique_ids": 89,
+    "discovery_tests": 11,
+    "genuine_fixture_selected_once": true,
+    "kind": "claude_preflight_dedup_source_validation",
+    "manifest_sha256": "65c0eeb395d9368eb1dcbbeb5f242c8997e7018fec3ce033e9f3a33dd3a48d57",
+    "native_calls_performed": false,
+    "new_selected_count": 307,
+    "old_selected_count": 385,
+    "other_six_commands_byte_identical": true,
+    "retirement_tests": 78,
+    "runtime_pass_qualified": false,
+    "status": "source-verified",
+    "test_methods_executed": false,
+    "unchanged_marketing_pins": {
+      "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+      "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+      "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+      "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+      "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+      "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+      "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+      "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+      "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+      "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+      "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+      "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+      "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+      "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+      "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+      "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+    }
+  },
+  "preflight": {
+    "groups": [
+      78,
+      174,
+      5,
+      11,
+      12,
+      4,
+      21,
+      2
+    ],
+    "passed": 307,
+    "skipped": 0,
+    "failed": 0,
+    "genuine_fixture_actual_line": "test_real_native_four_plugin_initialize_retains_only_bound_passive_usage (test_marketing_kit_claude_retirement.SignedClosureRetirementContracts.test_real_native_four_plugin_initialize_retains_only_bound_passive_usage) ... ok"
+  },
+  "lifecycle": {
+    "cli_version": "0.1.116",
+    "target": "claude",
+    "source": "real signed marketing-kit",
+    "status": "passed",
+    "qualification_scope": "user_and_project_installation_lifecycle_with_retained_Claude_bytes",
+    "two_scope_lifecycle_qualified": true,
+    "steps": [
+      {
+        "stage": "add",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "repeat add",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "update",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "repair intact",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "corrupt Project signed lock refused before install",
+        "exit_code": 1,
+        "result": "passed"
+      },
+      {
+        "stage": "cold locked restore",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "remove B",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "remove A",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "User add",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "User repeat add",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "User update",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "User repair intact",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "corrupt User signed lock refused before install",
+        "exit_code": 1,
+        "result": "passed"
+      },
+      {
+        "stage": "User cold locked restore C",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "User remove C",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "stage": "User remove",
+        "exit_code": 0,
+        "result": "passed"
+      }
+    ],
+    "scope_results": {
+      "project": {
+        "expectation": "positive_lifecycle",
+        "status": "passed"
+      },
+      "user": {
+        "expectation": "positive_lifecycle",
+        "status": "passed"
+      }
+    },
+    "positive_policy": {
+      "source_mode": "production_default",
+      "snapshot_sequence": 49,
+      "snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+      "root_target_compatibility": {
+        "codex": {
+          "scopes": [
+            "user"
+          ],
+          "delivery": "managed"
+        },
+        "cursor": {
+          "scopes": [
+            "user"
+          ],
+          "delivery": "managed"
+        },
+        "copilot": {
+          "scopes": [
+            "user"
+          ],
+          "delivery": "managed"
+        },
+        "vscode": {
+          "scopes": [
+            "user"
+          ],
+          "delivery": "prepared"
+        },
+        "claude": {
+          "scopes": [
+            "user"
+          ],
+          "delivery": "managed"
+        },
+        "gemini": {
+          "scopes": [
+            "user"
+          ],
+          "delivery": "managed"
+        },
+        "opencode": {
+          "scopes": [
+            "user"
+          ],
+          "delivery": "managed"
+        },
+        "hermes": {
+          "scopes": [
+            "user"
+          ],
+          "delivery": "managed"
+        },
+        "antigravity": {
+          "scopes": [
+            "user"
+          ],
+          "delivery": "managed"
+        },
+        "pi": {
+          "scopes": [
+            "user"
+          ],
+          "delivery": "managed"
+        }
+      },
+      "closure": {
+        "777genius/marketing-kit": {
+          "release_sequence": 1,
+          "package_version": "0.1.0",
+          "repository": "777genius/universal-agent-plugins-registry",
+          "package_path": "plugins/marketing-kit",
+          "resolved_revision": "c5bcedd4ecf12585a8a50401852e57a44891ebec",
+          "tree_digest": "sha256:8918c0f0222bd735fd0eef3cacf90b5a9351fb213483d1558a65b9911624e68a",
+          "manifest_digest": "sha256:40b18a6b33c6392134aff7beafb9a91eaeecf46ce765e0e888cdc743dd284ea2"
+        },
+        "777genius/notion": {
+          "release_sequence": 1,
+          "package_version": "0.1.0",
+          "repository": "777genius/universal-agent-plugins",
+          "package_path": "plugins/notion",
+          "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+          "tree_digest": "sha256:860fa6dd1830d0da2b8fed38195fa6ad6307082ac12d708118e5eb1c5d10f9b7",
+          "manifest_digest": "sha256:bbab30a4f062218d7a5fce2f6c818680d3c7adfaebdbaa3e523e15942a2f57e5"
+        },
+        "777genius/hubspot-crm": {
+          "release_sequence": 1,
+          "package_version": "0.1.0",
+          "repository": "777genius/universal-agent-plugins",
+          "package_path": "plugins/hubspot-crm",
+          "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+          "tree_digest": "sha256:09a0b151c384235c3d7b3929398695d24cd7b07c75993a0a73f1a218198ededd",
+          "manifest_digest": "sha256:20334e86a1b599d2759e04bfaef37dc2ddb7f6b0f3994b5d66d4eca12fbec941"
+        },
+        "777genius/playwright-bridge": {
+          "release_sequence": 2,
+          "package_version": "0.0.80",
+          "repository": "777genius/universal-agent-plugins-registry",
+          "package_path": "plugins/playwright",
+          "resolved_revision": "d9c8d778200d51ae941d86bb69af23534cd1c8f7",
+          "tree_digest": "sha256:ff3c74bb5760fea47003130f3984d48234892330325a7cad35a7bc973acc9cf6",
+          "manifest_digest": "sha256:8419b5c9e67894c2312048c4fe30e3ea920d00101d02641230183dd7ab4d3b31"
+        }
+      }
+    },
+    "final_policy_observation": {
+      "status": "passed",
+      "source_profile": "E",
+      "profile_usage": "never_installed",
+      "policy": {
+        "source_mode": "production_default",
+        "snapshot_sequence": 49,
+        "snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+        "root_target_compatibility": {
+          "codex": {
+            "scopes": [
+              "user"
+            ],
+            "delivery": "managed"
+          },
+          "cursor": {
+            "scopes": [
+              "user"
+            ],
+            "delivery": "managed"
+          },
+          "copilot": {
+            "scopes": [
+              "user"
+            ],
+            "delivery": "managed"
+          },
+          "vscode": {
+            "scopes": [
+              "user"
+            ],
+            "delivery": "prepared"
+          },
+          "claude": {
+            "scopes": [
+              "user"
+            ],
+            "delivery": "managed"
+          },
+          "gemini": {
+            "scopes": [
+              "user"
+            ],
+            "delivery": "managed"
+          },
+          "opencode": {
+            "scopes": [
+              "user"
+            ],
+            "delivery": "managed"
+          },
+          "hermes": {
+            "scopes": [
+              "user"
+            ],
+            "delivery": "managed"
+          },
+          "antigravity": {
+            "scopes": [
+              "user"
+            ],
+            "delivery": "managed"
+          },
+          "pi": {
+            "scopes": [
+              "user"
+            ],
+            "delivery": "managed"
+          }
+        },
+        "closure": {
+          "777genius/marketing-kit": {
+            "release_sequence": 1,
+            "package_version": "0.1.0",
+            "repository": "777genius/universal-agent-plugins-registry",
+            "package_path": "plugins/marketing-kit",
+            "resolved_revision": "c5bcedd4ecf12585a8a50401852e57a44891ebec",
+            "tree_digest": "sha256:8918c0f0222bd735fd0eef3cacf90b5a9351fb213483d1558a65b9911624e68a",
+            "manifest_digest": "sha256:40b18a6b33c6392134aff7beafb9a91eaeecf46ce765e0e888cdc743dd284ea2"
+          },
+          "777genius/notion": {
+            "release_sequence": 1,
+            "package_version": "0.1.0",
+            "repository": "777genius/universal-agent-plugins",
+            "package_path": "plugins/notion",
+            "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+            "tree_digest": "sha256:860fa6dd1830d0da2b8fed38195fa6ad6307082ac12d708118e5eb1c5d10f9b7",
+            "manifest_digest": "sha256:bbab30a4f062218d7a5fce2f6c818680d3c7adfaebdbaa3e523e15942a2f57e5"
+          },
+          "777genius/hubspot-crm": {
+            "release_sequence": 1,
+            "package_version": "0.1.0",
+            "repository": "777genius/universal-agent-plugins",
+            "package_path": "plugins/hubspot-crm",
+            "resolved_revision": "2ddbb99dd190c1792b79904f9875e6322bccd243",
+            "tree_digest": "sha256:09a0b151c384235c3d7b3929398695d24cd7b07c75993a0a73f1a218198ededd",
+            "manifest_digest": "sha256:20334e86a1b599d2759e04bfaef37dc2ddb7f6b0f3994b5d66d4eca12fbec941"
+          },
+          "777genius/playwright-bridge": {
+            "release_sequence": 2,
+            "package_version": "0.0.80",
+            "repository": "777genius/universal-agent-plugins-registry",
+            "package_path": "plugins/playwright",
+            "resolved_revision": "d9c8d778200d51ae941d86bb69af23534cd1c8f7",
+            "tree_digest": "sha256:ff3c74bb5760fea47003130f3984d48234892330325a7cad35a7bc973acc9cf6",
+            "manifest_digest": "sha256:8419b5c9e67894c2312048c4fe30e3ea920d00101d02641230183dd7ab4d3b31"
+          }
+        }
+      }
+    },
+    "native_removal_qualification": {
+      "status": "registration-and-skill-absence-qualified; effective-MCP-absence-unqualified",
+      "full_native_removal_qualified": false,
+      "plugin_registration_absence_qualified": true,
+      "skill_discovery_absence_qualified": true,
+      "physical_absence_qualified": false,
+      "writer_closure_qualified": false,
+      "mcp_discovery_absence_qualified": false,
+      "contract": "owned cache retirement and fresh registration/Skill absence; effective MCP absence unqualified"
+    },
+    "native_capture_count": 25,
+    "native_stream_count": 50,
+    "all_native_captures_exit_zero_no_error": true,
+    "initialization_count": 4,
+    "fresh_removal_checkpoints": [
+      {
+        "stage": "remove B",
+        "status": "verified-registration-and-skill-absence",
+        "scope": "project",
+        "full_native_removal_qualified": false
+      },
+      {
+        "stage": "remove A",
+        "status": "verified-registration-and-skill-absence",
+        "scope": "project",
+        "full_native_removal_qualified": false
+      },
+      {
+        "stage": "User C remove",
+        "status": "verified-registration-and-skill-absence",
+        "scope": "user",
+        "full_native_removal_qualified": false
+      },
+      {
+        "stage": "User A remove",
+        "status": "verified-registration-and-skill-absence",
+        "scope": "user",
+        "full_native_removal_qualified": false
+      }
+    ],
+    "cache_custody_proofs": [
+      {
+        "stage": "remove B",
+        "status": "verified-signed-closure-cache-retirement-at-checkpoint",
+        "scope": "project",
+        "full_native_removal_qualified": false
+      },
+      {
+        "stage": "remove A",
+        "status": "verified-signed-closure-cache-retirement-at-checkpoint",
+        "scope": "project",
+        "full_native_removal_qualified": false
+      },
+      {
+        "stage": "User A remove",
+        "status": "verified-unchanged-signed-project-cache-retirement-at-user-removal",
+        "scope": "project",
+        "full_native_removal_qualified": false
+      }
+    ],
+    "user_initialization_diagnostics": 1
+  },
+  "artifact": {
+    "id": 15280226342,
+    "name": "marketing-kit-0.1.116-claude",
+    "size_in_bytes": 72467,
+    "digest": "sha256:9d4adef0e0e0f71b386b394202c5f18ebaa92d6e15e73c7005d1f80ba94533e6",
+    "expired": false,
+    "upload_and_metadata_match": true,
+    "byte_qualified": false
+  },
+  "runtime_qualified": true,
+  "artifact_bytes_qualified": false,
+  "six_client_matrix_qualified": false,
+  "combined_source_runtime_qualified": false,
+  "native_empty_temporary_cause_fixed_claimed": false,
+  "original_ee6d_failure_retained": true,
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix",
+    "pm_pi_artifact_r31"
+  ],
+  "limits": [
+    "Published UAP 0.1.116 lifecycle; not source-built CLI",
+    "No effective-MCP absence, full physical removal, writer closure, authentication or model-call qualification",
+    "Separate two-file source candidate; cannot join five exact-ee6d lanes as one six-client same-source matrix"
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "status": "combined exact11blob source branch published for review; Gemini andLanding isolated validations passed, Claude pending",
+  "status": "combined exact11blob source branch published; all three isolated candidates have scoped runtime success; Claude retained bytes pending",
   "base": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
   "base_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
   "source_candidates": [
@@ -77,10 +77,11 @@
   ],
   "validated": [
     "Gemini source candidate scoped runtime and retained bytes",
-    "Landing test-only candidate scoped runtime and retained bytes"
+    "Landing test-only candidate scoped runtime and retained bytes",
+    "Claude CI candidate: all307preflights and signed16-stage Project/User lifecycle"
   ],
   "pending": [
-    "Claude CI two-file candidate full307preflights and signed Project/User lifecycle, then retained-byte verification"
+    "Claude candidate retained original archive validation"
   ],
   "new_PR_or_main_write_authorized": false,
   "static_review": {
@@ -104,7 +105,7 @@
     },
     "concrete_cross_feature_conflict_found": false,
     "combined_runtime_qualification_claimed": false,
-    "condition": "Claude full unique-preflight and signed-lifecycle candidate validation remains pending"
+    "condition": "Claude scoped runtime passed; retained original archive remains pending"
   },
   "combined_commit": "a3b61ec721270101d62e87f55a517f169c1d4935",
   "combined_tree": "7b050ee648bc5b49ef8f226ec3e357e36e4d8d62",
@@ -206,5 +207,88 @@
       "r31_fixture_fix"
     ],
     "full_recursive_tree_independently_compared": true
+  },
+  "main_snapshot_path_nonoverlap": {
+    "base": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "main_snapshot": "a8e0f1716f207f210be5118d930d2c7df2803e7b",
+    "status": "ahead",
+    "ahead_by": 7,
+    "behind_by": 0,
+    "total_commits": 7,
+    "main_changed_path_count": 13,
+    "combined_changed_path_count": 11,
+    "intersection": [],
+    "main_changes": [
+      {
+        "path": ".github/workflows/govulncheck.yml",
+        "sha": "3846da71a1d4a9760df6659c5830277fb7125648",
+        "status": "modified"
+      },
+      {
+        "path": ".github/workflows/management-sdk.yml",
+        "sha": "55a06f553e72cce3452565b27f2d5589f1e1a72d",
+        "status": "modified"
+      },
+      {
+        "path": "docs/testing/enterprise-policy-qualification-20261128.md",
+        "sha": "7ea5f270c179681c85bd07d693cea5742825979e",
+        "status": "added"
+      },
+      {
+        "path": "docs/testing/evidence/enterprise-policy-20261128/broad-qualification.json",
+        "sha": "659d1cebaff80e3ade2d84ccdceaebaefa32ec2b",
+        "status": "added"
+      },
+      {
+        "path": "docs/testing/evidence/enterprise-policy-20261128/merged-main-snapshot.json",
+        "sha": "f78782e06382a596c5ebb106de6565320c9e98be",
+        "status": "added"
+      },
+      {
+        "path": "docs/testing/evidence/enterprise-policy-20261128/native-collection.json",
+        "sha": "5acfd804bf168e85f40e59dff7d23a582fea4987",
+        "status": "added"
+      },
+      {
+        "path": "landing/pnpm-lock.yaml",
+        "sha": "736b620c266f8bf5b6ede0643ec5f9bc395b3ee6",
+        "status": "modified"
+      },
+      {
+        "path": "scripts/audit_enterprise_native_evidence.py",
+        "sha": "e466fee4ca712ecde785b27e29e1fc6c37a291c3",
+        "status": "added"
+      },
+      {
+        "path": "scripts/enterprise_full30_evidence.py",
+        "sha": "eba3a13a35f78d960154779c772a8543eb64268e",
+        "status": "added"
+      },
+      {
+        "path": "scripts/native_client_collection_evidence.py",
+        "sha": "d3d00cf978934ee59beaa715a4777cdd8909ed2c",
+        "status": "added"
+      },
+      {
+        "path": "scripts/test_native_client_collection_evidence.py",
+        "sha": "94234bab555c1451da4e9408ce570df02822df1f",
+        "status": "added"
+      },
+      {
+        "path": "scripts/test_native_client_full30_evidence.py",
+        "sha": "da5b3e56784a2e3079ab15b8e8fd4ba0e2e4c1ff",
+        "status": "added"
+      },
+      {
+        "path": "scripts/testdata/enterprise-evidence/windsurf-custody-reference.json",
+        "sha": "ec9cce7f8b46a9f77fc74d55de01921a93cfce24",
+        "status": "added"
+      }
+    ],
+    "reviewed_by": [
+      "root",
+      "pm_pi_artifact_r31"
+    ],
+    "scope": "immutable path nonoverlap only; no main freshness or runtime qualification; later Landing lockfile may affect future browser validation"
   }
 }
