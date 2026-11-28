@@ -1,0 +1,45 @@
+[
+  {
+    "run_id": 46154576067,
+    "job_id": 141008279106,
+    "audit_commit": "b738152de9e7cf7323f48fda39d72201ac66738a",
+    "status": "failure",
+    "failed_step": "Verify selected original full-cohort archives and observations",
+    "original_log": {
+      "sha256": "d25518094981840b0653f6e1972eca4dc543a8258a5fa36ebab538e868ec17e8",
+      "bytes": 34751
+    },
+    "original_receipt": {
+      "status": "failed",
+      "audit_kind": "selected full cohorts retained evidence only"
+    },
+    "cause": "Opaque original handler; not yet diagnosed",
+    "product_source": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "manifest_sha256": "e78d98ff5b56bb08b8eed6d9a66a97f4159b49c77195da26c95137782da25a6c",
+    "core_blob": "c91af38ed9d1950d1026577c6868248f8b2b8425",
+    "wrapper_blob": "a60e1b923220fb460ec189a5f7ede73f14906ead",
+    "product_runtime_result": "Original full cohorts succeeded; archive qualification remains pending"
+  },
+  {
+    "run_id": 46155053473,
+    "job_id": 141009761078,
+    "audit_commit": "37c8dd55e3ac35cbd492df8063556a8c8818e255",
+    "status": "failure",
+    "failed_step": "Verify selected original full-cohort archives and observations",
+    "original_log": {
+      "sha256": "73e937af6ae30e755ed835668a41b4a4fa248faf559cf5ad449888be60276eaa",
+      "bytes": 34736
+    },
+    "original_receipt": {
+      "status": "failed",
+      "audit_kind": "selected full cohorts retained evidence only"
+    },
+    "cause": "Opaque original handler; not yet diagnosed",
+    "product_source": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "manifest_sha256": "07d0550237dd69e921d24f8b07672bb35468a411f0c932dc0b88bf0c010b5a29",
+    "core_blob": "c91af38ed9d1950d1026577c6868248f8b2b8425",
+    "wrapper_blob": "a60e1b923220fb460ec189a5f7ede73f14906ead"
+  }
+]

@@ -19,17 +19,41 @@
   "lanes": [
     {
       "target": "codex",
+      "kind": "plugin",
+      "job_id": 140989204701,
+      "artifact_id": 15266264738,
+      "archive_size": 219990,
+      "archive_sha256": "921da70a66c1863485b7af3c65af5d0bdf7e8da1c56479e9ac4a8b5f2a334521"
+    },
+    {
+      "target": "codex",
       "kind": "skill",
       "job_id": 140989204683,
       "artifact_id": 15267236654,
       "archive_size": 263829,
       "archive_sha256": "cc1da2424cfaf86971c91a2d8afc0726327a324096d57d61d3b063c2b9e7c557"
+    },
+    {
+      "target": "windsurf",
+      "kind": "plugin",
+      "job_id": 140964235677,
+      "artifact_id": 15266492584,
+      "archive_size": 89453,
+      "archive_sha256": "41d9846e9418d5986ea554a09091cf186d44922fded5b6f8d34a8eef57bfa28a"
     }
   ],
   "selected_lanes": [
     {
       "target": "codex",
+      "kind": "plugin"
+    },
+    {
+      "target": "codex",
       "kind": "skill"
+    },
+    {
+      "target": "windsurf",
+      "kind": "plugin"
     }
   ]
 }
