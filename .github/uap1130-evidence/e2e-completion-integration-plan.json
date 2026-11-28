@@ -1,5 +1,5 @@
 {
-  "status": "combined exact11blob source branch published; all three isolated candidates have scoped runtime success; Claude retained bytes pending",
+  "status": "all three isolated repair candidates have successful scoped runtime and retained-archive validation; exact11file combined review branch ready for authorized integration",
   "base": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
   "base_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
   "source_candidates": [
@@ -76,13 +76,11 @@
     }
   ],
   "validated": [
-    "Gemini source candidate scoped runtime and retained bytes",
-    "Landing test-only candidate scoped runtime and retained bytes",
-    "Claude CI candidate: all307preflights and signed16-stage Project/User lifecycle"
+    "Gemini V3: three-host package contracts, genuine Linux Skill30, original retained archive",
+    "Landing readiness:20target repetitions, shard2 replay245PASS1declaredSKIP, original retained archives and19PNG custody",
+    "Claude CI deduplication:307PASS0SKIP,16Project/User lifecycle stages,25native captures/50streams, original retained archive"
   ],
-  "pending": [
-    "Claude candidate retained original archive validation"
-  ],
+  "pending": [],
   "new_PR_or_main_write_authorized": false,
   "static_review": {
     "reviewed_by": [
@@ -105,7 +103,7 @@
     },
     "concrete_cross_feature_conflict_found": false,
     "combined_runtime_qualification_claimed": false,
-    "condition": "Claude scoped runtime passed; retained original archive remains pending"
+    "condition": "All three separate candidates now have successful scoped runtime and retained-archive validation. No combined-runtime qualification is claimed."
   },
   "combined_commit": "a3b61ec721270101d62e87f55a517f169c1d4935",
   "combined_tree": "7b050ee648bc5b49ef8f226ec3e357e36e4d8d62",
@@ -290,5 +288,23 @@
       "pm_pi_artifact_r31"
     ],
     "scope": "immutable path nonoverlap only; no main freshness or runtime qualification; later Landing lockfile may affect future browser validation"
+  },
+  "pending_integration": "New PR or main write remains unauthorized; the exact11file combined source branch is ready for review.",
+  "component_evidence": {
+    "gemini": {
+      "source": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+      "runtime_run": 46177787096,
+      "archive_run": 46181799192
+    },
+    "landing": {
+      "source": "c02be3588fefa74fe3b89cb6dd23a6c87fd899f0",
+      "runtime_run": 46173163981,
+      "archive_run": 46179247050
+    },
+    "claude": {
+      "source": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+      "runtime_run": 46181799042,
+      "archive_run": 46188574398
+    }
   }
 }

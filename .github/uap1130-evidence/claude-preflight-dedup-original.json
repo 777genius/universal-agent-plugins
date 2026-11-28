@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "original runtime passed; retained ZIP-byte validation pending",
+  "status": "original runtime passed; later archive qualification is recorded separately in retained_archive_validation",
   "source_commit": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
   "source_tree": "c6c70563195d6f646eb03f6a174372b411e973d4",
   "source_parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
@@ -574,5 +574,6 @@
     "Published UAP 0.1.116 lifecycle; not source-built CLI",
     "No effective-MCP absence, full physical removal, writer closure, authentication or model-call qualification",
     "Separate two-file source candidate; cannot join five exact-ee6d lanes as one six-client same-source matrix"
-  ]
+  ],
+  "evidence_scope": "Original runtime intake snapshot; artifact byte qualification belongs to the later separate retained-reader evidence."
 }
