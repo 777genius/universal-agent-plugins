@@ -1,0 +1,134 @@
+name: UAP1130 Landing close-readiness validation
+
+on:
+  push:
+    branches: [codex/uap1130-r35-artifact-audit]
+    paths:
+      - '.github/workflows/uap1130-landing-readiness-validation.yml'
+      - '.github/landing-readiness-validation/**'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: uap1130-landing-readiness-validation-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  focused-and-failed-shard:
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out immutable test-only candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c02be3588fefa74fe3b89cb6dd23a6c87fd899f0
+          path: source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check out this audit revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify test-only source and reuse exact original static-build bytes
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          test "$(git -C audit hash-object .github/landing-readiness-validation/stage_original.py)" = '0bb1e22fcdb4beace2a52215ce38330b6d2ab825'
+          python audit/.github/landing-readiness-validation/stage_original.py \
+            --source "$GITHUB_WORKSPACE/source" \
+            --receipt "$RUNNER_TEMP/landing-readiness/source-and-static-build.json"
+      - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288
+        with:
+          package_json_file: source/landing/package.json
+          dest: ${{ runner.temp }}/pnpm-landing
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22.21.1'
+          cache: pnpm
+          cache-dependency-path: source/landing/pnpm-lock.yaml
+      - name: Install original browser test dependencies
+        working-directory: source/landing
+        run: pnpm install --frozen-lockfile
+      - name: Check original staged inputs
+        working-directory: source/landing
+        run: |
+          test -s .e2e-pages/universal-agent-plugins/index.html
+          test -s public/registry/schemas/1/latest.json
+      - name: Preserve original bounded APT policy
+        working-directory: source
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_ci_ubuntu_apt_mirrors.py'
+          case "${RUNNER_ENVIRONMENT:-}" in
+            github-hosted)
+              echo "Using unchanged GitHub-hosted Ubuntu package mirrors"
+              ;;
+            self-hosted)
+              sudo python3 scripts/ci_ubuntu_apt_mirrors.py
+              ;;
+            *)
+              echo "::error::Unknown runner environment; refusing mirror mutation"
+              exit 1
+              ;;
+          esac
+      - name: Install original Chromium browser
+        working-directory: source/landing
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Repeat exact readiness regression twenty times without retries
+        id: focused
+        working-directory: source/landing
+        env:
+          UAP_E2E_REPOSITORY_BASE: universal-agent-plugins
+          UAP_E2E_WEB_ROOT: .e2e-pages
+        run: |
+          pnpm exec playwright test tests/browser/skillspector-v3.spec.ts \
+            --grep 'v3 detail page opens install advice before installation and explains the metadata badge$' \
+            --repeat-each=20 --reporter=line,blob
+      - name: Preserve focused original outputs before the next invocation clears them
+        if: ${{ always() && steps.focused.outcome != 'skipped' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: landing-readiness-focused-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            source/landing/blob-report/*.zip
+            source/landing/test-results/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Replay exact original failed full shard 2 of 2
+        id: shard
+        if: ${{ !cancelled() && steps.stage.outcome == 'success' && steps.focused.outcome != 'skipped' }}
+        working-directory: source/landing
+        env:
+          UAP_E2E_REPOSITORY_BASE: universal-agent-plugins
+          UAP_E2E_WEB_ROOT: .e2e-pages
+        run: pnpm exec playwright test --shard=2/2 --reporter=line,blob
+      - name: Preserve exact failed-shard replay outputs
+        if: ${{ always() && steps.shard.outcome != 'skipped' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: landing-readiness-shard2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            source/landing/blob-report/*.zip
+            source/landing/test-results/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Preserve original-build versus candidate-source provenance
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: landing-readiness-source-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/landing-readiness/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,54 @@
+{
+  "status": "exact one-file test candidate published; source-bound validation prepared",
+  "source_commit": "c02be3588fefa74fe3b89cb6dd23a6c87fd899f0",
+  "source_tree": "f2d3f329e23a3a9deb6fef3d2be9cc303b021edf",
+  "source_parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_branch": "codex/uap1130-landing-close-readiness",
+  "source_path": "landing/tests/browser/skillspector-v3.spec.ts",
+  "source_blob": "ce6a5ef503d0a8cee569e3a4bb8252af6be5f328",
+  "delta": {
+    "files": 1,
+    "additions": 4,
+    "deletions": 0
+  },
+  "scope": "Wait for Vue dialog detachment and accessible summary focus restoration; assert actual badge focus before unchanged tooltip assertion.",
+  "validation": {
+    "helper_path": ".github/landing-readiness-validation/stage_original.py",
+    "helper_blob": "0bb1e22fcdb4beace2a52215ce38330b6d2ab825",
+    "workflow_path": ".github/workflows/uap1130-landing-readiness-validation.yml",
+    "workflow_blob": "ee07909d28976c74978302ba159481e3e2cdaea3",
+    "focused_repeats": 20,
+    "retries_added": 0,
+    "full_shard": "2/2",
+    "runtime_qualified": false,
+    "status": "reviewed and prepared for source-bound Actions validation",
+    "reviewed_by": [
+      "root",
+      "pm_pi_artifact_r31"
+    ],
+    "review_verdict": "Final static GO: exact candidate binding, original ZIP name equality, exact focused grep selection; browser results pending"
+  },
+  "original_failure": {
+    "run_id": 46152361244,
+    "job_id": 141025375235,
+    "pass": 244,
+    "skip": 1,
+    "fail": 1
+  },
+  "static_build": {
+    "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+    "run_id": 46152361244,
+    "job_id": 141001562986,
+    "artifact_id": 15268369573,
+    "bytes": 119394384,
+    "sha256": "cf7c280dc00691c03c2194e3ff392b3a65f98f07931fe95fd99a34f588cb1226",
+    "same_run_build_claimed": false
+  },
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix",
+    "pm_pi_artifact_r31"
+  ],
+  "causal_limit": "Original trace records close/focus/expect events but not a complete active-element timeline; delayed focus restoration is supported by source lifecycle, not proven as historical culprit."
+}
