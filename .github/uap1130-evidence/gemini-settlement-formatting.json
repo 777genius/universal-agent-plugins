@@ -1,0 +1,133 @@
+{
+  "status": "formatting-complete",
+  "run_id": 46169681910,
+  "job_id": 141055036094,
+  "audit_commit": "59588eaf22a661f567fe8794dc156edfedf8339e",
+  "audit_tree": "d73ca7b09ef788be1d11843bff43d90232f78544",
+  "original_decoded_log": {
+    "sha256": "f45d3f66e5519c21f1ff151ffaac27341c884a4c3a828301178c137e97174db8",
+    "bytes": 62083
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Check out immutable formatter inputs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Provision pinned Go formatter",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Provision Python for bounded source receipts",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Format source data and emit exact resulting bytes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Post Provision Python for bounded source receipts",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Post Provision pinned Go formatter",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Post Check out immutable formatter inputs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    }
+  ],
+  "summary": {
+    "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "candidate_product_code_executed": false,
+    "files": [
+      {
+        "bytes": 9443,
+        "file": "native_inventory_settlement.go",
+        "formatted_blob": "804b885f7923ea5e918500afe65a278731dff0e7",
+        "input_blob": "dfbc9a0ea371eca1cc28aa208e4b11a0e2b06dc8",
+        "kind": "gofmt_source",
+        "sha256": "d185437ea9681bd73d54ffae8f82c7c30db110be38109c84333f914eac7249bf"
+      },
+      {
+        "bytes": 4135,
+        "file": "native_inventory_settlement_custody_test.go",
+        "formatted_blob": "e6a254016224a39b8911e7cca5fcb459bc46675f",
+        "input_blob": "87b452fde8a7943f1eb79524e5ea509856d4282b",
+        "kind": "gofmt_source",
+        "sha256": "86cfe4cad40c661fd21155af5b577760d9e9a599a935d00f6d951062fac15f6d"
+      },
+      {
+        "bytes": 6873,
+        "file": "native_inventory_settlement_test.go",
+        "formatted_blob": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+        "input_blob": "c9b09243f2a4a932898594f8fd4952e823c1bbad",
+        "kind": "gofmt_source",
+        "sha256": "8038e8b13b92bbf333f6623e07e3bcb7f61144542ce7a812dce94d49b5c92df6"
+      },
+      {
+        "bytes": 620,
+        "file": "native_inventory_settlement_unix.go",
+        "formatted_blob": "a66a472c5bc5b918407f1d408e586447affbdeff",
+        "input_blob": "a66a472c5bc5b918407f1d408e586447affbdeff",
+        "kind": "gofmt_source",
+        "sha256": "08c4016866138f713f7e472d704dc9264d4c64ef339d48ac7036cd8f33aa84ba"
+      },
+      {
+        "bytes": 2297,
+        "file": "native_inventory_settlement_windows.go",
+        "formatted_blob": "68e4cc845565e3afa44d915de263c3b68d1489ab",
+        "input_blob": "bfac65324cfa6ed7835d563fd3894e718ba72de6",
+        "kind": "gofmt_source",
+        "sha256": "87da458fe81a7bd6115b41e7caee6e107e40c6972dcbd90ec884af3474816851"
+      },
+      {
+        "bytes": 7576,
+        "file": "project_observation.go",
+        "formatted_blob": "da74b19610658726dcf865b8ee5cb1582370e96b",
+        "input_blob": "da74b19610658726dcf865b8ee5cb1582370e96b",
+        "kind": "gofmt_source",
+        "sha256": "b87cae674812bc1a1e62f62eb4d3a78f311cf16dda44fc1cf90bc3dd801c2042"
+      }
+    ],
+    "kind": "gofmt_summary",
+    "manifest_sha256": "bd67149a7adc12d52667c6a938a8bef8d7ef4610778b9ee6036d0cd6ad83d4c1",
+    "status": "formatting-complete",
+    "toolchain": "go1.26.11"
+  },
+  "root_verified_output_hashes": true,
+  "root_verified_whitespace_only_diff": true,
+  "independent_readback_confirmed": true,
+  "product_runtime_qualified": false,
+  "reviewed_by": [
+    "root",
+    "pm_pi_artifact_r31"
+  ]
+}

@@ -1,0 +1,194 @@
+name: UAP1130 Gemini native settlement validation
+
+on:
+  push:
+    branches: [codex/uap1130-r35-artifact-audit]
+    paths:
+      - '.github/workflows/uap1130-gemini-settlement-validation.yml'
+      - '.github/gemini-settlement-validation/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uap1130-gemini-settlement-validation-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  focused-linux:
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'
+    runs-on: ${{ vars.CI_CORE_TEST_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    env:
+      GOTOOLCHAIN: local
+      PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out immutable candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 23d6854bdde4aab785d365ca9303f435ab7d6fa0
+          path: source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check out exact unchanged merged-source control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ee6d714f9f684a5baf4b6740e4e8cb0481918be5
+          path: control
+          persist-credentials: false
+      - name: Check out this audit revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify exact source and run positive race and unchanged-source counterfactual
+        run: |
+          python audit/.github/gemini-settlement-validation/validate_candidate.py \
+            --source "$GITHUB_WORKSPACE/source" --control "$GITHUB_WORKSPACE/control" \
+            --race --receipt "$RUNNER_TEMP/gemini-focused-linux/receipt.json"
+      - name: Preserve bounded focused receipt
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gemini-settlement-focused-linux-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gemini-focused-linux/
+          if-no-files-found: warn
+          retention-days: 14
+
+  portable:
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      GOTOOLCHAIN: local
+      PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve exact source bytes on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - name: Check out immutable candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 23d6854bdde4aab785d365ca9303f435ab7d6fa0
+          path: source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check out this audit revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify portable native settlement and custody contracts
+        run: |
+          python audit/.github/gemini-settlement-validation/validate_candidate.py \
+            --source "$GITHUB_WORKSPACE/source" \
+            --receipt "$RUNNER_TEMP/gemini-portable/receipt.json"
+      - name: Preserve bounded portable receipt
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gemini-settlement-portable-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gemini-portable/
+          if-no-files-found: warn
+          retention-days: 14
+
+  genuine-gemini-skills:
+    needs: focused-linux
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      AUDIT_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out immutable candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 23d6854bdde4aab785d365ca9303f435ab7d6fa0
+          path: source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check out this audit revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+      - name: Verify candidate identity before any genuine execution
+        id: identity
+        run: |
+          python audit/.github/gemini-settlement-validation/validate_candidate.py \
+            --source "$GITHUB_WORKSPACE/source" --identity-only \
+            --receipt "$RUNNER_TEMP/full-proof/candidate-source.json"
+      - name: Install real pinned Gemini binary, no login or model call
+        id: native-install
+        working-directory: source
+        env:
+          TARGET: gemini
+          KIND: skill
+        run: |
+          set -euo pipefail
+          npm install --global @google/gemini-cli@0.66.0
+          binary="$TARGET"
+          command -v "$binary"
+          native_version=$(timeout 25s "$binary" --version)
+          printf '%s\n' "$native_version"
+      - name: Build candidate source CLI with current signed Registry eligibility version
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
+        working-directory: source
+        run: go build -trimpath -ldflags='-X main.version=0.1.115' -o "$RUNNER_TEMP/agentplugins-audit" ./cli/cmd/agentplugins
+      - name: Attempt all 30 original independent Skill sources with the unchanged strict oracle
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
+        working-directory: source
+        env:
+          AUDIT_VENDOR_OUTCOME: ${{ steps.native-install.outcome }}
+        run: |
+          python3 scripts/live-install-audit.py --cli "$RUNNER_TEMP/agentplugins-audit" \
+            --target gemini --kind skill --limit 30 --acceptance native \
+            --report-dir "$RUNNER_TEMP/full-proof"
+      - name: Preserve original per-source proof even after native installation or oracle failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gemini-settlement-full30-skill-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/full-proof/
+          if-no-files-found: warn
+          retention-days: 14

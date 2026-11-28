@@ -1,0 +1,166 @@
+{
+  "status": "failed",
+  "run_id": 46152361244,
+  "job_id": 141025375235,
+  "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "event": "push",
+  "run_attempt": 1,
+  "workflow": ".github/workflows/landing.yml",
+  "original_decoded_log": {
+    "sha256": "e8d55c40001c64ce56f8c47d252c095ecc1782039854ba401f245b05a6c0ff38",
+    "bytes": 95130
+  },
+  "actual_steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Run pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Install browser test dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Download exact-run verified static site",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Check same-run staged inputs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Prefer configured canonical Ubuntu package mirrors",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Install Chromium browser",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Run browser E2E shard",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 10
+    },
+    {
+      "name": "Preserve Marketing Kit and Skills scope screenshots from this shard",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 11
+    },
+    {
+      "name": "Verify real Skills API against staged install UI",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 12
+    },
+    {
+      "name": "Verify real Mux playback after one click",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 13
+    },
+    {
+      "name": "Upload isolated Playwright blob report",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "Preserve failed browser traces",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    },
+    {
+      "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 28
+    },
+    {
+      "name": "Post Run pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 29
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 30
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 31
+    }
+  ],
+  "browser": {
+    "attempted": 246,
+    "pass": 244,
+    "skipped": 1,
+    "failed": 1
+  },
+  "failed_test": "tests/browser/skillspector-v3.spec.ts:903 — v3 detail page opens install advice before installation and explains the metadata badge",
+  "assertion": {
+    "line": 935,
+    "locator": ".app-tooltip",
+    "text": "The listing and metadata were reviewed.",
+    "outcome": "element not found after 5000 ms"
+  },
+  "artifact_metadata": [
+    {
+      "id": 15273361997,
+      "name": "landing-browser-failure-2",
+      "size": 7229936,
+      "digest": "sha256:bc15f2f29987d5a877dfd473627216ac258cc418d46bc643dbccbc90357040e8",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5"
+    },
+    {
+      "id": 15273307325,
+      "name": "landing-blob-2",
+      "size": 5537193,
+      "digest": "sha256:b136f21d316fd88b8f7bf1ab79e011103f0eee5eff650e8b5ef504ece13c6d17",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5"
+    }
+  ],
+  "original_archive_bytes_read": false,
+  "root_cause": "pending retained trace and source inspection; no flakiness or product/fixture attribution yet",
+  "independent_readback_confirmed": true,
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ]
+}
