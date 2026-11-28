@@ -1,0 +1,17 @@
+{
+  "status": "prepared_reviewed_not_executed",
+  "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+  "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+  "original_run": 46139633123,
+  "original_failed_job": 140989204761,
+  "original_artifact": 15270740875,
+  "script_path": ".github/gemini-failure-audit/read_failure.py",
+  "script_blob": "638bae7e36f0aa4b243f5d2b048e8e705fc5ed1b",
+  "transport_blob": "608ef50842bce97b3305e3d7ced680f82ef869af",
+  "manifest_path": ".github/gemini-failure-audit/manifest.json",
+  "manifest_sha256": "3450a72963eb179bc4eb1639c1e6f5229c1f507e2120a8ce31c3090a3dcd9bb3",
+  "workflow_path": ".github/workflows/uap1130-gemini-failure-artifact.yml",
+  "independent_script_review": "ci_r21 GO; root reviewed workflow and manifest",
+  "runtime_pass_qualified": false,
+  "scope": "Read-only exact original failed ZIP diagnosis; no runtime rerun, product source edit, oracle relaxation, or lock deletion."
+}

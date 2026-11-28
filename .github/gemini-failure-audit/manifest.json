@@ -1,0 +1,31 @@
+{
+  "repo": "777genius/universal-agent-plugins",
+  "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+  "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+  "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+  "parents": [
+    "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
+    "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7"
+  ],
+  "run_id": 46139633123,
+  "job_id": 140989204761,
+  "job_name": "All 30 skill / native gemini",
+  "run_attempt": 1,
+  "event": "pull_request",
+  "artifact_id": 15270740875,
+  "artifact_name": "live-install-full-gemini-skill",
+  "size": 36692,
+  "sha256": "e86d7bf76ec9093a62072e3201dcceee0564e1bf58f67f70241804b6f13c4e30",
+  "workflow_path": ".github/workflows/live-install-audit.yml",
+  "source_pins": {
+    "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+    "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+    "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32",
+    ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8"
+  },
+  "original_log_reference": {
+    "bytes": 54861,
+    "sha256": "8df43689395456d56de1106f23e9b3355ace008e6574b538e98edacf8d9300c9",
+    "scope": "Previously independently read original decoded log; this script inspects ZIP bytes."
+  }
+}

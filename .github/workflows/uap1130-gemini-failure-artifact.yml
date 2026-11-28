@@ -1,0 +1,41 @@
+name: UAP1130 original Gemini Skill failure inspection
+on:
+  push:
+    branches: [codex/uap1130-r35-artifact-audit]
+    paths:
+      - '.github/gemini-failure-audit/**'
+      - '.github/workflows/uap1130-gemini-failure-artifact.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect-original-failure:
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'
+    runs-on: ${{ vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out immutable reviewed diagnostic revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check out exact failed cohort source fccd
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fccd72199a1eedc12e3828cf2fdc2f10a2f418f7
+          path: source
+          persist-credentials: false
+      - name: Provision Python for read-only archive inspection
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Inspect exact original failed artifact without runtime PASS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/gemini-failure-audit/read_failure.py \
+            --manifest .github/gemini-failure-audit/manifest.json \
+            --manifest-sha256 3450a72963eb179bc4eb1639c1e6f5229c1f507e2120a8ce31c3090a3dcd9bb3 \
+            --source source
