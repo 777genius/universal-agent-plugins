@@ -1,0 +1,460 @@
+{
+  "source": "github:gemini-cli-extensions/sre@4130b149c0b069ef2028e42b3b9f3f84cce935e6",
+  "identity": "sre-extension",
+  "index": 22,
+  "row": {
+    "matched_installation_ids": [
+      "222f387c-d7d0-4901-a02f-dedb3f80f06f"
+    ],
+    "repeat_installation_ids": [
+      "222f387c-d7d0-4901-a02f-dedb3f80f06f"
+    ],
+    "windsurf_global_native_proof": {
+      "scenario": "four-immutable-global-pure-skills",
+      "source": "github:gemini-cli-extensions/sre@4130b149c0b069ef2028e42b3b9f3f84cce935e6",
+      "native_discovery_verified": true,
+      "cache_exception_granted": true,
+      "writer_closure_claimed": false,
+      "reasons": [],
+      "independent_source_pin": {
+        "name": "sre-extension",
+        "version": "0.1.23",
+        "tree_digest": "sha256:7425c59f550e8113795b12840d2e1ba3ef38586dd78962518a3a37055e6f2744",
+        "manifest_digest": "sha256:7d2ba4e4603de17e058be93a47d4cc983096101430491dfa673f624617ede5b1",
+        "skills": [
+          "anomaly-detection",
+          "cloud-logging",
+          "cloud-monitoring",
+          "data-ingestion",
+          "gcp-architecture-discovery",
+          "gcp-mcp-setup",
+          "gcp-playbooks",
+          "gcp-setup",
+          "gcp-slo-management",
+          "generic-mitigations",
+          "investigation-entrypoint",
+          "monitoring-graphs",
+          "postmortem-aggregator",
+          "postmortem-generator",
+          "pre-publish-checker",
+          "safe-sre-investigator"
+        ]
+      },
+      "owner": {
+        "name": "sre-extension",
+        "native_lifecycle_qualified": true,
+        "uuid": "222f387c-d7d0-4901-a02f-dedb3f80f06f",
+        "revision": {
+          "version": "0.1.23",
+          "resolved_revision": "4130b149c0b069ef2028e42b3b9f3f84cce935e6",
+          "tree_digest": "sha256:7425c59f550e8113795b12840d2e1ba3ef38586dd78962518a3a37055e6f2744",
+          "manifest_digest": "sha256:7d2ba4e4603de17e058be93a47d4cc983096101430491dfa673f624617ede5b1"
+        }
+      },
+      "immutable_source_store": {
+        "tree_digest": "sha256:7425c59f550e8113795b12840d2e1ba3ef38586dd78962518a3a37055e6f2744",
+        "held_frame": {
+          "paths": 180,
+          "sha256": "8d80d611e69cf1d46e259c027498a8c604d2190daf209701010de3c91bafe52a"
+        },
+        "last_verified_frame": {
+          "paths": 180,
+          "sha256": "8d80d611e69cf1d46e259c027498a8c604d2190daf209701010de3c91bafe52a"
+        },
+        "complete_skills": [
+          "anomaly-detection",
+          "cloud-logging",
+          "cloud-monitoring",
+          "data-ingestion",
+          "gcp-architecture-discovery",
+          "gcp-mcp-setup",
+          "gcp-playbooks",
+          "gcp-setup",
+          "gcp-slo-management",
+          "generic-mitigations",
+          "investigation-entrypoint",
+          "monitoring-graphs",
+          "postmortem-aggregator",
+          "postmortem-generator",
+          "pre-publish-checker",
+          "safe-sre-investigator"
+        ],
+        "source_skills": [
+          "anomaly-detection",
+          "cloud-logging",
+          "cloud-monitoring",
+          "data-ingestion",
+          "gcp-architecture-discovery",
+          "gcp-mcp-setup",
+          "gcp-playbooks",
+          "gcp-setup",
+          "gcp-slo-management",
+          "generic-mitigations",
+          "investigation-entrypoint",
+          "monitoring-graphs",
+          "postmortem-aggregator",
+          "postmortem-generator",
+          "pre-publish-checker",
+          "safe-sre-investigator"
+        ],
+        "rejected_skills": {}
+      },
+      "observations": [
+        {
+          "phase": "before",
+          "verified": true,
+          "custody": {
+            "before": {
+              "paths": 18,
+              "sha256": "0ef6ec39e38d44e714204a70f65d1a247f91641eca86e1dd2b9ce4c7ae49f1a7"
+            },
+            "after": {
+              "paths": 30,
+              "sha256": "3a02bd5e833c2c9eaa11e2ff4b4dcd65bad7e69061eee897e4c5bfaee1a0ac3f"
+            },
+            "unchanged": false,
+            "native_cache_only": true,
+            "changes": {
+              "total": 15,
+              "omitted": 7,
+              "entries": [
+                {
+                  "key_sha256": "c8a71b26add705b81f25407293b0e0226f5f5bf15ee0964ef8b24c77c7864971",
+                  "change_kind": "changed",
+                  "relative_key": "home/.cache",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "links",
+                    "modified_ns",
+                    "changed_ns"
+                  ]
+                },
+                {
+                  "key_sha256": "bfa079407df774b7570d7c6826f327fcc98f1830c819d87b779ed15ca6a3a04b",
+                  "change_kind": "added",
+                  "relative_key": "home/.cache/devin",
+                  "relative_key_truncated": false
+                },
+                {
+                  "key_sha256": "6755273553b65fa4c13c798e3c6773d5400a1af141fcd489272e17d023c16ae4",
+                  "change_kind": "added",
+                  "relative_key": "home/.cache/devin/cli",
+                  "relative_key_truncated": false
+                },
+                {
+                  "key_sha256": "e89f4d42752f42bfe9c790edf96b639a5bc9ddddf971fc9e070041977b930274",
+                  "change_kind": "added",
+                  "relative_key": "home/.cache/devin/telemetry_state.json",
+                  "relative_key_truncated": false
+                },
+                {
+                  "key_sha256": "2c5aead1402a57313a37c65e0bf16fbf4624efae28502a0051921099b3915859",
+                  "change_kind": "changed",
+                  "relative_key": "home/.config/devin",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "links",
+                    "modified_ns",
+                    "changed_ns"
+                  ]
+                },
+                {
+                  "key_sha256": "d5b8b6de67ab319cff570a55a3294c68ca08f571e1c393140fbdb875860e34fe",
+                  "change_kind": "added",
+                  "relative_key": "home/.config/devin/cli",
+                  "relative_key_truncated": false
+                },
+                {
+                  "key_sha256": "313a123a614742be8aa99667d074888b07047898904d16157d05c130baefa565",
+                  "change_kind": "changed",
+                  "relative_key": "home/.local/share",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "links",
+                    "modified_ns",
+                    "changed_ns"
+                  ]
+                },
+                {
+                  "key_sha256": "8919ce8faaad0b867bdc2f033a30f98d6cd9e35781ffb07d9f5aa225061bc88d",
+                  "change_kind": "added",
+                  "relative_key": "home/.local/share/devin",
+                  "relative_key_truncated": false
+                }
+              ]
+            },
+            "cache_changed_entries": 15
+          }
+        },
+        {
+          "phase": "add",
+          "verified": true,
+          "custody": {
+            "before": {
+              "paths": 555,
+              "sha256": "c6984fa348b1ff6d8e4d2cef84f4a755dbce8d55eb9a6b2749e07d6686bf3fd1"
+            },
+            "after": {
+              "paths": 556,
+              "sha256": "05b64d49e7d469411c1f86e8dd6d161521ee3f96d0a07556cf3c5313e572740d"
+            },
+            "unchanged": false,
+            "native_cache_only": true,
+            "changes": {
+              "total": 4,
+              "omitted": 0,
+              "entries": [
+                {
+                  "key_sha256": "e89f4d42752f42bfe9c790edf96b639a5bc9ddddf971fc9e070041977b930274",
+                  "change_kind": "changed",
+                  "relative_key": "home/.cache/devin/telemetry_state.json",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "modified_ns",
+                    "changed_ns"
+                  ]
+                },
+                {
+                  "key_sha256": "aafa3b69df8bd6fb525b1a7eef2c3eb935110628f7c16187b2dca27265930542",
+                  "change_kind": "changed",
+                  "relative_key": "home/.local/share/devin/cli/logs",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "modified_ns",
+                    "changed_ns"
+                  ]
+                },
+                {
+                  "key_sha256": "8c5244bb01e37c7a4038b07443f9e40c1088e2c5dd1df52301e24386b22763c1",
+                  "change_kind": "changed",
+                  "relative_key": "home/.local/share/devin/cli/logs/.log-maintenance.lock",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "modified_ns",
+                    "changed_ns",
+                    "sha256"
+                  ]
+                },
+                {
+                  "key_sha256": "967436ecfbbf5143b2142c4ef6c6a5069c36b22a75c4d1a664da299711992a8f",
+                  "change_kind": "added",
+                  "relative_key": "home/.local/share/devin/cli/logs/devin_20261128-141403_17225.log",
+                  "relative_key_truncated": false
+                }
+              ]
+            },
+            "cache_changed_entries": 4
+          }
+        },
+        {
+          "phase": "repeat",
+          "verified": true,
+          "custody": {
+            "before": {
+              "paths": 556,
+              "sha256": "14c3e10e9202f342b4d008fe1eb9760bfcb96ea42ba88f2c7d6d93b6dbdce154"
+            },
+            "after": {
+              "paths": 557,
+              "sha256": "6f026bf9a1a73b99a6434ce71ff676444a0931a32c2d042d398dca02b656e1de"
+            },
+            "unchanged": false,
+            "native_cache_only": true,
+            "changes": {
+              "total": 4,
+              "omitted": 0,
+              "entries": [
+                {
+                  "key_sha256": "e89f4d42752f42bfe9c790edf96b639a5bc9ddddf971fc9e070041977b930274",
+                  "change_kind": "changed",
+                  "relative_key": "home/.cache/devin/telemetry_state.json",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "modified_ns",
+                    "changed_ns"
+                  ]
+                },
+                {
+                  "key_sha256": "aafa3b69df8bd6fb525b1a7eef2c3eb935110628f7c16187b2dca27265930542",
+                  "change_kind": "changed",
+                  "relative_key": "home/.local/share/devin/cli/logs",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "modified_ns",
+                    "changed_ns"
+                  ]
+                },
+                {
+                  "key_sha256": "8c5244bb01e37c7a4038b07443f9e40c1088e2c5dd1df52301e24386b22763c1",
+                  "change_kind": "changed",
+                  "relative_key": "home/.local/share/devin/cli/logs/.log-maintenance.lock",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "modified_ns",
+                    "changed_ns",
+                    "sha256"
+                  ]
+                },
+                {
+                  "key_sha256": "3da39e766cd98acb2c9e0e33a8324a2b500edbe01c4c534c449a214bc7873974",
+                  "change_kind": "added",
+                  "relative_key": "home/.local/share/devin/cli/logs/devin_20261128-141406_17283.log",
+                  "relative_key_truncated": false
+                }
+              ]
+            },
+            "cache_changed_entries": 4
+          }
+        },
+        {
+          "phase": "remove",
+          "verified": true,
+          "custody": {
+            "before": {
+              "paths": 240,
+              "sha256": "3a5fbf4b7866ad452c1b0a00935a3ca0aa84ac3a89df830bc7782b2de19c29f8"
+            },
+            "after": {
+              "paths": 241,
+              "sha256": "25e82e4117db3c9dd68bfbe45917b1776dc207eb1cd412151b558923c4d04f0a"
+            },
+            "unchanged": false,
+            "native_cache_only": true,
+            "changes": {
+              "total": 4,
+              "omitted": 0,
+              "entries": [
+                {
+                  "key_sha256": "e89f4d42752f42bfe9c790edf96b639a5bc9ddddf971fc9e070041977b930274",
+                  "change_kind": "changed",
+                  "relative_key": "home/.cache/devin/telemetry_state.json",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "modified_ns",
+                    "changed_ns"
+                  ]
+                },
+                {
+                  "key_sha256": "aafa3b69df8bd6fb525b1a7eef2c3eb935110628f7c16187b2dca27265930542",
+                  "change_kind": "changed",
+                  "relative_key": "home/.local/share/devin/cli/logs",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "modified_ns",
+                    "changed_ns"
+                  ]
+                },
+                {
+                  "key_sha256": "8c5244bb01e37c7a4038b07443f9e40c1088e2c5dd1df52301e24386b22763c1",
+                  "change_kind": "changed",
+                  "relative_key": "home/.local/share/devin/cli/logs/.log-maintenance.lock",
+                  "relative_key_truncated": false,
+                  "changed_fields": [
+                    "modified_ns",
+                    "changed_ns",
+                    "sha256"
+                  ]
+                },
+                {
+                  "key_sha256": "47eb22f17d47224457622c15e911d000758f487dc29f7a86eac14e39c88dc241",
+                  "change_kind": "added",
+                  "relative_key": "home/.local/share/devin/cli/logs/devin_20261128-141407_17349.log",
+                  "relative_key_truncated": false
+                }
+              ]
+            },
+            "cache_changed_entries": 4
+          }
+        }
+      ],
+      "public_transitions": [
+        {
+          "phase": "add",
+          "verified": true,
+          "native_cache_custody": {
+            "phase": "public-add",
+            "before": {
+              "paths": 24,
+              "sha256": "a43eb93d896c83e623595deee5867570feddeb291b9426f89c451f74aa27c2ac"
+            },
+            "after": {
+              "paths": 25,
+              "sha256": "d134e07a205f92885daf80e80784ca91d618793120f151b4eb145dbf63ff044c"
+            },
+            "changed_entries": 4
+          }
+        },
+        {
+          "phase": "repeat",
+          "verified": true
+        },
+        {
+          "phase": "remove",
+          "verified": true
+        }
+      ],
+      "native_cache_evidence": [
+        {
+          "phase": "before",
+          "before": {
+            "paths": 18,
+            "sha256": "0ef6ec39e38d44e714204a70f65d1a247f91641eca86e1dd2b9ce4c7ae49f1a7"
+          },
+          "after": {
+            "paths": 30,
+            "sha256": "3a02bd5e833c2c9eaa11e2ff4b4dcd65bad7e69061eee897e4c5bfaee1a0ac3f"
+          },
+          "changed_entries": 15
+        },
+        {
+          "phase": "public-add",
+          "before": {
+            "paths": 24,
+            "sha256": "a43eb93d896c83e623595deee5867570feddeb291b9426f89c451f74aa27c2ac"
+          },
+          "after": {
+            "paths": 25,
+            "sha256": "d134e07a205f92885daf80e80784ca91d618793120f151b4eb145dbf63ff044c"
+          },
+          "changed_entries": 4
+        },
+        {
+          "phase": "add",
+          "before": {
+            "paths": 555,
+            "sha256": "c6984fa348b1ff6d8e4d2cef84f4a755dbce8d55eb9a6b2749e07d6686bf3fd1"
+          },
+          "after": {
+            "paths": 556,
+            "sha256": "05b64d49e7d469411c1f86e8dd6d161521ee3f96d0a07556cf3c5313e572740d"
+          },
+          "changed_entries": 4
+        },
+        {
+          "phase": "repeat",
+          "before": {
+            "paths": 556,
+            "sha256": "14c3e10e9202f342b4d008fe1eb9760bfcb96ea42ba88f2c7d6d93b6dbdce154"
+          },
+          "after": {
+            "paths": 557,
+            "sha256": "6f026bf9a1a73b99a6434ce71ff676444a0931a32c2d042d398dca02b656e1de"
+          },
+          "changed_entries": 4
+        },
+        {
+          "phase": "remove",
+          "before": {
+            "paths": 240,
+            "sha256": "3a5fbf4b7866ad452c1b0a00935a3ca0aa84ac3a89df830bc7782b2de19c29f8"
+          },
+          "after": {
+            "paths": 241,
+            "sha256": "25e82e4117db3c9dd68bfbe45917b1776dc207eb1cd412151b558923c4d04f0a"
+          },
+          "changed_entries": 4
+        }
+      ]
+    }
+  }
+}
