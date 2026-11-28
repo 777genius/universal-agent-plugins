@@ -1,0 +1,1492 @@
+{
+  "chatgpt_plugin": {
+    "status": "passed",
+    "run_id": 46139632929,
+    "job_id": 140964235704,
+    "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+    "event": "pull_request",
+    "run_attempt": 1,
+    "target": "chatgpt",
+    "kind": "plugin",
+    "canonical_client_id": "codex",
+    "steps_success": 15,
+    "steps_skipped": 9,
+    "step_skips": "Other-target installation/sandbox/observer steps; conditional source predicates remain in exact workflow",
+    "workflow_blob": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+    "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+    "original_decoded_log": {
+      "sha256": "92dd7eaee58a9d52a083605f0773a1f8730452c1ca2ca72e4dab43a7c51dbfff",
+      "bytes": 92833
+    },
+    "preflight": {
+      "groups": [
+        414,
+        20,
+        21,
+        33,
+        66,
+        51
+      ],
+      "attempted": 605,
+      "passed": 592,
+      "skipped": 13
+    },
+    "runtime_source_rows": [
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 0,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 1,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 2,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 3,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 4,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 5,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 6,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 7,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 8,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 9,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 10,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 11,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 12,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 13,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 14,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 15,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 16,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 17,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 18,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 19,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 20,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 21,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 22,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 23,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 24,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 25,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 26,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 27,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 28,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "chatgpt",
+        "kind": "plugin",
+        "index": 29,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      }
+    ],
+    "indices": "exact 0..29",
+    "literal_report_summary": "chatgpt plugin: 30/30 native PASS; verified_negative=0; attempted=30",
+    "actual_native_version_stdout": "codex-cli 0.153.4",
+    "cli_under_test": {
+      "kind": "exact source build",
+      "eligibility_version_label": "0.1.115",
+      "published_binary": false
+    },
+    "artifact": {
+      "id": 15270486691,
+      "name": "remaining-client-chatgpt-plugin",
+      "size": 221879,
+      "sha256": "289e93429914b3bb264322b86e3f05d803ba03a80c710d496b86f021c43a4a82"
+    },
+    "archive_bytes_qualified": false,
+    "whole_remaining_workflow_success": true,
+    "whole_remaining_workflow_jobs": 10,
+    "scope": "Public ChatGPT Desktop User target arguments are exercised against their canonical Codex backend; source maps only (chatgpt,plugin) to codex. This is not Desktop GUI execution.",
+    "boundaries": [
+      "No ChatGPT GUI/login/vendor-authentication/real-model/tools-call qualification is added.",
+      "Original log summaries prove 30 ordered successful install/list/repeat/removal/sentinel observations with no failed registration/residue; original ZIP/RPC/full filesystem bytes have not been independently read here.",
+      "Three preceding injected mock rows belong to preflight tests and were excluded from actual runtime counting."
+    ]
+  },
+  "gemini_plugin": {
+    "status": "passed",
+    "run_id": 46139633123,
+    "job_id": 140989204840,
+    "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+    "event": "pull_request",
+    "run_attempt": 1,
+    "target": "gemini",
+    "kind": "plugin",
+    "client_version": "0.66.0",
+    "workflow_blob": "f1cec48991179933910e026195372ab8c5a0d5e8",
+    "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+    "original_decoded_log": {
+      "sha256": "0af9a97d38f4df073cf6d2781cc16b30562d14c0a7b716ddec242f21ef9a6833",
+      "bytes": 49454
+    },
+    "steps_success": 14,
+    "steps_skipped": 2,
+    "runtime_source_rows": [
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 0,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 1,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 2,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 3,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 4,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 5,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 6,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 7,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 8,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 9,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 10,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 11,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 12,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 13,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 14,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 15,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 16,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 17,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 18,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 19,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 20,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 21,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 22,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 23,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 24,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 25,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 26,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 27,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 28,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      },
+      {
+        "target": "gemini",
+        "kind": "plugin",
+        "index": 29,
+        "status": "passed",
+        "observation": {
+          "kiro_prepared_lifecycle_verified": false,
+          "repeat_verified": true,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "failed_install_registered": false,
+          "failed_install_residue": false,
+          "install": {
+            "exit_code": 0,
+            "timeout": false
+          },
+          "list": {
+            "exit_code": 0,
+            "timeout": false
+          }
+        }
+      }
+    ],
+    "indices": "exact 0..29",
+    "native_pass": 30,
+    "verified_negative": 0,
+    "attempted": 30,
+    "artifact": {
+      "id": 15269998800,
+      "name": "live-install-full-gemini-plugin",
+      "size": 34821,
+      "sha256": "4578c7011882bd9233b8cca11cf4a258037960c3bc05fcff433d4a00430840f8"
+    },
+    "archive_bytes_qualified": false,
+    "boundaries": [
+      "Original log observations; no original ZIP or full filesystem/transcript byte audit is asserted.",
+      "This plugin cohort does not cover the separate failed Gemini Skill cohort."
+    ]
+  },
+  "copilot": {
+    "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+    "event": "pull_request",
+    "run_attempt": 1,
+    "run_id": 46139633123,
+    "qualified_by": "r31_fixture_fix original logs; root API artifact identity readback",
+    "workflow_blob": "f1cec48991179933910e026195372ab8c5a0d5e8",
+    "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+    "client_provisioning_pin": "1.0.105",
+    "cli_under_test": "exact source build, eligibility label 0.1.115",
+    "jobs": [
+      {
+        "kind": "skill",
+        "job_id": 140989204799,
+        "log_bytes": 48682,
+        "log_sha256": "c024eb64755058e43fb0c6d1f3472d107d19a3027737b3d7e4f327facb8f4eff",
+        "artifact_id": 15270544132,
+        "status": "passed",
+        "steps_success": 14,
+        "steps_skipped": 2,
+        "step_skip_reason": "Codex sandbox and Cline-only version verification are inapplicable",
+        "attempted": 30,
+        "passed": 30,
+        "verified_negative": 0,
+        "unique_ordered_indices": "0..29",
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_registration": false,
+        "failed_residue": false,
+        "artifact": {
+          "id": 15270544132,
+          "name": "live-install-full-copilot-skill",
+          "size": 14391,
+          "sha256": "6fb4151703626775cf7a0155edacc6229ce21bb3d0c3fbbf1b3829c95e0c5388"
+        },
+        "archive_bytes_qualified": false
+      },
+      {
+        "kind": "plugin",
+        "job_id": 140989204771,
+        "log_bytes": 48719,
+        "log_sha256": "3a2dc6ef2c41e6fbea0b027a9be26ecfb9a5e17b557c471344c1a0810f347b4c",
+        "artifact_id": 15270806285,
+        "status": "passed",
+        "steps_success": 14,
+        "steps_skipped": 2,
+        "step_skip_reason": "Codex sandbox and Cline-only version verification are inapplicable",
+        "attempted": 30,
+        "passed": 30,
+        "verified_negative": 0,
+        "unique_ordered_indices": "0..29",
+        "repeat_verified": true,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_registration": false,
+        "failed_residue": false,
+        "artifact": {
+          "id": 15270806285,
+          "name": "live-install-full-copilot-plugin",
+          "size": 18519,
+          "sha256": "65c74e1327b514099bd4f2d396477c57c1ef64785bb3a0e7e194628305d80c58"
+        },
+        "archive_bytes_qualified": false
+      }
+    ],
+    "boundaries": [
+      "No merged-main credit, ZIP byte qualification, real-model or vendor-authentication claim is transferred."
+    ]
+  }
+}

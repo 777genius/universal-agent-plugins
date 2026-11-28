@@ -770,7 +770,7 @@
       "TestEnterprisePolicySelectedSkillKeepsUnrelatedDeniedArchive"
     ]
   },
-  "phase": "Postmerge verification after externally observed owner merge; retain unfinished exact-PR-source cohorts",
+  "phase": "Close remaining exact-source gates and diagnose original Gemini Skill registry-lock failure without weakening preservation.",
   "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
   "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
   "main": "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
@@ -8242,6 +8242,1855 @@
         "root",
         "pm_pi_artifact_r31"
       ]
+    },
+    "other_full30_job_intakes": {
+      "chatgpt_plugin": {
+        "status": "passed",
+        "run_id": 46139632929,
+        "job_id": 140964235704,
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "target": "chatgpt",
+        "kind": "plugin",
+        "canonical_client_id": "codex",
+        "steps_success": 15,
+        "steps_skipped": 9,
+        "step_skips": "Other-target installation/sandbox/observer steps; conditional source predicates remain in exact workflow",
+        "workflow_blob": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+        "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+        "original_decoded_log": {
+          "sha256": "92dd7eaee58a9d52a083605f0773a1f8730452c1ca2ca72e4dab43a7c51dbfff",
+          "bytes": 92833
+        },
+        "preflight": {
+          "groups": [
+            414,
+            20,
+            21,
+            33,
+            66,
+            51
+          ],
+          "attempted": 605,
+          "passed": 592,
+          "skipped": 13
+        },
+        "runtime_source_rows": [
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 0,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 1,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 2,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 3,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 4,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 5,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 6,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 7,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 8,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 9,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 10,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 11,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 12,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 13,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 14,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 15,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 16,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 17,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 18,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 19,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 20,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 21,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 22,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 23,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 24,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 25,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 26,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 27,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 28,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "chatgpt",
+            "kind": "plugin",
+            "index": 29,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          }
+        ],
+        "indices": "exact 0..29",
+        "literal_report_summary": "chatgpt plugin: 30/30 native PASS; verified_negative=0; attempted=30",
+        "actual_native_version_stdout": "codex-cli 0.153.4",
+        "cli_under_test": {
+          "kind": "exact source build",
+          "eligibility_version_label": "0.1.115",
+          "published_binary": false
+        },
+        "artifact": {
+          "id": 15270486691,
+          "name": "remaining-client-chatgpt-plugin",
+          "size": 221879,
+          "sha256": "289e93429914b3bb264322b86e3f05d803ba03a80c710d496b86f021c43a4a82"
+        },
+        "archive_bytes_qualified": false,
+        "whole_remaining_workflow_success": true,
+        "whole_remaining_workflow_jobs": 10,
+        "scope": "Public ChatGPT Desktop User target arguments are exercised against their canonical Codex backend; source maps only (chatgpt,plugin) to codex. This is not Desktop GUI execution.",
+        "boundaries": [
+          "No ChatGPT GUI/login/vendor-authentication/real-model/tools-call qualification is added.",
+          "Original log summaries prove 30 ordered successful install/list/repeat/removal/sentinel observations with no failed registration/residue; original ZIP/RPC/full filesystem bytes have not been independently read here.",
+          "Three preceding injected mock rows belong to preflight tests and were excluded from actual runtime counting."
+        ]
+      },
+      "gemini_plugin": {
+        "status": "passed",
+        "run_id": 46139633123,
+        "job_id": 140989204840,
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "target": "gemini",
+        "kind": "plugin",
+        "client_version": "0.66.0",
+        "workflow_blob": "f1cec48991179933910e026195372ab8c5a0d5e8",
+        "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+        "original_decoded_log": {
+          "sha256": "0af9a97d38f4df073cf6d2781cc16b30562d14c0a7b716ddec242f21ef9a6833",
+          "bytes": 49454
+        },
+        "steps_success": 14,
+        "steps_skipped": 2,
+        "runtime_source_rows": [
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 0,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 1,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 2,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 3,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 4,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 5,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 6,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 7,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 8,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 9,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 10,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 11,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 12,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 13,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 14,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 15,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 16,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 17,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 18,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 19,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 20,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 21,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 22,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 23,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 24,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 25,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 26,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 27,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 28,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          },
+          {
+            "target": "gemini",
+            "kind": "plugin",
+            "index": 29,
+            "status": "passed",
+            "observation": {
+              "kiro_prepared_lifecycle_verified": false,
+              "repeat_verified": true,
+              "removal_verified": true,
+              "sentinels_preserved": true,
+              "failed_install_registered": false,
+              "failed_install_residue": false,
+              "install": {
+                "exit_code": 0,
+                "timeout": false
+              },
+              "list": {
+                "exit_code": 0,
+                "timeout": false
+              }
+            }
+          }
+        ],
+        "indices": "exact 0..29",
+        "native_pass": 30,
+        "verified_negative": 0,
+        "attempted": 30,
+        "artifact": {
+          "id": 15269998800,
+          "name": "live-install-full-gemini-plugin",
+          "size": 34821,
+          "sha256": "4578c7011882bd9233b8cca11cf4a258037960c3bc05fcff433d4a00430840f8"
+        },
+        "archive_bytes_qualified": false,
+        "boundaries": [
+          "Original log observations; no original ZIP or full filesystem/transcript byte audit is asserted.",
+          "This plugin cohort does not cover the separate failed Gemini Skill cohort."
+        ]
+      },
+      "copilot": {
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "run_id": 46139633123,
+        "qualified_by": "r31_fixture_fix original logs; root API artifact identity readback",
+        "workflow_blob": "f1cec48991179933910e026195372ab8c5a0d5e8",
+        "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+        "client_provisioning_pin": "1.0.105",
+        "cli_under_test": "exact source build, eligibility label 0.1.115",
+        "jobs": [
+          {
+            "kind": "skill",
+            "job_id": 140989204799,
+            "log_bytes": 48682,
+            "log_sha256": "c024eb64755058e43fb0c6d1f3472d107d19a3027737b3d7e4f327facb8f4eff",
+            "artifact_id": 15270544132,
+            "status": "passed",
+            "steps_success": 14,
+            "steps_skipped": 2,
+            "step_skip_reason": "Codex sandbox and Cline-only version verification are inapplicable",
+            "attempted": 30,
+            "passed": 30,
+            "verified_negative": 0,
+            "unique_ordered_indices": "0..29",
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_registration": false,
+            "failed_residue": false,
+            "artifact": {
+              "id": 15270544132,
+              "name": "live-install-full-copilot-skill",
+              "size": 14391,
+              "sha256": "6fb4151703626775cf7a0155edacc6229ce21bb3d0c3fbbf1b3829c95e0c5388"
+            },
+            "archive_bytes_qualified": false
+          },
+          {
+            "kind": "plugin",
+            "job_id": 140989204771,
+            "log_bytes": 48719,
+            "log_sha256": "3a2dc6ef2c41e6fbea0b027a9be26ecfb9a5e17b557c471344c1a0810f347b4c",
+            "artifact_id": 15270806285,
+            "status": "passed",
+            "steps_success": 14,
+            "steps_skipped": 2,
+            "step_skip_reason": "Codex sandbox and Cline-only version verification are inapplicable",
+            "attempted": 30,
+            "passed": 30,
+            "verified_negative": 0,
+            "unique_ordered_indices": "0..29",
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_registration": false,
+            "failed_residue": false,
+            "artifact": {
+              "id": 15270806285,
+              "name": "live-install-full-copilot-plugin",
+              "size": 18519,
+              "sha256": "65c74e1327b514099bd4f2d396477c57c1ef64785bb3a0e7e194628305d80c58"
+            },
+            "archive_bytes_qualified": false
+          }
+        ],
+        "boundaries": [
+          "No merged-main credit, ZIP byte qualification, real-model or vendor-authentication claim is transferred."
+        ]
+      }
+    },
+    "gemini_skill_full30_failure": {
+      "status": "failure_unqualified",
+      "run_id": 46139633123,
+      "job_id": 140989204761,
+      "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+      "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "target": "gemini",
+      "kind": "skill",
+      "client_version": "0.66.0",
+      "workflow_blob": "f1cec48991179933910e026195372ab8c5a0d5e8",
+      "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+      "observer_blob": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+      "original_decoded_log": {
+        "sha256": "8df43689395456d56de1106f23e9b3355ace008e6574b538e98edacf8d9300c9",
+        "bytes": 54861
+      },
+      "attempted": 30,
+      "native_pass": 29,
+      "verified_negative": 0,
+      "failed_indices": [
+        19
+      ],
+      "failed_cases": [
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 19,
+          "status": "repeat-add-unqualified",
+          "public_skill_ready": {
+            "after-add": true,
+            "repeat-add": true
+          },
+          "repeat_native_unchanged": false,
+          "repeat_native_runtime_only": false,
+          "repeat_native_changes": {
+            "total": 7,
+            "omitted": 0,
+            "entries": [
+              {
+                "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-2-skills-l.jsonl",
+                "path_truncated": false,
+                "before": null,
+                "after": "0f77f4997448575308f213ab945f859183e3b783545c6dbaf7da834efb2f4d86"
+              },
+              {
+                "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-1-skills-l.jsonl",
+                "path_truncated": false,
+                "before": null,
+                "after": "eb26dd17ade77ea4160566d52d928712e0a72cdd2d3d0b8b6eb418f2f6fafc36"
+              },
+              {
+                "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-2-skills-l.jsonl",
+                "path_truncated": false,
+                "before": null,
+                "after": "2563c93b2df47a1b65c5a29c2713986181e86534593d3c5583e66a71cfc681c4"
+              },
+              {
+                "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-3-skills-l.jsonl",
+                "path_truncated": false,
+                "before": null,
+                "after": "e0af11b8aff13035c58a310f8a11a1dcc79de6818d4853645090439d9e17eee9"
+              },
+              {
+                "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-4-skills-l.jsonl",
+                "path_truncated": false,
+                "before": null,
+                "after": "c42b3129d7618ed5eb20a1330e6ee6b648036b2671df65fd4dccd67b384324d7"
+              },
+              {
+                "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-skills-l.jsonl",
+                "path_truncated": false,
+                "before": null,
+                "after": "0d6102688b137e3445ade8dbf1a37186821aa885d6c55257e7be97f63c1f3daa"
+              },
+              {
+                "path": "directory:.gemini/projects.json.lock",
+                "path_truncated": false,
+                "before": null,
+                "after": "16877:2049:4751983"
+              }
+            ]
+          },
+          "repeat_native_phases": [
+            {
+              "phase": "after-public-repeat-add",
+              "total": 7,
+              "omitted": 0,
+              "entries": [
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-2-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "0f77f4997448575308f213ab945f859183e3b783545c6dbaf7da834efb2f4d86"
+                },
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-1-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "eb26dd17ade77ea4160566d52d928712e0a72cdd2d3d0b8b6eb418f2f6fafc36"
+                },
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-2-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "2563c93b2df47a1b65c5a29c2713986181e86534593d3c5583e66a71cfc681c4"
+                },
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-3-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "e0af11b8aff13035c58a310f8a11a1dcc79de6818d4853645090439d9e17eee9"
+                },
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-4-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "c42b3129d7618ed5eb20a1330e6ee6b648036b2671df65fd4dccd67b384324d7"
+                },
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "0d6102688b137e3445ade8dbf1a37186821aa885d6c55257e7be97f63c1f3daa"
+                },
+                {
+                  "path": "directory:.gemini/projects.json.lock",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "16877:2049:4751983"
+                }
+              ]
+            },
+            {
+              "phase": "after-public-repeat-list",
+              "total": 7,
+              "omitted": 0,
+              "entries": [
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-2-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "0f77f4997448575308f213ab945f859183e3b783545c6dbaf7da834efb2f4d86"
+                },
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-1-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "eb26dd17ade77ea4160566d52d928712e0a72cdd2d3d0b8b6eb418f2f6fafc36"
+                },
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-2-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "2563c93b2df47a1b65c5a29c2713986181e86534593d3c5583e66a71cfc681c4"
+                },
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-3-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "e0af11b8aff13035c58a310f8a11a1dcc79de6818d4853645090439d9e17eee9"
+                },
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-4-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "c42b3129d7618ed5eb20a1330e6ee6b648036b2671df65fd4dccd67b384324d7"
+                },
+                {
+                  "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-skills-l.jsonl",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "0d6102688b137e3445ade8dbf1a37186821aa885d6c55257e7be97f63c1f3daa"
+                },
+                {
+                  "path": "directory:.gemini/projects.json.lock",
+                  "path_truncated": false,
+                  "before": null,
+                  "after": "16877:2049:4751983"
+                }
+              ]
+            }
+          ],
+          "repeat_verified": false,
+          "removal_verified": true,
+          "sentinels_preserved": true,
+          "public_target_states": {
+            "after-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "active",
+                  "authentication": "not_required",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "repeat-add": {
+              "status": "observed",
+              "selected_installations": 1,
+              "selected_bindings": 1,
+              "invalid_rows": 0,
+              "states": [
+                {
+                  "materialization": "materialized",
+                  "activation": "active",
+                  "authentication": "not_required",
+                  "policy": "allowed",
+                  "verification": "installation_verified"
+                }
+              ],
+              "truncated": false
+            },
+            "after-remove": {
+              "status": "observed",
+              "selected_installations": 0,
+              "selected_bindings": 0,
+              "invalid_rows": 0,
+              "states": [],
+              "truncated": false
+            }
+          },
+          "gemini_runtime_proof": {
+            "status": "unqualified",
+            "reason": "Gemini runtime delta is outside exact list-session files",
+            "phases": [],
+            "phases_truncated": false,
+            "baseline": {
+              "bytes": 716,
+              "records": 3,
+              "started": "2026-11-28T16:02:55.793065+00:00",
+              "finished": "2026-11-28T16:02:57.415088+00:00"
+            },
+            "failure_facts": null
+          },
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": false,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install native Codex sandbox prerequisite",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install real native client binary, no login or model call",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build PR source CLI with current signed Registry eligibility version",
+          "conclusion": "success"
+        },
+        {
+          "name": "Attempt all 30 independent pinned sources in isolated profiles",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Verify the audited Cline version matches this workflow pin",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Upload all per-source installation outcomes (even on failures)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "artifact": {
+        "id": 15270740875,
+        "name": "live-install-full-gemini-skill",
+        "size": 36692,
+        "sha256": "e86d7bf76ec9093a62072e3201dcceee0564e1bf58f67f70241804b6f13c4e30",
+        "expired": false
+      },
+      "archive_bytes_qualified": false,
+      "independent_readback_confirmed": true,
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix",
+        "pm_pi_artifact_r31"
+      ],
+      "diagnosis": {
+        "observed": "New projects.json.lock directory first appears during public repeat and survives both repeat snapshots, alongside six new session JSONL files.",
+        "canonical_observer": "Baseline-only lease admission and final-absence guard correctly reject unproven later custody. A late-admission exception alone would not prove final cleanup.",
+        "cause_proven": false,
+        "product_failure_proven": false,
+        "upstream_primary_source": "google-gemini/gemini-cli@970413207732f5d4d8c50540c7fc359c44fdaaf2",
+        "upstream_registry_blob": "88c49ac3afd767e09c3e33949b25508ad3b80aac",
+        "upstream_observation": "Primary skills/list path awaits ProjectRegistry getShortId and release; forced-exit acquisition race is a hypothesis, not the established cause.",
+        "next": "Read exact failed original archive and correlate native/public command lifecycle before preparing a narrowly validated fix.",
+        "constraints": [
+          "Do not ignore or delete the registry lock.",
+          "Do not relax final absence or original preservation assertions.",
+          "Do not relabel the original failed job as PASS."
+        ]
+      }
     }
   },
   "runs": {
@@ -8271,16 +10120,16 @@
     "linux_contracts": 140962468819
   },
   "latest_counts": {
-    "at": "2026-11-28T14:54:00Z",
-    "success": 151,
+    "at": "2026-11-28T16:18:52Z",
+    "source": "ci_r21 authenticated immutable final-PR scan",
+    "success": 158,
     "skipped": 9,
-    "queued": 14,
+    "queued": 6,
     "running": 1,
-    "failure": 0,
-    "cancelled": 0,
-    "timed_out": 0,
-    "action_required": 0,
-    "unknown": 0,
+    "failure": 1,
+    "failed_jobs": [
+      140989204761
+    ],
     "run_count": 42
   },
   "reviews": {
@@ -9098,7 +10947,7 @@
   },
   "local_write": "blocked by explicitly unavailable executor; preserve richer a09 local checkpoint before reconciliation",
   "next": "Qualify actual current fccd Core/Required/platform/native logs and original artifacts, including 21 Copilot preflight tests plus genuine cold refusal/full lifecycle; ordinary expected-head squash; then verify actual merged-main applicable gates.",
-  "pr_body_length": 46437,
+  "pr_body_length": 58732,
   "pr_body_checkpoint": {
     "audit_commit": "cb8069fc21eca5d451010adeca0282e4266805d7",
     "path": ".github/uap1130-evidence/pr-description-fccd-progress.md",
@@ -9608,8 +11457,8 @@
     "workflow_template": "1130R39Full30AuditTemplates",
     "identity_review": "1130R39AuditorRebindReview"
   },
-  "audit_branch_head": "68b7d0f97b4d09f83e27f8d209152020746572be",
-  "audit_branch_tree": "ec555ca268a7adf4a4691d91e17aa94f2f9c5e69",
+  "audit_branch_head": "ef874fa7bde884b98f34b9e26518c7c4a67a3507",
+  "audit_branch_tree": "3a073a5cfa0020b5fc937956a15b703f61f27ea4",
   "audit_preparation_durable": {
     "commit": "dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
     "tree": "a5cf28254768916c6cf57eb123c7cc0796d8fe92",
@@ -10221,7 +12070,7 @@
       ]
     }
   },
-  "pr_body_store": "1130LatestDescription",
+  "pr_body_store": "1130At1624PreparedBody",
   "artifact_routes_previous_r39": {
     "native_collection": {
       "run": 46134103452,
@@ -13209,6 +15058,406 @@
             "zip_sha256": "c88cffe449763917d7c904a83e4261e489cd015f5cf218a9e182f9da6191a8e2",
             "zip_size": 59621
           }
+        },
+        "linux-amd64": {
+          "audit_run": 46163303264,
+          "audit_job": 141035205917,
+          "receipt": {
+            "agreement_roots": 17,
+            "artifact_id": 15270366757,
+            "audit_kind": "independent artifact check only",
+            "boundaries": [
+              "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+              "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+              "No authentication or model-call qualification."
+            ],
+            "canonical_required": 140,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "collection_commands": 6,
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "job_id": 141001563087,
+            "manifest_sha256": "2ec3f09bd4b6ba2bd688ba0a2d4726fe94415fd5042997408375926a7a74db0e",
+            "native_runtime_qualified": false,
+            "phases": 23,
+            "platform": {
+              "architecture": "x86_64",
+              "os": "Linux"
+            },
+            "raw_pass": 463,
+            "raw_run": 463,
+            "run_id": 46152361142,
+            "status": "pass",
+            "stream_hashes": 46,
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "windows_held_readers": {
+              "job_name": "package-manager (ubuntu-24.04)",
+              "qualified_roots": [],
+              "raw_pass": 0,
+              "raw_run": 0,
+              "raw_run_pass_verified": false,
+              "required_roots": 0,
+              "source_condition": "matrix.os == 'windows-2025'",
+              "status": "not_applicable",
+              "stream_bytes": 0,
+              "stream_sha256": null
+            },
+            "zip_crc": "pass",
+            "zip_member_names": [
+              "agreement-boundary.stderr",
+              "agreement-boundary.stdout",
+              "binary-collection-add.stderr",
+              "binary-collection-add.stdout",
+              "binary-collection-list.stderr",
+              "binary-collection-list.stdout",
+              "binary-collection-remove-collection-review.stderr",
+              "binary-collection-remove-collection-review.stdout",
+              "binary-collection-remove-collection-testing.stderr",
+              "binary-collection-remove-collection-testing.stdout",
+              "binary-collection-repeat.stderr",
+              "binary-collection-repeat.stdout",
+              "binary-collection-update.stderr",
+              "binary-collection-update.stdout",
+              "binary-empty-lock.stderr",
+              "binary-empty-lock.stdout",
+              "binary-empty-status.stderr",
+              "binary-empty-status.stdout",
+              "binary-empty-sync.stderr",
+              "binary-empty-sync.stdout",
+              "binary-help.stderr",
+              "binary-help.stdout",
+              "binary-init.stderr",
+              "binary-init.stdout",
+              "binary-install-first.stderr",
+              "binary-install-first.stdout",
+              "binary-install-info.stderr",
+              "binary-install-info.stdout",
+              "binary-install-remove.stderr",
+              "binary-install-remove.stdout",
+              "binary-install-repair.stderr",
+              "binary-install-repair.stdout",
+              "binary-install-repeat.stderr",
+              "binary-install-repeat.stdout",
+              "binary-malformed-package.stderr",
+              "binary-malformed-package.stdout",
+              "binary-missing-lock.stderr",
+              "binary-missing-lock.stdout",
+              "build.stderr",
+              "build.stdout",
+              "catalog.stderr",
+              "catalog.stdout",
+              "collections.stderr",
+              "collections.stdout",
+              "composition.stderr",
+              "composition.stdout",
+              "installations.stderr",
+              "installations.stdout",
+              "report.json"
+            ],
+            "zip_sha256": "d54248a7396d5b59a7d16d3e6e26df2ce8b6e7114d10bac07cd6d38816ddcdb5",
+            "zip_size": 63725
+          }
+        },
+        "linux-arm64": {
+          "audit_run": 46163303264,
+          "audit_job": 141035205917,
+          "receipt": {
+            "agreement_roots": 17,
+            "artifact_id": 15269610125,
+            "audit_kind": "independent artifact check only",
+            "boundaries": [
+              "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+              "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+              "No authentication or model-call qualification."
+            ],
+            "canonical_required": 140,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "collection_commands": 6,
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "job_id": 141001563118,
+            "manifest_sha256": "beb918b11c01eaf3f0bdeb8b1dcf034cb4e1a44a7ddbc2568b23ebb631f83154",
+            "native_runtime_qualified": false,
+            "phases": 23,
+            "platform": {
+              "architecture": "aarch64",
+              "os": "Linux"
+            },
+            "raw_pass": 463,
+            "raw_run": 463,
+            "run_id": 46152361142,
+            "status": "pass",
+            "stream_hashes": 46,
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "windows_held_readers": {
+              "job_name": "package-manager (ubuntu-24.04-arm)",
+              "qualified_roots": [],
+              "raw_pass": 0,
+              "raw_run": 0,
+              "raw_run_pass_verified": false,
+              "required_roots": 0,
+              "source_condition": "matrix.os == 'windows-2025'",
+              "status": "not_applicable",
+              "stream_bytes": 0,
+              "stream_sha256": null
+            },
+            "zip_crc": "pass",
+            "zip_member_names": [
+              "agreement-boundary.stderr",
+              "agreement-boundary.stdout",
+              "binary-collection-add.stderr",
+              "binary-collection-add.stdout",
+              "binary-collection-list.stderr",
+              "binary-collection-list.stdout",
+              "binary-collection-remove-collection-review.stderr",
+              "binary-collection-remove-collection-review.stdout",
+              "binary-collection-remove-collection-testing.stderr",
+              "binary-collection-remove-collection-testing.stdout",
+              "binary-collection-repeat.stderr",
+              "binary-collection-repeat.stdout",
+              "binary-collection-update.stderr",
+              "binary-collection-update.stdout",
+              "binary-empty-lock.stderr",
+              "binary-empty-lock.stdout",
+              "binary-empty-status.stderr",
+              "binary-empty-status.stdout",
+              "binary-empty-sync.stderr",
+              "binary-empty-sync.stdout",
+              "binary-help.stderr",
+              "binary-help.stdout",
+              "binary-init.stderr",
+              "binary-init.stdout",
+              "binary-install-first.stderr",
+              "binary-install-first.stdout",
+              "binary-install-info.stderr",
+              "binary-install-info.stdout",
+              "binary-install-remove.stderr",
+              "binary-install-remove.stdout",
+              "binary-install-repair.stderr",
+              "binary-install-repair.stdout",
+              "binary-install-repeat.stderr",
+              "binary-install-repeat.stdout",
+              "binary-malformed-package.stderr",
+              "binary-malformed-package.stdout",
+              "binary-missing-lock.stderr",
+              "binary-missing-lock.stdout",
+              "build.stderr",
+              "build.stdout",
+              "catalog.stderr",
+              "catalog.stdout",
+              "collections.stderr",
+              "collections.stdout",
+              "composition.stderr",
+              "composition.stdout",
+              "installations.stderr",
+              "installations.stdout",
+              "report.json"
+            ],
+            "zip_sha256": "53bff35276fed5032bfb7dad7c25caaaf79c7d3eaa589de38c24aefbe680eee4",
+            "zip_size": 63291
+          }
+        },
+        "macos-arm64": {
+          "audit_run": 46163303264,
+          "audit_job": 141035205917,
+          "receipt": {
+            "agreement_roots": 17,
+            "artifact_id": 15270297879,
+            "audit_kind": "independent artifact check only",
+            "boundaries": [
+              "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+              "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+              "No authentication or model-call qualification."
+            ],
+            "canonical_required": 140,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "collection_commands": 6,
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "job_id": 141001563024,
+            "manifest_sha256": "b8c409d6455b767a350a431af9eed9d8f9141578e069b6a325a083cbfafa3ba2",
+            "native_runtime_qualified": false,
+            "phases": 23,
+            "platform": {
+              "architecture": "arm64",
+              "os": "Darwin"
+            },
+            "raw_pass": 463,
+            "raw_run": 463,
+            "run_id": 46152361142,
+            "status": "pass",
+            "stream_hashes": 46,
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "windows_held_readers": {
+              "job_name": "package-manager (macos-15)",
+              "qualified_roots": [],
+              "raw_pass": 0,
+              "raw_run": 0,
+              "raw_run_pass_verified": false,
+              "required_roots": 0,
+              "source_condition": "matrix.os == 'windows-2025'",
+              "status": "not_applicable",
+              "stream_bytes": 0,
+              "stream_sha256": null
+            },
+            "zip_crc": "pass",
+            "zip_member_names": [
+              "agreement-boundary.stderr",
+              "agreement-boundary.stdout",
+              "binary-collection-add.stderr",
+              "binary-collection-add.stdout",
+              "binary-collection-list.stderr",
+              "binary-collection-list.stdout",
+              "binary-collection-remove-collection-review.stderr",
+              "binary-collection-remove-collection-review.stdout",
+              "binary-collection-remove-collection-testing.stderr",
+              "binary-collection-remove-collection-testing.stdout",
+              "binary-collection-repeat.stderr",
+              "binary-collection-repeat.stdout",
+              "binary-collection-update.stderr",
+              "binary-collection-update.stdout",
+              "binary-empty-lock.stderr",
+              "binary-empty-lock.stdout",
+              "binary-empty-status.stderr",
+              "binary-empty-status.stdout",
+              "binary-empty-sync.stderr",
+              "binary-empty-sync.stdout",
+              "binary-help.stderr",
+              "binary-help.stdout",
+              "binary-init.stderr",
+              "binary-init.stdout",
+              "binary-install-first.stderr",
+              "binary-install-first.stdout",
+              "binary-install-info.stderr",
+              "binary-install-info.stdout",
+              "binary-install-remove.stderr",
+              "binary-install-remove.stdout",
+              "binary-install-repair.stderr",
+              "binary-install-repair.stdout",
+              "binary-install-repeat.stderr",
+              "binary-install-repeat.stdout",
+              "binary-malformed-package.stderr",
+              "binary-malformed-package.stdout",
+              "binary-missing-lock.stderr",
+              "binary-missing-lock.stdout",
+              "build.stderr",
+              "build.stdout",
+              "catalog.stderr",
+              "catalog.stdout",
+              "collections.stderr",
+              "collections.stdout",
+              "composition.stderr",
+              "composition.stdout",
+              "installations.stderr",
+              "installations.stdout",
+              "report.json"
+            ],
+            "zip_sha256": "8423d078c1a86fdf14a726aed709bdc8e81fca12c4418594c89daee9501585ca",
+            "zip_size": 60499
+          }
+        },
+        "windows-amd64": {
+          "audit_run": 46163303264,
+          "audit_job": 141035205917,
+          "receipt": {
+            "agreement_roots": 17,
+            "artifact_id": 15270406990,
+            "audit_kind": "independent artifact check only",
+            "boundaries": [
+              "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+              "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+              "No authentication or model-call qualification."
+            ],
+            "canonical_required": 140,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "collection_commands": 6,
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "job_id": 141001563018,
+            "manifest_sha256": "bbc4b559bb003f19ac9634ffb7b1e4e0080ceae75fd0813e38997e5feced360f",
+            "native_runtime_qualified": false,
+            "phases": 23,
+            "platform": {
+              "architecture": "AMD64",
+              "os": "Windows"
+            },
+            "raw_pass": 463,
+            "raw_run": 463,
+            "run_id": 46152361142,
+            "status": "pass",
+            "stream_hashes": 46,
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "windows_held_readers": {
+              "job_name": "package-manager (windows-2025)",
+              "qualified_roots": [
+                "TestAdmittedWindowsReaderPreservesDeleteSharing",
+                "TestAdmittedWindowsReaderUnicodeLongPath",
+                "TestDependencyAgreementWindowsHeldReaderAllowsAtomicPublication",
+                "TestWindowsRegularReadAvailabilityBeforeTypeAdmission",
+                "TestWindowsRegularReadDedupAndUnsafeAttributes",
+                "TestWindowsRegularReadPathPreservesNamespaces"
+              ],
+              "raw_pass": 24,
+              "raw_run": 24,
+              "raw_run_pass_verified": true,
+              "required_roots": 6,
+              "source_condition": "matrix.os == 'windows-2025'",
+              "status": "qualified",
+              "stream_bytes": 26542,
+              "stream_sha256": "1ad4e800bc28c90eb23de959c7665b4fb424fe4ba1c0b1b752df17d759c9de08"
+            },
+            "zip_crc": "pass",
+            "zip_member_names": [
+              "agreement-boundary.stderr",
+              "agreement-boundary.stdout",
+              "binary-collection-add.stderr",
+              "binary-collection-add.stdout",
+              "binary-collection-list.stderr",
+              "binary-collection-list.stdout",
+              "binary-collection-remove-collection-review.stderr",
+              "binary-collection-remove-collection-review.stdout",
+              "binary-collection-remove-collection-testing.stderr",
+              "binary-collection-remove-collection-testing.stdout",
+              "binary-collection-repeat.stderr",
+              "binary-collection-repeat.stdout",
+              "binary-collection-update.stderr",
+              "binary-collection-update.stdout",
+              "binary-empty-lock.stderr",
+              "binary-empty-lock.stdout",
+              "binary-empty-status.stderr",
+              "binary-empty-status.stdout",
+              "binary-empty-sync.stderr",
+              "binary-empty-sync.stdout",
+              "binary-help.stderr",
+              "binary-help.stdout",
+              "binary-init.stderr",
+              "binary-init.stdout",
+              "binary-install-first.stderr",
+              "binary-install-first.stdout",
+              "binary-install-info.stderr",
+              "binary-install-info.stdout",
+              "binary-install-remove.stderr",
+              "binary-install-remove.stdout",
+              "binary-install-repair.stderr",
+              "binary-install-repair.stdout",
+              "binary-install-repeat.stderr",
+              "binary-install-repeat.stdout",
+              "binary-malformed-package.stderr",
+              "binary-malformed-package.stdout",
+              "binary-missing-lock.stderr",
+              "binary-missing-lock.stdout",
+              "build.stderr",
+              "build.stdout",
+              "catalog.stderr",
+              "catalog.stdout",
+              "collections.stderr",
+              "collections.stdout",
+              "composition.stderr",
+              "composition.stdout",
+              "installations.stderr",
+              "installations.stdout",
+              "report.json",
+              "windows-readers.stdout"
+            ],
+            "zip_sha256": "38423eec363e08f7761b5a7d8716fbe1ab89c06a4f9de3e5b34d665b9efdcaeb",
+            "zip_size": 60784
+          }
         }
       },
       "pi_byte_audits": {
@@ -13411,6 +15660,106 @@
               ]
             }
           }
+        },
+        "macos-arm64": {
+          "audit_run": 46163303264,
+          "audit_job": 141035205917,
+          "receipt": {
+            "actual_steps_success": 13,
+            "archives": {
+              "components": {
+                "artifact_id": 15270381516,
+                "bytes": 81242,
+                "crc": "pass",
+                "sha256": "12d7d83d3969bf3f772323f8ba1c5ad5f5f8283808a9425a0bed44e98a70bb11"
+              },
+              "trust": {
+                "artifact_id": 15269936365,
+                "bytes": 2982,
+                "crc": "pass",
+                "sha256": "f81b189237c5bb0d1cac214138600a68206f8b706308607c905c32ee22d9b816"
+              }
+            },
+            "audit_kind": "independent paired-artifact check only",
+            "boundaries": [
+              "Real pinned Pi MCP calls use a scripted local model provider.",
+              "Non-raw trust/MCP/preservation/cleanup results follow executed pinned assertions and stages; original MCP/provider transcripts and complete filesystem snapshots are not uploaded.",
+              "24 raw native inventory and seven public DTO response byte streams are independently decoded and hashed; repeat proof objects retain identical IID/state/binding/native tree/locks.",
+              "Raw original serialized state bytes are not uploaded; state_sha256 cannot be recomputed from parsed JSON without assuming serialization.",
+              "Tree identity is verified by the wrapper's pinned source checkout, not a native Pi report tree field.",
+              "Native release archive and executable bytes are not uploaded; reported binary hashes are only cross-matched across retained release/inventory receipts."
+            ],
+            "component_stages": 9,
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "job_id": 141001562724,
+            "manifest_sha256": "286d39c1ca6664c8f1310d24f9ddff8504621c5cd01ea4c84b61dd60919accdb",
+            "mcp_tools_call_qualified": true,
+            "original_streams_verified": 31,
+            "raw_public_scopes": {
+              "project": {
+                "commands": 4,
+                "native_inventories": 12,
+                "removal": "pass",
+                "repeat_identity": "pass"
+              },
+              "user": {
+                "commands": 3,
+                "native_inventories": 12,
+                "removal": "pass",
+                "repeat_identity": "pass"
+              }
+            },
+            "real_model_qualified": false,
+            "run_id": 46152361238,
+            "status": "pass",
+            "target": "darwin-arm64",
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "trust_stages": 14,
+            "vendor_auth_qualified": false,
+            "zip_member_names": {
+              "components": [
+                "pi-project-components-evidence.json",
+                "pi-public-raw-project.json",
+                "pi-public-raw-user.json",
+                "raw-project-add-a.json",
+                "raw-project-add-b.json",
+                "raw-project-add-outside.json",
+                "raw-project-baseline-a.json",
+                "raw-project-baseline-b.json",
+                "raw-project-baseline-outside.json",
+                "raw-project-remove-a.json",
+                "raw-project-remove-b.json",
+                "raw-project-remove-outside.json",
+                "raw-project-repeat-a.json",
+                "raw-project-repeat-b.json",
+                "raw-project-repeat-outside.json",
+                "raw-user-add-a.json",
+                "raw-user-add-b.json",
+                "raw-user-add-outside.json",
+                "raw-user-baseline-a.json",
+                "raw-user-baseline-b.json",
+                "raw-user-baseline-outside.json",
+                "raw-user-remove-a.json",
+                "raw-user-remove-b.json",
+                "raw-user-remove-outside.json",
+                "raw-user-repeat-a.json",
+                "raw-user-repeat-b.json",
+                "raw-user-repeat-outside.json"
+              ],
+              "trust": [
+                "a-remove.json",
+                "a-update.json",
+                "a.json",
+                "b-remove.json",
+                "b.json",
+                "c-remove.json",
+                "c-repeat.json",
+                "c-update.json",
+                "c.json",
+                "native-pi-project-evidence.json"
+              ]
+            }
+          }
         }
       },
       "other_jobs_last_two": {
@@ -13496,7 +15845,7 @@
         "whole_workflow_original_log_coverage": "all five jobs; three source producers plus two portable contracts"
       },
       "last5_archive_preparation": {
-        "status": "prepared; execution credit pending",
+        "status": "completed_success",
         "workflow": ".github/workflows/uap1130-ee6d-artifact-batch.yml",
         "selection": [
           {
@@ -13623,10 +15972,1688 @@
           }
         ],
         "reuses_unchanged_auditors": true,
-        "previous_completed_batch_not_repeated": true
+        "previous_completed_batch_not_repeated": true,
+        "audit_commit": "ef874fa7bde884b98f34b9e26518c7c4a67a3507",
+        "independent_review": "pm_pi_artifact_r31 static GO, all five actual manifest/source/artifact joins",
+        "run_id": 46163303264,
+        "job_id": 141035205917
+      },
+      "last5_archive_audit": {
+        "status": "pass",
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "audit_commit": "ef874fa7bde884b98f34b9e26518c7c4a67a3507",
+        "run_id": 46163303264,
+        "job_id": 141035205917,
+        "steps_success": 13,
+        "original_decoded_log": {
+          "sha256": "1be7b2b1c949c12166a9d532c56b0b5e3edf4bb36ad60ee4653a1607528ec833",
+          "bytes": 55116
+        },
+        "core_blobs": {
+          "pm": "91a5ea4e09df50879dea4fcb948970674a410f29",
+          "pi": "8d146d211fdc20c6f0be3e610a16d1fb2d89e528"
+        },
+        "wrapper_blobs": {
+          "pm": "608ef50842bce97b3305e3d7ced680f82ef869af",
+          "pi": "4ee9beeb23ebf37c0e8b0d89535f1bcd728d922e"
+        },
+        "receipts": [
+          {
+            "agreement_roots": 17,
+            "artifact_id": 15270366757,
+            "audit_kind": "independent artifact check only",
+            "boundaries": [
+              "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+              "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+              "No authentication or model-call qualification."
+            ],
+            "canonical_required": 140,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "collection_commands": 6,
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "job_id": 141001563087,
+            "manifest_sha256": "2ec3f09bd4b6ba2bd688ba0a2d4726fe94415fd5042997408375926a7a74db0e",
+            "native_runtime_qualified": false,
+            "phases": 23,
+            "platform": {
+              "architecture": "x86_64",
+              "os": "Linux"
+            },
+            "raw_pass": 463,
+            "raw_run": 463,
+            "run_id": 46152361142,
+            "status": "pass",
+            "stream_hashes": 46,
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "windows_held_readers": {
+              "job_name": "package-manager (ubuntu-24.04)",
+              "qualified_roots": [],
+              "raw_pass": 0,
+              "raw_run": 0,
+              "raw_run_pass_verified": false,
+              "required_roots": 0,
+              "source_condition": "matrix.os == 'windows-2025'",
+              "status": "not_applicable",
+              "stream_bytes": 0,
+              "stream_sha256": null
+            },
+            "zip_crc": "pass",
+            "zip_member_names": [
+              "agreement-boundary.stderr",
+              "agreement-boundary.stdout",
+              "binary-collection-add.stderr",
+              "binary-collection-add.stdout",
+              "binary-collection-list.stderr",
+              "binary-collection-list.stdout",
+              "binary-collection-remove-collection-review.stderr",
+              "binary-collection-remove-collection-review.stdout",
+              "binary-collection-remove-collection-testing.stderr",
+              "binary-collection-remove-collection-testing.stdout",
+              "binary-collection-repeat.stderr",
+              "binary-collection-repeat.stdout",
+              "binary-collection-update.stderr",
+              "binary-collection-update.stdout",
+              "binary-empty-lock.stderr",
+              "binary-empty-lock.stdout",
+              "binary-empty-status.stderr",
+              "binary-empty-status.stdout",
+              "binary-empty-sync.stderr",
+              "binary-empty-sync.stdout",
+              "binary-help.stderr",
+              "binary-help.stdout",
+              "binary-init.stderr",
+              "binary-init.stdout",
+              "binary-install-first.stderr",
+              "binary-install-first.stdout",
+              "binary-install-info.stderr",
+              "binary-install-info.stdout",
+              "binary-install-remove.stderr",
+              "binary-install-remove.stdout",
+              "binary-install-repair.stderr",
+              "binary-install-repair.stdout",
+              "binary-install-repeat.stderr",
+              "binary-install-repeat.stdout",
+              "binary-malformed-package.stderr",
+              "binary-malformed-package.stdout",
+              "binary-missing-lock.stderr",
+              "binary-missing-lock.stdout",
+              "build.stderr",
+              "build.stdout",
+              "catalog.stderr",
+              "catalog.stdout",
+              "collections.stderr",
+              "collections.stdout",
+              "composition.stderr",
+              "composition.stdout",
+              "installations.stderr",
+              "installations.stdout",
+              "report.json"
+            ],
+            "zip_sha256": "d54248a7396d5b59a7d16d3e6e26df2ce8b6e7114d10bac07cd6d38816ddcdb5",
+            "zip_size": 63725
+          },
+          {
+            "agreement_roots": 17,
+            "artifact_id": 15269610125,
+            "audit_kind": "independent artifact check only",
+            "boundaries": [
+              "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+              "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+              "No authentication or model-call qualification."
+            ],
+            "canonical_required": 140,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "collection_commands": 6,
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "job_id": 141001563118,
+            "manifest_sha256": "beb918b11c01eaf3f0bdeb8b1dcf034cb4e1a44a7ddbc2568b23ebb631f83154",
+            "native_runtime_qualified": false,
+            "phases": 23,
+            "platform": {
+              "architecture": "aarch64",
+              "os": "Linux"
+            },
+            "raw_pass": 463,
+            "raw_run": 463,
+            "run_id": 46152361142,
+            "status": "pass",
+            "stream_hashes": 46,
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "windows_held_readers": {
+              "job_name": "package-manager (ubuntu-24.04-arm)",
+              "qualified_roots": [],
+              "raw_pass": 0,
+              "raw_run": 0,
+              "raw_run_pass_verified": false,
+              "required_roots": 0,
+              "source_condition": "matrix.os == 'windows-2025'",
+              "status": "not_applicable",
+              "stream_bytes": 0,
+              "stream_sha256": null
+            },
+            "zip_crc": "pass",
+            "zip_member_names": [
+              "agreement-boundary.stderr",
+              "agreement-boundary.stdout",
+              "binary-collection-add.stderr",
+              "binary-collection-add.stdout",
+              "binary-collection-list.stderr",
+              "binary-collection-list.stdout",
+              "binary-collection-remove-collection-review.stderr",
+              "binary-collection-remove-collection-review.stdout",
+              "binary-collection-remove-collection-testing.stderr",
+              "binary-collection-remove-collection-testing.stdout",
+              "binary-collection-repeat.stderr",
+              "binary-collection-repeat.stdout",
+              "binary-collection-update.stderr",
+              "binary-collection-update.stdout",
+              "binary-empty-lock.stderr",
+              "binary-empty-lock.stdout",
+              "binary-empty-status.stderr",
+              "binary-empty-status.stdout",
+              "binary-empty-sync.stderr",
+              "binary-empty-sync.stdout",
+              "binary-help.stderr",
+              "binary-help.stdout",
+              "binary-init.stderr",
+              "binary-init.stdout",
+              "binary-install-first.stderr",
+              "binary-install-first.stdout",
+              "binary-install-info.stderr",
+              "binary-install-info.stdout",
+              "binary-install-remove.stderr",
+              "binary-install-remove.stdout",
+              "binary-install-repair.stderr",
+              "binary-install-repair.stdout",
+              "binary-install-repeat.stderr",
+              "binary-install-repeat.stdout",
+              "binary-malformed-package.stderr",
+              "binary-malformed-package.stdout",
+              "binary-missing-lock.stderr",
+              "binary-missing-lock.stdout",
+              "build.stderr",
+              "build.stdout",
+              "catalog.stderr",
+              "catalog.stdout",
+              "collections.stderr",
+              "collections.stdout",
+              "composition.stderr",
+              "composition.stdout",
+              "installations.stderr",
+              "installations.stdout",
+              "report.json"
+            ],
+            "zip_sha256": "53bff35276fed5032bfb7dad7c25caaaf79c7d3eaa589de38c24aefbe680eee4",
+            "zip_size": 63291
+          },
+          {
+            "agreement_roots": 17,
+            "artifact_id": 15270297879,
+            "audit_kind": "independent artifact check only",
+            "boundaries": [
+              "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+              "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+              "No authentication or model-call qualification."
+            ],
+            "canonical_required": 140,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "collection_commands": 6,
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "job_id": 141001563024,
+            "manifest_sha256": "b8c409d6455b767a350a431af9eed9d8f9141578e069b6a325a083cbfafa3ba2",
+            "native_runtime_qualified": false,
+            "phases": 23,
+            "platform": {
+              "architecture": "arm64",
+              "os": "Darwin"
+            },
+            "raw_pass": 463,
+            "raw_run": 463,
+            "run_id": 46152361142,
+            "status": "pass",
+            "stream_hashes": 46,
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "windows_held_readers": {
+              "job_name": "package-manager (macos-15)",
+              "qualified_roots": [],
+              "raw_pass": 0,
+              "raw_run": 0,
+              "raw_run_pass_verified": false,
+              "required_roots": 0,
+              "source_condition": "matrix.os == 'windows-2025'",
+              "status": "not_applicable",
+              "stream_bytes": 0,
+              "stream_sha256": null
+            },
+            "zip_crc": "pass",
+            "zip_member_names": [
+              "agreement-boundary.stderr",
+              "agreement-boundary.stdout",
+              "binary-collection-add.stderr",
+              "binary-collection-add.stdout",
+              "binary-collection-list.stderr",
+              "binary-collection-list.stdout",
+              "binary-collection-remove-collection-review.stderr",
+              "binary-collection-remove-collection-review.stdout",
+              "binary-collection-remove-collection-testing.stderr",
+              "binary-collection-remove-collection-testing.stdout",
+              "binary-collection-repeat.stderr",
+              "binary-collection-repeat.stdout",
+              "binary-collection-update.stderr",
+              "binary-collection-update.stdout",
+              "binary-empty-lock.stderr",
+              "binary-empty-lock.stdout",
+              "binary-empty-status.stderr",
+              "binary-empty-status.stdout",
+              "binary-empty-sync.stderr",
+              "binary-empty-sync.stdout",
+              "binary-help.stderr",
+              "binary-help.stdout",
+              "binary-init.stderr",
+              "binary-init.stdout",
+              "binary-install-first.stderr",
+              "binary-install-first.stdout",
+              "binary-install-info.stderr",
+              "binary-install-info.stdout",
+              "binary-install-remove.stderr",
+              "binary-install-remove.stdout",
+              "binary-install-repair.stderr",
+              "binary-install-repair.stdout",
+              "binary-install-repeat.stderr",
+              "binary-install-repeat.stdout",
+              "binary-malformed-package.stderr",
+              "binary-malformed-package.stdout",
+              "binary-missing-lock.stderr",
+              "binary-missing-lock.stdout",
+              "build.stderr",
+              "build.stdout",
+              "catalog.stderr",
+              "catalog.stdout",
+              "collections.stderr",
+              "collections.stdout",
+              "composition.stderr",
+              "composition.stdout",
+              "installations.stderr",
+              "installations.stdout",
+              "report.json"
+            ],
+            "zip_sha256": "8423d078c1a86fdf14a726aed709bdc8e81fca12c4418594c89daee9501585ca",
+            "zip_size": 60499
+          },
+          {
+            "agreement_roots": 17,
+            "artifact_id": 15270406990,
+            "audit_kind": "independent artifact check only",
+            "boundaries": [
+              "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+              "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+              "No authentication or model-call qualification."
+            ],
+            "canonical_required": 140,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "collection_commands": 6,
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "job_id": 141001563018,
+            "manifest_sha256": "bbc4b559bb003f19ac9634ffb7b1e4e0080ceae75fd0813e38997e5feced360f",
+            "native_runtime_qualified": false,
+            "phases": 23,
+            "platform": {
+              "architecture": "AMD64",
+              "os": "Windows"
+            },
+            "raw_pass": 463,
+            "raw_run": 463,
+            "run_id": 46152361142,
+            "status": "pass",
+            "stream_hashes": 46,
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "windows_held_readers": {
+              "job_name": "package-manager (windows-2025)",
+              "qualified_roots": [
+                "TestAdmittedWindowsReaderPreservesDeleteSharing",
+                "TestAdmittedWindowsReaderUnicodeLongPath",
+                "TestDependencyAgreementWindowsHeldReaderAllowsAtomicPublication",
+                "TestWindowsRegularReadAvailabilityBeforeTypeAdmission",
+                "TestWindowsRegularReadDedupAndUnsafeAttributes",
+                "TestWindowsRegularReadPathPreservesNamespaces"
+              ],
+              "raw_pass": 24,
+              "raw_run": 24,
+              "raw_run_pass_verified": true,
+              "required_roots": 6,
+              "source_condition": "matrix.os == 'windows-2025'",
+              "status": "qualified",
+              "stream_bytes": 26542,
+              "stream_sha256": "1ad4e800bc28c90eb23de959c7665b4fb424fe4ba1c0b1b752df17d759c9de08"
+            },
+            "zip_crc": "pass",
+            "zip_member_names": [
+              "agreement-boundary.stderr",
+              "agreement-boundary.stdout",
+              "binary-collection-add.stderr",
+              "binary-collection-add.stdout",
+              "binary-collection-list.stderr",
+              "binary-collection-list.stdout",
+              "binary-collection-remove-collection-review.stderr",
+              "binary-collection-remove-collection-review.stdout",
+              "binary-collection-remove-collection-testing.stderr",
+              "binary-collection-remove-collection-testing.stdout",
+              "binary-collection-repeat.stderr",
+              "binary-collection-repeat.stdout",
+              "binary-collection-update.stderr",
+              "binary-collection-update.stdout",
+              "binary-empty-lock.stderr",
+              "binary-empty-lock.stdout",
+              "binary-empty-status.stderr",
+              "binary-empty-status.stdout",
+              "binary-empty-sync.stderr",
+              "binary-empty-sync.stdout",
+              "binary-help.stderr",
+              "binary-help.stdout",
+              "binary-init.stderr",
+              "binary-init.stdout",
+              "binary-install-first.stderr",
+              "binary-install-first.stdout",
+              "binary-install-info.stderr",
+              "binary-install-info.stdout",
+              "binary-install-remove.stderr",
+              "binary-install-remove.stdout",
+              "binary-install-repair.stderr",
+              "binary-install-repair.stdout",
+              "binary-install-repeat.stderr",
+              "binary-install-repeat.stdout",
+              "binary-malformed-package.stderr",
+              "binary-malformed-package.stdout",
+              "binary-missing-lock.stderr",
+              "binary-missing-lock.stdout",
+              "build.stderr",
+              "build.stdout",
+              "catalog.stderr",
+              "catalog.stdout",
+              "collections.stderr",
+              "collections.stdout",
+              "composition.stderr",
+              "composition.stdout",
+              "installations.stderr",
+              "installations.stdout",
+              "report.json",
+              "windows-readers.stdout"
+            ],
+            "zip_sha256": "38423eec363e08f7761b5a7d8716fbe1ab89c06a4f9de3e5b34d665b9efdcaeb",
+            "zip_size": 60784
+          },
+          {
+            "actual_steps_success": 13,
+            "archives": {
+              "components": {
+                "artifact_id": 15270381516,
+                "bytes": 81242,
+                "crc": "pass",
+                "sha256": "12d7d83d3969bf3f772323f8ba1c5ad5f5f8283808a9425a0bed44e98a70bb11"
+              },
+              "trust": {
+                "artifact_id": 15269936365,
+                "bytes": 2982,
+                "crc": "pass",
+                "sha256": "f81b189237c5bb0d1cac214138600a68206f8b706308607c905c32ee22d9b816"
+              }
+            },
+            "audit_kind": "independent paired-artifact check only",
+            "boundaries": [
+              "Real pinned Pi MCP calls use a scripted local model provider.",
+              "Non-raw trust/MCP/preservation/cleanup results follow executed pinned assertions and stages; original MCP/provider transcripts and complete filesystem snapshots are not uploaded.",
+              "24 raw native inventory and seven public DTO response byte streams are independently decoded and hashed; repeat proof objects retain identical IID/state/binding/native tree/locks.",
+              "Raw original serialized state bytes are not uploaded; state_sha256 cannot be recomputed from parsed JSON without assuming serialization.",
+              "Tree identity is verified by the wrapper's pinned source checkout, not a native Pi report tree field.",
+              "Native release archive and executable bytes are not uploaded; reported binary hashes are only cross-matched across retained release/inventory receipts."
+            ],
+            "component_stages": 9,
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "job_id": 141001562724,
+            "manifest_sha256": "286d39c1ca6664c8f1310d24f9ddff8504621c5cd01ea4c84b61dd60919accdb",
+            "mcp_tools_call_qualified": true,
+            "original_streams_verified": 31,
+            "raw_public_scopes": {
+              "project": {
+                "commands": 4,
+                "native_inventories": 12,
+                "removal": "pass",
+                "repeat_identity": "pass"
+              },
+              "user": {
+                "commands": 3,
+                "native_inventories": 12,
+                "removal": "pass",
+                "repeat_identity": "pass"
+              }
+            },
+            "real_model_qualified": false,
+            "run_id": 46152361238,
+            "status": "pass",
+            "target": "darwin-arm64",
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "trust_stages": 14,
+            "vendor_auth_qualified": false,
+            "zip_member_names": {
+              "components": [
+                "pi-project-components-evidence.json",
+                "pi-public-raw-project.json",
+                "pi-public-raw-user.json",
+                "raw-project-add-a.json",
+                "raw-project-add-b.json",
+                "raw-project-add-outside.json",
+                "raw-project-baseline-a.json",
+                "raw-project-baseline-b.json",
+                "raw-project-baseline-outside.json",
+                "raw-project-remove-a.json",
+                "raw-project-remove-b.json",
+                "raw-project-remove-outside.json",
+                "raw-project-repeat-a.json",
+                "raw-project-repeat-b.json",
+                "raw-project-repeat-outside.json",
+                "raw-user-add-a.json",
+                "raw-user-add-b.json",
+                "raw-user-add-outside.json",
+                "raw-user-baseline-a.json",
+                "raw-user-baseline-b.json",
+                "raw-user-baseline-outside.json",
+                "raw-user-remove-a.json",
+                "raw-user-remove-b.json",
+                "raw-user-remove-outside.json",
+                "raw-user-repeat-a.json",
+                "raw-user-repeat-b.json",
+                "raw-user-repeat-outside.json"
+              ],
+              "trust": [
+                "a-remove.json",
+                "a-update.json",
+                "a.json",
+                "b-remove.json",
+                "b.json",
+                "c-remove.json",
+                "c-repeat.json",
+                "c-update.json",
+                "c.json",
+                "native-pi-project-evidence.json"
+              ]
+            }
+          }
+        ],
+        "independent_readback_confirmed": true,
+        "reviewed_by": [
+          "root",
+          "pm_pi_artifact_r31"
+        ]
+      },
+      "pm_pi_complete_union": {
+        "status": "pass",
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_event": "push",
+        "source_run_attempt": 1,
+        "complete_nine_host_union_qualified": true,
+        "package_manager_hosts": 6,
+        "pi_hosts": 3,
+        "original_jobs": [
+          141001562860,
+          141001563063,
+          141001562899,
+          141001562892,
+          141001563087,
+          141001563118,
+          141001563024,
+          141001563018,
+          141001562724
+        ],
+        "original_archive_ids": [
+          15269366742,
+          15268819426,
+          15268484070,
+          15268314313,
+          15268568742,
+          15268214337,
+          15270366757,
+          15269610125,
+          15270297879,
+          15270406990,
+          15270381516,
+          15269936365
+        ],
+        "audit_batches": [
+          {
+            "status": "passed",
+            "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "audit_commit": "05b832b5550c7574e216a087aada6789aecc5e2b",
+            "run_id": 46160522723,
+            "job_id": 141026600533,
+            "steps_success": 12,
+            "original_decoded_log": {
+              "sha256": "4ee296404dfe89d9e17785c3b797e52fff62dcc60a3179a416fc6faef0ce726d",
+              "bytes": 50557
+            },
+            "core_blobs": {
+              "pm": "91a5ea4e09df50879dea4fcb948970674a410f29",
+              "pi": "8d146d211fdc20c6f0be3e610a16d1fb2d89e528"
+            },
+            "wrapper_blobs": {
+              "pm": "608ef50842bce97b3305e3d7ced680f82ef869af",
+              "pi": "4ee9beeb23ebf37c0e8b0d89535f1bcd728d922e"
+            },
+            "receipts": [
+              {
+                "agreement_roots": 17,
+                "artifact_id": 15269366742,
+                "audit_kind": "independent artifact check only",
+                "boundaries": [
+                  "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+                  "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+                  "No authentication or model-call qualification."
+                ],
+                "canonical_required": 140,
+                "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "collection_commands": 6,
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "job_id": 141001562860,
+                "manifest_sha256": "c2f3b999f54abafebb9081886b0f1554c7811aad635c524af5c599e44b6afdd9",
+                "native_runtime_qualified": false,
+                "phases": 23,
+                "platform": {
+                  "architecture": "x86_64",
+                  "os": "Darwin"
+                },
+                "raw_pass": 463,
+                "raw_run": 463,
+                "run_id": 46152361142,
+                "status": "pass",
+                "stream_hashes": 46,
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+                "windows_held_readers": {
+                  "job_name": "package-manager (macos-15-intel)",
+                  "qualified_roots": [],
+                  "raw_pass": 0,
+                  "raw_run": 0,
+                  "raw_run_pass_verified": false,
+                  "required_roots": 0,
+                  "source_condition": "matrix.os == 'windows-2025'",
+                  "status": "not_applicable",
+                  "stream_bytes": 0,
+                  "stream_sha256": null
+                },
+                "zip_crc": "pass",
+                "zip_member_names": [
+                  "agreement-boundary.stderr",
+                  "agreement-boundary.stdout",
+                  "binary-collection-add.stderr",
+                  "binary-collection-add.stdout",
+                  "binary-collection-list.stderr",
+                  "binary-collection-list.stdout",
+                  "binary-collection-remove-collection-review.stderr",
+                  "binary-collection-remove-collection-review.stdout",
+                  "binary-collection-remove-collection-testing.stderr",
+                  "binary-collection-remove-collection-testing.stdout",
+                  "binary-collection-repeat.stderr",
+                  "binary-collection-repeat.stdout",
+                  "binary-collection-update.stderr",
+                  "binary-collection-update.stdout",
+                  "binary-empty-lock.stderr",
+                  "binary-empty-lock.stdout",
+                  "binary-empty-status.stderr",
+                  "binary-empty-status.stdout",
+                  "binary-empty-sync.stderr",
+                  "binary-empty-sync.stdout",
+                  "binary-help.stderr",
+                  "binary-help.stdout",
+                  "binary-init.stderr",
+                  "binary-init.stdout",
+                  "binary-install-first.stderr",
+                  "binary-install-first.stdout",
+                  "binary-install-info.stderr",
+                  "binary-install-info.stdout",
+                  "binary-install-remove.stderr",
+                  "binary-install-remove.stdout",
+                  "binary-install-repair.stderr",
+                  "binary-install-repair.stdout",
+                  "binary-install-repeat.stderr",
+                  "binary-install-repeat.stdout",
+                  "binary-malformed-package.stderr",
+                  "binary-malformed-package.stdout",
+                  "binary-missing-lock.stderr",
+                  "binary-missing-lock.stdout",
+                  "build.stderr",
+                  "build.stdout",
+                  "catalog.stderr",
+                  "catalog.stdout",
+                  "collections.stderr",
+                  "collections.stdout",
+                  "composition.stderr",
+                  "composition.stdout",
+                  "installations.stderr",
+                  "installations.stdout",
+                  "report.json"
+                ],
+                "zip_sha256": "2a1fba29f0695977ca2efcf722540b557067bf3ad26fc6cca62b87dfb66804f9",
+                "zip_size": 60938
+              },
+              {
+                "agreement_roots": 17,
+                "artifact_id": 15268819426,
+                "audit_kind": "independent artifact check only",
+                "boundaries": [
+                  "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+                  "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+                  "No authentication or model-call qualification."
+                ],
+                "canonical_required": 140,
+                "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "collection_commands": 6,
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "job_id": 141001563063,
+                "manifest_sha256": "d210f868b33a0aec2aa046d9fc3ac6c07c4fa2b4f7c3aa8789967ba3116492fb",
+                "native_runtime_qualified": false,
+                "phases": 23,
+                "platform": {
+                  "architecture": "ARM64",
+                  "os": "Windows"
+                },
+                "raw_pass": 463,
+                "raw_run": 463,
+                "run_id": 46152361142,
+                "status": "pass",
+                "stream_hashes": 46,
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+                "windows_held_readers": {
+                  "job_name": "package-manager (windows-11-arm)",
+                  "qualified_roots": [],
+                  "raw_pass": 0,
+                  "raw_run": 0,
+                  "raw_run_pass_verified": false,
+                  "required_roots": 0,
+                  "source_condition": "matrix.os == 'windows-2025'",
+                  "status": "not_applicable",
+                  "stream_bytes": 0,
+                  "stream_sha256": null
+                },
+                "zip_crc": "pass",
+                "zip_member_names": [
+                  "agreement-boundary.stderr",
+                  "agreement-boundary.stdout",
+                  "binary-collection-add.stderr",
+                  "binary-collection-add.stdout",
+                  "binary-collection-list.stderr",
+                  "binary-collection-list.stdout",
+                  "binary-collection-remove-collection-review.stderr",
+                  "binary-collection-remove-collection-review.stdout",
+                  "binary-collection-remove-collection-testing.stderr",
+                  "binary-collection-remove-collection-testing.stdout",
+                  "binary-collection-repeat.stderr",
+                  "binary-collection-repeat.stdout",
+                  "binary-collection-update.stderr",
+                  "binary-collection-update.stdout",
+                  "binary-empty-lock.stderr",
+                  "binary-empty-lock.stdout",
+                  "binary-empty-status.stderr",
+                  "binary-empty-status.stdout",
+                  "binary-empty-sync.stderr",
+                  "binary-empty-sync.stdout",
+                  "binary-help.stderr",
+                  "binary-help.stdout",
+                  "binary-init.stderr",
+                  "binary-init.stdout",
+                  "binary-install-first.stderr",
+                  "binary-install-first.stdout",
+                  "binary-install-info.stderr",
+                  "binary-install-info.stdout",
+                  "binary-install-remove.stderr",
+                  "binary-install-remove.stdout",
+                  "binary-install-repair.stderr",
+                  "binary-install-repair.stdout",
+                  "binary-install-repeat.stderr",
+                  "binary-install-repeat.stdout",
+                  "binary-malformed-package.stderr",
+                  "binary-malformed-package.stdout",
+                  "binary-missing-lock.stderr",
+                  "binary-missing-lock.stdout",
+                  "build.stderr",
+                  "build.stdout",
+                  "catalog.stderr",
+                  "catalog.stdout",
+                  "collections.stderr",
+                  "collections.stdout",
+                  "composition.stderr",
+                  "composition.stdout",
+                  "installations.stderr",
+                  "installations.stdout",
+                  "report.json"
+                ],
+                "zip_sha256": "c88cffe449763917d7c904a83e4261e489cd015f5cf218a9e182f9da6191a8e2",
+                "zip_size": 59621
+              },
+              {
+                "actual_steps_success": 13,
+                "archives": {
+                  "components": {
+                    "artifact_id": 15268484070,
+                    "bytes": 81920,
+                    "crc": "pass",
+                    "sha256": "6e966c108c3b2655e47f3a4510550c5f37a012b702bef08c7db49ed4411501ec"
+                  },
+                  "trust": {
+                    "artifact_id": 15268314313,
+                    "bytes": 2977,
+                    "crc": "pass",
+                    "sha256": "5764ad0a3cf6b88425d2556587b48e1a19b7ad8e480f2e51623719ea43b84993"
+                  }
+                },
+                "audit_kind": "independent paired-artifact check only",
+                "boundaries": [
+                  "Real pinned Pi MCP calls use a scripted local model provider.",
+                  "Non-raw trust/MCP/preservation/cleanup results follow executed pinned assertions and stages; original MCP/provider transcripts and complete filesystem snapshots are not uploaded.",
+                  "24 raw native inventory and seven public DTO response byte streams are independently decoded and hashed; repeat proof objects retain identical IID/state/binding/native tree/locks.",
+                  "Raw original serialized state bytes are not uploaded; state_sha256 cannot be recomputed from parsed JSON without assuming serialization.",
+                  "Tree identity is verified by the wrapper's pinned source checkout, not a native Pi report tree field.",
+                  "Native release archive and executable bytes are not uploaded; reported binary hashes are only cross-matched across retained release/inventory receipts."
+                ],
+                "component_stages": 9,
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "job_id": 141001562899,
+                "manifest_sha256": "d778f2103e3b328e111a3e0c28b866bed985f0ab95a7eb82470a8a0365cbfe42",
+                "mcp_tools_call_qualified": true,
+                "original_streams_verified": 31,
+                "raw_public_scopes": {
+                  "project": {
+                    "commands": 4,
+                    "native_inventories": 12,
+                    "removal": "pass",
+                    "repeat_identity": "pass"
+                  },
+                  "user": {
+                    "commands": 3,
+                    "native_inventories": 12,
+                    "removal": "pass",
+                    "repeat_identity": "pass"
+                  }
+                },
+                "real_model_qualified": false,
+                "run_id": 46152361238,
+                "status": "pass",
+                "target": "linux-amd64",
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+                "trust_stages": 14,
+                "vendor_auth_qualified": false,
+                "zip_member_names": {
+                  "components": [
+                    "pi-project-components-evidence.json",
+                    "pi-public-raw-project.json",
+                    "pi-public-raw-user.json",
+                    "raw-project-add-a.json",
+                    "raw-project-add-b.json",
+                    "raw-project-add-outside.json",
+                    "raw-project-baseline-a.json",
+                    "raw-project-baseline-b.json",
+                    "raw-project-baseline-outside.json",
+                    "raw-project-remove-a.json",
+                    "raw-project-remove-b.json",
+                    "raw-project-remove-outside.json",
+                    "raw-project-repeat-a.json",
+                    "raw-project-repeat-b.json",
+                    "raw-project-repeat-outside.json",
+                    "raw-user-add-a.json",
+                    "raw-user-add-b.json",
+                    "raw-user-add-outside.json",
+                    "raw-user-baseline-a.json",
+                    "raw-user-baseline-b.json",
+                    "raw-user-baseline-outside.json",
+                    "raw-user-remove-a.json",
+                    "raw-user-remove-b.json",
+                    "raw-user-remove-outside.json",
+                    "raw-user-repeat-a.json",
+                    "raw-user-repeat-b.json",
+                    "raw-user-repeat-outside.json"
+                  ],
+                  "trust": [
+                    "a-remove.json",
+                    "a-update.json",
+                    "a.json",
+                    "b-remove.json",
+                    "b.json",
+                    "c-remove.json",
+                    "c-repeat.json",
+                    "c-update.json",
+                    "c.json",
+                    "native-pi-project-evidence.json"
+                  ]
+                }
+              },
+              {
+                "actual_steps_success": 13,
+                "archives": {
+                  "components": {
+                    "artifact_id": 15268568742,
+                    "bytes": 82899,
+                    "crc": "pass",
+                    "sha256": "1e111c12d45a0f4c8d958f3ea4199653f63f31d517ba4b8eaf48b5fe57e7a8a4"
+                  },
+                  "trust": {
+                    "artifact_id": 15268214337,
+                    "bytes": 2958,
+                    "crc": "pass",
+                    "sha256": "8a5c2fe27050f8a6d1cd3cbbff636a7c4cd2ba7475df70f34032d19a596b985c"
+                  }
+                },
+                "audit_kind": "independent paired-artifact check only",
+                "boundaries": [
+                  "Real pinned Pi MCP calls use a scripted local model provider.",
+                  "Non-raw trust/MCP/preservation/cleanup results follow executed pinned assertions and stages; original MCP/provider transcripts and complete filesystem snapshots are not uploaded.",
+                  "24 raw native inventory and seven public DTO response byte streams are independently decoded and hashed; repeat proof objects retain identical IID/state/binding/native tree/locks.",
+                  "Raw original serialized state bytes are not uploaded; state_sha256 cannot be recomputed from parsed JSON without assuming serialization.",
+                  "Tree identity is verified by the wrapper's pinned source checkout, not a native Pi report tree field.",
+                  "Native release archive and executable bytes are not uploaded; reported binary hashes are only cross-matched across retained release/inventory receipts."
+                ],
+                "component_stages": 9,
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "job_id": 141001562892,
+                "manifest_sha256": "5e8d62dd28d25f3c491ab6d8db005fa3a985d154ec3501cc9eb9c708dce4a162",
+                "mcp_tools_call_qualified": true,
+                "original_streams_verified": 31,
+                "raw_public_scopes": {
+                  "project": {
+                    "commands": 4,
+                    "native_inventories": 12,
+                    "removal": "pass",
+                    "repeat_identity": "pass"
+                  },
+                  "user": {
+                    "commands": 3,
+                    "native_inventories": 12,
+                    "removal": "pass",
+                    "repeat_identity": "pass"
+                  }
+                },
+                "real_model_qualified": false,
+                "run_id": 46152361238,
+                "status": "pass",
+                "target": "windows-amd64",
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+                "trust_stages": 14,
+                "vendor_auth_qualified": false,
+                "zip_member_names": {
+                  "components": [
+                    "pi-project-components-evidence.json",
+                    "pi-public-raw-project.json",
+                    "pi-public-raw-user.json",
+                    "raw-project-add-a.json",
+                    "raw-project-add-b.json",
+                    "raw-project-add-outside.json",
+                    "raw-project-baseline-a.json",
+                    "raw-project-baseline-b.json",
+                    "raw-project-baseline-outside.json",
+                    "raw-project-remove-a.json",
+                    "raw-project-remove-b.json",
+                    "raw-project-remove-outside.json",
+                    "raw-project-repeat-a.json",
+                    "raw-project-repeat-b.json",
+                    "raw-project-repeat-outside.json",
+                    "raw-user-add-a.json",
+                    "raw-user-add-b.json",
+                    "raw-user-add-outside.json",
+                    "raw-user-baseline-a.json",
+                    "raw-user-baseline-b.json",
+                    "raw-user-baseline-outside.json",
+                    "raw-user-remove-a.json",
+                    "raw-user-remove-b.json",
+                    "raw-user-remove-outside.json",
+                    "raw-user-repeat-a.json",
+                    "raw-user-repeat-b.json",
+                    "raw-user-repeat-outside.json"
+                  ],
+                  "trust": [
+                    "a-remove.json",
+                    "a-update.json",
+                    "a.json",
+                    "b-remove.json",
+                    "b.json",
+                    "c-remove.json",
+                    "c-repeat.json",
+                    "c-update.json",
+                    "c.json",
+                    "native-pi-project-evidence.json"
+                  ]
+                }
+              }
+            ],
+            "independent_readback_confirmed": true,
+            "reviewed_by": [
+              "root",
+              "pm_pi_artifact_r31"
+            ]
+          },
+          {
+            "status": "pass",
+            "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "audit_commit": "ef874fa7bde884b98f34b9e26518c7c4a67a3507",
+            "run_id": 46163303264,
+            "job_id": 141035205917,
+            "steps_success": 13,
+            "original_decoded_log": {
+              "sha256": "1be7b2b1c949c12166a9d532c56b0b5e3edf4bb36ad60ee4653a1607528ec833",
+              "bytes": 55116
+            },
+            "core_blobs": {
+              "pm": "91a5ea4e09df50879dea4fcb948970674a410f29",
+              "pi": "8d146d211fdc20c6f0be3e610a16d1fb2d89e528"
+            },
+            "wrapper_blobs": {
+              "pm": "608ef50842bce97b3305e3d7ced680f82ef869af",
+              "pi": "4ee9beeb23ebf37c0e8b0d89535f1bcd728d922e"
+            },
+            "receipts": [
+              {
+                "agreement_roots": 17,
+                "artifact_id": 15270366757,
+                "audit_kind": "independent artifact check only",
+                "boundaries": [
+                  "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+                  "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+                  "No authentication or model-call qualification."
+                ],
+                "canonical_required": 140,
+                "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "collection_commands": 6,
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "job_id": 141001563087,
+                "manifest_sha256": "2ec3f09bd4b6ba2bd688ba0a2d4726fe94415fd5042997408375926a7a74db0e",
+                "native_runtime_qualified": false,
+                "phases": 23,
+                "platform": {
+                  "architecture": "x86_64",
+                  "os": "Linux"
+                },
+                "raw_pass": 463,
+                "raw_run": 463,
+                "run_id": 46152361142,
+                "status": "pass",
+                "stream_hashes": 46,
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+                "windows_held_readers": {
+                  "job_name": "package-manager (ubuntu-24.04)",
+                  "qualified_roots": [],
+                  "raw_pass": 0,
+                  "raw_run": 0,
+                  "raw_run_pass_verified": false,
+                  "required_roots": 0,
+                  "source_condition": "matrix.os == 'windows-2025'",
+                  "status": "not_applicable",
+                  "stream_bytes": 0,
+                  "stream_sha256": null
+                },
+                "zip_crc": "pass",
+                "zip_member_names": [
+                  "agreement-boundary.stderr",
+                  "agreement-boundary.stdout",
+                  "binary-collection-add.stderr",
+                  "binary-collection-add.stdout",
+                  "binary-collection-list.stderr",
+                  "binary-collection-list.stdout",
+                  "binary-collection-remove-collection-review.stderr",
+                  "binary-collection-remove-collection-review.stdout",
+                  "binary-collection-remove-collection-testing.stderr",
+                  "binary-collection-remove-collection-testing.stdout",
+                  "binary-collection-repeat.stderr",
+                  "binary-collection-repeat.stdout",
+                  "binary-collection-update.stderr",
+                  "binary-collection-update.stdout",
+                  "binary-empty-lock.stderr",
+                  "binary-empty-lock.stdout",
+                  "binary-empty-status.stderr",
+                  "binary-empty-status.stdout",
+                  "binary-empty-sync.stderr",
+                  "binary-empty-sync.stdout",
+                  "binary-help.stderr",
+                  "binary-help.stdout",
+                  "binary-init.stderr",
+                  "binary-init.stdout",
+                  "binary-install-first.stderr",
+                  "binary-install-first.stdout",
+                  "binary-install-info.stderr",
+                  "binary-install-info.stdout",
+                  "binary-install-remove.stderr",
+                  "binary-install-remove.stdout",
+                  "binary-install-repair.stderr",
+                  "binary-install-repair.stdout",
+                  "binary-install-repeat.stderr",
+                  "binary-install-repeat.stdout",
+                  "binary-malformed-package.stderr",
+                  "binary-malformed-package.stdout",
+                  "binary-missing-lock.stderr",
+                  "binary-missing-lock.stdout",
+                  "build.stderr",
+                  "build.stdout",
+                  "catalog.stderr",
+                  "catalog.stdout",
+                  "collections.stderr",
+                  "collections.stdout",
+                  "composition.stderr",
+                  "composition.stdout",
+                  "installations.stderr",
+                  "installations.stdout",
+                  "report.json"
+                ],
+                "zip_sha256": "d54248a7396d5b59a7d16d3e6e26df2ce8b6e7114d10bac07cd6d38816ddcdb5",
+                "zip_size": 63725
+              },
+              {
+                "agreement_roots": 17,
+                "artifact_id": 15269610125,
+                "audit_kind": "independent artifact check only",
+                "boundaries": [
+                  "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+                  "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+                  "No authentication or model-call qualification."
+                ],
+                "canonical_required": 140,
+                "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "collection_commands": 6,
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "job_id": 141001563118,
+                "manifest_sha256": "beb918b11c01eaf3f0bdeb8b1dcf034cb4e1a44a7ddbc2568b23ebb631f83154",
+                "native_runtime_qualified": false,
+                "phases": 23,
+                "platform": {
+                  "architecture": "aarch64",
+                  "os": "Linux"
+                },
+                "raw_pass": 463,
+                "raw_run": 463,
+                "run_id": 46152361142,
+                "status": "pass",
+                "stream_hashes": 46,
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+                "windows_held_readers": {
+                  "job_name": "package-manager (ubuntu-24.04-arm)",
+                  "qualified_roots": [],
+                  "raw_pass": 0,
+                  "raw_run": 0,
+                  "raw_run_pass_verified": false,
+                  "required_roots": 0,
+                  "source_condition": "matrix.os == 'windows-2025'",
+                  "status": "not_applicable",
+                  "stream_bytes": 0,
+                  "stream_sha256": null
+                },
+                "zip_crc": "pass",
+                "zip_member_names": [
+                  "agreement-boundary.stderr",
+                  "agreement-boundary.stdout",
+                  "binary-collection-add.stderr",
+                  "binary-collection-add.stdout",
+                  "binary-collection-list.stderr",
+                  "binary-collection-list.stdout",
+                  "binary-collection-remove-collection-review.stderr",
+                  "binary-collection-remove-collection-review.stdout",
+                  "binary-collection-remove-collection-testing.stderr",
+                  "binary-collection-remove-collection-testing.stdout",
+                  "binary-collection-repeat.stderr",
+                  "binary-collection-repeat.stdout",
+                  "binary-collection-update.stderr",
+                  "binary-collection-update.stdout",
+                  "binary-empty-lock.stderr",
+                  "binary-empty-lock.stdout",
+                  "binary-empty-status.stderr",
+                  "binary-empty-status.stdout",
+                  "binary-empty-sync.stderr",
+                  "binary-empty-sync.stdout",
+                  "binary-help.stderr",
+                  "binary-help.stdout",
+                  "binary-init.stderr",
+                  "binary-init.stdout",
+                  "binary-install-first.stderr",
+                  "binary-install-first.stdout",
+                  "binary-install-info.stderr",
+                  "binary-install-info.stdout",
+                  "binary-install-remove.stderr",
+                  "binary-install-remove.stdout",
+                  "binary-install-repair.stderr",
+                  "binary-install-repair.stdout",
+                  "binary-install-repeat.stderr",
+                  "binary-install-repeat.stdout",
+                  "binary-malformed-package.stderr",
+                  "binary-malformed-package.stdout",
+                  "binary-missing-lock.stderr",
+                  "binary-missing-lock.stdout",
+                  "build.stderr",
+                  "build.stdout",
+                  "catalog.stderr",
+                  "catalog.stdout",
+                  "collections.stderr",
+                  "collections.stdout",
+                  "composition.stderr",
+                  "composition.stdout",
+                  "installations.stderr",
+                  "installations.stdout",
+                  "report.json"
+                ],
+                "zip_sha256": "53bff35276fed5032bfb7dad7c25caaaf79c7d3eaa589de38c24aefbe680eee4",
+                "zip_size": 63291
+              },
+              {
+                "agreement_roots": 17,
+                "artifact_id": 15270297879,
+                "audit_kind": "independent artifact check only",
+                "boundaries": [
+                  "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+                  "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+                  "No authentication or model-call qualification."
+                ],
+                "canonical_required": 140,
+                "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "collection_commands": 6,
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "job_id": 141001563024,
+                "manifest_sha256": "b8c409d6455b767a350a431af9eed9d8f9141578e069b6a325a083cbfafa3ba2",
+                "native_runtime_qualified": false,
+                "phases": 23,
+                "platform": {
+                  "architecture": "arm64",
+                  "os": "Darwin"
+                },
+                "raw_pass": 463,
+                "raw_run": 463,
+                "run_id": 46152361142,
+                "status": "pass",
+                "stream_hashes": 46,
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+                "windows_held_readers": {
+                  "job_name": "package-manager (macos-15)",
+                  "qualified_roots": [],
+                  "raw_pass": 0,
+                  "raw_run": 0,
+                  "raw_run_pass_verified": false,
+                  "required_roots": 0,
+                  "source_condition": "matrix.os == 'windows-2025'",
+                  "status": "not_applicable",
+                  "stream_bytes": 0,
+                  "stream_sha256": null
+                },
+                "zip_crc": "pass",
+                "zip_member_names": [
+                  "agreement-boundary.stderr",
+                  "agreement-boundary.stdout",
+                  "binary-collection-add.stderr",
+                  "binary-collection-add.stdout",
+                  "binary-collection-list.stderr",
+                  "binary-collection-list.stdout",
+                  "binary-collection-remove-collection-review.stderr",
+                  "binary-collection-remove-collection-review.stdout",
+                  "binary-collection-remove-collection-testing.stderr",
+                  "binary-collection-remove-collection-testing.stdout",
+                  "binary-collection-repeat.stderr",
+                  "binary-collection-repeat.stdout",
+                  "binary-collection-update.stderr",
+                  "binary-collection-update.stdout",
+                  "binary-empty-lock.stderr",
+                  "binary-empty-lock.stdout",
+                  "binary-empty-status.stderr",
+                  "binary-empty-status.stdout",
+                  "binary-empty-sync.stderr",
+                  "binary-empty-sync.stdout",
+                  "binary-help.stderr",
+                  "binary-help.stdout",
+                  "binary-init.stderr",
+                  "binary-init.stdout",
+                  "binary-install-first.stderr",
+                  "binary-install-first.stdout",
+                  "binary-install-info.stderr",
+                  "binary-install-info.stdout",
+                  "binary-install-remove.stderr",
+                  "binary-install-remove.stdout",
+                  "binary-install-repair.stderr",
+                  "binary-install-repair.stdout",
+                  "binary-install-repeat.stderr",
+                  "binary-install-repeat.stdout",
+                  "binary-malformed-package.stderr",
+                  "binary-malformed-package.stdout",
+                  "binary-missing-lock.stderr",
+                  "binary-missing-lock.stdout",
+                  "build.stderr",
+                  "build.stdout",
+                  "catalog.stderr",
+                  "catalog.stdout",
+                  "collections.stderr",
+                  "collections.stdout",
+                  "composition.stderr",
+                  "composition.stdout",
+                  "installations.stderr",
+                  "installations.stdout",
+                  "report.json"
+                ],
+                "zip_sha256": "8423d078c1a86fdf14a726aed709bdc8e81fca12c4418594c89daee9501585ca",
+                "zip_size": 60499
+              },
+              {
+                "agreement_roots": 17,
+                "artifact_id": 15270406990,
+                "audit_kind": "independent artifact check only",
+                "boundaries": [
+                  "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+                  "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+                  "No authentication or model-call qualification."
+                ],
+                "canonical_required": 140,
+                "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "collection_commands": 6,
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "job_id": 141001563018,
+                "manifest_sha256": "bbc4b559bb003f19ac9634ffb7b1e4e0080ceae75fd0813e38997e5feced360f",
+                "native_runtime_qualified": false,
+                "phases": 23,
+                "platform": {
+                  "architecture": "AMD64",
+                  "os": "Windows"
+                },
+                "raw_pass": 463,
+                "raw_run": 463,
+                "run_id": 46152361142,
+                "status": "pass",
+                "stream_hashes": 46,
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+                "windows_held_readers": {
+                  "job_name": "package-manager (windows-2025)",
+                  "qualified_roots": [
+                    "TestAdmittedWindowsReaderPreservesDeleteSharing",
+                    "TestAdmittedWindowsReaderUnicodeLongPath",
+                    "TestDependencyAgreementWindowsHeldReaderAllowsAtomicPublication",
+                    "TestWindowsRegularReadAvailabilityBeforeTypeAdmission",
+                    "TestWindowsRegularReadDedupAndUnsafeAttributes",
+                    "TestWindowsRegularReadPathPreservesNamespaces"
+                  ],
+                  "raw_pass": 24,
+                  "raw_run": 24,
+                  "raw_run_pass_verified": true,
+                  "required_roots": 6,
+                  "source_condition": "matrix.os == 'windows-2025'",
+                  "status": "qualified",
+                  "stream_bytes": 26542,
+                  "stream_sha256": "1ad4e800bc28c90eb23de959c7665b4fb424fe4ba1c0b1b752df17d759c9de08"
+                },
+                "zip_crc": "pass",
+                "zip_member_names": [
+                  "agreement-boundary.stderr",
+                  "agreement-boundary.stdout",
+                  "binary-collection-add.stderr",
+                  "binary-collection-add.stdout",
+                  "binary-collection-list.stderr",
+                  "binary-collection-list.stdout",
+                  "binary-collection-remove-collection-review.stderr",
+                  "binary-collection-remove-collection-review.stdout",
+                  "binary-collection-remove-collection-testing.stderr",
+                  "binary-collection-remove-collection-testing.stdout",
+                  "binary-collection-repeat.stderr",
+                  "binary-collection-repeat.stdout",
+                  "binary-collection-update.stderr",
+                  "binary-collection-update.stdout",
+                  "binary-empty-lock.stderr",
+                  "binary-empty-lock.stdout",
+                  "binary-empty-status.stderr",
+                  "binary-empty-status.stdout",
+                  "binary-empty-sync.stderr",
+                  "binary-empty-sync.stdout",
+                  "binary-help.stderr",
+                  "binary-help.stdout",
+                  "binary-init.stderr",
+                  "binary-init.stdout",
+                  "binary-install-first.stderr",
+                  "binary-install-first.stdout",
+                  "binary-install-info.stderr",
+                  "binary-install-info.stdout",
+                  "binary-install-remove.stderr",
+                  "binary-install-remove.stdout",
+                  "binary-install-repair.stderr",
+                  "binary-install-repair.stdout",
+                  "binary-install-repeat.stderr",
+                  "binary-install-repeat.stdout",
+                  "binary-malformed-package.stderr",
+                  "binary-malformed-package.stdout",
+                  "binary-missing-lock.stderr",
+                  "binary-missing-lock.stdout",
+                  "build.stderr",
+                  "build.stdout",
+                  "catalog.stderr",
+                  "catalog.stdout",
+                  "collections.stderr",
+                  "collections.stdout",
+                  "composition.stderr",
+                  "composition.stdout",
+                  "installations.stderr",
+                  "installations.stdout",
+                  "report.json",
+                  "windows-readers.stdout"
+                ],
+                "zip_sha256": "38423eec363e08f7761b5a7d8716fbe1ab89c06a4f9de3e5b34d665b9efdcaeb",
+                "zip_size": 60784
+              },
+              {
+                "actual_steps_success": 13,
+                "archives": {
+                  "components": {
+                    "artifact_id": 15270381516,
+                    "bytes": 81242,
+                    "crc": "pass",
+                    "sha256": "12d7d83d3969bf3f772323f8ba1c5ad5f5f8283808a9425a0bed44e98a70bb11"
+                  },
+                  "trust": {
+                    "artifact_id": 15269936365,
+                    "bytes": 2982,
+                    "crc": "pass",
+                    "sha256": "f81b189237c5bb0d1cac214138600a68206f8b706308607c905c32ee22d9b816"
+                  }
+                },
+                "audit_kind": "independent paired-artifact check only",
+                "boundaries": [
+                  "Real pinned Pi MCP calls use a scripted local model provider.",
+                  "Non-raw trust/MCP/preservation/cleanup results follow executed pinned assertions and stages; original MCP/provider transcripts and complete filesystem snapshots are not uploaded.",
+                  "24 raw native inventory and seven public DTO response byte streams are independently decoded and hashed; repeat proof objects retain identical IID/state/binding/native tree/locks.",
+                  "Raw original serialized state bytes are not uploaded; state_sha256 cannot be recomputed from parsed JSON without assuming serialization.",
+                  "Tree identity is verified by the wrapper's pinned source checkout, not a native Pi report tree field.",
+                  "Native release archive and executable bytes are not uploaded; reported binary hashes are only cross-matched across retained release/inventory receipts."
+                ],
+                "component_stages": 9,
+                "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+                "job_id": 141001562724,
+                "manifest_sha256": "286d39c1ca6664c8f1310d24f9ddff8504621c5cd01ea4c84b61dd60919accdb",
+                "mcp_tools_call_qualified": true,
+                "original_streams_verified": 31,
+                "raw_public_scopes": {
+                  "project": {
+                    "commands": 4,
+                    "native_inventories": 12,
+                    "removal": "pass",
+                    "repeat_identity": "pass"
+                  },
+                  "user": {
+                    "commands": 3,
+                    "native_inventories": 12,
+                    "removal": "pass",
+                    "repeat_identity": "pass"
+                  }
+                },
+                "real_model_qualified": false,
+                "run_id": 46152361238,
+                "status": "pass",
+                "target": "darwin-arm64",
+                "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+                "trust_stages": 14,
+                "vendor_auth_qualified": false,
+                "zip_member_names": {
+                  "components": [
+                    "pi-project-components-evidence.json",
+                    "pi-public-raw-project.json",
+                    "pi-public-raw-user.json",
+                    "raw-project-add-a.json",
+                    "raw-project-add-b.json",
+                    "raw-project-add-outside.json",
+                    "raw-project-baseline-a.json",
+                    "raw-project-baseline-b.json",
+                    "raw-project-baseline-outside.json",
+                    "raw-project-remove-a.json",
+                    "raw-project-remove-b.json",
+                    "raw-project-remove-outside.json",
+                    "raw-project-repeat-a.json",
+                    "raw-project-repeat-b.json",
+                    "raw-project-repeat-outside.json",
+                    "raw-user-add-a.json",
+                    "raw-user-add-b.json",
+                    "raw-user-add-outside.json",
+                    "raw-user-baseline-a.json",
+                    "raw-user-baseline-b.json",
+                    "raw-user-baseline-outside.json",
+                    "raw-user-remove-a.json",
+                    "raw-user-remove-b.json",
+                    "raw-user-remove-outside.json",
+                    "raw-user-repeat-a.json",
+                    "raw-user-repeat-b.json",
+                    "raw-user-repeat-outside.json"
+                  ],
+                  "trust": [
+                    "a-remove.json",
+                    "a-update.json",
+                    "a.json",
+                    "b-remove.json",
+                    "b.json",
+                    "c-remove.json",
+                    "c-repeat.json",
+                    "c-update.json",
+                    "c.json",
+                    "native-pi-project-evidence.json"
+                  ]
+                }
+              }
+            ],
+            "independent_readback_confirmed": true,
+            "reviewed_by": [
+              "root",
+              "pm_pi_artifact_r31"
+            ]
+          }
+        ],
+        "independent_readback_confirmed": true,
+        "boundaries": [
+          "Actual merged-source receipts only; no final-PR result is transferred.",
+          "PM full original filesystem snapshots are not retained, collection exercise is not vendor-native runtime qualification.",
+          "Pi MCP calls use a scripted local provider; real model and vendor authentication remain unqualified."
+        ]
+      },
+      "required_main": {
+        "status": "success",
+        "run_id": 46152361212,
+        "job_id": 141001563262,
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "event": "push",
+        "run_attempt": 1,
+        "workflow_blob": "607df22aaa759de559076c3c5ab6fe4f72a8e6f0",
+        "steps_success": 17,
+        "original_decoded_log": {
+          "sha256": "d9b32287ebab4b9e0f8fec2d7a4bc0c051daa34978ca73f984c3bc5cd5d94368",
+          "bytes": 601820
+        },
+        "toolchains": {
+          "go": "go1.26.11 linux/amd64",
+          "cgo_enabled": 1,
+          "go_toolchain": "local",
+          "node": "22.21.1"
+        },
+        "go": {
+          "package_pass_invocations": 178,
+          "unique_packages": 177,
+          "cached_packages": 0,
+          "failed_packages": 0,
+          "no_test_packages": 34,
+          "workspace_commands": [
+            "go test -count=1 -timeout=20m ./...",
+            "go test -count=1 -timeout=20m ./cli/...",
+            "go test -count=1 -timeout=20m ./install/integrationctl/...",
+            "cd install/integrationctl/agentplugins && go test -count=1 -timeout=20m ./...",
+            "go test -count=1 -timeout=20m ./plugininstall/...",
+            "go test -count=1 -timeout=20m ./sdk/..."
+          ],
+          "individual_test_counts_available": false
+        },
+        "javascript": {
+          "attempted": 1237,
+          "passed": 1231,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 6,
+          "todo": 0,
+          "duration_ms": 504694.825297,
+          "skip_records": [
+            "ok 523 - detached package execution sentinel # SKIP only asserted by the detached staged-package subprocess",
+            "ok 543 - actual controlled Linux pair: offline verification, engine reports, frozen journeys and negative proof # SKIP",
+            "ok 654 - C1 packPackage real offline packs: both forms/products, same receipts, rejection before completion # SKIP",
+            "ok 885 - NATIVE opt-in: exact two Linux tarballs, five accepted template lanes and complete release journeys # SKIP",
+            "ok 939 - PUBLIC NATIVE: exact integrated packs, both actual bins, static parity and lifecycle # SKIP coordinator-gated: set UAP_PUBLIC_AUTHORING_NATIVE_CONFIG to run",
+            "ok 1031 - staged package tests are hermetic to repository layout and caller cwd # SKIP"
+          ]
+        },
+        "conformance": {
+          "repository": "Booyaka101/agent-plugins-conformance-kit",
+          "commit": "4d163c6281a9b4929f482f387efe340b4dc175a1",
+          "fixtures": 133,
+          "rules": 89,
+          "passed": 133,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "warnings": 0,
+          "core": 125,
+          "disputed": 4,
+          "regressions": 4,
+          "mode": "strict-reporting"
+        },
+        "additional_steps": [
+          "Plugin Manifest Workflow",
+          "generated artifacts/version sync/removed-contract boundary",
+          "vet all six workspace modules"
+        ],
+        "whole_workflow": {
+          "status": "success",
+          "successful_jobs": 9,
+          "skipped_jobs": [
+            {
+              "job_id": 141001564197,
+              "name": "changes",
+              "reason": "PR-only classifier; actual event is push"
+            }
+          ],
+          "jobs": [
+            {
+              "job_id": 141001563262,
+              "name": "test",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "job_id": 141001563326,
+              "name": "staged-hermetic",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "job_id": 141001563407,
+              "name": "lint / install/integrationctl",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "job_id": 141001563425,
+              "name": "management-sdk / qualify (windows-2025)",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "job_id": 141001563437,
+              "name": "lint / install/integrationctl/agentplugins",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "job_id": 141001563442,
+              "name": "lint / root",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "job_id": 141001563445,
+              "name": "lint / cli",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "job_id": 141001563453,
+              "name": "management-sdk / qualify (macos-15)",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "job_id": 141001563482,
+              "name": "management-sdk / qualify (ubuntu-24.04)",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "job_id": 141001564197,
+              "name": "changes",
+              "status": "completed",
+              "conclusion": "skipped"
+            }
+          ]
+        },
+        "independent_readback_confirmed": true,
+        "reviewed_by": [
+          "root",
+          "ci_r21"
+        ],
+        "boundaries": [
+          "Go nonverbose output qualifies package invocations, not an enumerated individual test inventory.",
+          "Six JavaScript conditional skips retain their literal records and carry no execution credit.",
+          "No original conformance JSON or executable byte archive audit is asserted."
+        ]
+      },
+      "govuln_first_three": {
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "event": "push",
+        "run_attempt": 1,
+        "run_id": 46152361073,
+        "workflow_blob": "8a8c2c24f61cd8ed9b5cb82a3e56c90222d0648b",
+        "qualified_by": "r31_fixture_fix original logs and source identity",
+        "jobs": [
+          {
+            "job_id": 141001562522,
+            "module": "root",
+            "log_bytes": 18165,
+            "log_sha256": "d24453454d5941c0da50b583e1926433f2f4178573f70fe5cce21be31d32dd23",
+            "status": "success",
+            "steps_success": 7,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "command": "go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./...",
+            "literal_result": "No vulnerabilities found."
+          },
+          {
+            "job_id": 141001562521,
+            "module": "install/integrationctl/agentplugins",
+            "log_bytes": 18172,
+            "log_sha256": "295c5d0a979d15f32b24057e705900b0374a0e60f5b09be78fed0c3b4e3a5449",
+            "status": "success",
+            "steps_success": 7,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "command": "go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./...",
+            "literal_result": "No vulnerabilities found."
+          },
+          {
+            "job_id": 141001562513,
+            "module": "install/integrationctl",
+            "log_bytes": 18175,
+            "log_sha256": "b36f50fae4df0af2982dbec81a07dc92f9ff151bc0a2cf71afb3886ea71a63ae",
+            "status": "success",
+            "steps_success": 7,
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "command": "go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./...",
+            "literal_result": "No vulnerabilities found."
+          }
+        ],
+        "scope": "Executed module vulnerability analysis; not native/test/archive qualification."
       }
     },
-    "qualification": "Incomplete; original automatic Marketing push cancelled with zero jobs; exact-source replay queued; remaining applicable runtime and archive gates pending",
+    "qualification": "Incomplete; Required and PM6/Pi3 archives passed on actual merged source. Original automatic Marketing had zero-job cancellation; exact-source replay and remaining applicable push gates are pending. Final-PR Gemini Skill failure remains separately open.",
     "marketing_audit_preparation": {
       "state": "root and independent review passed; no actual runtime/archive credit",
       "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
@@ -13695,8 +17722,8 @@
       }
     ],
     "checkpoint": {
-      "path": ".github/uap1130-evidence/merged-ee6d-checkpoint.json",
-      "recorded_from_audit_branch_parent": "68b7d0f97b4d09f83e27f8d209152020746572be"
+      "commit": "ef874fa7bde884b98f34b9e26518c7c4a67a3507",
+      "path": ".github/uap1130-evidence/merged-ee6d-checkpoint.json"
     },
     "expected_skipped_jobs": [
       {
@@ -13753,22 +17780,19 @@
       }
     ],
     "latest_counts": {
-      "at": "2026-11-28T15:52:15Z",
-      "source": "ci_r21 authenticated full immutable-source scan",
-      "success": 45,
+      "at": "2026-11-28T16:17:31Z",
+      "source": "ci_r21 authenticated immutable-source scan",
+      "success": 52,
       "skipped": 5,
-      "queued": 13,
-      "running": 4,
+      "queued": 10,
+      "running": 0,
       "failure": 0,
       "job_cancelled": 0,
-      "timed_out": 0,
-      "action_required": 0,
-      "unknown": 0,
       "run_count": 24,
-      "workflow_success": 16,
+      "workflow_success": 18,
       "workflow_queued": 4,
       "workflow_pending": 1,
-      "workflow_running": 2,
+      "workflow_running": 0,
       "workflow_cancelled": 1,
       "workflow_cancelled_zero_jobs": [
         46152361079

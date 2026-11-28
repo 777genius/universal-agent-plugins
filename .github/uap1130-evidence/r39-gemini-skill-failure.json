@@ -1,0 +1,357 @@
+{
+  "status": "failure_unqualified",
+  "run_id": 46139633123,
+  "job_id": 140989204761,
+  "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+  "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+  "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+  "event": "pull_request",
+  "run_attempt": 1,
+  "target": "gemini",
+  "kind": "skill",
+  "client_version": "0.66.0",
+  "workflow_blob": "f1cec48991179933910e026195372ab8c5a0d5e8",
+  "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+  "observer_blob": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+  "original_decoded_log": {
+    "sha256": "8df43689395456d56de1106f23e9b3355ace008e6574b538e98edacf8d9300c9",
+    "bytes": 54861
+  },
+  "attempted": 30,
+  "native_pass": 29,
+  "verified_negative": 0,
+  "failed_indices": [
+    19
+  ],
+  "failed_cases": [
+    {
+      "target": "gemini",
+      "kind": "skill",
+      "index": 19,
+      "status": "repeat-add-unqualified",
+      "public_skill_ready": {
+        "after-add": true,
+        "repeat-add": true
+      },
+      "repeat_native_unchanged": false,
+      "repeat_native_runtime_only": false,
+      "repeat_native_changes": {
+        "total": 7,
+        "omitted": 0,
+        "entries": [
+          {
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-2-skills-l.jsonl",
+            "path_truncated": false,
+            "before": null,
+            "after": "0f77f4997448575308f213ab945f859183e3b783545c6dbaf7da834efb2f4d86"
+          },
+          {
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-1-skills-l.jsonl",
+            "path_truncated": false,
+            "before": null,
+            "after": "eb26dd17ade77ea4160566d52d928712e0a72cdd2d3d0b8b6eb418f2f6fafc36"
+          },
+          {
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-2-skills-l.jsonl",
+            "path_truncated": false,
+            "before": null,
+            "after": "2563c93b2df47a1b65c5a29c2713986181e86534593d3c5583e66a71cfc681c4"
+          },
+          {
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-3-skills-l.jsonl",
+            "path_truncated": false,
+            "before": null,
+            "after": "e0af11b8aff13035c58a310f8a11a1dcc79de6818d4853645090439d9e17eee9"
+          },
+          {
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-4-skills-l.jsonl",
+            "path_truncated": false,
+            "before": null,
+            "after": "c42b3129d7618ed5eb20a1330e6ee6b648036b2671df65fd4dccd67b384324d7"
+          },
+          {
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-skills-l.jsonl",
+            "path_truncated": false,
+            "before": null,
+            "after": "0d6102688b137e3445ade8dbf1a37186821aa885d6c55257e7be97f63c1f3daa"
+          },
+          {
+            "path": "directory:.gemini/projects.json.lock",
+            "path_truncated": false,
+            "before": null,
+            "after": "16877:2049:4751983"
+          }
+        ]
+      },
+      "repeat_native_phases": [
+        {
+          "phase": "after-public-repeat-add",
+          "total": 7,
+          "omitted": 0,
+          "entries": [
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-2-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "0f77f4997448575308f213ab945f859183e3b783545c6dbaf7da834efb2f4d86"
+            },
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-1-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "eb26dd17ade77ea4160566d52d928712e0a72cdd2d3d0b8b6eb418f2f6fafc36"
+            },
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-2-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "2563c93b2df47a1b65c5a29c2713986181e86534593d3c5583e66a71cfc681c4"
+            },
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-3-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "e0af11b8aff13035c58a310f8a11a1dcc79de6818d4853645090439d9e17eee9"
+            },
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-4-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "c42b3129d7618ed5eb20a1330e6ee6b648036b2671df65fd4dccd67b384324d7"
+            },
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "0d6102688b137e3445ade8dbf1a37186821aa885d6c55257e7be97f63c1f3daa"
+            },
+            {
+              "path": "directory:.gemini/projects.json.lock",
+              "path_truncated": false,
+              "before": null,
+              "after": "16877:2049:4751983"
+            }
+          ]
+        },
+        {
+          "phase": "after-public-repeat-list",
+          "total": 7,
+          "omitted": 0,
+          "entries": [
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-2-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "0f77f4997448575308f213ab945f859183e3b783545c6dbaf7da834efb2f4d86"
+            },
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-1-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "eb26dd17ade77ea4160566d52d928712e0a72cdd2d3d0b8b6eb418f2f6fafc36"
+            },
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-2-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "2563c93b2df47a1b65c5a29c2713986181e86534593d3c5583e66a71cfc681c4"
+            },
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-3-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "e0af11b8aff13035c58a310f8a11a1dcc79de6818d4853645090439d9e17eee9"
+            },
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-4-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "c42b3129d7618ed5eb20a1330e6ee6b648036b2671df65fd4dccd67b384324d7"
+            },
+            {
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-skills-l.jsonl",
+              "path_truncated": false,
+              "before": null,
+              "after": "0d6102688b137e3445ade8dbf1a37186821aa885d6c55257e7be97f63c1f3daa"
+            },
+            {
+              "path": "directory:.gemini/projects.json.lock",
+              "path_truncated": false,
+              "before": null,
+              "after": "16877:2049:4751983"
+            }
+          ]
+        }
+      ],
+      "repeat_verified": false,
+      "removal_verified": true,
+      "sentinels_preserved": true,
+      "public_target_states": {
+        "after-add": {
+          "status": "observed",
+          "selected_installations": 1,
+          "selected_bindings": 1,
+          "invalid_rows": 0,
+          "states": [
+            {
+              "materialization": "materialized",
+              "activation": "active",
+              "authentication": "not_required",
+              "policy": "allowed",
+              "verification": "installation_verified"
+            }
+          ],
+          "truncated": false
+        },
+        "repeat-add": {
+          "status": "observed",
+          "selected_installations": 1,
+          "selected_bindings": 1,
+          "invalid_rows": 0,
+          "states": [
+            {
+              "materialization": "materialized",
+              "activation": "active",
+              "authentication": "not_required",
+              "policy": "allowed",
+              "verification": "installation_verified"
+            }
+          ],
+          "truncated": false
+        },
+        "after-remove": {
+          "status": "observed",
+          "selected_installations": 0,
+          "selected_bindings": 0,
+          "invalid_rows": 0,
+          "states": [],
+          "truncated": false
+        }
+      },
+      "gemini_runtime_proof": {
+        "status": "unqualified",
+        "reason": "Gemini runtime delta is outside exact list-session files",
+        "phases": [],
+        "phases_truncated": false,
+        "baseline": {
+          "bytes": 716,
+          "records": 3,
+          "started": "2026-11-28T16:02:55.793065+00:00",
+          "finished": "2026-11-28T16:02:57.415088+00:00"
+        },
+        "failure_facts": null
+      },
+      "observation": {
+        "kiro_prepared_lifecycle_verified": false,
+        "repeat_verified": false,
+        "removal_verified": true,
+        "sentinels_preserved": true,
+        "failed_install_registered": false,
+        "failed_install_residue": false,
+        "install": {
+          "exit_code": 0,
+          "timeout": false
+        },
+        "list": {
+          "exit_code": 0,
+          "timeout": false
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install native Codex sandbox prerequisite",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Install real native client binary, no login or model call",
+      "conclusion": "success"
+    },
+    {
+      "name": "Build PR source CLI with current signed Registry eligibility version",
+      "conclusion": "success"
+    },
+    {
+      "name": "Attempt all 30 independent pinned sources in isolated profiles",
+      "conclusion": "failure"
+    },
+    {
+      "name": "Verify the audited Cline version matches this workflow pin",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Upload all per-source installation outcomes (even on failures)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "artifact": {
+    "id": 15270740875,
+    "name": "live-install-full-gemini-skill",
+    "size": 36692,
+    "sha256": "e86d7bf76ec9093a62072e3201dcceee0564e1bf58f67f70241804b6f13c4e30",
+    "expired": false
+  },
+  "archive_bytes_qualified": false,
+  "independent_readback_confirmed": true,
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix",
+    "pm_pi_artifact_r31"
+  ],
+  "diagnosis": {
+    "observed": "New projects.json.lock directory first appears during public repeat and survives both repeat snapshots, alongside six new session JSONL files.",
+    "canonical_observer": "Baseline-only lease admission and final-absence guard correctly reject unproven later custody. A late-admission exception alone would not prove final cleanup.",
+    "cause_proven": false,
+    "product_failure_proven": false,
+    "upstream_primary_source": "google-gemini/gemini-cli@970413207732f5d4d8c50540c7fc359c44fdaaf2",
+    "upstream_registry_blob": "88c49ac3afd767e09c3e33949b25508ad3b80aac",
+    "upstream_observation": "Primary skills/list path awaits ProjectRegistry getShortId and release; forced-exit acquisition race is a hypothesis, not the established cause.",
+    "next": "Read exact failed original archive and correlate native/public command lifecycle before preparing a narrowly validated fix.",
+    "constraints": [
+      "Do not ignore or delete the registry lock.",
+      "Do not relax final absence or original preservation assertions.",
+      "Do not relabel the original failed job as PASS."
+    ]
+  }
+}

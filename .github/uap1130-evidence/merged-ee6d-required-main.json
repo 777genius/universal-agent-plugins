@@ -1,0 +1,158 @@
+{
+  "status": "success",
+  "run_id": 46152361212,
+  "job_id": 141001563262,
+  "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "event": "push",
+  "run_attempt": 1,
+  "workflow_blob": "607df22aaa759de559076c3c5ab6fe4f72a8e6f0",
+  "steps_success": 17,
+  "original_decoded_log": {
+    "sha256": "d9b32287ebab4b9e0f8fec2d7a4bc0c051daa34978ca73f984c3bc5cd5d94368",
+    "bytes": 601820
+  },
+  "toolchains": {
+    "go": "go1.26.11 linux/amd64",
+    "cgo_enabled": 1,
+    "go_toolchain": "local",
+    "node": "22.21.1"
+  },
+  "go": {
+    "package_pass_invocations": 178,
+    "unique_packages": 177,
+    "cached_packages": 0,
+    "failed_packages": 0,
+    "no_test_packages": 34,
+    "workspace_commands": [
+      "go test -count=1 -timeout=20m ./...",
+      "go test -count=1 -timeout=20m ./cli/...",
+      "go test -count=1 -timeout=20m ./install/integrationctl/...",
+      "cd install/integrationctl/agentplugins && go test -count=1 -timeout=20m ./...",
+      "go test -count=1 -timeout=20m ./plugininstall/...",
+      "go test -count=1 -timeout=20m ./sdk/..."
+    ],
+    "individual_test_counts_available": false
+  },
+  "javascript": {
+    "attempted": 1237,
+    "passed": 1231,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 6,
+    "todo": 0,
+    "duration_ms": 504694.825297,
+    "skip_records": [
+      "ok 523 - detached package execution sentinel # SKIP only asserted by the detached staged-package subprocess",
+      "ok 543 - actual controlled Linux pair: offline verification, engine reports, frozen journeys and negative proof # SKIP",
+      "ok 654 - C1 packPackage real offline packs: both forms/products, same receipts, rejection before completion # SKIP",
+      "ok 885 - NATIVE opt-in: exact two Linux tarballs, five accepted template lanes and complete release journeys # SKIP",
+      "ok 939 - PUBLIC NATIVE: exact integrated packs, both actual bins, static parity and lifecycle # SKIP coordinator-gated: set UAP_PUBLIC_AUTHORING_NATIVE_CONFIG to run",
+      "ok 1031 - staged package tests are hermetic to repository layout and caller cwd # SKIP"
+    ]
+  },
+  "conformance": {
+    "repository": "Booyaka101/agent-plugins-conformance-kit",
+    "commit": "4d163c6281a9b4929f482f387efe340b4dc175a1",
+    "fixtures": 133,
+    "rules": 89,
+    "passed": 133,
+    "failed": 0,
+    "error": 0,
+    "skipped": 0,
+    "warnings": 0,
+    "core": 125,
+    "disputed": 4,
+    "regressions": 4,
+    "mode": "strict-reporting"
+  },
+  "additional_steps": [
+    "Plugin Manifest Workflow",
+    "generated artifacts/version sync/removed-contract boundary",
+    "vet all six workspace modules"
+  ],
+  "whole_workflow": {
+    "status": "success",
+    "successful_jobs": 9,
+    "skipped_jobs": [
+      {
+        "job_id": 141001564197,
+        "name": "changes",
+        "reason": "PR-only classifier; actual event is push"
+      }
+    ],
+    "jobs": [
+      {
+        "job_id": 141001563262,
+        "name": "test",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "job_id": 141001563326,
+        "name": "staged-hermetic",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "job_id": 141001563407,
+        "name": "lint / install/integrationctl",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "job_id": 141001563425,
+        "name": "management-sdk / qualify (windows-2025)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "job_id": 141001563437,
+        "name": "lint / install/integrationctl/agentplugins",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "job_id": 141001563442,
+        "name": "lint / root",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "job_id": 141001563445,
+        "name": "lint / cli",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "job_id": 141001563453,
+        "name": "management-sdk / qualify (macos-15)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "job_id": 141001563482,
+        "name": "management-sdk / qualify (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "job_id": 141001564197,
+        "name": "changes",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "independent_readback_confirmed": true,
+  "reviewed_by": [
+    "root",
+    "ci_r21"
+  ],
+  "boundaries": [
+    "Go nonverbose output qualifies package invocations, not an enumerated individual test inventory.",
+    "Six JavaScript conditional skips retain their literal records and carry no execution credit.",
+    "No original conformance JSON or executable byte archive audit is asserted."
+  ]
+}
