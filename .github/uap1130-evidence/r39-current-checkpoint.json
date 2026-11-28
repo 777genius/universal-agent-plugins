@@ -1,29 +1,793 @@
 {
-  "schema_version": 1,
-  "recorded_at": "2026-11-28T13:55:20Z",
-  "source": {
-    "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
-    "main": "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
-    "synthetic": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
-    "synthetic_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
-    "synthetic_parents": [
-      "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
-      "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7"
+  "schema_version": 2,
+  "environment": "unavailable",
+  "local_head_before_loss": "a09da1429134751895ee24c68e6e8e5b35e989f9",
+  "local_head": "a09da1429134751895ee24c68e6e8e5b35e989f9",
+  "local_tree": "f378f6b5534220d7b4632e1215c2ce342000591e",
+  "local_clean": true,
+  "local_checkout": {
+    "head": "a09da1429134751895ee24c68e6e8e5b35e989f9",
+    "tree": "f378f6b5534220d7b4632e1215c2ce342000591e",
+    "clean": true
+  },
+  "local_checkpoint_stale_since": "R35 cloud publication; executor unavailable",
+  "environment_last_probe": {
+    "status": "usable",
+    "observed_at": "2026-11-28T06:39:48.325479+00:00",
+    "local_source_clean": "a09 / f378; fetch and read-only merge calculation verified",
+    "artifact_download_and_byte_audits": "PM Intel, Kimi Linux, Antigravity Windows, Grok readonly completed"
+  },
+  "runtime_note": "R39 exact-source race160/160, Core78 primary+76 coverage packages, staged, CLI lint and Linux contracts raw-audited PASS; no earlier-head runtime evidence transferred.",
+  "pr_evidence_scope": "R39 current source qualification; historical receipts retained separately",
+  "artifact_routes": {
+    "native_collection": {
+      "run": 46139633140,
+      "workflow": ".github/workflows/agentplugins-native-clients.yml",
+      "checkout": "PR head directly",
+      "clients": [
+        "claude",
+        "codex"
+      ],
+      "targets": [
+        "darwin-arm64",
+        "windows-amd64",
+        "linux-amd64"
+      ],
+      "artifacts": "native-client-{client}-{target}",
+      "receipts": [
+        "claude-project-plugin-evidence.json",
+        "codex-project-components-evidence.json"
+      ],
+      "required_stages": [
+        "local_collection_all_install",
+        "local_collection_all_repeat",
+        "local_collection_all_remove"
+      ],
+      "automatic_main_push": false,
+      "actual_jobs": [
+        {
+          "client": "claude",
+          "target": "darwin-arm64",
+          "job_id": 140968485149
+        },
+        {
+          "client": "claude",
+          "target": "windows-amd64",
+          "job_id": 140968485170
+        },
+        {
+          "client": "claude",
+          "target": "linux-amd64",
+          "job_id": 140968485141
+        },
+        {
+          "client": "codex",
+          "target": "darwin-arm64",
+          "job_id": 140968485254
+        },
+        {
+          "client": "codex",
+          "target": "windows-amd64",
+          "job_id": 140968485237
+        },
+        {
+          "client": "codex",
+          "target": "linux-amd64",
+          "job_id": 140968485176
+        }
+      ],
+      "run_attempt": 1
+    },
+    "windsurf_full30": {
+      "run": 46139632929,
+      "artifact": "remaining-client-windsurf-plugin",
+      "report": "windsurf-plugin.json",
+      "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9",
+      "job": 140964235677
+    },
+    "codex_full30": {
+      "run": 46139633123,
+      "artifacts": [
+        "live-install-full-codex-plugin",
+        "live-install-full-codex-skill"
+      ]
+    },
+    "marketing_claude": {
+      "run": 46139632998,
+      "job": 140962469589,
+      "artifact": "marketing-kit-0.1.116-claude",
+      "scope": "published Marketing lifecycle, distinct from new collection native stages; current actual job ID pending classifier"
+    },
+    "marketing": {
+      "run": 46139632998,
+      "jobs": {
+        "codex": 140962469188,
+        "gemini": 140962469470,
+        "opencode": 140962469486,
+        "copilot": 140962469582,
+        "claude": 140962469589,
+        "cursor": 140962469592
+      },
+      "source": "current fccd; metadata observed via CI; no artifacts yet"
+    }
+  },
+  "pm_auditors": [
+    "evidence/pm-pi-r30/audit_pm_artifact.py",
+    "evidence/pm-pi-r30/audit_pm_canonical.py"
+  ],
+  "full_codex_acceptance": "Recompute cases_attempted30 and native_passes + independently verified expected negatives30 from raw rows; do not describe all coverage as native PASS",
+  "marketing_audit_contract": {
+    "head": "a09da1429134751895ee24c68e6e8e5b35e989f9",
+    "workflow_blob": "e2607224afd4a5496795f27db81bad69014360a0",
+    "runner_blob": "cec775d637eb26b434c1cbecf08a593d4583e5f6",
+    "checkout": "default PR synthetic merge; confirm in actual log",
+    "cli_version": "0.1.116",
+    "claude_version": "2.1.263",
+    "required_fields": {
+      "status": "passed",
+      "two_scope_lifecycle_qualified": true,
+      "scope_results.project.status": "passed",
+      "scope_results.user.status": "passed",
+      "final_policy_observation.status": "passed",
+      "final_policy_observation.source_profile": "E",
+      "final_policy_observation.profile_usage": "never_installed"
+    },
+    "claude_required": {
+      "fresh_removal_checkpoints": 4,
+      "plugin_registration_absence_qualified": true,
+      "skill_discovery_absence_qualified": true,
+      "fresh_removal_stage_labels": [
+        "remove B",
+        "remove A",
+        "User C remove",
+        "User A remove"
+      ]
+    },
+    "preserved_bounds": {
+      "physical_absence_qualified": false,
+      "writer_closure_qualified": false,
+      "mcp_discovery_absence_qualified": false,
+      "full_native_removal_qualified": false
+    },
+    "artifact_checks": "Require actual raw archive bytes, report + preflight logs, current source identity and native observations; report is also emitted in job stdout but that alone does not establish ZIP digest/CRC"
+  },
+  "native_artifact_audit_contract": {
+    "head": "a09da1429134751895ee24c68e6e8e5b35e989f9",
+    "tree": "f378f6b5534220d7b4632e1215c2ce342000591e",
+    "auditor": "/root/r31_fixture_fix",
+    "source_authorities": [
+      "scripts/windsurf_installation_audit.py: summary, independent_source_pin, native_reference",
+      "scripts/live-install-audit.py: expected_negative_coverage",
+      "scripts/run-native-client-matrix.py: artifact_sha256 inventory/source commit/tree"
+    ],
+    "windsurf": {
+      "required_full_cases": 30,
+      "positive_cases": 25,
+      "negative_cases": 5,
+      "prepared_positive_cases": 21,
+      "active_skill_cases": 4,
+      "actual_native_pass_count": 4,
+      "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9"
+    },
+    "codex": {
+      "full_plugin_cases": 30,
+      "full_skill_cases": 30,
+      "acceptance": "Recompute native_passed plus independently source-authorized expected negatives for each full cohort; must equal30",
+      "current_source_detail": "expected_negative_coverage has no Codex-accepting branch; skills always false, plugin allowed refusals restricted to other targets. Thus no Codex negative may be credited without actual different source authority; current full Codex cohorts require30 native passes."
+    },
+    "collection": {
+      "clients": [
+        "claude",
+        "codex"
+      ],
+      "hosts": [
+        "darwin-arm64",
+        "windows-amd64",
+        "linux-amd64"
+      ],
+      "stages": [
+        "local_collection_all_install",
+        "local_collection_all_repeat",
+        "local_collection_all_remove"
+      ],
+      "raw_assertions": "Exact two selected skills, A discovery and B absence, bytes/path hashes, repeat stability, removal and foreign/sentinel preservation"
+    },
+    "raw_bytes_pending": true
+  },
+  "native_remote_audit_preparation": {
+    "state": "R39 core/wrapper identity rebind static GO; actual artifacts pending",
+    "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "author": "r31_fixture_fix",
+    "required_subsets": {
+      "claude": 28,
+      "codex": 22
+    },
+    "whole_inventory": "Must derive actual retained members from source-bound runner hash map and verify every original file byte; not fixed count",
+    "claude_report": "uap-claude-native-evidence-*/claude-project-plugin-evidence.json",
+    "codex_report": "uap-native-evidence-*/codex-project-components-evidence.json",
+    "important_limits": [
+      "no aggregate removal installer file: actual removals are per Skill",
+      "Codex B query selects B while process cwd remains A; no separate B process cwd claim",
+      "Claude request retained as normalized metadata, not original trailing-newline stdin bytes",
+      "CLI invocation argv/cwd/exit are source-and-test assertions unless separately retained",
+      "no full Skill/state/source/sentinel bytes retained; successful assertions only",
+      "no vendor authentication or real model proof"
+    ],
+    "core_blob": "95e43720d4a8a2344a2242cc62adb8ae69b72c89",
+    "core_hash": {
+      "sha256": "f97674bdcca879cc63d8e7fe484720eab1f36ffdf3175b9debf3e93be1c253bd",
+      "bytes": 28310
+    },
+    "root_static_review": "GO; reviewed original full core and exact two corrective deltas against actual source producers",
+    "independent_static_review": "pm_pi_artifact_r31 GO, no remaining blockers",
+    "runtime_validation": false,
+    "corrections": [
+      "Select unique collection report by all three stage keys irrespective of status; legitimate same-basename trusted reports preserved",
+      "Windows rooted clean/slash/case path equivalence; original listing source case preserved for LocalSkillKey cryptographic identities",
+      "ZIP control/colon/original filename and compression checks; exact platform harness keys",
+      "Codex repeated native path map uses equal keys and producer-authorized path equivalence; original hashes unchanged"
+    ],
+    "wrapper": {
+      "blob": "341dc9a6dbec03659aafd95a78efb4e6e7a72300",
+      "core_blob": "95e43720d4a8a2344a2242cc62adb8ae69b72c89",
+      "template_blob": "a359f6ed6ecf50fd123b5f2e18ad22d7ad960f6b",
+      "root": "GO; full 304 lines read and exact producer workflow compared",
+      "independent": "pm_pi_artifact_r31 full static GO",
+      "runtime": false,
+      "publication": true,
+      "limitations": [
+        "Actual run attempt/job/artifact metadata still required",
+        "Per-job successful source-pinned upload and unique artifact name bind artifact to lane; original log IDs will be checked during manifest intake",
+        "No source execution or product compilation"
+      ]
+    },
+    "workflow_template": "1130R39NativeAuditTemplates",
+    "wrapper_blob": "341dc9a6dbec03659aafd95a78efb4e6e7a72300",
+    "identity_review": "1130R39AuditorRebindReview",
+    "core_published": true,
+    "wrapper_published": true
+  },
+  "local_recovery_plan": [
+    "Respect executor availability; no probe without actual recovery notification",
+    "Before replacing uap1130-current.json, preserve the richer detached a09 disk checkpoint and reconcile all pending historical/current receipts",
+    "Verify local repository clean and preserve user/parallel changes before any checkout",
+    "Fetch exact current PR head normally after fresh GitHub guard; latest known fccd72199a1eedc12e3828cf2fdc2f10a2f418f7, no force",
+    "Persist cloud checkpoint and pending raw logs/receipts; reconcile with durable audit branch dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
+    "Resume only outstanding current-source ZIP audits; do not rerun already closed gates without concrete risk"
+  ],
+  "pending_local_persistence": [
+    {
+      "kind": "checkpoint",
+      "store": "1130CurrentCloudCheckpoint",
+      "path": "/workspace/scratch/2c11d4c03616/uap1130-current.json"
+    },
+    {
+      "kind": "historical_checkpoint",
+      "store": "1130R34CheckpointBeforeR35",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/preceding-a09-cloud-checkpoint.json"
+    },
+    {
+      "kind": "pr_body_backup",
+      "store": "1130R34BodyBeforeR35",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/pr-body-before-r35.md"
+    },
+    {
+      "kind": "source_review",
+      "store": "1130R35SourceReviewCheckpoint",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/source-review.json"
+    },
+    {
+      "kind": "historical_audit",
+      "store": "1130R34MarketingCodexFinalAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r34-current-integration/marketing-codex-artifact-audit.json"
+    },
+    {
+      "kind": "prior_additional_audit_merge",
+      "store": "1130R34AdditionalAuditsPendingDiskMerge",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/a09-additional-audits.json"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R35CLILintAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/cli-lint-140907006040-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R35CLILint_0",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/cli-lint-140907006040.log"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R35StagedAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/staged-140907046259-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R35StagedAndPMCore_0",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/staged-140907046259.log"
+    },
+    {
+      "kind": "pr_body_backup",
+      "store": "1130R35BodyBeforeHistoryCompaction",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/pr-body-before-r30-r29-compaction.md"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R35CoreAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/core-140907006041-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R35CoreLog",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/core-140907006041.log"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R35AuthoringWindowsARMAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/authoring-windows-arm64-140912163040-audit.json"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R35RemotionAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/remotion-windows-140906978337-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R35AuthoringWindowsARM_log",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/authoring-windows-arm64-140912163040.log"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R35Remotion_log",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/remotion-windows-140906978337.log"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R35PiCandidateReview_2",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/pi-macos-140906978755.log"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R35FirebaseWindowsAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/firebase-windows-140906978232-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R35FirebaseWindows_0",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/firebase-windows-140906978232.log"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R35GrokNativeLogAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/grok-native-140906979220-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R35GrokNative_0",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/grok-native-140906979220.log"
+    },
+    {
+      "kind": "body",
+      "store": "1130R35BodyBeforeR36",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/pr-body-before-r36.md"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R36RootReview",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/source-review.json"
+    },
+    {
+      "kind": "checkpoint",
+      "store": "1130R35CheckpointBeforeR36",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/preceding-r35-cloud-checkpoint.json"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R36LinuxContractsAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/linux-contracts-140928566146-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R36LinuxContracts_0",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/linux-contracts-140928566146.log"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R36AuditApplicability",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/auditor-applicability.json"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R36StagedAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/staged-140928566176-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R36StagedAndHistory_0",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/staged-140928566176.log"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R36CLILintAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/cli-lint-140928566257-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R36CLILint_0",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/cli-lint-140928566257.log"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R36CoreFailureAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/core-140928566204-failure-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R36CoreFailure_0",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r36-claude-private-permissions/core-140928566204-failure.log"
+    },
+    {
+      "kind": "audit",
+      "store": "1130R35HistoricalPMIntelByteAudit",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/pm-intel-15253934680-remote-audit.json"
+    },
+    {
+      "kind": "raw_log_content",
+      "store": "1130R35RemoteAuditCompleted_0",
+      "path": "/workspace/scratch/2c11d4c03616/evidence/r35-macos-fixtures/pm-auditor-140914974294.log"
+    },
+    {
+      "key": "1130R37FixtureCandidate",
+      "path": "evidence/r37-prefetch-fixture/deps_root_prefetch_test.go",
+      "reason": "immutable Git blob b7f4ac82, published source6b6a; local checkout remains a09 while executor unavailable"
+    },
+    {
+      "key": "1130R37CLILint_0",
+      "path": "evidence/r37-prefetch-fixture/cli-lint-140941709318.log"
+    },
+    {
+      "key": "1130R37CLILintAudit",
+      "path": "evidence/r37-prefetch-fixture/cli-lint-140941709318-audit.json"
+    },
+    {
+      "key": "1130R37FocusedWorkflowCandidate",
+      "path": "evidence/r37-prefetch-fixture/prefetch-stress-workflow.yml"
+    },
+    {
+      "key": "1130R36BodyBeforeR37",
+      "path": "evidence/r36-claude-private-permissions/pr-description-failure.md"
+    },
+    {
+      "key": "1130R37Staged_0",
+      "path": "evidence/r37-prefetch-fixture/staged-140941709001.log"
+    },
+    {
+      "key": "1130R37StagedAudit",
+      "path": "evidence/r37-prefetch-fixture/staged-140941709001-audit.json"
+    },
+    {
+      "key": "1130R38OriginalCopilotFailure_0",
+      "path": "evidence/r38-copilot-runtime-custody/original-copilot-140866391659.log"
+    },
+    {
+      "key": "1130R38OriginalCopilotFailureAudit",
+      "path": "evidence/r38-copilot-runtime-custody/original-copilot-audit.json"
+    },
+    {
+      "key": "1130R38MergedCopilotTest",
+      "path": "evidence/r38-copilot-runtime-custody/test_marketing_kit_copilot_refusal.py"
+    },
+    {
+      "key": "1130R38Staged_0",
+      "path": "evidence/r38-copilot-runtime-custody/staged-140945459650.log"
+    },
+    {
+      "key": "1130R38StagedAudit",
+      "path": "evidence/r38-copilot-runtime-custody/staged-140945459650-audit.json"
+    },
+    {
+      "key": "1130R35PiRemoteAuditCompleted_0",
+      "path": "evidence/r35-macos-fixtures/pi-auditor-140926864303.log"
+    },
+    {
+      "key": "1130R35HistoricalPiMacByteAudit",
+      "path": "evidence/r35-macos-fixtures/pi-macos-remote-audit.json"
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R38CLI_0",
+        "1130R38CLIAudit"
+      ],
+      "paths": [
+        "evidence/r38-copilot-runtime-custody/cli-140945461272.log",
+        "evidence/r38-copilot-runtime-custody/cli-140945461272-audit.json"
+      ]
+    },
+    {
+      "kind": "native-core-candidate",
+      "store": "1130R38NativeAuditCoreV3",
+      "blob": "1ccc6d2c9b2ab7b901fcb028b329e4e4694c922e",
+      "path": "evidence/r38-copilot-runtime-custody/native_audit.py",
+      "status": "unreferenced blob, static GO only"
+    },
+    {
+      "kind": "pr-body",
+      "store": "1130R38BodyWithCLIPass",
+      "path": "evidence/r38-copilot-runtime-custody/pr-description-latest.md"
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R38Core_0",
+        "1130R38CoreAudit"
+      ],
+      "paths": [
+        "evidence/r38-copilot-runtime-custody/core-140945461369.log",
+        "evidence/r38-copilot-runtime-custody/core-140945461369-audit.json"
+      ]
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R38LinuxContracts_0",
+        "1130R38LinuxContractsAudit"
+      ],
+      "paths": [
+        "evidence/r38-copilot-runtime-custody/linux-contracts-140945461263.log",
+        "evidence/r38-copilot-runtime-custody/linux-contracts-140945461263-audit.json"
+      ]
+    },
+    {
+      "kind": "pr-body",
+      "store": "1130R38BodyWithCorePass",
+      "path": "evidence/r38-copilot-runtime-custody/pr-description-latest.md"
+    },
+    {
+      "kind": "workflow-source-and-publication",
+      "keys": [
+        "1130R38PrefetchConfiguredRunnerCandidate",
+        "1130R38PrefetchConfiguredRunnerPublication",
+        "1130R38PrefetchConfiguredRunnerRuns"
+      ],
+      "path": "evidence/r38-copilot-runtime-custody/prefetch-configured-runner-checkpoint.json"
+    },
+    {
+      "kind": "full30-auditor-candidate-and-review",
+      "keys": [
+        "1130R38Full30CoreCandidate",
+        "1130R38Full30CoreReview",
+        "1130R38Full30CanonicalFiles"
+      ],
+      "blob": "d0d393e16625759d2ba7fefc0a2db112b5dfab1e",
+      "state": "unreferenced; no runtime qualification"
+    },
+    {
+      "kind": "durable-auditor-code-publication",
+      "keys": [
+        "1130R38AuditorCodePublication",
+        "1130R38AuditorPreparationRecord"
+      ],
+      "commit": "ea74973cf184bd3008eb6753bd511865950ec1f3",
+      "files": [
+        ".github/r38-native-audit/native_audit.py",
+        ".github/r38-native-audit/native_readonly_runner.py",
+        ".github/r38-full30-audit/full30_audit.py",
+        ".github/r38-full30-audit/full30_readonly_runner.py",
+        ".github/uap1130-evidence/r38-audit-preparation.json",
+        ".github/uap1130-evidence/pr-description-c93d-progress.md"
+      ]
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R38ConfiguredStressFailure_0",
+        "1130R38ConfiguredStressFailureAudit"
+      ],
+      "paths": [
+        "evidence/r38-copilot-runtime-custody/prefetch-140956474531.log",
+        "evidence/r38-copilot-runtime-custody/prefetch-140956474531-audit.json"
+      ]
+    },
+    {
+      "kind": "candidate-and-prevalidation",
+      "keys": [
+        "1130R39FixtureCandidate",
+        "1130R39CandidateCommitRaw",
+        "1130R39AuditPublication"
+      ],
+      "source_candidate": "fe7c6951ebd27260d6adacd63b2b4ff2e09e5901",
+      "audit_commit": "6d1ba754c1f49514cee7b62767ce06b33b83095f"
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R39CandidateStress_0",
+        "1130R39CandidateStressAudit"
+      ],
+      "paths": [
+        "evidence/r39-local-git-prefetch/candidate-prefetch-140962309362.log",
+        "evidence/r39-local-git-prefetch/candidate-prefetch-140962309362-audit.json"
+      ]
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R39CurrentStress_0",
+        "1130R39CurrentStressAudit"
+      ],
+      "paths": [
+        "evidence/r39-local-git-prefetch/prefetch-140963332729.log",
+        "evidence/r39-local-git-prefetch/prefetch-140963332729-audit.json"
+      ]
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R39Staged_0",
+        "1130R39StagedAudit"
+      ],
+      "paths": [
+        "evidence/r39-local-git-prefetch/staged-140962468717.log",
+        "evidence/r39-local-git-prefetch/staged-140962468717-audit.json"
+      ]
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R39CLI_0",
+        "1130R39CLIAudit"
+      ],
+      "paths": [
+        "evidence/r39-local-git-prefetch/cli-140962468891.log",
+        "evidence/r39-local-git-prefetch/cli-140962468891-audit.json"
+      ]
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R39LinuxContracts_0",
+        "1130R39LinuxContractsAudit"
+      ],
+      "paths": [
+        "evidence/r39-local-git-prefetch/linux-contracts-140962468819.log",
+        "evidence/r39-local-git-prefetch/linux-contracts-140962468819-audit.json"
+      ]
+    },
+    {
+      "kind": "durable-auditor-code-publication",
+      "keys": [
+        "1130R39DurablePreparationPublication",
+        "1130R39DurablePreparationRecord"
+      ],
+      "commit": "dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
+      "files": [
+        ".github/r39-full30-audit/full30_audit.py",
+        ".github/r39-full30-audit/full30_readonly_runner.py",
+        ".github/r39-native-audit/native_audit.py",
+        ".github/r39-native-audit/native_readonly_runner.py",
+        ".github/uap1130-evidence/pr-description-fccd-progress.md",
+        ".github/uap1130-evidence/r39-audit-preparation.json"
+      ]
+    },
+    {
+      "kind": "pm-auditor-correction",
+      "keys": [
+        "1130R39PMCoreCandidate",
+        "1130R39PMWrapperCandidate",
+        "1130R39PMCorrectionReview"
+      ],
+      "reason": "source condition and retained Windows AMD64 six-root qualification"
+    },
+    {
+      "kind": "marketing-auditor-preparation",
+      "keys": [
+        "1130R39MarketingCore",
+        "1130R39MarketingWrapper",
+        "1130R39MarketingReview",
+        "1130R39MarketingAuditTemplates"
+      ],
+      "runtime": false
+    },
+    {
+      "kind": "durable-source-scoped-auditor-publication",
+      "commit": "974bce981f70d90e7da06a8e4e67de9aaae4ff1c",
+      "tree": "1c08a0c92695030c26e8997a1df8899f5762d4a9",
+      "files": [
+        ".github/r39-pm-audit/pm_audit.py",
+        ".github/r39-pm-audit/pm_readonly_runner.py",
+        ".github/r39-marketing-audit/marketing_audit.py",
+        ".github/r39-marketing-audit/marketing_readonly_runner.py",
+        ".github/uap1130-evidence/r39-pm-windows-readers-review.json",
+        ".github/uap1130-evidence/r39-marketing-preparation.json"
+      ],
+      "keys": [
+        "1130R39PMCorrectionReview",
+        "1130R39MarketingReview"
+      ]
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R39Core_0",
+        "1130R39CoreAudit"
+      ],
+      "paths": [
+        "evidence/r39-local-git-prefetch/core-140962468880.log",
+        "evidence/r39-local-git-prefetch/core-140962468880-audit.json"
+      ]
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R39Authoring_windows_0",
+        "1130R39Authoring_windowsAudit"
+      ],
+      "paths": [
+        "evidence/r39-local-git-prefetch/authoring-windows-arm64-140966450186.log",
+        "evidence/r39-local-git-prefetch/authoring-windows-arm64-140966450186-audit.json"
+      ]
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R39Authoring_linux_0",
+        "1130R39Authoring_linuxAudit"
+      ],
+      "paths": [
+        "evidence/r39-local-git-prefetch/authoring-linux-arm64-140966450252.log",
+        "evidence/r39-local-git-prefetch/authoring-linux-arm64-140966450252-audit.json"
+      ]
+    },
+    {
+      "kind": "raw-log-and-audit",
+      "keys": [
+        "1130R39GeminiObserverWindows_0",
+        "1130R39GeminiObserverWindowsAudit"
+      ],
+      "paths": [
+        "evidence/r39-local-git-prefetch/gemini-observer-windows-140962468928.log",
+        "evidence/r39-local-git-prefetch/gemini-observer-windows-140962468928-audit.json"
+      ]
+    }
+  ],
+  "expected_macos_regressions": {
+    "local_skill_roots": [
+      "TestLocalSkillCLISavedSnapshotLifecycle",
+      "TestLocalSkillColdReplayVerifiesRawAndNormalizedBytes",
+      "TestLocalSkillWarmStoreReplaysForeignOSCoordinates",
+      "TestLocalSkillSelectionRefusalsDoNotWrite",
+      "TestLocalSkillRelativeDirectoryUsesCanonicalSnapshotIdentity",
+      "TestLocalSkillPathHazardsRefuseBeforePublication"
+    ],
+    "policy_runs": [
+      "TestEnterprisePolicyRemovalKeepsUnselectedRootWithInvalidConfiguration",
+      "TestEnterprisePolicyRemovalKeepsUnselectedRootWithInvalidConfiguration/archive/cli",
+      "TestEnterprisePolicyRemovalKeepsUnselectedRootWithInvalidConfiguration/archive/management",
+      "TestEnterprisePolicyRemovalKeepsUnselectedRootWithInvalidConfiguration/local-skill/cli",
+      "TestEnterprisePolicyRemovalKeepsUnselectedRootWithInvalidConfiguration/local-skill/management",
+      "TestEnterprisePolicySelectedSkillKeepsUnrelatedDeniedArchive"
     ]
   },
-  "pr": {
-    "number": 1130,
-    "state": "open",
-    "merged": false,
-    "source_branch": "feat/enterprise-policy-20261127",
-    "body_length": 32879
+  "phase": "Postmerge verification after externally observed owner merge; retain unfinished exact-PR-source cohorts",
+  "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+  "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+  "main": "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
+  "previous_head": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+  "source_review": {
+    "parent": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+    "delta": "one test file +3/-0",
+    "blob": "2b5e3d7cc32f8eecf98d9436c1e5718398a5acb0",
+    "root": "GO; original helper wiring and exact actual commit delta verified",
+    "independent": "pm_pi_artifact_r31 exact fixture GO",
+    "publication": "parallel external publication at11:22:59; preserved; not performed by root",
+    "equivalent_candidate": "fe7c6951ebd27260d6adacd63b2b4ff2e09e5901",
+    "runtime_qualification": false
   },
-  "scope": "Finish agreed current-source E2E, ordinary expected-head squash, then actual merged-main applicable push qualification; no release/tag/npm/extra PR.",
-  "executor": {
-    "available": false,
-    "probe": "Do not call unavailable executor; established environment notification controls recovery."
-  },
+  "source_branch": "feat/enterprise-policy-20261127",
+  "synthetic": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+  "synthetic_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
   "current_evidence": {
     "prefetch_stress": {
       "schema_version": 1,
@@ -2769,7 +3533,7 @@
           },
           "final_policy_status": "passed"
         },
-        "archive_bytes_qualified": false,
+        "archive_bytes_qualified": true,
         "independent_readback_confirmed": true
       }
     },
@@ -3280,147 +4044,118 @@
       }
     },
     "full30_job_intake": {
-      "rendered": {
-        "run": 46139633123,
-        "attempt": 1,
-        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-        "jobs": [
-          {
-            "id": 140962469473,
-            "name": "changes / classify",
-            "status": "completed",
-            "conclusion": "success"
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+      "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+      "core_blob": "c91af38ed9d1950d1026577c6868248f8b2b8425",
+      "archive_byte_verification": "Ready2 byte audit queued; separate ready Skill-only audit prepared. All three original log intakes independently match.",
+      "independent_original_intake": true,
+      "lanes": [
+        {
+          "target": "codex",
+          "kind": "plugin",
+          "job_id": 140989204701,
+          "artifact_id": 15266264738,
+          "archive_size": 219990,
+          "archive_sha256": "921da70a66c1863485b7af3c65af5d0bdf7e8da1c56479e9ac4a8b5f2a334521",
+          "run_id": 46139633123,
+          "run_attempt": 1,
+          "event": "pull_request",
+          "decoded_log": {
+            "sha256": "87af0e3c456f10a3b8faae37ad11a99fe81ce1cf0308e7bce12f083f71412648",
+            "bytes": 59378
           },
-          {
-            "id": 140966658246,
-            "name": "Real codex / skill source install (pilot)",
-            "status": "completed",
-            "conclusion": "success"
+          "observed": {
+            "rows": 30,
+            "unique_ordered_indices": true,
+            "native_positive": 30,
+            "accepted_negative": 0,
+            "literal_verified_negative": 0,
+            "all_repeat_removal_sentinels": true,
+            "all_install_list_exit0": true,
+            "all_no_timeout": true
           },
-          {
-            "id": 140966658463,
-            "name": "Real codex / plugin source install (pilot)",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "id": 140989204471,
-            "name": "Historical npm 0.1.95 / Codex lifecycle and default refusal",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204682,
-            "name": "All 30 skill / native opencode",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204683,
-            "name": "All 30 skill / native codex",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204699,
-            "name": "All 30 plugin / native claude",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204701,
-            "name": "All 30 plugin / native codex",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204706,
-            "name": "All 30 skill / native claude",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204707,
-            "name": "All 30 skill / native cline",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204731,
-            "name": "All 30 skill / native kimi",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204748,
-            "name": "All 30 plugin / native cline",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204752,
-            "name": "All 30 plugin / native qoder",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204761,
-            "name": "All 30 skill / native gemini",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204771,
-            "name": "All 30 plugin / native copilot",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204776,
-            "name": "All 30 skill / Prepared installation qoder",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204785,
-            "name": "All 30 plugin / native kimi",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204787,
-            "name": "All 30 plugin / native opencode",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204799,
-            "name": "All 30 skill / native copilot",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989204840,
-            "name": "All 30 plugin / native gemini",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989205879,
-            "name": "All 30 plugin / native registration pi",
-            "status": "queued",
-            "conclusion": null
-          },
-          {
-            "id": 140989205882,
-            "name": "All 30 skill / foreign Prepared + clean native pi",
-            "status": "queued",
-            "conclusion": null
+          "artifact_expired": false,
+          "job_step_counts": {
+            "success": 15,
+            "skipped": 1
           }
-        ],
-        "full_jobs_qualified": false,
-        "pilot_only": false
-      }
+        },
+        {
+          "target": "windsurf",
+          "kind": "plugin",
+          "job_id": 140964235677,
+          "artifact_id": 15266492584,
+          "archive_size": 89453,
+          "archive_sha256": "41d9846e9418d5986ea554a09091cf186d44922fded5b6f8d34a8eef57bfa28a",
+          "run_id": 46139632929,
+          "run_attempt": 1,
+          "event": "pull_request",
+          "decoded_log": {
+            "sha256": "195d16b820199ea18b17e8b24b4baf9b517e1b8c616a2dd4b6676f9f0bd5f532",
+            "bytes": 108062
+          },
+          "observed": {
+            "rows": 30,
+            "unique_ordered_indices": true,
+            "prepared_positive": 21,
+            "native_positive": 4,
+            "accepted_negative_indices": [
+              13,
+              23,
+              24,
+              27,
+              28
+            ],
+            "literal_verified_negative": 0,
+            "positive_repeat_removal_sentinels": true,
+            "negative_no_registration_residue": true,
+            "preflight_attempted": 690,
+            "preflight_passed": 677,
+            "preflight_skipped": 13
+          },
+          "artifact_expired": false,
+          "job_step_counts": {
+            "success": 15,
+            "skipped": 9
+          }
+        },
+        {
+          "target": "codex",
+          "kind": "skill",
+          "job_id": 140989204683,
+          "artifact_id": 15267236654,
+          "archive_size": 263829,
+          "archive_sha256": "cc1da2424cfaf86971c91a2d8afc0726327a324096d57d61d3b063c2b9e7c557",
+          "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+          "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+          "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "run_id": 46139633123,
+          "run_attempt": 1,
+          "event": "pull_request",
+          "decoded_log": {
+            "sha256": "89801ffbfc94b7aa8cd9d8cf124d6c9b33bac54be477c3dc33a6ec3e489cac43",
+            "bytes": 59341
+          },
+          "job_step_counts": {
+            "success": 15,
+            "skipped": 1
+          },
+          "observed": {
+            "rows": 30,
+            "unique_ordered_indices": true,
+            "native_positive": 30,
+            "accepted_negative": 0,
+            "literal_verified_negative": 0,
+            "all_repeat_removal_sentinels": true,
+            "all_install_list_exit0": true,
+            "all_no_timeout": true
+          },
+          "artifact_expired": false,
+          "archive_bytes_qualified": false,
+          "independent_original_intake": true
+        }
+      ]
     },
     "terminal_workflow": {
       "status": "success",
@@ -3976,6 +4711,164 @@
             "claude",
             "codex",
             "cursor"
+          ],
+          "six_client_matrix_qualified": false,
+          "status": "passed",
+          "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+        },
+        "independent_readback_confirmed": true
+      },
+      "gemini": {
+        "run_id": 46152301893,
+        "job_id": 141001380148,
+        "audit_commit": "3e1bd5fb49ecf260b7ee64c749e6bdf06e1f8f6f",
+        "status": "passed",
+        "steps_success": 9,
+        "original_decoded_log": {
+          "sha256": "64e9356b649b10e711c146490ac4b557ca85dc0466584430b63c579f30ce2082",
+          "bytes": 40854
+        },
+        "receipt": {
+          "audit_kind": "selected published Marketing retained-evidence audit batch",
+          "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+          "core_blob": "b273b92fc290c09ba81de92516302ad7fc04250d",
+          "coverage": "selected lanes only; final six-client union checked separately",
+          "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+          "lane_count": 1,
+          "manifest_sha256": "c7f3b287ecc56067fff718abb43e93eec4ce7f062e8aac943ebceeef2ff6c32f",
+          "receipts": [
+            {
+              "archive_bytes": 4549,
+              "archive_sha256": "40bb8a780961ff3911fadfeafb8ed7f9ed6f49695ea0481a01d86b5ed94c21db",
+              "artifact_id": 15265607794,
+              "audit_kind": "Marketing_six_retained_evidence",
+              "boundaries": [
+                "Archive CRC/size/SHA, all retained file hashes, original preflight logs and report audited.",
+                "Report has no source-commit field: authenticated job/checkout/source binding is wrapper duty.",
+                "Published UAP0.1.116 acquisition/version and signed policy authentication are source-executed assertions; release binaries, catalog signature bytes and complete CLI outputs are not uploaded.",
+                "Only Claude embeds original native streams. Other stages/checkpoint hashes are not complete CLI/RPC/FS reconstruction. Source/private0600/foreign/state/peer custody remains assertions.",
+                "Claude initialization uses strict empty MCP; one effective MCP listing is observational only.",
+                "Copilot coldDrefusal is compact result evidence; full refusal JSON and permitted runtime-link FS custody are source-pinned assertions, B positive restore has preauthorized native trust.",
+                "Workflow provisioning pins do not independently prove native binary bytes for every client. Cursor Agent+Editor hashes are checked by workflow; GUI/IDE execution remains unqualified.",
+                "No vendor-authentication, real-model, tools/call, physical Claude absence or writer-closure qualification is added by this audit."
+              ],
+              "client": "gemini",
+              "cursor_provisioning_pins": null,
+              "decoded_job_log_bytes": 72939,
+              "decoded_job_log_sha256": "0cd600fb84f4bb9264174ae3a7113ba9af750708b46c3e745968d2c2b5903f3c",
+              "directory_entries": 0,
+              "expanded_bytes": 27430,
+              "installer_authority": {
+                "historical_0_1_115_launcher_cleanup": "not_applicable",
+                "kind": "published npm UAP control",
+                "source_CLI_build_used": false,
+                "version": "0.1.116"
+              },
+              "job_id": 140962469470,
+              "job_steps": [
+                {
+                  "conclusion": "success",
+                  "name": "Set up job"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+                },
+                {
+                  "conclusion": "skipped",
+                  "name": "Install native Codex sandbox prerequisite"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Install real released UAP and native client"
+                },
+                {
+                  "conclusion": "skipped",
+                  "name": "Verify historical npm 0.1.115 launcher abort cleanup"
+                },
+                {
+                  "conclusion": "skipped",
+                  "name": "Verify published ChatGPT target safety fences"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Exercise actual signed Marketing Kit and three mandatory dependencies"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Preserve factual outcomes including failures"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+                },
+                {
+                  "conclusion": "success",
+                  "name": "Complete job"
+                }
+              ],
+              "lifecycle_stages": 16,
+              "native_provisioning_pin": "0.66.0",
+              "policy_snapshot_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+              "policy_snapshot_sequence": 49,
+              "preflight": {
+                "genuine_Claude_fixture": "expected_non_Claude_lane_skip",
+                "regression_log_sha256": "29b962af224fc7c22a0c8cddc82de0f1813a72310cd56434dfb17c7c778d3141",
+                "retirement_log_sha256": "17393b164eaabc20cb55a71c17a5fe0d64916239c3030bc0bf1da99f7c8ef075",
+                "tests_attempted": 296,
+                "tests_skipped": 1
+              },
+              "published_UAP": "0.1.116",
+              "report_sha256": "2e6fc0d84ac74606fad1c80fb5bbd5406662c502f2c6ccabe0408ff8ab74967e",
+              "retained_files": 3,
+              "run_id": 46139632998,
+              "signed_closure_sha256": "2d369ddaadcbec13a4a765d4cf7321bab720b26378f24c0cd8d80b9e85bba1e3",
+              "source": {
+                "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+                "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+                "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+              },
+              "source_blob_pins": {
+                ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+                "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+                "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+                "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+                "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+                "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+                "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+                "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+                "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+                "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+                "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+                "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+                "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+                "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+                "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+                "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+                "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+                "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+              },
+              "status": "passed",
+              "whole_member_hash_inventory_sha256": "fe31979c4b0d7171ebd0eb4bdd5a7ac139dfee32589b5c8c33f58ad7fb72943b"
+            }
+          ],
+          "remaining_clients": [
+            "claude",
+            "codex",
+            "copilot",
+            "cursor",
+            "opencode"
+          ],
+          "selected_clients": [
+            "gemini"
           ],
           "six_client_matrix_qualified": false,
           "status": "passed",
@@ -4744,147 +5637,164 @@
         "status": "passed"
       },
       "independent_readback_confirmed": true
+    },
+    "full30_ready_audit_preparation": {
+      "manifest": {
+        "schema_version": 1,
+        "repo": "777genius/universal-agent-plugins",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+        "core_blob": "c91af38ed9d1950d1026577c6868248f8b2b8425",
+        "event": "pull_request",
+        "runs": {
+          "remaining": {
+            "run_id": 46139632929,
+            "run_attempt": 1
+          },
+          "live": {
+            "run_id": 46139633123,
+            "run_attempt": 1
+          }
+        },
+        "lanes": [
+          {
+            "target": "codex",
+            "kind": "plugin",
+            "job_id": 140989204701,
+            "artifact_id": 15266264738,
+            "archive_size": 219990,
+            "archive_sha256": "921da70a66c1863485b7af3c65af5d0bdf7e8da1c56479e9ac4a8b5f2a334521"
+          },
+          {
+            "target": "windsurf",
+            "kind": "plugin",
+            "job_id": 140964235677,
+            "artifact_id": 15266492584,
+            "archive_size": 89453,
+            "archive_sha256": "41d9846e9418d5986ea554a09091cf186d44922fded5b6f8d34a8eef57bfa28a"
+          }
+        ],
+        "selected_lanes": [
+          {
+            "target": "codex",
+            "kind": "plugin"
+          },
+          {
+            "target": "windsurf",
+            "kind": "plugin"
+          }
+        ]
+      },
+      "manifest_sha256": "e78d98ff5b56bb08b8eed6d9a66a97f4159b49c77195da26c95137782da25a6c",
+      "manifest_bytes": 1156,
+      "core_blob": "c91af38ed9d1950d1026577c6868248f8b2b8425",
+      "wrapper_blob": "a60e1b923220fb460ec189a5f7ede73f14906ead",
+      "core_path": ".github/r39-full30-audit/full30_audit.py",
+      "wrapper_path": ".github/r39-full30-audit/full30_ready_readonly_runner.py",
+      "manifest_path": ".github/r39-full30-audit/ready-manifest.json",
+      "workflow_path": ".github/workflows/uap1130-r39-full30-audit.yml",
+      "wrapper_review": {
+        "selected_diff_only": true,
+        "transport_unchanged": true,
+        "per_lane_unchanged": true,
+        "source_pins": [
+          {
+            "path": "scripts/live-install-audit.py",
+            "sha": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+            "matches": true
+          },
+          {
+            "path": "scripts/windsurf_installation_audit.py",
+            "sha": "a2aa4976159c1664d916d4471475c6c6430858e7",
+            "matches": true
+          },
+          {
+            "path": "scripts/windsurf_global_skill_audit.py",
+            "sha": "5c6ebe69d5ced9f6f44843171265f07c1988efbb",
+            "matches": true
+          },
+          {
+            "path": "scripts/codex_runtime_audit.py",
+            "sha": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+            "matches": true
+          },
+          {
+            "path": "scripts/codex_plugin_retention_audit.py",
+            "sha": "d4d7a75645bbbda74999b159e4f2d49d51e04004",
+            "matches": true
+          },
+          {
+            "path": "tests/live-install/fixtures.json",
+            "sha": "6c8ed47be814d45629b0dee2b98d58e283486d32",
+            "matches": true
+          },
+          {
+            "path": ".github/workflows/live-install-audit.yml",
+            "sha": "f1cec48991179933910e026195372ab8c5a0d5e8",
+            "matches": true
+          },
+          {
+            "path": ".github/workflows/live-install-remaining-clients.yml",
+            "sha": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+            "matches": true
+          }
+        ],
+        "negative_scope": "Nonempty canonical sorted unique selected_lanes only; lane order/IDs exact; complete_matrix stays false; all cohort acceptance unchanged."
+      }
+    },
+    "full30_ready_audit": {
+      "commit": "b738152de9e7cf7323f48fda39d72201ac66738a",
+      "tree": "7f5e32609a547772d207bdf5408457fb49a29ceb",
+      "run_id": 46154576067,
+      "manifest_sha256": "e78d98ff5b56bb08b8eed6d9a66a97f4159b49c77195da26c95137782da25a6c",
+      "manifest_readback_exact": true,
+      "job_id": 141008279106,
+      "status": "queued",
+      "coverage": "selected Codex plugin and Windsurf plugin only; Codex Skill remains outstanding"
+    },
+    "full30_skill_audit_preparation": {
+      "core_blob": "c91af38ed9d1950d1026577c6868248f8b2b8425",
+      "wrapper_blob": "a60e1b923220fb460ec189a5f7ede73f14906ead",
+      "manifest": {
+        "schema_version": 1,
+        "repo": "777genius/universal-agent-plugins",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+        "core_blob": "c91af38ed9d1950d1026577c6868248f8b2b8425",
+        "event": "pull_request",
+        "runs": {
+          "remaining": {
+            "run_id": 46139632929,
+            "run_attempt": 1
+          },
+          "live": {
+            "run_id": 46139633123,
+            "run_attempt": 1
+          }
+        },
+        "lanes": [
+          {
+            "target": "codex",
+            "kind": "skill",
+            "job_id": 140989204683,
+            "artifact_id": 15267236654,
+            "archive_size": 263829,
+            "archive_sha256": "cc1da2424cfaf86971c91a2d8afc0726327a324096d57d61d3b063c2b9e7c557"
+          }
+        ],
+        "selected_lanes": [
+          {
+            "target": "codex",
+            "kind": "skill"
+          }
+        ]
+      },
+      "manifest_sha256": "07d0550237dd69e921d24f8b07672bb35468a411f0c932dc0b88bf0c010b5a29",
+      "status": "prepared",
+      "no_complete_matrix_claim": true
     }
-  },
-  "whole_job_skips": [
-    {
-      "run": 46139632928,
-      "job": 140962466858,
-      "file": "qoder-scoped-native.yml",
-      "scope": "Qoder scoped native",
-      "condition": "PR requires ci:github-hosted label",
-      "reason": "Ready pull_request has no labels; required hosted opt-in absent.",
-      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-      "source_blob": "8985b624e4a3a901c2252eea5d3a75acb4a8a6f4",
-      "path": ".github/workflows/qoder-scoped-native.yml",
-      "actual_name": "qoder-native",
-      "conclusion": "skipped",
-      "source_inapplicable": true,
-      "test_pass": false
-    },
-    {
-      "run": 46139633158,
-      "job": 140962470221,
-      "file": "package-manager-e2e.yml",
-      "scope": "PM draft preflight",
-      "condition": "github.event_name == 'pull_request' && github.event.pull_request.draft",
-      "reason": "Current PR is ready, draft=false; four platform jobs apply.",
-      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-      "source_blob": "75ce24fe9adfe4026f2253ab5e055f9989864950",
-      "path": ".github/workflows/package-manager-e2e.yml",
-      "actual_name": "draft evidence preflight",
-      "conclusion": "skipped",
-      "source_inapplicable": true,
-      "test_pass": false
-    },
-    {
-      "run": 46139633140,
-      "job": 140962470722,
-      "file": "agentplugins-native-clients.yml",
-      "scope": "Native SDK-only dispatch",
-      "condition": "github.event_name == 'workflow_dispatch' && inputs.sdk_linux_only",
-      "reason": "Current event is pull_request, not SDK-only dispatch.",
-      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-      "source_blob": "37112c3561d51f298c10368dd4530e0db0b7dca3",
-      "path": ".github/workflows/agentplugins-native-clients.yml",
-      "actual_name": "${{ matrix.client }} SDK lifecycle (${{ inputs.sdk_target }})",
-      "conclusion": "skipped",
-      "source_inapplicable": true,
-      "test_pass": false
-    },
-    {
-      "run": 46139633175,
-      "job": 140962470045,
-      "file": "released-source-audit.yml",
-      "scope": "Published .116 source lifecycle",
-      "condition": "github.event_name == 'workflow_dispatch'",
-      "reason": "Published-release qualification is manual-only; source harness unit gate still applies.",
-      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-      "source_blob": "096a284e7ff906e151b85190d139a0880aa71d86",
-      "path": ".github/workflows/released-source-audit.yml",
-      "actual_name": "Public .116 / ${{ matrix.client }} / ${{ matrix.target }}",
-      "conclusion": "skipped",
-      "source_inapplicable": true,
-      "test_pass": false
-    },
-    {
-      "run": 46139632912,
-      "job": 140978069133,
-      "file": "hermes-native-e2e.yml",
-      "scope": "Hermes release-native aggregate",
-      "condition": "always() && inputs.release_tag != ''",
-      "reason": "Current pull_request has no release_tag; three source native jobs are separate.",
-      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-      "source_blob": "d109cdee89d0e8b0174d7cebf734644a2bd9e1c4",
-      "path": ".github/workflows/hermes-native-e2e.yml",
-      "actual_name": "Aggregate hermes release-native proofs",
-      "conclusion": "skipped",
-      "source_inapplicable": true,
-      "test_pass": false
-    },
-    {
-      "run": 46139632913,
-      "job": 140962469364,
-      "file": "skills-install-live-api.yml",
-      "scope": "Native real GitHub/HTTPS Skills install",
-      "condition": "pull_request && ci:live-skills label",
-      "reason": "Current pull_request has no ci:live-skills label; real API contract remains applicable.",
-      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-      "source_blob": "250569fe1d5a2446103800a6574bfa16c5309372",
-      "path": ".github/workflows/skills-install-live-api.yml",
-      "actual_name": "Native real GitHub and HTTPS install",
-      "conclusion": "skipped",
-      "source_inapplicable": true,
-      "test_pass": false
-    },
-    {
-      "run": 46139632913,
-      "job": 140962496153,
-      "file": "skills-install-live-api.yml",
-      "scope": "Published npm Skills install",
-      "condition": "workflow_dispatch || (pull_request && ci:live-skills label)",
-      "reason": "Current event is pull_request without ci:live-skills.",
-      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-      "source_blob": "250569fe1d5a2446103800a6574bfa16c5309372",
-      "path": ".github/workflows/skills-install-live-api.yml",
-      "actual_name": "Published npm Skills install",
-      "conclusion": "skipped",
-      "source_inapplicable": true,
-      "test_pass": false
-    },
-    {
-      "run": 46139633101,
-      "job": 140986377016,
-      "file": "antigravity-native-e2e.yml",
-      "scope": "Antigravity release-native aggregate",
-      "condition": "always() && inputs.release_tag != ''",
-      "reason": "Current pull_request has no release_tag; source native jobs are separately successful.",
-      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-      "source_blob": "8bb191bc756015d36afe54fcc2013f8dc999d749",
-      "path": ".github/workflows/antigravity-native-e2e.yml",
-      "actual_name": "Aggregate antigravity release-native proofs",
-      "conclusion": "skipped",
-      "source_inapplicable": true,
-      "test_pass": false
-    }
-  ],
-  "reviews": {
-    "observed_at": "2026-11-28T12:17:50Z",
-    "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-    "reviews": 16,
-    "states": {
-      "COMMENTED": 16
-    },
-    "latest_review": "2026-11-28T00:47:11Z",
-    "threads": 6,
-    "resolved": 6,
-    "unresolved": [],
-    "review_comments": 18,
-    "comments_mapped_to_threads": 18,
-    "complete": true,
-    "new_since_1020": 0,
-    "formal_approval": false,
-    "qualification": "review state only; final premerge refresh still required"
   },
   "runs": {
     "core": 46139633102,
@@ -4913,162 +5823,520 @@
     "linux_contracts": 140962468819
   },
   "latest_counts": {
-    "at": "2026-11-28T13:00:50Z",
-    "success": 102,
-    "skipped": 8,
-    "queued": 35,
-    "running": 7,
+    "at": "2026-11-28T14:29:29Z",
+    "success": 148,
+    "skipped": 9,
+    "queued": 17,
+    "running": 1,
     "failure": 0,
-    "run_count": 41,
-    "source": "CI owner complete per-head scan"
+    "cancelled": 0,
+    "timed_out": 0,
+    "action_required": 0,
+    "unknown": 0,
+    "run_count": 42,
+    "source": "CI owner complete immutable final-PR-source scan"
   },
-  "main_marketing_rebind_plan": {
-    "state": "reviewed_design_only_not_published",
-    "source_core": "b273b92fc290c09ba81de92516302ad7fc04250d",
-    "source_wrapper": "e251bf776935cd8df07644caa75d9f5a4bfdc955",
-    "expected_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
-    "expected_squash_parent": "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
-    "actual_main_head": null,
-    "actual_push_run": null,
-    "changes": [
-      "Bind HEAD and CHECKOUT to actual merged main SHA, RUN to actual push run, TREE only after actual equality; fresh core blob pin in wrapper.",
-      "Core docstring scope becomes exact merged-main push; runtime/report source dictionary remains strict.",
-      "Manifest requires event push; six fresh actual lane job/artifact/size/digest identities.",
-      "Replace synthetic parent guard [MAIN, HEAD] with CHECKOUT == HEAD and actual commit tree==TREE and parents==[MAIN].",
-      "Preserve repo/head_repo/workflow/head/attempt identity guards; add run head_branch == main.",
-      "Keep all18sourcepins, 6client lanes, original job checkout logs, source provisioning pins, ZIP/raw evidence checks and all qualification boundaries."
-    ],
-    "blockers": [
-      "Actual merged tree delta requires substantive delta/source-pin review.",
-      "Changed main parent must be independently reviewed and pinned.",
-      "No transfer of historical PR run/artifact identities to main."
-    ],
-    "scope_boundary": "Published UAP 0.1.116 control remains published CLI, not source-built product."
-  },
-  "pending": {
-    "marketing": "OpenCode/Copilot runtime; Gemini/OpenCode/Copilot original archive bytes",
-    "full30": "full Codex plugin+skill and Windsurf plugin runtime and original archive qualification; all other applicable full-catalog jobs",
-    "merge": "final source/reviews/skips fresh verification then ordinary expected-head squash",
-    "main": "actual merged-main push qualification after verified squash identity"
-  },
-  "auxiliary_audits": {
-    "r39_native_all_six": {
-      "state": "closed: six original archives PASS with independent readback",
-      "commit": "03441e6b17632d5a2af0cf912211056439d43124",
-      "tree": "16526c2a5ba0d792dfce8b331238c4f7b66d0d22",
-      "manifest": {
-        "schema_version": 2,
-        "repo": "777genius/universal-agent-plugins",
-        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-        "checkout": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
-        "core_blob": "34e14eabc62e82b1dd371f3aeefda43ffe1354bd",
-        "workflow_path": ".github/workflows/agentplugins-native-clients.yml",
-        "event": "pull_request",
-        "run_id": 46139633140,
-        "run_attempt": 1,
-        "lanes": [
-          {
-            "client": "claude",
-            "target": "darwin-arm64",
-            "job_id": 140968485149,
-            "artifact_id": 15265776442,
-            "archive_size": 776386,
-            "archive_sha256": "2826b31afb1081cc581b4a3355de16623149860621eb27195a7c6d37b25d9623"
-          },
-          {
-            "client": "claude",
-            "target": "windows-amd64",
-            "job_id": 140968485170,
-            "artifact_id": 15264588487,
-            "archive_size": 788978,
-            "archive_sha256": "666979ba6d9a1d3aa64d4416414ef4d8a62029b2b3b8dc671caacb0ec234161a"
-          },
-          {
-            "client": "claude",
-            "target": "linux-amd64",
-            "job_id": 140968485141,
-            "artifact_id": 15264512126,
-            "archive_size": 776337,
-            "archive_sha256": "a33ebc0aba091edc3dbcc6da5ad0a10227e17b5fea32e6447788c44332681c96"
-          },
-          {
-            "client": "codex",
-            "target": "darwin-arm64",
-            "job_id": 140968485254,
-            "artifact_id": 15265064793,
-            "archive_size": 346243,
-            "archive_sha256": "cb50f8e29a1003f13db7dcb3ed3caa263c707c292d98f3a3821b9e540e8a7f15"
-          },
-          {
-            "client": "codex",
-            "target": "windows-amd64",
-            "job_id": 140968485237,
-            "artifact_id": 15264712969,
-            "archive_size": 344102,
-            "archive_sha256": "87af5426fd24bd050847359a099ec3ace5e70238bee7f582839c422ac742336e"
-          },
-          {
-            "client": "codex",
-            "target": "linux-amd64",
-            "job_id": 140968485176,
-            "artifact_id": 15265005465,
-            "archive_size": 605850,
-            "archive_sha256": "ff2c66166dc4a593bc8ac70374f2dabdb719cbdfdc39117d222a4dd370b48446"
-          }
-        ],
-        "cohort": "all-six"
-      },
-      "manifest_hash": {
-        "sha256": "f2d4cb1c6361236855ae2b40a83ace403ef120f7eae9f9f9cf32d6c92d44c5aa",
-        "bytes": 2015
-      },
-      "core_blob": "34e14eabc62e82b1dd371f3aeefda43ffe1354bd",
-      "wrapper_blob": "9d3372e62659852f4ee36d15b77e7ec0f3a0ad4c",
-      "run_id": 46151593640,
-      "jobs": [
-        {
-          "id": 140999202439,
-          "name": "native-all-six",
-          "status": "queued",
-          "conclusion": null
-        }
-      ],
-      "actual_wire_forms": {
-        "each_codex_lane": {
-          "absent": 0,
-          "empty_string": 0,
-          "null": 4
-        },
-        "source_equivalent_correction_confirmed": true
-      }
+  "reviews": {
+    "observed_at": "2026-11-28T12:17:50Z",
+    "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "reviews": 16,
+    "states": {
+      "COMMENTED": 16
     },
-    "r39_pm_mac_arm": {
-      "state": "actual archive bytes passed; independent readback confirmed",
-      "commit": "35e9d7fc266d45e1842a9d71aa174cf5462d8080",
-      "tree": "c8755eb1e08cef79143b790ceb31a64d5a2fb608",
-      "workflow_path": ".github/workflows/uap1130-r39-artifact-batch.yml",
+    "latest_review": "2026-11-28T00:47:11Z",
+    "threads": 6,
+    "resolved": 6,
+    "unresolved": [],
+    "review_comments": 18,
+    "comments_mapped_to_threads": 18,
+    "complete": true,
+    "new_since_1020": 0,
+    "formal_approval": false,
+    "qualification": "review state only; final premerge refresh still required"
+  },
+  "history_checkpoint_keys": [
+    "1130R35CheckpointBeforeR36",
+    "1130R34CheckpointBeforeR35",
+    "1130R36CheckpointBeforeR37",
+    "1130R37CheckpointBeforeR38",
+    "1130R38CheckpointBeforeR39"
+  ],
+  "historical_evidence_note": "All da317/a09 receipts remain historical. Do not transfer runtime PASS to current head.",
+  "ci_base_main": "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
+  "latest_repository_main": "69cbb0715997c06ee1c4538ea15a71de0cb5cd90",
+  "auxiliary_audits": {
+    "historical_da317_pm": {
+      "state": "completed original-byte PASS; historical only",
+      "candidate_commit": "9a14ebff7d6782a07adfadd4e71dc1affbb8d43e",
+      "candidate_tree": "9dae0d6a6be3a1c5ef177eb1d394a688420927ce",
+      "candidate_parent": "da317646047e60d13929a16e67f38cf71710ec5d",
+      "branch": "codex/uap1130-r35-artifact-audit",
       "manifest": {
         "repo": "777genius/universal-agent-plugins",
-        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
-        "run_id": 46139633158,
-        "job_id": 140962469332,
-        "job_name": "package-manager (macos-15)",
+        "run_id": 46121547738,
+        "job_id": 140906979443,
         "run_attempt": 1,
         "event": "pull_request",
-        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
-        "artifact_id": 15265766207,
-        "artifact_name": "package-manager-e2e-macos-15-8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
-        "size": 60962,
-        "sha256": "6cab600c8122fad535006692f99c2fa320120661ea97900a082a8679436cd0bb",
+        "job_name": "package-manager (macos-15-intel)",
+        "artifact_id": 15253934680,
+        "artifact_name": "package-manager-e2e-macos-15-intel-2b466ae5408b39f9370fd7691864235900a05c7c",
+        "size": 61140,
+        "sha256": "f936b784fd375e7a0655f2ba6e0ee3625e4b84899abf66e399479b3fe54bfcaf",
+        "head": "da317646047e60d13929a16e67f38cf71710ec5d",
+        "checkout": "2b466ae5408b39f9370fd7691864235900a05c7c",
+        "tree": "a675ef8809d78de576a1e8f164eb0c8d09f51540",
         "expected_platform": {
           "os": "Darwin",
-          "architecture": "arm64"
+          "architecture": "x86_64"
         }
       },
-      "run_id": 46150622531,
-      "job_id": 140996257118
+      "manifest_sha256": "eff95e258cf32fb224efb8c02666623faabd4e4f80cd068d8f44b56b25076efc",
+      "wrapper_sha256": "71c50075d1f850d25efc9ef2940f8cc3087d217988113cbb7a6d130830b739c7",
+      "core_blob": "2ab0e00bccdae200bd98275fa121053cc5fdcc9b",
+      "new_ref_or_workflow_published": true,
+      "new_run_created": true,
+      "product_pr_source_unchanged": true,
+      "runtime_pass_transfer_forbidden": true,
+      "root_review": {
+        "status": "GO",
+        "tree": "9dae0d6a6be3a1c5ef177eb1d394a688420927ce",
+        "source_parent": "da317646047e60d13929a16e67f38cf71710ec5d",
+        "files": [
+          {
+            "path": ".github/artifact-audit/pm_audit.py",
+            "blob": "2ab0e00bccdae200bd98275fa121053cc5fdcc9b",
+            "added": 267
+          },
+          {
+            "path": ".github/artifact-audit/pm_readonly_runner.py",
+            "blob": "09c01c01538b07e54e859eaaf622771e54beac43",
+            "added": 203
+          },
+          {
+            "path": ".github/artifact-audit/r35-pm-intel-manifest.json",
+            "blob": "05c4c0d589e54f23d04b252b75923e8e5c21df5a",
+            "added": 19
+          },
+          {
+            "path": ".github/workflows/uap1130-r35-artifact-audit.yml",
+            "blob": "ca8ef2668a8576b66a6c907da9997e560cf8c878",
+            "added": 42
+          }
+        ],
+        "reference_not_yet_published": true,
+        "independent_review_pending": false,
+        "independent_reviews": {
+          "r31_fixture_fix": "GO",
+          "pm_pi_artifact_r31": "GO"
+        }
+      },
+      "expected_impact": "one read-only Ubuntu audit job; 113 existing workflow triggers inspected and isolated branch does not match their 43 push filters or 7 explicit workflow_run listeners",
+      "purpose": "current completed PM Intel actual ZIP validation while executor unavailable",
+      "published_at": "2026-11-28 08:05:32 UTC",
+      "actual_runs": [
+        {
+          "id": 46124183041,
+          "name": "UAP1130 R35 artifact verification",
+          "status": "queued",
+          "head": "9a14ebff7d6782a07adfadd4e71dc1affbb8d43e"
+        }
+      ],
+      "job_ids": [
+        140914974294
+      ],
+      "actual_run_id": 46124183041,
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "actual_byte_audit": {
+        "status": "pass",
+        "scope": "historical da317 PM Intel original-byte audit only",
+        "auditor": {
+          "run_id": 46124183041,
+          "job_id": 140914974294,
+          "commit": "9a14ebff7d6782a07adfadd4e71dc1affbb8d43e",
+          "actual_steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Check out immutable auditor revision",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Check out fixed PM test source",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Fetch exact synthetic checkout object",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Verify original PM archive and canonical evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Post Check out fixed PM test source",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Check out immutable auditor revision",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            }
+          ],
+          "raw_log": {
+            "sha256": "6fb7b0d2bfd8421b1cd5adb0d0cbd91fba1e5c8a73edf4aea2107fc2ca084369",
+            "bytes": 34475
+          }
+        },
+        "receipt": {
+          "agreement_roots": 17,
+          "artifact_id": 15253934680,
+          "audit_kind": "independent artifact check only",
+          "boundaries": [
+            "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+            "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+            "No authentication or model-call qualification."
+          ],
+          "canonical_required": 140,
+          "checkout": "2b466ae5408b39f9370fd7691864235900a05c7c",
+          "collection_commands": 6,
+          "head": "da317646047e60d13929a16e67f38cf71710ec5d",
+          "job_id": 140906979443,
+          "manifest_sha256": "eff95e258cf32fb224efb8c02666623faabd4e4f80cd068d8f44b56b25076efc",
+          "native_runtime_qualified": false,
+          "phases": 23,
+          "platform": {
+            "architecture": "x86_64",
+            "os": "Darwin"
+          },
+          "raw_pass": 463,
+          "raw_run": 463,
+          "run_id": 46121547738,
+          "status": "pass",
+          "stream_hashes": 46,
+          "tree": "a675ef8809d78de576a1e8f164eb0c8d09f51540",
+          "zip_crc": "pass",
+          "zip_member_names": [
+            "agreement-boundary.stderr",
+            "agreement-boundary.stdout",
+            "binary-collection-add.stderr",
+            "binary-collection-add.stdout",
+            "binary-collection-list.stderr",
+            "binary-collection-list.stdout",
+            "binary-collection-remove-collection-review.stderr",
+            "binary-collection-remove-collection-review.stdout",
+            "binary-collection-remove-collection-testing.stderr",
+            "binary-collection-remove-collection-testing.stdout",
+            "binary-collection-repeat.stderr",
+            "binary-collection-repeat.stdout",
+            "binary-collection-update.stderr",
+            "binary-collection-update.stdout",
+            "binary-empty-lock.stderr",
+            "binary-empty-lock.stdout",
+            "binary-empty-status.stderr",
+            "binary-empty-status.stdout",
+            "binary-empty-sync.stderr",
+            "binary-empty-sync.stdout",
+            "binary-help.stderr",
+            "binary-help.stdout",
+            "binary-init.stderr",
+            "binary-init.stdout",
+            "binary-install-first.stderr",
+            "binary-install-first.stdout",
+            "binary-install-info.stderr",
+            "binary-install-info.stdout",
+            "binary-install-remove.stderr",
+            "binary-install-remove.stdout",
+            "binary-install-repair.stderr",
+            "binary-install-repair.stdout",
+            "binary-install-repeat.stderr",
+            "binary-install-repeat.stdout",
+            "binary-malformed-package.stderr",
+            "binary-malformed-package.stdout",
+            "binary-missing-lock.stderr",
+            "binary-missing-lock.stdout",
+            "build.stderr",
+            "build.stdout",
+            "catalog.stderr",
+            "catalog.stdout",
+            "collections.stderr",
+            "collections.stdout",
+            "composition.stderr",
+            "composition.stdout",
+            "installations.stderr",
+            "installations.stdout",
+            "report.json"
+          ],
+          "zip_sha256": "f936b784fd375e7a0655f2ba6e0ee3625e4b84899abf66e399479b3fe54bfcaf",
+          "zip_size": 61140
+        },
+        "manifest": {
+          "repo": "777genius/universal-agent-plugins",
+          "run_id": 46121547738,
+          "job_id": 140906979443,
+          "run_attempt": 1,
+          "event": "pull_request",
+          "job_name": "package-manager (macos-15-intel)",
+          "artifact_id": 15253934680,
+          "artifact_name": "package-manager-e2e-macos-15-intel-2b466ae5408b39f9370fd7691864235900a05c7c",
+          "size": 61140,
+          "sha256": "f936b784fd375e7a0655f2ba6e0ee3625e4b84899abf66e399479b3fe54bfcaf",
+          "head": "da317646047e60d13929a16e67f38cf71710ec5d",
+          "checkout": "2b466ae5408b39f9370fd7691864235900a05c7c",
+          "tree": "a675ef8809d78de576a1e8f164eb0c8d09f51540",
+          "expected_platform": {
+            "os": "Darwin",
+            "architecture": "x86_64"
+          }
+        },
+        "independent_reviewers": [
+          "root",
+          "pm_pi_artifact_r31"
+        ],
+        "qualification_transfer_to_07231": false,
+        "local_write_pending": true
+      }
+    },
+    "historical_da317_pi": {
+      "state": "completed paired-original-byte PASS; historical only",
+      "candidate": "abdf42531aba13136a376a2bd9b859ef502c5e30",
+      "tree": "fb45a51958ea020648b64b6a5e696c36c796ed72",
+      "parent": "9a14ebff7d6782a07adfadd4e71dc1affbb8d43e",
+      "branch": "codex/uap1130-r35-artifact-audit",
+      "core_blob": "8d146d211fdc20c6f0be3e610a16d1fb2d89e528",
+      "manifest": {
+        "repo": "777genius/universal-agent-plugins",
+        "run_id": 46121547481,
+        "job_id": 140906978755,
+        "run_attempt": 1,
+        "event": "pull_request",
+        "job_name": "pi v1.4.0 global/project lifecycle (darwin-arm64)",
+        "head": "da317646047e60d13929a16e67f38cf71710ec5d",
+        "checkout": "da317646047e60d13929a16e67f38cf71710ec5d",
+        "tree": "a675ef8809d78de576a1e8f164eb0c8d09f51540",
+        "target": "darwin-arm64",
+        "artifacts": {
+          "trust": {
+            "artifact_id": 15256182427,
+            "artifact_name": "pi-project-darwin-arm64",
+            "size": 2993,
+            "sha256": "ce7d00e3780cde5c5bd15c1193c7ec0ee1694f3fbfa9764a32db7f4ca669d5b1"
+          },
+          "components": {
+            "artifact_id": 15255898897,
+            "artifact_name": "pi-project-components-darwin-arm64",
+            "size": 81267,
+            "sha256": "54775d2ebec41b15de57ee1e92260c239d3aac7308c8455fb4816c0cfd2c8100"
+          }
+        }
+      },
+      "manifest_sha256": "f192c49c59a17474fd3bd79b54bb31b4e04a9cf98ef073296d0ba8e59ba02162",
+      "wrapper_sha256": "66b89ab2d58a3c4a5a95e8ef1b6734143d259a9169bafd405589799f02496670",
+      "current_paired_artifact_metadata": "macOS completed; exact IDs/sizes/digests independently read",
+      "original_zip_bytes_read": false,
+      "syntax_or_runtime_validated": false,
+      "published": true,
+      "new_run_created": true,
+      "product_pr_source_unchanged": true,
+      "root_review": {
+        "status": "GO",
+        "candidate": "abdf42531aba13136a376a2bd9b859ef502c5e30",
+        "tree": "fb45a51958ea020648b64b6a5e696c36c796ed72",
+        "parent": "9a14ebff7d6782a07adfadd4e71dc1affbb8d43e",
+        "exact_additions": [
+          {
+            "path": ".github/pi-artifact-audit/pi_audit.py",
+            "blob": "8d146d211fdc20c6f0be3e610a16d1fb2d89e528",
+            "added": 334,
+            "deleted": 0
+          },
+          {
+            "path": ".github/pi-artifact-audit/pi_readonly_runner.py",
+            "blob": "4ee9beeb23ebf37c0e8b0d89535f1bcd728d922e",
+            "added": 212,
+            "deleted": 0
+          },
+          {
+            "path": ".github/pi-artifact-audit/r35-pi-macos-manifest.json",
+            "blob": "ccd24461659424101a0455f18d97a868b85f691c",
+            "added": 26,
+            "deleted": 0
+          },
+          {
+            "path": ".github/workflows/uap1130-r35-pi-artifact-audit.yml",
+            "blob": "37db2f99022d33f8d569eb585a9db1924192ec7d",
+            "added": 40,
+            "deleted": 0
+          }
+        ],
+        "root_readback_verified": true,
+        "source_head": "da317646047e60d13929a16e67f38cf71710ec5d",
+        "source_tree": "a675ef8809d78de576a1e8f164eb0c8d09f51540",
+        "manifest_sha256": "f192c49c59a17474fd3bd79b54bb31b4e04a9cf98ef073296d0ba8e59ba02162",
+        "wrapper_sha256": "66b89ab2d58a3c4a5a95e8ef1b6734143d259a9169bafd405589799f02496670",
+        "scope": "one read-only auxiliary audit of completed Pi macOS paired artifacts; disjoint paths avoid PM rerun",
+        "independent_reviews_pending": false,
+        "published": true,
+        "independent_reviews": {
+          "pm_pi_artifact_r31": "GO",
+          "r31_fixture_fix": "GO"
+        }
+      },
+      "actual_run_id": 46128029917,
+      "published_at": "2026-11-28T08:55:13Z",
+      "job_id": 140926864303,
+      "job_status": "completed",
+      "run_id": 46128029917,
+      "conclusion": "success",
+      "raw_audited": true,
+      "byte_audit": "pass",
+      "source_head": "da317646047e60d13929a16e67f38cf71710ec5d",
+      "receipt_key": "1130R35HistoricalPiMacByteAudit",
+      "scope": "Historical da317 Mac paired original byte audit only; not current c93d qualification",
+      "independent_review": true
+    },
+    "last_observed_at": "2026-11-28T09:29:00Z",
+    "historical_r37_prefetch": {
+      "audit_head": "ec5f9bbe3269c7b93b46f652768c31b26551c2be",
+      "audit_tree": "4fe96a69a97623dc41895cbd67bf04dfc5227999",
+      "branch": "codex/uap1130-r35-artifact-audit",
+      "workflow": ".github/workflows/uap1130-r35-prefetch-regression.yml",
+      "source_head": "6b6a59142742f7f38455e6b9b33da04742e3c89d",
+      "source_tree": "9fabab41bb86cc682ece89c498d9f189811524d8",
+      "status": "queued",
+      "runtime": "UNVALIDATED",
+      "run_id": 46133308292,
+      "job_id": 140943037451
+    },
+    "current_prefetch_stress": {
+      "source": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+      "audit_commit": "61388fcbc08add52ff8ae90fb9b975d7e78fa1b3",
+      "workflow_blob": "ecfce6e117bae45358b3bf316498fc0c18e883b8",
+      "state": "PASS on exact current head, raw-audited twenty repetitions",
+      "runner": "CI_CORE_TEST_RUNNER || CI_LINUX_RUNNER || ubuntu-24.04",
+      "runtime": true,
+      "run": 46139910373,
+      "job": 140963332729,
+      "status": "completed",
+      "conclusion": "success",
+      "raw_audited": true,
+      "audit_store": "1130R39CurrentStressAudit"
+    },
+    "current_pm_pi_batch": {
+      "state": "First batch prepared for all three completed Pi hosts; no prior current-source byte audit; four PM hosts pending",
+      "store": "1130R39BatchAuditTemplates",
+      "job_count": 1,
+      "lanes": 7,
+      "source": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "pm_core_blob": "91a5ea4e09df50879dea4fcb948970674a410f29",
+      "pm_wrapper_blob": "608ef50842bce97b3305e3d7ced680f82ef869af",
+      "static_review": "1130R39PMCorrectionReview",
+      "code_commit": "974bce981f70d90e7da06a8e4e67de9aaae4ff1c"
+    },
+    "current_native_batch": {
+      "state": "Pending actual artifacts; reviewed R39 templates",
+      "store": "1130R39NativeAuditTemplates",
+      "job_count": 1,
+      "lanes": 6,
+      "source": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7"
+    },
+    "current_prefetch_hosted": {
+      "source_head": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+      "source_tree": "d2b10c5ef27715cf5fe8bcea02ee0b7ab33492e6",
+      "status": "queued",
+      "runtime": "UNVALIDATED",
+      "audit_head": "bb3ddffa27a47bbbb3b371956a40a6629d4b9a67",
+      "audit_tree": "48b6133de7c50a2208d0e9c51c22eb9961f70ce5",
+      "branch": "codex/uap1130-r35-artifact-audit",
+      "workflow": ".github/workflows/uap1130-r35-prefetch-regression.yml",
+      "run_id": 46134244976,
+      "job_id": 140945893026
+    },
+    "artifact_analysis_runner": {
+      "authority": "existing repo CI_CORE_TEST_RUNNER || CI_LINUX_RUNNER || ubuntu-24.04",
+      "guard": "exact repository/ref and fresh publication check for absence of ci:github-hosted",
+      "independent_review": "pm_pi_artifact_r31 GO",
+      "purpose": "independent read-only analysis of already produced artifacts only; original E2E platforms unchanged",
+      "permissions": {
+        "contents": "read",
+        "actions": "read"
+      }
+    },
+    "current_full30_batch": {
+      "state": "Pending actual artifacts; reviewed R39 templates",
+      "store": "1130R39Full30AuditTemplates",
+      "job_count": 1,
+      "lanes": 3,
+      "source": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7"
+    },
+    "historical_c93d_prefetch": {
+      "source": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+      "tree": "d2b10c5ef27715cf5fe8bcea02ee0b7ab33492e6",
+      "audit_commit": "4bf2a4402090893c6cf03f37e756355e250b3187",
+      "audit_tree": "2ee18ad92330b82c32e4af61afa9759641bb0b1b",
+      "run": 46137655740,
+      "state": "actual source failure audited and addressed in current R39 test fixture",
+      "runner": "repository configured CI_CORE_TEST_RUNNER || CI_LINUX_RUNNER || ubuntu-24.04",
+      "authority_blob": "da9a5a7fbb159b22e49d78d182aca291c9121023",
+      "delta": "one isolated workflow: +2/-1, exact repository/ref guard and existing Core runner precedence",
+      "pr_labels_at_publication": [],
+      "independent_review": "pm_pi_artifact_r31 static GO",
+      "manual_cancellations": 0,
+      "job": 140956474531,
+      "status": "completed",
+      "runner_label": "hci-uap-core-linux",
+      "runner_name": "garm-qkdxpkugrhfa",
+      "observed": "2026-11-28T11:00:22Z",
+      "conclusion": "failure",
+      "raw_audited": true,
+      "failure_audit": "1130R38ConfiguredStressFailureAudit"
+    },
+    "candidate_fe7_prefetch": {
+      "run": 46139581815,
+      "job": 140962309362,
+      "source": "fe7c6951ebd27260d6adacd63b2b4ff2e09e5901",
+      "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+      "status": "completed",
+      "qualification": "diagnostic; different commit than actual current head",
+      "conclusion": "success",
+      "raw_audited": true,
+      "audit_store": "1130R39CandidateStressAudit",
+      "current_head_qualified": false
+    },
+    "current_marketing_preparation": {
+      "state": "Static GO; actual six-lane artifacts and original upload IDs pending",
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+      "run_id": 46139632998,
+      "core_blob": "b273b92fc290c09ba81de92516302ad7fc04250d",
+      "wrapper_blob": "e251bf776935cd8df07644caa75d9f5a4bfdc955",
+      "review_store": "1130R39MarketingReview",
+      "workflow_template": "1130R39MarketingAuditTemplates",
+      "runtime": false,
+      "job_count": 1,
+      "lanes": 6
     },
     "r39_selected_bytes": {
       "state": "Marketing3 bytePASS; native4 audit failure pending safe diagnosis",
@@ -5212,18 +6480,2161 @@
         },
         "reason": "opaque error, safe diagnostic retry pending"
       }
+    },
+    "r39_pm_mac_arm": {
+      "state": "actual archive bytes passed; independent readback confirmed",
+      "commit": "35e9d7fc266d45e1842a9d71aa174cf5462d8080",
+      "tree": "c8755eb1e08cef79143b790ceb31a64d5a2fb608",
+      "workflow_path": ".github/workflows/uap1130-r39-artifact-batch.yml",
+      "manifest": {
+        "repo": "777genius/universal-agent-plugins",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+        "run_id": 46139633158,
+        "job_id": 140962469332,
+        "job_name": "package-manager (macos-15)",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "artifact_id": 15265766207,
+        "artifact_name": "package-manager-e2e-macos-15-8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "size": 60962,
+        "sha256": "6cab600c8122fad535006692f99c2fa320120661ea97900a082a8679436cd0bb",
+        "expected_platform": {
+          "os": "Darwin",
+          "architecture": "arm64"
+        }
+      },
+      "run_id": 46150622531,
+      "job_id": 140996257118
+    },
+    "r39_native_diagnostic": {
+      "state": "published; awaiting actual diagnostic execution",
+      "commit": "05c8051785ea3f5f8af0a29a8881997f0ccbd5a1",
+      "tree": "9924a84bdc59dc12467a6b7d82b8b510c64d63e5",
+      "wrapper_blob": "59759461f76277882d6a3cb7554a35a77c7461bf",
+      "core_blob": "95e43720d4a8a2344a2242cc62adb8ae69b72c89",
+      "source_acceptance_changed": false
+    },
+    "r39_native_all_six": {
+      "state": "closed: six original archives PASS with independent readback",
+      "commit": "03441e6b17632d5a2af0cf912211056439d43124",
+      "tree": "16526c2a5ba0d792dfce8b331238c4f7b66d0d22",
+      "manifest": {
+        "schema_version": 2,
+        "repo": "777genius/universal-agent-plugins",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "checkout": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+        "core_blob": "34e14eabc62e82b1dd371f3aeefda43ffe1354bd",
+        "workflow_path": ".github/workflows/agentplugins-native-clients.yml",
+        "event": "pull_request",
+        "run_id": 46139633140,
+        "run_attempt": 1,
+        "lanes": [
+          {
+            "client": "claude",
+            "target": "darwin-arm64",
+            "job_id": 140968485149,
+            "artifact_id": 15265776442,
+            "archive_size": 776386,
+            "archive_sha256": "2826b31afb1081cc581b4a3355de16623149860621eb27195a7c6d37b25d9623"
+          },
+          {
+            "client": "claude",
+            "target": "windows-amd64",
+            "job_id": 140968485170,
+            "artifact_id": 15264588487,
+            "archive_size": 788978,
+            "archive_sha256": "666979ba6d9a1d3aa64d4416414ef4d8a62029b2b3b8dc671caacb0ec234161a"
+          },
+          {
+            "client": "claude",
+            "target": "linux-amd64",
+            "job_id": 140968485141,
+            "artifact_id": 15264512126,
+            "archive_size": 776337,
+            "archive_sha256": "a33ebc0aba091edc3dbcc6da5ad0a10227e17b5fea32e6447788c44332681c96"
+          },
+          {
+            "client": "codex",
+            "target": "darwin-arm64",
+            "job_id": 140968485254,
+            "artifact_id": 15265064793,
+            "archive_size": 346243,
+            "archive_sha256": "cb50f8e29a1003f13db7dcb3ed3caa263c707c292d98f3a3821b9e540e8a7f15"
+          },
+          {
+            "client": "codex",
+            "target": "windows-amd64",
+            "job_id": 140968485237,
+            "artifact_id": 15264712969,
+            "archive_size": 344102,
+            "archive_sha256": "87af5426fd24bd050847359a099ec3ace5e70238bee7f582839c422ac742336e"
+          },
+          {
+            "client": "codex",
+            "target": "linux-amd64",
+            "job_id": 140968485176,
+            "artifact_id": 15265005465,
+            "archive_size": 605850,
+            "archive_sha256": "ff2c66166dc4a593bc8ac70374f2dabdb719cbdfdc39117d222a4dd370b48446"
+          }
+        ],
+        "cohort": "all-six"
+      },
+      "manifest_hash": {
+        "sha256": "f2d4cb1c6361236855ae2b40a83ace403ef120f7eae9f9f9cf32d6c92d44c5aa",
+        "bytes": 2015
+      },
+      "core_blob": "34e14eabc62e82b1dd371f3aeefda43ffe1354bd",
+      "wrapper_blob": "9d3372e62659852f4ee36d15b77e7ec0f3a0ad4c",
+      "run_id": 46151593640,
+      "jobs": [
+        {
+          "id": 140999202439,
+          "name": "native-all-six",
+          "status": "queued",
+          "conclusion": null
+        }
+      ],
+      "actual_wire_forms": {
+        "each_codex_lane": {
+          "absent": 0,
+          "empty_string": 0,
+          "null": 4
+        },
+        "source_equivalent_correction_confirmed": true
+      }
+    },
+    "r39_marketing_gemini": {
+      "state": "closed original Gemini archive PASS; independent readback matched",
+      "commit": "3e1bd5fb49ecf260b7ee64c749e6bdf06e1f8f6f",
+      "tree": "137d63ece2a225bd5881666253788a2be2c121d4",
+      "manifest": {
+        "schema_version": 1,
+        "repo": "777genius/universal-agent-plugins",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+        "core_blob": "b273b92fc290c09ba81de92516302ad7fc04250d",
+        "event": "pull_request",
+        "run_id": 46139632998,
+        "run_attempt": 1,
+        "lanes": [
+          {
+            "client": "gemini",
+            "job_id": 140962469470,
+            "artifact_id": 15265607794,
+            "archive_size": 4549,
+            "archive_sha256": "40bb8a780961ff3911fadfeafb8ed7f9ed6f49695ea0481a01d86b5ed94c21db"
+          }
+        ],
+        "selected_clients": [
+          "gemini"
+        ]
+      },
+      "manifest_hash": {
+        "sha256": "c7f3b287ecc56067fff718abb43e93eec4ce7f062e8aac943ebceeef2ff6c32f",
+        "bytes": 651
+      },
+      "run_id": 46152301893,
+      "jobs": [
+        {
+          "id": 141001380148,
+          "name": "marketing-gemini",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
     }
   },
-  "pr_body_snapshot_length": 42661,
-  "latest_source_ci_snapshot": {
-    "reported_by": "ci_r21",
-    "recorded_at": "2026-11-28T13:54:27Z",
+  "local_write": "blocked by explicitly unavailable executor; preserve richer a09 local checkpoint before reconciliation",
+  "next": "Qualify actual current fccd Core/Required/platform/native logs and original artifacts, including 21 Copilot preflight tests plus genuine cold refusal/full lifecycle; ordinary expected-head squash; then verify actual merged-main applicable gates.",
+  "pr_body_length": 46437,
+  "pr_body_checkpoint": "Actual immutable merged-main ee6d pending, final PR PM4/Pi3/native6/Marketing4 archive evidence retained",
+  "pr_evidence_recorded_at": "2026-11-28T14:11:44Z",
+  "synthetic_parents": [
+    "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
+    "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7"
+  ],
+  "expected_skipped_jobs": [
+    {
+      "run": 46139632928,
+      "job": 140962466858,
+      "file": "qoder-scoped-native.yml",
+      "scope": "Qoder scoped native",
+      "condition": "PR requires ci:github-hosted label",
+      "reason": "Ready pull_request has no labels; required hosted opt-in absent.",
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_blob": "8985b624e4a3a901c2252eea5d3a75acb4a8a6f4",
+      "path": ".github/workflows/qoder-scoped-native.yml",
+      "actual_name": "qoder-native",
+      "conclusion": "skipped",
+      "source_inapplicable": true,
+      "test_pass": false
+    },
+    {
+      "run": 46139633158,
+      "job": 140962470221,
+      "file": "package-manager-e2e.yml",
+      "scope": "PM draft preflight",
+      "condition": "github.event_name == 'pull_request' && github.event.pull_request.draft",
+      "reason": "Current PR is ready, draft=false; four platform jobs apply.",
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_blob": "75ce24fe9adfe4026f2253ab5e055f9989864950",
+      "path": ".github/workflows/package-manager-e2e.yml",
+      "actual_name": "draft evidence preflight",
+      "conclusion": "skipped",
+      "source_inapplicable": true,
+      "test_pass": false
+    },
+    {
+      "run": 46139633140,
+      "job": 140962470722,
+      "file": "agentplugins-native-clients.yml",
+      "scope": "Native SDK-only dispatch",
+      "condition": "github.event_name == 'workflow_dispatch' && inputs.sdk_linux_only",
+      "reason": "Current event is pull_request, not SDK-only dispatch.",
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_blob": "37112c3561d51f298c10368dd4530e0db0b7dca3",
+      "path": ".github/workflows/agentplugins-native-clients.yml",
+      "actual_name": "${{ matrix.client }} SDK lifecycle (${{ inputs.sdk_target }})",
+      "conclusion": "skipped",
+      "source_inapplicable": true,
+      "test_pass": false
+    },
+    {
+      "run": 46139633175,
+      "job": 140962470045,
+      "file": "released-source-audit.yml",
+      "scope": "Published .116 source lifecycle",
+      "condition": "github.event_name == 'workflow_dispatch'",
+      "reason": "Published-release qualification is manual-only; source harness unit gate still applies.",
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_blob": "096a284e7ff906e151b85190d139a0880aa71d86",
+      "path": ".github/workflows/released-source-audit.yml",
+      "actual_name": "Public .116 / ${{ matrix.client }} / ${{ matrix.target }}",
+      "conclusion": "skipped",
+      "source_inapplicable": true,
+      "test_pass": false
+    },
+    {
+      "run": 46139632912,
+      "job": 140978069133,
+      "file": "hermes-native-e2e.yml",
+      "scope": "Hermes release-native aggregate",
+      "condition": "always() && inputs.release_tag != ''",
+      "reason": "Current pull_request has no release_tag; three source native jobs are separate.",
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_blob": "d109cdee89d0e8b0174d7cebf734644a2bd9e1c4",
+      "path": ".github/workflows/hermes-native-e2e.yml",
+      "actual_name": "Aggregate hermes release-native proofs",
+      "conclusion": "skipped",
+      "source_inapplicable": true,
+      "test_pass": false
+    },
+    {
+      "run": 46139632913,
+      "job": 140962469364,
+      "file": "skills-install-live-api.yml",
+      "scope": "Native real GitHub/HTTPS Skills install",
+      "condition": "pull_request && ci:live-skills label",
+      "reason": "Current pull_request has no ci:live-skills label; real API contract remains applicable.",
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_blob": "250569fe1d5a2446103800a6574bfa16c5309372",
+      "path": ".github/workflows/skills-install-live-api.yml",
+      "actual_name": "Native real GitHub and HTTPS install",
+      "conclusion": "skipped",
+      "source_inapplicable": true,
+      "test_pass": false
+    },
+    {
+      "run": 46139632913,
+      "job": 140962496153,
+      "file": "skills-install-live-api.yml",
+      "scope": "Published npm Skills install",
+      "condition": "workflow_dispatch || (pull_request && ci:live-skills label)",
+      "reason": "Current event is pull_request without ci:live-skills.",
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_blob": "250569fe1d5a2446103800a6574bfa16c5309372",
+      "path": ".github/workflows/skills-install-live-api.yml",
+      "actual_name": "Published npm Skills install",
+      "conclusion": "skipped",
+      "source_inapplicable": true,
+      "test_pass": false
+    },
+    {
+      "run": 46139633101,
+      "job": 140986377016,
+      "file": "antigravity-native-e2e.yml",
+      "scope": "Antigravity release-native aggregate",
+      "condition": "always() && inputs.release_tag != ''",
+      "reason": "Current pull_request has no release_tag; source native jobs are separately successful.",
+      "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+      "source_blob": "8bb191bc756015d36afe54fcc2013f8dc999d749",
+      "path": ".github/workflows/antigravity-native-e2e.yml",
+      "actual_name": "Aggregate antigravity release-native proofs",
+      "conclusion": "skipped",
+      "source_inapplicable": true,
+      "test_pass": false
+    }
+  ],
+  "completed_metadata_only": [],
+  "audit_applicability": {
     "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
-    "runs": 41,
-    "success": 134,
-    "skipped": 8,
-    "queued": 29,
-    "in_progress": 2,
-    "failure": 0
+    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "authority": "Exact authenticated Git compare c93d...fccd changes only deps_root_prefetch_test.go (+3/-0). All 20 previously verified canonical audit files and additional full30 authority files are unchanged.",
+    "scope": "Auditor logic applicability only; identity constants/templates need rebind and no prior runtime PASS transfers",
+    "unchanged_blobs": {
+      "scripts/package-manager-e2e.py": "a0e40f6faae81df3c919ed0123e7e1cde178251b",
+      "scripts/package_manager_binary.py": "ed3179cfb02adaa7082ec69fb37f720c0ce7bb76",
+      "scripts/package_manager_skill_collections.py": "7572f846b7bbf9fe1b5565d50621af1de3382358",
+      "cli/internal/agentpluginscli/testdata/package_manager_e2e_cases.json": "8969c1d51789639c31a369254cb2f38d9aa77dcd",
+      "cli/cmd/agentplugins/testdata/package_manager_install_cases.json": "385c74179dc1bcd0b7ec026204b22be4ac68fc42",
+      ".github/workflows/package-manager-e2e.yml": "75ce24fe9adfe4026f2253ab5e055f9989864950",
+      "scripts/pi_project_native_e2e.py": "1f350fc844eadac6d0e2c9082d74a817b5e19950",
+      "scripts/pi_project_components_native_e2e.py": "3127e4c5c2380087dd797056310e0f3cf4b21720",
+      "scripts/pi_local_model_fixture.py": "3e73c49e70557ff8ecbcbf3f2c2b999bf6aad35d",
+      ".github/workflows/pi-project-native.yml": "7b57162531535a9504d9c32b960dcacf98ddb1ba",
+      ".github/workflows/agentplugins-native-clients.yml": "37112c3561d51f298c10368dd4530e0db0b7dca3",
+      ".github/workflows/live-install-remaining-clients.yml": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+      ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+      "scripts/run-native-client-matrix.py": "6036bbdfd219e15a9819995fa1f57ff0608530ab",
+      "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+      "scripts/windsurf_installation_audit.py": "a2aa4976159c1664d916d4471475c6c6430858e7",
+      "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+      "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32",
+      "repotests/agentplugins_claude_project_raw_skills_native_test.go": "7f5b722a4fcab3473b256de58ed494ff92e58ea4",
+      "repotests/agentplugins_codex_project_raw_skills_native_test.go": "13a33c65e40bf032cc5fbaefe51b0bda675f5f16"
+    }
+  },
+  "latest_delta": {
+    "files": 1,
+    "additions": 3,
+    "deletions": 0,
+    "purpose": "Remove production process-supervision timing from strictly local prefetch scheduling fixture"
+  },
+  "critical_job_status": {
+    "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "core": {
+      "job": 140962468880,
+      "status": "completed",
+      "conclusion": "success",
+      "raw_audited": true
+    },
+    "cli": {
+      "job": 140962468891,
+      "status": "completed",
+      "conclusion": "success",
+      "raw_audited": true
+    },
+    "staged": {
+      "job": 140962468717,
+      "status": "completed",
+      "conclusion": "success",
+      "raw_audited": true
+    },
+    "linux_contracts": {
+      "job": 140962468819,
+      "status": "completed",
+      "conclusion": "success",
+      "raw_audited": true
+    },
+    "pm_intel": {
+      "job": 140962469299,
+      "status": "completed",
+      "conclusion": "success",
+      "observed_at": "2026-11-28T12:36:18Z"
+    },
+    "pi_macos_arm": {
+      "job": 140962468899,
+      "status": "completed",
+      "conclusion": "success",
+      "observed_at": "2026-11-28T12:36:18Z"
+    },
+    "terminal_linux": {
+      "job": 140962468094,
+      "status": "completed",
+      "conclusion": "success",
+      "observed_at": "2026-11-28T12:36:18Z"
+    },
+    "terminal_macos": {
+      "job": 140962468196,
+      "status": "in_progress",
+      "conclusion": null,
+      "observed_at": "2026-11-28T12:36:18Z",
+      "active_step": "Broad existing CLI contracts"
+    },
+    "required_main": {
+      "job": 140962468445,
+      "status": "completed",
+      "conclusion": "success",
+      "raw_audited": true
+    },
+    "pi_windows": {
+      "job": 140962468614,
+      "status": "completed",
+      "conclusion": "success",
+      "observed_at": "2026-11-28T12:36:18Z"
+    },
+    "pi_linux": {
+      "job": 140962468848,
+      "status": "completed",
+      "conclusion": "success",
+      "observed_at": "2026-11-28T12:36:18Z"
+    },
+    "pm_macos_arm": {
+      "job": 140962469332,
+      "status": "in_progress",
+      "conclusion": null,
+      "observed_at": "2026-11-28T13:29:18Z",
+      "active_step": "native failure boundaries"
+    }
+  },
+  "public_history_archive": {
+    "branch": "codex/uap1130-r35-artifact-audit",
+    "head": "d6568e5389109530c2ece5ee47d457be79e41364",
+    "tree": "1098286c9a02c0f12e195a1d689afffa785290af",
+    "path": ".github/uap1130-evidence/pr-description-07231cd2.md",
+    "blob": "f7499d7dccbc5a24b5e575a9129352323155b4c0",
+    "sha256": "84c2b9911066561fa4fb6682a046535b7a1027867ab3ddafac8d29c8bf9d26d5",
+    "bytes": 64166,
+    "url": "https://github.com/777genius/universal-agent-plugins/blob/d6568e5389109530c2ece5ee47d457be79e41364/.github/uap1130-evidence/pr-description-07231cd2.md",
+    "published_verified": true,
+    "only_public_prior_pr_description": true,
+    "new_runs": 0
+  },
+  "pr_history_archive_referenced": true,
+  "current_metadata_groups": {
+    "darwin_cross_build": "success",
+    "vet": "success",
+    "integrationctl_lint": "success",
+    "agentplugins_lint": "success"
+  },
+  "prefetch_failure_investigation": {
+    "head": "07231cd2cdf19829cc0139a1c5d7427286404a3e",
+    "production_blob": "42389a6b90ade0b13f5165707f2d414e668aac88",
+    "fixture_blob": "3f4eb1ac8a796184496aa6e57b74a1e1ef53f28e",
+    "ordered_test_blob": "1249a0875fffe946a6ce5003e346762835a43602",
+    "source_order": [
+      "alpha",
+      "beta",
+      "gamma",
+      "pa",
+      "pb",
+      "pc"
+    ],
+    "observed_late_root": "pb (earlier than failed pc)",
+    "finding": "Fake failed flag is set before acquire returns; first callback time is not admission time. No production defect demonstrated.",
+    "proposed_test_correction": "Gate injected parallel failure until exact maximal reachable root window callbacks entered; bound=min(all roots, serial prefix distinct count + prefetchWindow-1). Beta first5, pb/pc all6.",
+    "preserve": [
+      "serial error equality",
+      "one failing read",
+      "empty startedAfterFailure",
+      "extra-read bound",
+      "all serial reads",
+      "concurrent overlap",
+      "temporary cleanup",
+      "deterministic low-level admission/cancellation tests"
+    ],
+    "implementation_owner": "r31_fixture_fix",
+    "independent_reviewer": "pm_pi_artifact_r31",
+    "state": "candidate preparation and independent proof review; no new source ref or rerun",
+    "focused_validation_plan_store": "1130R37FocusedRegressionPlan"
+  },
+  "public_history_archive_r36_failure": {
+    "commit": "ec5f9bbe3269c7b93b46f652768c31b26551c2be",
+    "blob": "df7587edea4af11bcc48f7964604fb6d1391ae72",
+    "path": ".github/uap1130-evidence/pr-description-07231cd2-failure.md",
+    "hash": {
+      "sha256": "ff5b1d00cfe0ff098e8be3ee26dc22ba872b30063868ea205ed4752f24e43620",
+      "bytes": 10213
+    },
+    "source": "07231cd2cdf19829cc0139a1c5d7427286404a3e",
+    "state": "published complete previous public PR description including actual Core failure"
+  },
+  "main_advance_review": {
+    "commit": "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
+    "pr": 1147,
+    "scope": "four Marketing Copilot runtime-link custody files",
+    "state": "required #1147 fix integrated after root+independent review and original failure verification",
+    "tree": "3cf4e32118ec43ad66e64efb21ee2a1eee027b3b"
+  },
+  "public_history_archive_r37": {
+    "commit": "bb3ddffa27a47bbbb3b371956a40a6629d4b9a67",
+    "path": ".github/uap1130-evidence/pr-description-6b6a5914.md",
+    "blob": "b8313b0cd8c0a9551445bea0ee55c8d6246f3149",
+    "hash": {
+      "sha256": "66edec5265397947e3372b63b624b19987564958e7f7c6cb059f35981d9f9aab",
+      "bytes": 11522
+    },
+    "state": "complete preceding public body, snapshot pending before subsequent source reset"
+  },
+  "queue_diagnostic": {
+    "at": "2026-11-28T10:20:00Z",
+    "reviewer": "ci_r21",
+    "current": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+    "groups": {
+      "core": "core-fast-pull_request-1130",
+      "required": "ci-pull_request-1130",
+      "pm": "package-manager-e2e-pull_request-1130",
+      "marketing": "published-marketing-project-1130"
+    },
+    "cancel_in_progress": true,
+    "old_heads": {
+      "six_b6a": {
+        "runs": 41,
+        "completed": 41,
+        "cancelled": 39,
+        "success": 1,
+        "skipped": 1
+      },
+      "da317": {
+        "runs": 41,
+        "completed": 41,
+        "cancelled": 34,
+        "success": 6,
+        "skipped": 1
+      },
+      "zero7231": {
+        "runs": 41,
+        "completed": 40,
+        "cancelled": 37,
+        "success": 2,
+        "skipped": 1,
+        "queued_kiro_run": 46128583581,
+        "queued_kiro_job": 140941708272
+      }
+    },
+    "conclusion": "No evidence superseded own-source runs block the four current concurrency groups; no old in-progress observed. API provides no cause for unassigned queues. No cancellation performed.",
+    "latest_bounded_repository_observation": {
+      "at": "2026-11-28T11:00:00Z",
+      "in_progress_runs": 3,
+      "running_jobs": 4,
+      "observed_labels": [
+        "ubuntu-24.04",
+        "macos-15"
+      ],
+      "recent_other_branch_windows_progress": true,
+      "cause_known": false,
+      "capacity_known": false,
+      "mutations": false
+    }
+  },
+  "historical_r37_pm_intel_intake": {
+    "head": "6b6a59142742f7f38455e6b9b33da04742e3c89d",
+    "checkout": "79acb56ae9a216d22aa9b276c36e677af11df996",
+    "tree": "9fabab41bb86cc682ece89c498d9f189811524d8",
+    "run_id": 46132874614,
+    "job_id": 140941709409,
+    "artifact_id": 15259050783,
+    "artifact_name": "package-manager-e2e-macos-15-intel-79acb56ae9a216d22aa9b276c36e677af11df996",
+    "zip_size": 60885,
+    "reported_sha256": "27c2f4e7245d3eede0aa68ef5dc495b265608c621aea61f62678977d778cc1af",
+    "artifact_created_at": "2026-11-28T10:08:58Z",
+    "actual_step_success": 19,
+    "conditional_windows_skip": 1,
+    "decoded_log_characters": 72515,
+    "actual_full_PASS_at": "2026-11-28T10:08:10.6867830Z",
+    "raw_zip_byte_audit": "PENDING/not requested for historical source",
+    "reviewer": "pm_pi_artifact_r31",
+    "scope": "R37 only; no R38 transfer"
+  },
+  "accepted_main_marketing_observation": {
+    "head": "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
+    "run_id": 46133124020,
+    "scope": "early shared-harness failure diagnostic only; never PR or future-merged-main qualification",
+    "jobs": []
+  },
+  "artifact_routes_previous": {
+    "native_collection": {
+      "run": 46103838005,
+      "workflow": ".github/workflows/agentplugins-native-clients.yml",
+      "checkout": "PR head directly",
+      "clients": [
+        "claude",
+        "codex"
+      ],
+      "targets": [
+        "darwin-arm64",
+        "windows-amd64",
+        "linux-amd64"
+      ],
+      "artifacts": "native-client-{client}-{target}",
+      "receipts": [
+        "claude-project-plugin-evidence.json",
+        "codex-project-components-evidence.json"
+      ],
+      "required_stages": [
+        "local_collection_all_install",
+        "local_collection_all_repeat",
+        "local_collection_all_remove"
+      ],
+      "automatic_main_push": false
+    },
+    "windsurf_full30": {
+      "run": 46103837942,
+      "artifact": "remaining-client-windsurf-plugin",
+      "report": "windsurf-plugin.json",
+      "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9"
+    },
+    "codex_full30": {
+      "run": 46103837913,
+      "artifacts": [
+        "live-install-full-codex-plugin",
+        "live-install-full-codex-skill"
+      ]
+    },
+    "marketing_claude": {
+      "run": 46103837759,
+      "job": 140852046163,
+      "artifact": "marketing-kit-0.1.116-claude",
+      "scope": "published Marketing lifecycle, distinct from new collection native stages"
+    }
+  },
+  "full_cohort_audit_preparation": {
+    "state": "R39 core/wrapper identity rebind static GO; actual artifacts pending",
+    "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "remaining_run": 46139632929,
+    "live_run": 46139633123,
+    "expected": {
+      "windsurf": {
+        "cases": 30,
+        "positive": 25,
+        "prepared": 21,
+        "active": 4,
+        "negative": 5,
+        "actual_native_passes": 4
+      },
+      "codex_plugin": {
+        "cases": 30,
+        "native_passes_required": 30
+      },
+      "codex_skill": {
+        "cases": 30,
+        "native_passes_required": 30
+      }
+    },
+    "live_codex_version": "0.153.4",
+    "live_built_cli_version": "0.1.115",
+    "source_assertion_limits": [
+      "Windsurf Firebase complete filesystem/source images and pool checks execute in memory; reports retain digest/proof joins, not all original image bytes",
+      "Windsurf active four retain original public stdout and four-phase native Base64 streams; prepared rows retain public hashes/tails",
+      "Live Codex app-server full request/response transcript is not retained; runtime checkpoints and file/baseline digests are reported",
+      "Ordinary Live Codex public command full JSON is removed before report serialization; only limited tails retained"
+    ],
+    "author": "r31_fixture_fix",
+    "publication": false,
+    "cli_build_authority": {
+      "live_workflow_blob": "f1cec48991179933910e026195372ab8c5a0d5e8",
+      "live_command": "go build -trimpath -ldflags='-X main.version=0.1.115' -o \"$RUNNER_TEMP/agentplugins-audit\" ./cli/cmd/agentplugins",
+      "remaining_workflow_blob": "8e63129f0d59c139abd57c7bedfe0025f9f75632",
+      "source_binary": true,
+      "published_binary": false,
+      "meaning": "Actual PR source is compiled with signed-registry eligible semver 0.1.115; published control 0.1.95 is separate"
+    },
+    "core_blob": "c91af38ed9d1950d1026577c6868248f8b2b8425",
+    "core_review_store": "1130R38Full30CoreReview",
+    "source_blob_count": 8,
+    "wrapper_review": {
+      "blob": "4c478da91331cf50e3345bf739c308ed2a0bda87",
+      "hash": {
+        "sha256": "21528a1722caa06096e93a69962d31adb56ed35c2c0490c94aae40e4033845a2",
+        "bytes": 15766
+      },
+      "core_blob": "d0d393e16625759d2ba7fefc0a2db112b5dfab1e",
+      "template_blob": "398e5aa42232dcf27ed7ca04aabb6b08b3ee5a52",
+      "root": "GO; full 344 lines read, canonical job/step/artifact names and PR source-build command verified against actual pinned workflows",
+      "independent": "pm_pi_artifact_r31 full static GO",
+      "runtime_validation": false,
+      "publication": false
+    },
+    "wrapper_blob": "fb6d21c8378d33f85ac1eec057b67e14cb59a419",
+    "workflow_template": "1130R39Full30AuditTemplates",
+    "identity_review": "1130R39AuditorRebindReview"
+  },
+  "audit_branch_head": "b738152de9e7cf7323f48fda39d72201ac66738a",
+  "audit_branch_tree": "7f5e32609a547772d207bdf5408457fb49a29ceb",
+  "audit_preparation_durable": {
+    "commit": "dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
+    "tree": "a5cf28254768916c6cf57eb123c7cc0796d8fe92",
+    "files": [
+      ".github/r39-full30-audit/full30_audit.py",
+      ".github/r39-full30-audit/full30_readonly_runner.py",
+      ".github/r39-native-audit/native_audit.py",
+      ".github/r39-native-audit/native_readonly_runner.py",
+      ".github/uap1130-evidence/pr-description-fccd-progress.md",
+      ".github/uap1130-evidence/r39-audit-preparation.json"
+    ],
+    "scope": "R39 immutable read-only code and exact-source result receipts; no workflow or manifests",
+    "runtime_qualification": false
+  },
+  "prefetch_r38_failure": {
+    "schema_version": 1,
+    "source": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+    "tree": "d2b10c5ef27715cf5fe8bcea02ee0b7ab33492e6",
+    "audit_commit": "4bf2a4402090893c6cf03f37e756355e250b3187",
+    "run_id": 46137655740,
+    "job_id": 140956474531,
+    "runner_label": "hci-uap-core-linux",
+    "runner_name": "garm-qkdxpkugrhfa",
+    "go_version": "go1.26.11 linux/amd64",
+    "cgo": "1",
+    "result": "FAILURE; blocks qualification and merge",
+    "raw_log": {
+      "sha256": "e78022cc072de42ad39227610f3a7c726215be924870c84e1eb7ac816785950b",
+      "bytes": 128632
+    },
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Checkout exact corrected source",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Verify immutable source and clean tree",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Provision pinned Go",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Verify Go workspace and fixture formatting",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Run exact failure and cancellation regression under race detector",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 6
+      },
+      {
+        "name": "Post Provision pinned Go",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 11
+      },
+      {
+        "name": "Post Checkout exact corrected source",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      }
+    ],
+    "requested_repetitions": 20,
+    "completed_full_cycles": 2,
+    "both_completed_cycles_failed": true,
+    "third_cycle_aborted": true,
+    "selected_roots": [
+      {
+        "Test": "TestGitRootPrefetchFailingSourceReturnsTheSerialError",
+        "run": 3,
+        "pass": 0,
+        "fail": 2
+      },
+      {
+        "Test": "TestGitRootPrefetchCanceledRootStopsAfterItsRef",
+        "run": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      {
+        "Test": "TestGitRootPrefetchCancellationLeavesNoAcquisitions",
+        "run": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      {
+        "Test": "TestOrderedPrefetchServesFailureOnceAndStopsStartingNewWork",
+        "run": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      {
+        "Test": "TestOrderedPrefetchFailureCancelsOnlyLaterKeys",
+        "run": 2,
+        "pass": 2,
+        "fail": 0
+      }
+    ],
+    "failing_beta_occurrences": 3,
+    "package_timeout_seconds": 720,
+    "package_elapsed_seconds": 720.037,
+    "race_warning_observed": false,
+    "diagnosis": "The maximal reachable callback window requires earlier real Git acquisition plus consumer progress; the ten-second fixture barrier budget is not a scheduler-only bound. Panic stack was serial acquisition through process.superviseExplicit. No internal supervisor defect established.",
+    "candidate_fix": "Reuse existing directGitTestRunner for this strictly local mixedRootsJourney before copying its production Acquirer; three added lines, no production/timeout/barrier/assertion changes",
+    "candidate_blob": "2b5e3d7cc32f8eecf98d9436c1e5718398a5acb0",
+    "candidate_runtime_validated": false
+  },
+  "candidate_r39": {
+    "head": "fe7c6951ebd27260d6adacd63b2b4ff2e09e5901",
+    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "parent": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+    "fixture_blob": "2b5e3d7cc32f8eecf98d9436c1e5718398a5acb0",
+    "branch": "codex/uap1130-r39-prefetch-candidate",
+    "delta": "one test file +3/-0; existing direct local Git runner",
+    "root_static_review": "GO, full previous fixture and exact delta verified; original helper wiring independently read",
+    "independent_review": "pm_pi_artifact_r31 exact candidate GO",
+    "status": "Candidate fe7 passed all 20 repetitions; actual parallel-published fccd has separately passed the same exact-current regression",
+    "audit_commit": "6d1ba754c1f49514cee7b62767ce06b33b83095f",
+    "audit_workflow_blob": "6b171f2d1814312da4cddc8215e88edd24083221",
+    "source_policy": "Same -race/-count20/5 selectors/timeouts/Go/CGO/runner; only source identity changed",
+    "audit_run": 46139581815
+  },
+  "public_history_archive_r38_failure": {
+    "commit": "6d1ba754c1f49514cee7b62767ce06b33b83095f",
+    "path": ".github/uap1130-evidence/pr-description-c93d-failure.md",
+    "blob": "593e38d7a1b1d184ffb28a05f73f641d5dddc03a",
+    "failure_record_path": ".github/uap1130-evidence/r38-prefetch-stress-failure.json",
+    "failure_record_blob": "2609bc99b6a140d3e38d7fea8306fc642e5efc72"
+  },
+  "historical_r38_current_evidence": {
+    "staged": {
+      "schema_version": 1,
+      "head": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+      "tree": "d2b10c5ef27715cf5fe8bcea02ee0b7ab33492e6",
+      "checkout": "8fe1bcd5697132a3660b71a7b38badd2c7372c4e",
+      "run_id": 46134103481,
+      "job_id": 140945459650,
+      "result": "pass",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run hermetic staged-package test",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        }
+      ],
+      "totals": {
+        "tests": 1,
+        "suites": 0,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 245864.429695
+      },
+      "node": "22.21.1",
+      "command": "node --test --test-name-pattern=\"staged package tests are hermetic\" test/stage-release.test.js",
+      "test": "staged package tests are hermetic to repository layout and caller cwd",
+      "test_duration_ms": 245822.841857,
+      "decoded_log": {
+        "sha256": "2035b04d9c29a7e66f6f808365aecebcd8714a9805302a2eaa922fcb70a47e9c",
+        "bytes": 17829
+      },
+      "boundary": "Original TAP and all seven actual successful steps inspected; no failed/skipped/cancelled/TODO test. Synthetic checkout independently bound to current source tree."
+    },
+    "cli": {
+      "schema_version": 1,
+      "source_head": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+      "source_tree": "d2b10c5ef27715cf5fe8bcea02ee0b7ab33492e6",
+      "checkout": "8fe1bcd5697132a3660b71a7b38badd2c7372c4e",
+      "run_id": 46134103517,
+      "job_id": 140945461272,
+      "raw_log": {
+        "sha256": "a9b96544e8d3ff086b66e48c67c6524f1f3072a41de528fdd9194b2920d68c94",
+        "bytes": 86716
+      },
+      "actual_steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Fetch lint base",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Lint changed lines",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Size and architecture gate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Windows changed lines for process containment",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7
+        },
+        {
+          "name": "Windows full-file size and architecture for process containment",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8
+        },
+        {
+          "name": "Legacy baseline is shrink-only",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9
+        },
+        {
+          "name": "Legacy baseline negative E2E",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Post Size and architecture gate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Lint changed lines",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        }
+      ],
+      "success_steps": 11,
+      "conditional_skips": [
+        "Windows changed lines for process containment",
+        "Windows full-file size and architecture for process containment",
+        "Legacy baseline is shrink-only",
+        "Legacy baseline negative E2E"
+      ],
+      "lint_version": "v2.13.2",
+      "changed_line_lint": "0 issues.",
+      "size_architecture_gate": "0 issues.",
+      "conclusion": "PASS with four explicitly conditional skipped steps",
+      "decoded_utf8_log_hash": true
+    },
+    "core": {
+      "schema_version": 1,
+      "source_head": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+      "source_tree": "d2b10c5ef27715cf5fe8bcea02ee0b7ab33492e6",
+      "checkout": "8fe1bcd5697132a3660b71a7b38badd2c7372c4e",
+      "run_id": 46134103517,
+      "job_id": 140945461369,
+      "raw_log": {
+        "sha256": "d458b904534d504d424b766d891da9a40b8b5307c6a98902be9067490d6594d2",
+        "bytes": 50589
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run install core tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Report core coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ],
+      "primary": {
+        "ok": 78,
+        "no_test_files": 7,
+        "cached": 0,
+        "fail": []
+      },
+      "coverage": {
+        "ok": 76,
+        "no_test_files": 0,
+        "cached": 0,
+        "fail": []
+      },
+      "coverage_informational": true,
+      "conclusion": "PASS; original package results include successful coverage commands despite workflow's informational || true fallback",
+      "limits": [
+        "Non-verbose package summary does not enumerate individual test outcomes",
+        "Repeated race regression remains a separate pending gate"
+      ]
+    },
+    "linux_contracts": {
+      "schema_version": 1,
+      "source_head": "c93d3b9803a3dd036ac6f05b3787a3b6b51200a0",
+      "source_tree": "d2b10c5ef27715cf5fe8bcea02ee0b7ab33492e6",
+      "checkout": "8fe1bcd5697132a3660b71a7b38badd2c7372c4e",
+      "run_id": 46134103517,
+      "job_id": 140945461263,
+      "raw_log": {
+        "sha256": "1a8461a8c60d2b0b456d2aa14a9423059c30ba8ce7e7931613f8279b28b723a3",
+        "bytes": 66246
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify scoped ownership, project lifecycle and legacy lock safety",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Verify Cursor scoped tool approval and public CLI on each OS",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify Devin User installation and original profile authority",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        }
+      ],
+      "metrics": {
+        "scope": {
+          "ok": 33,
+          "no_test_files": 0,
+          "cached": 0,
+          "fail": [],
+          "no_tests_to_run": 8,
+          "run_count": 0,
+          "pass_count": 0,
+          "unmatched_run": [],
+          "unmatched_pass": [],
+          "skip": [],
+          "roots": []
+        },
+        "cursor": {
+          "ok": 2,
+          "no_test_files": 0,
+          "cached": 0,
+          "fail": [],
+          "no_tests_to_run": 0,
+          "run_count": 64,
+          "pass_count": 64,
+          "unmatched_run": [],
+          "unmatched_pass": [],
+          "skip": [],
+          "roots": [
+            "TestCursorScopedToolApprovalSchemaAndNameControls",
+            "TestCursorPublisherApprovalsRequireSelectedNativeMCPAndProject",
+            "TestCursorAdmittedMaximumApprovalProjectionRoundTrip",
+            "TestCursorToolPermissionsRefuseOverflowWithoutChangingPolicy",
+            "TestCursorToolPermissionsMergePreservesForeignAndRefusals",
+            "TestCursorToolPermissionsExplicitAddAndIdempotentE2E",
+            "TestCursorToolTrustRefusesSymlinkAndDifferentProject",
+            "TestCursorToolTrustRefusesChangedOwnedServerOrDisabledPolicy",
+            "TestCursorToolTrustRefusesPostReviewApprovalFileTamper",
+            "TestCursorScopedApprovalDoesNotDisableAutomaticProjectLifecycle",
+            "TestCursorServerApprovalVersionRetainsOnlyNativeQualifiedPins",
+            "TestCursorNativeMCPOnlyReadinessIgnoresReviewedApprovalExtension",
+            "TestCursorToolPermissionRollbackPreservesEarlierNativeEffect",
+            "TestCursorApprovalFingerprintMatchesNativeJSONStringify",
+            "TestCursorApprovalCASNeverRemovesConcurrentDisable",
+            "TestCursorCompletionPropagatesUnclosedProbeMetadata",
+            "TestCursorApprovalRefusesPolicyDirectoryAlias",
+            "TestCursorNativeApprovalPreservesDisablementAndMalformedPolicy",
+            "TestCursorNativeApprovalPinsProjectProfileAndExactServer",
+            "TestCursorPreparedSetupCompletesOnlyPendingApproval",
+            "TestCursorReadOnlyObservationReportsPendingApprovalOnly",
+            "TestCursorNativeProfileRefusesDifferentExplicitPolicyRoot",
+            "TestCursorCompletionRetainsFailedApprovalRollbackEffect",
+            "TestCursorReviewDisclosesOnlySelectedProjectApproval",
+            "TestCursorPublisherToolApprovalFullCLI",
+            "TestCursorAgentOnlyUserTargetSuggestsProjectScope"
+          ]
+        },
+        "devin": {
+          "ok": 3,
+          "no_test_files": 0,
+          "cached": 0,
+          "fail": [],
+          "no_tests_to_run": 0,
+          "run_count": 78,
+          "pass_count": 78,
+          "unmatched_run": [],
+          "unmatched_pass": [],
+          "skip": [],
+          "roots": [
+            "TestDevinGlobalOfflineNativeLifecycleRelocatedStateAndLegacyParity",
+            "TestDevinGlobalOfflineRejectsForeignSkillAndWrongReceipts",
+            "TestDevinGlobalSelectedUserProfileIsNotLegacyOrProject",
+            "TestDevinGlobalPreflightAllowsUnstagedButActivationRequiresExactDelivery",
+            "TestDevinGlobalNewVersionPreservesProjectAndNonprimaryBoundaries",
+            "TestDevinGlobalSkillsObserveOriginalProfileAndRejectScopeSubstitution",
+            "TestDevinGlobalSkillCompletionPreservesExplicitAuthenticationAndOtherActions",
+            "TestDevinGlobalSkillObservationRefusesInheritedContextBeforeAndAfter",
+            "TestDevinGlobalSkillsKeepObservedForeignImportsWithoutLendingOwnership",
+            "TestDevinGlobalMissingVersionRefusesBeforeConfigOrProcessEffects",
+            "TestWindsurfRemoveDeletesExactlyManagedObjects",
+            "TestRecordedCascadeMCPReplaysThroughSelectedDevinWithoutMigration",
+            "TestRecordedPackageOnlyCascadeDoesNotAdoptSelectedDevinGlobal",
+            "TestRecordedMixedOrRetargetedUserReceiptFailsClosed",
+            "TestFacadeDevinGlobalOriginalRootAdmission",
+            "TestFacadeDevinGlobalCLIOnlyUserRoot",
+            "TestFacadeDevinGlobalCLIOnlyUserRootRefusals",
+            "TestFacadeDevinGlobalOriginalRootIsFrozenAndPrivate",
+            "TestFacadeDevinGlobalWithoutLegacyCascadeRoot",
+            "TestUserDevinVersionProbeIsExactAndTargeted",
+            "TestUserDevinVersionProbeRefusesIdentityDrift",
+            "TestUserDevinSavedDependencyMutationProbesExactSelectedVersion"
+          ]
+        }
+      },
+      "conclusion": "PASS; exact Linux contract selector groups with all recorded RUN/PASS paired",
+      "limits": [
+        "Scope group is non-verbose; eight package selectors have no matching tests",
+        "Native runtime behavior is not established by these Go contract tests"
+      ]
+    }
+  },
+  "pr_body_store": "1130LatestDescription",
+  "artifact_routes_previous_r39": {
+    "native_collection": {
+      "run": 46134103452,
+      "workflow": ".github/workflows/agentplugins-native-clients.yml",
+      "checkout": "PR head directly",
+      "clients": [
+        "claude",
+        "codex"
+      ],
+      "targets": [
+        "darwin-arm64",
+        "windows-amd64",
+        "linux-amd64"
+      ],
+      "artifacts": "native-client-{client}-{target}",
+      "receipts": [
+        "claude-project-plugin-evidence.json",
+        "codex-project-components-evidence.json"
+      ],
+      "required_stages": [
+        "local_collection_all_install",
+        "local_collection_all_repeat",
+        "local_collection_all_remove"
+      ],
+      "automatic_main_push": false
+    },
+    "windsurf_full30": {
+      "run": 46134103509,
+      "artifact": "remaining-client-windsurf-plugin",
+      "report": "windsurf-plugin.json",
+      "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9"
+    },
+    "codex_full30": {
+      "run": 46134103424,
+      "artifacts": [
+        "live-install-full-codex-plugin",
+        "live-install-full-codex-skill"
+      ]
+    },
+    "marketing_claude": {
+      "run": 46134103396,
+      "job": null,
+      "artifact": "marketing-kit-0.1.116-claude",
+      "scope": "published Marketing lifecycle, distinct from new collection native stages; current actual job ID pending classifier"
+    }
+  },
+  "marketing_remote_audit_preparation": {
+    "state": "Static GO; actual six-lane artifacts and original upload IDs pending",
+    "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "run_id": 46139632998,
+    "core_blob": "b273b92fc290c09ba81de92516302ad7fc04250d",
+    "wrapper_blob": "e251bf776935cd8df07644caa75d9f5a4bfdc955",
+    "review_store": "1130R39MarketingReview",
+    "workflow_template": "1130R39MarketingAuditTemplates",
+    "runtime": false,
+    "code_published": true,
+    "code_commit": "974bce981f70d90e7da06a8e4e67de9aaae4ff1c"
+  },
+  "main_marketing_rebind_plan": {
+    "state": "reviewed_design_only_not_published",
+    "source_core": "b273b92fc290c09ba81de92516302ad7fc04250d",
+    "source_wrapper": "e251bf776935cd8df07644caa75d9f5a4bfdc955",
+    "expected_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "expected_squash_parent": "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
+    "actual_main_head": null,
+    "actual_push_run": null,
+    "changes": [
+      "Bind HEAD and CHECKOUT to actual merged main SHA, RUN to actual push run, TREE only after actual equality; fresh core blob pin in wrapper.",
+      "Core docstring scope becomes exact merged-main push; runtime/report source dictionary remains strict.",
+      "Manifest requires event push; six fresh actual lane job/artifact/size/digest identities.",
+      "Replace synthetic parent guard [MAIN, HEAD] with CHECKOUT == HEAD and actual commit tree==TREE and parents==[MAIN].",
+      "Preserve repo/head_repo/workflow/head/attempt identity guards; add run head_branch == main.",
+      "Keep all18sourcepins, 6client lanes, original job checkout logs, source provisioning pins, ZIP/raw evidence checks and all qualification boundaries."
+    ],
+    "blockers": [
+      "Actual merged tree delta requires substantive delta/source-pin review.",
+      "Changed main parent must be independently reviewed and pinned.",
+      "No transfer of historical PR run/artifact identities to main."
+    ],
+    "scope_boundary": "Published UAP 0.1.116 control remains published CLI, not source-built product."
+  },
+  "durable_checkpoint": {
+    "commit": "345b04c5f493e29d9b00d74fc3d49fb48586c275",
+    "path": ".github/uap1130-evidence/r39-current-checkpoint.json",
+    "pr_body_length": 42661
+  },
+  "queue_diagnostic_1322": {
+    "observed_at": "2026-11-28T13:22:44Z",
+    "repo_in_progress_runs": 0,
+    "repo_queued_runs": 21,
+    "critical_runner_labels": [
+      "ubuntu-24.04",
+      "macos-15"
+    ],
+    "critical_runner_assignment": "unassigned",
+    "own_stale_active_audits": 0,
+    "metadata_checkpoint_runs": 0,
+    "public_github_actions_status": "operational; no listed incidents",
+    "public_status_updated_at": "2026-11-28T10:49:15.240Z",
+    "public_status_ref": "turn378705530view0",
+    "exact_allocator_cause": "not exposed by available API",
+    "action": "Continue bounded monitoring; no source/runner changes or cancellations",
+    "resumed_at": "2026-11-28T13:26:59Z",
+    "resumption": "Marketing Claude, then PM macOS ARM64 and other hosted jobs began; exact allocation cause remains unknown"
+  },
+  "external_merge": {
+    "merged_at": "2026-11-28T13:59:53Z",
+    "observed_at": "2026-11-28T14:01:09Z",
+    "merged_by": "777genius",
+    "root_merge_call": false,
+    "commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+    "parent": "aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8",
+    "prior_main": "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022",
+    "exact_source_delta": [
+      {
+        "path": "install/integrationctl/agentplugins/usecase/native_remove_attempt.go",
+        "old": {
+          "sha": "d637465613e4051c275f6ac96b9650b002839113",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "new": {
+          "sha": "a68ec55713dcde1101ff7379e98c491e4ca0d6ea",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "install/integrationctl/agentplugins/usecase/native_remove_decision.go",
+        "old": {
+          "sha": "69df16790ca75820597f80a2275a915c233bbe39",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "new": {
+          "sha": "c1bfe97ee3adac8744a289821507606025ea85f7",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "install/integrationctl/agentplugins/usecase/native_remove_proof_comparison_test.go",
+        "old": null,
+        "new": {
+          "sha": "13df8240a0b74bc9a6179482c0b86333755e64ea",
+          "mode": "100644",
+          "type": "blob"
+        }
+      }
+    ],
+    "external_followup_issue": 1148,
+    "static_delta_review": {
+      "root": true,
+      "independent": true,
+      "files": [
+        {
+          "path": "install/integrationctl/agentplugins/usecase/native_remove_attempt.go",
+          "old": {
+            "sha": "d637465613e4051c275f6ac96b9650b002839113",
+            "mode": "100644",
+            "type": "blob"
+          },
+          "new": {
+            "sha": "a68ec55713dcde1101ff7379e98c491e4ca0d6ea",
+            "mode": "100644",
+            "type": "blob"
+          }
+        },
+        {
+          "path": "install/integrationctl/agentplugins/usecase/native_remove_decision.go",
+          "old": {
+            "sha": "69df16790ca75820597f80a2275a915c233bbe39",
+            "mode": "100644",
+            "type": "blob"
+          },
+          "new": {
+            "sha": "c1bfe97ee3adac8744a289821507606025ea85f7",
+            "mode": "100644",
+            "type": "blob"
+          }
+        },
+        {
+          "path": "install/integrationctl/agentplugins/usecase/native_remove_proof_comparison_test.go",
+          "old": null,
+          "new": {
+            "sha": "13df8240a0b74bc9a6179482c0b86333755e64ea",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "finding": "same persisted JSON snapshot boundary for observed and frozen states; foreign proof/attempt/owner/ordering checks retained",
+      "new_test_roots": [
+        "TestNativeRemovalDecisionComparesPersistedDirectoryProof",
+        "TestCertainNativeRemovalComparesPersistedDirectoryProof"
+      ],
+      "runtime_qualification": false
+    }
+  },
+  "actual_main": {
+    "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+    "parent": "aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8",
+    "runs": [
+      {
+        "id": 46152361260,
+        "name": "Kiro no-auth installation E2E",
+        "path": ".github/workflows/kiro-no-auth-installation.yml",
+        "event": "push",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "id": 46152361272,
+        "name": "Hermes Project installation and inspection",
+        "path": ".github/workflows/hermes-project-install.yml",
+        "event": "push",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "id": 46152361269,
+        "name": "Hermes native User tools call - scripted localhost provider, no vendor auth",
+        "path": ".github/workflows/hermes-noauth-tool-call.yml",
+        "event": "push",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "id": 46152361238,
+        "name": "Pi Global and Project Native Runtime",
+        "path": ".github/workflows/pi-project-native.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361147,
+        "name": "Released exact-source lifecycle qualification",
+        "path": ".github/workflows/released-source-audit.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361446,
+        "name": "Grok native MCP call without vendor auth",
+        "path": ".github/workflows/grok-noauth-call.yml",
+        "event": "push",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "id": 46152361178,
+        "name": "Polyglot Smoke",
+        "path": ".github/workflows/polyglot-smoke.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361285,
+        "name": "Coverage",
+        "path": ".github/workflows/coverage.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361212,
+        "name": "Required",
+        "path": ".github/workflows/ci.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361274,
+        "name": "Antigravity Native Plugin E2E",
+        "path": ".github/workflows/antigravity-native-e2e.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361262,
+        "name": "Source transports",
+        "path": ".github/workflows/source-transports.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361244,
+        "name": "Landing",
+        "path": ".github/workflows/landing.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361259,
+        "name": "Cline managed project session",
+        "path": ".github/workflows/cline-managed-session.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361142,
+        "name": "Package manager E2E",
+        "path": ".github/workflows/package-manager-e2e.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361204,
+        "name": "CodeQL",
+        "path": ".github/workflows/codeql.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361279,
+        "name": "Skills picker",
+        "path": ".github/workflows/skills-picker.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361079,
+        "name": "Published Marketing Kit Project E2E",
+        "path": ".github/workflows/marketing-kit-project-release-e2e.yml",
+        "event": "push",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "id": 46152361073,
+        "name": "Govulncheck",
+        "path": ".github/workflows/govulncheck.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361097,
+        "name": "Grok Enablement Native Lifecycle",
+        "path": ".github/workflows/grok-enable-readonly.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361104,
+        "name": "Grok Project MCP without model",
+        "path": ".github/workflows/grok-project-protocol.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361115,
+        "name": "Kimi 2.5.2 native MCP call without vendor auth",
+        "path": ".github/workflows/kimi252-noauth-call.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361076,
+        "name": "Dependency Review",
+        "path": ".github/workflows/dependency-review.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361107,
+        "name": "Docs",
+        "path": ".github/workflows/docs.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46152361124,
+        "name": "Skills source resolution",
+        "path": ".github/workflows/skills-resolve.yml",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "current_evidence": {
+      "staged": {
+        "status": "passed",
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "event": "push",
+        "run_id": 46152361212,
+        "run_attempt": 1,
+        "job_id": 141001563326,
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "decoded_log": {
+          "sha256": "4000558d36491fc3c29aa548798ed0efa39eda8100a83b62ec2b313f0903495f",
+          "bytes": 17037
+        },
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run hermetic staged-package test",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ],
+        "tap_summary": [
+          "ok 1 - staged package tests are hermetic to repository layout and caller cwd",
+          "# tests 1",
+          "# suites 0",
+          "# pass 1",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 245141.958996"
+        ],
+        "scope": "Actual merge source hermetic staged package test; not inherited from final PR."
+      },
+      "required_lints": [
+        {
+          "job_id": 141001563442,
+          "name": "lint / root",
+          "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "run_id": 46152361212,
+          "run_attempt": 1,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "decoded_log": {
+            "sha256": "b887cfa3294e07f0a770d0f9763621f532ae1456f47f47d6abd337d3d3981a81",
+            "bytes": 106290
+          },
+          "step_counts": {
+            "success": 13,
+            "skipped": 2
+          },
+          "findings": [
+            "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+            "0 issues.",
+            "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+            "0 issues."
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Fetch lint base",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lint changed lines",
+              "conclusion": "success"
+            },
+            {
+              "name": "Size and architecture gate",
+              "conclusion": "success"
+            },
+            {
+              "name": "Windows changed lines for process containment",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Windows full-file size and architecture for process containment",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Legacy baseline is shrink-only",
+              "conclusion": "success"
+            },
+            {
+              "name": "Legacy baseline negative E2E",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Size and architecture gate",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Lint changed lines",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "job_id": 141001563437,
+          "name": "lint / install/integrationctl/agentplugins",
+          "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "run_id": 46152361212,
+          "run_attempt": 1,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "decoded_log": {
+            "sha256": "30a5fb7c98003c587760e977a202cf8e789d2fe12fa6bb22ee53dff2bffe20b8",
+            "bytes": 95164
+          },
+          "step_counts": {
+            "success": 15,
+            "skipped": 2
+          },
+          "findings": [
+            "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+            "0 issues.",
+            "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+            "0 issues.",
+            "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+            "0 issues.",
+            "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+            "0 issues."
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Fetch lint base",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lint changed lines",
+              "conclusion": "success"
+            },
+            {
+              "name": "Size and architecture gate",
+              "conclusion": "success"
+            },
+            {
+              "name": "Windows changed lines for process containment",
+              "conclusion": "success"
+            },
+            {
+              "name": "Windows full-file size and architecture for process containment",
+              "conclusion": "success"
+            },
+            {
+              "name": "Legacy baseline is shrink-only",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Legacy baseline negative E2E",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Windows full-file size and architecture for process containment",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Windows changed lines for process containment",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Size and architecture gate",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Lint changed lines",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "job_id": 141001563445,
+          "name": "lint / cli",
+          "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "run_id": 46152361212,
+          "run_attempt": 1,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "decoded_log": {
+            "sha256": "d77000269adf420e7a3aa3068311e71013ebf0a854ba305c2fd0285201a2d372",
+            "bytes": 86355
+          },
+          "step_counts": {
+            "success": 11,
+            "skipped": 4
+          },
+          "findings": [
+            "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+            "0 issues.",
+            "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+            "0 issues."
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Fetch lint base",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lint changed lines",
+              "conclusion": "success"
+            },
+            {
+              "name": "Size and architecture gate",
+              "conclusion": "success"
+            },
+            {
+              "name": "Windows changed lines for process containment",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Windows full-file size and architecture for process containment",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Legacy baseline is shrink-only",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Legacy baseline negative E2E",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Size and architecture gate",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Lint changed lines",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "lint_conditional_steps": {
+        "source_blob": "a0140fafcb5556d3de718c36b3a767906967f33f",
+        "source_path": ".github/workflows/lint.yml",
+        "windows_supplements": "Only install/integrationctl or install/integrationctl/agentplugins; skipped for root/cli, actual agentplugins both executed.",
+        "legacy_supplements": "Only root; both root executed; skipped on agentplugins/cli.",
+        "skipped_execution_credit": false
+      }
+    },
+    "qualification": "pending; do not reuse PR pass as merged-tree proof",
+    "marketing_audit_preparation": {
+      "state": "root and independent review passed; no actual runtime/archive credit",
+      "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "parent": "aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8",
+      "run_id": 46152361079,
+      "event": "push",
+      "head_branch": "main",
+      "core_blob": "ce7b1a5f48548360b567b47dc430496e1878b55a",
+      "wrapper_blob": "bce89d213f0bad626f7c962b6b9cdae5a7ab4ded",
+      "core_path": ".github/main-marketing-audit/marketing_audit.py",
+      "wrapper_path": ".github/main-marketing-audit/marketing_ready_readonly_runner.py",
+      "canonical_source_pins": {
+        ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+        "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+        "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+        "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+        "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+        "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+        "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+        "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+        "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+        "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+        "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+        "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+        "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+        "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+        "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+        "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+        "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+        "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+      },
+      "source_pins_verified_against_exact_tree": true,
+      "per_lane_acceptance_unchanged": true,
+      "partial_coverage_never_full_matrix": true,
+      "actual_job_artifacts_pending": true
+    },
+    "later_main_advances": [
+      {
+        "head": "69cbb0715997c06ee1c4538ea15a71de0cb5cd90",
+        "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "tree": "7fb69a826f445f30fde0fd6e9bcbb790b417115a",
+        "paths": [
+          ".github/workflows/management-sdk.yml"
+        ],
+        "review": "PR-only SDK Linux runner routing; product code and push behavior unchanged; immutable ee6d merge remains qualification target",
+        "observed_at": "2026-11-28T14:10:13Z"
+      }
+    ],
+    "checkpoint": {
+      "commit": "c746f2315fd427c658c75fa4355041e1cf3748e2",
+      "path": ".github/uap1130-evidence/merged-ee6d-checkpoint.json"
+    },
+    "expected_skipped_jobs": [
+      {
+        "run_id": 46152361147,
+        "job_id": 141001563817,
+        "name": "Public .116 / matrix client / matrix target",
+        "workflow": ".github/workflows/released-source-audit.yml",
+        "blob": "096a284e7ff906e151b85190d139a0880aa71d86",
+        "condition": "github.event_name == 'workflow_dispatch'",
+        "actual_event": "push",
+        "qualification": "not applicable; not PASS"
+      },
+      {
+        "run_id": 46152361212,
+        "job_id": 141001564197,
+        "name": "changes",
+        "workflow": ".github/workflows/ci.yml",
+        "blob": "607df22aaa759de559076c3c5ab6fe4f72a8e6f0",
+        "condition": "github.event_name == 'pull_request'",
+        "actual_event": "push",
+        "qualification": "PR classifier only; downstream real checks remain enabled; not PASS"
+      },
+      {
+        "run_id": 46152361244,
+        "job_id": 141001564202,
+        "name": "combined-pages-validation",
+        "workflow": ".github/workflows/landing.yml",
+        "blob": "9d6e8641dac641ce3b85e8ac85c8a1b87212669e",
+        "condition": "github.event_name == 'pull_request'",
+        "actual_event": "push",
+        "qualification": "combined PR pages only; ordinary main landing suite still required; not PASS"
+      },
+      {
+        "run_id": 46152361142,
+        "job_id": 141001563929,
+        "name": "draft evidence preflight",
+        "workflow": ".github/workflows/package-manager-e2e.yml",
+        "blob": "75ce24fe9adfe4026f2253ab5e055f9989864950",
+        "condition": "github.event_name == 'pull_request' && github.event.pull_request.draft",
+        "actual_event": "push",
+        "qualification": "draft-only preflight; six main PM hosts still required; not PASS"
+      }
+    ],
+    "latest_counts": {
+      "at": "2026-11-28T14:29:29Z",
+      "success": 10,
+      "skipped": 4,
+      "queued": 43,
+      "running": 0,
+      "failure": 0,
+      "cancelled": 0,
+      "timed_out": 0,
+      "action_required": 0,
+      "unknown": 0,
+      "run_count": 24,
+      "source": "CI owner complete immutable merge push scan"
+    }
+  },
+  "postmerge_pr_cancellation_skip": {
+    "run_id": 46152361542,
+    "job_id": 141001567316,
+    "name": "Cancel obsolete PR runs",
+    "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "event": "pull_request_target",
+    "workflow": ".github/workflows/cancel-closed-pr-checks.yml",
+    "blob": "6555060c8c44aba5cf1082a59464feb6bd2f1e58",
+    "condition": "base repo == repository && pull_request.merged == false",
+    "actual_merged": true,
+    "qualification": "intentional no cancellation for merged PR evidence; not PASS"
   }
 }

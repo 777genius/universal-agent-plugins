@@ -37,6 +37,6 @@ jobs:
         run: |
           python3 .github/r39-full30-audit/full30_ready_readonly_runner.py \
             --manifest .github/r39-full30-audit/ready-manifest.json \
-            --manifest-sha256 e78d98ff5b56bb08b8eed6d9a66a97f4159b49c77195da26c95137782da25a6c \
+            --manifest-sha256 07d0550237dd69e921d24f8b07672bb35468a411f0c932dc0b88bf0c010b5a29 \
             --source source \
             --core .github/r39-full30-audit/full30_audit.py

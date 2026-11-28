@@ -1,0 +1,35 @@
+{
+  "target": "codex",
+  "kind": "skill",
+  "job_id": 140989204683,
+  "artifact_id": 15267236654,
+  "archive_size": 263829,
+  "archive_sha256": "cc1da2424cfaf86971c91a2d8afc0726327a324096d57d61d3b063c2b9e7c557",
+  "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+  "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+  "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+  "run_id": 46139633123,
+  "run_attempt": 1,
+  "event": "pull_request",
+  "decoded_log": {
+    "sha256": "89801ffbfc94b7aa8cd9d8cf124d6c9b33bac54be477c3dc33a6ec3e489cac43",
+    "bytes": 59341
+  },
+  "job_step_counts": {
+    "success": 15,
+    "skipped": 1
+  },
+  "observed": {
+    "rows": 30,
+    "unique_ordered_indices": true,
+    "native_positive": 30,
+    "accepted_negative": 0,
+    "literal_verified_negative": 0,
+    "all_repeat_removal_sentinels": true,
+    "all_install_list_exit0": true,
+    "all_no_timeout": true
+  },
+  "artifact_expired": false,
+  "archive_bytes_qualified": false,
+  "independent_original_intake": true
+}

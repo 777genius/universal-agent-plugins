@@ -1,0 +1,275 @@
+{
+  "lanes": [
+    {
+      "job_id": 141001563442,
+      "name": "lint / root",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "run_id": 46152361212,
+      "run_attempt": 1,
+      "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "decoded_log": {
+        "sha256": "b887cfa3294e07f0a770d0f9763621f532ae1456f47f47d6abd337d3d3981a81",
+        "bytes": 106290
+      },
+      "step_counts": {
+        "success": 13,
+        "skipped": 2
+      },
+      "findings": [
+        "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+        "0 issues.",
+        "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+        "0 issues."
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fetch lint base",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint changed lines",
+          "conclusion": "success"
+        },
+        {
+          "name": "Size and architecture gate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Windows changed lines for process containment",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Windows full-file size and architecture for process containment",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Legacy baseline is shrink-only",
+          "conclusion": "success"
+        },
+        {
+          "name": "Legacy baseline negative E2E",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Size and architecture gate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Lint changed lines",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "job_id": 141001563437,
+      "name": "lint / install/integrationctl/agentplugins",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "run_id": 46152361212,
+      "run_attempt": 1,
+      "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "decoded_log": {
+        "sha256": "30a5fb7c98003c587760e977a202cf8e789d2fe12fa6bb22ee53dff2bffe20b8",
+        "bytes": 95164
+      },
+      "step_counts": {
+        "success": 15,
+        "skipped": 2
+      },
+      "findings": [
+        "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+        "0 issues.",
+        "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+        "0 issues.",
+        "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+        "0 issues.",
+        "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+        "0 issues."
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fetch lint base",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint changed lines",
+          "conclusion": "success"
+        },
+        {
+          "name": "Size and architecture gate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Windows changed lines for process containment",
+          "conclusion": "success"
+        },
+        {
+          "name": "Windows full-file size and architecture for process containment",
+          "conclusion": "success"
+        },
+        {
+          "name": "Legacy baseline is shrink-only",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Legacy baseline negative E2E",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Windows full-file size and architecture for process containment",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Windows changed lines for process containment",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Size and architecture gate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Lint changed lines",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "job_id": 141001563445,
+      "name": "lint / cli",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "run_id": 46152361212,
+      "run_attempt": 1,
+      "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "decoded_log": {
+        "sha256": "d77000269adf420e7a3aa3068311e71013ebf0a854ba305c2fd0285201a2d372",
+        "bytes": 86355
+      },
+      "step_counts": {
+        "success": 11,
+        "skipped": 4
+      },
+      "findings": [
+        "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+        "0 issues.",
+        "##[group]Run golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+        "0 issues."
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fetch lint base",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint changed lines",
+          "conclusion": "success"
+        },
+        {
+          "name": "Size and architecture gate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Windows changed lines for process containment",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Windows full-file size and architecture for process containment",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Legacy baseline is shrink-only",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Legacy baseline negative E2E",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Size and architecture gate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Lint changed lines",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "conditional_authority": {
+    "source_blob": "a0140fafcb5556d3de718c36b3a767906967f33f",
+    "source_path": ".github/workflows/lint.yml",
+    "windows_supplements": "Only install/integrationctl or install/integrationctl/agentplugins; skipped for root/cli, actual agentplugins both executed.",
+    "legacy_supplements": "Only root; both root executed; skipped on agentplugins/cli.",
+    "skipped_execution_credit": false
+  }
+}
