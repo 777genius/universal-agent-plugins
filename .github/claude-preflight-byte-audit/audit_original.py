@@ -367,7 +367,7 @@ def main():
         require(job["id"] == lane["job_id"] and job["run_id"] == RUN
                 and job["head_sha"] == manifest["runtime_workflow_commit"] and job["run_attempt"] == run["run_attempt"]
                 and job["id"] == JOB
-                and job["name"] == "Claude / all unique preflight tests and real Project/User lifecycle"
+                and job["name"] == "Claude / all unique preflight tests and real Project/User lifecycle (claude, @anthropic-ai/claude..."
                 and job["status"] == "completed" and job["conclusion"] == "success",
                 "Marketing_job_identity_or_result")
         job_steps(job, client)
@@ -422,7 +422,22 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
-        print('{"status":"failed","audit_kind":"selected published Marketing retained-evidence audit batch"}',
-              flush=True)
+    except Exception as error:
+        own_files = {
+            str(Path(__file__).resolve()): "wrapper",
+            str(Path(__file__).resolve().with_name("core.py")): "core",
+        }
+        frames = []
+        frame = error.__traceback__
+        while frame is not None:
+            label = own_files.get(str(Path(frame.tb_frame.f_code.co_filename).resolve()))
+            if label is not None:
+                frames.append({"reader": label, "line": frame.tb_lineno})
+            frame = frame.tb_next
+        # Only fixed reader labels and line numbers; never exception data or locals.
+        print(json.dumps({
+            "status": "failed",
+            "audit_kind": "selected published Marketing retained-evidence audit batch",
+            "reader_frames": frames[-8:],
+        }, sort_keys=True), flush=True)
         raise SystemExit(1)

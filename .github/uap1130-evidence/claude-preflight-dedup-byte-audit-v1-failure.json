@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "status": "failed retained-evidence reader; product runtime remains successful",
+  "audit_commit": "bc2e62d84c7c36b023487f0fdb9e7f43c6bd2c4d",
+  "audit_tree": "1044b658a75599868ad21f649fb5d7172bd8c781",
+  "run_id": 46188025428,
+  "job_id": 141112227292,
+  "run_attempt": 1,
+  "workflow_blob": "3642181b757cb9424391e275c81fb66e4133eb82",
+  "core_blob": "2fb57dbb98b792063d7a459f86bbe7c97040b66a",
+  "wrapper_blob": "80cb3fe25fc710ee22be98bd0af43325b72300bb",
+  "manifest_blob": "6678d588add8f484635bdee204250f067589c346",
+  "original_log": {
+    "sha256": "b21a86e6639a967cdedbbb781c4212305a038caab7c3794c1e3d3a5d57f9dbdb",
+    "bytes": 34783
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "number": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check out immutable reviewed archive auditor",
+      "number": 2,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check out exact two-file Claude CI candidate",
+      "number": 3,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "number": 4,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Validate exact original Claude lifecycle and unique-preflight proof",
+      "number": 5,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "number": 8,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Post Check out exact two-file Claude CI candidate",
+      "number": 9,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Check out immutable reviewed archive auditor",
+      "number": 10,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "number": 11,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "step_totals": {
+    "success": 7,
+    "failure": 1,
+    "skipped": 1
+  },
+  "reported_error": {
+    "status": "failed",
+    "audit_kind": "selected published Marketing retained-evidence audit batch"
+  },
+  "failure_predicate_identified_by_original_log": false,
+  "static_finding": {
+    "old_exact_job_name": "Claude / all unique preflight tests and real Project/User lifecycle",
+    "actual_authenticated_job_name": "Claude / all unique preflight tests and real Project/User lifecycle (claude, @anthropic-ai/claude...",
+    "actual_name_length": 100,
+    "old_predicate_false_if_reached": true,
+    "scope": "Opaque original failure does not prove its first failing line; exact authenticated name comparison is independently wrong."
+  },
+  "reader_correction": {
+    "wrapper_blob": "53cca0e55855c24cebe2ff72fcb0772413008a96",
+    "wrapper_hash": {
+      "sha256": "ba8a2fe2086bc683ab24bdffbd1f71be86593138a08ccc33b6f639172e113e1d",
+      "bytes": 21906
+    },
+    "changes": [
+      "Pin the exact observed 100-character job name including GitHub matrix suffix/truncation",
+      "On failure emit at most8 fixed own-reader labels/integer line numbers; no exception payload or locals"
+    ],
+    "core_manifest_workflow_runtime_unchanged": true,
+    "reviewed_by": [
+      "root",
+      "r31_fixture_fix",
+      "pm_pi_artifact_r31"
+    ]
+  },
+  "artifact_bytes_qualified": false,
+  "runtime_rerun_performed": false
+}
