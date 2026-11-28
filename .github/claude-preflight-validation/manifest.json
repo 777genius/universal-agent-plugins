@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "base_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "candidate_commit": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+  "candidate_tree": "c6c70563195d6f646eb03f6a174372b411e973d4",
+  "files": {
+    ".github/workflows/marketing-kit-project-release-e2e.yml": "43b74949ae4420b56dbd848f71775338e217e67d",
+    "scripts/test_marketing_kit_claude_discovery.py": "7bef17e6cadd821a1a23142d6e0db96ce9ab210c"
+  }
+}

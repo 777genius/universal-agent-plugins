@@ -13012,7 +13012,7 @@
   },
   "local_write": "blocked by explicitly unavailable executor; preserve richer a09 local checkpoint before reconciliation",
   "next": "Complete exact-source candidate validations and Claude causal diagnostic; qualify remaining Marketing lanes and Kiro aggregate. No new PR, main write, release or merge.",
-  "pr_body_length": 58947,
+  "pr_body_length": 60146,
   "pr_body_checkpoint": {
     "audit_commit": "bbd3b1b1aee15aea2411e3825068997d6c984e92",
     "path": ".github/uap1130-evidence/pr-description-fccd-progress.md",
@@ -13522,8 +13522,8 @@
     "workflow_template": "1130R39Full30AuditTemplates",
     "identity_review": "1130R39AuditorRebindReview"
   },
-  "audit_branch_head": "c90b20472cdb10dccb2655344467515158a2487c",
-  "audit_branch_tree": "b7b5fe179744b881cfb342ae71e38e456974fda3",
+  "audit_branch_head": "06c57a28e9098b1afb49e942d142056735479af7",
+  "audit_branch_tree": "6be3d5910864013e61a5a264d057506a398c7cb2",
   "audit_preparation_durable": {
     "commit": "dccc44c5e9a493bb8381e0ab64c760b7caabd58b",
     "tree": "a5cf28254768916c6cf57eb123c7cc0796d8fe92",
@@ -24763,7 +24763,7 @@
         "audit_job_id": 141070841179
       },
       "claude_failure_diagnostic": {
-        "status": "in_progress; exact-original fixture diagnostic, runtime_pass_qualified remains false",
+        "status": "completed; five fixture successes, historical failure not reproduced, no process-drain change supported",
         "helper_path": ".github/claude-preflight-diagnostic/observe_original.py",
         "helper_blob": "4e057e429e582265c381ea299257969461ff7870",
         "helper_sha256": {
@@ -24794,7 +24794,209 @@
         "audit_commit": "20f7c25d2678bda00c3f539ea1ba888a623e50b9",
         "audit_tree": "364110049c152df2632ecb4d5af9bc44334fed93",
         "run_id": 46174756458,
-        "job_id": 141070841699
+        "job_id": 141070841699,
+        "original_evidence": {
+          "status": "diagnostic-complete; original empty-temporary-file failure not reproduced",
+          "run_id": 46174756458,
+          "job_id": 141070841699,
+          "audit_commit": "20f7c25d2678bda00c3f539ea1ba888a623e50b9",
+          "source": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+          "job_steps": {
+            "success": 11,
+            "skipped": 0,
+            "failed": 0
+          },
+          "original_job_log": {
+            "sha256": "74e86f14ba5bd6e39f7cc551b7b481b2d19f17d04fc3d4ad25a856ef66442783",
+            "bytes": 177976
+          },
+          "original_emission_stream": {
+            "sha256": "cbe72719e8f1f11fc17b2dd3afab66d5eaa34a6a3e709729edc67f074755df97",
+            "bytes": 139141
+          },
+          "receipt": {
+            "boundary": "Metadata and original process-group cleanup observations only; sampling can perturb scheduling and miss intermediate states. No config contents, no writer-closure or Marketing lifecycle qualification.",
+            "cases": [
+              {
+                "case": 1,
+                "errors": [],
+                "fixture_success": true,
+                "skips": 0,
+                "tests_run": 1
+              },
+              {
+                "case": 2,
+                "errors": [],
+                "fixture_success": true,
+                "skips": 0,
+                "tests_run": 1
+              },
+              {
+                "case": 3,
+                "errors": [],
+                "fixture_success": true,
+                "skips": 0,
+                "tests_run": 1
+              },
+              {
+                "case": 4,
+                "errors": [],
+                "fixture_success": true,
+                "skips": 0,
+                "tests_run": 1
+              },
+              {
+                "case": 5,
+                "errors": [],
+                "fixture_success": true,
+                "skips": 0,
+                "tests_run": 1
+              }
+            ],
+            "kind": "claude_native_fixture_diagnostic",
+            "native_probe_count": 95,
+            "original_timeout_argv_eof_kill_and_oracles_unchanged": true,
+            "pins": {
+              "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+              "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+              "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+              "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2"
+            },
+            "runtime_pass_qualified": false,
+            "source": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "status": "diagnostic-complete",
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+          },
+          "successful_fresh_fixtures": 5,
+          "native_probes": 95,
+          "all_original_cleanup_groups_absent": true,
+          "zero_byte_temporary_samples": 0,
+          "first_temporary_appearances": [
+            {
+              "case": 1,
+              "sequence": 11,
+              "category": "plugin uninstall",
+              "leader_pid": 2844,
+              "file": {
+                "name": ".claude.json.tmp.2844.3d9e8cc2918b",
+                "mode": "0o600",
+                "size": 869,
+                "dev": 2049,
+                "inode": 4746754,
+                "nlink": 1,
+                "uid": 1001,
+                "gid": 1001
+              },
+              "filename_pid_matches_leader": true,
+              "cleanup_group": "absent"
+            },
+            {
+              "case": 2,
+              "sequence": 30,
+              "category": "plugin uninstall",
+              "leader_pid": 3027,
+              "file": {
+                "name": ".claude.json.tmp.3027.49fa8251f37d",
+                "mode": "0o600",
+                "size": 869,
+                "dev": 2049,
+                "inode": 4746754,
+                "nlink": 1,
+                "uid": 1001,
+                "gid": 1001
+              },
+              "filename_pid_matches_leader": true,
+              "cleanup_group": "absent"
+            },
+            {
+              "case": 2,
+              "sequence": 32,
+              "category": "plugin uninstall",
+              "leader_pid": 3044,
+              "file": {
+                "name": ".claude.json.tmp.3044.316f06850524",
+                "mode": "0o600",
+                "size": 876,
+                "dev": 2049,
+                "inode": 4746756,
+                "nlink": 1,
+                "uid": 1001,
+                "gid": 1001
+              },
+              "filename_pid_matches_leader": true,
+              "cleanup_group": "absent"
+            },
+            {
+              "case": 3,
+              "sequence": 49,
+              "category": "plugin uninstall",
+              "leader_pid": 3209,
+              "file": {
+                "name": ".claude.json.tmp.3209.2ca848c1d020",
+                "mode": "0o600",
+                "size": 869,
+                "dev": 2049,
+                "inode": 4746754,
+                "nlink": 1,
+                "uid": 1001,
+                "gid": 1001
+              },
+              "filename_pid_matches_leader": true,
+              "cleanup_group": "absent"
+            },
+            {
+              "case": 4,
+              "sequence": 68,
+              "category": "plugin uninstall",
+              "leader_pid": 3391,
+              "file": {
+                "name": ".claude.json.tmp.3391.617232883b6b",
+                "mode": "0o600",
+                "size": 869,
+                "dev": 2049,
+                "inode": 4746754,
+                "nlink": 1,
+                "uid": 1001,
+                "gid": 1001
+              },
+              "filename_pid_matches_leader": true,
+              "cleanup_group": "absent"
+            },
+            {
+              "case": 5,
+              "sequence": 87,
+              "category": "plugin uninstall",
+              "leader_pid": 3573,
+              "file": {
+                "name": ".claude.json.tmp.3573.9bf72a188f25",
+                "mode": "0o600",
+                "size": 869,
+                "dev": 2049,
+                "inode": 4746754,
+                "nlink": 1,
+                "uid": 1001,
+                "gid": 1001
+              },
+              "filename_pid_matches_leader": true,
+              "cleanup_group": "absent"
+            }
+          ],
+          "artifact": {
+            "id": 15277491320,
+            "size": 9591,
+            "sha256": "9c11241c7450df4a047f1c71dc154f608f477a138efca01d6c65a95a620c205a"
+          },
+          "artifact_bytes_qualified": false,
+          "runtime_pass_qualified": false,
+          "natural_drain_candidate_supported": false,
+          "historical_empty_temporary_cause_proven": false,
+          "reviewed_by": [
+            "root",
+            "r31_fixture_fix"
+          ],
+          "boundary": "Five original fixture successes do not qualify signed Marketing lifecycle or erase original failure. Sampled nonempty temporary files correlate with uninstall leader names; no writer-ownership or complete-timeline claim."
+        }
       },
       "gemini_archive_audit": {
         "status": "passed",
@@ -27219,6 +27421,100 @@
           "root",
           "pm_pi_artifact_r31"
         ]
+      },
+      "claude_preflight_dedup_candidate": {
+        "status": "isolated two-file CI candidate published; full original Claude preflight/lifecycle validation required",
+        "source_commit": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+        "source_tree": "c6c70563195d6f646eb03f6a174372b411e973d4",
+        "source_parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_branch": "codex/uap1130-claude-preflight-dedup",
+        "source_files": {
+          ".github/workflows/marketing-kit-project-release-e2e.yml": "43b74949ae4420b56dbd848f71775338e217e67d",
+          "scripts/test_marketing_kit_claude_discovery.py": "7bef17e6cadd821a1a23142d6e0db96ce9ab210c"
+        },
+        "delta": {
+          "files": 2,
+          "additions": 3,
+          "deletions": 2
+        },
+        "source_declaration_test_ids": {
+          "count": 89,
+          "retirement": 78,
+          "discovery": 11,
+          "hash": {
+            "sha256": "1d594ad128a4b1ca4e10eac86ae67811b27d49dd52837931677a2bb428061bcd",
+            "bytes": 12546
+          }
+        },
+        "preflight": {
+          "old_executions": 385,
+          "new_executions": 307,
+          "groups": [
+            78,
+            174,
+            5,
+            11,
+            12,
+            4,
+            21,
+            2
+          ],
+          "genuine_native_fixture_still_required": true
+        },
+        "native_temporary_file_cause_fixed_claimed": false,
+        "retirement_probe_oracles_and_timeouts_unchanged": true,
+        "original_failure_job": 141021109994,
+        "diagnostic_run_id": 46174756458,
+        "diagnostic_result": "5 successful original fixtures;95observations; no zero-byte temporary file reproduced; all groups absent before original cleanup",
+        "runtime_qualified": false,
+        "reviewed_by": [
+          "root",
+          "r31_fixture_fix",
+          "pm_pi_artifact_r31"
+        ],
+        "validation": {
+          "status": "reviewed full-Claude validation prepared; runtime pending",
+          "workflow_path": ".github/workflows/uap1130-claude-preflight-validation.yml",
+          "workflow_blob": "47c031e125949dc32a4c07ba47e0fe4902b0028b",
+          "helper_path": ".github/claude-preflight-validation/validate_selection.py",
+          "helper_blob": "9e9e6eb3cdf6ed6c2eda3b96852982db05b722b6",
+          "manifest_path": ".github/claude-preflight-validation/manifest.json",
+          "manifest_blob": "c4c37ab571d1a16029bda6f3e34f8d5ac6a12ed9",
+          "manifest_sha256": "65c0eeb395d9368eb1dcbbeb5f242c8997e7018fec3ce033e9f3a33dd3a48d57",
+          "manifest": {
+            "schema_version": 1,
+            "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "base_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "candidate_commit": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+            "candidate_tree": "c6c70563195d6f646eb03f6a174372b411e973d4",
+            "files": {
+              ".github/workflows/marketing-kit-project-release-e2e.yml": "43b74949ae4420b56dbd848f71775338e217e67d",
+              "scripts/test_marketing_kit_claude_discovery.py": "7bef17e6cadd821a1a23142d6e0db96ce9ab210c"
+            }
+          },
+          "runtime_suffix_changes": "exact second wildcard command replaced by discovery only; all remaining suffix bytes identical to fea85d8453407109179ab055923a49a9eebdce6d",
+          "runner": "ubuntu-24.04",
+          "node": "24",
+          "timeout_minutes": 35,
+          "native_package": "@anthropic-ai/claude-code@2.1.263",
+          "published_UAP": "0.1.116",
+          "expected_preflight_groups": [
+            78,
+            174,
+            5,
+            11,
+            12,
+            4,
+            21,
+            2
+          ],
+          "runtime_pass_qualified": false,
+          "reviewed_by": [
+            "root",
+            "r31_fixture_fix",
+            "pm_pi_artifact_r31"
+          ]
+        }
       }
     },
     "landing_readiness_candidate": {
@@ -27855,7 +28151,7 @@
     "reported_change": "Source-authorized unchanged Codex system-file residual; independent post-removal-leftovers and Windsurf custody presence guards"
   },
   "gemini_settlement_candidate": {
-    "status": "V3 Linux, macOS and Windows package contracts passed; genuine Skill30 queued",
+    "status": "V3 all four runtime jobs passed; exact original genuine archive verification pending",
     "base": {
       "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
       "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
@@ -27880,7 +28176,7 @@
       "portable Windows and macOS custody tests"
     ],
     "real_e2e": "unchanged Skill30 fixture/producer/observer and official0.66.0 on literal hosted ubuntu-24.04",
-    "runtime_qualified": false,
+    "runtime_qualified": true,
     "candidate_inputs": {
       "project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b",
       "native_inventory_settlement.go": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
@@ -30267,10 +30563,12 @@
       }
     },
     "retained_archive_validation_preparation": {
-      "status": "reviewed corrected reader ready; actual V3 genuine job log and artifact tuple remain required before publication",
+      "status": "reviewed reader with actual completed V3 original bindings; publication pending",
       "helper_blob": "78fa8d775c46ec4c6d46da29cc2d7c4fcd5b378e",
-      "manifest_template_blob": "51ee345647ad040f2a49bdb63860f1be679aeb24",
-      "bound_source_manifest": {
+      "manifest_blob": "568b188cd245610b941948c9e0dfb876941a05a8",
+      "manifest_sha256": "8f611a4944bdf9d540a545086eb04837c93bc18ebb21b5adc5accbd8fa706a23",
+      "manifest_bytes": 2140,
+      "manifest": {
         "schema_version": 1,
         "repository": "777genius/universal-agent-plugins",
         "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
@@ -30296,24 +30594,25 @@
         "run_attempt": 1,
         "job_id": 141080913399,
         "job_log": {
-          "size": null,
-          "sha256": null
+          "size": 63338,
+          "sha256": "4c6c952026cc530ebe3ac2b6b994c239d067fa53df247b81c097a1ca794d2fe0"
         },
         "artifact": {
-          "id": null,
-          "size": null,
-          "sha256": null
+          "id": 15277083100,
+          "size": 37239,
+          "sha256": "a643bd2aa705e7f6afa596d20195375b8acfe3fb4cde9db667fc8b6ab21eec1e"
         }
       },
-      "workflow_path": ".github/workflows/uap1130-gemini-retained-audit.yml",
+      "workflow_blob": "438a16b8bfcfbedbb9fac41f0e28802364ea6864",
       "helper_path": ".github/gemini-retained-audit/audit_skill30.py",
       "manifest_path": ".github/gemini-retained-audit/manifest.json",
+      "workflow_path": ".github/workflows/uap1130-gemini-retained-audit.yml",
       "reviewed_by": [
         "root",
         "pm_pi_artifact_r31",
         "r31_fixture_fix"
       ],
-      "boundary": "Read-only original retained bytes, no new native execution; candidate qualification awaits actual V3 genuine completion and exact archive receipt."
+      "artifact_bytes_qualified": false
     },
     "portable_macos": {
       "status": "macOS portable contracts passed",
@@ -31353,6 +31652,741 @@
         "Per-host receipt ZIPs unread; original Go streams independently reconstructed",
         "Genuine source-bound Linux Skill30 and full report archive still pending"
       ]
+    },
+    "genuine_skill30": {
+      "status": "passed",
+      "run_id": 46177787096,
+      "job_id": 141080913399,
+      "workflow_origin_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+      "source": {
+        "head": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+        "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "tree": "5baf40745c4945937919fa26638d5cbfb171e728"
+      },
+      "source_receipt": {
+        "e2e_oracle_modified": false,
+        "files": {
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement.go": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_custody_test.go": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_darwin.go": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_test.go": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_unix.go": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+          "install/integrationctl/agentplugins/clients/gemini/native_inventory_settlement_windows.go": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+          "install/integrationctl/agentplugins/clients/gemini/prepared_setup_test.go": "dd16472f620032beba7bbff730568f985c2c0fc3",
+          "install/integrationctl/agentplugins/clients/gemini/project_observation.go": "da74b19610658726dcf865b8ee5cb1582370e96b"
+        },
+        "kind": "gemini_settlement_source",
+        "manifest_sha256": "6a4de8df73bb6ac479f626cadef6a678083355a0aaf48645c603c3f7ec9daaea",
+        "runner_arch": "X64",
+        "runner_environment": "github-hosted",
+        "runner_os": "Linux",
+        "source": {
+          "head": "f05364321de7bcebe7bda1ebe4d9a0ebca0b9c4c",
+          "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "tree": "5baf40745c4945937919fa26638d5cbfb171e728"
+        },
+        "status": "source-verified",
+        "unchanged_e2e_files": {
+          ".github/workflows/live-install-audit.yml": "f1cec48991179933910e026195372ab8c5a0d5e8",
+          "scripts/gemini_runtime_audit.py": "829026ab529d1008ad9717f7c4251b8b96c730ba",
+          "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+          "tests/live-install/fixtures.json": "6c8ed47be814d45629b0dee2b98d58e283486d32"
+        },
+        "workflow_origin_commit": "eff248e2934caff8d8959148d3325f516cb240ba",
+        "workflow_run_attempt": "1",
+        "workflow_run_id": "46177787096"
+      },
+      "original_job_log": {
+        "sha256": "4c6c952026cc530ebe3ac2b6b994c239d067fa53df247b81c097a1ca794d2fe0",
+        "bytes": 63338
+      },
+      "job_steps": {
+        "success": 17,
+        "skipped": 0,
+        "failed": 0
+      },
+      "native": {
+        "version": "0.66.0",
+        "actual_stdout_verified": true
+      },
+      "candidate_source_CLI_version": "0.1.115",
+      "attempted": 30,
+      "native_pass": 30,
+      "verified_negative": 0,
+      "cases": [
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 0,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 1,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 2,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 3,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 4,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 5,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 6,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 7,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 8,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 9,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 10,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 11,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 12,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 13,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 14,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 15,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 16,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 17,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 18,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 19,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 20,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 21,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 22,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 23,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 24,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 25,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 26,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 27,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 28,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        },
+        {
+          "target": "gemini",
+          "kind": "skill",
+          "index": 29,
+          "status": "passed",
+          "observation": {
+            "kiro_prepared_lifecycle_verified": false,
+            "repeat_verified": true,
+            "removal_verified": true,
+            "sentinels_preserved": true,
+            "failed_install_registered": false,
+            "failed_install_residue": false,
+            "install": {
+              "exit_code": 0,
+              "timeout": false
+            },
+            "list": {
+              "exit_code": 0,
+              "timeout": false
+            }
+          }
+        }
+      ],
+      "artifact": {
+        "id": 15277083100,
+        "name": "gemini-settlement-full30-skill-46177787096-1",
+        "size": 37239,
+        "sha256": "a643bd2aa705e7f6afa596d20195375b8acfe3fb4cde9db667fc8b6ab21eec1e"
+      },
+      "artifact_bytes_qualified": false,
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
+      ],
+      "boundary": "V3 genuine source CLI and unchanged strict Skill30 only; original fccd failure and V1/V2 outcomes remain separate; no authentication/model call."
     }
   },
   "public_history_archive_1838": {

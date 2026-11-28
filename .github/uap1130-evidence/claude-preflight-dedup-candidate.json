@@ -1,0 +1,94 @@
+{
+  "status": "isolated two-file CI candidate published; full original Claude preflight/lifecycle validation required",
+  "source_commit": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+  "source_tree": "c6c70563195d6f646eb03f6a174372b411e973d4",
+  "source_parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_branch": "codex/uap1130-claude-preflight-dedup",
+  "source_files": {
+    ".github/workflows/marketing-kit-project-release-e2e.yml": "43b74949ae4420b56dbd848f71775338e217e67d",
+    "scripts/test_marketing_kit_claude_discovery.py": "7bef17e6cadd821a1a23142d6e0db96ce9ab210c"
+  },
+  "delta": {
+    "files": 2,
+    "additions": 3,
+    "deletions": 2
+  },
+  "source_declaration_test_ids": {
+    "count": 89,
+    "retirement": 78,
+    "discovery": 11,
+    "hash": {
+      "sha256": "1d594ad128a4b1ca4e10eac86ae67811b27d49dd52837931677a2bb428061bcd",
+      "bytes": 12546
+    }
+  },
+  "preflight": {
+    "old_executions": 385,
+    "new_executions": 307,
+    "groups": [
+      78,
+      174,
+      5,
+      11,
+      12,
+      4,
+      21,
+      2
+    ],
+    "genuine_native_fixture_still_required": true
+  },
+  "native_temporary_file_cause_fixed_claimed": false,
+  "retirement_probe_oracles_and_timeouts_unchanged": true,
+  "original_failure_job": 141021109994,
+  "diagnostic_run_id": 46174756458,
+  "diagnostic_result": "5 successful original fixtures;95observations; no zero-byte temporary file reproduced; all groups absent before original cleanup",
+  "runtime_qualified": false,
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix",
+    "pm_pi_artifact_r31"
+  ],
+  "validation": {
+    "status": "reviewed full-Claude validation prepared; runtime pending",
+    "workflow_path": ".github/workflows/uap1130-claude-preflight-validation.yml",
+    "workflow_blob": "47c031e125949dc32a4c07ba47e0fe4902b0028b",
+    "helper_path": ".github/claude-preflight-validation/validate_selection.py",
+    "helper_blob": "9e9e6eb3cdf6ed6c2eda3b96852982db05b722b6",
+    "manifest_path": ".github/claude-preflight-validation/manifest.json",
+    "manifest_blob": "c4c37ab571d1a16029bda6f3e34f8d5ac6a12ed9",
+    "manifest_sha256": "65c0eeb395d9368eb1dcbbeb5f242c8997e7018fec3ce033e9f3a33dd3a48d57",
+    "manifest": {
+      "schema_version": 1,
+      "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "base_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "candidate_commit": "17e41299d8e9161d89073fc5f6ae3ef19f62af50",
+      "candidate_tree": "c6c70563195d6f646eb03f6a174372b411e973d4",
+      "files": {
+        ".github/workflows/marketing-kit-project-release-e2e.yml": "43b74949ae4420b56dbd848f71775338e217e67d",
+        "scripts/test_marketing_kit_claude_discovery.py": "7bef17e6cadd821a1a23142d6e0db96ce9ab210c"
+      }
+    },
+    "runtime_suffix_changes": "exact second wildcard command replaced by discovery only; all remaining suffix bytes identical to fea85d8453407109179ab055923a49a9eebdce6d",
+    "runner": "ubuntu-24.04",
+    "node": "24",
+    "timeout_minutes": 35,
+    "native_package": "@anthropic-ai/claude-code@2.1.263",
+    "published_UAP": "0.1.116",
+    "expected_preflight_groups": [
+      78,
+      174,
+      5,
+      11,
+      12,
+      4,
+      21,
+      2
+    ],
+    "runtime_pass_qualified": false,
+    "reviewed_by": [
+      "root",
+      "r31_fixture_fix",
+      "pm_pi_artifact_r31"
+    ]
+  }
+}

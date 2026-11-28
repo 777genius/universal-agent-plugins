@@ -1,0 +1,202 @@
+{
+  "status": "diagnostic-complete; original empty-temporary-file failure not reproduced",
+  "run_id": 46174756458,
+  "job_id": 141070841699,
+  "audit_commit": "20f7c25d2678bda00c3f539ea1ba888a623e50b9",
+  "source": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "job_steps": {
+    "success": 11,
+    "skipped": 0,
+    "failed": 0
+  },
+  "original_job_log": {
+    "sha256": "74e86f14ba5bd6e39f7cc551b7b481b2d19f17d04fc3d4ad25a856ef66442783",
+    "bytes": 177976
+  },
+  "original_emission_stream": {
+    "sha256": "cbe72719e8f1f11fc17b2dd3afab66d5eaa34a6a3e709729edc67f074755df97",
+    "bytes": 139141
+  },
+  "receipt": {
+    "boundary": "Metadata and original process-group cleanup observations only; sampling can perturb scheduling and miss intermediate states. No config contents, no writer-closure or Marketing lifecycle qualification.",
+    "cases": [
+      {
+        "case": 1,
+        "errors": [],
+        "fixture_success": true,
+        "skips": 0,
+        "tests_run": 1
+      },
+      {
+        "case": 2,
+        "errors": [],
+        "fixture_success": true,
+        "skips": 0,
+        "tests_run": 1
+      },
+      {
+        "case": 3,
+        "errors": [],
+        "fixture_success": true,
+        "skips": 0,
+        "tests_run": 1
+      },
+      {
+        "case": 4,
+        "errors": [],
+        "fixture_success": true,
+        "skips": 0,
+        "tests_run": 1
+      },
+      {
+        "case": 5,
+        "errors": [],
+        "fixture_success": true,
+        "skips": 0,
+        "tests_run": 1
+      }
+    ],
+    "kind": "claude_native_fixture_diagnostic",
+    "native_probe_count": 95,
+    "original_timeout_argv_eof_kill_and_oracles_unchanged": true,
+    "pins": {
+      "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+      "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+      "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+      "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2"
+    },
+    "runtime_pass_qualified": false,
+    "source": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "status": "diagnostic-complete",
+    "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+  },
+  "successful_fresh_fixtures": 5,
+  "native_probes": 95,
+  "all_original_cleanup_groups_absent": true,
+  "zero_byte_temporary_samples": 0,
+  "first_temporary_appearances": [
+    {
+      "case": 1,
+      "sequence": 11,
+      "category": "plugin uninstall",
+      "leader_pid": 2844,
+      "file": {
+        "name": ".claude.json.tmp.2844.3d9e8cc2918b",
+        "mode": "0o600",
+        "size": 869,
+        "dev": 2049,
+        "inode": 4746754,
+        "nlink": 1,
+        "uid": 1001,
+        "gid": 1001
+      },
+      "filename_pid_matches_leader": true,
+      "cleanup_group": "absent"
+    },
+    {
+      "case": 2,
+      "sequence": 30,
+      "category": "plugin uninstall",
+      "leader_pid": 3027,
+      "file": {
+        "name": ".claude.json.tmp.3027.49fa8251f37d",
+        "mode": "0o600",
+        "size": 869,
+        "dev": 2049,
+        "inode": 4746754,
+        "nlink": 1,
+        "uid": 1001,
+        "gid": 1001
+      },
+      "filename_pid_matches_leader": true,
+      "cleanup_group": "absent"
+    },
+    {
+      "case": 2,
+      "sequence": 32,
+      "category": "plugin uninstall",
+      "leader_pid": 3044,
+      "file": {
+        "name": ".claude.json.tmp.3044.316f06850524",
+        "mode": "0o600",
+        "size": 876,
+        "dev": 2049,
+        "inode": 4746756,
+        "nlink": 1,
+        "uid": 1001,
+        "gid": 1001
+      },
+      "filename_pid_matches_leader": true,
+      "cleanup_group": "absent"
+    },
+    {
+      "case": 3,
+      "sequence": 49,
+      "category": "plugin uninstall",
+      "leader_pid": 3209,
+      "file": {
+        "name": ".claude.json.tmp.3209.2ca848c1d020",
+        "mode": "0o600",
+        "size": 869,
+        "dev": 2049,
+        "inode": 4746754,
+        "nlink": 1,
+        "uid": 1001,
+        "gid": 1001
+      },
+      "filename_pid_matches_leader": true,
+      "cleanup_group": "absent"
+    },
+    {
+      "case": 4,
+      "sequence": 68,
+      "category": "plugin uninstall",
+      "leader_pid": 3391,
+      "file": {
+        "name": ".claude.json.tmp.3391.617232883b6b",
+        "mode": "0o600",
+        "size": 869,
+        "dev": 2049,
+        "inode": 4746754,
+        "nlink": 1,
+        "uid": 1001,
+        "gid": 1001
+      },
+      "filename_pid_matches_leader": true,
+      "cleanup_group": "absent"
+    },
+    {
+      "case": 5,
+      "sequence": 87,
+      "category": "plugin uninstall",
+      "leader_pid": 3573,
+      "file": {
+        "name": ".claude.json.tmp.3573.9bf72a188f25",
+        "mode": "0o600",
+        "size": 869,
+        "dev": 2049,
+        "inode": 4746754,
+        "nlink": 1,
+        "uid": 1001,
+        "gid": 1001
+      },
+      "filename_pid_matches_leader": true,
+      "cleanup_group": "absent"
+    }
+  ],
+  "artifact": {
+    "id": 15277491320,
+    "size": 9591,
+    "sha256": "9c11241c7450df4a047f1c71dc154f608f477a138efca01d6c65a95a620c205a"
+  },
+  "artifact_bytes_qualified": false,
+  "runtime_pass_qualified": false,
+  "natural_drain_candidate_supported": false,
+  "historical_empty_temporary_cause_proven": false,
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ],
+  "boundary": "Five original fixture successes do not qualify signed Marketing lifecycle or erase original failure. Sampled nonempty temporary files correlate with uninstall leader names; no writer-ownership or complete-timeline claim."
+}
