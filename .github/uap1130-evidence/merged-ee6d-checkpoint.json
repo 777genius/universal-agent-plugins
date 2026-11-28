@@ -531,6 +531,98 @@
             "conclusion": "success"
           }
         ]
+      },
+      {
+        "job_id": 141001563407,
+        "name": "lint / install/integrationctl",
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "run_id": 46152361212,
+        "run_attempt": 1,
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "decoded_log": {
+          "sha256": "8c0267a2735e732662117c28b75ba7bec80d43828422650464c899ef533a414f",
+          "bytes": 94750
+        },
+        "step_counts": {
+          "success": 15,
+          "skipped": 2
+        },
+        "findings": [
+          "0 issues.",
+          "0 issues.",
+          "0 issues.",
+          "0 issues."
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Fetch lint base",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "conclusion": "success"
+          },
+          {
+            "name": "Lint changed lines",
+            "conclusion": "success"
+          },
+          {
+            "name": "Size and architecture gate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Windows changed lines for process containment",
+            "conclusion": "success"
+          },
+          {
+            "name": "Windows full-file size and architecture for process containment",
+            "conclusion": "success"
+          },
+          {
+            "name": "Legacy baseline is shrink-only",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Legacy baseline negative E2E",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Windows full-file size and architecture for process containment",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Windows changed lines for process containment",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Size and architecture gate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Lint changed lines",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
       }
     ],
     "lint_conditional_steps": {
@@ -539,6 +631,75 @@
       "windows_supplements": "Only install/integrationctl or install/integrationctl/agentplugins; skipped for root/cli, actual agentplugins both executed.",
       "legacy_supplements": "Only root; both root executed; skipped on agentplugins/cli.",
       "skipped_execution_credit": false
+    },
+    "other_jobs_first_five": {
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "qualified_by": "independent agent r31 original logs and actual metadata",
+      "archive_bytes_qualified": false,
+      "jobs": [
+        {
+          "run_id": 46152361178,
+          "job_id": 141001562662,
+          "role": "source-acquisition smoke",
+          "steps_success": 7,
+          "package_pass_invocations": 1,
+          "uncached": true,
+          "selector": "TestOSRunnerClassifiesRealGitTreeOverflowAsSoleLimit",
+          "log_bytes": 19955,
+          "log_sha256": "f22d919c72ea5e339ea7180f2a9f85dab6db72cef4445ff8be5e3f4bc362ffe3"
+        },
+        {
+          "run_id": 46152361178,
+          "job_id": 141001562906,
+          "role": "Polyglot Linux",
+          "steps_success": 12,
+          "package_pass_invocations": 14,
+          "uncached": true,
+          "log_bytes": 31615,
+          "log_sha256": "d599673166e3143903e8609194e84926551b0cf85316f6269d9dc271cc230552"
+        },
+        {
+          "run_id": 46152361073,
+          "job_id": 141001562341,
+          "role": "govuln SDK",
+          "steps_success": 7,
+          "govulncheck": "v1.6.0",
+          "result": "No vulnerabilities found",
+          "log_bytes": 18219,
+          "log_sha256": "fdfaad9d42c1ebe330fe9ed4fcb1e5d4e8d5673af50dd53cac5581ad28f36ea3"
+        },
+        {
+          "run_id": 46152361073,
+          "job_id": 141001562533,
+          "role": "govuln plugininstall",
+          "steps_success": 7,
+          "govulncheck": "v1.6.0",
+          "result": "No vulnerabilities found",
+          "log_bytes": 18229,
+          "log_sha256": "49a47648e46915267dd2accd7de530235fec45b2b05dd566eff3a76e3d9a304a"
+        },
+        {
+          "run_id": 46152361076,
+          "job_id": 141001562467,
+          "role": "Dependency Review",
+          "steps_success": 6,
+          "base": "aeb3c5e3580ed19db9c0f78b3ddd2ec7f8a086c8",
+          "result": "No moderate-or-higher vulnerable packages or denied packages",
+          "log_bytes": 14957,
+          "log_sha256": "5dfa63cc726c6021612271b0ccbffd551e12c04be1dd4e02b24e98459de44335"
+        }
+      ],
+      "whole_workflow_success": [
+        46152361076
+      ],
+      "incomplete_workflows": [
+        46152361178,
+        46152361073
+      ],
+      "limits": "All original checkouts exact ee6d; nonverbose Go individual test/pass/skip counts unavailable; static analysis is not native runtime qualification."
     }
   },
   "qualification": "pending; do not reuse PR pass as merged-tree proof",
@@ -639,7 +800,7 @@
     }
   ],
   "latest_counts": {
-    "at": "2026-11-28T14:29:29Z",
+    "at": "2026-11-28T14:44:00Z",
     "success": 10,
     "skipped": 4,
     "queued": 43,
@@ -649,7 +810,6 @@
     "timed_out": 0,
     "action_required": 0,
     "unknown": 0,
-    "run_count": 24,
-    "source": "CI owner complete immutable merge push scan"
+    "run_count": 24
   }
 }

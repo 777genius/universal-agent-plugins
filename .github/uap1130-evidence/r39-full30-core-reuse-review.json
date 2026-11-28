@@ -1,0 +1,66 @@
+{
+  "source_commit": "8a12d9034bff3012caad6313624dee679855ae4e",
+  "source_path": "scripts/enterprise_full30_evidence.py",
+  "previous_core": "c91af38ed9d1950d1026577c6868248f8b2b8425",
+  "corrected_core": "eba3a13a35f78d960154779c772a8543eb64268e",
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ],
+  "original_failure_boundary": "audit_full30(576) -> source_selection(218) -> require(35): residue/foreign guard",
+  "diagnostic_failure": {
+    "run_id": 46155710025,
+    "job_id": 141011779743,
+    "log": {
+      "sha256": "0fc0baddce1d8e6f83a26455dfba3751ae5c272d4ad93aa68819dc4d241bd417",
+      "bytes": 35036
+    },
+    "receipt": [
+      {
+        "audit_frames": [
+          {
+            "function": "<module>",
+            "line": 355
+          },
+          {
+            "function": "main",
+            "line": 323
+          },
+          {
+            "function": "audit_full30",
+            "line": 576
+          },
+          {
+            "function": "source_selection",
+            "line": 218
+          },
+          {
+            "function": "require",
+            "line": 35
+          }
+        ],
+        "audit_kind": "selected full cohorts retained evidence only",
+        "error_type": "ValueError",
+        "reason": "nonconstant_reason_redacted",
+        "status": "failed"
+      }
+    ]
+  },
+  "producer_contract": {
+    "path": "scripts/live-install-audit.py",
+    "blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+    "semantic": "Explicit unchanged pinned-system checkpoints after cleanup; plugin and marketplace absent or a raw Skill case"
+  },
+  "runtime_pins_blob": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+  "accepted_exception": "Exact unique builtin path/hash inventory, native0.153.4, verified checkpoint, no atomic snapshot or writer closure, no owned plugin leftovers",
+  "additional_guards": [
+    "Codex post_removal_leftovers is empty independently of native residuals",
+    "Windsurf unchanged custody requires before presence"
+  ],
+  "test_source_blob": "da5b3e56784a2e3079ab15b8e8fd4ba0e2e4c1ff",
+  "test_adapted_blob": "4dc26763ad619fe966d8ca9d4760b07b27d22070",
+  "test_adaptation": "Only module import name changes from enterprise_full30_evidence to full30_audit",
+  "fixture_blob": "ec9cce7f8b46a9f77fc74d55de01921a93cfce24",
+  "tests": "Four reviewed unittest roots with twelve residual negative subcases, three missing-custody subcases and independent owned-leftover rejection",
+  "status": "static GO; fresh CI regression and original archive results required"
+}

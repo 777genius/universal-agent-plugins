@@ -31,12 +31,17 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
+      - name: Verify retained-evidence acceptance regressions without network credentials
+        run: |
+          python3 -B -m unittest discover \
+            -s .github/r39-full30-audit \
+            -p test_full30_regressions.py -v
       - name: Verify selected original full-cohort archives and observations
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 .github/r39-full30-audit/full30_ready_readonly_runner.py \
             --manifest .github/r39-full30-audit/ready-manifest.json \
-            --manifest-sha256 87f74f5c5b2d44ff03e2572473e56e33c8f0857703f62ffed81166d1fc9f5ed4 \
+            --manifest-sha256 d5a46ef1b9d099bc999b957ebb47fb2c4d947e20519b698e8192baf79b27b350 \
             --source source \
             --core .github/r39-full30-audit/full30_audit.py

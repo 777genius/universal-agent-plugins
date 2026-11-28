@@ -17,7 +17,7 @@ API = "https://api.github.com"
 HEAD = "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7"
 CHECKOUT = "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221"
 TREE = "41d82c5eb527f34d16ec2e458194496012bc1c22"
-CORE = "c91af38ed9d1950d1026577c6868248f8b2b8425"
+CORE = "eba3a13a35f78d960154779c772a8543eb64268e"
 MAIN = "ff6c507ddcefd23d41d2f26a6fd0b545ab7b6022"
 RUNS = {
     "remaining": (46139632929, ".github/workflows/live-install-remaining-clients.yml"),

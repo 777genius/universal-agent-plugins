@@ -2,6 +2,11 @@
 
 Pure Windsurf report-reader checks below are adapted from pinned source summary /
 native_reference. Filesystem custody/oracle code is never imported or evaluated.
+
+Preserved from 05c8051785ea3f5f8af0a29a8881997f0ccbd5a1, original Git blob
+c91af38ed9d1950d1026577c6868248f8b2b8425. The residual check now honors the
+pinned native harness's explicit unchanged-system-Skill proof; it does not
+discard or rewrite original report rows.
 """
 import ast
 import base64
@@ -161,6 +166,8 @@ def authority(manifest):
     constants = literals(texts["scripts/windsurf_installation_audit.py"], names)
     constants["CASES"] = literals(texts["scripts/windsurf_global_skill_audit.py"],
                                  ("CASES",))["CASES"]
+    constants["SYSTEM_SKILL_FILES"] = literals(texts["scripts/codex_runtime_audit.py"],
+                                               ("SYSTEM_SKILL_FILES",))["SYSTEM_SKILL_FILES"]
     constants["ACTIVE_SKILLS"] = dict(constants["PREPARED"], activation="active",
                                      authentication="not_required")
     require(set(constants["ACTIVE_SLOTS"]) == {22, 25, 26, 29}
@@ -188,7 +195,26 @@ def canonical_absolute(value):
     return value
 
 
-def source_selection(report, fixtures, target, kind, run, source):
+def codex_system_retention(row, constants):
+    """Only source-pinned builtin files can satisfy the native residual exception."""
+    residuals = row.get("native_residuals")
+    proof = row.get("codex_system_skill_retention")
+    if not isinstance(residuals, list) or not residuals or not isinstance(proof, dict):
+        return False
+    pins = {".codex/skills/.system/" + name: value[1]
+            for name, value in constants["SYSTEM_SKILL_FILES"].items()}
+    if (any(not isinstance(path, str) or path not in pins for path in residuals)
+            or len(set(residuals)) != len(residuals)):
+        return False
+    return (proof.get("status") == "verified-unchanged-pinned-system-files-at-checkpoint"
+            and proof.get("native_version") == "0.153.4"
+            and proof.get("atomic_snapshot_claimed") is False
+            and proof.get("writer_closure_claimed") is False
+            and proof.get("residuals") == {path: pins[path] for path in residuals}
+            and row.get("post_removal_leftovers") == [])
+
+
+def source_selection(report, fixtures, target, kind, run, source, constants):
     require(report.get("target") == target and report.get("kind") == kind
             and report.get("platform") == "linux" and report.get("architecture") == "x86_64"
             and report.get("fixture_sha256") == FIXTURE_SHA
@@ -219,7 +245,9 @@ def source_selection(report, fixtures, target, kind, run, source):
                 and row.get("failed_install_registered") is False
                 and row.get("failed_install_residue") is False
                 and row.get("post_remove_identity_registered") is False
-                and row.get("native_residuals") == [], "residue/foreign guard")
+                and (row.get("native_residuals") == []
+                     or target == "codex" and codex_system_retention(row, constants)),
+                "residue/foreign guard")
     return cases
 
 
@@ -455,6 +483,7 @@ def codex_report(report, fixtures, kind):
     marketplace_nonzero = 0
     for row in report["results"]:
         require(row.get("status") == "passed"
+                and row.get("post_removal_leftovers") == []
                 and all(row.get(key) is True for key in (
                     "listed_identity", "repeat_verified", "repeat_lock_unchanged",
                     "removal_verified", "post_list_schema_valid"))
@@ -528,6 +557,8 @@ def codex_report(report, fixtures, kind):
             "native_client_version": "0.153.4", "audit_cli_version": "0.1.115",
             "native_rpc_streams_uploaded": False,
             "marketplace_remove_nonzero_or_unknown": marketplace_nonzero,
+            "pinned_system_residual_cases": sum(bool(row["native_residuals"])
+                                                for row in report["results"]),
             "proof_scope": "retained lifecycle/checkpoint/hash assertions, not raw RPC reconstruction"}
 
 
@@ -573,7 +604,7 @@ def audit_full30(blob, source, run, job, manifest):
     allowed = {"windsurf-plugin.json", "live-audit-report/windsurf-plugin.json"} if target == "windsurf" else {basename}
     require(member in allowed, "unexpected report layout")
     report = document(files[member])
-    source_selection(report, fixtures, target, kind, run, source)
+    source_selection(report, fixtures, target, kind, run, source, constants)
     checked = (windsurf_report(report, fixtures, constants) if target == "windsurf"
                else codex_report(report, fixtures, kind))
     if target == "windsurf":
@@ -587,6 +618,8 @@ def audit_full30(blob, source, run, job, manifest):
         "oracle are source-pinned executed assertions; underlying captured frames/oracle inputs absent.",
         "Codex successful app-server transcripts and complete public outputs are not retained; "
         "checkpoint booleans/hashes/tails cannot recreate original RPC or SQLite bytes.",
+        "Codex builtin residuals require exact source-pinned hashes and unchanged checkpoint "
+        "proof; they do not grant atomic snapshots or writer closure.",
         "Windsurf active cases retain original nativeBase64/publicstdout; prepared21 public outputs "
         "retain hashes/tails only. Foreign/state/Skill-byte custody remains source-pinned assertions.",
         "No authentication, real-model, MCP tools/call, atomic snapshot or writer-closure claim granted.",
@@ -639,6 +672,7 @@ def native_reference(row, source, identity, index, constants):
             == ["before", "add", "repeat", "remove"]
             and all(v.get("verified") is True and type(v.get("custody")) is dict
                     and (v["custody"].get("unchanged") is True
+                        and v["custody"].get("before") is not None
                         and v["custody"].get("before") == v["custody"].get("after")
                         and v["custody"].get("native_cache_only") is False
                          or v["custody"].get("unchanged") is False
