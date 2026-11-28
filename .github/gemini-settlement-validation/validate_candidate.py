@@ -30,7 +30,7 @@ def verify_source(root, manifest, candidate):
     if candidate:
         require(git(root, "show", "-s", "--format=%P", "HEAD").split() == [BASE], "single exact merged-source parent")
         changed = git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD").splitlines()
-        require(set(changed) == set(manifest["files"]), "exact six-file source delta")
+        require(set(changed) == set(manifest["files"]), "exact eight-file source delta")
         for name, blob in manifest["files"].items():
             require(git(root, "rev-parse", "HEAD:" + name) == blob, "candidate blob " + name)
         for name, blob in manifest["unchanged_e2e_files"].items():
@@ -74,7 +74,16 @@ def execute_test(root, mode, race):
             "TestGeminiRemovedLeaseFinalObservation",
         }
         require(required <= {event.get("Test") for event in tests if event.get("Action") in {"pass", "skip"}}, "all focused contract roots ran")
-        require(any(event.get("Test") == "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled" and event.get("Action") == "pass" for event in tests), "positive settlement regression passed")
+        mandatory_passes = {
+            "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/settled",
+            "TestGeminiSkillsInventorySettlesOnlyCleanOrphan/cold-settled",
+            "TestGeminiRemovedLeaseFinalObservation/removed",
+            "TestGeminiRemovedLeaseFinalObservation/renamed",
+            "TestGeminiPreparedSetupRequiresExactSupportedSkillProject",
+        }
+        if sys.platform == "darwin":
+            mandatory_passes.add("TestGeminiRemovedLeaseFinalObservation/renamed-then-removed")
+        require(mandatory_passes <= {event.get("Test") for event in tests if event.get("Action") == "pass"}, "platform regression cases passed without skips")
     return {
         "mode": mode, "command": command, "exit_code": result.returncode,
         "stdout_bytes": len(result.stdout), "stdout_sha256": hashlib.sha256(result.stdout).hexdigest(),
@@ -96,7 +105,7 @@ args = parser.parse_args()
 manifest_bytes = (ROOT / "manifest.json").read_bytes()
 manifest = json.loads(manifest_bytes)
 require(manifest["base_commit"] == BASE and manifest["base_tree"] == BASE_TREE, "fixed merged base")
-require(len(manifest["files"]) == 6 and all(name.startswith(PREFIX) for name in manifest["files"]), "six scoped files")
+require(len(manifest["files"]) == 8 and all(name.startswith(PREFIX) for name in manifest["files"]), "eight scoped files")
 source = args.source.resolve()
 source_identity = verify_source(source, manifest, True)
 receipt = {
@@ -118,7 +127,7 @@ if not args.identity_only:
     goroot = subprocess.check_output(["go", "env", "GOROOT"], cwd=source, timeout=30, text=True).strip()
     formatter = Path(goroot) / "bin" / ("gofmt.exe" if os.name == "nt" else "gofmt")
     unformatted = subprocess.check_output([str(formatter), "-l", *manifest["files"]], cwd=source, timeout=30)
-    require(not unformatted, "all six candidate files must pass pinned gofmt")
+    require(not unformatted, "all eight candidate files must pass pinned gofmt")
     receipt["formatting"] = {"status": "passed", "toolchain": "go1.26.11", "files": sorted(manifest["files"])}
     receipt["positive"] = execute_test(source, "positive", args.race)
     if args.control:

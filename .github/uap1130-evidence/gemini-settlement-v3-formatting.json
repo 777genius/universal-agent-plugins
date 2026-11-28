@@ -1,0 +1,149 @@
+{
+  "status": "formatting-complete",
+  "run_id": 46177319062,
+  "job_id": 141078846048,
+  "audit_commit": "2479672234342bbe7a00405468f3a33c776f7cd2",
+  "audit_tree": "4f91a2a4d9f627ac1dc0bd6f0a10a38986a20583",
+  "original_decoded_log": {
+    "sha256": "e856e44efc3357b579651aa7469909a313d25442d55c4390f1fab2640651c917",
+    "bytes": 70549
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Check out immutable formatter inputs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Provision pinned Go formatter",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Provision Python for bounded source receipts",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Format source data and emit exact resulting bytes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Post Provision Python for bounded source receipts",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Post Provision pinned Go formatter",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Post Check out immutable formatter inputs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    }
+  ],
+  "summary": {
+    "base_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "candidate_product_code_executed": false,
+    "files": [
+      {
+        "bytes": 9590,
+        "file": "native_inventory_settlement.go",
+        "formatted_blob": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+        "input_blob": "2e6898acdcd2bae23aa250779445de7d1c27e05a",
+        "kind": "gofmt_source",
+        "sha256": "1d1faf2f97e3b0ee547c52922fc90b12ff4cf3ecc71c89c57f911d799ec0b18f"
+      },
+      {
+        "bytes": 5426,
+        "file": "native_inventory_settlement_custody_test.go",
+        "formatted_blob": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+        "input_blob": "e3006d01ae1c984565e9e9e69d2cb77058860083",
+        "kind": "gofmt_source",
+        "sha256": "9acab98fdf462cc8e05d1c7a6fe568b450a06b6acc68ad5aa070a483b5951331"
+      },
+      {
+        "bytes": 2424,
+        "file": "native_inventory_settlement_darwin.go",
+        "formatted_blob": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+        "input_blob": "fc8e270cb5d17adb44fab27a2a8643fe521380ba",
+        "kind": "gofmt_source",
+        "sha256": "a6c79ff7a93d38b9738d82505ebb7daeb4a89285972f140c766e8756c2e75f19"
+      },
+      {
+        "bytes": 6873,
+        "file": "native_inventory_settlement_test.go",
+        "formatted_blob": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+        "input_blob": "c41ce0aa2ed8cd544d3c1ca6e0a14c4741279189",
+        "kind": "gofmt_source",
+        "sha256": "8038e8b13b92bbf333f6623e07e3bcb7f61144542ce7a812dce94d49b5c92df6"
+      },
+      {
+        "bytes": 1555,
+        "file": "native_inventory_settlement_unix.go",
+        "formatted_blob": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+        "input_blob": "e5e9c4b497e0b7348d164bd1c3872e7c75306092",
+        "kind": "gofmt_source",
+        "sha256": "bdd466445a9ad5164043d0855636311a91921347b011f2c43138dcb09ea93739"
+      },
+      {
+        "bytes": 2581,
+        "file": "native_inventory_settlement_windows.go",
+        "formatted_blob": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+        "input_blob": "50b8d92fad2441ae42f29b3737ed1c1ad146bf41",
+        "kind": "gofmt_source",
+        "sha256": "f74a2f90a05118d0e38894a3f4308d4f27f5ded093972ad20716e238d69b6779"
+      },
+      {
+        "bytes": 1610,
+        "file": "prepared_setup_test.go",
+        "formatted_blob": "dd16472f620032beba7bbff730568f985c2c0fc3",
+        "input_blob": "dd16472f620032beba7bbff730568f985c2c0fc3",
+        "kind": "gofmt_source",
+        "sha256": "f8ed85c07a9005cd1dd2b89ff239ce99bb6110c3cabfa5f98fc7bd4bdf242bfb"
+      },
+      {
+        "bytes": 7576,
+        "file": "project_observation.go",
+        "formatted_blob": "da74b19610658726dcf865b8ee5cb1582370e96b",
+        "input_blob": "da74b19610658726dcf865b8ee5cb1582370e96b",
+        "kind": "gofmt_source",
+        "sha256": "b87cae674812bc1a1e62f62eb4d3a78f311cf16dda44fc1cf90bc3dd801c2042"
+      }
+    ],
+    "kind": "gofmt_summary",
+    "manifest_sha256": "d340e372c1fa4e784b56210561b977e7ed0b27f8cbcbf22347e93bf8fc8918b9",
+    "status": "formatting-complete",
+    "toolchain": "go1.26.11"
+  },
+  "all_output_contents_equal_reviewed_input": true,
+  "root_verified_output_hashes": true,
+  "independent_readback_confirmed": true,
+  "reviewed_by": [
+    "root",
+    "pm_pi_artifact_r31"
+  ],
+  "product_runtime_qualified": false
+}
