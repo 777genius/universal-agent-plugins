@@ -691,6 +691,8 @@ for (const width of [1280, 390]) {
       '.plugin-card[data-install-source="i18n-state-00"] .plugin-card__ribbon',
     );
     await assessment.locator('.skillspector__dialog-close').click();
+    await expect(assessment.locator('.skillspector__dialog')).toHaveCount(0);
+    await expect(assessment.locator(':scope > summary')).toBeFocused();
     await badge.scrollIntoViewIfNeeded();
     await badge.focus();
     await expect(
@@ -930,6 +932,8 @@ test('v3 detail page opens install advice before installation and explains the m
   ).toBe(true);
   await expect(page.locator('#plugin-install')).toContainText('i18n-state-00');
   await assessment.locator('.skillspector__dialog-close').click();
+  await expect(assessment.locator('.skillspector__dialog')).toHaveCount(0);
+  await expect(assessment.locator(':scope > summary')).toBeFocused();
   await page.locator('.plugin-detail__status').focus();
   await expect(
     page.locator('.app-tooltip').filter({ hasText: 'The listing and metadata were reviewed.' }),
@@ -1023,6 +1027,8 @@ for (const width of [1280, 390]) {
       });
     }
     await card.locator('.skillspector__dialog-close').click();
+    await expect(card.locator('.skillspector__dialog')).toHaveCount(0);
+    await expect(card.locator('.skillspector > summary')).toBeFocused();
     await expect(card.locator('.plugin-card__ribbon')).toHaveText('Проверено');
     await card.locator('.plugin-card__ribbon').focus();
     await expect(
