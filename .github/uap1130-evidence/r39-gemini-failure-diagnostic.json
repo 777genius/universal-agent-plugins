@@ -1,17 +1,726 @@
 {
-  "status": "prepared_reviewed_not_executed",
+  "status": "diagnostic-complete",
+  "runtime_pass_qualified": false,
   "source_head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
   "source_tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
-  "original_run": 46139633123,
-  "original_failed_job": 140989204761,
-  "original_artifact": 15270740875,
-  "script_path": ".github/gemini-failure-audit/read_failure.py",
+  "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+  "audit_commit": "107552177fdaaec50e9c88343493e297a3ae76bc",
+  "audit_tree": "9f0555da2220730404fe1f4d7bbf301c2adf5694",
+  "run_id": 46165201962,
+  "job_id": 141041077097,
+  "steps_success": 9,
   "script_blob": "638bae7e36f0aa4b243f5d2b048e8e705fc5ed1b",
   "transport_blob": "608ef50842bce97b3305e3d7ced680f82ef869af",
-  "manifest_path": ".github/gemini-failure-audit/manifest.json",
   "manifest_sha256": "3450a72963eb179bc4eb1639c1e6f5229c1f507e2120a8ce31c3090a3dcd9bb3",
-  "workflow_path": ".github/workflows/uap1130-gemini-failure-artifact.yml",
-  "independent_script_review": "ci_r21 GO; root reviewed workflow and manifest",
-  "runtime_pass_qualified": false,
-  "scope": "Read-only exact original failed ZIP diagnosis; no runtime rerun, product source edit, oracle relaxation, or lock deletion."
+  "original_decoded_log": {
+    "sha256": "b94d5fc588e62181e5091ba7c2c148fdff29f825b6b2c9356b6a5346e7e3697e",
+    "bytes": 56790
+  },
+  "receipt": {
+    "artifact_id": 15270740875,
+    "attempted": 30,
+    "audit_kind": "failed original archive inspection only",
+    "boundaries": [
+      "The original Gemini Skill job remains failed; successful inspection is not runtime PASS.",
+      "Retained command results are reported observations; no unretained native process or writer timeline is invented.",
+      "No product or vendor source code is imported or executed; no archive member is extracted.",
+      "No lock mutation, retry, oracle relaxation or authentication/model execution is performed."
+    ],
+    "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+    "cli_version": {
+      "exit_code": 0,
+      "status": "reported",
+      "value": "agentplugins 0.1.115"
+    },
+    "client_version": {
+      "exit_code": 0,
+      "status": "reported",
+      "value": "0.66.0"
+    },
+    "cohort_runtime_statuses": [
+      {
+        "index": 0,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 1,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 2,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 3,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 4,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 5,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 6,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 7,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 8,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 9,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 10,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 11,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 12,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 13,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 14,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 15,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 16,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 17,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 18,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 19,
+        "registry_lease": null,
+        "runtime_reason": "Gemini runtime delta is outside exact list-session files",
+        "runtime_status": "unqualified",
+        "status": "repeat-add-unqualified"
+      },
+      {
+        "index": 20,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 21,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 22,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 23,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 24,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 25,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 26,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 27,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 28,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      },
+      {
+        "index": 29,
+        "registry_lease": null,
+        "runtime_reason": null,
+        "runtime_status": "startup-environment-new-records",
+        "status": "passed"
+      }
+    ],
+    "failed_case": {
+      "cleanup": {
+        "exit_code": 0,
+        "stderr_tail": "",
+        "stdout_tail": "{\n  \"actions\": [\n    {\n      \"from_revision\": \"1f2cd0a19588e2c6197c91dd7c71729df1fb6156\",\n      \"from_digest\": \"sha256:21de8066c078a533062d5e59730178cb6cf920a08f866b19951df8c0dc9f3fa1\",\n      \"alias\": \"workers-best-practices\",\n      \"client_id\": \"gemini\",\n      \"installation_id\": \"3db12799-73cd-4205-8d1e-27abe545cbe8\",\n      \"binding_id\": \"client_78ee1601061fff2ab5cdb771\",\n      \"action\": \"remove\"\n    }\n  ],\n  \"command\": \"agentplugins remove\",\n  \"outcome\": \"completed\",\n  \"result\": \"success\",\n  \"results\": [\n    {\n      \"installation_id\": \"3db12799-73cd-4205-8d1e-27abe545cbe8\",\n      \"client_id\": \"gemini\",\n      \"operation\": \"remove\",\n      \"outcome\": \"completed\"\n    }\n  ],\n  \"schema_version\": 1,\n  \"scope\": \"project\",\n  \"scope_selection_reason\": \"explicit\"\n}\n",
+        "timeout": false
+      },
+      "failed_install_registered": false,
+      "failed_install_residue": false,
+      "gemini_native_baseline": {
+        "command": {
+          "argv": [
+            "/opt/hostedtoolcache/node/24.22.3/x64/lib/node_modules/@google/gemini-cli/bundle/gemini.js",
+            "skills",
+            "list",
+            "--all"
+          ],
+          "cwd": "/tmp/uap-live-30x30-ytpu1cf9/skill-19/project",
+          "exit_code": 0,
+          "stderr_bytes": 52,
+          "stderr_sha256": "15d02f2050bf6cc6c3b4659939b07e1b959e0eea8f44059b4e98f046d5954e07",
+          "stdout_bytes": 1327,
+          "stdout_sha256": "a4c64505c16b8cca50a37de5e8ec55e4c69e7ddd8dbf996919bdd22943f080b7",
+          "timeout": false
+        },
+        "finished": "2026-11-28T16:02:57.415088+00:00",
+        "native_changes": {
+          "entries": [
+            {
+              "after": "4c6cd9ddac14858d9b2c072cd97f7aa723f4d3e90067f0c9daaf75f802d9e9f8",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-1-skills-l.jsonl",
+              "path_truncated": false
+            }
+          ],
+          "omitted": 0,
+          "total": 1
+        },
+        "observation": {
+          "exit_code": 0,
+          "stderr_tail": "Ripgrep is not available. Falling back to GrepTool.\n",
+          "stdout_tail": "Discovered Agent Skills:\n\nforeign-neighbor [Enabled]\n  Description: unrelated\n  Location:    /tmp/uap-live-30x30-ytpu1cf9/skill-19/project/.gemini/skills/foreign-neighbor/SKILL.md\n\nworkers-best-practices [Enabled]\n  Description: Cloudflare Workers best practices for production applications. Use when writing, reviewing, or configuring Workers.\n  Location:    /tmp/uap-live-30x30-ytpu1cf9/skill-19/project/.gemini/skills/workers-best-practices/SKILL.md\n\nantigravity-support [Enabled] [Built-in]\n  Description: Use when the user asks questions, seeks help, or requests instructions related to installing, setting up, or migrating to Antigravity CLI. This skill provides the latest up to date details, requirements, and commands sourced from the official Antigravity CLI documentation.\n  Location:    /opt/hostedtoolcache/node/24.22.3/x64/lib/node_modules/@google/gemini-cli/bundle/builtin/antigravity-support/SKILL.md\n\nskill-creator [Enabled] [Built-in]\n  Description: Guide for creating effective skills. This skill should be used when users want to create a new skill (or update an existing skill) that extends Gemini CLI's capabilities with specialized knowledge, workflows, or tool integrations.\n  Location:    /opt/hostedtoolcache/node/24.22.3/x64/lib/node_modules/@google/gemini-cli/bundle/builtin/skill-creator/SKILL.md\n\n",
+          "timeout": false
+        },
+        "operation": "native-skills-list-baseline",
+        "selected_skill_discovery_claimed": false,
+        "started": "2026-11-28T16:02:55.793065+00:00"
+      },
+      "gemini_runtime_proof": {
+        "baseline": {
+          "bytes": 716,
+          "finished": "2026-11-28T16:02:57.415088+00:00",
+          "operation": "native-skills-list-baseline",
+          "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-1-skills-l.jsonl",
+          "records": 3,
+          "sha256": "4c6cd9ddac14858d9b2c072cd97f7aa723f4d3e90067f0c9daaf75f802d9e9f8",
+          "started": "2026-11-28T16:02:55.793065+00:00"
+        },
+        "client_version": "0.66.0",
+        "files": [
+          {
+            "bytes": 716,
+            "conversation_records": 0,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-2-skills-l.jsonl",
+            "records": 3,
+            "sha256": "0f77f4997448575308f213ab945f859183e3b783545c6dbaf7da834efb2f4d86"
+          },
+          {
+            "bytes": 716,
+            "conversation_records": 0,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-1-skills-l.jsonl",
+            "records": 3,
+            "sha256": "eb26dd17ade77ea4160566d52d928712e0a72cdd2d3d0b8b6eb418f2f6fafc36"
+          },
+          {
+            "bytes": 716,
+            "conversation_records": 0,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-2-skills-l.jsonl",
+            "records": 3,
+            "sha256": "2563c93b2df47a1b65c5a29c2713986181e86534593d3c5583e66a71cfc681c4"
+          },
+          {
+            "bytes": 716,
+            "conversation_records": 0,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-3-skills-l.jsonl",
+            "records": 3,
+            "sha256": "e0af11b8aff13035c58a310f8a11a1dcc79de6818d4853645090439d9e17eee9"
+          },
+          {
+            "bytes": 716,
+            "conversation_records": 0,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-4-skills-l.jsonl",
+            "records": 3,
+            "sha256": "c42b3129d7618ed5eb20a1330e6ee6b648036b2671df65fd4dccd67b384324d7"
+          },
+          {
+            "bytes": 716,
+            "conversation_records": 0,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-skills-l.jsonl",
+            "records": 3,
+            "sha256": "0d6102688b137e3445ade8dbf1a37186821aa885d6c55257e7be97f63c1f3daa"
+          }
+        ],
+        "phases": [],
+        "platform": "linux",
+        "producer_attribution": false,
+        "reason": "Gemini runtime delta is outside exact list-session files",
+        "schema_version": 1,
+        "source_reference": "google-gemini/gemini-cli@970413207732f5d4d8c50540c7fc359c44fdaaf2",
+        "status": "unqualified",
+        "writer_closure": false
+      },
+      "identity": "workers-best-practices",
+      "install": {
+        "exit_code": 0,
+        "stderr_tail": "",
+        "stdout_tail": "{\"schema_version\":1,\"command\":\"skills add\",\"result\":\"success\",\"status\":\"succeeded\",\"items\":[{\"alias\":\"workers-best-practices\",\"candidateId\":\"sha256:c705ee4ccd1b9965dcf6373e1236de4c68d0f562283aa069c5364973aedfbeb6\",\"destinationPath\":\"/tmp/uap-live-30x30-ytpu1cf9/skill-19/project/.uap/managed/clients/gemini/skill-84aa7ee90413ad143e9574afe808d1fb6ac6751bc63f5-3cd3d10fcdb5\",\"message\":\"Skill installed and verified.\",\"status\":\"succeeded\",\"targetId\":\"gemini\"}],\"repairInstructions\":[],\"readiness\":\"ready\",\"scope\":\"project\",\"scope_selection_reason\":\"explicit\"}\n",
+        "timeout": false
+      },
+      "list": {
+        "exit_code": 0,
+        "stderr_tail": "",
+        "stdout_tail": "{\"schema_version\":1,\"command\":\"list\",\"result\":\"success\",\"data\":{\"installations\":[{\"installation_id\":\"3db12799-73cd-4205-8d1e-27abe545cbe8\",\"name\":\"skill-84aa7ee90413ad143e9574afe808d1fb6ac6751bc63f544fc388b708\",\"source\":\"cloudflare/skills/skills/workers-best-practices\",\"clients\":[{\"client_id\":\"gemini\",\"scope\":\"project\",\"materialization\":\"materialized\",\"activation\":\"active\",\"authentication\":\"not_required\",\"policy\":\"allowed\",\"verification\":\"installation_verified\",\"package_revision\":{\"resolved_revision\":\"1f2cd0a19588e2c6197c91dd7c71729df1fb6156\",\"tree_digest\":\"sha256:21de8066c078a533062d5e59730178cb6cf920a08f866b19951df8c0dc9f3fa1\",\"manifest_digest\":\"sha256:e492048109e49fd0be3eed3c5b28d2cdaa5ded9ff14418df94354c89b9cc2fef\"},\"affected_surfaces\":[\"gemini\"]}],\"mixed_version\":false}]}}\n",
+        "timeout": false
+      },
+      "native_residuals": [],
+      "native_uninstall": null,
+      "post_removal_leftovers": [],
+      "post_remove_identity_registered": false,
+      "post_remove_list": {
+        "exit_code": 0,
+        "stderr_tail": "",
+        "stdout_tail": "{\"schema_version\":1,\"command\":\"list\",\"result\":\"success\",\"data\":{\"installations\":[]}}\n",
+        "timeout": false
+      },
+      "public_skill_ready": {
+        "after-add": true,
+        "repeat-add": true
+      },
+      "public_target_states": {
+        "after-add": {
+          "invalid_rows": 0,
+          "selected_bindings": 1,
+          "selected_installations": 1,
+          "states": [
+            {
+              "activation": "active",
+              "authentication": "not_required",
+              "materialization": "materialized",
+              "policy": "allowed",
+              "verification": "installation_verified"
+            }
+          ],
+          "status": "observed",
+          "truncated": false
+        },
+        "after-remove": {
+          "invalid_rows": 0,
+          "selected_bindings": 0,
+          "selected_installations": 0,
+          "states": [],
+          "status": "observed",
+          "truncated": false
+        },
+        "repeat-add": {
+          "invalid_rows": 0,
+          "selected_bindings": 1,
+          "selected_installations": 1,
+          "states": [
+            {
+              "activation": "active",
+              "authentication": "not_required",
+              "materialization": "materialized",
+              "policy": "allowed",
+              "verification": "installation_verified"
+            }
+          ],
+          "status": "observed",
+          "truncated": false
+        }
+      },
+      "removal_verified": true,
+      "repeat_add": {
+        "exit_code": 0,
+        "stderr_tail": "",
+        "stdout_tail": "{\"schema_version\":1,\"command\":\"skills add\",\"result\":\"success\",\"status\":\"succeeded\",\"items\":[{\"alias\":\"workers-best-practices\",\"candidateId\":\"sha256:c705ee4ccd1b9965dcf6373e1236de4c68d0f562283aa069c5364973aedfbeb6\",\"destinationPath\":\"/tmp/uap-live-30x30-ytpu1cf9/skill-19/project/.uap/managed/clients/gemini/skill-84aa7ee90413ad143e9574afe808d1fb6ac6751bc63f5-3cd3d10fcdb5\",\"message\":\"Skill is up to date; installation verified.\",\"status\":\"unchanged\",\"targetId\":\"gemini\"}],\"repairInstructions\":[],\"readiness\":\"ready\",\"scope\":\"project\",\"scope_selection_reason\":\"explicit\"}\n",
+        "timeout": false
+      },
+      "repeat_list": {
+        "exit_code": 0,
+        "stderr_tail": "",
+        "stdout_tail": "{\"schema_version\":1,\"command\":\"list\",\"result\":\"success\",\"data\":{\"installations\":[{\"installation_id\":\"3db12799-73cd-4205-8d1e-27abe545cbe8\",\"name\":\"skill-84aa7ee90413ad143e9574afe808d1fb6ac6751bc63f544fc388b708\",\"source\":\"cloudflare/skills/skills/workers-best-practices\",\"clients\":[{\"client_id\":\"gemini\",\"scope\":\"project\",\"materialization\":\"materialized\",\"activation\":\"active\",\"authentication\":\"not_required\",\"policy\":\"allowed\",\"verification\":\"installation_verified\",\"package_revision\":{\"resolved_revision\":\"1f2cd0a19588e2c6197c91dd7c71729df1fb6156\",\"tree_digest\":\"sha256:21de8066c078a533062d5e59730178cb6cf920a08f866b19951df8c0dc9f3fa1\",\"manifest_digest\":\"sha256:e492048109e49fd0be3eed3c5b28d2cdaa5ded9ff14418df94354c89b9cc2fef\"},\"affected_surfaces\":[\"gemini\"]}],\"mixed_version\":false}]}}\n",
+        "timeout": false
+      },
+      "repeat_lock_unchanged": true,
+      "repeat_native_changes": {
+        "entries": [
+          {
+            "after": "0f77f4997448575308f213ab945f859183e3b783545c6dbaf7da834efb2f4d86",
+            "before": null,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-2-skills-l.jsonl",
+            "path_truncated": false
+          },
+          {
+            "after": "eb26dd17ade77ea4160566d52d928712e0a72cdd2d3d0b8b6eb418f2f6fafc36",
+            "before": null,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-1-skills-l.jsonl",
+            "path_truncated": false
+          },
+          {
+            "after": "2563c93b2df47a1b65c5a29c2713986181e86534593d3c5583e66a71cfc681c4",
+            "before": null,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-2-skills-l.jsonl",
+            "path_truncated": false
+          },
+          {
+            "after": "e0af11b8aff13035c58a310f8a11a1dcc79de6818d4853645090439d9e17eee9",
+            "before": null,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-3-skills-l.jsonl",
+            "path_truncated": false
+          },
+          {
+            "after": "c42b3129d7618ed5eb20a1330e6ee6b648036b2671df65fd4dccd67b384324d7",
+            "before": null,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-4-skills-l.jsonl",
+            "path_truncated": false
+          },
+          {
+            "after": "0d6102688b137e3445ade8dbf1a37186821aa885d6c55257e7be97f63c1f3daa",
+            "before": null,
+            "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-skills-l.jsonl",
+            "path_truncated": false
+          },
+          {
+            "after": "16877:2049:4751983",
+            "before": null,
+            "path": "directory:.gemini/projects.json.lock",
+            "path_truncated": false
+          }
+        ],
+        "omitted": 0,
+        "total": 7
+      },
+      "repeat_native_phases": [
+        {
+          "entries": [
+            {
+              "after": "0f77f4997448575308f213ab945f859183e3b783545c6dbaf7da834efb2f4d86",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-2-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "eb26dd17ade77ea4160566d52d928712e0a72cdd2d3d0b8b6eb418f2f6fafc36",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-1-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "2563c93b2df47a1b65c5a29c2713986181e86534593d3c5583e66a71cfc681c4",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-2-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "e0af11b8aff13035c58a310f8a11a1dcc79de6818d4853645090439d9e17eee9",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-3-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "c42b3129d7618ed5eb20a1330e6ee6b648036b2671df65fd4dccd67b384324d7",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-4-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "0d6102688b137e3445ade8dbf1a37186821aa885d6c55257e7be97f63c1f3daa",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "16877:2049:4751983",
+              "before": null,
+              "path": "directory:.gemini/projects.json.lock",
+              "path_truncated": false
+            }
+          ],
+          "omitted": 0,
+          "phase": "after-public-repeat-add",
+          "total": 7
+        },
+        {
+          "entries": [
+            {
+              "after": "0f77f4997448575308f213ab945f859183e3b783545c6dbaf7da834efb2f4d86",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-02-2-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "eb26dd17ade77ea4160566d52d928712e0a72cdd2d3d0b8b6eb418f2f6fafc36",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-1-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "2563c93b2df47a1b65c5a29c2713986181e86534593d3c5583e66a71cfc681c4",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-2-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "e0af11b8aff13035c58a310f8a11a1dcc79de6818d4853645090439d9e17eee9",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-3-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "c42b3129d7618ed5eb20a1330e6ee6b648036b2671df65fd4dccd67b384324d7",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-4-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "0d6102688b137e3445ade8dbf1a37186821aa885d6c55257e7be97f63c1f3daa",
+              "before": null,
+              "path": ".gemini/tmp/project/chats/session-2026-11-28T16-03-skills-l.jsonl",
+              "path_truncated": false
+            },
+            {
+              "after": "16877:2049:4751983",
+              "before": null,
+              "path": "directory:.gemini/projects.json.lock",
+              "path_truncated": false
+            }
+          ],
+          "omitted": 0,
+          "phase": "after-public-repeat-list",
+          "total": 7
+        }
+      ],
+      "repeat_native_runtime_only": false,
+      "repeat_native_unchanged": false,
+      "repeat_project_unchanged": null,
+      "repeat_verified": false,
+      "sentinels_preserved": true,
+      "source": "https://github.com/cloudflare/skills/tree/1f2cd0a19588e2c6197c91dd7c71729df1fb6156/skills/workers-best-practices",
+      "status": "repeat-add-unqualified"
+    },
+    "failed_index": 19,
+    "failed_row_keys": [
+      "canonical_client_id",
+      "cleanup",
+      "codex_public_add_ready",
+      "codex_public_repeat_ready",
+      "codex_runtime_proof",
+      "copilot_disabled_setting_retained",
+      "copilot_native_after_remove",
+      "copilot_native_after_repeat",
+      "copilot_project_skill_native",
+      "copilot_project_skill_proof",
+      "copilot_settings_proof",
+      "failed_install_registered",
+      "failed_install_residue",
+      "gemini_native_baseline",
+      "gemini_runtime_proof",
+      "identity",
+      "index",
+      "install",
+      "kimi_repeat_log_facts",
+      "kimi_repeat_log_proof",
+      "kind",
+      "kiro_prepared_lifecycle_verified",
+      "list",
+      "listed_identity",
+      "lock_contains_identity",
+      "lock_exact_source_pinned",
+      "lock_written",
+      "matched_installation_ids",
+      "native_component_candidates",
+      "native_file_delta",
+      "native_identity_files",
+      "native_residuals",
+      "native_uninstall",
+      "pi_project_skill_proof",
+      "post_list_schema_valid",
+      "post_lock_pinned",
+      "post_removal_leftovers",
+      "post_removal_skill",
+      "post_remove_identity_registered",
+      "post_remove_list",
+      "post_skill_tree_delta",
+      "prepared_binding",
+      "prepared_components_only",
+      "public_skill_ready",
+      "public_target_states",
+      "qoder_native_after_remove",
+      "qoder_native_after_repeat",
+      "qoder_passive_log_link_verified",
+      "qoder_prepared_skill_proof",
+      "removal_verified",
+      "repeat_add",
+      "repeat_installation_ids",
+      "repeat_list",
+      "repeat_lock_unchanged",
+      "repeat_native_changes",
+      "repeat_native_phases",
+      "repeat_native_runtime_only",
+      "repeat_native_unchanged",
+      "repeat_project_unchanged",
+      "repeat_verified",
+      "retained_passive_native_files",
+      "sentinels_preserved",
+      "signed_release_observation",
+      "skill_bytes_match",
+      "skill_path",
+      "source",
+      "status",
+      "target",
+      "vscode_user_manual",
+      "vscode_user_refusal",
+      "windsurf_expected_release_pin",
+      "windsurf_native_image_unchanged",
+      "windsurf_public_commands"
+    ],
+    "fixture_sha256": "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9",
+    "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "job_id": 140989204761,
+    "manifest_sha256": "3450a72963eb179bc4eb1639c1e6f5229c1f507e2120a8ce31c3090a3dcd9bb3",
+    "native_pass": 29,
+    "original_job_conclusion": "failure",
+    "report_bytes": 589359,
+    "report_keys": [
+      "architecture",
+      "canonical_client_id",
+      "cases_attempted",
+      "checked_at",
+      "cli",
+      "cli_version",
+      "client_binary",
+      "client_version",
+      "fixture_count",
+      "fixture_sha256",
+      "full_coverage",
+      "github_run_id",
+      "github_sha",
+      "kind",
+      "passed",
+      "platform",
+      "pr_head_sha",
+      "prepared_lifecycle_passed",
+      "results",
+      "source_selection_complete",
+      "target",
+      "temp_parent_kind",
+      "verified_negative_coverage"
+    ],
+    "report_sha256": "98053a55917995a561688c7510711d797104afa5cb3ee8acec66ba5a67297ac2",
+    "run_id": 46139633123,
+    "runtime_pass_qualified": false,
+    "status": "diagnostic-complete",
+    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "verified_negative": 0,
+    "zip_bytes": 36692,
+    "zip_crc": "pass",
+    "zip_sha256": "e86d7bf76ec9093a62072e3201dcceee0564e1bf58f67f70241804b6f13c4e30"
+  },
+  "independent_readback_confirmed": true,
+  "reviewed_by": [
+    "root",
+    "pm_pi_artifact_r31"
+  ]
 }

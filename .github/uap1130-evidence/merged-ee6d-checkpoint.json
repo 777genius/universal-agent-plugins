@@ -5377,6 +5377,64 @@
         }
       ],
       "scope": "Executed module vulnerability analysis; not native/test/archive qualification."
+    },
+    "govuln_complete": {
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "run_id": 46152361073,
+      "workflow_blob": "8a8c2c24f61cd8ed9b5cb82a3e56c90222d0648b",
+      "qualified_by": "r31_fixture_fix original logs and source identity",
+      "jobs": [
+        {
+          "job_id": 141001562522,
+          "module": "root",
+          "log_bytes": 18165,
+          "log_sha256": "d24453454d5941c0da50b583e1926433f2f4178573f70fe5cce21be31d32dd23",
+          "status": "success",
+          "steps_success": 7,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "command": "go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./...",
+          "literal_result": "No vulnerabilities found."
+        },
+        {
+          "job_id": 141001562521,
+          "module": "install/integrationctl/agentplugins",
+          "log_bytes": 18172,
+          "log_sha256": "295c5d0a979d15f32b24057e705900b0374a0e60f5b09be78fed0c3b4e3a5449",
+          "status": "success",
+          "steps_success": 7,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "command": "go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./...",
+          "literal_result": "No vulnerabilities found."
+        },
+        {
+          "job_id": 141001562513,
+          "module": "install/integrationctl",
+          "log_bytes": 18175,
+          "log_sha256": "b36f50fae4df0af2982dbec81a07dc92f9ff151bc0a2cf71afb3886ea71a63ae",
+          "status": "success",
+          "steps_success": 7,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "command": "go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./...",
+          "literal_result": "No vulnerabilities found."
+        },
+        {
+          "job_id": 141001562552,
+          "module": "cli",
+          "log_bytes": 18164,
+          "log_sha256": "a3d39c42141c33b848bc8c105946570934f5d7f3f8cb5934a3401e82ac3cc89a",
+          "status": "success",
+          "steps_success": 7,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "command": "go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./...",
+          "literal_result": "No vulnerabilities found."
+        }
+      ],
+      "scope": "Executed module vulnerability analysis; not native/test/archive qualification.",
+      "status": "success",
+      "whole_workflow_success": true
     }
   },
   "qualification": "Incomplete; Required and PM6/Pi3 archives passed on actual merged source. Original automatic Marketing had zero-job cancellation; exact-source replay and remaining applicable push gates are pending. Final-PR Gemini Skill failure remains separately open.",

@@ -1488,5 +1488,77 @@
     "boundaries": [
       "No merged-main credit, ZIP byte qualification, real-model or vendor-authentication claim is transferred."
     ]
+  },
+  "cline": {
+    "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22",
+    "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+    "event": "pull_request",
+    "run_attempt": 1,
+    "run_id": 46139633123,
+    "qualified_by": "r31_fixture_fix original logs and authenticated API/upload tuples",
+    "workflow_blob": "f1cec48991179933910e026195372ab8c5a0d5e8",
+    "producer_blob": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+    "jobs": [
+      {
+        "job_id": 140989204748,
+        "kind": "plugin",
+        "status": "passed_with_one_accepted_refusal",
+        "original_decoded_log": {
+          "bytes": 51974,
+          "sha256": "de829d51cebf73f4105e0321b393af472d78d5e0d2fc43074288f9658ea21990"
+        },
+        "attempted": 30,
+        "native_pass": 29,
+        "verified_negative": 1,
+        "accepted_refusal": {
+          "index": 13,
+          "status": "documented-or-source-unsupported",
+          "source": "marketing-kit missing Cline support",
+          "install_exit": 1,
+          "sentinels_preserved": true,
+          "failed_registration": false,
+          "failed_residue": false,
+          "authority": "expected_negative_coverage source-pinned rule",
+          "source_authority": "Canonical fixture plugin_aliases[13], not the compact printed row"
+        },
+        "artifact": {
+          "id": 15271315195,
+          "size": 34291,
+          "sha256": "33e3c78105d61bfabd7db77647836ae75c1a2ee04dab460c69f576315c6ecbfb"
+        },
+        "steps_success": 15,
+        "steps_skipped": 1,
+        "step_skip_reason": "Codex-only prerequisite",
+        "indices": "exact unique ordered 0..29",
+        "archive_bytes_qualified": false
+      },
+      {
+        "job_id": 140989204707,
+        "kind": "skill",
+        "status": "passed",
+        "original_decoded_log": {
+          "bytes": 51536,
+          "sha256": "a5b797284f221a23122b14acb4e4383bdca736fd57287f9ddcf6dcd3a74c9d8a"
+        },
+        "attempted": 30,
+        "native_pass": 30,
+        "verified_negative": 0,
+        "artifact": {
+          "id": 15270877823,
+          "size": 13381,
+          "sha256": "f484514afaaed93dd0039dd9be97dc4510fe34d79cd243b5a55cd7b8edaaa0bf"
+        },
+        "steps_success": 15,
+        "steps_skipped": 1,
+        "step_skip_reason": "Codex-only prerequisite",
+        "indices": "exact unique ordered 0..29",
+        "archive_bytes_qualified": false
+      }
+    ],
+    "boundaries": [
+      "Original-log qualification and artifact metadata only; original ZIP payloads were not read.",
+      "Cline plugin accepted refusal remains distinct from 29 native PASS; no merged-main/auth/model credit."
+    ]
   }
 }

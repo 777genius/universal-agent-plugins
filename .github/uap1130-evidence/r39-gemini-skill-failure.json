@@ -347,11 +347,40 @@
     "upstream_primary_source": "google-gemini/gemini-cli@970413207732f5d4d8c50540c7fc359c44fdaaf2",
     "upstream_registry_blob": "88c49ac3afd767e09c3e33949b25508ad3b80aac",
     "upstream_observation": "Primary skills/list path awaits ProjectRegistry getShortId and release; forced-exit acquisition race is a hypothesis, not the established cause.",
-    "next": "Read exact failed original archive and correlate native/public command lifecycle before preparing a narrowly validated fix.",
+    "next": "Prepare and validate one bounded native skills-list lease settlement on the confirmed raw Skill activation path; preserve official vendor bytes, shared original 20s deadline and unchanged strict observer.",
     "constraints": [
       "Do not ignore or delete the registry lock.",
       "Do not relax final absence or original preservation assertions.",
       "Do not relabel the original failed job as PASS."
-    ]
+    ],
+    "vendor_background_race": {
+      "status": "source_proven_possible_mechanism_case_attribution_pending",
+      "commit": "970413207732f5d4d8c50540c7fc359c44fdaaf2",
+      "source_blobs": {
+        "startup": "a14a8b8dd99b501efceab5bcaa5794ed5176eb82",
+        "cleanup": "2f18bdee30f32a9230146387063acefd0e33eb7f",
+        "argument_parser": "f3e8a662296398f0ea95912309c8db733594eef7"
+      },
+      "observation": "Unawaited startup Promise.all starts independent Storage.initialize before argument parsing. --version and skills/list exit paths do not join those startup promises. proper-lockfile creates lock directory before async probe and exit-cleanup registration.",
+      "case_culprit_proven": false,
+      "read_by": [
+        "root",
+        "pm_pi_artifact_r31",
+        "r31_fixture_fix"
+      ]
+    },
+    "archive_findings": "Baseline native skills list exit0, no timeout and no new lock. Public repeat add exit0 reports unchanged; repeated public list exit0. Original failed report retains six startup session JSONL files and the same new registry lock at both repeat snapshots. No raw version-probe argv or full native process timeline was retained."
+  },
+  "original_archive_integrity_verified": true,
+  "original_report": {
+    "bytes": 589359,
+    "sha256": "98053a55917995a561688c7510711d797104afa5cb3ee8acec66ba5a67297ac2"
+  },
+  "original_archive_inspection": {
+    "run_id": 46165201962,
+    "job_id": 141041077097,
+    "steps_success": 9,
+    "manifest_sha256": "3450a72963eb179bc4eb1639c1e6f5229c1f507e2120a8ce31c3090a3dcd9bb3",
+    "scope": "Integrity and exact failed report inspection; no native acceptance credit."
   }
 }
