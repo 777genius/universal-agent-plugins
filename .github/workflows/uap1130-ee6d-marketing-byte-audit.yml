@@ -1,0 +1,42 @@
+name: UAP1130 ee6d Marketing source-replay archive verification
+on:
+  push:
+    branches: [codex/uap1130-r35-artifact-audit]
+    paths:
+      - '.github/main-marketing-audit/selected-manifest.json'
+      - '.github/workflows/uap1130-ee6d-marketing-byte-audit.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-selected-replay-archives:
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'
+    runs-on: ${{ vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out immutable reviewed archive auditor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check out exact merged product and harness source ee6d
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ee6d714f9f684a5baf4b6740e4e8cb0481918be5
+          path: source
+          persist-credentials: false
+      - name: Provision Python for independent retained-byte analysis
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify only completed Codex and Cursor source-replay archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/main-marketing-audit/marketing_replay_readonly_runner.py \
+            --manifest .github/main-marketing-audit/selected-manifest.json \
+            --manifest-sha256 9e90fc88f3669b9929c2673b6eddfe8803359b33e38c86ce69f6baa49816d906 \
+            --source source \
+            --core .github/main-marketing-audit/marketing_replay_audit.py

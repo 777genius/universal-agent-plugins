@@ -1,0 +1,47 @@
+{
+  "status": "reviewed_selected_originals_ready_for_byte_audit",
+  "manifest": {
+    "schema_version": 1,
+    "repo": "777genius/universal-agent-plugins",
+    "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+    "event": "push",
+    "run_id": 46158755440,
+    "run_attempt": 1,
+    "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+    "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+    "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
+    "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+    "selected_clients": [
+      "codex",
+      "cursor"
+    ],
+    "lanes": [
+      {
+        "client": "codex",
+        "job_id": 141021110029,
+        "artifact_id": 15272062253,
+        "archive_size": 55325,
+        "archive_sha256": "34f5a8dd6964cca9274130c62056e6eb6bf878d0d8cadec31a3fd844bafd6a5f"
+      },
+      {
+        "client": "cursor",
+        "job_id": 141021110068,
+        "artifact_id": 15272077708,
+        "archive_size": 4547,
+        "archive_sha256": "b7f1cc8b116685481e3b5e554308e56011f5cc371d390fb9fa20346823c78b43"
+      }
+    ]
+  },
+  "manifest_hash": {
+    "sha256": "9e90fc88f3669b9929c2673b6eddfe8803359b33e38c86ce69f6baa49816d906",
+    "bytes": 1093
+  },
+  "manifest_path": ".github/main-marketing-audit/selected-manifest.json",
+  "workflow_path": ".github/workflows/uap1130-ee6d-marketing-byte-audit.yml",
+  "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+  "wrapper_blob": "7477b650493b9fcf6938c05cda1302e9abd5ec6b",
+  "per_lane_acceptance_unchanged": true,
+  "six_client_matrix_qualified": false
+}
