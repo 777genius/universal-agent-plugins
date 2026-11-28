@@ -1,0 +1,19 @@
+{
+  "repo": "777genius/universal-agent-plugins",
+  "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "run_id": 46152361142,
+  "job_id": 141001563063,
+  "job_name": "package-manager (windows-11-arm)",
+  "run_attempt": 1,
+  "event": "push",
+  "artifact_id": 15268819426,
+  "artifact_name": "package-manager-e2e-windows-11-arm-ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "size": 59621,
+  "sha256": "c88cffe449763917d7c904a83e4261e489cd015f5cf218a9e182f9da6191a8e2",
+  "expected_platform": {
+    "os": "Windows",
+    "architecture": "ARM64"
+  }
+}

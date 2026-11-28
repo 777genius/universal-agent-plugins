@@ -1,0 +1,26 @@
+{
+  "repo": "777genius/universal-agent-plugins",
+  "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "run_id": 46152361238,
+  "job_id": 141001562892,
+  "job_name": "pi v1.4.0 global/project lifecycle (windows-amd64)",
+  "run_attempt": 1,
+  "event": "push",
+  "target": "windows-amd64",
+  "artifacts": {
+    "trust": {
+      "artifact_id": 15268214337,
+      "artifact_name": "pi-project-windows-amd64",
+      "size": 2958,
+      "sha256": "8a5c2fe27050f8a6d1cd3cbbff636a7c4cd2ba7475df70f34032d19a596b985c"
+    },
+    "components": {
+      "artifact_id": 15268568742,
+      "artifact_name": "pi-project-components-windows-amd64",
+      "size": 82899,
+      "sha256": "1e111c12d45a0f4c8d958f3ea4199653f63f31d517ba4b8eaf48b5fe57e7a8a4"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+name: UAP1130 merged ee6d artifact verification
+on:
+  push:
+    branches: [codex/uap1130-r35-artifact-audit]
+    paths:
+      - '.github/ee6d-artifact-manifests/**'
+      - '.github/workflows/uap1130-ee6d-artifact-batch.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-merged-pm-pi:
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit'
+    runs-on: ${{ vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out immutable reviewed auditor revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check out exact merged source ee6d
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ee6d714f9f684a5baf4b6740e4e8cb0481918be5
+          path: source
+          persist-credentials: false
+      - name: Provision Python for independent byte analysis
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify PM macOS Intel original archive and canonical evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/r39-pm-audit/pm_readonly_runner.py \
+            --manifest .github/ee6d-artifact-manifests/pm-macos-intel.json \
+            --manifest-sha256 c2f3b999f54abafebb9081886b0f1554c7811aad635c524af5c599e44b6afdd9 \
+            --source source \
+            --core .github/r39-pm-audit/pm_audit.py
+      - name: Verify PM Windows ARM64 original archive and canonical evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/r39-pm-audit/pm_readonly_runner.py \
+            --manifest .github/ee6d-artifact-manifests/pm-windows-arm64.json \
+            --manifest-sha256 d210f868b33a0aec2aa046d9fc3ac6c07c4fa2b4f7c3aa8789967ba3116492fb \
+            --source source \
+            --core .github/r39-pm-audit/pm_audit.py
+      - name: Verify Pi Linux original paired archives and canonical evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/pi-artifact-audit/pi_readonly_runner.py \
+            --manifest .github/ee6d-artifact-manifests/pi-linux.json \
+            --manifest-sha256 d778f2103e3b328e111a3e0c28b866bed985f0ab95a7eb82470a8a0365cbfe42 \
+            --source source \
+            --core .github/pi-artifact-audit/pi_audit.py
+      - name: Verify Pi Windows original paired archives and canonical evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/pi-artifact-audit/pi_readonly_runner.py \
+            --manifest .github/ee6d-artifact-manifests/pi-windows.json \
+            --manifest-sha256 5e8d62dd28d25f3c491ab6d8db005fa3a985d154ec3501cc9eb9c708dce4a162 \
+            --source source \
+            --core .github/pi-artifact-audit/pi_audit.py

@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "status": "ready four original archive audits; no new archive PASS credit",
+  "source": {
+    "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+    "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5"
+  },
+  "original_intakes": [
+    {
+      "key": "pm_winarm",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "original_decoded_log": {
+        "sha256": "04c3ca35297a06a098f7dce1ee1bb56e378adee0f0ea518c4455ab09796af8e8",
+        "bytes": 74989
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check evidence rejection cases",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check CI policy rejection cases",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify native failure boundaries, agreement files and ownership refusals",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute the full portable catalog",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Win32 Unicode aliases across ZIP, TAR, source and snapshot",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Windows held readers and bounded metadata admission",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Verify native Git policy with real Git on each OS",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify project lock isolation and typed foreign Skill refusal through public CLI",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify actual process crash and durable transaction recovery",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify immutable Git EOL bytes across platforms",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve original agreement boundary streams",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain execution evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "archive_bytes_qualified": false
+    },
+    {
+      "key": "pm_intel",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "original_decoded_log": {
+        "sha256": "58b7c47286663a8beff14856175e0c3dfce4551c790825f792db033a64d8cddb",
+        "bytes": 72872
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check evidence rejection cases",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check CI policy rejection cases",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify native failure boundaries, agreement files and ownership refusals",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute the full portable catalog",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Win32 Unicode aliases across ZIP, TAR, source and snapshot",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Windows held readers and bounded metadata admission",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Verify native Git policy with real Git on each OS",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify project lock isolation and typed foreign Skill refusal through public CLI",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify actual process crash and durable transaction recovery",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify immutable Git EOL bytes across platforms",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve original agreement boundary streams",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain execution evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "archive_bytes_qualified": false
+    },
+    {
+      "key": "pi_win",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "original_decoded_log": {
+        "sha256": "0a642a86aad913e80977f56749762fef68615f4fdd2e8cf0098c0c1d17558a1e",
+        "bytes": 53119
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify scoped Pi adapter and real UAP facade before native runtime",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify enterprise policy composition under isolated process environments",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Python runner syntax without writing into source checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run genuine pinned native Pi project trust and A/B lifecycle",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload native Pi evidence including failure",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run real Pi global/project Skills and stdio/HTTP MCP initialize, list and call",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload Pi Skills/MCP evidence including failure",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "archive_bytes_qualified": false
+    },
+    {
+      "key": "pi_linux",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "original_decoded_log": {
+        "sha256": "2d58c6024673ef1eda9bc143d30722e96dad403936861b611f3f444ec1afe2d6",
+        "bytes": 38172
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify scoped Pi adapter and real UAP facade before native runtime",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify enterprise policy composition under isolated process environments",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Python runner syntax without writing into source checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run genuine pinned native Pi project trust and A/B lifecycle",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload native Pi evidence including failure",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run real Pi global/project Skills and stdio/HTTP MCP initialize, list and call",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload Pi Skills/MCP evidence including failure",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "archive_bytes_qualified": false
+    }
+  ],
+  "selection": [
+    {
+      "path": ".github/ee6d-artifact-manifests/pm-macos-intel.json",
+      "manifest_sha256": "c2f3b999f54abafebb9081886b0f1554c7811aad635c524af5c599e44b6afdd9",
+      "manifest": {
+        "repo": "777genius/universal-agent-plugins",
+        "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "run_id": 46152361142,
+        "job_id": 141001562860,
+        "job_name": "package-manager (macos-15-intel)",
+        "run_attempt": 1,
+        "event": "push",
+        "artifact_id": 15269366742,
+        "artifact_name": "package-manager-e2e-macos-15-intel-ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "size": 60938,
+        "sha256": "2a1fba29f0695977ca2efcf722540b557067bf3ad26fc6cca62b87dfb66804f9",
+        "expected_platform": {
+          "os": "Darwin",
+          "architecture": "x86_64"
+        }
+      }
+    },
+    {
+      "path": ".github/ee6d-artifact-manifests/pm-windows-arm64.json",
+      "manifest_sha256": "d210f868b33a0aec2aa046d9fc3ac6c07c4fa2b4f7c3aa8789967ba3116492fb",
+      "manifest": {
+        "repo": "777genius/universal-agent-plugins",
+        "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "run_id": 46152361142,
+        "job_id": 141001563063,
+        "job_name": "package-manager (windows-11-arm)",
+        "run_attempt": 1,
+        "event": "push",
+        "artifact_id": 15268819426,
+        "artifact_name": "package-manager-e2e-windows-11-arm-ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "size": 59621,
+        "sha256": "c88cffe449763917d7c904a83e4261e489cd015f5cf218a9e182f9da6191a8e2",
+        "expected_platform": {
+          "os": "Windows",
+          "architecture": "ARM64"
+        }
+      }
+    },
+    {
+      "path": ".github/ee6d-artifact-manifests/pi-linux.json",
+      "manifest_sha256": "d778f2103e3b328e111a3e0c28b866bed985f0ab95a7eb82470a8a0365cbfe42",
+      "manifest": {
+        "repo": "777genius/universal-agent-plugins",
+        "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "run_id": 46152361238,
+        "job_id": 141001562899,
+        "job_name": "pi v1.4.0 global/project lifecycle (linux-amd64)",
+        "run_attempt": 1,
+        "event": "push",
+        "target": "linux-amd64",
+        "artifacts": {
+          "trust": {
+            "artifact_id": 15268314313,
+            "artifact_name": "pi-project-linux-amd64",
+            "size": 2977,
+            "sha256": "5764ad0a3cf6b88425d2556587b48e1a19b7ad8e480f2e51623719ea43b84993"
+          },
+          "components": {
+            "artifact_id": 15268484070,
+            "artifact_name": "pi-project-components-linux-amd64",
+            "size": 81920,
+            "sha256": "6e966c108c3b2655e47f3a4510550c5f37a012b702bef08c7db49ed4411501ec"
+          }
+        }
+      }
+    },
+    {
+      "path": ".github/ee6d-artifact-manifests/pi-windows.json",
+      "manifest_sha256": "5e8d62dd28d25f3c491ab6d8db005fa3a985d154ec3501cc9eb9c708dce4a162",
+      "manifest": {
+        "repo": "777genius/universal-agent-plugins",
+        "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "run_id": 46152361238,
+        "job_id": 141001562892,
+        "job_name": "pi v1.4.0 global/project lifecycle (windows-amd64)",
+        "run_attempt": 1,
+        "event": "push",
+        "target": "windows-amd64",
+        "artifacts": {
+          "trust": {
+            "artifact_id": 15268214337,
+            "artifact_name": "pi-project-windows-amd64",
+            "size": 2958,
+            "sha256": "8a5c2fe27050f8a6d1cd3cbbff636a7c4cd2ba7475df70f34032d19a596b985c"
+          },
+          "components": {
+            "artifact_id": 15268568742,
+            "artifact_name": "pi-project-components-windows-amd64",
+            "size": 82899,
+            "sha256": "1e111c12d45a0f4c8d958f3ea4199653f63f31d517ba4b8eaf48b5fe57e7a8a4"
+          }
+        }
+      }
+    }
+  ],
+  "core_blobs": {
+    "pm": "91a5ea4e09df50879dea4fcb948970674a410f29",
+    "pi": "8d146d211fdc20c6f0be3e610a16d1fb2d89e528"
+  },
+  "wrapper_blobs": {
+    "pm": "608ef50842bce97b3305e3d7ced680f82ef869af",
+    "pi": "4ee9beeb23ebf37c0e8b0d89535f1bcd728d922e"
+  },
+  "workflow": ".github/workflows/uap1130-ee6d-artifact-batch.yml",
+  "remaining_pm_hosts": [
+    "macos-15",
+    "windows-2025",
+    "ubuntu-24.04",
+    "ubuntu-24.04-arm"
+  ],
+  "remaining_pi_hosts": [
+    "darwin-arm64"
+  ],
+  "limits": [
+    "Expected Windows/ARM64 platform is an assertion for the native arm64 provisioned runner; archive report must verify it.",
+    "No fixed total of 463 Go events is assumed for merged-source hosts.",
+    "Only windows-2025 receives the existing held-reader supplement; windows-11-arm is not applicable.",
+    "Existing immutable generic auditors read product source as data and retain all existing byte/source/metadata guards."
+  ]
+}
