@@ -1,0 +1,19 @@
+{
+  "repo": "777genius/universal-agent-plugins",
+  "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "run_id": 46152361142,
+  "job_id": 141001563018,
+  "job_name": "package-manager (windows-2025)",
+  "run_attempt": 1,
+  "event": "push",
+  "artifact_id": 15270406990,
+  "artifact_name": "package-manager-e2e-windows-2025-ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "size": 60784,
+  "sha256": "38423eec363e08f7761b5a7d8716fbe1ab89c06a4f9de3e5b34d665b9efdcaeb",
+  "expected_platform": {
+    "os": "Windows",
+    "architecture": "AMD64"
+  }
+}

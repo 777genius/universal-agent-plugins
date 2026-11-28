@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "status": "prepared; actual source byte execution pending",
+  "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "workflow_path": ".github/workflows/uap1130-ee6d-artifact-batch.yml",
+  "selected_hosts": [
+    "pm-linux-amd64",
+    "pm-linux-arm64",
+    "pm-macos-arm64",
+    "pm-windows-amd64",
+    "pi-macos-arm64"
+  ],
+  "already_qualified_hosts": [
+    "pm-macos-intel",
+    "pm-windows-arm64",
+    "pi-linux",
+    "pi-windows"
+  ],
+  "already_qualified_batch": {
+    "run": 46160522723,
+    "job": 141026600533
+  },
+  "manifest_digests": [
+    {
+      "path": ".github/ee6d-artifact-manifests/pm-linux-amd64.json",
+      "sha256": "2ec3f09bd4b6ba2bd688ba0a2d4726fe94415fd5042997408375926a7a74db0e"
+    },
+    {
+      "path": ".github/ee6d-artifact-manifests/pm-linux-arm64.json",
+      "sha256": "beb918b11c01eaf3f0bdeb8b1dcf034cb4e1a44a7ddbc2568b23ebb631f83154"
+    },
+    {
+      "path": ".github/ee6d-artifact-manifests/pm-macos-arm64.json",
+      "sha256": "b8c409d6455b767a350a431af9eed9d8f9141578e069b6a325a083cbfafa3ba2"
+    },
+    {
+      "path": ".github/ee6d-artifact-manifests/pm-windows-amd64.json",
+      "sha256": "bbc4b559bb003f19ac9634ffb7b1e4e0080ceae75fd0813e38997e5feced360f"
+    },
+    {
+      "path": ".github/ee6d-artifact-manifests/pi-macos-arm64.json",
+      "sha256": "286d39c1ca6664c8f1310d24f9ddff8504621c5cd01ea4c84b61dd60919accdb"
+    }
+  ],
+  "core_blobs": {
+    "pm": "91a5ea4e09df50879dea4fcb948970674a410f29",
+    "pi": "8d146d211fdc20c6f0be3e610a16d1fb2d89e528"
+  },
+  "wrapper_blobs": {
+    "pm": "608ef50842bce97b3305e3d7ced680f82ef869af",
+    "pi": "4ee9beeb23ebf37c0e8b0d89535f1bcd728d922e"
+  },
+  "complete_nine_host_union_qualified": false,
+  "scope": "Only four remaining PM hosts and Pi macOS. Earlier completed Intel/Windows ARM PM and Linux/Windows Pi are not rerun."
+}

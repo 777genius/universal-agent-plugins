@@ -16,7 +16,7 @@
       "name": "Hermes Project installation and inspection",
       "path": ".github/workflows/hermes-project-install.yml",
       "event": "push",
-      "status": "pending",
+      "status": "queued",
       "conclusion": null
     },
     {
@@ -24,7 +24,7 @@
       "name": "Hermes native User tools call - scripted localhost provider, no vendor auth",
       "path": ".github/workflows/hermes-noauth-tool-call.yml",
       "event": "push",
-      "status": "pending",
+      "status": "queued",
       "conclusion": null
     },
     {
@@ -40,15 +40,15 @@
       "name": "Released exact-source lifecycle qualification",
       "path": ".github/workflows/released-source-audit.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 46152361446,
       "name": "Grok native MCP call without vendor auth",
       "path": ".github/workflows/grok-noauth-call.yml",
       "event": "push",
-      "status": "pending",
+      "status": "queued",
       "conclusion": null
     },
     {
@@ -56,16 +56,16 @@
       "name": "Polyglot Smoke",
       "path": ".github/workflows/polyglot-smoke.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 46152361285,
       "name": "Coverage",
       "path": ".github/workflows/coverage.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 46152361212,
@@ -88,8 +88,8 @@
       "name": "Source transports",
       "path": ".github/workflows/source-transports.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 46152361244,
@@ -128,16 +128,16 @@
       "name": "Skills picker",
       "path": ".github/workflows/skills-picker.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 46152361079,
       "name": "Published Marketing Kit Project E2E",
       "path": ".github/workflows/marketing-kit-project-release-e2e.yml",
       "event": "push",
-      "status": "pending",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "cancelled"
     },
     {
       "id": 46152361073,
@@ -152,48 +152,48 @@
       "name": "Grok Enablement Native Lifecycle",
       "path": ".github/workflows/grok-enable-readonly.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 46152361104,
       "name": "Grok Project MCP without model",
       "path": ".github/workflows/grok-project-protocol.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 46152361115,
       "name": "Kimi 2.5.2 native MCP call without vendor auth",
       "path": ".github/workflows/kimi252-noauth-call.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 46152361076,
       "name": "Dependency Review",
       "path": ".github/workflows/dependency-review.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 46152361107,
       "name": "Docs",
       "path": ".github/workflows/docs.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 46152361124,
       "name": "Skills source resolution",
       "path": ".github/workflows/skills-resolve.yml",
       "event": "push",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     }
   ],
   "current_evidence": {
@@ -910,6 +910,88 @@
         "workflow_blob": "580e938ff823a6943b0305bfc1d47bf06b620def",
         "generated_DTO_check": "executed successfully",
         "scope": "SDK protocol/owned-process/actual source CLI lifecycle plus packed isolated consumer; no native client installation credit"
+      },
+      "macos": {
+        "run_id": 46152361212,
+        "job_id": 141001563453,
+        "event": "push",
+        "run_attempt": 1,
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "status": "passed",
+        "platform": "darwin-arm64",
+        "steps_success": 12,
+        "steps_skipped": 1,
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked management SDK tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check management contract and generated Go/TypeScript DTOs",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Build and typecheck management SDK",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify SDK protocol, owned-process and production CLI lifecycle",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify the actual packed SDK in an isolated consumer",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ],
+        "decoded_log": {
+          "sha256": "a3209720b51dd085d0310bd57dbecb8e31396f47ffd75c3797612933088dfd34",
+          "bytes": 45269
+        },
+        "tap": {
+          "tests": 50,
+          "pass": 50,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0
+        },
+        "workflow_blob": "580e938ff823a6943b0305bfc1d47bf06b620def",
+        "skip_reason": "Generated Go/TypeScript DTO check only runs on Linux; exact merged-source Linux job executed it",
+        "scope": "SDK protocol/owned-process/actual source CLI lifecycle plus packed isolated consumer; no native client installation credit"
       }
     },
     "ready4_archive_preparation": {
@@ -1614,15 +1696,412 @@
       "limits": "Only completed job scope is qualified; no original archive payload or full filesystem proof for Antigravity, no browser/deployment proof from Landing prepare."
     },
     "ready4_archive_audit": {
+      "status": "passed",
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "audit_commit": "05b832b5550c7574e216a087aada6789aecc5e2b",
       "run_id": 46160522723,
       "job_id": 141026600533,
-      "audit_commit": "05b832b5550c7574e216a087aada6789aecc5e2b",
-      "status": "queued",
-      "hosts": [
-        "pm-macos-intel",
-        "pm-windows-arm64",
-        "pi-linux",
-        "pi-windows"
+      "steps_success": 12,
+      "original_decoded_log": {
+        "sha256": "4ee296404dfe89d9e17785c3b797e52fff62dcc60a3179a416fc6faef0ce726d",
+        "bytes": 50557
+      },
+      "core_blobs": {
+        "pm": "91a5ea4e09df50879dea4fcb948970674a410f29",
+        "pi": "8d146d211fdc20c6f0be3e610a16d1fb2d89e528"
+      },
+      "wrapper_blobs": {
+        "pm": "608ef50842bce97b3305e3d7ced680f82ef869af",
+        "pi": "4ee9beeb23ebf37c0e8b0d89535f1bcd728d922e"
+      },
+      "receipts": [
+        {
+          "agreement_roots": 17,
+          "artifact_id": 15269366742,
+          "audit_kind": "independent artifact check only",
+          "boundaries": [
+            "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+            "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+            "No authentication or model-call qualification."
+          ],
+          "canonical_required": 140,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "collection_commands": 6,
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "job_id": 141001562860,
+          "manifest_sha256": "c2f3b999f54abafebb9081886b0f1554c7811aad635c524af5c599e44b6afdd9",
+          "native_runtime_qualified": false,
+          "phases": 23,
+          "platform": {
+            "architecture": "x86_64",
+            "os": "Darwin"
+          },
+          "raw_pass": 463,
+          "raw_run": 463,
+          "run_id": 46152361142,
+          "status": "pass",
+          "stream_hashes": 46,
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+          "windows_held_readers": {
+            "job_name": "package-manager (macos-15-intel)",
+            "qualified_roots": [],
+            "raw_pass": 0,
+            "raw_run": 0,
+            "raw_run_pass_verified": false,
+            "required_roots": 0,
+            "source_condition": "matrix.os == 'windows-2025'",
+            "status": "not_applicable",
+            "stream_bytes": 0,
+            "stream_sha256": null
+          },
+          "zip_crc": "pass",
+          "zip_member_names": [
+            "agreement-boundary.stderr",
+            "agreement-boundary.stdout",
+            "binary-collection-add.stderr",
+            "binary-collection-add.stdout",
+            "binary-collection-list.stderr",
+            "binary-collection-list.stdout",
+            "binary-collection-remove-collection-review.stderr",
+            "binary-collection-remove-collection-review.stdout",
+            "binary-collection-remove-collection-testing.stderr",
+            "binary-collection-remove-collection-testing.stdout",
+            "binary-collection-repeat.stderr",
+            "binary-collection-repeat.stdout",
+            "binary-collection-update.stderr",
+            "binary-collection-update.stdout",
+            "binary-empty-lock.stderr",
+            "binary-empty-lock.stdout",
+            "binary-empty-status.stderr",
+            "binary-empty-status.stdout",
+            "binary-empty-sync.stderr",
+            "binary-empty-sync.stdout",
+            "binary-help.stderr",
+            "binary-help.stdout",
+            "binary-init.stderr",
+            "binary-init.stdout",
+            "binary-install-first.stderr",
+            "binary-install-first.stdout",
+            "binary-install-info.stderr",
+            "binary-install-info.stdout",
+            "binary-install-remove.stderr",
+            "binary-install-remove.stdout",
+            "binary-install-repair.stderr",
+            "binary-install-repair.stdout",
+            "binary-install-repeat.stderr",
+            "binary-install-repeat.stdout",
+            "binary-malformed-package.stderr",
+            "binary-malformed-package.stdout",
+            "binary-missing-lock.stderr",
+            "binary-missing-lock.stdout",
+            "build.stderr",
+            "build.stdout",
+            "catalog.stderr",
+            "catalog.stdout",
+            "collections.stderr",
+            "collections.stdout",
+            "composition.stderr",
+            "composition.stdout",
+            "installations.stderr",
+            "installations.stdout",
+            "report.json"
+          ],
+          "zip_sha256": "2a1fba29f0695977ca2efcf722540b557067bf3ad26fc6cca62b87dfb66804f9",
+          "zip_size": 60938
+        },
+        {
+          "agreement_roots": 17,
+          "artifact_id": 15268819426,
+          "audit_kind": "independent artifact check only",
+          "boundaries": [
+            "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+            "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+            "No authentication or model-call qualification."
+          ],
+          "canonical_required": 140,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "collection_commands": 6,
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "job_id": 141001563063,
+          "manifest_sha256": "d210f868b33a0aec2aa046d9fc3ac6c07c4fa2b4f7c3aa8789967ba3116492fb",
+          "native_runtime_qualified": false,
+          "phases": 23,
+          "platform": {
+            "architecture": "ARM64",
+            "os": "Windows"
+          },
+          "raw_pass": 463,
+          "raw_run": 463,
+          "run_id": 46152361142,
+          "status": "pass",
+          "stream_hashes": 46,
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+          "windows_held_readers": {
+            "job_name": "package-manager (windows-11-arm)",
+            "qualified_roots": [],
+            "raw_pass": 0,
+            "raw_run": 0,
+            "raw_run_pass_verified": false,
+            "required_roots": 0,
+            "source_condition": "matrix.os == 'windows-2025'",
+            "status": "not_applicable",
+            "stream_bytes": 0,
+            "stream_sha256": null
+          },
+          "zip_crc": "pass",
+          "zip_member_names": [
+            "agreement-boundary.stderr",
+            "agreement-boundary.stdout",
+            "binary-collection-add.stderr",
+            "binary-collection-add.stdout",
+            "binary-collection-list.stderr",
+            "binary-collection-list.stdout",
+            "binary-collection-remove-collection-review.stderr",
+            "binary-collection-remove-collection-review.stdout",
+            "binary-collection-remove-collection-testing.stderr",
+            "binary-collection-remove-collection-testing.stdout",
+            "binary-collection-repeat.stderr",
+            "binary-collection-repeat.stdout",
+            "binary-collection-update.stderr",
+            "binary-collection-update.stdout",
+            "binary-empty-lock.stderr",
+            "binary-empty-lock.stdout",
+            "binary-empty-status.stderr",
+            "binary-empty-status.stdout",
+            "binary-empty-sync.stderr",
+            "binary-empty-sync.stdout",
+            "binary-help.stderr",
+            "binary-help.stdout",
+            "binary-init.stderr",
+            "binary-init.stdout",
+            "binary-install-first.stderr",
+            "binary-install-first.stdout",
+            "binary-install-info.stderr",
+            "binary-install-info.stdout",
+            "binary-install-remove.stderr",
+            "binary-install-remove.stdout",
+            "binary-install-repair.stderr",
+            "binary-install-repair.stdout",
+            "binary-install-repeat.stderr",
+            "binary-install-repeat.stdout",
+            "binary-malformed-package.stderr",
+            "binary-malformed-package.stdout",
+            "binary-missing-lock.stderr",
+            "binary-missing-lock.stdout",
+            "build.stderr",
+            "build.stdout",
+            "catalog.stderr",
+            "catalog.stdout",
+            "collections.stderr",
+            "collections.stdout",
+            "composition.stderr",
+            "composition.stdout",
+            "installations.stderr",
+            "installations.stdout",
+            "report.json"
+          ],
+          "zip_sha256": "c88cffe449763917d7c904a83e4261e489cd015f5cf218a9e182f9da6191a8e2",
+          "zip_size": 59621
+        },
+        {
+          "actual_steps_success": 13,
+          "archives": {
+            "components": {
+              "artifact_id": 15268484070,
+              "bytes": 81920,
+              "crc": "pass",
+              "sha256": "6e966c108c3b2655e47f3a4510550c5f37a012b702bef08c7db49ed4411501ec"
+            },
+            "trust": {
+              "artifact_id": 15268314313,
+              "bytes": 2977,
+              "crc": "pass",
+              "sha256": "5764ad0a3cf6b88425d2556587b48e1a19b7ad8e480f2e51623719ea43b84993"
+            }
+          },
+          "audit_kind": "independent paired-artifact check only",
+          "boundaries": [
+            "Real pinned Pi MCP calls use a scripted local model provider.",
+            "Non-raw trust/MCP/preservation/cleanup results follow executed pinned assertions and stages; original MCP/provider transcripts and complete filesystem snapshots are not uploaded.",
+            "24 raw native inventory and seven public DTO response byte streams are independently decoded and hashed; repeat proof objects retain identical IID/state/binding/native tree/locks.",
+            "Raw original serialized state bytes are not uploaded; state_sha256 cannot be recomputed from parsed JSON without assuming serialization.",
+            "Tree identity is verified by the wrapper's pinned source checkout, not a native Pi report tree field.",
+            "Native release archive and executable bytes are not uploaded; reported binary hashes are only cross-matched across retained release/inventory receipts."
+          ],
+          "component_stages": 9,
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "job_id": 141001562899,
+          "manifest_sha256": "d778f2103e3b328e111a3e0c28b866bed985f0ab95a7eb82470a8a0365cbfe42",
+          "mcp_tools_call_qualified": true,
+          "original_streams_verified": 31,
+          "raw_public_scopes": {
+            "project": {
+              "commands": 4,
+              "native_inventories": 12,
+              "removal": "pass",
+              "repeat_identity": "pass"
+            },
+            "user": {
+              "commands": 3,
+              "native_inventories": 12,
+              "removal": "pass",
+              "repeat_identity": "pass"
+            }
+          },
+          "real_model_qualified": false,
+          "run_id": 46152361238,
+          "status": "pass",
+          "target": "linux-amd64",
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+          "trust_stages": 14,
+          "vendor_auth_qualified": false,
+          "zip_member_names": {
+            "components": [
+              "pi-project-components-evidence.json",
+              "pi-public-raw-project.json",
+              "pi-public-raw-user.json",
+              "raw-project-add-a.json",
+              "raw-project-add-b.json",
+              "raw-project-add-outside.json",
+              "raw-project-baseline-a.json",
+              "raw-project-baseline-b.json",
+              "raw-project-baseline-outside.json",
+              "raw-project-remove-a.json",
+              "raw-project-remove-b.json",
+              "raw-project-remove-outside.json",
+              "raw-project-repeat-a.json",
+              "raw-project-repeat-b.json",
+              "raw-project-repeat-outside.json",
+              "raw-user-add-a.json",
+              "raw-user-add-b.json",
+              "raw-user-add-outside.json",
+              "raw-user-baseline-a.json",
+              "raw-user-baseline-b.json",
+              "raw-user-baseline-outside.json",
+              "raw-user-remove-a.json",
+              "raw-user-remove-b.json",
+              "raw-user-remove-outside.json",
+              "raw-user-repeat-a.json",
+              "raw-user-repeat-b.json",
+              "raw-user-repeat-outside.json"
+            ],
+            "trust": [
+              "a-remove.json",
+              "a-update.json",
+              "a.json",
+              "b-remove.json",
+              "b.json",
+              "c-remove.json",
+              "c-repeat.json",
+              "c-update.json",
+              "c.json",
+              "native-pi-project-evidence.json"
+            ]
+          }
+        },
+        {
+          "actual_steps_success": 13,
+          "archives": {
+            "components": {
+              "artifact_id": 15268568742,
+              "bytes": 82899,
+              "crc": "pass",
+              "sha256": "1e111c12d45a0f4c8d958f3ea4199653f63f31d517ba4b8eaf48b5fe57e7a8a4"
+            },
+            "trust": {
+              "artifact_id": 15268214337,
+              "bytes": 2958,
+              "crc": "pass",
+              "sha256": "8a5c2fe27050f8a6d1cd3cbbff636a7c4cd2ba7475df70f34032d19a596b985c"
+            }
+          },
+          "audit_kind": "independent paired-artifact check only",
+          "boundaries": [
+            "Real pinned Pi MCP calls use a scripted local model provider.",
+            "Non-raw trust/MCP/preservation/cleanup results follow executed pinned assertions and stages; original MCP/provider transcripts and complete filesystem snapshots are not uploaded.",
+            "24 raw native inventory and seven public DTO response byte streams are independently decoded and hashed; repeat proof objects retain identical IID/state/binding/native tree/locks.",
+            "Raw original serialized state bytes are not uploaded; state_sha256 cannot be recomputed from parsed JSON without assuming serialization.",
+            "Tree identity is verified by the wrapper's pinned source checkout, not a native Pi report tree field.",
+            "Native release archive and executable bytes are not uploaded; reported binary hashes are only cross-matched across retained release/inventory receipts."
+          ],
+          "component_stages": 9,
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "job_id": 141001562892,
+          "manifest_sha256": "5e8d62dd28d25f3c491ab6d8db005fa3a985d154ec3501cc9eb9c708dce4a162",
+          "mcp_tools_call_qualified": true,
+          "original_streams_verified": 31,
+          "raw_public_scopes": {
+            "project": {
+              "commands": 4,
+              "native_inventories": 12,
+              "removal": "pass",
+              "repeat_identity": "pass"
+            },
+            "user": {
+              "commands": 3,
+              "native_inventories": 12,
+              "removal": "pass",
+              "repeat_identity": "pass"
+            }
+          },
+          "real_model_qualified": false,
+          "run_id": 46152361238,
+          "status": "pass",
+          "target": "windows-amd64",
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+          "trust_stages": 14,
+          "vendor_auth_qualified": false,
+          "zip_member_names": {
+            "components": [
+              "pi-project-components-evidence.json",
+              "pi-public-raw-project.json",
+              "pi-public-raw-user.json",
+              "raw-project-add-a.json",
+              "raw-project-add-b.json",
+              "raw-project-add-outside.json",
+              "raw-project-baseline-a.json",
+              "raw-project-baseline-b.json",
+              "raw-project-baseline-outside.json",
+              "raw-project-remove-a.json",
+              "raw-project-remove-b.json",
+              "raw-project-remove-outside.json",
+              "raw-project-repeat-a.json",
+              "raw-project-repeat-b.json",
+              "raw-project-repeat-outside.json",
+              "raw-user-add-a.json",
+              "raw-user-add-b.json",
+              "raw-user-add-outside.json",
+              "raw-user-baseline-a.json",
+              "raw-user-baseline-b.json",
+              "raw-user-baseline-outside.json",
+              "raw-user-remove-a.json",
+              "raw-user-remove-b.json",
+              "raw-user-remove-outside.json",
+              "raw-user-repeat-a.json",
+              "raw-user-repeat-b.json",
+              "raw-user-repeat-outside.json"
+            ],
+            "trust": [
+              "a-remove.json",
+              "a-update.json",
+              "a.json",
+              "b-remove.json",
+              "b.json",
+              "c-remove.json",
+              "c-repeat.json",
+              "c-update.json",
+              "c.json",
+              "native-pi-project-evidence.json"
+            ]
+          }
+        }
+      ],
+      "independent_readback_confirmed": true,
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
       ]
     },
     "pm_original_intakes": {
@@ -1684,10 +2163,100 @@
             "id": 15269610125,
             "size": 63291,
             "sha256": "53bff35276fed5032bfb7dad7c25caaaf79c7d3eaa589de38c24aefbe680eee4"
-          }
+          },
+          "independent_root_readback": true,
+          "preflight_python": {
+            "evidence_attempted": 16,
+            "evidence_skipped": 0,
+            "policy_attempted": 22,
+            "policy_skipped": 0
+          },
+          "actual_go_platform": "linux/arm64"
+        },
+        {
+          "host": "windows-2025",
+          "job_id": 141001563018,
+          "run_id": 46152361142,
+          "steps_success": 20,
+          "steps_skipped": 0,
+          "decoded_log": {
+            "sha256": "62d5020984a5cda0c27a9a566f0ecd9fd23dec5ade39e398cb1081bbca98536c",
+            "bytes": 75405
+          },
+          "independent_original_intake": true,
+          "preflight_python": {
+            "evidence_attempted": 16,
+            "evidence_skipped": 1,
+            "policy_attempted": 22,
+            "policy_skipped": 0
+          },
+          "held_reader_gate": "source-applicable and actual success; six roots reported, original streams remain for archive audit",
+          "artifact": {
+            "id": 15270406990,
+            "size": 60784,
+            "sha256": "38423eec363e08f7761b5a7d8716fbe1ab89c06a4f9de3e5b34d665b9efdcaeb"
+          },
+          "archive_bytes_qualified": false
+        },
+        {
+          "host": "macos-15",
+          "job_id": 141001563024,
+          "run_id": 46152361142,
+          "steps_success": 19,
+          "steps_skipped": 1,
+          "decoded_log": {
+            "sha256": "4a573329dc12361e5f524c3e776f05fec801af8c377c0d08ffee25c5e785aa97",
+            "bytes": 70554
+          },
+          "independent_original_intake": true,
+          "preflight_python": {
+            "evidence_attempted": 16,
+            "evidence_skipped": 0,
+            "policy_attempted": 22,
+            "policy_skipped": 0
+          },
+          "artifact": {
+            "id": 15270297879,
+            "size": 60499,
+            "sha256": "8423d078c1a86fdf14a726aed709bdc8e81fca12c4418594c89daee9501585ca"
+          },
+          "archive_bytes_qualified": false
+        },
+        {
+          "host": "ubuntu-24.04",
+          "job_id": 141001563087,
+          "run_id": 46152361142,
+          "steps_success": 19,
+          "steps_skipped": 1,
+          "decoded_log": {
+            "sha256": "2512efce6649cba99541771a70f74c2b746b3f145cbb10464ac70a31741c05d3",
+            "bytes": 67897
+          },
+          "independent_original_intake": true,
+          "preflight_python": {
+            "evidence_attempted": 16,
+            "evidence_skipped": 0,
+            "policy_attempted": 22,
+            "policy_skipped": 0
+          },
+          "artifact": {
+            "id": 15270366757,
+            "size": 63725,
+            "sha256": "d54248a7396d5b59a7d16d3e6e26df2ce8b6e7114d10bac07cd6d38816ddcdb5"
+          },
+          "archive_bytes_qualified": false
         }
       ],
-      "held_reader_skip": "All three hosts are not windows-2025; source condition makes held-reader gate inapplicable; no execution credit."
+      "held_reader_skip": "All three hosts are not windows-2025; source condition makes held-reader gate inapplicable; no execution credit.",
+      "windows_python_skip_source": {
+        "path": "scripts/test_package_manager_e2e.py",
+        "blob": "ef71364ce7b834dbff31f787def247503bf46c5a",
+        "condition": "os.name == 'nt'",
+        "root": "test_cleanup_kills_descendant_after_leader_exits",
+        "reason": "POSIX process-group cleanup; Windows uses taskkill",
+        "individual_log_name_observed": false
+      },
+      "whole_workflow_runtime_success": true
     },
     "pi_original_intakes": {
       "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
@@ -1699,17 +2268,6 @@
       "archive_bytes_qualified": false,
       "hosts": [
         {
-          "host": "windows-amd64",
-          "job_id": 141001562892,
-          "run_id": 46152361238,
-          "steps_success": 13,
-          "steps_skipped": 0,
-          "decoded_log": {
-            "sha256": "0a642a86aad913e80977f56749762fef68615f4fdd2e8cf0098c0c1d17558a1e",
-            "bytes": 53119
-          }
-        },
-        {
           "host": "linux-amd64",
           "job_id": 141001562899,
           "run_id": 46152361238,
@@ -1718,9 +2276,929 @@
           "decoded_log": {
             "sha256": "2d58c6024673ef1eda9bc143d30722e96dad403936861b611f3f444ec1afe2d6",
             "bytes": 38172
+          },
+          "preflight_go_verbose": {
+            "run": 8,
+            "pass": 8,
+            "skip": 0,
+            "fail": 0
+          },
+          "preflight_package_pass_invocations": 5,
+          "python_tests": [
+            "Ran 9 tests in 0.016s"
+          ],
+          "archive_bytes_qualified": false
+        },
+        {
+          "host": "windows-amd64",
+          "job_id": 141001562892,
+          "run_id": 46152361238,
+          "steps_success": 13,
+          "steps_skipped": 0,
+          "decoded_log": {
+            "sha256": "0a642a86aad913e80977f56749762fef68615f4fdd2e8cf0098c0c1d17558a1e",
+            "bytes": 53119
+          },
+          "preflight_go_verbose": {
+            "run": 41,
+            "pass": 41,
+            "skip": 0,
+            "fail": 0
+          },
+          "preflight_package_pass_invocations": 5,
+          "python_tests": [
+            "Ran 9 tests in 0.050s"
+          ],
+          "archive_bytes_qualified": false
+        },
+        {
+          "host": "darwin-arm64",
+          "job_id": 141001562724,
+          "run_id": 46152361238,
+          "steps_success": 13,
+          "steps_skipped": 0,
+          "decoded_log": {
+            "sha256": "cb01cb7699789bea312eb05e2699b5d5045afa6ee9bb9df9a28b1fedccf8b2aa",
+            "bytes": 36955
+          },
+          "preflight_go_verbose": {
+            "run": 8,
+            "pass": 8,
+            "skip": 0,
+            "fail": 0
+          },
+          "preflight_package_pass_invocations": 5,
+          "python_tests": [
+            "Ran 9 tests in 0.012s"
+          ],
+          "archive_bytes_qualified": false
+        }
+      ],
+      "whole_workflow_runtime_success": true
+    },
+    "other_jobs_following_seven": {
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "qualified_by": "r31 independent authenticated source and original decoded logs",
+      "archive_bytes_qualified": false,
+      "jobs": [
+        {
+          "run_id": 46152361178,
+          "job_id": 141001562813,
+          "name": "Windows Polyglot",
+          "steps_success": 12,
+          "go_package_pass_invocations": 14,
+          "uncached": true,
+          "individual_test_counts_available": false,
+          "log_bytes": 34082,
+          "log_sha256": "910caa46f63622ab392a2ae8d0da0300de7e12e0d78b7af7ae4c737e84225c12"
+        },
+        {
+          "run_id": 46152361107,
+          "job_id": 141001562628,
+          "name": "Docs",
+          "steps_success": 22,
+          "steps_skipped": 1,
+          "step_skip": "failure artifact",
+          "node_pass_groups": [
+            35,
+            43
+          ],
+          "python_pass": 11,
+          "docs_build": "pass",
+          "ui_smoke": "pass",
+          "log_bytes": 176817,
+          "log_sha256": "5d9e60ffe8ffd4422e2a1ade332e43954b0f70608fe472dc43e226e11727a7de"
+        },
+        {
+          "run_id": 46152361104,
+          "job_id": 141001562517,
+          "name": "Grok read-only",
+          "steps_success": 15,
+          "steps_skipped": 1,
+          "step_skip": "setup-failure-only",
+          "python_pass_groups": [
+            18,
+            8
+          ],
+          "go_pass": 8,
+          "go_top_level": 4,
+          "native_logged": {
+            "version": "grok 1.0.70 (f50904eaee6c)",
+            "read_only_inventory": "pass",
+            "public_saved_lifecycle": "pass",
+            "fixture_unchanged": true,
+            "model_invoked": false,
+            "authentication_used": false,
+            "delegated_parent_mount_qualification": false
+          },
+          "log_bytes": 119909,
+          "log_sha256": "104581ccf69f901ef606e3b9a93f22a9e8c5c10e1cbf13d22199ca30648ba889"
+        },
+        {
+          "run_id": 46152361259,
+          "job_id": 141001563267,
+          "name": "Cline Linux",
+          "steps_success": 11,
+          "go_package_pass_invocations": 5,
+          "uncached": true,
+          "python_pass": 16,
+          "native_producer_passed": true,
+          "producer_source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "log_bytes": 35692,
+          "log_sha256": "f90d739b63ff312d4c9b202255f69a15db90912d3a432340e51aeac21bbfda18"
+        },
+        {
+          "run_id": 46152361279,
+          "job_id": 141001563007,
+          "name": "Skills Picker",
+          "steps_success": 17,
+          "node_pass": 2,
+          "python_pass": 11,
+          "browser": {
+            "passed": 27,
+            "skipped": 1,
+            "skip_condition": "AGENTPLUGINS_NATIVE_BROWSER_LIVE != '1'",
+            "skip_source": "ui/skills-picker/tests/browser/native-skills.spec.ts",
+            "skip_source_blob": "7039b8e20d9d9225dc8cde46eab485fe60635a98",
+            "opted_in_native_case_qualified": false
+          },
+          "go_package_pass_invocations": 2,
+          "log_bytes": 163742,
+          "log_sha256": "c444ffe7dfdefb8f7c2db57c232392b2d4a49e7c34c46ac93f389bbf9aa4c534"
+        },
+        {
+          "run_id": 46152361262,
+          "job_id": 141001562958,
+          "name": "Native SSH",
+          "steps_success": 12,
+          "go_json": {
+            "test_pass": 16,
+            "top_level": 10,
+            "package_pass": 5,
+            "skipped": 0,
+            "failed": 0
+          },
+          "scope": [
+            "inherited Git configuration hardening",
+            "native SSH authentication and two-host isolation",
+            "saved SSH URL/SCP lifecycle",
+            "raw Skill immutable transport and subtree invariants",
+            "private HTTPS saved Skill lifecycle"
+          ],
+          "log_bytes": 53446,
+          "log_sha256": "f80f692af6289a64870649ebd9c71e527f22e943bee67b7abc5b604aaad59cb4"
+        },
+        {
+          "run_id": 46152361204,
+          "job_id": 141001562845,
+          "name": "CodeQL JavaScript",
+          "steps_success": 8,
+          "steps_skipped": 2,
+          "step_skip": "Go-only",
+          "analysis_and_upload": "pass",
+          "zero_alerts_claimed": false,
+          "log_bytes": 512866,
+          "log_sha256": "972cf059bb6ca633b64d00a6a885b9cbbb52803d519c4030a5ebf7291ef9343b"
+        }
+      ],
+      "workflow_pins": {
+        ".github/workflows/polyglot-smoke.yml": "b04b767472cc1dcc4d8954813b4f09f5718cbbf8",
+        ".github/workflows/docs.yml": "053457d1f3a3e14b2623bccf3d2f1ef022e014cc",
+        ".github/workflows/grok-project-protocol.yml": "79b585a4176db0ffd3e2f47db5df8bd00faa6048",
+        ".github/workflows/cline-managed-session.yml": "7ebff5f54d6333d7b4b532918d2efcb3f56bdfa2",
+        ".github/workflows/skills-picker.yml": "3609ca1a32682a08f1ddafc874da3d1d2ca5400f",
+        ".github/workflows/source-transports.yml": "e1992ce8fb94af90fe8ee0def71ce2d10ef6a53a",
+        ".github/workflows/codeql.yml": "c3233da5e16eeddecc3c047f2df88b94f3de4a1d"
+      },
+      "whole_workflow_success": [
+        46152361178,
+        46152361107,
+        46152361104,
+        46152361279,
+        46152361262
+      ],
+      "limits": "No unobserved original artifact payload, full filesystem, vendor authentication or real-model result is inferred from producer summaries; SSH's own local authenticated transport tests remain qualified within their explicit fixture scope."
+    },
+    "other_jobs_next_five": {
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "qualified_by": "r31 independent authenticated metadata and original logs",
+      "archive_bytes_qualified": false,
+      "jobs": [
+        {
+          "run_id": 46152361274,
+          "job_id": 141001563282,
+          "name": "Antigravity Project/Linux",
+          "steps_success": 13,
+          "steps_skipped": 3,
+          "step_skips": "release-only",
+          "go": {
+            "pass": 482,
+            "top_level": 103,
+            "skipped": 0
+          },
+          "python_pass_groups": [
+            20,
+            60
+          ],
+          "native_logged": {
+            "public_add_exit": 0,
+            "missing_backend_exit": 1,
+            "cleanup": true,
+            "user_refusals": 4,
+            "model_invoked": false
+          },
+          "log_bytes": 206195,
+          "log_sha256": "77e3f0a2cfc9a73d1d1d3a6f4b65d0e732adef68f2b972bb78f0a0e500504c09"
+        },
+        {
+          "run_id": 46152361204,
+          "job_id": 141001563076,
+          "name": "CodeQL Go",
+          "steps_success": 11,
+          "build_analysis_upload": "passed",
+          "zero_alerts_claimed": false,
+          "log_bytes": 84063,
+          "log_sha256": "33a70795565ecb57b51410c990d036b41a7b4cc1dd742a95da506ec142d94e47"
+        },
+        {
+          "run_id": 46152361259,
+          "job_id": 141001563259,
+          "name": "Cline macOS",
+          "steps_success": 11,
+          "go_package_pass_invocations": 5,
+          "uncached": true,
+          "python_pass": 16,
+          "source_producer_passed": true,
+          "log_bytes": 36661,
+          "log_sha256": "2edeede96b26fa469688c7d702d57cf1cb44e71ae135eb68f5e0775339f4ce8b"
+        },
+        {
+          "run_id": 46152361272,
+          "job_id": 141001565103,
+          "name": "Hermes Project Windows",
+          "steps_success": 13,
+          "python_pass": 15,
+          "go_helper_package_pass": true,
+          "cold_restore_repair_root": "TestProjectHermesBundleColdRestoreAndRepair",
+          "cold_restore_repair_passed": true,
+          "log_bytes": 127392,
+          "log_sha256": "561ff701c07f3d80fe8264ddb42c039966b0f1fcc5b211163562a42ea87c631f"
+        },
+        {
+          "run_id": 46152361272,
+          "job_id": 141001565293,
+          "name": "Hermes Project Linux",
+          "steps_success": 13,
+          "python_pass": 15,
+          "go_helper_package_pass": true,
+          "cold_restore_repair_root": "TestProjectHermesBundleColdRestoreAndRepair",
+          "cold_restore_repair_passed": true,
+          "cold_restore_repair_seconds": 50.96,
+          "log_bytes": 127026,
+          "log_sha256": "0a8aa628317b0f00bbe8cf0596ef82292e7779920cadb5bb8c0eaca462946cda"
+        }
+      ],
+      "hermes_scope": {
+        "source_product_checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "separate_upstream_distribution_build": "2bd378ed1b8d6bf2192cb26e0a55ff3091e6bd19",
+        "cold_proof": {
+          "activation": "prepared",
+          "entrypoint": "public-cobra-in-process",
+          "installer_executed": false,
+          "native_tools_call": false,
+          "model_invoked": false,
+          "vendor_authentication": false
+        },
+        "other_installation_steps": "retain their own source-native installation/inspection scope; archive payload not read"
+      },
+      "workflow_pins": {
+        ".github/workflows/antigravity-native-e2e.yml": "8bb191bc756015d36afe54fcc2013f8dc999d749",
+        ".github/workflows/codeql.yml": "c3233da5e16eeddecc3c047f2df88b94f3de4a1d",
+        ".github/workflows/cline-managed-session.yml": "7ebff5f54d6333d7b4b532918d2efcb3f56bdfa2",
+        ".github/workflows/hermes-project-install.yml": "d52f62dadbd33feb3f6cbc4b126cbc89330b7168"
+      },
+      "whole_workflow_success": [
+        46152361274,
+        46152361204
+      ]
+    },
+    "pm_byte_audits": {
+      "macos-intel": {
+        "audit_run": 46160522723,
+        "audit_job": 141026600533,
+        "receipt": {
+          "agreement_roots": 17,
+          "artifact_id": 15269366742,
+          "audit_kind": "independent artifact check only",
+          "boundaries": [
+            "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+            "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+            "No authentication or model-call qualification."
+          ],
+          "canonical_required": 140,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "collection_commands": 6,
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "job_id": 141001562860,
+          "manifest_sha256": "c2f3b999f54abafebb9081886b0f1554c7811aad635c524af5c599e44b6afdd9",
+          "native_runtime_qualified": false,
+          "phases": 23,
+          "platform": {
+            "architecture": "x86_64",
+            "os": "Darwin"
+          },
+          "raw_pass": 463,
+          "raw_run": 463,
+          "run_id": 46152361142,
+          "status": "pass",
+          "stream_hashes": 46,
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+          "windows_held_readers": {
+            "job_name": "package-manager (macos-15-intel)",
+            "qualified_roots": [],
+            "raw_pass": 0,
+            "raw_run": 0,
+            "raw_run_pass_verified": false,
+            "required_roots": 0,
+            "source_condition": "matrix.os == 'windows-2025'",
+            "status": "not_applicable",
+            "stream_bytes": 0,
+            "stream_sha256": null
+          },
+          "zip_crc": "pass",
+          "zip_member_names": [
+            "agreement-boundary.stderr",
+            "agreement-boundary.stdout",
+            "binary-collection-add.stderr",
+            "binary-collection-add.stdout",
+            "binary-collection-list.stderr",
+            "binary-collection-list.stdout",
+            "binary-collection-remove-collection-review.stderr",
+            "binary-collection-remove-collection-review.stdout",
+            "binary-collection-remove-collection-testing.stderr",
+            "binary-collection-remove-collection-testing.stdout",
+            "binary-collection-repeat.stderr",
+            "binary-collection-repeat.stdout",
+            "binary-collection-update.stderr",
+            "binary-collection-update.stdout",
+            "binary-empty-lock.stderr",
+            "binary-empty-lock.stdout",
+            "binary-empty-status.stderr",
+            "binary-empty-status.stdout",
+            "binary-empty-sync.stderr",
+            "binary-empty-sync.stdout",
+            "binary-help.stderr",
+            "binary-help.stdout",
+            "binary-init.stderr",
+            "binary-init.stdout",
+            "binary-install-first.stderr",
+            "binary-install-first.stdout",
+            "binary-install-info.stderr",
+            "binary-install-info.stdout",
+            "binary-install-remove.stderr",
+            "binary-install-remove.stdout",
+            "binary-install-repair.stderr",
+            "binary-install-repair.stdout",
+            "binary-install-repeat.stderr",
+            "binary-install-repeat.stdout",
+            "binary-malformed-package.stderr",
+            "binary-malformed-package.stdout",
+            "binary-missing-lock.stderr",
+            "binary-missing-lock.stdout",
+            "build.stderr",
+            "build.stdout",
+            "catalog.stderr",
+            "catalog.stdout",
+            "collections.stderr",
+            "collections.stdout",
+            "composition.stderr",
+            "composition.stdout",
+            "installations.stderr",
+            "installations.stdout",
+            "report.json"
+          ],
+          "zip_sha256": "2a1fba29f0695977ca2efcf722540b557067bf3ad26fc6cca62b87dfb66804f9",
+          "zip_size": 60938
+        }
+      },
+      "windows-arm64": {
+        "audit_run": 46160522723,
+        "audit_job": 141026600533,
+        "receipt": {
+          "agreement_roots": 17,
+          "artifact_id": 15268819426,
+          "audit_kind": "independent artifact check only",
+          "boundaries": [
+            "Filesystem preservation follows executed pinned assertions; full original filesystem snapshots are not retained.",
+            "Plugin scanner receipt does not independently qualify collection scanner receipt.",
+            "No authentication or model-call qualification."
+          ],
+          "canonical_required": 140,
+          "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "collection_commands": 6,
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "job_id": 141001563063,
+          "manifest_sha256": "d210f868b33a0aec2aa046d9fc3ac6c07c4fa2b4f7c3aa8789967ba3116492fb",
+          "native_runtime_qualified": false,
+          "phases": 23,
+          "platform": {
+            "architecture": "ARM64",
+            "os": "Windows"
+          },
+          "raw_pass": 463,
+          "raw_run": 463,
+          "run_id": 46152361142,
+          "status": "pass",
+          "stream_hashes": 46,
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+          "windows_held_readers": {
+            "job_name": "package-manager (windows-11-arm)",
+            "qualified_roots": [],
+            "raw_pass": 0,
+            "raw_run": 0,
+            "raw_run_pass_verified": false,
+            "required_roots": 0,
+            "source_condition": "matrix.os == 'windows-2025'",
+            "status": "not_applicable",
+            "stream_bytes": 0,
+            "stream_sha256": null
+          },
+          "zip_crc": "pass",
+          "zip_member_names": [
+            "agreement-boundary.stderr",
+            "agreement-boundary.stdout",
+            "binary-collection-add.stderr",
+            "binary-collection-add.stdout",
+            "binary-collection-list.stderr",
+            "binary-collection-list.stdout",
+            "binary-collection-remove-collection-review.stderr",
+            "binary-collection-remove-collection-review.stdout",
+            "binary-collection-remove-collection-testing.stderr",
+            "binary-collection-remove-collection-testing.stdout",
+            "binary-collection-repeat.stderr",
+            "binary-collection-repeat.stdout",
+            "binary-collection-update.stderr",
+            "binary-collection-update.stdout",
+            "binary-empty-lock.stderr",
+            "binary-empty-lock.stdout",
+            "binary-empty-status.stderr",
+            "binary-empty-status.stdout",
+            "binary-empty-sync.stderr",
+            "binary-empty-sync.stdout",
+            "binary-help.stderr",
+            "binary-help.stdout",
+            "binary-init.stderr",
+            "binary-init.stdout",
+            "binary-install-first.stderr",
+            "binary-install-first.stdout",
+            "binary-install-info.stderr",
+            "binary-install-info.stdout",
+            "binary-install-remove.stderr",
+            "binary-install-remove.stdout",
+            "binary-install-repair.stderr",
+            "binary-install-repair.stdout",
+            "binary-install-repeat.stderr",
+            "binary-install-repeat.stdout",
+            "binary-malformed-package.stderr",
+            "binary-malformed-package.stdout",
+            "binary-missing-lock.stderr",
+            "binary-missing-lock.stdout",
+            "build.stderr",
+            "build.stdout",
+            "catalog.stderr",
+            "catalog.stdout",
+            "collections.stderr",
+            "collections.stdout",
+            "composition.stderr",
+            "composition.stdout",
+            "installations.stderr",
+            "installations.stdout",
+            "report.json"
+          ],
+          "zip_sha256": "c88cffe449763917d7c904a83e4261e489cd015f5cf218a9e182f9da6191a8e2",
+          "zip_size": 59621
+        }
+      }
+    },
+    "pi_byte_audits": {
+      "linux-amd64": {
+        "audit_run": 46160522723,
+        "audit_job": 141026600533,
+        "receipt": {
+          "actual_steps_success": 13,
+          "archives": {
+            "components": {
+              "artifact_id": 15268484070,
+              "bytes": 81920,
+              "crc": "pass",
+              "sha256": "6e966c108c3b2655e47f3a4510550c5f37a012b702bef08c7db49ed4411501ec"
+            },
+            "trust": {
+              "artifact_id": 15268314313,
+              "bytes": 2977,
+              "crc": "pass",
+              "sha256": "5764ad0a3cf6b88425d2556587b48e1a19b7ad8e480f2e51623719ea43b84993"
+            }
+          },
+          "audit_kind": "independent paired-artifact check only",
+          "boundaries": [
+            "Real pinned Pi MCP calls use a scripted local model provider.",
+            "Non-raw trust/MCP/preservation/cleanup results follow executed pinned assertions and stages; original MCP/provider transcripts and complete filesystem snapshots are not uploaded.",
+            "24 raw native inventory and seven public DTO response byte streams are independently decoded and hashed; repeat proof objects retain identical IID/state/binding/native tree/locks.",
+            "Raw original serialized state bytes are not uploaded; state_sha256 cannot be recomputed from parsed JSON without assuming serialization.",
+            "Tree identity is verified by the wrapper's pinned source checkout, not a native Pi report tree field.",
+            "Native release archive and executable bytes are not uploaded; reported binary hashes are only cross-matched across retained release/inventory receipts."
+          ],
+          "component_stages": 9,
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "job_id": 141001562899,
+          "manifest_sha256": "d778f2103e3b328e111a3e0c28b866bed985f0ab95a7eb82470a8a0365cbfe42",
+          "mcp_tools_call_qualified": true,
+          "original_streams_verified": 31,
+          "raw_public_scopes": {
+            "project": {
+              "commands": 4,
+              "native_inventories": 12,
+              "removal": "pass",
+              "repeat_identity": "pass"
+            },
+            "user": {
+              "commands": 3,
+              "native_inventories": 12,
+              "removal": "pass",
+              "repeat_identity": "pass"
+            }
+          },
+          "real_model_qualified": false,
+          "run_id": 46152361238,
+          "status": "pass",
+          "target": "linux-amd64",
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+          "trust_stages": 14,
+          "vendor_auth_qualified": false,
+          "zip_member_names": {
+            "components": [
+              "pi-project-components-evidence.json",
+              "pi-public-raw-project.json",
+              "pi-public-raw-user.json",
+              "raw-project-add-a.json",
+              "raw-project-add-b.json",
+              "raw-project-add-outside.json",
+              "raw-project-baseline-a.json",
+              "raw-project-baseline-b.json",
+              "raw-project-baseline-outside.json",
+              "raw-project-remove-a.json",
+              "raw-project-remove-b.json",
+              "raw-project-remove-outside.json",
+              "raw-project-repeat-a.json",
+              "raw-project-repeat-b.json",
+              "raw-project-repeat-outside.json",
+              "raw-user-add-a.json",
+              "raw-user-add-b.json",
+              "raw-user-add-outside.json",
+              "raw-user-baseline-a.json",
+              "raw-user-baseline-b.json",
+              "raw-user-baseline-outside.json",
+              "raw-user-remove-a.json",
+              "raw-user-remove-b.json",
+              "raw-user-remove-outside.json",
+              "raw-user-repeat-a.json",
+              "raw-user-repeat-b.json",
+              "raw-user-repeat-outside.json"
+            ],
+            "trust": [
+              "a-remove.json",
+              "a-update.json",
+              "a.json",
+              "b-remove.json",
+              "b.json",
+              "c-remove.json",
+              "c-repeat.json",
+              "c-update.json",
+              "c.json",
+              "native-pi-project-evidence.json"
+            ]
           }
         }
+      },
+      "windows-amd64": {
+        "audit_run": 46160522723,
+        "audit_job": 141026600533,
+        "receipt": {
+          "actual_steps_success": 13,
+          "archives": {
+            "components": {
+              "artifact_id": 15268568742,
+              "bytes": 82899,
+              "crc": "pass",
+              "sha256": "1e111c12d45a0f4c8d958f3ea4199653f63f31d517ba4b8eaf48b5fe57e7a8a4"
+            },
+            "trust": {
+              "artifact_id": 15268214337,
+              "bytes": 2958,
+              "crc": "pass",
+              "sha256": "8a5c2fe27050f8a6d1cd3cbbff636a7c4cd2ba7475df70f34032d19a596b985c"
+            }
+          },
+          "audit_kind": "independent paired-artifact check only",
+          "boundaries": [
+            "Real pinned Pi MCP calls use a scripted local model provider.",
+            "Non-raw trust/MCP/preservation/cleanup results follow executed pinned assertions and stages; original MCP/provider transcripts and complete filesystem snapshots are not uploaded.",
+            "24 raw native inventory and seven public DTO response byte streams are independently decoded and hashed; repeat proof objects retain identical IID/state/binding/native tree/locks.",
+            "Raw original serialized state bytes are not uploaded; state_sha256 cannot be recomputed from parsed JSON without assuming serialization.",
+            "Tree identity is verified by the wrapper's pinned source checkout, not a native Pi report tree field.",
+            "Native release archive and executable bytes are not uploaded; reported binary hashes are only cross-matched across retained release/inventory receipts."
+          ],
+          "component_stages": 9,
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "job_id": 141001562892,
+          "manifest_sha256": "5e8d62dd28d25f3c491ab6d8db005fa3a985d154ec3501cc9eb9c708dce4a162",
+          "mcp_tools_call_qualified": true,
+          "original_streams_verified": 31,
+          "raw_public_scopes": {
+            "project": {
+              "commands": 4,
+              "native_inventories": 12,
+              "removal": "pass",
+              "repeat_identity": "pass"
+            },
+            "user": {
+              "commands": 3,
+              "native_inventories": 12,
+              "removal": "pass",
+              "repeat_identity": "pass"
+            }
+          },
+          "real_model_qualified": false,
+          "run_id": 46152361238,
+          "status": "pass",
+          "target": "windows-amd64",
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+          "trust_stages": 14,
+          "vendor_auth_qualified": false,
+          "zip_member_names": {
+            "components": [
+              "pi-project-components-evidence.json",
+              "pi-public-raw-project.json",
+              "pi-public-raw-user.json",
+              "raw-project-add-a.json",
+              "raw-project-add-b.json",
+              "raw-project-add-outside.json",
+              "raw-project-baseline-a.json",
+              "raw-project-baseline-b.json",
+              "raw-project-baseline-outside.json",
+              "raw-project-remove-a.json",
+              "raw-project-remove-b.json",
+              "raw-project-remove-outside.json",
+              "raw-project-repeat-a.json",
+              "raw-project-repeat-b.json",
+              "raw-project-repeat-outside.json",
+              "raw-user-add-a.json",
+              "raw-user-add-b.json",
+              "raw-user-add-outside.json",
+              "raw-user-baseline-a.json",
+              "raw-user-baseline-b.json",
+              "raw-user-baseline-outside.json",
+              "raw-user-remove-a.json",
+              "raw-user-remove-b.json",
+              "raw-user-remove-outside.json",
+              "raw-user-repeat-a.json",
+              "raw-user-repeat-b.json",
+              "raw-user-repeat-outside.json"
+            ],
+            "trust": [
+              "a-remove.json",
+              "a-update.json",
+              "a.json",
+              "b-remove.json",
+              "b.json",
+              "c-remove.json",
+              "c-repeat.json",
+              "c-update.json",
+              "c.json",
+              "native-pi-project-evidence.json"
+            ]
+          }
+        }
+      }
+    },
+    "other_jobs_last_two": {
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "qualified_by": "r31 independent original logs and source metadata",
+      "archive_bytes_qualified": false,
+      "jobs": [
+        {
+          "run_id": 46152361272,
+          "job_id": 141001565425,
+          "name": "Hermes Project macOS",
+          "steps_success": 13,
+          "python_pass": 15,
+          "go_helper_package_pass": true,
+          "cold_restore_repair_root": "TestProjectHermesBundleColdRestoreAndRepair",
+          "cold_restore_repair_passed": true,
+          "cold_restore_repair_seconds": 54.23,
+          "log_bytes": 124009,
+          "log_sha256": "e9456ae7bc74cdfaf82f87b8f1a3d1d79a80ed004e72bab99e80cc1c338bf1c0",
+          "cold_proof": {
+            "activation": "prepared",
+            "entrypoint": "public-cobra-in-process",
+            "installer_executed": false,
+            "native_tools_call": false,
+            "model_invoked": false,
+            "vendor_authentication": false
+          }
+        },
+        {
+          "run_id": 46152361259,
+          "job_id": 141001563269,
+          "name": "Portable Cline Windows",
+          "steps_success": 7,
+          "go_package_pass_invocations": 3,
+          "uncached": true,
+          "selector": "^Test(Session|ClineProjectSession)",
+          "individual_test_counts_available": false,
+          "log_bytes": 28078,
+          "log_sha256": "bd019fdd5aac833d51c8c81f64dbc3284c2ad4115239814bd9b44125636ec339",
+          "vendor_native_model_auth_qualified": false
+        }
+      ],
+      "workflow_pins": {
+        ".github/workflows/hermes-project-install.yml": "d52f62dadbd33feb3f6cbc4b126cbc89330b7168",
+        ".github/workflows/cline-managed-session.yml": "7ebff5f54d6333d7b4b532918d2efcb3f56bdfa2"
+      },
+      "whole_workflow_success": [
+        46152361272,
+        46152361259
       ]
+    },
+    "cline_native_windows": {
+      "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+      "event": "push",
+      "run_attempt": 1,
+      "qualified_by": "r31 independent original log and metadata",
+      "run_id": 46152361259,
+      "job_id": 141001563242,
+      "steps_success": 11,
+      "go_package_pass_invocations": 5,
+      "uncached": true,
+      "individual_go_test_counts_available": false,
+      "python_pass": 16,
+      "python_skip": 0,
+      "producer_passed": true,
+      "producer_source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+      "decoded_log": {
+        "bytes": 39820,
+        "sha256": "939c630c0ceb5ef82ebd5c9128fe649152e700206778da077e91d327049e91ce"
+      },
+      "artifact_upload": {
+        "id": 15269658531,
+        "size": 31239,
+        "sha256": "5941320270b55741c8dd6cf0fa3ad59c1fa6bacdf260895a5520d2d91a4e1baa"
+      },
+      "workflow_blob": "7ebff5f54d6333d7b4b532918d2efcb3f56bdfa2",
+      "archive_bytes_qualified": false,
+      "whole_workflow_success": true,
+      "whole_workflow_original_log_coverage": "all five jobs; three source producers plus two portable contracts"
+    },
+    "last5_archive_preparation": {
+      "status": "prepared; execution credit pending",
+      "workflow": ".github/workflows/uap1130-ee6d-artifact-batch.yml",
+      "selection": [
+        {
+          "manifest_path": ".github/ee6d-artifact-manifests/pm-linux-amd64.json",
+          "manifest_sha256": "2ec3f09bd4b6ba2bd688ba0a2d4726fe94415fd5042997408375926a7a74db0e",
+          "manifest": {
+            "repo": "777genius/universal-agent-plugins",
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "run_id": 46152361142,
+            "job_id": 141001563087,
+            "job_name": "package-manager (ubuntu-24.04)",
+            "run_attempt": 1,
+            "event": "push",
+            "artifact_id": 15270366757,
+            "artifact_name": "package-manager-e2e-ubuntu-24.04-ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "size": 63725,
+            "sha256": "d54248a7396d5b59a7d16d3e6e26df2ce8b6e7114d10bac07cd6d38816ddcdb5",
+            "expected_platform": {
+              "os": "Linux",
+              "architecture": "x86_64"
+            }
+          }
+        },
+        {
+          "manifest_path": ".github/ee6d-artifact-manifests/pm-linux-arm64.json",
+          "manifest_sha256": "beb918b11c01eaf3f0bdeb8b1dcf034cb4e1a44a7ddbc2568b23ebb631f83154",
+          "manifest": {
+            "repo": "777genius/universal-agent-plugins",
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "run_id": 46152361142,
+            "job_id": 141001563118,
+            "job_name": "package-manager (ubuntu-24.04-arm)",
+            "run_attempt": 1,
+            "event": "push",
+            "artifact_id": 15269610125,
+            "artifact_name": "package-manager-e2e-ubuntu-24.04-arm-ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "size": 63291,
+            "sha256": "53bff35276fed5032bfb7dad7c25caaaf79c7d3eaa589de38c24aefbe680eee4",
+            "expected_platform": {
+              "os": "Linux",
+              "architecture": "aarch64"
+            }
+          }
+        },
+        {
+          "manifest_path": ".github/ee6d-artifact-manifests/pm-macos-arm64.json",
+          "manifest_sha256": "b8c409d6455b767a350a431af9eed9d8f9141578e069b6a325a083cbfafa3ba2",
+          "manifest": {
+            "repo": "777genius/universal-agent-plugins",
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "run_id": 46152361142,
+            "job_id": 141001563024,
+            "job_name": "package-manager (macos-15)",
+            "run_attempt": 1,
+            "event": "push",
+            "artifact_id": 15270297879,
+            "artifact_name": "package-manager-e2e-macos-15-ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "size": 60499,
+            "sha256": "8423d078c1a86fdf14a726aed709bdc8e81fca12c4418594c89daee9501585ca",
+            "expected_platform": {
+              "os": "Darwin",
+              "architecture": "arm64"
+            }
+          }
+        },
+        {
+          "manifest_path": ".github/ee6d-artifact-manifests/pm-windows-amd64.json",
+          "manifest_sha256": "bbc4b559bb003f19ac9634ffb7b1e4e0080ceae75fd0813e38997e5feced360f",
+          "manifest": {
+            "repo": "777genius/universal-agent-plugins",
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "run_id": 46152361142,
+            "job_id": 141001563018,
+            "job_name": "package-manager (windows-2025)",
+            "run_attempt": 1,
+            "event": "push",
+            "artifact_id": 15270406990,
+            "artifact_name": "package-manager-e2e-windows-2025-ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "size": 60784,
+            "sha256": "38423eec363e08f7761b5a7d8716fbe1ab89c06a4f9de3e5b34d665b9efdcaeb",
+            "expected_platform": {
+              "os": "Windows",
+              "architecture": "AMD64"
+            }
+          }
+        },
+        {
+          "manifest_path": ".github/ee6d-artifact-manifests/pi-macos-arm64.json",
+          "manifest_sha256": "286d39c1ca6664c8f1310d24f9ddff8504621c5cd01ea4c84b61dd60919accdb",
+          "manifest": {
+            "repo": "777genius/universal-agent-plugins",
+            "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+            "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+            "run_id": 46152361238,
+            "job_id": 141001562724,
+            "job_name": "pi v1.4.0 global/project lifecycle (darwin-arm64)",
+            "run_attempt": 1,
+            "event": "push",
+            "target": "darwin-arm64",
+            "artifacts": {
+              "trust": {
+                "artifact_id": 15269936365,
+                "artifact_name": "pi-project-darwin-arm64",
+                "size": 2982,
+                "sha256": "f81b189237c5bb0d1cac214138600a68206f8b706308607c905c32ee22d9b816"
+              },
+              "components": {
+                "artifact_id": 15270381516,
+                "artifact_name": "pi-project-components-darwin-arm64",
+                "size": 81242,
+                "sha256": "12d7d83d3969bf3f772323f8ba1c5ad5f5f8283808a9425a0bed44e98a70bb11"
+              }
+            }
+          }
+        }
+      ],
+      "reuses_unchanged_auditors": true,
+      "previous_completed_batch_not_repeated": true
     }
   },
   "qualification": "Incomplete; original automatic Marketing push cancelled with zero jobs; exact-source replay queued; remaining applicable runtime and archive gates pending",
@@ -1792,8 +3270,8 @@
     }
   ],
   "checkpoint": {
-    "commit": "c746f2315fd427c658c75fa4355041e1cf3748e2",
-    "path": ".github/uap1130-evidence/merged-ee6d-checkpoint.json"
+    "path": ".github/uap1130-evidence/merged-ee6d-checkpoint.json",
+    "recorded_from_audit_branch_parent": "68b7d0f97b4d09f83e27f8d209152020746572be"
   },
   "expected_skipped_jobs": [
     {
@@ -1835,26 +3313,41 @@
       "condition": "github.event_name == 'pull_request' && github.event.pull_request.draft",
       "actual_event": "push",
       "qualification": "draft-only preflight; six main PM hosts still required; not PASS"
+    },
+    {
+      "run_id": 46152361274,
+      "job_id": 141028365265,
+      "name": "aggregate-release-native",
+      "workflow": ".github/workflows/antigravity-native-e2e.yml",
+      "blob": "8bb191bc756015d36afe54fcc2013f8dc999d749",
+      "condition": "${{ always() && inputs.release_tag != '' }}",
+      "actual_event": "push",
+      "release_tag_input": "absent",
+      "actual_steps": [],
+      "qualification": "release-input-only whole-job skip; no release-native aggregate PASS"
     }
   ],
   "latest_counts": {
-    "at": "2026-11-28T15:32:59Z",
-    "source": "ci_r21 authenticated complete 24-run scan",
-    "success": 27,
-    "skipped": 4,
-    "queued": 29,
-    "running": 6,
+    "at": "2026-11-28T15:52:15Z",
+    "source": "ci_r21 authenticated full immutable-source scan",
+    "success": 45,
+    "skipped": 5,
+    "queued": 13,
+    "running": 4,
     "failure": 0,
     "job_cancelled": 0,
     "timed_out": 0,
     "action_required": 0,
     "unknown": 0,
     "run_count": 24,
+    "workflow_success": 16,
+    "workflow_queued": 4,
+    "workflow_pending": 1,
+    "workflow_running": 2,
     "workflow_cancelled": 1,
     "workflow_cancelled_zero_jobs": [
       46152361079
-    ],
-    "note": "A workflow with zero materialized jobs is retained separately from job totals; dynamically created downstream jobs mean totals can grow."
+    ]
   },
   "latest_repository_main": "a8e0f1716f207f210be5118d930d2c7df2803e7b",
   "marketing_cancellation": {

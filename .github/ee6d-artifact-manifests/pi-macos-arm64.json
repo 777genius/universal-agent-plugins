@@ -1,0 +1,26 @@
+{
+  "repo": "777genius/universal-agent-plugins",
+  "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "run_id": 46152361238,
+  "job_id": 141001562724,
+  "job_name": "pi v1.4.0 global/project lifecycle (darwin-arm64)",
+  "run_attempt": 1,
+  "event": "push",
+  "target": "darwin-arm64",
+  "artifacts": {
+    "trust": {
+      "artifact_id": 15269936365,
+      "artifact_name": "pi-project-darwin-arm64",
+      "size": 2982,
+      "sha256": "f81b189237c5bb0d1cac214138600a68206f8b706308607c905c32ee22d9b816"
+    },
+    "components": {
+      "artifact_id": 15270381516,
+      "artifact_name": "pi-project-components-darwin-arm64",
+      "size": 81242,
+      "sha256": "12d7d83d3969bf3f772323f8ba1c5ad5f5f8283808a9425a0bed44e98a70bb11"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "repo": "777genius/universal-agent-plugins",
+  "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "run_id": 46152361142,
+  "job_id": 141001563118,
+  "job_name": "package-manager (ubuntu-24.04-arm)",
+  "run_attempt": 1,
+  "event": "push",
+  "artifact_id": 15269610125,
+  "artifact_name": "package-manager-e2e-ubuntu-24.04-arm-ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "size": 63291,
+  "sha256": "53bff35276fed5032bfb7dad7c25caaaf79c7d3eaa589de38c24aefbe680eee4",
+  "expected_platform": {
+    "os": "Linux",
+    "architecture": "aarch64"
+  }
+}

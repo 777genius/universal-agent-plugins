@@ -31,39 +31,48 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
-      - name: Verify PM macOS Intel original archive and canonical evidence
+      - name: Verify PM Linux AMD64 original archive and canonical evidence
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 .github/r39-pm-audit/pm_readonly_runner.py \
-            --manifest .github/ee6d-artifact-manifests/pm-macos-intel.json \
-            --manifest-sha256 c2f3b999f54abafebb9081886b0f1554c7811aad635c524af5c599e44b6afdd9 \
+            --manifest .github/ee6d-artifact-manifests/pm-linux-amd64.json \
+            --manifest-sha256 2ec3f09bd4b6ba2bd688ba0a2d4726fe94415fd5042997408375926a7a74db0e \
             --source source \
             --core .github/r39-pm-audit/pm_audit.py
-      - name: Verify PM Windows ARM64 original archive and canonical evidence
+      - name: Verify PM Linux ARM64 original archive and canonical evidence
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 .github/r39-pm-audit/pm_readonly_runner.py \
-            --manifest .github/ee6d-artifact-manifests/pm-windows-arm64.json \
-            --manifest-sha256 d210f868b33a0aec2aa046d9fc3ac6c07c4fa2b4f7c3aa8789967ba3116492fb \
+            --manifest .github/ee6d-artifact-manifests/pm-linux-arm64.json \
+            --manifest-sha256 beb918b11c01eaf3f0bdeb8b1dcf034cb4e1a44a7ddbc2568b23ebb631f83154 \
             --source source \
             --core .github/r39-pm-audit/pm_audit.py
-      - name: Verify Pi Linux original paired archives and canonical evidence
+      - name: Verify PM macOS ARM64 original archive and canonical evidence
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 .github/pi-artifact-audit/pi_readonly_runner.py \
-            --manifest .github/ee6d-artifact-manifests/pi-linux.json \
-            --manifest-sha256 d778f2103e3b328e111a3e0c28b866bed985f0ab95a7eb82470a8a0365cbfe42 \
+          python3 .github/r39-pm-audit/pm_readonly_runner.py \
+            --manifest .github/ee6d-artifact-manifests/pm-macos-arm64.json \
+            --manifest-sha256 b8c409d6455b767a350a431af9eed9d8f9141578e069b6a325a083cbfafa3ba2 \
             --source source \
-            --core .github/pi-artifact-audit/pi_audit.py
-      - name: Verify Pi Windows original paired archives and canonical evidence
+            --core .github/r39-pm-audit/pm_audit.py
+      - name: Verify PM Windows AMD64 original archive and canonical evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/r39-pm-audit/pm_readonly_runner.py \
+            --manifest .github/ee6d-artifact-manifests/pm-windows-amd64.json \
+            --manifest-sha256 bbc4b559bb003f19ac9634ffb7b1e4e0080ceae75fd0813e38997e5feced360f \
+            --source source \
+            --core .github/r39-pm-audit/pm_audit.py
+      - name: Verify Pi macOS ARM64 original paired archives and canonical evidence
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 .github/pi-artifact-audit/pi_readonly_runner.py \
-            --manifest .github/ee6d-artifact-manifests/pi-windows.json \
-            --manifest-sha256 5e8d62dd28d25f3c491ab6d8db005fa3a985d154ec3501cc9eb9c708dce4a162 \
+            --manifest .github/ee6d-artifact-manifests/pi-macos-arm64.json \
+            --manifest-sha256 286d39c1ca6664c8f1310d24f9ddff8504621c5cd01ea4c84b61dd60919accdb \
             --source source \
             --core .github/pi-artifact-audit/pi_audit.py

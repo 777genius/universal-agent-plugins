@@ -1,0 +1,203 @@
+{
+  "status": "passed",
+  "source": {
+    "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+    "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+    "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+  },
+  "runtime_run_id": 46139632998,
+  "runtime_run_attempt": 1,
+  "core_blob": "b273b92fc290c09ba81de92516302ad7fc04250d",
+  "selected_wrapper_blob": "b758287fbf12f13c7c7c08d03226cdf11235990e",
+  "selected_clients": [
+    "claude",
+    "codex",
+    "copilot",
+    "cursor",
+    "gemini",
+    "opencode"
+  ],
+  "remaining_clients": [],
+  "six_client_matrix_qualified": true,
+  "per_batch_six_client_matrix_qualified": false,
+  "qualification_kind": "root union of independently completed selected retained-evidence audits",
+  "batch_manifest_sha256": [
+    "7788f9eb01cc48782a70aa2c216ce5b386443cc34df7480935b2853b2af587e8",
+    "c7f3b287ecc56067fff718abb43e93eec4ce7f062e8aac943ebceeef2ff6c32f",
+    "8f304b6d32db68b2226fe81c1907849b41324fa19d7618015919fc67c80ebc9d",
+    "a66a70bcba031692857d6f2aab180b82acf0d9eaabe58b38b87de66b6aed6615"
+  ],
+  "lanes": [
+    {
+      "client": "claude",
+      "run_id": 46139632998,
+      "run_attempt": 1,
+      "job_id": 140962469589,
+      "artifact_id": 15265651351,
+      "archive_bytes": 72351,
+      "archive_sha256": "a8f0a59c96b603079c74781059023b38e808aa0b447635d64c338bed8dde273c",
+      "original_decoded_log": {
+        "bytes": 345976,
+        "sha256": "845fa480c312a646cd0d486e63b0ff49e0a1364707450347d435980218f02a92"
+      },
+      "report_sha256": "1bd3060bade17d33d91e73f51c203648a3b8096f74aa2782cc967fe9fd70ee21",
+      "whole_member_hash_inventory_sha256": "4e454f7decebb54e0ce9272cb672d498135f8ecdeae59b47a792e0299a8a1d2c",
+      "retained_files": 3,
+      "lifecycle_stages": 16,
+      "source": {
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+      },
+      "manifest_sha256": "7788f9eb01cc48782a70aa2c216ce5b386443cc34df7480935b2853b2af587e8"
+    },
+    {
+      "client": "codex",
+      "run_id": 46139632998,
+      "run_attempt": 1,
+      "job_id": 140962469188,
+      "artifact_id": 15263397292,
+      "archive_bytes": 55252,
+      "archive_sha256": "bc97846c65f3e42bfb46c5efcd4620aff55df40eea5652c411e38ef9cdada866",
+      "original_decoded_log": {
+        "bytes": 3058636,
+        "sha256": "f56d529e9a86f7292fd0c381ffed9561ce986fa0ed6b6fd115bff0250b323139"
+      },
+      "report_sha256": "d8d79564fd578d5191a8001ced58f029edb01df2440f46b5447aad6bf7992bd6",
+      "whole_member_hash_inventory_sha256": "e81de20a3083a04dbd7a3037e344fb5788fe9dd06890d5e36df582d2ff6953c2",
+      "retained_files": 3,
+      "lifecycle_stages": 18,
+      "source": {
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+      },
+      "manifest_sha256": "7788f9eb01cc48782a70aa2c216ce5b386443cc34df7480935b2853b2af587e8"
+    },
+    {
+      "client": "copilot",
+      "run_id": 46139632998,
+      "run_attempt": 1,
+      "job_id": 140962469582,
+      "artifact_id": 15268510138,
+      "archive_bytes": 5744,
+      "archive_sha256": "2a0d2a5e0cb2524d73b643c4fe800e59e0ffae4a0307c9b885c91722fe6dce63",
+      "original_decoded_log": {
+        "bytes": 108056,
+        "sha256": "917d7730b3c9f7d35b7ce64c4f8da641291586058e9fbd55acbb57f25c7e4329"
+      },
+      "report_sha256": "f8b2d773af1f97fa31939c3197b79a14e4b8a6f69636b5f0caf562253927f736",
+      "whole_member_hash_inventory_sha256": "5eaf2cbb3318f53c6e62f91bc1794f5e0f1f495aaba95eb34dd80338b4181501",
+      "retained_files": 3,
+      "lifecycle_stages": 18,
+      "source": {
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+      },
+      "manifest_sha256": "a66a70bcba031692857d6f2aab180b82acf0d9eaabe58b38b87de66b6aed6615"
+    },
+    {
+      "client": "cursor",
+      "run_id": 46139632998,
+      "run_attempt": 1,
+      "job_id": 140962469592,
+      "artifact_id": 15263667090,
+      "archive_bytes": 4548,
+      "archive_sha256": "044ee341f0bd4ca8ccd677f66698ba279f17c3703653b42db7bbd5a715830a87",
+      "original_decoded_log": {
+        "bytes": 72163,
+        "sha256": "7ae6d50e6e00735b7954cc86ec45baaa14045a51017669519e3dfed1433c2112"
+      },
+      "report_sha256": "099964db5b5a515272339e250c3d639f27fa387a98520ec27cfb0340526b04d0",
+      "whole_member_hash_inventory_sha256": "d110feb26c71adb814c235b51144860b1e47ea030db61f4272c7e7cf7123f0a9",
+      "retained_files": 3,
+      "lifecycle_stages": 16,
+      "source": {
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+      },
+      "manifest_sha256": "7788f9eb01cc48782a70aa2c216ce5b386443cc34df7480935b2853b2af587e8"
+    },
+    {
+      "client": "gemini",
+      "run_id": 46139632998,
+      "run_attempt": 1,
+      "job_id": 140962469470,
+      "artifact_id": 15265607794,
+      "archive_bytes": 4549,
+      "archive_sha256": "40bb8a780961ff3911fadfeafb8ed7f9ed6f49695ea0481a01d86b5ed94c21db",
+      "original_decoded_log": {
+        "bytes": 72939,
+        "sha256": "0cd600fb84f4bb9264174ae3a7113ba9af750708b46c3e745968d2c2b5903f3c"
+      },
+      "report_sha256": "2e6fc0d84ac74606fad1c80fb5bbd5406662c502f2c6ccabe0408ff8ab74967e",
+      "whole_member_hash_inventory_sha256": "fe31979c4b0d7171ebd0eb4bdd5a7ac139dfee32589b5c8c33f58ad7fb72943b",
+      "retained_files": 3,
+      "lifecycle_stages": 16,
+      "source": {
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+      },
+      "manifest_sha256": "c7f3b287ecc56067fff718abb43e93eec4ce7f062e8aac943ebceeef2ff6c32f"
+    },
+    {
+      "client": "opencode",
+      "run_id": 46139632998,
+      "run_attempt": 1,
+      "job_id": 140962469486,
+      "artifact_id": 15267676176,
+      "archive_bytes": 4551,
+      "archive_sha256": "c75855cf164b3cd7b8ba6996198210b25123416c99de28f20fdd4db104c57e84",
+      "original_decoded_log": {
+        "bytes": 72127,
+        "sha256": "65ca7593356d12b7c6d174d4620f5b2d4eb537cecff5f0ea23d41f5eabe7c39b"
+      },
+      "report_sha256": "74a7d72a2de32a5ded0f7f2c45d28ea0185bd4ce49b17344889fd77bc3b43928",
+      "whole_member_hash_inventory_sha256": "508d8796c8463c533060ebd9d35736b0920ab55f26c4de9fd57b1078fb005118",
+      "retained_files": 3,
+      "lifecycle_stages": 16,
+      "source": {
+        "checkout": "8a1f7d8c87f467e98ca8bfb2ba57fc2a5a16a221",
+        "head": "fccd72199a1eedc12e3828cf2fdc2f10a2f418f7",
+        "tree": "41d82c5eb527f34d16ec2e458194496012bc1c22"
+      },
+      "manifest_sha256": "8f304b6d32db68b2226fe81c1907849b41324fa19d7618015919fc67c80ebc9d"
+    }
+  ],
+  "source_blob_pins": {
+    ".github/workflows/marketing-kit-project-release-e2e.yml": "7d1c957e25d528fddd36734db2b95ee55ccfc994",
+    "scripts/claude_cache_retirement_audit.py": "ecb56574b3e892be42cb6c79c3df346268c522c6",
+    "scripts/codex_runtime_audit.py": "759b35886a434a7f17e2c36d8fd93d6a12bbe45d",
+    "scripts/live-install-audit.py": "ceab34554b6851be09fae9dbc5345fdd753bd0f8",
+    "scripts/marketing-kit-project-release-e2e.py": "af2ac520fbd9adee43b411864df73b0ea3b936de",
+    "scripts/marketing_kit_claude_discovery.py": "7f1e14c453d7e9f8bcabcfed7bb4343343bf5743",
+    "scripts/marketing_kit_claude_retirement.py": "c96774600899745327892d6e24e9a47c68c0ee2a",
+    "scripts/marketing_kit_codex_profile.py": "7214510d013d7077fa0cc8adf949ec82778c9574",
+    "scripts/native_client_project_artifacts.py": "bfcb69f1393b9b5671062da6e40dce54b3ea7951",
+    "scripts/native_client_research.py": "c28e5f88dc26fa58efd45492b41ad899e6335605",
+    "scripts/test_live_install_audit_env.py": "1d4c36f2b7e6b64233a037634a644f52013ccf7c",
+    "scripts/test_marketing_kit_claude_discovery.py": "1c1d1fa5cde86130ff24dfaf102bcfb8ad8eab58",
+    "scripts/test_marketing_kit_claude_retirement.py": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+    "scripts/test_marketing_kit_codex_profile.py": "37159810eb32778cee838d1ec540012c3b2da04a",
+    "scripts/test_marketing_kit_codex_sqlite.py": "0f01d6fab0a0fdda7205d418797bafc6a605e947",
+    "scripts/test_marketing_kit_copilot_refusal.py": "6f7516aa1e8ec435b572d93190a61ffc57743d55",
+    "scripts/test_marketing_kit_peer_initialization.py": "7faacd179627922f0bc48d4a4ea317bafac9d356",
+    "scripts/test_marketing_kit_policy_boundary.py": "c17da88d634165cc7de087ae275933ac997f8002"
+  },
+  "installer_authority": "published npm UAP 0.1.116 control; source harness; source CLI build not used",
+  "bounds": [
+    "Historical final-PR fccd source only; does not qualify merged ee6d source.",
+    "Retained archive CRC/size/SHA/member inventories and original job-log custody were verified by selected auditors.",
+    "Full filesystem snapshots, release binary bytes, vendor authentication, real model calls and GUI execution are not qualified.",
+    "Claude effective MCP absence/physical absence/writer closure remain unqualified.",
+    "Copilot positive Project B has preauthorized native folder trust; virgin trust/UI consent/product-granted trust and cold native restore remain unqualified; User removal is disabled-only."
+  ],
+  "independent_readback_confirmed": true,
+  "reviewed_by": [
+    "root",
+    "pm_pi_artifact_r31"
+  ]
+}
