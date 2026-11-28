@@ -66,6 +66,47 @@ They do not establish vendor authentication, real model calls, complete cleanup
 custody, or released-binary support. Codex project B proves a `skills/list`
 query coordinate, not the app-server process cwd.
 
+## Retained-byte results
+
+The [six-lane receipt](evidence/enterprise-policy-20261128/native-collection.json)
+records **six PASS**, with six collection sessions per host/client (36 total).
+All original ZIP digests, CRCs, retained-file inventories, source/binary hash
+joins and collection protocol checks passed. The raw archives and job logs
+remain in the private acquisition directory; the checked-in receipt contains
+only bounded identities, hashes, counts and qualification limits.
+
+The [broad receipt](evidence/enterprise-policy-20261128/broad-qualification.json)
+records metadata read between 14:18 and 14:19 UTC on 2026-11-28:
+
+| Lane | Retained-evidence result |
+| --- | --- |
+| Windsurf plugin, all 30 sources | PASS: 21 Prepared, four retained native, five verified refusals; 32 original native streams |
+| Codex plugin, all 30 sources | PASS: 30 lifecycle/checkpoint assertions; one verified unchanged pinned system-file residual |
+| Codex Skill, all 30 sources | Queued; unqualified |
+| Marketing Claude / Codex / Cursor / Gemini | Four archive PASS; published UAP 0.1.116 scope only |
+| Marketing OpenCode / Copilot | Queued; unqualified |
+
+The full-30 auditor also rejected a source-authorized Codex builtin residual:
+row eight's `skill-creator/scripts/generate_openai_yaml.py`. The pinned harness
+explicitly permits unchanged system files at a verified checkpoint
+(`scripts/live-install-audit.py:4384-4400`).
+`scripts/enterprise_full30_evidence.py` preserves the original auxiliary auditor
+(blob `c91af38ed9d1950d1026577c6868248f8b2b8425`) and honors that exact contract.
+It derives builtin paths/hashes from the authenticated source's literal
+`SYSTEM_SKILL_FILES`; requires the exact residual/hash inventory, pinned native
+version and unchanged-checkpoint status; forbids atomic/writer-closure claims;
+and retains all foreign-file, failed-install, uninstall and leftover guards.
+Original report rows are never rewritten or cleared. Positive and 12 negative
+controls cover this exception. Actual builtin bytes are not uploaded, so this
+remains verification of source-pinned checkpoint assertions.
+
+The [merged-main snapshot](evidence/enterprise-policy-20261128/merged-main-snapshot.json)
+observed one successful workflow and 23 queued/pending workflows on `ee6d714f`,
+with no completed failure. This is an incomplete snapshot, not a merge-commit
+PASS or qualification of a later `main` commit. Existing pending runs must
+finish before claiming their results; #1148 remains open while those results
+are missing.
+
 ## Classify broad qualification correctly
 
 The following source contexts must stay separate:

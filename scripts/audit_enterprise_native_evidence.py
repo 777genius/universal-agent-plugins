@@ -107,7 +107,12 @@ def collect(repo, destination):
     destination.mkdir(mode=0o700, parents=False, exist_ok=False)
 
     def gh(path, filename, limit=4 << 20):
-        body = command(["gh", "api", "repos/" + REPO + "/" + path], limit)
+        args = ["gh", "api", "repos/" + REPO + "/" + path]
+        if filename.endswith((".log", ".zip")):
+            # Preserve original ANSI log / ZIP bytes in the private file.
+            # They are never forwarded to the terminal as display content.
+            args.append("--allow-escape-sequences")
+        body = command(args, limit)
         with (destination / filename).open("xb") as output:
             output.write(body)
         return body

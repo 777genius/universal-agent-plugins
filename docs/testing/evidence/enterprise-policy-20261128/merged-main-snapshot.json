@@ -1,0 +1,175 @@
+{
+  "source": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "observed_at_utc": "2026-11-28T14:17:47.093719+00:00",
+  "status": "incomplete-no-failure-observed",
+  "runs": [
+    {
+      "conclusion": "",
+      "databaseId": 46152361260,
+      "status": "pending",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361260",
+      "workflowName": "Kiro no-auth installation E2E"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361272,
+      "status": "pending",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361272",
+      "workflowName": "Hermes Project installation and inspection"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361269,
+      "status": "pending",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361269",
+      "workflowName": "Hermes native User tools call - scripted localhost provider, no vendor auth"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361238,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361238",
+      "workflowName": "Pi Global and Project Native Runtime"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361147,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361147",
+      "workflowName": "Released exact-source lifecycle qualification"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361446,
+      "status": "pending",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361446",
+      "workflowName": "Grok native MCP call without vendor auth"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361178,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361178",
+      "workflowName": "Polyglot Smoke"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361285,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361285",
+      "workflowName": "Coverage"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361212,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361212",
+      "workflowName": "Required"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361274,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361274",
+      "workflowName": "Antigravity Native Plugin E2E"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361262,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361262",
+      "workflowName": "Source transports"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361244,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361244",
+      "workflowName": "Landing"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361259,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361259",
+      "workflowName": "Cline managed project session"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361142,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361142",
+      "workflowName": "Package manager E2E"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361204,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361204",
+      "workflowName": "CodeQL"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361279,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361279",
+      "workflowName": "Skills picker"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361079,
+      "status": "pending",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361079",
+      "workflowName": "Published Marketing Kit Project E2E"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361073,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361073",
+      "workflowName": "Govulncheck"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361097,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361097",
+      "workflowName": "Grok Enablement Native Lifecycle"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361104,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361104",
+      "workflowName": "Grok Project MCP without model"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361115,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361115",
+      "workflowName": "Kimi 2.5.2 native MCP call without vendor auth"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361107,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361107",
+      "workflowName": "Docs"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 46152361124,
+      "status": "queued",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361124",
+      "workflowName": "Skills source resolution"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 46152361076,
+      "status": "completed",
+      "url": "https://github.com/777genius/universal-agent-plugins/actions/runs/46152361076",
+      "workflowName": "Dependency Review"
+    }
+  ]
+}
