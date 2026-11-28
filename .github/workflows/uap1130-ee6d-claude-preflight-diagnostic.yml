@@ -1,0 +1,62 @@
+name: UAP1130 exact ee6d Claude preflight diagnostic
+
+on:
+  push:
+    branches: [codex/uap1130-r35-artifact-audit]
+    paths:
+      - '.github/workflows/uap1130-ee6d-claude-preflight-diagnostic.yml'
+      - '.github/claude-preflight-diagnostic/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uap1130-ee6d-claude-preflight-diagnostic-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  observe-original-fixture:
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out exact unchanged merged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ee6d714f9f684a5baf4b6740e4e8cb0481918be5
+          path: source
+          persist-credentials: false
+      - name: Check out this reviewed diagnostic revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+      - name: Provision original Node runtime
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install exact original native Claude package
+        run: npm install --global @anthropic-ai/claude-code@2.1.263
+      - name: Observe original fixture until first failure within five fresh cases
+        working-directory: source
+        run: |
+          test "$(git -C ../audit hash-object .github/claude-preflight-diagnostic/observe_original.py)" = '4e057e429e582265c381ea299257969461ff7870'
+          mkdir -p "$RUNNER_TEMP/claude-preflight-diagnostic"
+          python3 ../audit/.github/claude-preflight-diagnostic/observe_original.py \
+            --source "$GITHUB_WORKSPACE/source" --repetitions 5 \
+            | tee "$RUNNER_TEMP/claude-preflight-diagnostic/observations.jsonl"
+      - name: Preserve bounded observations including original fixture failures
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: claude-preflight-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/claude-preflight-diagnostic/
+          if-no-files-found: warn
+          retention-days: 14

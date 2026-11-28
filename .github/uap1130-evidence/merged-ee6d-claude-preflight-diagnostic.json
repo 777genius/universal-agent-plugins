@@ -1,0 +1,30 @@
+{
+  "status": "reviewed exact-original causal diagnostic prepared",
+  "helper_path": ".github/claude-preflight-diagnostic/observe_original.py",
+  "helper_blob": "4e057e429e582265c381ea299257969461ff7870",
+  "helper_sha256": {
+    "sha256": "422313b94653a7edc6aae83821a1950a2f61d25f463c923894f54ea500018395",
+    "bytes": 10051
+  },
+  "workflow_path": ".github/workflows/uap1130-ee6d-claude-preflight-diagnostic.yml",
+  "workflow_blob": "2a0505cd8cdfc324f56528b4a6ddf56e31f4572c",
+  "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "original_failure_run": 46158755440,
+  "original_failure_job": 141021109994,
+  "native_package": "@anthropic-ai/claude-code@2.1.263",
+  "node": "24",
+  "runner": "ubuntu-24.04",
+  "max_fresh_cases": 5,
+  "stop_on_first_fixture_failure": true,
+  "timeout_minutes": 15,
+  "original_probe_timeout_seconds": 60,
+  "runtime_pass_qualified": false,
+  "original_timeout_argv_eof_kill_and_oracles_unchanged": true,
+  "reviewed_by": [
+    "root",
+    "pm_pi_artifact_r31",
+    "r31_fixture_fix"
+  ],
+  "boundary": "Metadata-only observations can perturb scheduling and miss intermediate states. Group existence may be zombies, not live writers. Original fixture failure may be intentionally retained in a diagnostic-complete run."
+}

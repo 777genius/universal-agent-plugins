@@ -12,23 +12,15 @@
   "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
   "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
   "selected_clients": [
-    "codex",
-    "cursor"
+    "gemini"
   ],
   "lanes": [
     {
-      "client": "codex",
-      "job_id": 141021110029,
-      "artifact_id": 15272062253,
-      "archive_size": 55325,
-      "archive_sha256": "34f5a8dd6964cca9274130c62056e6eb6bf878d0d8cadec31a3fd844bafd6a5f"
-    },
-    {
-      "client": "cursor",
-      "job_id": 141021110068,
-      "artifact_id": 15272077708,
-      "archive_size": 4547,
-      "archive_sha256": "b7f1cc8b116685481e3b5e554308e56011f5cc371d390fb9fa20346823c78b43"
+      "client": "gemini",
+      "job_id": 141021110052,
+      "artifact_id": 15274382817,
+      "archive_size": 4550,
+      "archive_sha256": "db3cca3608006860dc2c02271a4a12ac3208440064b30a5d49c39af2ecbe39b1"
     }
   ]
 }

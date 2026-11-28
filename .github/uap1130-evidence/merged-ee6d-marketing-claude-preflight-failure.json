@@ -1,0 +1,165 @@
+{
+  "status": "failed_before_actual_Marketing_lifecycle",
+  "run_id": 46158755440,
+  "job_id": 141021109994,
+  "run_attempt": 1,
+  "event": "push",
+  "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+  "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
+  "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+  "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "original_decoded_log": {
+    "sha256": "fedfa7ba8989019153858f10cb420fc44af6ef284623dd969e3e813cd7b8c3f5",
+    "bytes": 57796
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Verify exact merged-source checkout and clean tree",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Install native Codex sandbox prerequisite",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 5
+    },
+    {
+      "name": "Install real released UAP and native client",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Verify historical npm 0.1.115 launcher abort cleanup",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 7
+    },
+    {
+      "name": "Verify published ChatGPT target safety fences",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 8
+    },
+    {
+      "name": "Exercise actual signed Marketing Kit and three mandatory dependencies",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 9
+    },
+    {
+      "name": "Preserve factual outcomes including failures",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 19
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    }
+  ],
+  "native_package": "@anthropic-ai/claude-code@2.1.263",
+  "installer_authority": "published npm UAP0.1.116 control; actual signed Marketing lifecycle was never invoked",
+  "failure": {
+    "stage": "preflight genuine native fixture",
+    "test": "test_real_native_four_plugin_initialize_retains_only_bound_passive_usage",
+    "source_path": "scripts/test_marketing_kit_claude_retirement.py",
+    "source_blob": "0ad598ed18ba88f3e0589b191b380461c866c7b2",
+    "line": 1822,
+    "observed_at": "finish_passive_usage / held_passive_document / _diagnostic_image",
+    "temporary_pattern": ".claude.json.tmp.[PID].[12hex]",
+    "metadata": {
+      "type": "regular",
+      "mode": "0600",
+      "nlink": 1,
+      "uid": 1001,
+      "gid": 1001,
+      "size": 0
+    },
+    "diagnostic_reasons": {
+      "link_count": false,
+      "mode": false,
+      "not_regular": false,
+      "owner": false,
+      "size": true
+    },
+    "cause_proven": false
+  },
+  "preflight": {
+    "groups": [
+      {
+        "attempted": 78,
+        "pass": 78
+      },
+      {
+        "attempted": 174,
+        "pass": 174
+      },
+      {
+        "attempted": 5,
+        "pass": 5
+      },
+      {
+        "attempted": 89,
+        "pass": 88,
+        "error": 1
+      }
+    ],
+    "attempted": 346,
+    "pass": 345,
+    "error": 1,
+    "skipped": 0,
+    "first_occurrence_same_genuine_fixture": "passed in initial 78-test group",
+    "last_occurrence_same_genuine_fixture": "error in subsequent89-test group"
+  },
+  "artifact": {
+    "id": 15275041219,
+    "name": "marketing-kit-0.1.116-claude",
+    "bytes": 3550,
+    "sha256": "89dcdd26aa2b84f1f4a856bd66e28f1b15dcbe3d8bd10436cfbedd8013682653",
+    "uploaded_file_count": 2
+  },
+  "artifact_zip_bytes_read": false,
+  "actual_signed_lifecycle_executed": false,
+  "reviewed_by": [
+    "root",
+    "pm_pi_artifact_r31"
+  ],
+  "independent_readback_confirmed": true,
+  "qualification": "Original failure is preserved. No empty JSON acceptance, native temporary deletion, timeout extension, or Marketing PASS."
+}

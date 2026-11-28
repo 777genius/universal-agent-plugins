@@ -31,12 +31,12 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
-      - name: Verify only completed Codex and Cursor source-replay archives
+      - name: Verify only completed Gemini source-replay archive
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 .github/main-marketing-audit/marketing_replay_readonly_runner.py \
             --manifest .github/main-marketing-audit/selected-manifest.json \
-            --manifest-sha256 9e90fc88f3669b9929c2673b6eddfe8803359b33e38c86ce69f6baa49816d906 \
+            --manifest-sha256 3cac71a0a4fd7b7802caed536d4d81cf6517a944b207a6f16b8739735ef478f0 \
             --source source \
             --core .github/main-marketing-audit/marketing_replay_audit.py
