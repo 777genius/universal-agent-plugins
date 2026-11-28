@@ -1,0 +1,256 @@
+{
+  "status": "passed",
+  "audit_commit": "21d9476af8eaf04abd97a23e6a224f54bcfb608a",
+  "audit_tree": "16e5c92221969a580db3c38c12e417a83a50c307",
+  "run_id": 46179247050,
+  "job_id": 141084846901,
+  "job_steps": {
+    "success": 7,
+    "skipped": 0,
+    "failed": 0
+  },
+  "original_job_log": {
+    "sha256": "7bf655d48feecf0e821c338cef815552a1c18ad79ce6a2b7b514f0c39b6a9885",
+    "bytes": 29031
+  },
+  "manifest_sha256": "e4e84ee28f2c18c93846a756002887dd84113f933fe3950ece93d9048eefc7da",
+  "helper_blob": "6234625e33127d68f5c56aa68074fc8faaad73e9",
+  "workflow_blob": "4a923b11ebf8ee0f118084bcd9799a4d14c28740",
+  "receipt": {
+    "artifacts": {
+      "focused": {
+        "archive_bytes": 37008,
+        "archive_sha256": "8b6255e81fddb317a0f69bee4a95e8682de65e19f7c3277381841a848a09c9eb",
+        "file_inventory_sha256": "845d70199b00665dfa2d1b64e1beeef25736bd13039ad365d0cd0803703cf565",
+        "files": 1,
+        "id": 15276691357
+      },
+      "shard2": {
+        "archive_bytes": 3534884,
+        "archive_sha256": "f8349886d7dbbb606bc3a179a8b63274dd71639c4ff54e27d8334d7b13af77f5",
+        "file_inventory_sha256": "5e862192828d4612148538c098f8037bd00872397061df8f8252ccc73e8af7d0",
+        "files": 21,
+        "id": 15275649803
+      },
+      "source": {
+        "archive_bytes": 766,
+        "archive_sha256": "bc30dda8ede01eedbe19446f8c57f8245e1e16c0b7cb76a3e90b848447809b5f",
+        "file_inventory_sha256": "c44d6d18e1720131c04d18d1e32318d5cfcd1bf6456e9443379a243695300931",
+        "files": 1,
+        "id": 15276178644
+      }
+    },
+    "boundary": "Retained report events and PNG custody only; historical static build is ee6, candidate changes one test. No screenshot visual-quality or original aggregate PASS claim.",
+    "decoded_job_log_sha256": "7a442610080b15d9529c1717ffb8a8a69d4fb1d75f64425680129f3640538433",
+    "focused": {
+      "blob_sha256": "235e20d2b82730e3c6e22784fab8739e29e3df33a4d2258548d5b37cbad15984",
+      "passed": 20,
+      "report_jsonl_sha256": "c7d6c2c40c662efb268487288761f0ffaf8303155596b52cf229262405290d28",
+      "skipped": 0,
+      "tests": 20
+    },
+    "job_id": 141065899912,
+    "kind": "landing_readiness_retained_archive_audit",
+    "manifest_sha256": "e4e84ee28f2c18c93846a756002887dd84113f933fe3950ece93d9048eefc7da",
+    "origin": "9f1ee7e4d6940576cff441fd8aec591d8a0ca87e",
+    "original_aggregate_pass_claimed": false,
+    "playwright_schema": {
+      "blob_report_version": 2,
+      "packages/playwright/src/common/test.ts": "60d1fc2e2156f424dd8aad3677345ba1166caa27",
+      "packages/playwright/src/isomorphic/teleReceiver.ts": "b8a15723b840854ca0e20db2c6478b153db69b1f",
+      "packages/playwright/src/reporters/blob.ts": "9590a9e1b24892dff05628bb11fa84d87ea2a7af",
+      "packages/playwright/src/reporters/teleEmitter.ts": "808239bee5cfc6e6a7f9ab4bbeb591e57afe8293",
+      "packages/playwright/src/util.ts": "b5731d0bef15126bdb55972faee9f6ac70f3022b",
+      "packages/playwright/src/worker/testInfo.ts": "7e20abe21e0ba4e943da39c9557e4a84492ad3dc",
+      "packages/utils/fileUtils.ts": "327ac6e8028c3d2d3b73145de249a69d70a19821",
+      "version": "1.62.1"
+    },
+    "run_id": 46173163981,
+    "screenshots": [
+      {
+        "bytes": 209177,
+        "height": 684,
+        "path": "test-results/restore-team-marketing-kit-restore-en-dark-at-1440px/marketing-kit-project-dark-en-1440.png",
+        "producer_title": "marketing-kit restore en dark at 1440px",
+        "sha256": "777ed4916b4c4c2929253ed02bb4ebdaf22cc6399ec6fb617ec4e36041c1abeb",
+        "width": 1180
+      },
+      {
+        "bytes": 218289,
+        "height": 733,
+        "path": "test-results/restore-team-marketing-kit-restore-en-dark-at-1440px/marketing-kit-global-dark-en-1440.png",
+        "producer_title": "marketing-kit restore en dark at 1440px",
+        "sha256": "27d7f36389c87064ed8f4b75722c907095bdaab31ee6cf1e98e97b6f6b725205",
+        "width": 1180
+      },
+      {
+        "bytes": 128314,
+        "height": 985,
+        "path": "test-results/restore-team-marketing-kit-restore-en-dark-at-390px/marketing-kit-project-dark-en-390.png",
+        "producer_title": "marketing-kit restore en dark at 390px",
+        "sha256": "ee392aa1a8160314e414dd1435d6283d2f5df983459427766b4a8703a2ff2920",
+        "width": 362
+      },
+      {
+        "bytes": 132494,
+        "height": 1055,
+        "path": "test-results/restore-team-marketing-kit-restore-en-dark-at-390px/marketing-kit-global-dark-en-390.png",
+        "producer_title": "marketing-kit restore en dark at 390px",
+        "sha256": "5456a859c32da598fedd514d94e70d48eff92a2ffe63a7d012668e70e30d183d",
+        "width": 362
+      },
+      {
+        "bytes": 88014,
+        "height": 922,
+        "path": "test-results/restore-team-marketing-kit-restore-en-dark-at-280px/marketing-kit-project-dark-en-280.png",
+        "producer_title": "marketing-kit restore en dark at 280px",
+        "sha256": "469b9bf8e1b7b05cae98c6369e1fa0e5537d38ddb5e63923f87396aa09ccc708",
+        "width": 252
+      },
+      {
+        "bytes": 97879,
+        "height": 992,
+        "path": "test-results/restore-team-marketing-kit-restore-en-dark-at-280px/marketing-kit-global-dark-en-280.png",
+        "producer_title": "marketing-kit restore en dark at 280px",
+        "sha256": "2a0beee89101592f39617be36baab4a7ef38a5d3e0b67a5f085b3710624cd477",
+        "width": 252
+      },
+      {
+        "bytes": 122919,
+        "height": 1022,
+        "path": "test-results/restore-team-marketing-kit-restore-ar-dark-at-390px/marketing-kit-project-dark-ar-390.png",
+        "producer_title": "marketing-kit restore ar dark at 390px",
+        "sha256": "49ac4aaf32058899c19032fc549574f7a20ded3f37ba142cad25c23a3bc7bffa",
+        "width": 362
+      },
+      {
+        "bytes": 127129,
+        "height": 1092,
+        "path": "test-results/restore-team-marketing-kit-restore-ar-dark-at-390px/marketing-kit-global-dark-ar-390.png",
+        "producer_title": "marketing-kit restore ar dark at 390px",
+        "sha256": "d5c6e7704fa30f338b811cca34ce1635066d9ba5f85f15b530679f5d8449dab8",
+        "width": 362
+      },
+      {
+        "bytes": 213614,
+        "height": 684,
+        "path": "test-results/restore-team-marketing-kit-restore-en-light-at-1440px/marketing-kit-project-light-en-1440.png",
+        "producer_title": "marketing-kit restore en light at 1440px",
+        "sha256": "253d59bf336009c3d1257645d5206172e68e6f342c404a73d97e94ee9f4d4260",
+        "width": 1180
+      },
+      {
+        "bytes": 221696,
+        "height": 733,
+        "path": "test-results/restore-team-marketing-kit-restore-en-light-at-1440px/marketing-kit-global-light-en-1440.png",
+        "producer_title": "marketing-kit restore en light at 1440px",
+        "sha256": "15846e4c31d7bb5a0bbca231a87d791a2c2e246027440e1eaec5fc9f680f9c0c",
+        "width": 1180
+      },
+      {
+        "bytes": 135610,
+        "height": 985,
+        "path": "test-results/restore-team-marketing-kit-restore-en-light-at-390px/marketing-kit-project-light-en-390.png",
+        "producer_title": "marketing-kit restore en light at 390px",
+        "sha256": "da434e06682b83a8e94592359752fc8ba95e6d4eb0cf1364823898e0d97fab6f",
+        "width": 362
+      },
+      {
+        "bytes": 139300,
+        "height": 1055,
+        "path": "test-results/restore-team-marketing-kit-restore-en-light-at-390px/marketing-kit-global-light-en-390.png",
+        "producer_title": "marketing-kit restore en light at 390px",
+        "sha256": "b68a6da27838d3d2bf6d7c068d5d4108409ad6ce0c5e7d223475b07247e48cf9",
+        "width": 362
+      },
+      {
+        "bytes": 91439,
+        "height": 922,
+        "path": "test-results/restore-team-marketing-kit-restore-en-light-at-280px/marketing-kit-project-light-en-280.png",
+        "producer_title": "marketing-kit restore en light at 280px",
+        "sha256": "b8fa2a7510ae3ce35b5baf7bbc8571eb330ce40a5b0ded719b3700d7154b6648",
+        "width": 252
+      },
+      {
+        "bytes": 101090,
+        "height": 992,
+        "path": "test-results/restore-team-marketing-kit-restore-en-light-at-280px/marketing-kit-global-light-en-280.png",
+        "producer_title": "marketing-kit restore en light at 280px",
+        "sha256": "e45e2695611d8609f3c5f6157525c29d4fa664aa239409b64ccb7d06708d22e4",
+        "width": 252
+      },
+      {
+        "bytes": 129010,
+        "height": 1022,
+        "path": "test-results/restore-team-marketing-kit-restore-ar-light-at-390px/marketing-kit-project-light-ar-390.png",
+        "producer_title": "marketing-kit restore ar light at 390px",
+        "sha256": "5236e6472ab2436cddd9de223b21b7138fc951b7516dbc8e173df300efb07870",
+        "width": 362
+      },
+      {
+        "bytes": 133130,
+        "height": 1092,
+        "path": "test-results/restore-team-marketing-kit-restore-ar-light-at-390px/marketing-kit-global-light-ar-390.png",
+        "producer_title": "marketing-kit restore ar light at 390px",
+        "sha256": "8af84791eea74f2c9877ba11737d506651ce44bb811a880c8d6594293a551572",
+        "width": 362
+      },
+      {
+        "bytes": 11374,
+        "height": 216,
+        "path": "test-results/restore-team-manifest-morp-3c84d--accessible-and-dismissible/marketing-kit-manifest-expanded.png",
+        "producer_title": "manifest morph keeps highlighted TOML lossless, accessible and dismissible",
+        "sha256": "b0423db4038c93d22a0e844574efc6b38a237c55c47d29422c97c04620f6f788",
+        "width": 164
+      },
+      {
+        "bytes": 71044,
+        "height": 828,
+        "path": "test-results/skills-catalog-Skills-cata-a8cc1-nd-copy-the-project-command/skills-card-project-mobile.png",
+        "producer_title": "Skills catalog and detail reuse the plugin scope choice and copy the project command",
+        "sha256": "89db660648e7fb87ad3c9449ee26effa7d2ca3f59c771321caf256474e5b16a0",
+        "width": 374
+      },
+      {
+        "bytes": 130439,
+        "height": 2087,
+        "path": "test-results/skills-catalog-Skills-cata-a8cc1-nd-copy-the-project-command/skills-detail-project-mobile.png",
+        "producer_title": "Skills catalog and detail reuse the plugin scope choice and copy the project command",
+        "sha256": "0b8a732a6dfd915cac9a81bc715a74cfd844fb9cde1740bf1b7b69de2451706c",
+        "width": 390
+      }
+    ],
+    "shard2": {
+      "blob_sha256": "3926c970b4051b97944308155d36fc9d1e4ec105665f188e3299cd48ff3e8094",
+      "passed": 245,
+      "report_jsonl_sha256": "537f5bf2f2811865bd10b47d14ba5f706ed1a1ab2c1615e513e1c64c1a6a4ba2",
+      "skipped": 1,
+      "tests": 246
+    },
+    "source": "c02be3588fefa74fe3b89cb6dd23a6c87fd899f0",
+    "source_pins": {
+      "landing/playwright.config.ts": "4772839cecf373f20351e1e114203787f81663d9",
+      "landing/tests/browser/restore-team.spec.ts": "0a0a7d76e60ef7924a79381ee4e3ebab7efa086f",
+      "landing/tests/browser/skills-catalog.spec.ts": "1bde7c1b767d556a9dec5f9fcaf434ed7e866d0d",
+      "landing/tests/browser/skills-live-api.spec.ts": "d07bdc663cfee8b71b29c91ff4b0331509cee286",
+      "landing/tests/browser/skillspector-v3.spec.ts": "ce6a5ef503d0a8cee569e3a4bb8252af6be5f328"
+    },
+    "source_receipt": {
+      "bytes": 1107,
+      "candidate": "c02be3588fefa74fe3b89cb6dd23a6c87fd899f0",
+      "sha256": "569a40702d46ed88fbf3065159ed276e69f1760feab2150d9f4832d86f03dd0d",
+      "static_build_artifact": 15268369573,
+      "tree": "f2d3f329e23a3a9deb6fef3d2be9cc303b021edf"
+    },
+    "status": "passed",
+    "tree": "f2d3f329e23a3a9deb6fef3d2be9cc303b021edf",
+    "visual_quality_qualified": false
+  },
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ],
+  "new_full542_run_claimed": false,
+  "visual_quality_qualified": false,
+  "original_aggregate_pass_claimed": false
+}

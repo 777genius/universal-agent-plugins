@@ -1,0 +1,26 @@
+{
+  "status": "success",
+  "source_commit": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "run_id": 46152361260,
+  "job_id": 141069262466,
+  "job_steps": {
+    "success": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "original_job_log": {
+    "sha256": "600b11a441812754a43d3edfce918d577491f36e808404d8636af8a61ae83ecb",
+    "bytes": 2776
+  },
+  "workflow_blob": "23e657515d8e8f3f632e415c0a9503f30c701451",
+  "literal_prerequisites": {
+    "LIFECYCLE": "success",
+    "NATIVE": "success"
+  },
+  "all_five_kiro_jobs_success": true,
+  "boundary": "Acceptance aggregate joins already verified three-host composed lifecycle and separate bounded no-auth native observations; performs no new checkout/test/build/native invocation or archive audit. Authentication, model, native MCP and loaded-client lifecycle remain unqualified.",
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ]
+}
