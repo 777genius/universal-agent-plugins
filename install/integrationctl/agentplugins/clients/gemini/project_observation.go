@@ -96,14 +96,8 @@ func runGeminiInventory(ctx context.Context, env clients.Env, request domain.Act
 	environment = append(environment, "NO_COLOR=1", "TERM=dumb")
 	bounded, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	result, err := shared.RunNativeRegistry(bounded, env.Runner, legacyports.Command{Argv: append([]string{executable}, args...), Dir: request.Plan.TargetContext.ProjectRoot, Env: environment, StdoutLimitBytes: 1 << 20})
-	if err != nil {
-		return result, err
-	}
-	if result.ExitCode != 0 || len(result.Stdout) > 1<<20 || len(result.Stderr) > 1<<20 {
-		return result, fmt.Errorf("gemini native inventory did not complete cleanly")
-	}
-	return result, nil
+	command := legacyports.Command{Argv: append([]string{executable}, args...), Dir: request.Plan.TargetContext.ProjectRoot, Env: environment, StdoutLimitBytes: 1 << 20}
+	return runGeminiInventoryCommand(bounded, env, request.Client.ConfigRoot, command)
 }
 
 // Gemini 0.65.0 emits three-line records. Reject unknown formats and duplicate
