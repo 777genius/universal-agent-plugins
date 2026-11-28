@@ -7688,7 +7688,7 @@
       "boundary": "Original aggregate remains failed even if a later test-only candidate passes. Blob merge success is not full E2E success; retained archive bytes and screenshot visual quality are not qualified by this original-log intake."
     }
   },
-  "qualification": "Incomplete. Required and PM6/Pi3 archives passed on actual merged source. Marketing original automatic run was cancelled with zero jobs; isolated exact-source replay has Codex/Cursor/Gemini runtime+archive PASS, Claude preflight failure, Copilot/OpenCode pending. Original Landing shard2 and aggregate failed; separate test-only readiness candidate awaits validation. All4 Kiro runtime jobs have original-log source qualification; aggregate pending. Historical final-PR Gemini Skill failure and platform-specific candidate failures remain separately recorded.",
+  "qualification": "Incomplete. Required and PM6/Pi3 original archives passed on actual merged source. Marketing original automatic run was cancelled with zero jobs; isolated replay has three runtime+archive passes, OpenCode original runtime pass with archive pending, Claude preflight failure and Copilot active. Original Landing shard2 and aggregate failed; separate test-only candidate passed20 focused repetitions and original failed full shard2 with one declared skip, retained archive audit pending. All4 Kiro runtime originals qualified; aggregate pending. Gemini V3 package contracts passed Linux/macOS/Windows with five explicit Windows skips; genuine Skill30 queued.",
   "marketing_audit_preparation": {
     "state": "root and independent review passed; no actual runtime/archive credit",
     "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
@@ -7937,7 +7937,7 @@
     ],
     "original_automatic_run": 46152361079,
     "original_automatic_run_qualified": false,
-    "qualification": "pending six actual source-replay executions and original archives",
+    "qualification": "Four source-replay runtime jobs succeeded: Codex/Cursor/Gemini have original archive PASS; OpenCode original log PASS and archive audit pending. Claude preflight failed; Copilot runtime in progress. No six-client PASS.",
     "archive_audit_preparation": {
       "status": "static GO; runtime/archive qualification pending",
       "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
@@ -8461,6 +8461,235 @@
         ],
         "independent_readback_confirmed": true,
         "qualification": "Original failure is preserved. No empty JSON acceptance, native temporary deletion, timeout extension, or Marketing PASS."
+      },
+      "opencode": {
+        "client": "opencode",
+        "job_id": 141021110036,
+        "artifact_id": 15275749550,
+        "archive_size": 4549,
+        "archive_sha256": "23439ef67794efc521ab15f50d862ac524271b8a3e8190fe1fba31a56f06178e",
+        "status": "success",
+        "original_decoded_log": {
+          "sha256": "2c56516f4a8ef244785d3dfb91ac2cc4beb025ccc9861b10b3e8fa9d4cfa96ec",
+          "bytes": 72937
+        },
+        "steps_success": 10,
+        "steps_skipped": 3,
+        "step_skips": [
+          "Install native Codex sandbox prerequisite",
+          "Verify historical npm 0.1.115 launcher abort cleanup",
+          "Verify published ChatGPT target safety fences"
+        ],
+        "lifecycle_stages": 16,
+        "scopes": {
+          "project": {
+            "expectation": "positive_lifecycle",
+            "status": "passed"
+          },
+          "user": {
+            "expectation": "positive_lifecycle",
+            "status": "passed"
+          }
+        },
+        "final_policy": "passed",
+        "policy_sequence": 49,
+        "policy_digest": "sha256:f54f905f55d05477ee01ae6028a8d32e10b8b8db58784f81f624642ae71f2452",
+        "preflight": {
+          "attempted": 296,
+          "passed": 295,
+          "skipped": 1,
+          "groups": [
+            78,
+            174,
+            5,
+            12,
+            4,
+            21,
+            2
+          ],
+          "skip_reason": "Declared non-Claude native fixture"
+        },
+        "installer": {
+          "authority": "published npm control",
+          "version": "0.1.116",
+          "source_cli_build": false
+        },
+        "source_identity_step": "success",
+        "artifact_metadata_matches_original_upload": true,
+        "archive_bytes_qualified": false,
+        "native_package": "opencode-ai@1.18.34",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Verify exact merged-source checkout and clean tree",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install native Codex sandbox prerequisite",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 5
+          },
+          {
+            "name": "Install real released UAP and native client",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify historical npm 0.1.115 launcher abort cleanup",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7
+          },
+          {
+            "name": "Verify published ChatGPT target safety fences",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8
+          },
+          {
+            "name": "Exercise actual signed Marketing Kit and three mandatory dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Preserve factual outcomes including failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ],
+        "report_steps": [
+          {
+            "stage": "add",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "repeat add",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "update",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "repair intact",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "corrupt Project signed lock refused before install",
+            "exit_code": 1,
+            "result": "passed"
+          },
+          {
+            "stage": "cold locked restore",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "remove B",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "remove A",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "User add",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "User repeat add",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "User update",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "User repair intact",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "corrupt User signed lock refused before install",
+            "exit_code": 1,
+            "result": "passed"
+          },
+          {
+            "stage": "User cold locked restore C",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "User remove C",
+            "exit_code": 0,
+            "result": "passed"
+          },
+          {
+            "stage": "User remove",
+            "exit_code": 0,
+            "result": "passed"
+          }
+        ],
+        "independent_readback_confirmed": true,
+        "reviewed_by": [
+          "root",
+          "pm_pi_artifact_r31"
+        ],
+        "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+        "scope_note": "Exact ee6 harness and published UAP.116 signed Marketing Project/User lifecycle; archive bytes pending; no real model/authentication/full-filesystem qualification.",
+        "native_version_stdout": "1.18.34"
       }
     },
     "ready2_archive_preparation": {
@@ -9637,10 +9866,60 @@
         "root",
         "pm_pi_artifact_r31"
       ]
+    },
+    "opencode_archive_preparation": {
+      "status": "reviewed; ready for disjoint OpenCode retained-byte audit",
+      "manifest": {
+        "schema_version": 1,
+        "repo": "777genius/universal-agent-plugins",
+        "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+        "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+        "event": "push",
+        "run_id": 46158755440,
+        "run_attempt": 1,
+        "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+        "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+        "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
+        "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+        "selected_clients": [
+          "opencode"
+        ],
+        "lanes": [
+          {
+            "client": "opencode",
+            "job_id": 141021110036,
+            "artifact_id": 15275749550,
+            "archive_size": 4549,
+            "archive_sha256": "23439ef67794efc521ab15f50d862ac524271b8a3e8190fe1fba31a56f06178e"
+          }
+        ]
+      },
+      "manifest_content": "{\n  \"schema_version\": 1,\n  \"repo\": \"777genius/universal-agent-plugins\",\n  \"head\": \"ee6d714f9f684a5baf4b6740e4e8cb0481918be5\",\n  \"checkout\": \"ee6d714f9f684a5baf4b6740e4e8cb0481918be5\",\n  \"tree\": \"fa9f279164dc3060ebe300db608963060a9d4d19\",\n  \"event\": \"push\",\n  \"run_id\": 46158755440,\n  \"run_attempt\": 1,\n  \"core_blob\": \"7986e843a0add03b5c1b5ba0b08de086a1099788\",\n  \"runtime_workflow_commit\": \"acfc8bf3448350e357a55e762d4d0325d74b8ce1\",\n  \"runtime_workflow_tree\": \"7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2\",\n  \"runtime_workflow_blob\": \"fea85d8453407109179ab055923a49a9eebdce6d\",\n  \"selected_clients\": [\n    \"opencode\"\n  ],\n  \"lanes\": [\n    {\n      \"client\": \"opencode\",\n      \"job_id\": 141021110036,\n      \"artifact_id\": 15275749550,\n      \"archive_size\": 4549,\n      \"archive_sha256\": \"23439ef67794efc521ab15f50d862ac524271b8a3e8190fe1fba31a56f06178e\"\n    }\n  ]\n}\n",
+      "manifest_hash": {
+        "sha256": "a3f897282f5870d817cc6a0a07d1557212797eb17794301fb218f81a3fa09a9d",
+        "bytes": 862
+      },
+      "workflow": "name: UAP1130 ee6d Marketing source-replay archive verification\non:\n  push:\n    branches: [codex/uap1130-r35-artifact-audit]\n    paths:\n      - '.github/main-marketing-audit/selected-manifest.json'\n      - '.github/workflows/uap1130-ee6d-marketing-byte-audit.yml'\npermissions:\n  contents: read\n  actions: read\njobs:\n  verify-selected-replay-archives:\n    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'\n    runs-on: ${{ vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-24.04' }}\n    timeout-minutes: 15\n    env:\n      PYTHONDONTWRITEBYTECODE: '1'\n    steps:\n      - name: Check out immutable reviewed archive auditor\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          ref: ${{ github.sha }}\n          persist-credentials: false\n      - name: Check out exact merged product and harness source ee6d\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          ref: ee6d714f9f684a5baf4b6740e4e8cb0481918be5\n          path: source\n          persist-credentials: false\n      - name: Provision Python for independent retained-byte analysis\n        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1\n        with:\n          python-version: '3.12'\n      - name: Verify only completed OpenCode source-replay archive\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          python3 .github/main-marketing-audit/marketing_replay_readonly_runner.py \\\n            --manifest .github/main-marketing-audit/selected-manifest.json \\\n            --manifest-sha256 a3f897282f5870d817cc6a0a07d1557212797eb17794301fb218f81a3fa09a9d \\\n            --source source \\\n            --core .github/main-marketing-audit/marketing_replay_audit.py\n",
+      "manifest_path": ".github/main-marketing-audit/selected-manifest.json",
+      "workflow_path": ".github/workflows/uap1130-ee6d-marketing-byte-audit.yml",
+      "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+      "wrapper_blob": "7477b650493b9fcf6938c05cda1302e9abd5ec6b",
+      "per_lane_acceptance_unchanged": true,
+      "six_client_matrix_qualified": false,
+      "disjoint_from_previous": [
+        "codex",
+        "cursor",
+        "gemini"
+      ],
+      "reviewed_by": [
+        "root",
+        "pm_pi_artifact_r31"
+      ]
     }
   },
   "landing_readiness_candidate": {
-    "status": "exact one-file test candidate published; source-bound validation prepared",
+    "status": "original focused20 and failed-shard2 replay passed; retained archive qualification pending",
     "source_commit": "c02be3588fefa74fe3b89cb6dd23a6c87fd899f0",
     "source_tree": "f2d3f329e23a3a9deb6fef3d2be9cc303b021edf",
     "source_parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
@@ -9714,6 +9993,282 @@
         "no browser rerun/visual-quality/original aggregate PASS"
       ],
       "publication_status": "unreferenced draft only; actual manifest acquisition values pending"
+    },
+    "original_validation": {
+      "status": "focused20 and original failed shard2 replay passed; archive bytes pending",
+      "run_id": 46173163981,
+      "job_id": 141065899912,
+      "audit_commit": "9f1ee7e4d6940576cff441fd8aec591d8a0ca87e",
+      "audit_tree": "dbd3defacf3e6c484d813ba657b06f04e8b61a01",
+      "workflow_blob": "ee07909d28976c74978302ba159481e3e2cdaea3",
+      "original_decoded_log": {
+        "sha256": "7a442610080b15d9529c1717ffb8a8a69d4fb1d75f64425680129f3640538433",
+        "bytes": 121453
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Check out immutable test-only candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify test-only source and reuse exact original static-build bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Install original browser test dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Check original staged inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Preserve original bounded APT policy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Install original Chromium browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Repeat exact readiness regression twenty times without retries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Preserve focused original outputs before the next invocation clears them",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Replay exact original failed full shard 2 of 2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Preserve exact failed-shard replay outputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Preserve original-build versus candidate-source provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28
+        },
+        {
+          "name": "Post Run pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30
+        },
+        {
+          "name": "Post Check out this audit revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31
+        },
+        {
+          "name": "Post Check out immutable test-only candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33
+        }
+      ],
+      "source_and_static_build_receipt": {
+        "browser_runtime_pass_claimed": false,
+        "candidate": {
+          "head": "c02be3588fefa74fe3b89cb6dd23a6c87fd899f0",
+          "parent": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "test_blob": "ce6a5ef503d0a8cee569e3a4bb8252af6be5f328",
+          "test_path": "landing/tests/browser/skillspector-v3.spec.ts",
+          "tree": "f2d3f329e23a3a9deb6fef3d2be9cc303b021edf"
+        },
+        "kind": "historical_static_build_reused_for_test_only_candidate",
+        "original_static_build": {
+          "archive_sha256": "cf7c280dc00691c03c2194e3ff392b3a65f98f07931fe95fd99a34f588cb1226",
+          "archive_size": 119394384,
+          "artifact_id": 15268369573,
+          "decoded_job_log_sha256": "1fcde7c3c3c536379d79ba9bcb8d18b0f20a70fcacc96c15f76213dd85306237",
+          "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+          "job_id": 141001562986,
+          "run_attempt": 1,
+          "run_id": 46152361244,
+          "tree": "fa9f279164dc3060ebe300db608963060a9d4d19"
+        },
+        "same_run_build_claimed": false,
+        "staged": {
+          "expanded_bytes": 377550923,
+          "files": 3439,
+          "member_inventory_sha256": "ae0e62b8ab20be5005e966a2a3a8508ec7e70d3845d9a1c1d2a71eb17aa1b2dd"
+        }
+      },
+      "focused": {
+        "attempted": 20,
+        "passed": 20,
+        "skipped": 0,
+        "failed": 0,
+        "elapsed_label": "1.2m",
+        "retries": 0,
+        "actual_unique_progress_rows": 20
+      },
+      "shard2": {
+        "attempted": 246,
+        "passed": 245,
+        "skipped": 1,
+        "failed": 0,
+        "elapsed_label": "10.9m",
+        "actual_unique_progress_rows": 246,
+        "repaired_case_progress": "[218/246] tests/browser/skillspector-v3.spec.ts:903:1 › v3 detail page opens install advice before installation and explains the metadata badge",
+        "skip_source": {
+          "path": "landing/tests/browser/skills-live-api.spec.ts",
+          "blob": "d07bdc663cfee8b71b29c91ff4b0331509cee286",
+          "reason": "Opt-in real public API E2E"
+        }
+      },
+      "artifacts": {
+        "focused": {
+          "id": 15276691357,
+          "size": 37008,
+          "sha256": "8b6255e81fddb317a0f69bee4a95e8682de65e19f7c3277381841a848a09c9eb"
+        },
+        "shard2": {
+          "id": 15275649803,
+          "size": 3534884,
+          "sha256": "f8349886d7dbbb606bc3a179a8b63274dd71639c4ff54e27d8334d7b13af77f5"
+        },
+        "source": {
+          "id": 15276178644,
+          "size": 766,
+          "sha256": "bc30dda8ede01eedbe19446f8c57f8245e1e16c0b7cb76a3e90b848447809b5f"
+        }
+      },
+      "archive_bytes_qualified": false,
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix"
+      ],
+      "independent_readback_confirmed": true,
+      "boundaries": [
+        "Original ee6 Landing shard2 and aggregate remain failed",
+        "Candidate reuses exact authenticated original static build; no new same-run build claim",
+        "Focused and one-shard replay, not a newly executed full542suite",
+        "PNG visual quality and original archive bytes not yet qualified"
+      ]
+    },
+    "retained_archive_preparation": {
+      "status": "reviewed; ready for immutable read-only archive verification",
+      "source_commit": "c02be3588fefa74fe3b89cb6dd23a6c87fd899f0",
+      "source_tree": "f2d3f329e23a3a9deb6fef3d2be9cc303b021edf",
+      "runtime_run_id": 46173163981,
+      "runtime_job_id": 141065899912,
+      "runtime_workflow_commit": "9f1ee7e4d6940576cff441fd8aec591d8a0ca87e",
+      "manifest": {
+        "schema_version": 1,
+        "job_log": {
+          "size": 121453,
+          "sha256": "7a442610080b15d9529c1717ffb8a8a69d4fb1d75f64425680129f3640538433"
+        },
+        "artifacts": {
+          "focused": {
+            "id": 15276691357,
+            "size": 37008,
+            "sha256": "8b6255e81fddb317a0f69bee4a95e8682de65e19f7c3277381841a848a09c9eb"
+          },
+          "shard2": {
+            "id": 15275649803,
+            "size": 3534884,
+            "sha256": "f8349886d7dbbb606bc3a179a8b63274dd71639c4ff54e27d8334d7b13af77f5"
+          },
+          "source": {
+            "id": 15276178644,
+            "size": 766,
+            "sha256": "bc30dda8ede01eedbe19446f8c57f8245e1e16c0b7cb76a3e90b848447809b5f"
+          }
+        }
+      },
+      "manifest_sha256": "e4e84ee28f2c18c93846a756002887dd84113f933fe3950ece93d9048eefc7da",
+      "manifest_blob": "114dc8f9bb26e9b02e909e93b493eff68cb3fd06",
+      "helper_blob": "6234625e33127d68f5c56aa68074fc8faaad73e9",
+      "workflow_blob": "4a923b11ebf8ee0f118084bcd9799a4d14c28740",
+      "manifest_path": ".github/landing-readiness-byte-audit/manifest.json",
+      "helper_path": ".github/landing-readiness-byte-audit/audit_reports.py",
+      "workflow_path": ".github/workflows/uap1130-landing-readiness-byte-audit.yml",
+      "helper_reviewed_by": [
+        "root",
+        "r31_fixture_fix",
+        "pm_pi_artifact_r31"
+      ],
+      "artifact_bytes_qualified": false,
+      "boundary": "Read-only retained reports/PNG custody; no new browser execution, full542 rerun, original aggregate PASS or screenshot visual-quality claim.",
+      "reviewed_by": [
+        "root",
+        "r31_fixture_fix"
+      ]
     }
   }
 }

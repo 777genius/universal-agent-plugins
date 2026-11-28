@@ -1,0 +1,50 @@
+{
+  "status": "reviewed; ready for disjoint OpenCode retained-byte audit",
+  "manifest": {
+    "schema_version": 1,
+    "repo": "777genius/universal-agent-plugins",
+    "head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "checkout": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+    "tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+    "event": "push",
+    "run_id": 46158755440,
+    "run_attempt": 1,
+    "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+    "runtime_workflow_commit": "acfc8bf3448350e357a55e762d4d0325d74b8ce1",
+    "runtime_workflow_tree": "7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2",
+    "runtime_workflow_blob": "fea85d8453407109179ab055923a49a9eebdce6d",
+    "selected_clients": [
+      "opencode"
+    ],
+    "lanes": [
+      {
+        "client": "opencode",
+        "job_id": 141021110036,
+        "artifact_id": 15275749550,
+        "archive_size": 4549,
+        "archive_sha256": "23439ef67794efc521ab15f50d862ac524271b8a3e8190fe1fba31a56f06178e"
+      }
+    ]
+  },
+  "manifest_content": "{\n  \"schema_version\": 1,\n  \"repo\": \"777genius/universal-agent-plugins\",\n  \"head\": \"ee6d714f9f684a5baf4b6740e4e8cb0481918be5\",\n  \"checkout\": \"ee6d714f9f684a5baf4b6740e4e8cb0481918be5\",\n  \"tree\": \"fa9f279164dc3060ebe300db608963060a9d4d19\",\n  \"event\": \"push\",\n  \"run_id\": 46158755440,\n  \"run_attempt\": 1,\n  \"core_blob\": \"7986e843a0add03b5c1b5ba0b08de086a1099788\",\n  \"runtime_workflow_commit\": \"acfc8bf3448350e357a55e762d4d0325d74b8ce1\",\n  \"runtime_workflow_tree\": \"7a4a5b2a9ae7b8b6055a23bc0190bad4dcc61ef2\",\n  \"runtime_workflow_blob\": \"fea85d8453407109179ab055923a49a9eebdce6d\",\n  \"selected_clients\": [\n    \"opencode\"\n  ],\n  \"lanes\": [\n    {\n      \"client\": \"opencode\",\n      \"job_id\": 141021110036,\n      \"artifact_id\": 15275749550,\n      \"archive_size\": 4549,\n      \"archive_sha256\": \"23439ef67794efc521ab15f50d862ac524271b8a3e8190fe1fba31a56f06178e\"\n    }\n  ]\n}\n",
+  "manifest_hash": {
+    "sha256": "a3f897282f5870d817cc6a0a07d1557212797eb17794301fb218f81a3fa09a9d",
+    "bytes": 862
+  },
+  "workflow": "name: UAP1130 ee6d Marketing source-replay archive verification\non:\n  push:\n    branches: [codex/uap1130-r35-artifact-audit]\n    paths:\n      - '.github/main-marketing-audit/selected-manifest.json'\n      - '.github/workflows/uap1130-ee6d-marketing-byte-audit.yml'\npermissions:\n  contents: read\n  actions: read\njobs:\n  verify-selected-replay-archives:\n    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'\n    runs-on: ${{ vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-24.04' }}\n    timeout-minutes: 15\n    env:\n      PYTHONDONTWRITEBYTECODE: '1'\n    steps:\n      - name: Check out immutable reviewed archive auditor\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          ref: ${{ github.sha }}\n          persist-credentials: false\n      - name: Check out exact merged product and harness source ee6d\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          ref: ee6d714f9f684a5baf4b6740e4e8cb0481918be5\n          path: source\n          persist-credentials: false\n      - name: Provision Python for independent retained-byte analysis\n        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1\n        with:\n          python-version: '3.12'\n      - name: Verify only completed OpenCode source-replay archive\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          python3 .github/main-marketing-audit/marketing_replay_readonly_runner.py \\\n            --manifest .github/main-marketing-audit/selected-manifest.json \\\n            --manifest-sha256 a3f897282f5870d817cc6a0a07d1557212797eb17794301fb218f81a3fa09a9d \\\n            --source source \\\n            --core .github/main-marketing-audit/marketing_replay_audit.py\n",
+  "manifest_path": ".github/main-marketing-audit/selected-manifest.json",
+  "workflow_path": ".github/workflows/uap1130-ee6d-marketing-byte-audit.yml",
+  "core_blob": "7986e843a0add03b5c1b5ba0b08de086a1099788",
+  "wrapper_blob": "7477b650493b9fcf6938c05cda1302e9abd5ec6b",
+  "per_lane_acceptance_unchanged": true,
+  "six_client_matrix_qualified": false,
+  "disjoint_from_previous": [
+    "codex",
+    "cursor",
+    "gemini"
+  ],
+  "reviewed_by": [
+    "root",
+    "pm_pi_artifact_r31"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "job_log": {
+    "size": 121453,
+    "sha256": "7a442610080b15d9529c1717ffb8a8a69d4fb1d75f64425680129f3640538433"
+  },
+  "artifacts": {
+    "focused": {
+      "id": 15276691357,
+      "size": 37008,
+      "sha256": "8b6255e81fddb317a0f69bee4a95e8682de65e19f7c3277381841a848a09c9eb"
+    },
+    "shard2": {
+      "id": 15275649803,
+      "size": 3534884,
+      "sha256": "f8349886d7dbbb606bc3a179a8b63274dd71639c4ff54e27d8334d7b13af77f5"
+    },
+    "source": {
+      "id": 15276178644,
+      "size": 766,
+      "sha256": "bc30dda8ede01eedbe19446f8c57f8245e1e16c0b7cb76a3e90b848447809b5f"
+    }
+  }
+}

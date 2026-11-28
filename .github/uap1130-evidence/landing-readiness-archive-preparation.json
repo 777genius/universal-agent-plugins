@@ -1,0 +1,50 @@
+{
+  "status": "reviewed; ready for immutable read-only archive verification",
+  "source_commit": "c02be3588fefa74fe3b89cb6dd23a6c87fd899f0",
+  "source_tree": "f2d3f329e23a3a9deb6fef3d2be9cc303b021edf",
+  "runtime_run_id": 46173163981,
+  "runtime_job_id": 141065899912,
+  "runtime_workflow_commit": "9f1ee7e4d6940576cff441fd8aec591d8a0ca87e",
+  "manifest": {
+    "schema_version": 1,
+    "job_log": {
+      "size": 121453,
+      "sha256": "7a442610080b15d9529c1717ffb8a8a69d4fb1d75f64425680129f3640538433"
+    },
+    "artifacts": {
+      "focused": {
+        "id": 15276691357,
+        "size": 37008,
+        "sha256": "8b6255e81fddb317a0f69bee4a95e8682de65e19f7c3277381841a848a09c9eb"
+      },
+      "shard2": {
+        "id": 15275649803,
+        "size": 3534884,
+        "sha256": "f8349886d7dbbb606bc3a179a8b63274dd71639c4ff54e27d8334d7b13af77f5"
+      },
+      "source": {
+        "id": 15276178644,
+        "size": 766,
+        "sha256": "bc30dda8ede01eedbe19446f8c57f8245e1e16c0b7cb76a3e90b848447809b5f"
+      }
+    }
+  },
+  "manifest_sha256": "e4e84ee28f2c18c93846a756002887dd84113f933fe3950ece93d9048eefc7da",
+  "manifest_blob": "114dc8f9bb26e9b02e909e93b493eff68cb3fd06",
+  "helper_blob": "6234625e33127d68f5c56aa68074fc8faaad73e9",
+  "workflow_blob": "4a923b11ebf8ee0f118084bcd9799a4d14c28740",
+  "manifest_path": ".github/landing-readiness-byte-audit/manifest.json",
+  "helper_path": ".github/landing-readiness-byte-audit/audit_reports.py",
+  "workflow_path": ".github/workflows/uap1130-landing-readiness-byte-audit.yml",
+  "helper_reviewed_by": [
+    "root",
+    "r31_fixture_fix",
+    "pm_pi_artifact_r31"
+  ],
+  "artifact_bytes_qualified": false,
+  "boundary": "Read-only retained reports/PNG custody; no new browser execution, full542 rerun, original aggregate PASS or screenshot visual-quality claim.",
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix"
+  ]
+}

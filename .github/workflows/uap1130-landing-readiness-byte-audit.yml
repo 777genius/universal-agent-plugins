@@ -1,0 +1,39 @@
+name: UAP1130 Landing readiness retained report audit
+
+on:
+  push:
+    branches: [codex/uap1130-r35-artifact-audit]
+    paths:
+      - '.github/workflows/uap1130-landing-readiness-byte-audit.yml'
+      - '.github/landing-readiness-byte-audit/**'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: uap1130-landing-readiness-byte-audit-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  inspect-original-readiness-reports:
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'
+    runs-on: ${{ vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out immutable read-only auditor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Validate original focused and shard reports with retained screenshot custody
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python .github/landing-readiness-byte-audit/audit_reports.py
+          --manifest .github/landing-readiness-byte-audit/manifest.json
