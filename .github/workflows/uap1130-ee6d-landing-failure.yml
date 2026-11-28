@@ -1,0 +1,38 @@
+name: UAP1130 original Landing failure diagnostic
+
+on:
+  push:
+    branches: [codex/uap1130-r35-artifact-audit]
+    paths:
+      - '.github/workflows/uap1130-ee6d-landing-failure.yml'
+      - '.github/landing-failure-diagnostic/**'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: uap1130-original-landing-failure-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  original-failure:
+    if: github.repository == '777genius/universal-agent-plugins' && github.ref == 'refs/heads/codex/uap1130-r35-artifact-audit' && github.event_name == 'push'
+    runs-on: ${{ vars.CI_CORE_TEST_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Inspect only the original source-bound failed archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: bash
+        run: |
+          test "$(git hash-object .github/landing-failure-diagnostic/inspect_failure.py)" = '60b327ea5978d15e0a6015cb5d250da2c62c5f72'
+          python .github/landing-failure-diagnostic/inspect_failure.py

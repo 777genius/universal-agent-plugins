@@ -1,0 +1,32 @@
+{
+  "status": "prepared-static-GO",
+  "source_head": "ee6d714f9f684a5baf4b6740e4e8cb0481918be5",
+  "source_tree": "fa9f279164dc3060ebe300db608963060a9d4d19",
+  "original_run_id": 46152361244,
+  "original_job_id": 141025375235,
+  "original_log": {
+    "sha256": "e8d55c40001c64ce56f8c47d252c095ecc1782039854ba401f245b05a6c0ff38",
+    "bytes": 95130
+  },
+  "artifact": {
+    "id": 15273361997,
+    "name": "landing-browser-failure-2",
+    "bytes": 7229936,
+    "sha256": "bc15f2f29987d5a877dfd473627216ac258cc418d46bc643dbccbc90357040e8"
+  },
+  "helper_path": ".github/landing-failure-diagnostic/inspect_failure.py",
+  "helper_blob": "60b327ea5978d15e0a6015cb5d250da2c62c5f72",
+  "workflow_path": ".github/workflows/uap1130-ee6d-landing-failure.yml",
+  "reviewed_by": [
+    "root",
+    "r31_fixture_fix",
+    "pm_pi_artifact_r31"
+  ],
+  "runtime_pass_qualified": false,
+  "product_code_executed": false,
+  "boundaries": [
+    "Reads hash-bound original failed archive and nested trace without filesystem extraction.",
+    "Prints bounded original error context, source-linked trace before/after events, snapshot fragments and member hashes; does not print trace network payloads.",
+    "No runtime retry, product execution, accepted fixture relaxation or causal attribution is performed."
+  ]
+}
