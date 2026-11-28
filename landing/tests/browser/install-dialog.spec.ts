@@ -102,7 +102,7 @@ for (const width of [1280, 390]) {
       await expect(dialog).toHaveCount(0);
       await trigger.click();
       await expect(dialog.locator('.command-snippet--add code')).toHaveText(command!);
-      await page.mouse.click(2, 2);
+      await page.locator('.install-dialog__overlay').click({ position: { x: 2, y: 2 } });
       await expect(dialog).toHaveCount(0);
       await expect(trigger).toBeFocused();
       expect(errors).toEqual([]);
