@@ -271,7 +271,11 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_marketing_kit_policy_boundary.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
           python3 -m unittest discover -s scripts -p 'test_marketing_kit_copilot_refusal.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
           python3 -m unittest discover -s scripts -p 'test_marketing_kit_peer_initialization.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
-          python3 scripts/marketing-kit-project-release-e2e.py             --target "$TARGET" --cli "$(command -v agentplugins)" --cli-version 0.1.116             --report "$RUNNER_TEMP/marketing-kit-project/report.json"
+          (
+            # UAP's Claude children must create private native usage files too.
+            if [[ "$TARGET" == claude ]]; then umask 077; fi
+            python3 scripts/marketing-kit-project-release-e2e.py             --target "$TARGET" --cli "$(command -v agentplugins)" --cli-version 0.1.116             --report "$RUNNER_TEMP/marketing-kit-project/report.json"
+          )
       - name: Preserve factual outcomes including failures
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.0
