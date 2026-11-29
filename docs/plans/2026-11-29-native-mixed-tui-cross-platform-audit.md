@@ -25,6 +25,10 @@ Independent source review corrected the detached Linux/x86_64 Qoder class guard 
 
 The current-source mixed Codex/Claude gate now requires the real terminal keyboard path on all three OS families. Unix uses the retained rich PTY driver; Windows deliberately uses the product's Plain console through the existing private ConPTY and Job Object owner, not a synthetic responder or a non-interactive CLI shortcut. Both journeys require a mutation-free decline before acceptance, exact selected Skills/agents, and restored/closed terminal authority. Windows additionally records owner status and cleanup evidence. Real hosted execution, independent review, the rest of the client/platform matrix and resulting-main checks remain pending.
 
+## Fourth decomposition slice
+
+Move the four Claude cache retirement/custody/diagnostic contract classes together (17 named test selectors, including the Windows alias of the common gate). Keep the Linux and Windows platform guards, shared fixture methods, test bodies, legacy exports and default discovery unchanged. The legacy file is now 12,065 lines. Extend the existing discovery/guard regression and shared CI routing fixture for the new module. Exact class source and test selector inventory were compared statically; runtime qualification remains required.
+
 ## Acceptance
 
 - All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.

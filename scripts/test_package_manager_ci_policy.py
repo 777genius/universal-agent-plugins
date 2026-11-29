@@ -513,6 +513,7 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             (["scripts/live_install_audit_env_marketing_receipts.py"], [], self.full_remaining, self.full_live),
             (["scripts/live_install_audit_env_source_evidence.py"], [], self.full_remaining, self.full_live),
             (["scripts/live_install_audit_env_native_ownership.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_claude_retirement.py"], [], self.full_remaining, self.full_live),
             (["scripts/devin_project_auto_install_e2e.py"], [], ["windsurf"], []),
             (["scripts/prepare-codex-linux-sandbox.sh"], self.full_native, ["chatgpt"], ["codex"]),
             (["scripts/qoder_prepared_skill_audit.py"], [], [], ["qoder"]),
