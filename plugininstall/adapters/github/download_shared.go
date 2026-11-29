@@ -1,10 +1,13 @@
 package github
 
 import (
+	"context"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
 	"github.com/777genius/plugin-kit-ai/plugininstall/internal/httpconfig"
 )
 
@@ -23,9 +26,39 @@ func (c *Client) downloadMaxBytes() int64 {
 	return max
 }
 
-func waitRetryAfter(value string) {
-	if sec, _ := strconv.Atoi(value); sec > 0 {
-		time.Sleep(time.Duration(sec) * time.Second)
+const maxRetryAfter = 30 * time.Second
+
+// Retry-After may be delta-seconds or an HTTP-date. Clamp before duration
+// conversion, including positive decimal values too large for uint64.
+func retryAfterDelay(value string, now time.Time) time.Duration {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return 0
+	}
+	if strings.Trim(value, "0123456789") == "" {
+		seconds, err := strconv.ParseUint(value, 10, 64)
+		if err != nil || seconds > uint64(maxRetryAfter/time.Second) {
+			return maxRetryAfter
+		}
+		return time.Duration(seconds) * time.Second
+	}
+	if date, err := http.ParseTime(value); err == nil {
+		return max(0, min(maxRetryAfter, date.Sub(now)))
+	}
+	return 0
+}
+
+func waitForRetry(ctx context.Context, delay time.Duration) error {
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return domain.NewError(domain.ExitNetwork, ctx.Err().Error())
+	case <-timer.C:
+		if err := ctx.Err(); err != nil {
+			return domain.NewError(domain.ExitNetwork, err.Error())
+		}
+		return nil
 	}
 }
 

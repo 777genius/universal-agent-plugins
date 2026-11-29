@@ -145,13 +145,14 @@ func (s *Store) Save(record management.Observation) error {
 	if err != nil {
 		return err
 	}
+	body = append(body, '\n')
 	if len(body) > management.RecordBytesLimit {
 		return errors.New("management result exceeds the observation limit")
 	}
 	if err = s.ensureDirectory(); err != nil {
 		return err
 	}
-	return atomicfile.Write(s.path(record.Operation.RequestId), append(body, '\n'), 0o600)
+	return atomicfile.Write(s.path(record.Operation.RequestId), body, 0o600)
 }
 
 func (s *Store) ensureDirectory() error {
