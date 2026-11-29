@@ -5340,7 +5340,10 @@ module.exports = {
         self.assertLess(workflow.index("id: host-node"), workflow.index("id: kiro-node"))
         self.assertLess(workflow.index("id: kiro-node"), workflow.index("id: vendor-install"))
         run = workflow.split("      - name: Run real acquisitions and report every source and outcome\n", 1)[1]
-        prefix = textwrap.dedent(run.split("        run: |\n", 1)[1].split("          python3 scripts/live-install-audit.py", 1)[0])
+        script = run.split("        run: |\n", 1)[1].split("\n      - name:", 1)[0]
+        invocation = '          "$audit_python" scripts/live-install-audit.py'
+        self.assertEqual(script.count(invocation), 1)
+        prefix = textwrap.dedent(script.split(invocation, 1)[0])
         fixed = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$RUNNER_TEMP/vendor-root/usr/bin:$HOME/.local/bin"
         self.assertTrue(prefix.startswith('audit_go_bin=""\n'))
         self.assertIn('audit_go="$(command -v go)"', prefix)
