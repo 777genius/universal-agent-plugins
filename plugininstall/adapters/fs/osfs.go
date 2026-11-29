@@ -74,51 +74,32 @@ func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, 
 		return domain.NewError(domain.ExitFS, "temp file: "+err.Error())
 	}
 	tmpPath := f.Name()
-	defer func() { _ = os.Remove(tmpPath) }()
-
-	written, err := io.Copy(f, io.LimitReader(r, size+1))
+	identity, err := f.Stat()
 	if err != nil {
 		_ = f.Close()
-		return domain.NewError(domain.ExitFS, "write: "+err.Error())
+		return domain.NewError(domain.ExitFS, "inspect staged file: "+err.Error())
 	}
-	if written != size {
-		_ = f.Close()
-		return domain.NewError(domain.ExitFS, "installed file size differs from verified payload")
-	}
-	if err := f.Chmod(os.FileMode(perm)); err != nil {
-		_ = f.Close()
-		return domain.NewError(domain.ExitFS, "chmod: "+err.Error())
-	}
-	if err := f.Sync(); err != nil {
-		_ = f.Close()
-		return domain.NewError(domain.ExitFS, "sync: "+err.Error())
-	}
-	if err := f.Close(); err != nil {
-		return domain.NewError(domain.ExitFS, "close temp: "+err.Error())
+	published := false
+	defer func() {
+		// A successful replacement moved the staging name. An exclusive
+		// hardlink publication may still have its original staging link.
+		if !published || !replace {
+			removeOwnedStage(tmpPath, identity)
+		}
+		if published {
+			syncParentDir(dir)
+		}
+	}()
+	if err := writeStagedFile(f, r, size, perm); err != nil {
+		return err
 	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if replace {
-		info, err := os.Lstat(dest)
-		if err == nil && !info.Mode().IsRegular() {
-			return domain.NewError(domain.ExitFS, "install destination must be a regular file")
-		}
-		if err != nil && !os.IsNotExist(err) {
-			return domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error())
-		}
-		// Same-volume replacement on Windows can fail on sharing violations.
-		// Never unlink the previous executable to work around that failure.
-		if err := os.Rename(tmpPath, dest); err != nil {
-			return domain.NewError(domain.ExitFS, "replace: "+err.Error())
-		}
-	} else {
-		if err := publishExclusive(tmpPath, dest); err != nil {
-			return domain.NewError(domain.ExitFS, "exclusive publish: "+err.Error())
-		}
+	if err := publishStagedFile(tmpPath, dest, identity, replace); err != nil {
+		return err
 	}
-	_ = os.Remove(tmpPath)
-	syncParentDir(dir)
+	published = true
 	return nil
 }
 
