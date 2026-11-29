@@ -13,6 +13,10 @@ Status: draft; owner-authorized 2026-11-29. Parent #1078 must qualify and merge 
 
 Gemini and Copilot groups: 59 original named methods moved byte-for-byte (excluding boundary whitespace) into two explicit modules. Legacy re-exports and shared loader maintain historical entrypoints. Other classes including frozen VS Code remain in place. Structural comparison: 449 named methods before and after, 17,601 → 15,462 lines in the original file. This is static source verification, not a test execution or a claim of runtime equivalence.
 
+## Second decomposition slice
+
+Pi signed fallback/catalog and Qoder Prepared/diagnostic contracts: 20 additional original methods in five classes moved into two cohesive modules. The Pi receipt helper and its consumer remain together. Legacy imports are re-exported in both invocation modes, with explicit routing regression cases for both new paths. The static unique class/method inventory remains 449 across the legacy module and four extracted modules. The legacy file is now 14,723 lines (from 17,601 initially). Exact moved class source is preserved excluding boundary whitespace; runtime discovery, compilation and hosted qualification remain pending.
+
 ## Acceptance
 
 - All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.

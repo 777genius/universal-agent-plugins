@@ -508,6 +508,8 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             (["scripts/live_install_audit_env_support.py"], [], self.full_remaining, self.full_live),
             (["scripts/live_install_audit_env_gemini.py"], [], self.full_remaining, self.full_live),
             (["scripts/live_install_audit_env_copilot.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_pi.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_qoder.py"], [], self.full_remaining, self.full_live),
             (["scripts/devin_project_auto_install_e2e.py"], [], ["windsurf"], []),
             (["scripts/prepare-codex-linux-sandbox.sh"], self.full_native, ["chatgpt"], ["codex"]),
             (["scripts/qoder_prepared_skill_audit.py"], [], [], ["qoder"]),
