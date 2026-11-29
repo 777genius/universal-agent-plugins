@@ -17,6 +17,13 @@ on:
       - 'scripts/run-native-client-matrix.py'
       - 'scripts/terminal-ui/native_browser.py'
       - 'scripts/terminal-ui/native_skills.py'
+      - 'scripts/terminal-ui/native_skills_windows.py'
+      - 'scripts/terminal-ui/test_native_skills_windows.py'
+      - 'scripts/terminal-ui/windows_conpty.py'
+      - 'scripts/terminal-ui/windows_job.py'
+      - 'scripts/terminal-ui/skills_matrix.py'
+      - 'scripts/terminal-ui/skills_fixture.py'
+      - 'scripts/terminal-ui/skills_oracles.py'
       - 'scripts/terminal-ui/native_plugin.py'
       - 'scripts/terminal-ui/harness.py'
       - 'scripts/terminal-ui/pty_owner.py'
@@ -123,6 +130,7 @@ jobs:
         run: |
           python -m unittest discover -s scripts -p 'test_native_client*.py'
           python -m unittest discover -s scripts -p 'test_released_native_evidence.py'
+          python -m unittest discover -s scripts/terminal-ui -p 'test_native_skills_windows.py'
       - name: Build exact source and execute pinned native client in disposable fixture
         env:
           GH_TOKEN: ${{ github.token }}

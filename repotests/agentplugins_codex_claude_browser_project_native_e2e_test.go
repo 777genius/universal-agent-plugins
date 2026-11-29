@@ -114,9 +114,11 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 		t.Fatal("mixed-state project proof requires both qualified native clients")
 	}
 	nativeRequireDisposable(t)
-	surface := "cli-mixed-foreign"
-	if runtime.GOOS == "linux" || runtime.GOOS == "darwin" {
-		surface = "terminal-mixed-foreign"
+	surface := "terminal-mixed-foreign"
+	if runtime.GOOS == "windows" {
+		surface = "terminal-plain-mixed-foreign"
+	} else if runtime.GOOS != "linux" && runtime.GOOS != "darwin" {
+		t.Fatal("mixed native keyboard proof requires a supported host")
 	}
 	f := newBrowserProjectFixture(t)
 	base := f.codex.base
@@ -165,16 +167,7 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	requireForeign()
 	evidence["typed_collision_refusal"] = true
 
-	if surface == "terminal-mixed-foreign" {
-		nativeTerminalProjectSkillsInstallMode(t, f, true)
-	} else {
-		result, err := commandsRunInstaller(t, base.Root, base.Project, f.env, f.codex.installer, "mixed-selected-install",
-			"skills", "add", nativeAnthropicSource, "--skill", "docx", "--skill", "frontend-design", "--target", "claude",
-			"--scope", "project", "--project-root", base.Project, "--no-ui", "--yes")
-		if err != nil || result["status"] != "succeeded" || result["readiness"] != "ready" {
-			t.Fatalf("mixed-state fresh target installation is not ready: %v %+v", err, result)
-		}
-	}
+	nativeTerminalProjectSkillsInstallMode(t, f, true)
 	wanted := map[string]bool{"docx/claude": true, "frontend-design/claude": true}
 	original := f.state(t, wanted)
 	f.trust(t, true)
@@ -235,7 +228,11 @@ func nativeTerminalDriverCommand(ctx context.Context, executable string, args ..
 	// The Python handler closes its Session and preserves failure evidence.
 	// WaitDelay still kills an unresponsive driver; its control-socket EOF
 	// leaves cleanup of owned PTY jobs to the existing persistent owner.
-	command.Cancel = func() error { return command.Process.Signal(os.Interrupt) }
+	if runtime.GOOS != "windows" {
+		command.Cancel = func() error { return command.Process.Signal(os.Interrupt) }
+	}
+	// Windows uses a private kill-on-close Job Object in the existing ConPTY
+	// owner; Windows does not support signaling os.Interrupt through this API.
 	command.WaitDelay = 5 * time.Second
 	return command
 }
@@ -253,7 +250,11 @@ func nativeTerminalProjectSkillsInstallMode(t *testing.T, f *browserProjectFixtu
 	}
 	python := nativeBinary(t, pythonKey)
 	source := os.Getenv(sourceKey)
-	driver := filepath.Join(source, "scripts", "terminal-ui", "native_skills.py")
+	driverName := "native_skills.py"
+	if runtime.GOOS == "windows" && mixed {
+		driverName = "native_skills_windows.py"
+	}
+	driver := filepath.Join(source, "scripts", "terminal-ui", driverName)
 	if info, err := os.Stat(driver); !filepath.IsAbs(source) || err != nil || !info.Mode().IsRegular() {
 		t.Fatalf("terminal/native tooling file unavailable: %s: %v", driver, err)
 	}
@@ -297,7 +298,7 @@ func nativeTerminalProjectSkillsInstallMode(t *testing.T, f *browserProjectFixtu
 	if err != nil || len(body) > 1<<20 || json.Unmarshal(body, &report) != nil || report.Status != "passed" ||
 		!reflect.DeepEqual(report.SelectedSkills, []string{"docx", "frontend-design"}) ||
 		!reflect.DeepEqual(report.SelectedTargets, targets) || !reflect.DeepEqual(report.DetectedTargets, []string{"claude", "codex"}) || report.Confirmations != 1 ||
-		!report.UnchangedBeforeConfirmation || !report.ProgressObserved || !report.VerifiedResult || !report.ClosureVerified {
+		!report.UnchangedBeforeConfirmation || !report.ProgressObserved || !report.VerifiedResult || !report.ClosureVerified || report.DeclineVerified {
 		t.Fatalf("terminal/native proof did not complete its keyboard/consent/closure contract: %+v; %v", report, err)
 	}
 	if mixed {

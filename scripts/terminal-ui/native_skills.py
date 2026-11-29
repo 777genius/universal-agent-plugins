@@ -215,16 +215,16 @@ def choose_targets(session, selected=TARGETS):
 
 
 def unchanged_before_confirmation(root, project, env, before, foreign_codex=False):
-    baseline = json.loads((root / "native-project-baseline.json").read_text())
-    profile = json.loads((Path(env["CLAUDE_CONFIG_DIR"]) / ".claude.json").read_text())
-    check(profile["projects"].get(str(project), {}).get("hasTrustDialogAccepted") is not True,
+    baseline = json.loads((root / "native-project-baseline.json").read_text(encoding="utf-8"))
+    profile = json.loads((Path(env["CLAUDE_CONFIG_DIR"]) / ".claude.json").read_text(encoding="utf-8"))
+    check(profile["projects"].get(project.as_posix(), {}).get("hasTrustDialogAccepted") is not True,
           "selected Claude project was trusted before confirmation")
-    check(profile["projects"][baseline["other_project"]] == baseline["foreign_trust"],
+    check(profile["projects"][Path(baseline["other_project"]).as_posix()] == baseline["foreign_trust"],
           "foreign Claude trust changed before confirmation")
-    settings = json.loads((project / ".claude/settings.json").read_text())
+    settings = json.loads((project / ".claude/settings.json").read_text(encoding="utf-8"))
     check(settings == {"enabledPlugins": {"foreign-project-fixture@skills-dir": False}},
           "Claude project settings changed before confirmation")
-    config = (Path(env["CODEX_HOME"]) / "config.toml").read_text()
+    config = (Path(env["CODEX_HOME"]) / "config.toml").read_bytes().decode("utf-8")
     check(config == baseline["codex_config"], "Codex config changed before confirmation")
     for directory, expected in before.items():
         check(hashes(Path(directory)) == expected, "native Skill directory changed before confirmation: " + directory)

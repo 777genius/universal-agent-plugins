@@ -21,6 +21,10 @@ Pi signed fallback/catalog and Qoder Prepared/diagnostic contracts: 20 additiona
 
 Independent source review corrected the detached Linux/x86_64 Qoder class guard (which had inadvertently become a Kiro guard) in `9faf3725`. Static comparison verified 449 original named methods and 36 class declarations with unchanged signatures and platform decorators. The next slice moves 56 original methods byte-for-byte into three narrowly scoped plain mixins: Marketing Kit receipts/refusal, source evidence, and native ownership. The historical `IsolatedClientEnvironmentTest` remains the only unittest collection class for them, preserving its original class-based test selectors. Frozen VS Code cases remain in their original class and source. A new discovery regression checks platform guards, duplicate collection and inherited methods; old tests are retained. The original file is now 12,692 lines, from 17,601 initially. The original 449 named methods plus one new regression remain in the suite; actual execution and independent review are still required.
 
+## Mixed keyboard coverage checkpoint
+
+The current-source mixed Codex/Claude gate now requires the real terminal keyboard path on all three OS families. Unix uses the retained rich PTY driver; Windows deliberately uses the product's Plain console through the existing private ConPTY and Job Object owner, not a synthetic responder or a non-interactive CLI shortcut. Both journeys require a mutation-free decline before acceptance, exact selected Skills/agents, and restored/closed terminal authority. Windows additionally records owner status and cleanup evidence. Real hosted execution, independent review, the rest of the client/platform matrix and resulting-main checks remain pending.
+
 ## Acceptance
 
 - All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.

@@ -172,10 +172,12 @@ class NativeMatrixTests(unittest.TestCase):
             source = Path(temporary).resolve()
             driver = source / "scripts/terminal-ui"
             driver.mkdir(parents=True)
-            for name in ("native_skills.py", "pty_owner.py"):
+            for name in ("native_skills.py", "harness.py", "pty_owner.py", "native_skills_windows.py",
+                         "windows_conpty.py", "windows_job.py", "skills_matrix.py",
+                         "skills_fixture.py", "skills_oracles.py"):
                 (driver / name).write_text("inert fixture", encoding="utf-8")
             python = Path(matrix.sys.executable).resolve()
-            for target in ("linux-amd64", "darwin-arm64"):
+            for target in ("linux-amd64", "darwin-arm64", "windows-amd64"):
                 with self.subTest(target=target), patch.object(matrix, "require_hosted") as hosted:
                     result = matrix.project_terminal_environment(source, target)
                     hosted.assert_called_once_with(target)
@@ -183,6 +185,9 @@ class NativeMatrixTests(unittest.TestCase):
                                               "AGENTPLUGINS_NATIVE_PROJECT_PYTHON": str(python)})
             with patch.object(matrix, "require_hosted"):
                 with self.assertRaises(ValueError):
+                    matrix.project_terminal_environment(source, "unsupported-host")
+                (driver / "windows_job.py").unlink()
+                with self.assertRaises(RuntimeError):
                     matrix.project_terminal_environment(source, "windows-amd64")
                 (driver / "pty_owner.py").unlink()
                 with self.assertRaises(RuntimeError):
