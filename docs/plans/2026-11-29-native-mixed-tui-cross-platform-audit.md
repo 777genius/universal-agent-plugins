@@ -64,6 +64,10 @@ The mixed selector requires exactly the real pinned Codex and Claude choices. In
 
 The table is an inventory of existing workflow routes and outstanding gaps, not an assertion of support or PASS for every cell.
 
+## Refusal custody checkpoints
+
+Before the first terminal journey, bind the originally observed foreign Codex/Claude files, native Claude registration/marketplace files and absent OpenCode paths to one disposable-root-relative custody receipt. Both native terminal drivers verify these same authorities before consent, immediately after a declined review, and before the later accepted review. The Go acceptance requires the exact absent-path count and matching foreign custody counts across all three checkpoints, and verifies that the original receipt was not replaced. No later success can erase an observed refusal side effect. Local isolated Python controls exercise the actual new custody helper; hosted native qualification remains outstanding.
+
 ## Acceptance
 
 - All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.

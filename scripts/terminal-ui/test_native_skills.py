@@ -1,5 +1,6 @@
 """Stream and inert owned-process controls for the keyboard driver; no agent runs."""
 from contextlib import ExitStack
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -170,6 +171,63 @@ class NativeSkillsProgressTests(unittest.TestCase):
         self.assertIn("Skills installation verified.", session.screen.snapshot())
 
 
+
+
+class MixedCustodyTests(unittest.TestCase):
+    def test_mixed_custody_rejects_each_preconsent_or_decline_side_effect(self):
+        for mutation in ("clean", "foreign", "registry", "absent-file", "absent-directory", "escape", "missing-baseline"):
+            with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                foreign = root / "foreign/skill.md"
+                registry = root / "foreign/installed_plugins.json"
+                foreign.parent.mkdir()
+                foreign.write_bytes(b"external skill")
+                registry.write_bytes(b'{"plugins":{}}')
+                absent = root / "project/.opencode"
+                absent.parent.mkdir()
+                baseline = {"foreign_files": {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                                             for p in (foreign, registry)},
+                            "absent_paths": [absent.relative_to(root).as_posix()]}
+                receipt = root / "native-project-mixed-custody.json"
+                receipt.write_text(json.dumps(baseline), encoding="utf-8")
+                self.assertEqual(n.mixed_custody_before_confirmation(root),
+                                 {"foreign_files_verified": 2, "absent_paths_verified": 1})
+                if mutation == "clean":
+                    continue
+                if mutation == "foreign":
+                    foreign.write_bytes(b"modified skill")
+                elif mutation == "registry":
+                    registry.write_bytes(b'{"plugins":{"unexpected":true}}')
+                elif mutation == "absent-file":
+                    absent.write_bytes(b"unexpected")
+                elif mutation == "absent-directory":
+                    absent.mkdir()
+                elif mutation == "escape":
+                    baseline["absent_paths"] = ["../outside"]
+                    receipt.write_text(json.dumps(baseline), encoding="utf-8")
+                else:
+                    receipt.write_text('{}', encoding="utf-8")
+                with self.assertRaises(AssertionError):
+                    n.mixed_custody_before_confirmation(root)
+
+    def test_mixed_custody_refuses_symlinked_ancestors(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            foreign = root / "foreign"
+            foreign.mkdir()
+            file = foreign / "keep"
+            file.write_bytes(b"same bytes")
+            receipt = root / "native-project-mixed-custody.json"
+            receipt.write_text(json.dumps({"foreign_files": {"foreign/keep": hashlib.sha256(file.read_bytes()).hexdigest()},
+                                           "absent_paths": ["absent"]}), encoding="utf-8")
+            moved = root / "moved"
+            foreign.rename(moved)
+            try:
+                foreign.symlink_to(moved, target_is_directory=True)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest(str(error))
+            with self.assertRaisesRegex(AssertionError, "redirected mixed-state custody path"):
+                n.mixed_custody_before_confirmation(root)
 
 
 class NativeSkillsScreenControls(unittest.TestCase):

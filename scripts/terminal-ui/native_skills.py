@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import signal
 import stat
@@ -214,6 +214,43 @@ def choose_targets(session, selected=TARGETS):
     return sorted(target for _, target in rows)
 
 
+def mixed_custody_path(root, relative):
+    check(isinstance(relative, str) and relative and '\\' not in relative and ':' not in relative,
+          "invalid mixed-state custody path")
+    parts = PurePosixPath(relative)
+    check(not parts.is_absolute() and '..' not in parts.parts and parts.as_posix() == relative
+          and relative != '.', "invalid mixed-state custody path")
+    path = root / relative
+    check(path.resolve(strict=False) == path, "redirected mixed-state custody path: " + relative)
+    return path
+
+
+def mixed_custody_before_confirmation(root):
+    baseline = json.loads((root / "native-project-mixed-custody.json").read_text(encoding="utf-8"))
+    files, absent = baseline.get("foreign_files"), baseline.get("absent_paths")
+    check(isinstance(files, dict) and files and isinstance(absent, list) and absent,
+          "missing mixed-state custody baseline")
+    check(all(isinstance(value, str) for value in absent) and len(set(absent)) == len(absent),
+          "invalid absent-client custody baseline")
+    for relative, expected in files.items():
+        path = mixed_custody_path(root, relative)
+        check(isinstance(expected, str) and re.fullmatch(r"[0-9a-f]{64}", expected) is not None,
+              "invalid foreign file digest")
+        check(stat.S_ISREG(path.lstat().st_mode), "foreign fixture is not a regular file: " + relative)
+        with path.open("rb") as stream:
+            body = stream.read(LIMIT + 1)
+        check(len(body) <= LIMIT and hashlib.sha256(body).hexdigest() == expected,
+              "foreign file changed before consent: " + relative)
+    for relative in absent:
+        path = mixed_custody_path(root, relative)
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            continue
+        raise AssertionError("absent client was modified before consent: " + relative)
+    return {"foreign_files_verified": len(files), "absent_paths_verified": len(absent)}
+
+
 def unchanged_before_confirmation(root, project, env, before, foreign_codex=False):
     baseline = json.loads((root / "native-project-baseline.json").read_text(encoding="utf-8"))
     profile = json.loads((Path(env["CLAUDE_CONFIG_DIR"]) / ".claude.json").read_text(encoding="utf-8"))
@@ -237,10 +274,13 @@ def unchanged_before_confirmation(root, project, env, before, foreign_codex=Fals
               "mixed-state fixture lacks the real external Skill")
     for path in absent:
         check(not os.path.lexists(path), "selected installation changed before confirmation: " + str(path))
-    return {"absent": [str(path) for path in absent],
-            "codex_config_sha256": hashlib.sha256(config.encode()).hexdigest(),
-            "selected_claude_trust": False, "foreign_claude_trust_unchanged": True,
-            "claude_project_settings_unchanged": True, "native_skill_directories": before}
+    observed = {"absent": [str(path) for path in absent],
+                "codex_config_sha256": hashlib.sha256(config.encode()).hexdigest(),
+                "selected_claude_trust": False, "foreign_claude_trust_unchanged": True,
+                "claude_project_settings_unchanged": True, "native_skill_directories": before}
+    if foreign_codex:
+        observed["mixed_custody"] = mixed_custody_before_confirmation(root)
+    return observed
 
 
 def confirm_review(session, project, targets=TARGETS):
@@ -400,7 +440,10 @@ def run_journey(root, project, installer, source, mixed, *, decline=False):
             key(session, b"\r")
             session.finish(0)
             verified_decline(session.raw)
-            unchanged_before_confirmation(root, project, os.environ, before, foreign_codex=mixed)
+            report["postdecline"] = unchanged_before_confirmation(
+                root, project, os.environ, before, foreign_codex=mixed)
+            check(report["postdecline"] == report["preconfirmation"],
+                  "declined review changed the selected authority")
             screen(session)
             session.frame("verified-decline")
             report["decline_verified"], report["phase"] = True, "declined"

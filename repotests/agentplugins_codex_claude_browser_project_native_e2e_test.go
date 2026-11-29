@@ -150,6 +150,8 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	f.claudeInventory(t, "mixed-foreign-before", nil, false)
 	f.trust(t, false)
 	evidence["external_plugin_native_discovery"] = true
+	custody := writeMixedCustodyBaseline(t, f, absentPaths)
+	custodySHA := nativeSHA(t, custody)
 
 	// First prove that UAP refuses the requested collision rather than adopting
 	// or rewriting the independently installed Skill.
@@ -181,6 +183,9 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	evidence["typed_collision_refusal"] = true
 
 	nativeTerminalProjectSkillsInstallMode(t, f, true)
+	if nativeSHA(t, custody) != custodySHA {
+		t.Fatal("terminal journey changed its original custody baseline")
+	}
 	wanted := map[string]bool{"docx/claude": true, "frontend-design/claude": true}
 	original := f.state(t, wanted)
 	f.trust(t, true)
@@ -227,6 +232,45 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	evidence["absent_opencode_unchanged"] = true
 	evidence["external_plugin_native_preserved"] = true
 	evidence["status"], evidence["final_bindings"], evidence["foreign_preserved"] = "passed", 0, true
+}
+
+// writeMixedCustodyBaseline carries the already observed native authorities
+// across both terminal sessions. Never rebaseline after a refused operation.
+func writeMixedCustodyBaseline(t *testing.T, f *browserProjectFixture, absent []string) string {
+	t.Helper()
+	root := f.codex.base.Root
+	relative := func(path string) string {
+		t.Helper()
+		rel, err := filepath.Rel(root, path)
+		if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			t.Fatalf("mixed custody escapes disposable fixture: %s: %v", path, err)
+		}
+		return filepath.ToSlash(rel)
+	}
+	foreign := maps.Clone(f.codex.unchanged)
+	maps.Copy(foreign, f.claude.foreign)
+	// Native registration itself matters, not just the cache payload and
+	// enabled preference. Neither review nor decline may mutate these files.
+	for _, name := range []string{"installed_plugins.json", "known_marketplaces.json"} {
+		path := filepath.Join(f.claude.base.ConfigDir, "plugins", name)
+		nativeRequireContained(t, root, path)
+		foreign[path] = nativeSHA(t, path)
+	}
+	files := map[string]string{}
+	for path, digest := range foreign {
+		nativeRequireContained(t, root, path)
+		if nativeSHA(t, path) != digest {
+			t.Fatal("original foreign custody changed before terminal proof")
+		}
+		files[relative(path)] = digest
+	}
+	missing := make([]string, 0, len(absent))
+	for _, path := range absent {
+		missing = append(missing, relative(path))
+	}
+	receipt := filepath.Join(root, "native-project-mixed-custody.json")
+	nativeJSON(t, receipt, map[string]any{"foreign_files": files, "absent_paths": missing})
+	return receipt
 }
 
 // mixedAbsentOpenCodePaths names only disposable fixture paths: OpenCode has
@@ -418,17 +462,26 @@ func nativeTerminalProjectSkillsInstallMode(t *testing.T, f *browserProjectFixtu
 		t.Fatalf("terminal/native install failed: %v; deadline=%v\n%s", err, ctx.Err(), nativeBrowserReportTail(output.Bytes()))
 	}
 	body, err := os.ReadFile(filepath.Join(f.codex.base.Root, "native-terminal-skills.json"))
+	type mixedCustodyReport struct {
+		ForeignFilesVerified int `json:"foreign_files_verified"`
+		AbsentPathsVerified  int `json:"absent_paths_verified"`
+	}
+	type terminalCheckpoint struct {
+		MixedCustody mixedCustodyReport `json:"mixed_custody"`
+	}
 	type terminalReport struct {
-		Status                      string   `json:"status"`
-		SelectedSkills              []string `json:"selected_skills"`
-		SelectedTargets             []string `json:"selected_targets"`
-		DetectedTargets             []string `json:"detected_targets"`
-		Confirmations               int      `json:"confirmations"`
-		UnchangedBeforeConfirmation bool     `json:"unchanged_before_confirmation"`
-		ProgressObserved            bool     `json:"progress_observed"`
-		VerifiedResult              bool     `json:"verified_result"`
-		ClosureVerified             bool     `json:"closure_verified"`
-		DeclineVerified             bool     `json:"decline_verified"`
+		Status                      string             `json:"status"`
+		SelectedSkills              []string           `json:"selected_skills"`
+		SelectedTargets             []string           `json:"selected_targets"`
+		DetectedTargets             []string           `json:"detected_targets"`
+		Confirmations               int                `json:"confirmations"`
+		UnchangedBeforeConfirmation bool               `json:"unchanged_before_confirmation"`
+		ProgressObserved            bool               `json:"progress_observed"`
+		VerifiedResult              bool               `json:"verified_result"`
+		ClosureVerified             bool               `json:"closure_verified"`
+		DeclineVerified             bool               `json:"decline_verified"`
+		Preconfirmation             terminalCheckpoint `json:"preconfirmation"`
+		Postdecline                 terminalCheckpoint `json:"postdecline"`
 	}
 	var report terminalReport
 	if err != nil || len(body) > 1<<20 || json.Unmarshal(body, &report) != nil || report.Status != "passed" ||
@@ -438,13 +491,18 @@ func nativeTerminalProjectSkillsInstallMode(t *testing.T, f *browserProjectFixtu
 		t.Fatalf("terminal/native proof did not complete its keyboard/consent/closure contract: %+v; %v", report, err)
 	}
 	if mixed {
+		custody := report.Preconfirmation.MixedCustody
+		if custody.ForeignFilesVerified == 0 || custody.AbsentPathsVerified != len(mixedAbsentOpenCodePaths(f.codex.base, f.codex.otherProject)) {
+			t.Fatalf("missing preconfirmation foreign/absent-client custody proof: %+v", custody)
+		}
 		body, err := os.ReadFile(filepath.Join(f.codex.base.Root, "native-terminal-skills-decline.json"))
 		var decline terminalReport
 		if err != nil || len(body) > 1<<20 || json.Unmarshal(body, &decline) != nil || decline.Status != "passed" ||
 			!reflect.DeepEqual(decline.SelectedSkills, []string{"docx", "frontend-design"}) ||
 			!reflect.DeepEqual(decline.SelectedTargets, targets) || !reflect.DeepEqual(decline.DetectedTargets, []string{"claude", "codex"}) ||
 			decline.Confirmations != 0 || decline.ProgressObserved || decline.VerifiedResult ||
-			!decline.DeclineVerified || !decline.UnchangedBeforeConfirmation || !decline.ClosureVerified {
+			!decline.DeclineVerified || !decline.UnchangedBeforeConfirmation || !decline.ClosureVerified ||
+			decline.Preconfirmation.MixedCustody != custody || decline.Postdecline.MixedCustody != custody {
 			t.Fatalf("mixed terminal/native proof did not verify a mutation-free keyboard refusal: %+v; %v", decline, err)
 		}
 	}
