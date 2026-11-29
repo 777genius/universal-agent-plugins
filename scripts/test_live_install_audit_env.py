@@ -7712,15 +7712,16 @@ class LiveAuditNativeVersionRoutingTests(unittest.TestCase):
                       patch.dict(audit.AGENT_BINARIES, {target: sys.executable}, clear=True),
                       patch.object(audit, "vendor_bootstrap_attested", return_value=True),
                       patch.object(audit, "version_evidence", side_effect=version) as probe,
-                      patch.object(audit, "do_case", return_value={"status": "passed"}) as case):
+                      patch.object(audit, "do_case", return_value={"status": "passed", "diagnostic": "café"}) as case):
                     self.assertEqual(audit.main(), 0)
                 self.assertEqual(probe.call_count, 2)
                 self.assertEqual(case.call_count, 1)
                 self.assertEqual(case.call_args.args[1:3], (target, kind))
                 self.assertEqual(case.call_args.kwargs,
                                  {"client_version": native_version} if forwarded else {})
-                report = json.loads((Path(temporary) / f"{target}-{kind}.json").read_text())
+                report = json.loads((Path(temporary) / f"{target}-{kind}.json").read_text(encoding="utf-8"))
                 self.assertEqual(report["client_version"], native_version)
+                self.assertEqual(report["results"][0]["diagnostic"], "café")
 
 
     def test_windsurf_version_and_catalog_case_share_the_selected_devin_binary(self):
@@ -9784,6 +9785,23 @@ class CodexResidualDiagnosticsTest(unittest.TestCase):
                              {'metadata_status': 'unavailable'})
 
 
+# Re-exported unittest classes retain the historical defining module for
+# fully-qualified IDs and -k filters. The implementation modules are not
+# discovery entrypoints; no duplicate TestCase subclasses are introduced.
+for _legacy_contract in (
+    PiContext7SignedFallbackContracts, SignedReleaseTargetPinsTests, PiPluginNativeQualificationTests,
+    QoderPreparedRoutingContracts, QoderSkillDiagnosticTests,
+    ClaudeCacheRetirementAuditContracts, ClaudeRetirementDiagnosticContracts,
+    ClaudeWindowsStreamParserContracts, ClaudeWindowsCacheRetirementContracts,
+    WindowsFirebaseBudgetContracts, WindowsOwnedFileCaptureContracts,
+    GeminiEmptySessionRuntimeContracts, GeminiStartupEnvironmentContracts,
+    CopilotManagedSkillReceiptTest, CopilotManagedSkillConsistencyTest,
+    CopilotWholeProjectSkillAuditContracts, CopilotProjectSkillRegistrationTests,
+):
+    _legacy_contract.__module__ = __name__
+del _legacy_contract
+
+
 class LiveAuditImportBoundaryTests(unittest.TestCase):
     def test_extracted_contracts_keep_single_discovery_and_platform_guards(self):
         expected_skips = {
@@ -9808,6 +9826,14 @@ class LiveAuditImportBoundaryTests(unittest.TestCase):
         collected = [(type(case).__name__, case._testMethodName)
                      for group in suite for case in group]
         self.assertEqual(len(collected), len(set(collected)), "legacy discovery collected a test twice")
+        for group in suite:
+            for case in group:
+                self.assertEqual(type(case).__module__, __name__)
+        filtered = unittest.TestLoader()
+        filtered.testNamePatterns = [f"{__name__}.WindowsFirebaseBudgetContracts.*"]
+        expected_count = len(loader.getTestCaseNames(WindowsFirebaseBudgetContracts))
+        self.assertGreater(expected_count, 0)
+        self.assertEqual(filtered.loadTestsFromModule(sys.modules[__name__]).countTestCases(), expected_count)
         for cls, mixin in ((CodexPluginSQLiteLifecycleTest, CodexPluginSQLiteContracts),
                            (MarketingKitCodexSQLiteTest, MarketingKitCodexSQLiteContracts)):
             with self.subTest(contract=cls.__name__):

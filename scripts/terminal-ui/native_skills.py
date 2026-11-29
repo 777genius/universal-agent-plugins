@@ -260,6 +260,9 @@ def unchanged_before_confirmation(root, project, env, before, foreign_codex=Fals
     selected_record = projects.get(selected_key)
     check(not selected_present or isinstance(selected_record, dict),
           "selected Claude trust record is malformed")
+    if selected_record is not None and "hasTrustDialogAccepted" in selected_record:
+        check(type(selected_record["hasTrustDialogAccepted"]) is bool,
+              "selected Claude trust flag is malformed")
     check((selected_record or {}).get("hasTrustDialogAccepted") is not True,
           "selected Claude project was trusted before confirmation")
     check(projects[Path(baseline["other_project"]).as_posix()] == baseline["foreign_trust"],
@@ -288,6 +291,13 @@ def unchanged_before_confirmation(root, project, env, before, foreign_codex=Fals
     if foreign_codex:
         observed["mixed_custody"] = mixed_custody_before_confirmation(root)
     return observed
+
+
+def require_unchanged_snapshot(before, after):
+    # JSON canonicalization distinguishes booleans from numbers, including nested values.
+    check(json.dumps(before, sort_keys=True, allow_nan=False) ==
+          json.dumps(after, sort_keys=True, allow_nan=False),
+          "selected authority changed before confirmation or after decline")
 
 
 def confirm_review(session, project, targets=TARGETS):
@@ -423,6 +433,8 @@ def run_journey(root, project, installer, source, mixed, *, decline=False):
               "verified_result": False, "decline_verified": False, "phase": "selection"}
     before = {str(project / directory): hashes(project / directory)
               for directory in (".agents/skills", ".claude/skills")}
+    report["pre_session"] = unchanged_before_confirmation(root, project, os.environ, before,
+                                                          foreign_codex=mixed)
     session = NativeSession(argv, SimpleNamespace(project=project, env=dict(os.environ)), evidence,
                       timeout=120, rows=35, cols=120)
 
@@ -438,6 +450,7 @@ def run_journey(root, project, installer, source, mixed, *, decline=False):
         confirm_review(session, project, selected)
         report["preconfirmation"] = unchanged_before_confirmation(root, project, os.environ, before,
                                                                foreign_codex=mixed)
+        require_unchanged_snapshot(report["pre_session"], report["preconfirmation"])
         report["unchanged_before_confirmation"] = True
         if decline:
             # The rich confirmation starts at Yes; Space toggles to No.
@@ -449,8 +462,7 @@ def run_journey(root, project, installer, source, mixed, *, decline=False):
             verified_decline(session.raw)
             report["postdecline"] = unchanged_before_confirmation(
                 root, project, os.environ, before, foreign_codex=mixed)
-            check(report["postdecline"] == report["preconfirmation"],
-                  "declined review changed the selected authority")
+            require_unchanged_snapshot(report["pre_session"], report["postdecline"])
             screen(session)
             session.frame("verified-decline")
             report["decline_verified"], report["phase"] = True, "declined"

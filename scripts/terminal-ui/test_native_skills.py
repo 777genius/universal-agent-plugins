@@ -265,6 +265,15 @@ class NativeSkillsTrustRecordControls(unittest.TestCase):
             self.assertNotEqual(absent, denied)
             self.assertNotEqual(denied, capture({"hasTrustDialogAccepted": False, "allowedTools": []}))
             self.assertEqual(denied, capture({"hasTrustDialogAccepted": False}))
+            n.require_unchanged_snapshot(denied, capture({"hasTrustDialogAccepted": False}))
+            with self.assertRaisesRegex(AssertionError, "selected authority changed"):
+                n.require_unchanged_snapshot(absent, denied)
+            nested = capture({"hasTrustDialogAccepted": False, "nested": [False]})
+            with self.assertRaisesRegex(AssertionError, "selected authority changed"):
+                n.require_unchanged_snapshot(nested, capture({"hasTrustDialogAccepted": False, "nested": [0]}))
+            for malformed_flag in (0, 1, None, "false", []):
+                with self.subTest(flag=malformed_flag), self.assertRaisesRegex(AssertionError, "malformed"):
+                    capture({"hasTrustDialogAccepted": malformed_flag})
             for malformed in (None, [], "false"):
                 with self.subTest(record=malformed), self.assertRaisesRegex(AssertionError, "malformed"):
                     capture(malformed)

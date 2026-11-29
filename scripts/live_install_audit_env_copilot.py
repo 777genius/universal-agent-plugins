@@ -467,6 +467,7 @@ class CopilotWholeProjectSkillAuditContracts(unittest.TestCase):
         installation_id = "11111111-1111-4111-8111-111111111111"
         calls, probes, objects = [], [], {}
         self.last_calls, self.last_probes = calls, probes
+        self.late_mutation_written = False
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             if fault == "git-preexisting" or preinitialized_git:
@@ -614,7 +615,10 @@ class CopilotWholeProjectSkillAuditContracts(unittest.TestCase):
                 elif fault == "catalog-duplicate" and document: document.append(dict(document[0]))
                 elif fault == "description" and document and argv[1] == "skill" and "repeat-add" in label:
                     document[0]["description"] = "changed native metadata"
-                if fault == "late-mutation" and not removed: (objects["skill"].parent / "resource.txt").write_text("changed")
+                if fault == "late-mutation" and not removed:
+                    resource = objects["skill"].parent / "resource.txt"
+                    resource.write_text("changed")
+                    self.late_mutation_written = resource.read_text() == "changed"
                 if fault == "probe-ancestor" and not removed:
                     parent = objects["active"].parent
                     saved = parent.with_name("saved-native-probe-parent")
@@ -701,7 +705,9 @@ class CopilotWholeProjectSkillAuditContracts(unittest.TestCase):
         self.assertEqual(len(probes), 6)
 
     def test_whole_skill_late_resource_mutation_never_passes(self):
-        with self.assertRaises((RuntimeError, AssertionError)): self.exercise(fault="late-mutation")
+        with self.assertRaisesRegex(RuntimeError, "protected state changed during catalogs"):
+            self.exercise(fault="late-mutation")
+        self.assertTrue(self.late_mutation_written)
 
     def test_copilot_skill_git_prerequisite_refuses_existing_or_failed_init(self):
         for fault in ("git-preexisting", "git-failure"):
