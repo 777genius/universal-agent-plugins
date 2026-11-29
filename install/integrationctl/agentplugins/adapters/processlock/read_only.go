@@ -36,17 +36,19 @@ func (lock Lock) AcquireReadOnly(ctx context.Context) (ports.UnlockFunc, error) 
 	if !before.Mode().IsRegular() {
 		return nil, fmt.Errorf("mutation lock must be a regular non-symlink file")
 	}
-	file, err := os.OpenFile(absolute, os.O_RDWR, 0)
+	file, err := openLockFile(absolute, false)
 	if err != nil {
 		return nil, fmt.Errorf("open existing mutation lock: %w", err)
 	}
-	opened, err := file.Stat()
-	current, pathErr := os.Lstat(absolute)
-	if err != nil || pathErr != nil || !opened.Mode().IsRegular() || !current.Mode().IsRegular() || !os.SameFile(before, opened) || !os.SameFile(opened, current) {
-		return nil, errors.Join(fmt.Errorf("mutation lock identity changed before observation"), err, pathErr, file.Close())
+	opened, err := verifyLockFile(file, absolute, before)
+	if err != nil {
+		return nil, errors.Join(err, file.Close())
 	}
 	if err := acquireFile(file); err != nil {
 		return nil, errors.Join(fmt.Errorf("%w: %w", ErrActive, err), file.Close())
+	}
+	if _, err := verifyLockFile(file, absolute, opened); err != nil {
+		return nil, errors.Join(err, releaseFile(file), file.Close())
 	}
 	return readOnlyLockRelease(file, absolute, opened), nil
 }
@@ -77,11 +79,8 @@ func readOnlyLockRelease(file *os.File, path string, opened os.FileInfo) ports.U
 	var result error
 	return func() error {
 		once.Do(func() {
-			current, err := os.Lstat(path)
-			if err != nil || !current.Mode().IsRegular() || !os.SameFile(opened, current) {
-				result = errors.Join(fmt.Errorf("mutation lock identity changed during observation"), err)
-			}
-			result = errors.Join(result, releaseFile(file), file.Close())
+			_, err := verifyLockFile(file, path, opened)
+			result = errors.Join(err, releaseFile(file), file.Close())
 		})
 		return result
 	}
