@@ -5,6 +5,7 @@ package processlock
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"golang.org/x/sys/windows"
 )
@@ -27,7 +28,7 @@ func releaseFile(file *os.File) error {
 }
 
 func openLockFile(path string, create bool) (*os.File, error) {
-	name, err := windows.UTF16PtrFromString(path)
+	name, err := lockPathUTF16(path)
 	if err != nil {
 		return nil, err
 	}
@@ -59,4 +60,23 @@ func requireSingleLockLink(file *os.File) error {
 		return fmt.Errorf("mutation lock must be a single-link regular file without reparse points")
 	}
 	return nil
+}
+
+// Keep the same long-path behavior as os.OpenFile for project namespaces.
+func lockPathUTF16(path string) (*uint16, error) {
+	if strings.HasPrefix(path, `\\?\`) || strings.HasPrefix(path, `\\.\`) || strings.HasPrefix(path, `\??\`) {
+		return windows.UTF16PtrFromString(path)
+	}
+	absolute, err := windows.FullPath(path)
+	if err != nil {
+		return nil, err
+	}
+	if len(absolute) >= 248 {
+		if strings.HasPrefix(absolute, `\\`) {
+			absolute = `\\?\UNC\` + absolute[2:]
+		} else {
+			absolute = `\\?\` + absolute
+		}
+	}
+	return windows.UTF16PtrFromString(absolute)
 }

@@ -22,24 +22,11 @@ func replaceInstalledBundle(tmp, dest string, force bool) (bool, error) {
 // per-destination journal directory also excludes cooperating bundle installs.
 // Never replay an arbitrary pre-existing journal in a caller-supplied directory.
 func replaceInstalledBundleWithFault(tmp, dest string, force bool, fault func(string) error) (retain bool, resultErr error) {
-	dest, err := filepath.Abs(dest)
-	if err != nil {
-		return false, err
-	}
-	tmp, err = filepath.Abs(tmp)
+	tmp, dest, err := bundleSiblingPaths(tmp, dest)
 	if err != nil {
 		return false, err
 	}
 	parent := filepath.Dir(dest)
-	if parent == dest || filepath.Dir(tmp) != parent || tmp == dest {
-		return false, fmt.Errorf("bundle publication requires distinct sibling directories")
-	}
-	// Normalize a trusted user-selected parent once (e.g. /var on macOS).
-	parent, err = filepath.EvalSymlinks(parent)
-	if err != nil {
-		return false, err
-	}
-	dest, tmp = filepath.Join(parent, filepath.Base(dest)), filepath.Join(parent, filepath.Base(tmp))
 
 	// A conservative case fold also excludes common aliases on case-insensitive
 	// filesystems. Distinct case-only names can retry sequentially on Unix.
@@ -63,6 +50,32 @@ func replaceInstalledBundleWithFault(tmp, dest string, force bool, fault func(st
 		}
 	}()
 
+	return runBundleSwap(tmp, dest, id, journal, force, fault)
+}
+
+func bundleSiblingPaths(tmp, dest string) (string, string, error) {
+	dest, err := filepath.Abs(dest)
+	if err != nil {
+		return "", "", err
+	}
+	tmp, err = filepath.Abs(tmp)
+	if err != nil {
+		return "", "", err
+	}
+	parent := filepath.Dir(dest)
+	if parent == dest || filepath.Dir(tmp) != parent || tmp == dest {
+		return "", "", fmt.Errorf("bundle publication requires distinct sibling directories")
+	}
+	// Normalize a trusted user-selected parent once (e.g. /var on macOS).
+	parent, err = filepath.EvalSymlinks(parent)
+	if err != nil {
+		return "", "", err
+	}
+	return filepath.Join(parent, filepath.Base(tmp)), filepath.Join(parent, filepath.Base(dest)), nil
+
+}
+
+func runBundleSwap(tmp, dest, id, journal string, force bool, fault func(string) error) (bool, error) {
 	original, err := inspectBundleDestination(dest, force)
 	if err != nil {
 		return false, err
@@ -70,7 +83,7 @@ func replaceInstalledBundleWithFault(tmp, dest string, force bool, fault func(st
 	manager := dirswap.Manager{JournalDir: journal, Fault: fault}
 	input := dirswap.Input{
 		OperationID: id, ClientBindingID: "bundle-install", Sequence: 1,
-		OwnedBase: parent, ActivePath: dest, StagingPath: tmp,
+		OwnedBase: filepath.Dir(dest), ActivePath: dest, StagingPath: tmp,
 		RequireAbsent: original == nil,
 	}
 	if original != nil {
@@ -118,7 +131,7 @@ func inspectBundleDestination(dest string, force bool) (os.FileInfo, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	opened, err := file.Stat()
 	if err != nil {
 		return nil, err

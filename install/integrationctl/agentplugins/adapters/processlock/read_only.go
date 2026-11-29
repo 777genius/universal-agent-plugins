@@ -36,21 +36,14 @@ func (lock Lock) AcquireReadOnly(ctx context.Context) (ports.UnlockFunc, error) 
 	if !before.Mode().IsRegular() {
 		return nil, fmt.Errorf("mutation lock must be a regular non-symlink file")
 	}
-	file, err := openLockFile(absolute, false)
+	file, opened, err := acquireVerifiedLock(absolute, before, false)
 	if err != nil {
-		return nil, fmt.Errorf("open existing mutation lock: %w", err)
+		return nil, err
 	}
-	opened, err := verifyLockFile(file, absolute, before)
-	if err != nil {
-		return nil, errors.Join(err, file.Close())
-	}
-	if err := acquireFile(file); err != nil {
-		return nil, errors.Join(fmt.Errorf("%w: %w", ErrActive, err), file.Close())
-	}
-	if _, err := verifyLockFile(file, absolute, opened); err != nil {
+	if err := ctx.Err(); err != nil {
 		return nil, errors.Join(err, releaseFile(file), file.Close())
 	}
-	return readOnlyLockRelease(file, absolute, opened), nil
+	return verifiedLockRelease(file, absolute, opened), nil
 }
 
 func absentLockRelease(path string) ports.UnlockFunc {
@@ -74,7 +67,7 @@ func absentLockRelease(path string) ports.UnlockFunc {
 	}
 }
 
-func readOnlyLockRelease(file *os.File, path string, opened os.FileInfo) ports.UnlockFunc {
+func verifiedLockRelease(file *os.File, path string, opened os.FileInfo) ports.UnlockFunc {
 	var once sync.Once
 	var result error
 	return func() error {

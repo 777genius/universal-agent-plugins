@@ -66,3 +66,23 @@ func verifyLockParent(file *os.File, path string) error {
 	}
 	return nil
 }
+
+// Both observers and writers acquire the exact same OS lock and verify the
+// opened single-link object again under that lock before using it.
+func acquireVerifiedLock(path string, before os.FileInfo, create bool) (*os.File, os.FileInfo, error) {
+	file, err := openLockFile(path, create)
+	if err != nil {
+		return nil, nil, fmt.Errorf("open mutation lock: %w", err)
+	}
+	opened, err := verifyLockFile(file, path, before)
+	if err != nil {
+		return nil, nil, errors.Join(err, file.Close())
+	}
+	if err := acquireFile(file); err != nil {
+		return nil, nil, errors.Join(fmt.Errorf("%w: %w", ErrActive, err), file.Close())
+	}
+	if _, err := verifyLockFile(file, path, opened); err != nil {
+		return nil, nil, errors.Join(err, releaseFile(file), file.Close())
+	}
+	return file, opened, nil
+}

@@ -22,24 +22,16 @@ func TestMutationLockRejectsHardlinkWithoutChangingForeignFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, readOnly := range []bool{false, true} {
-		var err error
+		acquire := lock.Acquire
 		if readOnly {
-			unlock, err := lock.AcquireReadOnly(context.Background())
-			if unlock != nil {
-				_ = unlock()
-			}
-			if err == nil {
-				t.Fatal("hardlinked read-only lock accepted")
-			}
-		} else {
-			unlock, acquireErr := lock.Acquire(context.Background())
-			err = acquireErr
-			if unlock != nil {
-				_ = unlock()
-			}
-			if err == nil {
-				t.Fatal("hardlinked writer lock accepted")
-			}
+			acquire = lock.AcquireReadOnly
+		}
+		unlock, err := acquire(context.Background())
+		if unlock != nil {
+			_ = unlock()
+		}
+		if err == nil {
+			t.Fatalf("hardlinked lock accepted (read-only=%v)", readOnly)
 		}
 		body, err := os.ReadFile(foreign)
 		if err != nil || string(body) != "foreign bytes" {

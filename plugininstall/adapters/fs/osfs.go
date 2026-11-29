@@ -22,11 +22,8 @@ func (OS) PathInfo(ctx context.Context, path string) (ports.PathInfo, error) {
 	if err := ctx.Err(); err != nil {
 		return ports.PathInfo{}, err
 	}
-	info, err := os.Lstat(path)
+	info, err := os.Stat(path)
 	if err == nil {
-		if !info.IsDir() && !info.Mode().IsRegular() {
-			return ports.PathInfo{}, domain.NewError(domain.ExitFS, "install path must be a real directory or regular file: "+path)
-		}
 		return ports.PathInfo{Exists: true, IsDir: info.IsDir()}, nil
 	}
 	if os.IsNotExist(err) {
@@ -59,7 +56,7 @@ func (fs OS) WriteFileAtomic(ctx context.Context, dir, name string, r io.Reader,
 }
 
 // PublishFileAtomic stages a complete same-directory file before publishing it.
-// Link is atomic no-replace publication on supporting filesystems. Never fall
+// The platform's no-replace publication never falls
 // back to a check followed by an overwriting rename.
 func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32, replace bool) error {
 	if err := ctx.Err(); err != nil {
@@ -116,7 +113,7 @@ func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, 
 			return domain.NewError(domain.ExitFS, "replace: "+err.Error())
 		}
 	} else {
-		if err := os.Link(tmpPath, dest); err != nil {
+		if err := publishExclusive(tmpPath, dest); err != nil {
 			return domain.NewError(domain.ExitFS, "exclusive publish: "+err.Error())
 		}
 	}

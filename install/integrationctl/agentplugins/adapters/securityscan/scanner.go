@@ -86,13 +86,13 @@ func scannerEnvironment() []string {
 }
 
 type limitedBuffer struct {
-	data bytes.Buffer
+	data     bytes.Buffer
 	limit    int
 	overflow bool
 }
 
-func (buffer *limitedBuffer) Bytes() []byte { return buffer.data.Bytes() }
-func (buffer *limitedBuffer) Len() int { return buffer.data.Len() }
+func (buffer *limitedBuffer) Bytes() []byte  { return buffer.data.Bytes() }
+func (buffer *limitedBuffer) Len() int       { return buffer.data.Len() }
 func (buffer *limitedBuffer) String() string { return buffer.data.String() }
 
 func (buffer *limitedBuffer) Write(value []byte) (int, error) {
