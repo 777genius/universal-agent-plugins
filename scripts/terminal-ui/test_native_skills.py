@@ -230,6 +230,48 @@ class MixedCustodyTests(unittest.TestCase):
                 n.mixed_custody_before_confirmation(root)
 
 
+class NativeSkillsTrustRecordControls(unittest.TestCase):
+    def test_decline_snapshot_distinguishes_absent_false_and_changed_trust_record(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            project, other = root / "project", root / "project-B"
+            claude, codex = root / "claude", root / "codex"
+            for directory in (project / ".claude", other, claude, codex):
+                directory.mkdir(parents=True)
+            config = "fixture = true"
+            foreign_trust = {"hasTrustDialogAccepted": True}
+            env = {"CLAUDE_CONFIG_DIR": str(claude), "CODEX_HOME": str(codex)}
+            (root / "native-project-baseline.json").write_text(json.dumps({
+                "other_project": str(other), "foreign_trust": foreign_trust, "codex_config": config
+            }), encoding="utf-8")
+            (codex / "config.toml").write_bytes(config.encode())
+            (project / ".claude/settings.json").write_text(json.dumps({
+                "enabledPlugins": {"foreign-project-fixture@skills-dir": False}
+            }), encoding="utf-8")
+            profile = claude / ".claude.json"
+
+            def capture(selected, present=True):
+                projects = {other.as_posix(): foreign_trust}
+                if present:
+                    projects[project.as_posix()] = selected
+                profile.write_text(json.dumps({"projects": projects}), encoding="utf-8")
+                return n.unchanged_before_confirmation(root, project, env, {})
+
+            absent = capture(None, present=False)
+            denied = capture({"hasTrustDialogAccepted": False})
+            self.assertEqual(absent["selected_claude_record"], {"present": False, "value": None})
+            self.assertEqual(denied["selected_claude_record"],
+                             {"present": True, "value": {"hasTrustDialogAccepted": False}})
+            self.assertNotEqual(absent, denied)
+            self.assertNotEqual(denied, capture({"hasTrustDialogAccepted": False, "allowedTools": []}))
+            self.assertEqual(denied, capture({"hasTrustDialogAccepted": False}))
+            for malformed in (None, [], "false"):
+                with self.subTest(record=malformed), self.assertRaisesRegex(AssertionError, "malformed"):
+                    capture(malformed)
+            with self.assertRaisesRegex(AssertionError, "trusted before confirmation"):
+                capture({"hasTrustDialogAccepted": True})
+
+
 class NativeSkillsScreenControls(unittest.TestCase):
     def test_native_root_snapshot_detects_same_content_and_dangling_symlinks(self):
         for populated in (False, True):

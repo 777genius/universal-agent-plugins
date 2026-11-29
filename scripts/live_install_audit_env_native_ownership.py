@@ -277,7 +277,8 @@ class NativeOwnershipContracts:
             config.write_text(
                 f'[plugins."atlassian@{key}"]\nenabled = true\n'
                 f'[marketplaces.{key}]\nsource_type = "local"\n'
-                f'source = "{managed}"\n')
+                'source = ' + json.dumps(str(managed), ensure_ascii=False) + '\n',
+                encoding="utf-8")
             changes = list(audit.snapshot([root]).items())
             self.assertEqual(
                 audit.attributable_native_changes([root], changes, "atlassian", "codex"),
@@ -288,11 +289,14 @@ class NativeOwnershipContracts:
             self.assertFalse(audit.codex_owned_native_config(
                 config, "atlassian-wrong", case))
             escaped = Path(temporary).parent / "other-account"
-            config.write_text(config.read_text().replace(str(managed), str(escaped)))
+            managed_value = json.dumps(str(managed), ensure_ascii=False)
+            escaped_value = json.dumps(str(escaped), ensure_ascii=False)
+            config.write_text(config.read_text(encoding="utf-8").replace(managed_value, escaped_value),
+                              encoding="utf-8")
             self.assertFalse(audit.codex_owned_native_config(config, "atlassian", case))
             config.write_text(
-                config.read_text().replace(str(escaped), str(managed))
-                .replace(f"agentplugins-{'a' * 12}", "random-market"))
+                config.read_text(encoding="utf-8").replace(escaped_value, managed_value)
+                .replace(f"agentplugins-{'a' * 12}", "random-market"), encoding="utf-8")
             self.assertFalse(audit.codex_owned_native_config(config, "atlassian", case))
 
     def test_large_native_file_rewrite_changes_snapshot(self):

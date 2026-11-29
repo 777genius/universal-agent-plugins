@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -285,7 +286,13 @@ class CopilotManagedSkillConsistencyTest(unittest.TestCase):
                         if tree_change == "empty-directory":
                             (f["file"].parents[2] / "unexpected-empty").mkdir()
                         elif tree_change == "file-mode":
-                            f["file"].chmod(f["file"].stat().st_mode ^ 0o100)
+                            original_mode = stat.S_IMODE(f["file"].stat().st_mode)
+                            state["original_file_mode"] = original_mode
+                            # Windows chmod only changes the read-only attribute.
+                            # Preserve the existing execute-bit mutation on POSIX.
+                            bit = stat.S_IWRITE if os.name == "nt" else stat.S_IXUSR
+                            f["file"].chmod(original_mode ^ bit)
+                            self.assertNotEqual(stat.S_IMODE(f["file"].stat().st_mode), original_mode)
                         elif tree_change == "same-byte-replacement":
                             replacement = f["file"].with_name("replacement.tmp")
                             replacement.write_bytes(f["body"])
@@ -310,6 +317,10 @@ class CopilotManagedSkillConsistencyTest(unittest.TestCase):
                            "data": {"installations": nodes}}
                 elif command == "remove":
                     f = state["fixture"]
+                    if "original_file_mode" in state:
+                        # The repeat oracle has already observed the mutation;
+                        # restore write permission for actual Windows deletion.
+                        f["file"].chmod(state["original_file_mode"])
                     shutil.rmtree(f["file"].parents[2])
                     (f["project"] / "uap.lock").write_text('{"packages":[]}')
                     state["installed"] = False

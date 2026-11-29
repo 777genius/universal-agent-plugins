@@ -512,6 +512,8 @@ class MarketingReceiptContracts:
         for mutation in ("symlink-file", "symlink-directory", "fifo", "scanner",
                          "assessment-subject", "assessment-policy", "mode", "root-mode"):
             with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                if mutation in ("mode", "root-mode") and os.name != "posix":
+                    self.skipTest("POSIX permission bits are not observable on this host")
                 root = Path(temporary)
                 home, data, project = (root / name for name in ("home", "data", "project"))
                 for directory in (home, data, project):

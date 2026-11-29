@@ -4911,7 +4911,8 @@ module.exports = {
             conf.write_text(
                 '[plugins."demo@' + market + '"]\nenabled = true\n'
                 '[marketplaces.' + market + ']\nsource_type = "local"\n'
-                'source = "' + str(market_dir) + '"\n')
+                'source = ' + json.dumps(str(market_dir), ensure_ascii=False) + '\n',
+                encoding="utf-8")
             commands = []
             def fake_call(argv, env, cwd, timeout=40):
                 commands.append(argv)

@@ -254,9 +254,15 @@ def mixed_custody_before_confirmation(root):
 def unchanged_before_confirmation(root, project, env, before, foreign_codex=False):
     baseline = json.loads((root / "native-project-baseline.json").read_text(encoding="utf-8"))
     profile = json.loads((Path(env["CLAUDE_CONFIG_DIR"]) / ".claude.json").read_text(encoding="utf-8"))
-    check(profile["projects"].get(project.as_posix(), {}).get("hasTrustDialogAccepted") is not True,
+    projects = profile["projects"]
+    selected_key = project.as_posix()
+    selected_present = selected_key in projects
+    selected_record = projects.get(selected_key)
+    check(not selected_present or isinstance(selected_record, dict),
+          "selected Claude trust record is malformed")
+    check((selected_record or {}).get("hasTrustDialogAccepted") is not True,
           "selected Claude project was trusted before confirmation")
-    check(profile["projects"][Path(baseline["other_project"]).as_posix()] == baseline["foreign_trust"],
+    check(projects[Path(baseline["other_project"]).as_posix()] == baseline["foreign_trust"],
           "foreign Claude trust changed before confirmation")
     settings = json.loads((project / ".claude/settings.json").read_text(encoding="utf-8"))
     check(settings == {"enabledPlugins": {"foreign-project-fixture@skills-dir": False}},
@@ -277,6 +283,7 @@ def unchanged_before_confirmation(root, project, env, before, foreign_codex=Fals
     observed = {"absent": [str(path) for path in absent],
                 "codex_config_sha256": hashlib.sha256(config.encode()).hexdigest(),
                 "selected_claude_trust": False, "foreign_claude_trust_unchanged": True,
+                "selected_claude_record": {"present": selected_present, "value": selected_record},
                 "claude_project_settings_unchanged": True, "native_skill_directories": before}
     if foreign_codex:
         observed["mixed_custody"] = mixed_custody_before_confirmation(root)

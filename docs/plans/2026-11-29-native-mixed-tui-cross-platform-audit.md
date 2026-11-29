@@ -68,6 +68,10 @@ The table is an inventory of existing workflow routes and outstanding gaps, not 
 
 Before the first terminal journey, bind the originally observed foreign Codex/Claude files, native Claude registration/marketplace files and absent OpenCode paths to one disposable-root-relative custody receipt. Both native terminal drivers verify these same authorities before consent, immediately after a declined review, and before the later accepted review. The Go acceptance requires the exact absent-path count and matching foreign custody counts across all three checkpoints, and verifies that the original receipt was not replaced. No later success can erase an observed refusal side effect. Local isolated Python controls exercise the actual new custody helper; hosted native qualification remains outstanding.
 
+## Independent review corrections
+
+The Windows audit fixtures now use an observable read-only attribute mutation for Copilot (restored before removal), keep the Unix execute-bit control unchanged, and explicitly skip only the two POSIX-only Marketing Kit permission-bit subcases on non-POSIX hosts. The Codex TOML fixtures serialize exact path strings and preserve the intended outside-root/wrong-marketplace refusal controls, including Windows paths. The shared terminal trust checkpoint retains both presence and the full value of the selected project trust record so a decline cannot silently create or alter an untrusted entry. These are narrow review-driven fixes, not reduced native acceptance requirements; real platform execution remains mandatory.
+
 ## Acceptance
 
 - All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.
