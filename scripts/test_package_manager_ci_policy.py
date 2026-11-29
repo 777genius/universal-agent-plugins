@@ -511,6 +511,7 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             (["scripts/live_install_audit_env_pi.py"], [], self.full_remaining, self.full_live),
             (["scripts/live_install_audit_env_qoder.py"], [], self.full_remaining, self.full_live),
             (["scripts/live_install_audit_env_marketing_receipts.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_marketing_native_cleanup.py"], [], self.full_remaining, self.full_live),
             (["scripts/live_install_audit_env_source_evidence.py"], [], self.full_remaining, self.full_live),
             (["scripts/live_install_audit_env_native_ownership.py"], [], self.full_remaining, self.full_live),
             (["scripts/live_install_audit_env_claude_retirement.py"], [], self.full_remaining, self.full_live),

@@ -33,6 +33,10 @@ Move the four Claude cache retirement/custody/diagnostic contract classes togeth
 
 The existing Claude foreign user plugin is provisioned with the real vendor CLI before UAP touches the project. Reuse the strict native inventory validator at the mixed lifecycle baseline, installation, unchanged replay and removal, in both selected and unrelated projects. A surviving cache without an enabled exact user-scope native registration is not preservation. Record discovery and final preservation only after the corresponding native checks. This reuses the existing inert foreign plugin, with no new production behavior or vendor credentials; hosted execution remains outstanding.
 
+## Fifth decomposition slice
+
+Extract 31 Marketing Kit native cleanup, disjoint receipt/lock and foreign-profile contracts into a plain mixin. Preserve their exact method bodies, original IsolatedClientEnvironmentTest selectors, shared helpers, and frozen VS Code source. The legacy module is 11,016 lines (previously 12,066). Add a cold-interpreter comparison of legacy unittest module and discover entrypoints, including their actual class/method skip states, and exercise the direct-file entrypoint plus extracted Windows custody contracts in the existing Windows Firebase gate. The existing Linux and macOS full audit contract invocations remain required; no duplicate discovery, new heavy workflow or vendor execution is introduced. Static preservation is not runtime qualification.
+
 ## Acceptance
 
 - All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.

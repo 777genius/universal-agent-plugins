@@ -53,6 +53,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest scripts.test_windows_firebase_probe -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify legacy audit discovery and extracted Windows custody contracts
+        shell: pwsh
+        run: |
+          python -m unittest scripts.test_live_install_audit_env.LiveAuditImportBoundaryTests scripts.test_live_install_audit_env.ClaudeWindowsStreamParserContracts scripts.test_live_install_audit_env.ClaudeWindowsCacheRetirementContracts -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/test_live_install_audit_env.py LiveAuditImportBoundaryTests.test_extracted_contracts_keep_single_discovery_and_platform_guards
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install genuine pinned Claude 2.1.263
         id: native-bootstrap
         shell: pwsh
