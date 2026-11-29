@@ -16,6 +16,13 @@ type FileSystem interface {
 	WriteFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32) error
 	// PathInfo reports whether a path exists and whether it is a directory.
 	PathInfo(ctx context.Context, path string) (PathInfo, error)
-	// RemoveBestEffort removes path if present; ignores not-exist (best effort before overwrite on Windows).
+	// RemoveBestEffort removes path if present; ignores not-exist. Legacy callers only.
 	RemoveBestEffort(ctx context.Context, path string) error
+}
+
+// InstallPublisher expresses the final publication policy. A false replace flag
+// must atomically refuse any existing destination, including a concurrent creator.
+// A true flag must retain the previous file until successful publication.
+type InstallPublisher interface {
+	PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32, replace bool) error
 }
