@@ -565,7 +565,19 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         self.assertLess(install, tests)
         self.assertIn("actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1", body[setup:install])
         self.assertIn("python-version: '3.12'", body[setup:install])
-        self.assertIn("python3 -m pip install PyYAML==6.0.3", body[install:tests])
+        self.assertIn("id: grok-audit-python", body[setup:install])
+        interpreter = "GROK_AUDIT_PYTHON: ${{ steps.grok-audit-python.outputs.python-path }}"
+        self.assertIn(interpreter, body[install:tests])
+        self.assertIn('"$GROK_AUDIT_PYTHON" -m pip install PyYAML==6.0.3', body[install:tests])
+        audit = body.split("      - name: Run real acquisitions and report every source and outcome", 1)[1]
+        audit = audit.split("      - name:", 1)[0]
+        self.assertIn(interpreter, audit)
+        binding = audit.index('audit_python="$GROK_AUDIT_PYTHON"')
+        self.assertGreater(binding, audit.rindex("export PATH="))
+        self.assertIn('audit_python=python3', audit[:binding])
+        self.assertIn('if [[ "$AUDIT_TARGET" == grok ]]; then', audit[:binding])
+        self.assertIn('import yaml; raise SystemExit(yaml.__version__ != "6.0.3")', audit[binding:])
+        self.assertIn('"$audit_python" scripts/live-install-audit.py', audit[binding:])
         for step in (body[setup:install], body[install:tests]):
             self.assertIn("if: ${{ matrix.target == 'grok' }}", step)
 

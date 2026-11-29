@@ -350,8 +350,11 @@ def main():
             execution_lease.guard()
             if version.returncode != 0 or version.stdout.strip() != "agentplugins 0.1.116":
                 raise SystemExit("published executable version does not match 0.1.116")
-        except BaseException:
-            close_execution_lease()
+        except BaseException as primary:
+            try:
+                close_execution_lease()
+            except BaseException as secondary:
+                primary.add_note("custody close also failed: " + type(secondary).__name__)
             raise
         evidence = {
             "source_checkout_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip(),

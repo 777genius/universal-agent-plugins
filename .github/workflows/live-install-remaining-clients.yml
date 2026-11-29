@@ -105,12 +105,15 @@ jobs:
         run: python3 -m unittest discover -s scripts -p 'test_prepared_installation_audit.py'
       - name: Set up Python for Grok audit contracts
         if: ${{ matrix.target == 'grok' }}
+        id: grok-audit-python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
       - name: Install pinned Grok audit parser
         if: ${{ matrix.target == 'grok' }}
-        run: python3 -m pip install PyYAML==6.0.3
+        env:
+          GROK_AUDIT_PYTHON: ${{ steps.grok-audit-python.outputs.python-path }}
+        run: '"$GROK_AUDIT_PYTHON" -m pip install PyYAML==6.0.3'
       - name: Verify bounded pretrusted Grok diagnostic contracts
         if: ${{ matrix.target == 'grok' }}
         run: |
@@ -651,6 +654,7 @@ jobs:
           AUDIT_PROJECT_PROFILE: ${{ matrix.project_profile }}
           AUDIT_VENDOR_OUTCOME: ${{ steps.vendor-install.outcome }}
           KIRO_NODE_BIN: ${{ steps.kiro-node.outputs.bin }}
+          GROK_AUDIT_PYTHON: ${{ steps.grok-audit-python.outputs.python-path }}
         shell: bash
         run: |
           audit_go_bin=""
@@ -703,7 +707,13 @@ jobs:
           if [[ "$AUDIT_TARGET" == kiro && "$AUDIT_KIND" == plugin ]]; then
             [[ "$(command -v docker)" == "$RUNNER_TEMP/vendor-root/usr/bin/docker" ]]
           fi
-          python3 scripts/live-install-audit.py \
+          audit_python=python3
+          if [[ "$AUDIT_TARGET" == grok ]]; then
+            [[ "$GROK_AUDIT_PYTHON" == /* && -f "$GROK_AUDIT_PYTHON" && -x "$GROK_AUDIT_PYTHON" ]]
+            audit_python="$GROK_AUDIT_PYTHON"
+            "$audit_python" -c 'import yaml; raise SystemExit(yaml.__version__ != "6.0.3")'
+          fi
+          "$audit_python" scripts/live-install-audit.py \
             --cli "$RUNNER_TEMP/agentplugins-audit" \
             --target "$AUDIT_TARGET" --kind "$AUDIT_KIND" --limit 30 \
             --report-dir "$RUNNER_TEMP/live-audit-report" "${acceptance[@]}" \

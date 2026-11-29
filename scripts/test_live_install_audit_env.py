@@ -13468,7 +13468,7 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
             settings = project / ".github/copilot/settings.local.json"
             settings.parent.mkdir(parents=True, exist_ok=True)
             settings.write_text(json.dumps({"extraKnownMarketplaces": {marketplace: {"source": {
-                "source": "directory", "path": str(destination.relative_to(project))}}},
+                "source": "directory", "path": destination.relative_to(project).as_posix()}}},
                 "enabledPlugins": {name + "@" + marketplace: True}}))
 
         (project / "uap.lock").write_text(json.dumps(lock), encoding="utf-8")

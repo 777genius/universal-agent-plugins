@@ -47,7 +47,8 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
         path.mkdir()
         (path / "foreign.txt").write_bytes(b"foreign replacement must survive\n")
 
-    def run_main(self, *, aliases=False, fault=None, outcome=None, version="agentplugins 0.1.116\n", close=None):
+    def run_main(self, *, aliases=False, fault=None, outcome=None, version="agentplugins 0.1.116\n",
+                 close=None, executable_version=None):
         """Run actual main and real authority helpers, replacing child transports only."""
         original_resolve, original_lstat = Path.resolve, Path.lstat
         foreign = self.base / "foreign-resolution"
@@ -123,7 +124,8 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
             self.assertEqual(argv, [str(self.cli), "version"])
             self.assertEqual(kwargs["timeout"], 30)
             versions.append(argv)
-            return SimpleNamespace(returncode=0, stdout=version)
+            observed = executable_version if len(versions) == 2 and executable_version is not None else version
+            return SimpleNamespace(returncode=0, stdout=observed)
 
         commands = SimpleNamespace(run=version_call, check_output=lambda *args, **kwargs:
                                   "inert-wrapper-source" if kwargs.get("text") else self.fixture_bytes)
@@ -156,6 +158,7 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
                 main()
             except SystemExit as caught:
                 error = str(caught)
+                self.caught_notes = getattr(caught, "__notes__", [])
             except Exception as caught:
                 error = type(caught).__name__ + ": " + str(caught)
             delete.assert_not_called()
@@ -272,6 +275,16 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
             separate.doCleanups()
 
 
+
+    def test_version_refusal_stays_primary_when_execution_close_refuses(self):
+        close = Mock(side_effect=ValueError("inert close refusal"))
+        error, report = self.run_main(executable_version="agentplugins 0.1.103\n", close=close)
+        self.assertEqual(error, "published executable version does not match 0.1.116")
+        self.assertEqual(self.caught_notes, ["custody close also failed: ValueError"])
+        close.assert_called_once()
+        self.assertEqual(self.created, [])
+        self.assertEqual(self.calls, [])
+        self.assertEqual(report, {"stage": "acquisition", "status": "incomplete"})
 
     def acquisition(self, *, digest=None, mutation=None, extra=b""):
         """Exercise actual acquisition, replacing only subprocess and NTFS transport."""
