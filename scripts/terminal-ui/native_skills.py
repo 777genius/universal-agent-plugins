@@ -274,6 +274,15 @@ def verified_result(raw, targets=TARGETS):
         check(refused not in result, "terminal result still requires action: " + refused)
 
 
+def verified_decline(raw):
+    text = clean(raw)
+    canceled = "Installation canceled. No changes applied."
+    check(len(re.findall(r"(?m)^\s*" + re.escape(canceled) + r"\s*$", text)) == 1,
+          "terminal did not explicitly decline installation")
+    for marker in (CONFIRMED, "Skills installation succeeded", "Skills installation verified."):
+        check(marker not in text, "declined review reported installation: " + marker)
+
+
 def preserve(session, report, root, evidence, *, closed, name="skills"):
     # The native collector copies top-level JSON/log files only. Keep the
     # actual transcript and rendered frames there, including on failure.
@@ -350,14 +359,21 @@ def main():
     root, project, installer = (Path(value).resolve(strict=True) for value in (args.root, args.project, args.installer))
     check(project.parent == root and installer.is_file(), "inexact native Skills fixture")
     mixed = getattr(args, "mixed_foreign_codex", False)
+    if mixed:
+        run_journey(root, project, installer, args.source, mixed, decline=True)
+    run_journey(root, project, installer, args.source, mixed)
+
+
+def run_journey(root, project, installer, source, mixed, *, decline=False):
     selected = ("claude",) if mixed else TARGETS
-    evidence = root / "terminal-ui"
+    name = "skills-decline" if decline else "skills"
+    evidence = root / ("terminal-ui-decline" if decline else "terminal-ui")
     evidence.mkdir(mode=0o700)
-    argv = arguments(installer, project, args.source)
-    report = {"schema_version": 1, "status": "failed", "argv": argv, "source": args.source,
+    argv = arguments(installer, project, source)
+    report = {"schema_version": 1, "status": "failed", "argv": argv, "source": source,
               "selected_skills": list(SKILLS), "selected_targets": list(selected), "confirmations": 0,
               "unchanged_before_confirmation": False, "progress_observed": False,
-              "verified_result": False, "phase": "selection"}
+              "verified_result": False, "decline_verified": False, "phase": "selection"}
     before = {str(project / directory): hashes(project / directory)
               for directory in (".agents/skills", ".claude/skills")}
     session = NativeSession(argv, SimpleNamespace(project=project, env=dict(os.environ)), evidence,
@@ -376,20 +392,33 @@ def main():
         report["preconfirmation"] = unchanged_before_confirmation(root, project, os.environ, before,
                                                                foreign_codex=mixed)
         report["unchanged_before_confirmation"] = True
-        confirmed_at = len(session.raw)
-        key(session, b"\r")
-        report["confirmations"], report["phase"] = 1, "install"
-        progress_at = wait_install_progress(session, confirmed_at, selected)
-        report["progress_observed"] = True
-        session.wait(r"Skills installation verified\.", "complete", after=progress_at)
-        session.finish(0)
-        verified_result(session.raw, selected)
-        if mixed:
-            check(hashes(project / ".agents/skills") == before[str(project / ".agents/skills")],
-                  "unselected foreign Codex Skill tree changed during Claude installation")
-        screen(session)
-        session.frame("verified-result")
-        report["verified_result"], report["phase"] = True, "complete"
+        if decline:
+            # The rich confirmation starts at Yes; Space toggles to No.
+            # Require the public CLI's explicit cancellation and restored PTY,
+            # then compare the original authority again before any new session.
+            key(session, b" ")
+            key(session, b"\r")
+            session.finish(0)
+            verified_decline(session.raw)
+            unchanged_before_confirmation(root, project, os.environ, before, foreign_codex=mixed)
+            screen(session)
+            session.frame("verified-decline")
+            report["decline_verified"], report["phase"] = True, "declined"
+        else:
+            confirmed_at = len(session.raw)
+            key(session, b"\r")
+            report["confirmations"], report["phase"] = 1, "install"
+            progress_at = wait_install_progress(session, confirmed_at, selected)
+            report["progress_observed"] = True
+            session.wait(r"Skills installation verified\.", "complete", after=progress_at)
+            session.finish(0)
+            verified_result(session.raw, selected)
+            if mixed:
+                check(hashes(project / ".agents/skills") == before[str(project / ".agents/skills")],
+                      "unselected foreign Codex Skill tree changed during Claude installation")
+            screen(session)
+            session.frame("verified-result")
+            report["verified_result"], report["phase"] = True, "complete"
     except BaseException as error:
         report["error"] = str(error)
         raise
@@ -404,9 +433,10 @@ def main():
             report["status"] = "failed"
             raise
         finally:
-            if closed and report["verified_result"] and "error" not in report:
+            verified = report["decline_verified"] if decline else report["verified_result"]
+            if closed and verified and "error" not in report:
                 report["status"] = "passed"
-            preserve(session, report, root, evidence, closed=closed)
+            preserve(session, report, root, evidence, closed=closed, name=name)
     check(report["status"] == "passed" and report["closure_verified"],
           "native Skills keyboard evidence failed or terminal was not restored and closed")
 

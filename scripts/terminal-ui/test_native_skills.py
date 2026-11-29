@@ -217,6 +217,15 @@ class NativeSkillsScreenControls(unittest.TestCase):
             self.assertEqual([call.args[1] for call in keys.call_args_list],
                              [b" ", b" ", b"\x1b[B", b" ", b"\r"])
 
+    def test_decline_requires_exact_cancellation_without_consent_or_success(self):
+        good = b"Installation canceled. No changes applied.\r\n"
+        n.verified_decline(good)
+        for bad in (b"", good + good, b"Not " + good,
+                    good + ACKNOWLEDGED, good + VERIFIED,
+                    good + b"Skills installation succeeded\n"):
+            with self.subTest(transcript=bad), self.assertRaises(AssertionError):
+                n.verified_decline(bad)
+
     def test_single_agent_result_rejects_unselected_or_missing_bindings(self):
         good = ("Skills installation succeeded\nClaude Code\n"
                 "  ✓ docx — installed\n  ✓ frontend-design — installed\n"

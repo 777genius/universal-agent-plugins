@@ -281,7 +281,7 @@ func nativeTerminalProjectSkillsInstallMode(t *testing.T, f *browserProjectFixtu
 		t.Fatalf("terminal/native install failed: %v; deadline=%v\n%s", err, ctx.Err(), nativeBrowserReportTail(output.Bytes()))
 	}
 	body, err := os.ReadFile(filepath.Join(f.codex.base.Root, "native-terminal-skills.json"))
-	var report struct {
+	type terminalReport struct {
 		Status                      string   `json:"status"`
 		SelectedSkills              []string `json:"selected_skills"`
 		SelectedTargets             []string `json:"selected_targets"`
@@ -291,12 +291,25 @@ func nativeTerminalProjectSkillsInstallMode(t *testing.T, f *browserProjectFixtu
 		ProgressObserved            bool     `json:"progress_observed"`
 		VerifiedResult              bool     `json:"verified_result"`
 		ClosureVerified             bool     `json:"closure_verified"`
+		DeclineVerified             bool     `json:"decline_verified"`
 	}
+	var report terminalReport
 	if err != nil || len(body) > 1<<20 || json.Unmarshal(body, &report) != nil || report.Status != "passed" ||
 		!reflect.DeepEqual(report.SelectedSkills, []string{"docx", "frontend-design"}) ||
 		!reflect.DeepEqual(report.SelectedTargets, targets) || !reflect.DeepEqual(report.DetectedTargets, []string{"claude", "codex"}) || report.Confirmations != 1 ||
 		!report.UnchangedBeforeConfirmation || !report.ProgressObserved || !report.VerifiedResult || !report.ClosureVerified {
 		t.Fatalf("terminal/native proof did not complete its keyboard/consent/closure contract: %+v; %v", report, err)
+	}
+	if mixed {
+		body, err := os.ReadFile(filepath.Join(f.codex.base.Root, "native-terminal-skills-decline.json"))
+		var decline terminalReport
+		if err != nil || len(body) > 1<<20 || json.Unmarshal(body, &decline) != nil || decline.Status != "passed" ||
+			!reflect.DeepEqual(decline.SelectedSkills, []string{"docx", "frontend-design"}) ||
+			!reflect.DeepEqual(decline.SelectedTargets, targets) || !reflect.DeepEqual(decline.DetectedTargets, []string{"claude", "codex"}) ||
+			decline.Confirmations != 0 || decline.ProgressObserved || decline.VerifiedResult ||
+			!decline.DeclineVerified || !decline.UnchangedBeforeConfirmation || !decline.ClosureVerified {
+			t.Fatalf("mixed terminal/native proof did not verify a mutation-free keyboard refusal: %+v; %v", decline, err)
+		}
 	}
 }
 
