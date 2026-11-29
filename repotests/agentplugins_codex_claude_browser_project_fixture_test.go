@@ -36,7 +36,14 @@ type browserProjectBinding struct {
 
 func nativeAnthropicPins(t *testing.T) map[string]string {
 	t.Helper()
-	body, err := os.ReadFile(filepath.Join(os.Getenv("AGENTPLUGINS_NATIVE_BROWSER_SOURCE"), "tests", "live-install", "fixtures.json"))
+	source := os.Getenv("AGENTPLUGINS_NATIVE_PROJECT_SOURCE")
+	if source == "" {
+		source = os.Getenv("AGENTPLUGINS_NATIVE_BROWSER_SOURCE")
+	}
+	if !filepath.IsAbs(source) {
+		t.Fatal("native project source must be the absolute qualified checkout")
+	}
+	body, err := os.ReadFile(filepath.Join(source, "tests", "live-install", "fixtures.json"))
 	var fixtures struct {
 		Skills []struct {
 			Name, Repo, Ref, Folder, Source string

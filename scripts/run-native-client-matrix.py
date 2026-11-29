@@ -116,7 +116,7 @@ REQUIRED_TESTS = {
 PROJECT_TESTS = {
     # Expanded current-source matrix: also require genuine user/global raw Skill
     # E2E. Released/draft native qualification keeps its existing test set.
-    "codex": {"TestAgentpluginsCodexNativeProjectComponentsLifecycle", "TestAgentpluginsCodexNativeTrustedProjectMCP", "TestAgentpluginsCodexNativeProjectModelForeignMCP", "TestAgentpluginsCodexNativeForeignSkillCLIRefusal", "TestAgentpluginsCodexNativeRawUserSkillLifecycle", "TestAgentpluginsCodexClaudeNativeDualUserSkillLifecycle", "TestAgentpluginsCodexClaudeNativeDirectoryPluginLifecycle"},
+    "codex": {"TestAgentpluginsCodexNativeProjectComponentsLifecycle", "TestAgentpluginsCodexNativeTrustedProjectMCP", "TestAgentpluginsCodexNativeProjectModelForeignMCP", "TestAgentpluginsCodexNativeForeignSkillCLIRefusal", "TestAgentpluginsCodexNativeRawUserSkillLifecycle", "TestAgentpluginsCodexClaudeNativeDualUserSkillLifecycle", "TestAgentpluginsCodexClaudeNativeDirectoryPluginLifecycle", "TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle"},
     "claude": {"TestAgentpluginsClaudeNativeProjectPreparedLifecycle", "TestAgentpluginsClaudeNativeTrustedProjectDiscovery", "TestAgentpluginsClaudeNativeTrustedProjectMCPCall", "TestAgentpluginsClaudeNativeSecondaryProfileIsolation", "TestAgentpluginsClaudeNativeRawUserSkillLifecycle"},
     "opencode": {"TestAgentpluginsOpenCodeNativeProjectComponentsLifecycle"},
 }
@@ -651,6 +651,7 @@ def main():
         env[prefix + "_SHA256"] = client_evidence["binary_sha256"]
         env[prefix + "_VERSION"] = expected_client_version(args)
         if dual_peer is not None:
+            env["AGENTPLUGINS_NATIVE_PROJECT_SOURCE"] = str(source)
             env["AGENTPLUGINS_DUAL_CODEX_CLAUDE_NATIVE_E2E"] = "1"
             env["AGENTPLUGINS_CLAUDE_BIN"] = str(dual_peer[0])
             env["AGENTPLUGINS_CLAUDE_SHA256"] = dual_peer[1]["binary_sha256"]

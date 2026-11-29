@@ -37,7 +37,6 @@ func TestAgentpluginsCodexClaudeNativeBrowserProjectSkillsLifecycle(t *testing.T
 			nativeProjectSkillsLifecycle(t, surface.name, surface.install)
 		})
 	}
-	t.Run("terminal-mixed-foreign", nativeMixedForeignProjectSkillsLifecycle)
 }
 
 func nativeProjectSkillsLifecycle(t *testing.T, surface string, install func(*testing.T, *browserProjectFixture)) {
@@ -107,8 +106,21 @@ func nativeProjectSkillsLifecycle(t *testing.T, surface string, install func(*te
 // An independently authored Codex Skill collides with one requested name.
 // Both official client binaries are present, other targets must be absent from
 // the selector, and only Claude receives a fresh UAP-owned binding.
-func nativeMixedForeignProjectSkillsLifecycle(t *testing.T) {
-	t.Helper()
+func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) {
+	if os.Getenv("AGENTPLUGINS_CODEX_PROJECT_NATIVE_E2E") != "1" {
+		t.Skip("opt-in genuine dual-client mixed-state project proof")
+	}
+	if os.Getenv("AGENTPLUGINS_DUAL_CODEX_CLAUDE_NATIVE_E2E") != "1" {
+		t.Fatal("mixed-state project proof requires both qualified native clients")
+	}
+	nativeRequireDisposable(t)
+	surface := "cli-mixed-foreign"
+	if os.Getenv("AGENTPLUGINS_NATIVE_BROWSER_LIVE") == "1" {
+		if runtime.GOOS != "linux" {
+			t.Fatal("native keyboard proof is currently qualified only on the Linux browser lane")
+		}
+		surface = "terminal-mixed-foreign"
+	}
 	f := newBrowserProjectFixture(t)
 	base := f.codex.base
 	foreignRoot := filepath.Join(base.Project, ".agents", "skills")
@@ -117,7 +129,7 @@ func nativeMixedForeignProjectSkillsLifecycle(t *testing.T) {
 	before := nativeTreeDigest(t, foreignRoot)
 	foreignWanted := map[string]bool{"docx/codex": true}
 	evidence := map[string]any{
-		"status": "failed", "scope": "project", "surface": "terminal-mixed-foreign",
+		"status": "failed", "scope": "project", "surface": surface, "os": runtime.GOOS, "arch": runtime.GOARCH,
 		"source_identity": nativeBrowserProjectIdentity(t), "source": nativeAnthropicSource,
 		"installer_sha256": nativeSHA(t, f.codex.installer), "codex_sha256": nativeSHA(t, f.codex.client),
 		"claude_sha256": nativeSHA(t, f.claude.client), "codex_version": os.Getenv("AGENTPLUGINS_CODEX_VERSION"),
@@ -156,7 +168,16 @@ func nativeMixedForeignProjectSkillsLifecycle(t *testing.T) {
 	requireForeign()
 	evidence["typed_collision_refusal"] = true
 
-	nativeTerminalProjectSkillsInstallMode(t, f, true)
+	if surface == "terminal-mixed-foreign" {
+		nativeTerminalProjectSkillsInstallMode(t, f, true)
+	} else {
+		result, err := commandsRunInstaller(t, base.Root, base.Project, f.env, f.codex.installer, "mixed-selected-install",
+			"skills", "add", nativeAnthropicSource, "--skill", "docx", "--skill", "frontend-design", "--target", "claude",
+			"--scope", "project", "--project-root", base.Project, "--no-ui", "--yes")
+		if err != nil || result["status"] != "succeeded" || result["readiness"] != "ready" {
+			t.Fatalf("mixed-state fresh target installation is not ready: %v %+v", err, result)
+		}
+	}
 	wanted := map[string]bool{"docx/claude": true, "frontend-design/claude": true}
 	original := f.state(t, wanted)
 	f.trust(t, true)

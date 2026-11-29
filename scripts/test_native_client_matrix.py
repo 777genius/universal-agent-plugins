@@ -193,6 +193,12 @@ class NativeMatrixTests(unittest.TestCase):
         self.assertNotIn("TestAgentpluginsCodexNativeProjectComponentsLifecycle", released.CLIENT_TESTS["codex"])
         self.assertNotIn("TestAgentpluginsCodexNativeTrustedProjectMCP", released.CLIENT_TESTS["codex"])
         self.assertNotIn("TestAgentpluginsCodexNativeProjectModelForeignMCP", released.CLIENT_TESTS["codex"])
+        mixed = "TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle"
+        self.assertIn(mixed, required)
+        self.assertNotIn(mixed, released.CLIENT_TESTS["codex"])
+        for client in ("claude", "opencode"):
+            _, other = matrix.select_native_tests(client, project_components=True)
+            self.assertNotIn(mixed, other)
 
     def test_source_project_proof_selects_exact_required_claude_tests(self):
         pattern, required = matrix.select_native_tests("claude", project_components=True)
