@@ -316,3 +316,136 @@ jobs:
           path: ${{ runner.temp }}/full-proof/
           if-no-files-found: warn
           retention-days: 14
+
+  # Current checkout, not the separately qualified published npm release.
+  # Six cells complement the retained Linux full30 audit with a bounded
+  # plugin + Skill lifecycle on each actual Windows/macOS host.
+  cross-platform-native:
+    needs: changes
+    name: Current source native ${{ matrix.target }} / ${{ matrix.os }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        os: [macos-15, windows-2025]
+        target: [gemini, copilot, cline]
+    env:
+      TARGET: ${{ matrix.target }}
+      CLINE_NO_AUTO_UPDATE: '1'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.0.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+      - name: Require actual native Gemini custody contracts
+        if: matrix.target == 'gemini'
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m unittest scripts.test_gemini_windows_runtime_audit -v
+          else
+            python -m unittest scripts.test_live_install_audit_env.GeminiEmptySessionRuntimeContracts -v
+          fi
+      - name: Build checked-out source CLI with signed Registry eligibility
+        id: source-build
+        shell: bash
+        run: |
+          suffix=''
+          if [[ "$RUNNER_OS" == Windows ]]; then suffix='.exe'; fi
+          go build -trimpath -ldflags='-X main.version=0.1.115' -o "$RUNNER_TEMP/agentplugins-source$suffix" ./cli/cmd/agentplugins
+      - name: Install pinned genuine native client without credentials
+        id: native-install
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$TARGET" in
+            gemini) npm install --global @google/gemini-cli@0.66.0 ;;
+            copilot) npm install --global @github/copilot@1.0.105 ;;
+            cline) npm install --global cline@3.0.74 ;;
+            *) exit 2 ;;
+          esac
+      - name: Prove real plugin and Skill lifecycle independently on this host
+        if: ${{ !cancelled() && steps.source-build.outcome == 'success' }}
+        shell: bash
+        env:
+          AUDIT_VENDOR_OUTCOME: ${{ steps.native-install.outcome }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, platform, re, subprocess, sys
+          from pathlib import Path
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(message)
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          expected_platform = {"macOS": "darwin", "Windows": "win32"}[os.environ["RUNNER_OS"]]
+          require(sys.platform == expected_platform and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted",
+                  "This proof requires the actual GitHub-hosted platform")
+          head, tree = git("rev-parse", "HEAD"), git("rev-parse", "HEAD^{tree}")
+          require(head == os.environ["GITHUB_SHA"] and not git("status", "--porcelain"),
+                  "Audit must use the exact unmodified checkout")
+          target = os.environ["TARGET"]
+          pin = {"gemini": "0.66.0", "copilot": "1.0.105", "cline": "3.0.74"}[target]
+          temp = Path(os.environ["RUNNER_TEMP"])
+          cli = temp / ("agentplugins-source.exe" if sys.platform == "win32" else "agentplugins-source")
+          proof = temp / "cross-platform-proof"
+          proof.mkdir()
+          digest = hashlib.sha256(cli.read_bytes()).hexdigest()
+          fixture_digest = hashlib.sha256(Path("tests/live-install/fixtures.json").read_bytes()).hexdigest()
+          (proof / "source.json").write_text(json.dumps({
+              "github_sha": head, "source_tree": tree, "pr_head_sha": os.environ.get("AUDIT_PR_HEAD_SHA"),
+              "cli_sha256": digest, "fixture_sha256": fixture_digest, "platform": sys.platform,
+              "architecture": platform.machine(), "target": target, "client_version_pin": pin,
+          }, indent=2), encoding="utf-8")
+          failures = []
+          for kind in ("plugin", "skill"):
+              result = subprocess.run([sys.executable, "scripts/live-install-audit.py",
+                                       "--cli", str(cli), "--target", target, "--kind", kind,
+                                       "--limit", "1", "--report-dir", str(proof)], check=False)
+              if result.returncode:
+                  failures.append(f"{kind}: audit exit {result.returncode}")
+                  continue
+              report = json.loads((proof / f"{target}-{kind}.json").read_text(encoding="utf-8"))
+              version = report.get("client_version", {})
+              observed = version.get("value", "")
+              pin_matches = (observed == pin if target == "cline" else
+                             re.search(r"(?<![0-9.])" + re.escape(pin) + r"(?![0-9.\w+-])", observed) is not None)
+              rows = report.get("results", [])
+              if not (report.get("github_sha") == head and report.get("platform") == sys.platform
+                      and report.get("fixture_sha256") == fixture_digest
+                      and report.get("target") == target and report.get("kind") == kind
+                      and report.get("cli_version") == {"status": "reported", "value": "agentplugins 0.1.115", "exit_code": 0}
+                      and version.get("status") == "reported" and version.get("exit_code") == 0 and pin_matches
+                      and report.get("cases_attempted") == 1 and report.get("passed") == 1 and len(rows) == 1
+                      and rows[0].get("status") == "passed"
+                      and all(rows[0].get(key) is True for key in
+                              ("repeat_verified", "removal_verified", "sentinels_preserved"))):
+                  failures.append(f"{kind}: exact native lifecycle evidence not qualified")
+          require(not failures, "; ".join(failures))
+          PY
+      - name: Preserve current-source native outcomes even on failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.0
+        with:
+          name: live-install-cross-platform-${{ matrix.target }}-${{ matrix.os }}
+          path: ${{ runner.temp }}/cross-platform-proof/
+          if-no-files-found: warn
+          retention-days: 14

@@ -639,6 +639,25 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         self.assertTrue(self.expression(condition, result="failure", draft=True, action="labeled",
                                         label="ci:full", labels=("ci:full",)))
 
+    def test_current_source_cross_platform_native_lifecycle_is_tier_gated(self):
+        body = self.job("live-install-audit.yml", "cross-platform-native")
+        pilot = self.job("live-install-audit.yml", "native-pilot")
+        self.assertEqual(re.search(r"(?m)^    if: (.+)$", body)[1],
+                         re.search(r"(?m)^    if: (.+)$", pilot)[1])
+        self.assertIn("os: [macos-15, windows-2025]", body)
+        self.assertIn("target: [gemini, copilot, cline]", body)
+        self.assertIn("runs-on: ${{ matrix.os }}", body)
+        for pin in ("@google/gemini-cli@0.66.0", "@github/copilot@1.0.105", "cline@3.0.74"):
+            self.assertIn("npm install --global " + pin, body)
+        self.assertIn("go build -trimpath -ldflags='-X main.version=0.1.115'", body)
+        self.assertIn('for kind in ("plugin", "skill"):', body)
+        self.assertIn('report.get("passed") == 1', body)
+        self.assertIn('rows[0].get("status") == "passed"', body)
+        self.assertIn('("repeat_verified", "removal_verified", "sentinels_preserved")', body)
+        self.assertIn("AUDIT_VENDOR_OUTCOME: ${{ steps.native-install.outcome }}", body)
+        self.assertNotIn("continue-on-error:", body)
+        self.assertIn("if: always()", body)
+
     def test_opencode_v2_admission_preserves_selection_and_failure_fallback(self):
         body = self.job("agentplugins-native-clients.yml", "opencode-v2-project")
         condition = re.search(r"(?m)^    if: (.+)$", body)[1]
