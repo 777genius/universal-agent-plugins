@@ -101,6 +101,23 @@ class NativeSkillsProgressTests(unittest.TestCase):
         self.assertEqual(frames, [frames[0]] * len(layouts))
         self.assertEqual(offsets, [len(before + ACKNOWLEDGED + QUEUED + PROGRESS) - 1] * len(layouts))
 
+    def test_single_selected_agent_requires_its_own_progress_after_consent(self):
+        queued = "\r\x1b[2K  Claude Code  · 0/2 queued\r\n".encode()
+        active = "\r\x1b[1A\r\x1b[2K  Claude Code  ● 0/2 preparing\r\n".encode()
+        transcript = ACKNOWLEDGED + queued + active
+        for chunks in ([transcript], [ACKNOWLEDGED, queued, active],
+                       [bytes([value]) for value in transcript]):
+            with self.subTest(reads=len(chunks)):
+                session = StreamSession(b"", chunks)
+                self.assertEqual(n.wait_install_progress(session, 0, ("claude",)), len(transcript))
+                self.assertIn("Claude Code", session.frames["install-progress"])
+                self.assertNotIn("OpenAI Codex", session.frames["install-progress"])
+        foreign = "\r\x1b[2K  OpenAI Codex  ● 0/2 preparing\r\n".encode()
+        session = StreamSession(b"", [ACKNOWLEDGED + foreign + active])
+        with self.assertRaisesRegex(AssertionError, "unselected agent"):
+            n.wait_install_progress(session, 0, ("claude",))
+        self.assertNotIn("install-progress", session.frames)
+
     def test_completion_before_progress_or_without_progress_is_rejected(self):
         for transcript in (VERIFIED + PROGRESS, QUEUED + FINISHED + VERIFIED):
             with self.subTest(transcript=transcript):
@@ -183,6 +200,33 @@ class NativeSkillsScreenControls(unittest.TestCase):
                 root.write_text("not a Skill directory")
                 with self.assertRaisesRegex(AssertionError, "not a directory"):
                     n.hashes(root)
+
+    def test_mixed_keyboard_selection_keeps_only_fresh_target(self):
+        full = "Choose targets enter submit\n[•] Claude Code (claude)\n[•] OpenAI Codex (codex)"
+        views = iter((full, full.replace("[•] Claude", "[ ] Claude"), full,
+                      full.replace("[•] OpenAI", "[ ] OpenAI")))
+
+        def wait(_session, _label, predicate):
+            view = next(views)
+            n.check(predicate(view), "selection predicate refused")
+            return view
+
+        with patch.object(n, "wait_screen", side_effect=wait), patch.object(n, "key") as keys:
+            session = object()
+            self.assertEqual(n.choose_targets(session, ("claude",)), ["claude", "codex"])
+            self.assertEqual([call.args[1] for call in keys.call_args_list],
+                             [b" ", b" ", b"\x1b[B", b" ", b"\r"])
+
+    def test_single_agent_result_rejects_unselected_or_missing_bindings(self):
+        good = ("Skills installation succeeded\nClaude Code\n"
+                "  ✓ docx — installed\n  ✓ frontend-design — installed\n"
+                "Skills installation verified.\n")
+        n.verified_result(good.encode(), ("claude",))
+        for bad in (good.replace("Claude Code", "OpenAI Codex"),
+                    good.replace("  ✓ frontend-design — installed\n", ""),
+                    good.replace("Skills installation verified.", "setup required")):
+            with self.subTest(result=bad), self.assertRaises(AssertionError):
+                n.verified_result(bad.encode(), ("claude",))
 
     def test_expanded_review_requires_a_destination_inside_the_selected_project(self):
         project = Path("/private/fixture/project")

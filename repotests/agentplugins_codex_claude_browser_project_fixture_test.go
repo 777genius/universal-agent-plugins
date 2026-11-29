@@ -296,9 +296,15 @@ func (f *browserProjectFixture) trust(t *testing.T, expected bool) {
 
 func browserProjectReadyResult(t *testing.T, result map[string]any, runErr error) {
 	t.Helper()
+	browserProjectReadyResultFor(t, result, runErr,
+		map[string]bool{"docx/codex": true, "docx/claude": true, "frontend-design/codex": true, "frontend-design/claude": true})
+}
+
+func browserProjectReadyResultFor(t *testing.T, result map[string]any, runErr error, wanted map[string]bool) {
+	t.Helper()
 	items, ok := result["items"].([]any)
-	if runErr != nil || result["status"] != "succeeded" || result["readiness"] != "ready" || !ok || len(items) != 4 {
-		t.Fatalf("same four-binding raw Skill batch is not ready: %v %+v", runErr, result)
+	if runErr != nil || result["status"] != "succeeded" || result["readiness"] != "ready" || !ok || len(items) != len(wanted) {
+		t.Fatalf("same raw Skill batch is not ready: %v %+v", runErr, result)
 	}
 	seen := map[string]bool{}
 	for _, raw := range items {
@@ -306,7 +312,7 @@ func browserProjectReadyResult(t *testing.T, result map[string]any, runErr error
 		name, _ := item["alias"].(string)
 		client, _ := item["targetId"].(string)
 		key := name + "/" + client
-		if !ok || seen[key] || (name != "docx" && name != "frontend-design") || (client != "codex" && client != "claude") || item["status"] != "unchanged" {
+		if !ok || seen[key] || !wanted[key] || item["status"] != "unchanged" {
 			t.Fatalf("unexpected repeated Skill item: %+v", item)
 		}
 		seen[key] = true

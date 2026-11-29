@@ -17,6 +17,7 @@ from harness import Session, Screen, check, clean, hashes as directory_hashes
 
 SKILLS = ("docx", "frontend-design")
 TARGETS = ("claude", "codex")
+TARGET_LABELS = {"claude": "Claude Code", "codex": "OpenAI Codex"}
 LIMIT = 1 << 20
 CONFIRMED = "Skills installation confirmed."
 
@@ -91,8 +92,10 @@ def wait_screen(session, label, predicate):
                          "; last rendered screen=" + failure_screen(session))
 
 
-def wait_install_progress(session, after):
-    # groupProgressBoard writes two newline-terminated agent rows per frame.
+def wait_install_progress(session, after, targets=TARGETS):
+    labels = {TARGET_LABELS[target] for target in targets}
+    check(bool(labels), "progress requires selected targets")
+    # groupProgressBoard writes one newline-terminated row per selected agent.
     # Inspect those boundaries in byte order, even when several frames and the
     # final result arrive in one PTY read. The CLI acknowledgment, not when a
     # read happened, separates confirmation from previously queued output.
@@ -111,7 +114,7 @@ def wait_install_progress(session, after):
             end += 1
             rendered.feed(raw[rendered_to:end].replace(b"\x1bM", b"\x1b[1A"))
             chunk = raw[offset:end]
-            if b"\x1b[2A" in chunk:  # Start of the next live two-row board.
+            if f"\x1b[{len(labels)}A".encode() in chunk:  # Start of the next live board.
                 rows.clear()
             line = clean(chunk).strip()
             offset = rendered_to = end
@@ -128,15 +131,16 @@ def wait_install_progress(session, after):
                 rows.clear()
                 continue
             check(acknowledged, "terminal progress before CLI confirmation acknowledgment")
+            check(row[1] in labels, "progress for an unselected agent")
             if row[1] in rows:
                 rows.clear()
             rows[row[1]] = line
-            if len(rows) != 2:
+            if set(rows) != labels:
                 continue
             active = re.search(r"\b[01]/2 (preparing|installing)\b", "\n".join(rows.values()))
             rows.clear()
             view = rendered.snapshot()
-            if active and "Claude Code" in view and "OpenAI Codex" in view and \
+            if active and all(label in view for label in labels) and \
                     re.search(r"\b[01]/2 (preparing|installing)\b", view) is not None and \
                     "Skills installation verified." not in view:
                 latest = session.screen
@@ -186,23 +190,31 @@ def choose_skills(session):
     key(session, b"\r")
 
 
-def choose_targets(session):
+def choose_targets(session, selected=TARGETS):
+    check(bool(selected) and set(selected) <= set(TARGETS), "invalid native selection")
     view = wait_screen(session, "target-menu",
                        lambda v: "Choose targets" in v and "enter submit" in v and len(target_rows(v)) == 2)
     rows = target_rows(view)
     check(sorted(rows) == [("•", target) for target in TARGETS], "unexpected native target defaults")
-    # Exercise the ordinary target toggles without changing the final selection.
+    # Prove the detected choices exactly; unavailable agents must not be selectable.
+    expected = list(rows)
     for index, (_, target) in enumerate(rows):
         key(session, b" ")
-        wait_screen(session, target + "-off", lambda v: (" ", target) in target_rows(v))
-        key(session, b" ")
-        wait_screen(session, target + "-on", lambda v: target_rows(v) == rows)
+        expected[index] = (" ", target)
+        wait_screen(session, target + "-off", lambda v: target_rows(v) == expected)
+        if target in selected:
+            key(session, b" ")
+            expected[index] = ("•", target)
+            wait_screen(session, target + "-on", lambda v: target_rows(v) == expected)
         if index + 1 < len(rows):
             key(session, b"\x1b[B")
+    check({target for mark, target in expected if mark == "•"} == set(selected),
+          "wrong final keyboard target selection")
     key(session, b"\r")
+    return sorted(target for _, target in rows)
 
 
-def unchanged_before_confirmation(root, project, env, before):
+def unchanged_before_confirmation(root, project, env, before, foreign_codex=False):
     baseline = json.loads((root / "native-project-baseline.json").read_text())
     profile = json.loads((Path(env["CLAUDE_CONFIG_DIR"]) / ".claude.json").read_text())
     check(profile["projects"].get(str(project), {}).get("hasTrustDialogAccepted") is not True,
@@ -217,7 +229,12 @@ def unchanged_before_confirmation(root, project, env, before):
     for directory, expected in before.items():
         check(hashes(Path(directory)) == expected, "native Skill directory changed before confirmation: " + directory)
     absent = [project / "uap.toml", project / "uap.lock", project / ".uap/state-v2.json"]
-    absent += [project / ".agents/skills" / name for name in SKILLS]
+    absent += [project / ".agents/skills" / name for name in SKILLS
+               if not (foreign_codex and name == "docx")]
+    if foreign_codex:
+        foreign = project / ".agents/skills/docx/SKILL.md"
+        check(stat.S_ISREG(foreign.lstat().st_mode) and not foreign.parent.is_symlink(),
+              "mixed-state fixture lacks the real external Skill")
     for path in absent:
         check(not os.path.lexists(path), "selected installation changed before confirmation: " + str(path))
     return {"absent": [str(path) for path in absent],
@@ -226,9 +243,10 @@ def unchanged_before_confirmation(root, project, env, before):
             "claude_project_settings_unchanged": True, "native_skill_directories": before}
 
 
-def confirm_review(session, project):
+def confirm_review(session, project, targets=TARGETS):
     view = wait_screen(session, "review-summary", lambda v: "Install these Skills?" in v and "d show paths" in v)
-    check("2Skills·2agents·4bindings" in compact(view), "review lost the selected binding count")
+    check(f"2Skills·{len(targets)}agents·{2 * len(targets)}bindings" in compact(view),
+          "review lost the selected binding count")
     for name in SKILLS:
         check("install" + name in compact(view), "review omitted selected Skill " + name)
     key(session, b"\x1b[F")  # End: read the persistence warning at the end of the summary.
@@ -241,16 +259,17 @@ def confirm_review(session, project):
                 re.search(destination, compact(v)) is not None)
 
 
-def verified_result(raw):
+def verified_result(raw, targets=TARGETS):
     text = clean(raw)
     marker = "Skills installation succeeded"
     check(marker in text, "terminal installation did not succeed")
     result = text[text.rfind(marker):]
     check("Skills installation verified." in result, "terminal installation did not report native readiness")
-    check("Claude Code" in result and "OpenAI Codex" in result, "terminal result omitted a selected agent")
+    for target, label in TARGET_LABELS.items():
+        check((label in result) == (target in targets), "terminal result has wrong agent: " + label)
     for name in SKILLS:
-        check(len(re.findall(r"(?m)^\s*✓ " + re.escape(name) + r" — installed\s*$", result)) == 2,
-              "terminal result did not install both copies of " + name)
+        check(len(re.findall(r"(?m)^\s*✓ " + re.escape(name) + r" — installed\s*$", result)) == len(targets),
+              "terminal result did not install every selected copy of " + name)
     for refused in ("setup required", "not verified", "Next steps:", "sign-in required"):
         check(refused not in result, "terminal result still requires action: " + refused)
 
@@ -322,6 +341,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("installer", "root", "project", "source"):
         parser.add_argument("--" + name, required=True)
+    parser.add_argument("--mixed-foreign-codex", action="store_true")
     args = parser.parse_args()
     check(sys.platform == "linux", "native Skills keyboard proof is Linux only")
     for name, expected in (("AGENTPLUGINS_NATIVE_DISPOSABLE_HOSTED", "1"),
@@ -329,11 +349,13 @@ def main():
         check(os.environ.get(name) == expected, "native Skills keyboard proof requires its hosted opt-in")
     root, project, installer = (Path(value).resolve(strict=True) for value in (args.root, args.project, args.installer))
     check(project.parent == root and installer.is_file(), "inexact native Skills fixture")
+    mixed = getattr(args, "mixed_foreign_codex", False)
+    selected = ("claude",) if mixed else TARGETS
     evidence = root / "terminal-ui"
     evidence.mkdir(mode=0o700)
     argv = arguments(installer, project, args.source)
     report = {"schema_version": 1, "status": "failed", "argv": argv, "source": args.source,
-              "selected_skills": list(SKILLS), "selected_targets": list(TARGETS), "confirmations": 0,
+              "selected_skills": list(SKILLS), "selected_targets": list(selected), "confirmations": 0,
               "unchanged_before_confirmation": False, "progress_observed": False,
               "verified_result": False, "phase": "selection"}
     before = {str(project / directory): hashes(project / directory)
@@ -348,19 +370,23 @@ def main():
     signal.signal(signal.SIGINT, interrupt)
     try:
         choose_skills(session)
-        choose_targets(session)
+        report["detected_targets"] = choose_targets(session, selected)
         report["phase"] = "review"
-        confirm_review(session, project)
-        report["preconfirmation"] = unchanged_before_confirmation(root, project, os.environ, before)
+        confirm_review(session, project, selected)
+        report["preconfirmation"] = unchanged_before_confirmation(root, project, os.environ, before,
+                                                               foreign_codex=mixed)
         report["unchanged_before_confirmation"] = True
         confirmed_at = len(session.raw)
         key(session, b"\r")
         report["confirmations"], report["phase"] = 1, "install"
-        progress_at = wait_install_progress(session, confirmed_at)
+        progress_at = wait_install_progress(session, confirmed_at, selected)
         report["progress_observed"] = True
         session.wait(r"Skills installation verified\.", "complete", after=progress_at)
         session.finish(0)
-        verified_result(session.raw)
+        verified_result(session.raw, selected)
+        if mixed:
+            check(hashes(project / ".agents/skills") == before[str(project / ".agents/skills")],
+                  "unselected foreign Codex Skill tree changed during Claude installation")
         screen(session)
         session.frame("verified-result")
         report["verified_result"], report["phase"] = True, "complete"

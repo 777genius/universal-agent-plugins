@@ -37,6 +37,7 @@ func TestAgentpluginsCodexClaudeNativeBrowserProjectSkillsLifecycle(t *testing.T
 			nativeProjectSkillsLifecycle(t, surface.name, surface.install)
 		})
 	}
+	t.Run("terminal-mixed-foreign", nativeMixedForeignProjectSkillsLifecycle)
 }
 
 func nativeProjectSkillsLifecycle(t *testing.T, surface string, install func(*testing.T, *browserProjectFixture)) {
@@ -103,6 +104,94 @@ func nativeProjectSkillsLifecycle(t *testing.T, surface string, install func(*te
 	evidence["status"], evidence["final_bindings"], evidence["foreign_preserved"] = "passed", 0, true
 }
 
+// An independently authored Codex Skill collides with one requested name.
+// Both official client binaries are present, other targets must be absent from
+// the selector, and only Claude receives a fresh UAP-owned binding.
+func nativeMixedForeignProjectSkillsLifecycle(t *testing.T) {
+	t.Helper()
+	f := newBrowserProjectFixture(t)
+	base := f.codex.base
+	foreignRoot := filepath.Join(base.Project, ".agents", "skills")
+	foreign := filepath.Join(foreignRoot, "docx", "SKILL.md")
+	f.codex.foreign(t, foreign, "---\nname: docx\ndescription: Independently installed inert Skill\n---\nPreserve this external Skill.\n")
+	before := nativeTreeDigest(t, foreignRoot)
+	foreignWanted := map[string]bool{"docx/codex": true}
+	evidence := map[string]any{
+		"status": "failed", "scope": "project", "surface": "terminal-mixed-foreign",
+		"source_identity": nativeBrowserProjectIdentity(t), "source": nativeAnthropicSource,
+		"installer_sha256": nativeSHA(t, f.codex.installer), "codex_sha256": nativeSHA(t, f.codex.client),
+		"claude_sha256": nativeSHA(t, f.claude.client), "codex_version": os.Getenv("AGENTPLUGINS_CODEX_VERSION"),
+		"claude_version": os.Getenv("AGENTPLUGINS_CLAUDE_VERSION"), "model_request": false,
+	}
+	defer func() { nativeJSON(t, filepath.Join(base.Root, "native-project-example-evidence.json"), evidence) }()
+	f.trust(t, false)
+	f.codexInventory(t, "mixed-foreign-before", foreignWanted)
+	evidence["external_native_discovery"] = true
+
+	// First prove that UAP refuses the requested collision rather than adopting
+	// or rewriting the independently installed Skill.
+	result, err := commandsRunInstaller(t, base.Root, base.Project, f.env, f.codex.installer, "mixed-collision-refusal",
+		"skills", "add", nativeAnthropicSource, "--skill", "docx", "--target", "codex",
+		"--scope", "project", "--project-root", base.Project, "--no-ui", "--yes")
+	exit, ok := err.(*exec.ExitError)
+	message, _ := result["message"].(string)
+	if !ok || exit.ExitCode() != 1 || result["code"] != "FOREIGN_DESTINATION" ||
+		!strings.Contains(message, ".agents/skills/docx/SKILL.md") ||
+		strings.Contains(message, base.Project) || strings.Contains(message, base.Home) {
+		t.Fatalf("expected typed, project-relative collision refusal, got %v %+v", err, result)
+	}
+	for _, relative := range []string{"uap.toml", "uap.lock", filepath.Join(".uap", "state-v2.json")} {
+		if _, err := os.Lstat(filepath.Join(base.Project, relative)); !os.IsNotExist(err) {
+			t.Fatalf("collision created managed state at %s: %v", relative, err)
+		}
+	}
+	requireForeign := func() {
+		t.Helper()
+		if nativeTreeDigest(t, foreignRoot) != before {
+			t.Fatal("unselected external Codex Skill tree changed")
+		}
+		f.codex.requireForeign(t)
+		f.claude.requireForeign(t)
+	}
+	requireForeign()
+	evidence["typed_collision_refusal"] = true
+
+	nativeTerminalProjectSkillsInstallMode(t, f, true)
+	wanted := map[string]bool{"docx/claude": true, "frontend-design/claude": true}
+	original := f.state(t, wanted)
+	f.trust(t, true)
+	f.codexInventory(t, "mixed-installed", foreignWanted)
+	f.claudeInventory(t, "mixed-installed", original, true)
+	requireForeign()
+	evidence["installed_bindings"] = len(original)
+
+	stateBefore := nativeSHA(t, filepath.Join(base.Project, ".uap", "state-v2.json"))
+	owned := browserProjectTrees(t, original)
+	result, err = commandsRunInstaller(t, base.Root, base.Project, f.env, f.codex.installer, "mixed-repeat",
+		"skills", "add", nativeAnthropicSource, "--skill", "docx", "--skill", "frontend-design", "--target", "claude",
+		"--scope", "project", "--project-root", base.Project, "--no-ui", "--yes")
+	browserProjectReadyResultFor(t, result, err, wanted)
+	repeated := f.state(t, wanted)
+	if nativeSHA(t, filepath.Join(base.Project, ".uap", "state-v2.json")) != stateBefore ||
+		!reflect.DeepEqual(original, repeated) || !maps.Equal(owned, browserProjectTrees(t, repeated)) {
+		t.Fatal("mixed replay changed saved receipts or owned Skill payloads")
+	}
+	requireForeign()
+	f.codexInventory(t, "mixed-repeated", foreignWanted)
+	f.claudeInventory(t, "mixed-repeated", original, true)
+	evidence["repeat_readiness"] = "ready"
+
+	for _, key := range []string{"docx/claude", "frontend-design/claude"} {
+		f.remove(t, "mixed-remove-"+strings.ReplaceAll(key, "/", "-"), original[key])
+		requireForeign()
+	}
+	f.state(t, map[string]bool{})
+	f.codexInventory(t, "mixed-removed", foreignWanted)
+	f.claudeInventory(t, "mixed-removed", original, false)
+	f.trust(t, true)
+	evidence["status"], evidence["final_bindings"], evidence["foreign_preserved"] = "passed", 0, true
+}
+
 const nativeTerminalDriverLogLimit = 1 << 20
 
 type nativeTerminalDriverOutput struct {
@@ -135,6 +224,11 @@ func nativeTerminalDriverCommand(ctx context.Context, executable string, args ..
 
 func nativeTerminalProjectSkillsInstall(t *testing.T, f *browserProjectFixture) {
 	t.Helper()
+	nativeTerminalProjectSkillsInstallMode(t, f, false)
+}
+
+func nativeTerminalProjectSkillsInstallMode(t *testing.T, f *browserProjectFixture, mixed bool) {
+	t.Helper()
 	python := nativeBinary(t, "AGENTPLUGINS_NATIVE_BROWSER_PYTHON")
 	source := os.Getenv("AGENTPLUGINS_NATIVE_BROWSER_SOURCE")
 	driver := filepath.Join(source, "scripts", "terminal-ui", "native_skills.py")
@@ -143,8 +237,14 @@ func nativeTerminalProjectSkillsInstall(t *testing.T, f *browserProjectFixture) 
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Minute)
 	defer cancel()
-	command := nativeTerminalDriverCommand(ctx, python, driver, "--installer", f.codex.installer,
-		"--root", f.codex.base.Root, "--project", f.codex.base.Project, "--source", nativeAnthropicSource)
+	args := []string{driver, "--installer", f.codex.installer,
+		"--root", f.codex.base.Root, "--project", f.codex.base.Project, "--source", nativeAnthropicSource}
+	targets := []string{"claude", "codex"}
+	if mixed {
+		args = append(args, "--mixed-foreign-codex")
+		targets = []string{"claude"}
+	}
+	command := nativeTerminalDriverCommand(ctx, python, args...)
 	command.Dir = source
 	command.Env = append(append([]string(nil), f.env...), "TERM=xterm-256color", "CI=1",
 		"AGENTPLUGINS_NATIVE_DISPOSABLE_HOSTED=1", "GITHUB_ACTIONS=true", "RUNNER_ENVIRONMENT=github-hosted")
@@ -163,6 +263,7 @@ func nativeTerminalProjectSkillsInstall(t *testing.T, f *browserProjectFixture) 
 		Status                      string   `json:"status"`
 		SelectedSkills              []string `json:"selected_skills"`
 		SelectedTargets             []string `json:"selected_targets"`
+		DetectedTargets             []string `json:"detected_targets"`
 		Confirmations               int      `json:"confirmations"`
 		UnchangedBeforeConfirmation bool     `json:"unchanged_before_confirmation"`
 		ProgressObserved            bool     `json:"progress_observed"`
@@ -171,7 +272,7 @@ func nativeTerminalProjectSkillsInstall(t *testing.T, f *browserProjectFixture) 
 	}
 	if err != nil || len(body) > 1<<20 || json.Unmarshal(body, &report) != nil || report.Status != "passed" ||
 		!reflect.DeepEqual(report.SelectedSkills, []string{"docx", "frontend-design"}) ||
-		!reflect.DeepEqual(report.SelectedTargets, []string{"claude", "codex"}) || report.Confirmations != 1 ||
+		!reflect.DeepEqual(report.SelectedTargets, targets) || !reflect.DeepEqual(report.DetectedTargets, []string{"claude", "codex"}) || report.Confirmations != 1 ||
 		!report.UnchangedBeforeConfirmation || !report.ProgressObserved || !report.VerifiedResult || !report.ClosureVerified {
 		t.Fatalf("terminal/native proof did not complete its keyboard/consent/closure contract: %+v; %v", report, err)
 	}
