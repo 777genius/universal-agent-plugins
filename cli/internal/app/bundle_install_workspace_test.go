@@ -1,6 +1,8 @@
 package app
 
 import (
+	"archive/tar"
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,6 +28,10 @@ func TestBundleReplacementWorkspaceCleanupPreservesForeignDirectory(t *testing.T
 	}
 	if err := stage.verify(); err == nil {
 		t.Fatal("substituted stage admitted for publication")
+	}
+	if root, err := stage.openExtractionRoot(); err == nil {
+		_ = root.Close()
+		t.Fatal("substituted stage admitted for extraction")
 	}
 	if err := stage.close(true); err == nil || !strings.Contains(err.Error(), "preserve workspace") {
 		t.Fatalf("expected ownership refusal, got %v", err)
@@ -92,5 +98,44 @@ func TestBundleReplacementWorkspaceCanonicalizesParentBeforeStaging(t *testing.T
 	}
 	if err := stage.verify(); err != nil {
 		t.Fatalf("retargeting the unused alias affected the original stage: %v", err)
+	}
+}
+
+func TestBundleReplacementWorkspaceExtractionRefusesForeignSymlink(t *testing.T) {
+	parent := t.TempDir()
+	stage, err := prepareBundleInstallWorkspace(filepath.Join(parent, "installed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = stage.close(true) })
+	foreign := filepath.Join(parent, "foreign")
+	if err := os.Mkdir(foreign, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(foreign, filepath.Join(stage.path, "bin")); err != nil {
+		t.Skipf("directory symlink unavailable: %v", err)
+	}
+	root, err := stage.openExtractionRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	var buffer bytes.Buffer
+	writer := tar.NewWriter(&buffer)
+	body := []byte("new")
+	if err := writer.WriteHeader(&tar.Header{Name: "bin/new", Typeflag: tar.TypeReg, Mode: 0o600, Size: int64(len(body))}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := writer.Write(body); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := extractBundleArchive(tar.NewReader(&buffer), root); err == nil {
+		t.Fatal("archive extraction escaped the held stage")
+	}
+	if _, err := os.Lstat(filepath.Join(foreign, "new")); !os.IsNotExist(err) {
+		t.Fatalf("foreign directory changed: %v", err)
 	}
 }

@@ -24,7 +24,7 @@ func installBundleArchive(archivePath, dest string, force bool) (_ string, resul
 		resultErr = errors.Join(resultErr, stage.close(cleanupStaging))
 	}()
 
-	if err := extractBundleArchiveToDir(archivePath, stage.path); err != nil {
+	if err := stage.extractArchive(archivePath); err != nil {
 		return "", err
 	}
 	if err := stage.verify(); err != nil {

@@ -122,3 +122,32 @@ func (stage *bundleInstallWorkspace) close(remove bool) error {
 	}
 	return errors.Join(err, stage.root.Close())
 }
+
+// Open the child relative to the held parent and verify the original identity.
+// All extraction writes then stay within that held child, even if renamed.
+func (stage *bundleInstallWorkspace) openExtractionRoot() (*os.Root, error) {
+	if err := stage.verify(); err != nil {
+		return nil, err
+	}
+	root, err := stage.root.OpenRoot(stage.name)
+	if err != nil {
+		return nil, err
+	}
+	current, err := bundleRootIdentity(root, ".")
+	if err != nil {
+		return nil, errors.Join(err, root.Close())
+	}
+	if !os.SameFile(stage.identity, current) {
+		return nil, errors.Join(fmt.Errorf("bundle staging identity changed before extraction"), root.Close())
+	}
+	return root, nil
+}
+
+func (stage *bundleInstallWorkspace) extractArchive(archivePath string) (resultErr error) {
+	root, err := stage.openExtractionRoot()
+	if err != nil {
+		return err
+	}
+	defer func() { resultErr = errors.Join(resultErr, root.Close()) }()
+	return extractBundleArchiveToDir(archivePath, root)
+}

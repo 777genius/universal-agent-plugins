@@ -37,7 +37,12 @@ func TestExtractBundleArchiveEntryRejectsUnsupportedType(t *testing.T) {
 
 	var buf bytes.Buffer
 	tr := tar.NewReader(&buf)
-	err := extractBundleArchiveEntry(tr, t.TempDir(), &tar.Header{Name: "demo", Typeflag: tar.TypeSymlink}, newBundleArchivePolicy())
+	root, err := os.OpenRoot(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	err = extractBundleArchiveEntry(tr, root, &tar.Header{Name: "demo", Typeflag: tar.TypeSymlink}, newBundleArchivePolicy())
 	if err == nil || !strings.Contains(err.Error(), "symlink entry") {
 		t.Fatalf("error = %v", err)
 	}
