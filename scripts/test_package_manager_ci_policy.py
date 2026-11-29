@@ -658,6 +658,89 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         self.assertNotIn("continue-on-error:", body)
         self.assertIn("if: always()", body)
 
+    def test_cross_platform_native_reports_are_independent_and_source_bound(self):
+        import hashlib
+        import platform
+        import sys
+
+        body = self.job("live-install-audit.yml", "cross-platform-native")
+        program = textwrap.dedent(body.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0])
+        fixture = Path("tests/live-install/fixtures.json")
+        fixture_bytes = (WORKFLOW.parents[2] / fixture).read_bytes()
+        fixtures = json.loads(fixture_bytes)
+        fixture_digest = hashlib.sha256(fixture_bytes).hexdigest()
+        original_read_bytes = Path.read_bytes
+
+        def read_bytes(path):
+            return fixture_bytes if path == fixture else original_read_bytes(path)
+
+        for problem in (None, "missing", "malformed", "shape", "launch", "exit", "head", "run", "architecture",
+                        "source", "index", "count", "prepared", "sentinel"):
+            with self.subTest(problem=problem), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "agentplugins-source").write_bytes(b"inert test binary")
+                env = {"RUNNER_OS": "macOS", "RUNNER_ENVIRONMENT": "github-hosted", "GITHUB_SHA": "a" * 40,
+                       "AUDIT_PR_HEAD_SHA": "b" * 40, "GITHUB_RUN_ID": "123", "TARGET": "cline", "RUNNER_TEMP": temporary}
+                attempts = []
+
+                def audit(argv, *, check):
+                    kind = argv[argv.index("--kind") + 1]
+                    attempts.append(kind)
+                    path = Path(argv[argv.index("--report-dir") + 1]) / f"cline-{kind}.json"
+                    cases = fixtures["plugin_aliases"] if kind == "plugin" else fixtures["skills"]
+                    row = {"target": "cline", "kind": kind, "index": 0,
+                           "source": cases[0] if kind == "plugin" else cases[0]["source"], "status": "passed",
+                           "repeat_verified": True, "removal_verified": True, "sentinels_preserved": True}
+                    report = {"github_sha": env["GITHUB_SHA"], "pr_head_sha": env["AUDIT_PR_HEAD_SHA"],
+                              "github_run_id": env["GITHUB_RUN_ID"], "platform": "darwin",
+                              "architecture": platform.machine(), "fixture_sha256": fixture_digest,
+                              "target": "cline", "kind": kind, "fixture_count": len(cases),
+                              "cli_version": {"status": "reported", "value": "agentplugins 0.1.115", "exit_code": 0},
+                              "client_version": {"status": "reported", "value": "3.0.74", "exit_code": 0},
+                              "cases_attempted": 1, "passed": 1, "results": [row]}
+                    if kind == "plugin":
+                        if problem == "launch":
+                            raise OSError("inert launch failure")
+                        if problem == "exit":
+                            return subprocess.CompletedProcess(argv, 1)
+                        if problem == "missing":
+                            return subprocess.CompletedProcess(argv, 0)
+                        if problem == "malformed":
+                            path.write_text("{", encoding="utf-8")
+                            return subprocess.CompletedProcess(argv, 0)
+                        if problem == "shape":
+                            report["results"] = [None]
+                        elif problem == "head":
+                            report["pr_head_sha"] = "c" * 40
+                        elif problem == "run":
+                            report["github_run_id"] = "456"
+                        elif problem == "architecture":
+                            report["architecture"] = "wrong"
+                        elif problem == "source":
+                            row["source"] = "foreign"
+                        elif problem == "index":
+                            row["index"] = 1
+                        elif problem == "count":
+                            report["passed"] = True
+                        elif problem == "prepared":
+                            row["status"] = "prepared-lifecycle-passed"
+                        elif problem == "sentinel":
+                            row["sentinels_preserved"] = False
+                    path.write_text(json.dumps(report), encoding="utf-8")
+                    return subprocess.CompletedProcess(argv, 0)
+
+                with (patch.dict(os.environ, env), patch.object(sys, "platform", "darwin"),
+                      patch.object(Path, "read_bytes", read_bytes),
+                      patch("subprocess.check_output", side_effect=["a" * 40, "c" * 40, ""]),
+                      patch("subprocess.run", side_effect=audit)):
+                    if problem is None:
+                        exec(compile(program, "<native-audit-workflow>", "exec"), {})
+                    else:
+                        with self.assertRaisesRegex(SystemExit, "plugin:"):
+                            exec(compile(program, "<native-audit-workflow>", "exec"), {})
+                self.assertEqual(attempts, ["plugin", "skill"])
+                self.assertTrue((root / "cross-platform-proof/cline-skill.json").is_file())
+
     def test_opencode_v2_admission_preserves_selection_and_failure_fallback(self):
         body = self.job("agentplugins-native-clients.yml", "opencode-v2-project")
         condition = re.search(r"(?m)^    if: (.+)$", body)[1]

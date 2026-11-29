@@ -402,6 +402,9 @@ jobs:
           head, tree = git("rev-parse", "HEAD"), git("rev-parse", "HEAD^{tree}")
           require(head == os.environ["GITHUB_SHA"] and not git("status", "--porcelain"),
                   "Audit must use the exact unmodified checkout")
+          pr_head = os.environ.get("AUDIT_PR_HEAD_SHA") or None
+          run_id = os.environ["GITHUB_RUN_ID"]
+          architecture = platform.machine()
           target = os.environ["TARGET"]
           pin = {"gemini": "0.66.0", "copilot": "1.0.105", "cline": "3.0.74"}[target]
           temp = Path(os.environ["RUNNER_TEMP"])
@@ -409,35 +412,57 @@ jobs:
           proof = temp / "cross-platform-proof"
           proof.mkdir()
           digest = hashlib.sha256(cli.read_bytes()).hexdigest()
-          fixture_digest = hashlib.sha256(Path("tests/live-install/fixtures.json").read_bytes()).hexdigest()
+          fixture_bytes = Path("tests/live-install/fixtures.json").read_bytes()
+          fixture_digest = hashlib.sha256(fixture_bytes).hexdigest()
+          fixtures = json.loads(fixture_bytes)
           (proof / "source.json").write_text(json.dumps({
-              "github_sha": head, "source_tree": tree, "pr_head_sha": os.environ.get("AUDIT_PR_HEAD_SHA"),
-              "cli_sha256": digest, "fixture_sha256": fixture_digest, "platform": sys.platform,
-              "architecture": platform.machine(), "target": target, "client_version_pin": pin,
+              "github_sha": head, "source_tree": tree, "pr_head_sha": pr_head,
+              "github_run_id": run_id, "cli_sha256": digest, "fixture_sha256": fixture_digest,
+              "platform": sys.platform, "architecture": architecture, "target": target,
+              "client_version_pin": pin,
           }, indent=2), encoding="utf-8")
-          failures = []
-          for kind in ("plugin", "skill"):
-              result = subprocess.run([sys.executable, "scripts/live-install-audit.py",
-                                       "--cli", str(cli), "--target", target, "--kind", kind,
-                                       "--limit", "1", "--report-dir", str(proof)], check=False)
-              if result.returncode:
-                  failures.append(f"{kind}: audit exit {result.returncode}")
-                  continue
-              report = json.loads((proof / f"{target}-{kind}.json").read_text(encoding="utf-8"))
-              version = report.get("client_version", {})
-              observed = version.get("value", "")
-              pin_matches = (observed == pin if target == "cline" else
+
+          def qualified(report, kind):
+              if not isinstance(report, dict):
+                  return False
+              version, rows = report.get("client_version"), report.get("results")
+              if (not isinstance(version, dict) or not isinstance(rows, list)
+                      or len(rows) != 1 or not isinstance(rows[0], dict)):
+                  return False
+              observed = version.get("value")
+              pin_matches = isinstance(observed, str) and (observed == pin if target == "cline" else
                              re.search(r"(?<![0-9.])" + re.escape(pin) + r"(?![0-9.\w+-])", observed) is not None)
-              rows = report.get("results", [])
-              if not (report.get("github_sha") == head and report.get("platform") == sys.platform
-                      and report.get("fixture_sha256") == fixture_digest
+              cases = fixtures["plugin_aliases"] if kind == "plugin" else fixtures["skills"]
+              expected_source = cases[0] if kind == "plugin" else cases[0]["source"]
+              return (report.get("github_sha") == head and report.get("pr_head_sha") == pr_head
+                      and report.get("github_run_id") == run_id and report.get("platform") == sys.platform
+                      and report.get("architecture") == architecture and report.get("fixture_sha256") == fixture_digest
                       and report.get("target") == target and report.get("kind") == kind
                       and report.get("cli_version") == {"status": "reported", "value": "agentplugins 0.1.115", "exit_code": 0}
                       and version.get("status") == "reported" and version.get("exit_code") == 0 and pin_matches
-                      and report.get("cases_attempted") == 1 and report.get("passed") == 1 and len(rows) == 1
-                      and rows[0].get("status") == "passed"
+                      and report.get("fixture_count") == len(cases)
+                      and type(report.get("cases_attempted")) is int and report.get("cases_attempted") == 1
+                      and type(report.get("passed")) is int and report.get("passed") == 1
+                      and rows[0].get("kind") == kind and rows[0].get("target") == target
+                      and type(rows[0].get("index")) is int and rows[0].get("index") == 0
+                      and rows[0].get("source") == expected_source and rows[0].get("status") == "passed"
                       and all(rows[0].get(key) is True for key in
-                              ("repeat_verified", "removal_verified", "sentinels_preserved"))):
+                              ("repeat_verified", "removal_verified", "sentinels_preserved")))
+
+          failures = []
+          for kind in ("plugin", "skill"):
+              try:
+                  result = subprocess.run([sys.executable, "scripts/live-install-audit.py",
+                                           "--cli", str(cli), "--target", target, "--kind", kind,
+                                           "--limit", "1", "--report-dir", str(proof)], check=False)
+                  if result.returncode:
+                      failures.append(f"{kind}: audit exit {result.returncode}")
+                      continue
+                  report = json.loads((proof / f"{target}-{kind}.json").read_text(encoding="utf-8"))
+              except (OSError, ValueError) as exc:
+                  failures.append(f"{kind}: audit evidence unavailable ({type(exc).__name__})")
+                  continue
+              if not qualified(report, kind):
                   failures.append(f"{kind}: exact native lifecycle evidence not qualified")
           require(not failures, "; ".join(failures))
           PY
