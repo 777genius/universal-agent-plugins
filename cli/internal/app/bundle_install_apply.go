@@ -1,18 +1,26 @@
 package app
 
 import (
+	"fmt"
 	"path/filepath"
 )
 
 func installBundleArchive(archivePath, dest string, force bool) (string, error) {
 	dest = filepath.Clean(dest)
-	tmp, cleanup, err := prepareBundleInstallWorkspace(dest)
+	absolute, err := filepath.Abs(dest)
 	if err != nil {
 		return "", err
 	}
-	success := false
+	if filepath.Dir(absolute) == absolute {
+		return "", fmt.Errorf("bundle install refuses a filesystem root")
+	}
+	tmp, cleanup, err := prepareBundleInstallWorkspace(absolute)
+	if err != nil {
+		return "", err
+	}
+	cleanupStaging := true
 	defer func() {
-		if !success {
+		if cleanupStaging {
 			cleanup()
 		}
 	}()
@@ -20,9 +28,11 @@ func installBundleArchive(archivePath, dest string, force bool) (string, error) 
 	if err := extractBundleArchiveToDir(archivePath, tmp); err != nil {
 		return "", err
 	}
-	if err := replaceInstalledBundle(tmp, dest, force); err != nil {
+	retain, err := replaceInstalledBundle(tmp, absolute, force)
+	if err != nil {
+		cleanupStaging = !retain
 		return "", err
 	}
-	success = true
+	cleanupStaging = false // publication moved staging to the destination
 	return dest, nil
 }

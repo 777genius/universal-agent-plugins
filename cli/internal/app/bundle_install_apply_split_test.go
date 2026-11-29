@@ -43,14 +43,14 @@ func TestExtractBundleArchiveEntryRejectsUnsupportedType(t *testing.T) {
 	}
 }
 
-func TestRemoveInstalledBundleDestRejectsNonEmptyWithoutForce(t *testing.T) {
+func TestInspectBundleDestinationRejectsNonEmptyWithoutForce(t *testing.T) {
 	t.Parallel()
 
 	dest := t.TempDir()
 	if err := os.WriteFile(dest+"/keep.txt", []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	err := removeInstalledBundleDest(dest, true, false)
+	_, err := inspectBundleDestination(dest, false)
 	if err == nil || !strings.Contains(err.Error(), "--force") {
 		t.Fatalf("error = %v", err)
 	}
