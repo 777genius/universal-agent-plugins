@@ -647,7 +647,7 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         self.assertEqual(re.search(r"(?m)^    if: (.+)$", body)[1],
                          re.search(r"(?m)^    if: (.+)$", pilot)[1])
         self.assertIn("os: [macos-15, windows-2025]", body)
-        self.assertIn("target: [gemini, copilot, cline, qoder]", body)
+        self.assertIn("target: [gemini, copilot, cline, qoder, kimi]", body)
         self.assertIn("runs-on: ${{ matrix.os }}", body)
         bootstrap = body.split("        id: native-install\n", 1)[1].split("\n      - name:", 1)[0]
         pins = {"gemini": "@google/gemini-cli@0.66.0", "copilot": "@github/copilot@1.0.105",
@@ -658,7 +658,18 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         self.assertIn('case "$TARGET" in', bootstrap)
         self.assertIn("            *) exit 2 ;;", bootstrap)
         self.assertIn("go build -trimpath -ldflags='-X main.version=0.1.115'", body)
-        self.assertIn('kinds = ("plugin",) if target == "qoder" else ("plugin", "skill")', body)
+        self.assertIn('kinds = {"qoder": ("plugin",), "kimi": ("skill",)}.get(target, ("plugin", "skill"))', body)
+        self.assertIn('npm install --global @moonshot-ai/kimi-code@2.3.2', bootstrap)
+        self.assertIn('pathlib.Path(found).resolve() == expected', bootstrap)
+        provision = body.split("      - name: Provision SHA-pinned genuine Windows Kimi executable", 1)[1].split("      - name:", 1)[0]
+        self.assertIn("if: matrix.target == 'kimi' && runner.os == 'Windows'", provision)
+        self.assertIn('matrix["PINS"]["windows-amd64"]["kimi"]', provision)
+        self.assertIn('matrix["provision"](pin, directory, "kimi")', provision)
+        self.assertIn('GH_TOKEN:', provision)
+        self.assertNotIn('GH_TOKEN:', bootstrap)
+        events = self.workflows["live-install-audit.yml"].split("  workflow_dispatch:", 1)[0]
+        for path in ("scripts/run-native-client-matrix.py", "scripts/native_client_draft.py"):
+            self.assertIn("      - '" + path + "'\n", events)
         self.assertIn('for kind in kinds:', body)
         self.assertIn('report.get("passed") == 1', body)
         self.assertIn('rows[0].get("status") == "passed"', body)
@@ -673,7 +684,8 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         import sys
 
         body = self.job("live-install-audit.yml", "cross-platform-native")
-        program = textwrap.dedent(body.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0])
+        proof_step = body.split("      - name: Prove real plugin and Skill lifecycle independently on this host", 1)[1]
+        program = textwrap.dedent(proof_step.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0])
         fixture = Path("tests/live-install/fixtures.json")
         fixture_bytes = (WORKFLOW.parents[2] / fixture).read_bytes()
         fixtures = json.loads(fixture_bytes)
@@ -684,14 +696,31 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             return fixture_bytes if path == fixture else original_read_bytes(path)
 
         for problem in (None, "missing", "malformed", "shape", "launch", "exit", "head", "run", "architecture",
-                        "source", "index", "count", "prepared", "sentinel", "qoder", "qoder-unregistered", "qoder-remnant"):
+                        "source", "index", "count", "prepared", "sentinel", "qoder", "qoder-unregistered", "qoder-remnant",
+                        "kimi", "kimi-not-ready", "kimi-unpinned", "kimi-bytes", "kimi-wrong-pin", "kimi-ready-numeric",
+                        "kimi-windows", "kimi-windows-binary-mismatch", "kimi-windows-path-mismatch",
+                        "kimi-windows-mutated", "kimi-windows-report-path"):
             with self.subTest(problem=problem), TemporaryDirectory() as temporary:
                 root = Path(temporary)
-                (root / "agentplugins-source").write_bytes(b"inert test binary")
-                target = "qoder" if problem and problem.startswith("qoder") else "cline"
-                pin = "1.1.81" if target == "qoder" else "3.0.74"
-                env = {"RUNNER_OS": "macOS", "RUNNER_ENVIRONMENT": "github-hosted", "GITHUB_SHA": "a" * 40,
-                       "AUDIT_PR_HEAD_SHA": "b" * 40, "GITHUB_RUN_ID": "123", "TARGET": target, "RUNNER_TEMP": temporary}
+                windows = bool(problem and problem.startswith("kimi-windows"))
+                host = "win32" if windows else "darwin"
+                (root / ("agentplugins-source.exe" if windows else "agentplugins-source")).write_bytes(b"inert test binary")
+                target = next((client for client in ("qoder", "kimi") if problem and problem.startswith(client)), "cline")
+                pin = {"qoder": "1.1.81", "cline": "3.0.74", "kimi": "2.3.2"}[target]
+                env = {"RUNNER_OS": "Windows" if windows else "macOS", "RUNNER_ENVIRONMENT": "github-hosted",
+                       "GITHUB_SHA": "a" * 40, "AUDIT_PR_HEAD_SHA": "b" * 40, "GITHUB_RUN_ID": "123",
+                       "TARGET": target, "RUNNER_TEMP": temporary, "AUDIT_VENDOR_OUTCOME": "success"}
+                architecture = platform.machine()
+                binary = root.resolve() / "verified-kimi/kimi.exe"
+                if windows:
+                    binary.parent.mkdir()
+                    binary.write_bytes(b"inert Kimi fixture")
+                    (binary.parent / "provenance.json").write_text(json.dumps({
+                        "version": "@moonshot-ai/kimi-code@2.3.2",
+                        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+                    }), encoding="utf-8")
+                    if problem == "kimi-windows-binary-mismatch":
+                        binary.write_bytes(b"replaced fixture")
                 attempts = []
 
                 def audit(argv, *, check):
@@ -703,8 +732,8 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                            "source": cases[0] if kind == "plugin" else cases[0]["source"], "status": "passed",
                            "repeat_verified": True, "removal_verified": True, "sentinels_preserved": True}
                     report = {"github_sha": env["GITHUB_SHA"], "pr_head_sha": env["AUDIT_PR_HEAD_SHA"],
-                              "github_run_id": env["GITHUB_RUN_ID"], "platform": "darwin",
-                              "architecture": platform.machine(), "fixture_sha256": fixture_digest,
+                              "github_run_id": env["GITHUB_RUN_ID"], "platform": host,
+                              "architecture": architecture, "fixture_sha256": fixture_digest,
                               "target": target, "kind": kind, "fixture_count": len(cases),
                               "cli_version": {"status": "reported", "value": "agentplugins 0.1.115", "exit_code": 0},
                               "client_version": {"status": "reported", "value": pin, "exit_code": 0},
@@ -712,6 +741,20 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                     if target == "qoder":
                         row["qoder_native_after_repeat"] = {"status": "unqualified-list" if problem == "qoder-unregistered" else "registered"}
                         row["qoder_native_after_remove"] = {"status": "registered" if problem == "qoder-remnant" else "absent"}
+                    if target == "kimi":
+                        row["public_skill_ready"] = {"after-add": True, "repeat-add": problem != "kimi-not-ready"}
+                        row["lock_exact_source_pinned"] = problem != "kimi-unpinned"
+                        row["skill_bytes_match"] = problem != "kimi-bytes"
+                        if problem == "kimi-wrong-pin":
+                            report["client_version"]["value"] = "2.3.2-dev"
+                        if problem == "kimi-ready-numeric":
+                            row["public_skill_ready"]["repeat-add"] = 1
+                        if windows:
+                            report["client_binary"] = str(binary)
+                            if problem == "kimi-windows-report-path":
+                                report["client_binary"] = str(binary.with_name("other.exe"))
+                            if problem == "kimi-windows-mutated":
+                                binary.write_bytes(b"changed during audit")
                     if kind == "plugin":
                         if problem == "launch":
                             raise OSError("inert launch failure")
@@ -743,16 +786,23 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                     path.write_text(json.dumps(report), encoding="utf-8")
                     return subprocess.CompletedProcess(argv, 0)
 
-                with (patch.dict(os.environ, env), patch.object(sys, "platform", "darwin"),
+                with (patch.dict(os.environ, env), patch.object(sys, "platform", host),
+                      patch("platform.machine", return_value=architecture),
+                      patch("shutil.which", return_value=str(binary.with_name("other.exe") if problem == "kimi-windows-path-mismatch" else binary)),
                       patch.object(Path, "read_bytes", read_bytes),
                       patch("subprocess.check_output", side_effect=["a" * 40, "c" * 40, ""]),
                       patch("subprocess.run", side_effect=audit)):
-                    if problem in (None, "qoder"):
+                    if problem in (None, "qoder", "kimi", "kimi-windows"):
                         exec(compile(program, "<native-audit-workflow>", "exec"), {})
-                    else:
-                        with self.assertRaisesRegex(SystemExit, "plugin:"):
+                    elif problem in ("kimi-windows-binary-mismatch", "kimi-windows-path-mismatch"):
+                        with self.assertRaisesRegex(SystemExit, "Kimi Windows binary provenance differs"):
                             exec(compile(program, "<native-audit-workflow>", "exec"), {})
-                self.assertEqual(attempts, ["plugin"] if target == "qoder" else ["plugin", "skill"])
+                        self.assertEqual(attempts, [])
+                        continue
+                    else:
+                        with self.assertRaisesRegex(SystemExit, "skill:" if target == "kimi" else "plugin:"):
+                            exec(compile(program, "<native-audit-workflow>", "exec"), {})
+                self.assertEqual(attempts, {"qoder": ["plugin"], "kimi": ["skill"]}.get(target, ["plugin", "skill"]))
                 self.assertEqual((root / "cross-platform-proof" / f"{target}-skill.json").is_file(), target != "qoder")
 
     def test_opencode_v2_admission_preserves_selection_and_failure_fallback(self):

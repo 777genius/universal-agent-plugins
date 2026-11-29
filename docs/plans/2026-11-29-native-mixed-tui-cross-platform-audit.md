@@ -92,3 +92,7 @@ The existing macOS/Windows representative audit now also schedules two actual Qo
 ## Codex SQLite contract decomposition
 
 Move 16 existing Codex plugin/Skill and Marketing Kit SQLite lifecycle tests plus their original helpers into two plain mixins in one cohesive module. Keep the original unittest classes in the legacy module, so fully qualified test IDs, explicit selectors and discovery remain stable. Original method bodies are preserved byte-for-byte (excluding surrounding boundary whitespace). The legacy file is now 10,229 lines (previously 10,716). Extend the existing discovery guard and CI routing contract for this module and the existing Windows custody module. Static inventory equality is not runtime or native qualification.
+
+## Kimi current-source cross-platform Skill coverage
+
+Extend the existing current-source audit with two representative genuine Kimi 2.3.2 Project Skill cells, macOS and Windows. Windows reuses the existing official GitHub asset SHA-256 pin and verified extractor, not an npm command shim; macOS reuses the existing pinned npm version. Require native public Ready after add and repeat, exact source lock and Skill bytes, owned removal and foreign preservation. Bind the Windows client executable and unchanged digest to the report; the read-only download token is restricted to its acquisition step. The Linux-only repeat-log exception is not broadened; unexpected native writes still fail. Kimi User plugin registration/reload is a distinct outstanding boundary. These are scheduled qualification cases, not claims of execution.
