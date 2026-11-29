@@ -122,17 +122,44 @@ export function parsePnpmLock(source) {
   return documents;
 }
 
-// These exact advisory ranges, not arbitrary versions of the packages.
+const advisoryPackageNames = [
+  'glob', 'minimatch', '@modelcontextprotocol/server', 'simple-git',
+  '@simple-git/argv-parser', 'compression', 'zod', 'fast-uri',
+].join('|');
+const advisoryPackageStart = new RegExp('^(' + advisoryPackageNames + ')@');
+const advisoryPackageVersion = new RegExp(
+  '^(' + advisoryPackageNames + ')@(\\d+)\\.(\\d+)\\.(\\d+)(?:\\(|$)',
+);
+const advisoryPeer = new RegExp('\\((' + advisoryPackageNames + ')@([^()]+)(?=[()])', 'g');
+
+// Reviewed advisory ranges; this offline guard does not replace a live registry audit.
 export function vulnerabilityFor(key) {
-  const match = key.match(/^(glob|minimatch)@(\d+)\.(\d+)\.(\d+)(?:\(|$)/);
+  const match = key.match(advisoryPackageVersion);
   if (!match) {
-    if (/^(glob|minimatch)@/.test(key)) throw new Error(`Unsupported advisory package version: ${key}`);
+    if (advisoryPackageStart.test(key)) throw new Error('Unsupported advisory package version: ' + key);
     return null;
   }
   const [, name, major, minor, patch] = match;
   const [a, b, c] = [major, minor, patch].map(Number);
+  const below = (x, y, z) => a < x || (a === x && (b < y || (b === y && c < z)));
+  // GHSA-46jr-4wx8-v453 and GHSA-jm63-cq47-j5jp are fixed in 2.3.0;
+  // this floor also covers GHSA-f897-62hf-6gxq and GHSA-rvq5-wwqv-78pq.
+  if (name === '@modelcontextprotocol/server' && a === 2 && b < 3) return 'GHSA-46jr-4wx8-v453';
   if (name === 'glob' && a >= 9 && (a < 14 || (a === 14 && (b === 0 && c < 2)))) return 'GHSA-3g3m-2fjr-6pw4';
   if (name === 'minimatch' && a >= 7 && (a < 11 || (a === 11 && b === 0 && c < 1))) return 'GHSA-g3hv-75wg-m249';
+  // The 4.0.1 simple-git floor also covers GHSA-g4wm-2vf7-vfgr and
+  // GHSA-858h-whjf-mvg5; older versions outside the critical range remain affected.
+  if (name === 'simple-git' && below(4, 0, 1))
+    return a > 3 || (a === 3 && b >= 15) ? 'GHSA-x6jw-m9v5-85vh' : 'GHSA-g4wm-2vf7-vfgr';
+  if (name === '@simple-git/argv-parser' && below(2, 0, 1)) return 'GHSA-v5rq-49vh-5v5c';
+  if (name === 'compression' && below(1, 8, 2)) return 'GHSA-vc2v-76pw-4v95';
+  if (name === 'zod' && below(4, 6, 6)) return 'GHSA-mrhx-c7xc-m3w5';
+  // GHSA-w74x-v6f9-j3xg, GHSA-xhq7-xmqj-769h and GHSA-333x-w4r6-6crp
+  // share these three ranges. They also cover the narrower affected ranges
+  // of GHSA-wjr9-j795-jxcr on the same release lines.
+  if (name === 'fast-uri' && (
+    below(2, 4, 8) || (a === 3 && below(3, 1, 9)) || (a === 4 && below(4, 2, 3))
+  )) return 'GHSA-w74x-v6f9-j3xg';
   return null;
 }
 
@@ -153,8 +180,8 @@ export function auditLock(source) {
         findings.set(id, { scope, package: key, advisory: vulnerabilityFor(key), path });
       }
       // Peer-qualified snapshots can install peers absent from child dependency mappings.
-      // Preserve reachability of both scoped advisory targets through those peer qualifiers.
-      for (const [, name, version] of key.matchAll(/\((glob|minimatch)@([^()]+)(?=[()])/g)) {
+      // Preserve advisory reachability through those peer qualifiers.
+      for (const [, name, version] of key.matchAll(advisoryPeer)) {
         const peer = `${name}@${version}`;
         const advisory = vulnerabilityFor(peer);
         if (advisory) findings.set(`${scope}:${peer}`, { scope, package: peer, advisory, path: [...path, peer] });

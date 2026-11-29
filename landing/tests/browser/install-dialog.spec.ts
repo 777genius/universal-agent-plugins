@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { navigate, offline, projections, registryFixture, targets, delayedMirror, setSignedMirrorTestTime } from './i18n-state.helpers';
+import { navigate, offline, projections, registryFixture, targets, delayedMirror, setSignedMirrorTestTime, openCardInstall } from './i18n-state.helpers';
 
 async function assertDialogFits(page: Page, width: number) {
   const dialog = page.locator('.install-dialog');
@@ -58,7 +58,7 @@ for (const width of [1280, 390]) {
       const card = page.locator('.plugin-card[data-install-source="i18n-state-00"]');
       const trigger = card.locator('.plugin-card__install-toggle');
       await expect(page.locator('.install-dialog')).toHaveCount(0);
-      await trigger.click();
+      await openCardInstall(page, card);
       await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
       await expect(page.getByRole('dialog', { name: 'Install I18n State 00', exact: true })).toBeVisible();
       await assertDialogFits(page, width);
@@ -91,7 +91,7 @@ for (const width of [1280, 390]) {
       await dialog.getByRole('button', { name: 'Close installation', exact: true }).click();
       await expect(dialog).toHaveCount(0);
       await expect(trigger).toBeFocused();
-      await trigger.click();
+      await openCardInstall(page, card);
       await expect(dialog.locator('.command-snippet--add code')).toHaveText(command!);
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();
@@ -100,9 +100,9 @@ for (const width of [1280, 390]) {
       await navigate(page, path, 'en', '?q=i18n-state-00');
       await expect(card).toBeVisible();
       await expect(dialog).toHaveCount(0);
-      await trigger.click();
+      await openCardInstall(page, card);
       await expect(dialog.locator('.command-snippet--add code')).toHaveText(command!);
-      await page.mouse.click(2, 2);
+      await page.locator('.install-dialog__overlay').click({ position: { x: 2, y: 2 } });
       await expect(dialog).toHaveCount(0);
       await expect(trigger).toBeFocused();
       expect(errors).toEqual([]);

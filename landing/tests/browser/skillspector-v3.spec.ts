@@ -71,6 +71,7 @@ async function setup(
     | 'unsupportedSource' = 'mixed',
   reportGate?: Promise<void>,
   withSecurity = false,
+  initialPath: '/plugins/' | '/plugins/i18n-state-00/' = '/plugins/',
 ) {
   const errors = await offline(page);
   const index = registryFixture();
@@ -485,7 +486,7 @@ async function setup(
       : route.fulfill({ body, contentType: 'application/json' });
   });
   await projections(page, index);
-  await navigate(page, '/plugins/', 'en', standalone ? '?tab=skills&skillScan=all' : '?q=i18n-state-00');
+  await navigate(page, initialPath, 'en', standalone ? '?tab=skills&skillScan=all' : '?q=i18n-state-00');
   return {
     assessment: page.locator(
       standalone
@@ -690,6 +691,8 @@ for (const width of [1280, 390]) {
       '.plugin-card[data-install-source="i18n-state-00"] .plugin-card__ribbon',
     );
     await assessment.locator('.skillspector__dialog-close').click();
+    await expect(assessment.locator('.skillspector__dialog')).toHaveCount(0);
+    await expect(assessment.locator(':scope > summary')).toBeFocused();
     await badge.scrollIntoViewIfNeeded();
     await badge.focus();
     await expect(
@@ -929,6 +932,8 @@ test('v3 detail page opens install advice before installation and explains the m
   ).toBe(true);
   await expect(page.locator('#plugin-install')).toContainText('i18n-state-00');
   await assessment.locator('.skillspector__dialog-close').click();
+  await expect(assessment.locator('.skillspector__dialog')).toHaveCount(0);
+  await expect(assessment.locator(':scope > summary')).toBeFocused();
   await page.locator('.plugin-detail__status').focus();
   await expect(
     page.locator('.app-tooltip').filter({ hasText: 'The listing and metadata were reviewed.' }),
@@ -950,8 +955,12 @@ test('v3 distinguishes selected roots from known complete plugin inventory', asy
   expect(errors).toEqual([]);
 });
 
-test('locale navigation waits for the replacement catalog before report interaction', async ({ page }) => {
-  const { errors } = await setup(page);
+test('locale navigation waits for a cold replacement catalog before report interaction', async ({ page }) => {
+  // Nuxt 4 shares successful data by endpoint. Start on the detail projection
+  // so the replacement catalog has a genuine pending request to exercise.
+  const { errors } = await setup(page, 'mixed', undefined, false, '/plugins/i18n-state-00/');
+  const outgoingReport = page.locator('.plugin-detail .skillspector > summary');
+  await expect(outgoingReport).toContainText('Skill scan · 13/13 checked · 10 not fully checked');
   const requested = deferred();
   const catalog = deferred();
   await page.route('**/api/registry/catalog', async (route) => {
@@ -967,7 +976,7 @@ test('locale navigation waits for the replacement catalog before report interact
     await requested.promise;
     // The outgoing page can already show Russian text while the replacement
     // awaits its catalog. Matching wording alone cannot identify the final page.
-    await expect(page.locator('.plugin-card[data-install-source="i18n-state-00"] .skillspector > summary')).toContainText(
+    await expect(outgoingReport).toContainText(
       'Проверка скиллов · Проверено 13/13 · 10 не полностью',
     );
     expect(finished).toBe(false);
@@ -1018,6 +1027,8 @@ for (const width of [1280, 390]) {
       });
     }
     await card.locator('.skillspector__dialog-close').click();
+    await expect(card.locator('.skillspector__dialog')).toHaveCount(0);
+    await expect(card.locator('.skillspector > summary')).toBeFocused();
     await expect(card.locator('.plugin-card__ribbon')).toHaveText('Проверено');
     await card.locator('.plugin-card__ribbon').focus();
     await expect(
