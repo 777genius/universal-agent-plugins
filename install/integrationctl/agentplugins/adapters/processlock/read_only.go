@@ -87,6 +87,7 @@ func absentLockRelease(path string) ports.UnlockFunc {
 			}
 			current, err := os.Lstat(path)
 			if os.IsNotExist(err) {
+				result = verifyLockParent(parentFile, parent)
 				return
 			}
 			if err != nil {
