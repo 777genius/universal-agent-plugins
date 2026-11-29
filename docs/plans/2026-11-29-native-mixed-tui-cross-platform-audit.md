@@ -37,6 +37,12 @@ The existing Claude foreign user plugin is provisioned with the real vendor CLI 
 
 Extract 31 Marketing Kit native cleanup, disjoint receipt/lock and foreign-profile contracts into a plain mixin. Preserve their exact method bodies, original IsolatedClientEnvironmentTest selectors, shared helpers, and frozen VS Code source. The legacy module is 11,016 lines (previously 12,066). Add a cold-interpreter comparison of legacy unittest module and discover entrypoints, including their actual class/method skip states, and exercise the direct-file entrypoint plus extracted Windows custody contracts in the existing Windows Firebase gate. The existing Linux and macOS full audit contract invocations remain required; no duplicate discovery, new heavy workflow or vendor execution is introduced. Static preservation is not runtime qualification.
 
+## Sixth checkpoint: cross-platform current-source coverage and partial repair
+
+The Linux full30 audit is retained. Six additional hosted cells in the existing live-install workflow exercise Gemini 0.66.0, Copilot 1.0.105 and Cline 3.0.74 on actual macOS and Windows, with one frozen plugin and one frozen Skill per cell. They bind checkout/tree, installer and fixture digests, require a matching native version, independently preserve both reports, and reject non-native or incomplete results rather than relabeling them as PASS. These representative cells are not the full published 30-source matrix.
+
+The mixed-state journey now removes one exact receipt-owned Claude project directory inside the disposable fixture, repairs only that selected saved Skill through the public CLI, requires the original installation/binding/physical identity and full restored payload, and verifies the intact sibling, external Codex Skill and native Claude user plugin again before owned-only removal. Existing native inventories and custody helpers remain the authority. Actual hosted qualification is still required.
+
 ## Acceptance
 
 - All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.

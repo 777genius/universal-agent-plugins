@@ -195,16 +195,74 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	f.claudeInventory(t, "mixed-repeated", original, true)
 	evidence["repeat_readiness"] = "ready"
 
+	// Reproduce a partial installation on an already mixed host: one exact
+	// owned package is missing, its sibling is intact, and the two independently
+	// installed native components must remain outside UAP's repair authority.
+	restored := repairMixedProjectSkill(t, f, original, wanted, owned)
+	requireForeign()
+	f.trust(t, true)
+	f.codexInventory(t, "mixed-repaired", foreignWanted)
+	f.claudeInventory(t, "mixed-repaired", restored, true)
+	evidence["partial_owned_repair_verified"] = true
+
 	for _, key := range []string{"docx/claude", "frontend-design/claude"} {
-		f.remove(t, "mixed-remove-"+strings.ReplaceAll(key, "/", "-"), original[key])
+		f.remove(t, "mixed-remove-"+strings.ReplaceAll(key, "/", "-"), restored[key])
 		requireForeign()
 	}
 	f.state(t, map[string]bool{})
 	f.codexInventory(t, "mixed-removed", foreignWanted)
-	f.claudeInventory(t, "mixed-removed", original, false)
+	f.claudeInventory(t, "mixed-removed", restored, false)
 	f.trust(t, true)
 	evidence["external_plugin_native_preserved"] = true
 	evidence["status"], evidence["final_bindings"], evidence["foreign_preserved"] = "passed", 0, true
+}
+
+// repairMixedProjectSkill deliberately removes only one receipt-owned directory
+// in the disposable project. The public saved repair must restore its identity
+// and pinned payload, not adopt the foreign Skill or restage an intact sibling.
+func repairMixedProjectSkill(t *testing.T, f *browserProjectFixture, original map[string]browserProjectBinding, wanted map[string]bool, owned map[string]string) map[string]browserProjectBinding {
+	t.Helper()
+	base := f.codex.base
+	const selected = "docx/claude"
+	const sibling = "frontend-design/claude"
+	item := original[selected]
+	// The exact selected path was already verified against its ownership
+	// receipt and immutable package digest by f.state.
+	locator := item.binding.TargetLocator
+	if item.alias != "docx" || item.binding.ClientID != "claude" ||
+		filepath.Dir(locator) != filepath.Join(base.Project, ".claude", "skills") ||
+		locator == original[sibling].binding.TargetLocator {
+		t.Fatal("missing distinct selected Claude repair authority")
+	}
+	nativeRequireContained(t, base.Project, locator)
+	if err := os.RemoveAll(locator); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(locator); !os.IsNotExist(err) {
+		t.Fatalf("owned repair fixture was not removed: %v", err)
+	}
+	siblingTrees := map[string]browserProjectBinding{sibling: original[sibling]}
+	for path, digest := range browserProjectTrees(t, siblingTrees) {
+		if owned[path] != digest {
+			t.Fatal("partial fixture changed an intact sibling")
+		}
+	}
+	result, err := commandsRunInstaller(t, base.Root, base.Project, f.env, f.codex.installer, "mixed-repair-docx",
+		"repair", item.alias, "--target", "claude", "--scope", "project", "--project-root", base.Project)
+	nativeRawUserSavedLifecycleResult(t, "claude", "repair", result, err)
+	after := f.state(t, wanted)
+	repaired := after[selected]
+	if repaired.installation != item.installation || repaired.alias != item.alias || repaired.declared != item.declared ||
+		repaired.binding.ClientBindingID != item.binding.ClientBindingID ||
+		repaired.binding.PhysicalArtifact != item.binding.PhysicalArtifact ||
+		repaired.binding.TargetLocator != locator || repaired.payload != item.payload || repaired.cache != item.cache {
+		t.Fatal("partial repair changed selected installation or binding identity")
+	}
+	if !reflect.DeepEqual(after[sibling], original[sibling]) ||
+		!maps.Equal(owned, browserProjectTrees(t, after)) {
+		t.Fatal("partial repair changed the sibling receipt or original native payloads")
+	}
+	return after
 }
 
 const nativeTerminalDriverLogLimit = 1 << 20
