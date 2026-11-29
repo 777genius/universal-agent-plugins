@@ -26,7 +26,7 @@ func (c *Client) downloadAsset(ctx context.Context, url string) ([]byte, string,
 	return nil, "", domain.NewError(domain.ExitNetwork, "download failed")
 }
 
-func (c *Client) downloadAttempt(ctx context.Context, url string, max int64, attempt int) ([]byte, string, bool, error) {
+func (c *Client) downloadAttempt(ctx context.Context, url string, limit int64, attempt int) ([]byte, string, bool, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, "", false, domain.NewError(domain.ExitNetwork, "download request: "+err.Error())
@@ -51,7 +51,7 @@ func (c *Client) downloadAttempt(ctx context.Context, url string, max int64, att
 		}
 		return nil, "", true, nil
 	}
-	return readDownloadResponse(resp, max)
+	return readDownloadResponse(resp, limit)
 }
 
 func readDownloadResponse(resp *http.Response, max int64) ([]byte, string, bool, error) {
