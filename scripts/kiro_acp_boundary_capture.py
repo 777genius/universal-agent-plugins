@@ -9,6 +9,7 @@ import argparse
 import base64
 import hashlib
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -184,11 +185,11 @@ def service(ctx, tests, env):
     system_env = {"PATH": "/usr/bin:/bin", "LANG": "C", "SYSTEMD_PAGER": "cat", "SYSTEMD_COLORS": "0"}
     unit = "uap-kiro-acp-boundary-" + secrets.token_hex(16) + ".service"
 
-    def query(label, *, cleanup=False):
+    def query(label, *, cleanup=False, timeout=2):
         check = system_unchanged if cleanup else unchanged
         check()
         row, stdout, stderr = ctx.command(label, ["/usr/bin/systemctl", "--no-pager", "--no-ask-password", "show",
-                    "--property=LoadState,ActiveState,ControlGroup", unit], ctx.root, system_env, 2)
+                    "--property=LoadState,ActiveState,ControlGroup", unit], ctx.root, system_env, timeout)
         check()
         if type(row["exit"]) is not int or row["exit"] != 0 or stderr:
             raise ValueError("owned unit query failed")
@@ -245,9 +246,20 @@ def service(ctx, tests, env):
                             ctx.command("kiro-unit-kill", ["/usr/bin/sudo", "-n", "/usr/bin/systemctl", "--no-ask-password",
                                         "kill", "--kill-whom=all", "--signal=SIGKILL", unit], ctx.root, system_env, 1)
                             system_unchanged()
-                        state = query("kiro-unit-final", cleanup=True)
-                        receipt["closed"] = state["ActiveState"] in ("inactive", "failed") and cgroup_empty(unit, uid)
-                        receipt["final"] = state
+                        cleanup_deadline = min(origin + 180_000_000_000,
+                            time.monotonic_ns() + int(SERVICE_CLEANUP_RESERVE * 1e9))
+                        for attempt in range(20):
+                            remaining = min(ctx.budget.check(), (cleanup_deadline - time.monotonic_ns()) / 1e9)
+                            if remaining <= 0:
+                                break
+                            state = query("kiro-unit-final-" + str(attempt), cleanup=True, timeout=min(2, remaining))
+                            receipt["closed"] = state["ActiveState"] in ("inactive", "failed") and cgroup_empty(unit, uid)
+                            receipt["final"] = state
+                            if receipt["closed"]:
+                                break
+                            remaining = min(ctx.budget.check(), (cleanup_deadline - time.monotonic_ns()) / 1e9)
+                            if remaining > 0:
+                                time.sleep(min(1.0, remaining))
                     except Exception as error:
                         problem = problem or error
                 try:
@@ -263,6 +275,31 @@ def service(ctx, tests, env):
     if problem is not None:
         raise problem
     return result
+
+
+def complete_record_json(body):
+    """Mirror projectNativeRuntimeJSON bounds for interpreted helper records."""
+    value = strict_json(body)
+    pending, nodes = [(value, 0)], 0
+    while pending:
+        item, depth = pending.pop()
+        nodes += 1
+        if depth > 32 or nodes > 16384:
+            raise ValueError("complete ACP JSON structure limit")
+        if isinstance(item, dict):
+            if any(len(key.encode("utf-8", "surrogatepass")) > 4096 for key in item):
+                raise ValueError("complete ACP JSON key limit")
+            pending.extend((child, depth + 1) for child in item.values())
+        elif isinstance(item, list):
+            pending.extend((child, depth + 1) for child in item)
+        elif type(item) in (int, float):
+            try:
+                finite = math.isfinite(float(item))
+            except OverflowError:
+                finite = False
+            if not finite:
+                raise ValueError("complete ACP nonfinite JSON number")
+    return value
 
 
 def admit_complete_exchange(report, identity, sent, received):
@@ -283,7 +320,7 @@ def admit_complete_exchange(report, identity, sent, received):
     for body in prefix[:-1]:
         if stop is not None or len(body) + 1 > 64 << 10:
             raise ValueError("observed records continue after stop or exceed scanner bound")
-        row = strict_json(body)
+        row = complete_record_json(body)
         numbers = json.loads(body, parse_int=lambda value: ("integer", value),
                              parse_float=lambda value: ("fraction", value))
         if (not isinstance(row, dict) or row.get("jsonrpc") != "2.0"

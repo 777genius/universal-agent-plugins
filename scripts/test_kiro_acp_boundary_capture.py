@@ -99,6 +99,35 @@ class KiroACPBoundaryContracts(unittest.TestCase):
         report[field] = base64.b64encode(body).decode()
         report[field + "_sha256"] = hashlib.sha256(body).hexdigest()
 
+    def test_complete_consumed_records_enforce_go_structure_and_number_bounds(self):
+        identity, service, original = self.exchange_receipt()
+        response = json.loads(base64.b64decode(original["stdout"]))
+        def nested(count):
+            value = 0
+            for _ in range(count): value = [value]
+            return value
+        cases = [(nested(30), True), (nested(31), False),
+                 ([0] * 16377, True), ([0] * 16378, False),
+                 ({"k" * 4096: 0}, True), ({"k" * 4097: 0}, False),
+                 (10 ** 308, True), (10 ** 309, False)]
+        for data, allowed in cases:
+            report = dict(original)
+            row = {**response, "error": {**response["error"], "data": data}}
+            self.stream(report, "stdout", json.dumps(row).encode() + b"\n")
+            with self.subTest(kind=type(data).__name__, allowed=allowed):
+                encoded = capture.MARKER + json.dumps(report).encode() + b"\n"
+                if allowed:
+                    self.assertEqual(capture.admit_report(encoded, identity, service), report)
+                else:
+                    with self.assertRaises(ValueError): capture.admit_report(encoded, identity, service)
+
+    def test_go_bounds_do_not_parse_scanner_read_ahead(self):
+        identity, service, report = self.exchange_receipt()
+        body = base64.b64decode(report["stdout"])
+        self.stream(report, "stdout", body + b"[" * 40 + b"0" + b"]" * 40 + b"\n")
+        self.assertEqual(capture.admit_report(capture.MARKER + json.dumps(report).encode() + b"\n",
+                                             identity, service), report)
+
     def test_receipt_cannot_promote_diagnostic_or_claim_complete_native_stream(self):
         identity, service, report = self.exchange_receipt()
         encode = lambda value: capture.MARKER + json.dumps(value).encode() + b"\n"
@@ -243,6 +272,8 @@ class KiroACPBoundaryContracts(unittest.TestCase):
                 self.assertEqual(cwd, root)
                 self.assertEqual(set(child_env), {"PATH", "LANG", "SYSTEMD_PAGER", "SYSTEMD_COLORS"})
                 state["commands"].append((label, list(argv)))
+                self.assertEqual(len(state["commands"]), len({name for name, _ in state["commands"]}),
+                                 "production Context requires unique command labels")
                 if label == "kiro-boundary-service":
                     state["active"] = True
                     state["transport_timeout"] = allowed
@@ -255,8 +286,12 @@ class KiroACPBoundaryContracts(unittest.TestCase):
                     else: state["active"] = False
                 if label in ("kiro-unit-stop", "kiro-unit-kill"):
                     self.assertEqual(argv[-1], ctx.summary["delegated_service"]["unit"])
-                    if label == "kiro-unit-kill" or mode != "exhausted-transport-kill":
+                    if mode not in ("exhausted-transport-late", "exhausted-transport-never") and (
+                            label == "kiro-unit-kill" or mode != "exhausted-transport-kill"):
                         state["active"] = False
+                if label.startswith("kiro-unit-final") and mode == "exhausted-transport-late":
+                    state["final_queries"] = state.get("final_queries", 0) + 1
+                    if state["final_queries"] >= 2: state["active"] = False
                 clock[0] += 0.1
                 if label == "systemd-version": return {"exit": 0}, b"systemd 255\n", b""
                 if label.startswith("kiro-unit-") and label not in ("kiro-unit-stop", "kiro-unit-kill"):
@@ -269,6 +304,7 @@ class KiroACPBoundaryContracts(unittest.TestCase):
             error = None
             with (patch.object(capture.shared.native, "require_hosted"), patch.object(capture.shared, "Budget", Budget),
                   patch.object(capture.time, "monotonic_ns", side_effect=lambda: int(clock[0] * 1e9)),
+                  patch.object(capture.time, "sleep", side_effect=lambda delay: clock.__setitem__(0, clock[0] + delay)),
                   patch.object(capture, "ordinary_bytes", side_effect=system_bytes), patch.object(Path, "lstat", info),
                   patch.object(capture, "cgroup_empty", side_effect=lambda *_: not state["active"]),
                   patch.object(os, "getuid", return_value=1001), patch.object(os, "geteuid", return_value=1001),
@@ -276,6 +312,26 @@ class KiroACPBoundaryContracts(unittest.TestCase):
                 try: capture.service(ctx, helper, env)
                 except Exception as caught: error = caught
             return state, ctx.summary, error, ctx.budget is initial_budget, clock[0] - 100
+
+    def test_forced_cleanup_observes_late_closure_but_never_admits_it(self):
+        state, summary, error, restored, elapsed = self.service_fixture("exhausted-transport-late")
+        receipt = summary["delegated_service"]
+        self.assertIsNotNone(error)
+        self.assertTrue(receipt["forced_stop"])
+        self.assertTrue(receipt["forced_kill"])
+        self.assertTrue(receipt["closed"])
+        self.assertGreaterEqual(state.get("final_queries", 0), 2)
+        self.assertTrue(restored)
+        self.assertLess(elapsed, 180)
+
+    def test_forced_cleanup_never_extends_original_deadline_for_live_cgroup(self):
+        state, summary, error, restored, elapsed = self.service_fixture("exhausted-transport-never")
+        self.assertIsNotNone(error)
+        self.assertFalse(summary["delegated_service"]["closed"])
+        self.assertTrue(summary["delegated_service"]["forced_stop"])
+        self.assertTrue(summary["delegated_service"]["forced_kill"])
+        self.assertTrue(restored)
+        self.assertLessEqual(elapsed, 180.2)
 
     def test_transport_timeout_preserves_original_budget_for_explicit_cleanup(self):
         for mode in ("exhausted-transport", "exhausted-transport-kill"):

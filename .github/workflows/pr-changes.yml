@@ -144,7 +144,8 @@ jobs:
               scripts/claude_cache_retirement_audit.py|scripts/marketing_kit_claude_retirement.py|scripts/marketing_kit_claude_discovery.py|scripts/test_marketing_kit_claude_retirement.py|scripts/test_marketing_kit_claude_discovery.py) live_claude=true ;;
               scripts/opencode_bootstrap_audit.py|scripts/test_opencode_bootstrap_audit.py|scripts/test_live_install_audit_opencode_negative.py) live_opencode=true ;;
               scripts/gemini_runtime_audit.py|scripts/gemini_windows_custody.py|scripts/test_gemini_windows_runtime_audit.py) live_gemini=true ;;
-              scripts/qoder_prepared_skill_audit.py|scripts/test_qoder_prepared_skill_audit.py) live_qoder=true ;;
+              scripts/qoder_prepared_skill_audit.py|scripts/test_qoder_prepared_skill_audit.py|scripts/qoder_skill_diagnostic.py) live_qoder=true ;;
+              scripts/grok_project_skill_audit.py) live_copilot=true ;;
               scripts/pi_qoder_installation_audit.py|scripts/test_pi_qoder_installation_audit.py) live_qoder=true; live_pi=true ;;
               scripts/windsurf_global_skill_audit.py) live_qoder=true; live_pi=true ;;
               scripts/pi_project_skill_audit.py|scripts/test_pi_project_skill_audit.py|scripts/pi_plugin_catalog_audit.py|scripts/test_pi_plugin_catalog_*.py) live_pi=true ;;

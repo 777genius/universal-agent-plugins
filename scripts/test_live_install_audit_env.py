@@ -9939,9 +9939,11 @@ module.exports = {
         failed = {"exit_code": 1, "stdout_tail": "", "stderr_tail": "test refusal",
                   "timeout": False, "_json": {"data": {"installations": []}}}
         original_call = audit.call
+        git_environments = []
         capture_modes = []
         def fake_call(argv, env, cwd, timeout=105, *, capture_full=False):
             if argv[0] == audit.GIT_EXECUTABLE:
+                git_environments.append(dict(env))
                 self.assertFalse(capture_full)
                 return original_call(argv, env, cwd, timeout)
             self.assertTrue((cwd / ".git").is_dir())
@@ -9964,6 +9966,7 @@ module.exports = {
                 self.assertFalse((project / ".git").is_symlink())
                 checked = subprocess.run([audit.GIT_EXECUTABLE, "-C", str(project),
                                           "rev-parse", "--show-toplevel"],
+                                         env=git_environments[-1],
                                          capture_output=True, text=True, check=False)
                 self.assertEqual(checked.returncode, 0)
                 self.assertEqual(Path(checked.stdout.strip()).resolve(), project)
@@ -10448,8 +10451,10 @@ module.exports = {
         failed = {"exit_code": 1, "stdout_tail": "", "stderr_tail": "test refusal",
                   "timeout": False, "_json": {"data": {"installations": []}}}
         original_call = audit.call
+        git_environments = []
         def fake_call(argv, env, cwd, timeout=105):
             if argv[0] == audit.GIT_EXECUTABLE:
+                git_environments.append(dict(env))
                 return original_call(argv, env, cwd, timeout)
             return dict(failed)
         with TemporaryDirectory() as temporary:
@@ -10464,6 +10469,7 @@ module.exports = {
             self.assertFalse((project / ".git").is_symlink())
             checked = subprocess.run([audit.GIT_EXECUTABLE, "-C", str(project),
                                       "rev-parse", "--show-toplevel"],
+                                     env=git_environments[-1],
                                      capture_output=True, text=True, check=False)
             self.assertEqual(checked.returncode, 0)
             self.assertEqual(Path(checked.stdout.strip()).resolve(), project)
@@ -13420,7 +13426,7 @@ class PiPluginNativeQualificationTests(unittest.TestCase):
 
 class CopilotManagedSkillReceiptTest(unittest.TestCase):
     @staticmethod
-    def fixture(project):
+    def fixture(project, *, registration=False):
         # Identity constants are from the original Live Audit frontend-design
         # receipt. The inert payload below has its own independent blob pin.
         body = b"---\nname: frontend-design\ndescription: Inert source-bound fixture.\n---\n"
@@ -13452,6 +13458,19 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                        "path": "skills/frontend-design",
                        "resolved_skill_path": "skills/frontend-design"}}}
         lock = {"packages": [package]}
+        if registration:
+            lock["lock_version"] = 1
+            package.update(source_key="github-skill:anthropics/skills:frontend-design:skills/frontend-design",
+                           digest_algorithm="agentplugins-tree-sha256-v1")
+            package["source"]["git"].update(normalizer="agent-skill-package/v1",
+                requested={"kind": "commit", "value": item["ref"]})
+            marketplace = "agentplugins-" + hashlib.sha256(physical.encode()).hexdigest()[:12]
+            settings = project / ".github/copilot/settings.local.json"
+            settings.parent.mkdir(parents=True, exist_ok=True)
+            settings.write_text(json.dumps({"extraKnownMarketplaces": {marketplace: {"source": {
+                "source": "directory", "path": str(destination.relative_to(project))}}},
+                "enabledPlugins": {name + "@" + marketplace: True}}))
+
         (project / "uap.lock").write_text(json.dumps(lock), encoding="utf-8")
         (project / "uap.toml").write_text("frontend-design\n", encoding="utf-8")
         return {"project": project, "file": skill, "body": body, "item": item,
@@ -13552,7 +13571,7 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
     def test_real_case_requires_both_receipts_clean_removal_and_public_ready(self):
         from copy import deepcopy
         import shutil
-        for scenario in ("ready", "prepared", "repeat-receipt", "repeat-bytes", "remove-residue", "remove-relocated"):
+        for scenario in ("ready", "prepared", "repeat-receipt", "repeat-bytes", "remove-residue", "remove-relocated", "missing-normalizer", "missing-items", "nonobject"):
             with self.subTest(scenario=scenario), TemporaryDirectory() as temporary:
                 audit = load_audit()
                 root = Path(temporary).resolve()
@@ -13563,7 +13582,7 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                     if command == "skills":
                         state["count"] += 1
                         if state["count"] == 1:
-                            state["fixture"] = self.fixture(Path(cwd))
+                            state["fixture"] = self.fixture(Path(cwd), registration=True)
                             state["installed"] = True
                         f = state["fixture"]
                         doc = deepcopy(f["receipt"])
@@ -13573,10 +13592,17 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                                 doc["items"][0]["candidateId"] = "sha256:" + "d" * 64
                             elif scenario == "repeat-bytes":
                                 f["file"].write_bytes(f["body"] + b"changed on repeat\n")
+                        if scenario == "missing-normalizer":
+                            f["lock"]["packages"][0]["source"]["git"].pop("normalizer", None)
+                            (f["project"] / "uap.lock").write_text(json.dumps(f["lock"]))
+                        elif scenario == "missing-items":
+                            doc.pop("items")
+                        elif scenario == "nonobject":
+                            doc = []
                         if scenario == "prepared":
                             doc["readiness"] = "needs_action"
                             doc["next_actions"] = [{"code": "verify_native"}]
-                            f["node"]["clients"][0]["activation"] = "prepared"
+                            f["node"]["clients"][0].update(activation="prepared", authentication="not_checked")
                     elif command == "list":
                         doc = {"schema_version": 1, "command": "list", "result": "success", "data": {
                             "installations": [deepcopy(state["fixture"]["node"])] if state["installed"] else []}}
@@ -13589,6 +13615,9 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                             shutil.rmtree(destination)
                         (f["project"] / "uap.lock").write_text('{"packages":[]}')
                         state["installed"] = False
+                        (f["project"] / ".github/copilot/settings.local.json").write_text(
+                            '{"extraKnownMarketplaces":{},"enabledPlugins":{}}')
+                        state["removed"] = True
                         doc = {"schema_version": 1, "command": "agentplugins remove", "result": "success", "data": {}}
                     else:
                         raise AssertionError("unexpected public command: " + repr(argv))
@@ -13597,6 +13626,10 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                 with patch.object(audit, "call", side_effect=call), \
                      patch.object(audit, "initialize_project_skill_git_root"):
                     row = audit.do_case("/unused/agentplugins", "copilot", "skill", item, 0, root, {})
+                if scenario in ("missing-items", "nonobject"):
+                    self.assertNotEqual(row["status"], "passed")
+                    self.assertFalse(row["repeat_verified"])
+                    continue
                 self.assertTrue(row["skill_path"])
                 self.assertTrue(row["skill_bytes_match"])
                 self.assertTrue(row["lock_exact_source_pinned"])
@@ -13613,6 +13646,11 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                         self.assertTrue(row["repeat_verified"])
                         self.assertTrue(row["removal_verified"])
                         self.assertFalse(any(row["public_skill_ready"].values()))
+                    elif scenario == "missing-normalizer":
+                        self.assertTrue(state["removed"])
+                        self.assertIsNone(row["copilot_project_skill_registration"]["binding"])
+                        self.assertFalse(row["repeat_verified"])
+                        self.assertFalse(row["removal_verified"])
                     elif scenario.startswith("repeat"):
                         self.assertFalse(row["repeat_verified"])
                         self.assertTrue(row["removal_verified"])
@@ -13645,7 +13683,7 @@ class CopilotManagedSkillConsistencyTest(unittest.TestCase):
                 if command == "skills":
                     state["adds"] += 1
                     if state["adds"] == 1:
-                        state["fixture"] = CopilotManagedSkillReceiptTest.fixture(Path(cwd))
+                        state["fixture"] = CopilotManagedSkillReceiptTest.fixture(Path(cwd), registration=True)
                         state["installed"] = True
                     f = state["fixture"]
                     doc = deepcopy(f["receipt"])
@@ -13682,6 +13720,8 @@ class CopilotManagedSkillConsistencyTest(unittest.TestCase):
                     shutil.rmtree(f["file"].parents[2])
                     (f["project"] / "uap.lock").write_text('{"packages":[]}')
                     state["installed"] = False
+                    (f["project"] / ".github/copilot/settings.local.json").write_text(
+                        '{"extraKnownMarketplaces":{},"enabledPlugins":{}}')
                     phase = "remove"
                     doc = {"schema_version": 1, "command": "agentplugins remove", "result": "success", "data": {}}
                 else:
@@ -13724,10 +13764,12 @@ class CopilotManagedSkillConsistencyTest(unittest.TestCase):
                 for value in values:
                     with self.subTest(phase=phase, key=key, value=value):
                         row = self.run_case(client_change=(phase, key, value))
-                        self.assertEqual(row["status"], "incomplete-native-proof")
+                        self.assertEqual(row["status"], "cleanup-failed" if phase == "after-add" else "repeat-add-unqualified")
                         self.assertTrue(row["skill_bytes_match"])
-                        self.assertTrue(row["repeat_verified"])
-                        self.assertTrue(row["removal_verified"])
+                        self.assertFalse(row["repeat_verified"])
+                        self.assertEqual(row["removal_verified"], phase == "repeat-add")
+                        if phase == "after-add":
+                            self.assertIsNone(row["copilot_project_skill_registration"]["binding"])
                         self.assertFalse(row["public_skill_ready"][phase])
                         other = "repeat-add" if phase == "after-add" else "after-add"
                         self.assertTrue(row["public_skill_ready"][other])
@@ -16582,13 +16624,21 @@ class QoderSkillDiagnosticTests(unittest.TestCase):
             def probe(argv, cwd, env, output, label, **kwargs):
                 phase = label.removeprefix("qoder-skill-diagnostic-")
                 self.assertIn(phase, ("before", "add", "repeat", "remove"))
-                self.assertEqual(argv, [str(executable), "--config-dir", str(case / "home/.qoder"), "skills", "list"])
+                self.assertEqual(argv, [str(executable), "--config-dir", str(case / "qoder-probe/home/.qoder"), "skills", "list"])
                 self.assertEqual(cwd, project)
                 self.assertEqual(output, case)
                 self.assertEqual(kwargs, {"timeout": 30, "limit": 1 << 20, "memory_only": True})
-                self.assertEqual(env["QODER_CONFIG_DIR"], str(case / "home/.qoder"))
+                self.assertEqual(env["QODER_CONFIG_DIR"], str(case / "qoder-probe/home/.qoder"))
                 self.assertNotIn("QODER_PERSONAL_ACCESS_TOKEN", env)
                 state["native"].append(phase)
+                if mutation == "probe-profile-write":
+                    self.assertNotEqual(env["HOME"], str(case / "home"))
+                    self.assertNotEqual(env["TEMP"], str(case / "tmp"))
+                    held_home = audit.scoped_snapshot((case / "home",))
+                    runtime = Path(env["QODER_CONFIG_DIR"]) / "runtime-state"
+                    runtime.write_text("ordinary diagnostic runtime state\n")
+                    self.assertEqual(audit.scoped_snapshot((case / "home",)), held_home)
+                    self.assertFalse(any((case / "tmp").iterdir()))
                 stdout = b"Discovered Agent Skills:\n\nforeign-neighbor [Enabled]\n  Description: unrelated\n"
                 if phase in ("add", "repeat"):
                     stdout += (name + " [Disabled]\n  Description: inert unit only\n  When to use: unit\n"
@@ -16603,7 +16653,7 @@ class QoderSkillDiagnosticTests(unittest.TestCase):
                     skills.rename(project / ".qoder/original-skills")
                     skills.symlink_to(runroot / "nonexistent-outside")
                 if mutation == "profile-replaced" and phase == "add":
-                    profile = case / "home/.qoder"
+                    profile = case / "qoder-probe/home/.qoder"
                     profile.rename(case / "home/original-qoder")
                     profile.mkdir()
                 if mutation == "pin-replaced" and phase == "before":
@@ -16722,6 +16772,18 @@ class QoderSkillDiagnosticTests(unittest.TestCase):
                 self.assertFalse(failed["capture_complete"])
                 self.assertEqual(failed["stream_scope"], "retained-prefixes")
                 self.assertEqual(state["remove_count"], 1)
+
+    def test_probe_runtime_writes_use_separate_home_and_remain_in_diagnostic_evidence(self):
+        row, state = self.run_case("probe-profile-write")
+        proof = row["qoder_skill_diagnostic"]
+        self.assert_unqualified(proof)
+        self.assertEqual(state["native"], ["before", "add", "repeat", "remove"])
+        self.assertTrue(row["repeat_verified"] and row["removal_verified"])
+        self.assertEqual(row["native_file_delta"], 0)
+        self.assertTrue(any(entry["path"] == "qoder-probe/home/.qoder/runtime-state"
+                            for observation in proof["observations"]
+                            for entry in observation["case_changes"]["entries"]))
+        self.assertNotEqual(row["status"], "passed")
 
     def test_probe_writes_stay_observed_without_original_baseline_adoption(self):
         for mutation, phase, path in (("before-cache", "before", "home/.qoder/unknown-cache"),
@@ -16902,7 +16964,10 @@ class CopilotProjectSkillRegistrationTests(unittest.TestCase):
                         skill.write_bytes(body + b"first add changed the selected Skill\n"
                                           if mutation == "first-add-restored-skill" else body)
                         (project / "uap.toml").write_text("schema_version = 1\n[dependencies]\n", encoding="utf-8")
-                        (project / "uap.lock").write_text(json.dumps(lock), encoding="utf-8")
+                        raw_lock = json.loads(json.dumps(lock))
+                        if mutation == "missing-lock-normalizer":
+                            raw_lock["packages"][0]["source"]["git"].pop("normalizer")
+                        (project / "uap.lock").write_text(json.dumps(raw_lock), encoding="utf-8")
                         publish(document)
                         state["installed"] = True
                         if mutation == "add-disabled":
@@ -16937,7 +17002,7 @@ class CopilotProjectSkillRegistrationTests(unittest.TestCase):
                     publish_private(env)
                 elif argv[1] == "remove":
                     state["remove_selector"] = argv[2]
-                    self.assertEqual(argv[2], uid)
+                    self.assertEqual(argv[2], item["name"] if mutation == "missing-lock-normalizer" else uid)
                     shutil.rmtree(active)
                     (project / "uap.lock").write_text('{"lock_version":1,"packages":[]}', encoding="utf-8")
                     private["installations"][0]["clients"] = {}
@@ -17043,8 +17108,17 @@ class CopilotProjectSkillRegistrationTests(unittest.TestCase):
                  patch.dict(audit.AGENT_BINARIES, {"copilot": "/inert/copilot"}, clear=True):
                 result = audit.do_case("/unused/unit-agentplugins", "copilot", "skill", item, 0, runroot, {})
             if state["remove_selector"] is not None:
-                self.assertEqual(state["remove_selector"], uid)
+                self.assertEqual(state["remove_selector"], item["name"] if mutation == "missing-lock-normalizer" else uid)
             return result, state
+
+    def test_raw_skill_without_registration_binding_never_passes_but_still_cleans(self):
+        result, state = self.run_case("missing-lock-normalizer")
+        self.assertIsNone(result["copilot_project_skill_registration"]["binding"])
+        self.assertNotEqual(result["status"], "passed")
+        self.assertFalse(result["repeat_verified"])
+        self.assertFalse(result["removal_verified"])
+        self.assertIsNotNone(state["remove_selector"])
+        self.assertEqual(state["calls"], ["skills", "list", "skills", "list", "remove", "list"])
 
     def test_atomic_empty_settings_cleanup_and_unchanged_repeat(self):
         for initial in (None, {}, {"extraKnownMarketplaces": {}, "enabledPlugins": {}}):
@@ -17472,6 +17546,55 @@ class KiroDirectPreparedLifecycleTests(unittest.TestCase):
                     self.assertEqual(result["repeat_installation_ids"], [original["installation_id"]])
                 else:
                     self.assertNotEqual(result["status"], "prepared-lifecycle-passed")
+                    gate = ("repeat_verified" if mode.startswith("repeat-") else
+                            "sentinels_preserved" if mode == "foreign-change" else "removal_verified")
+                    self.assertFalse(result[gate], (mode, gate))
+
+
+class PrivateLiveHarnessRegressionTests(unittest.TestCase):
+    def test_full_capture_fallback_never_touches_checked_child_temp(self):
+        audit = load_audit()
+        import tempfile
+        with TemporaryDirectory() as temporary:
+            child_tmp = Path(temporary) / "child-tmp"
+            child_tmp.mkdir(mode=0o700)
+            original = child_tmp.stat()
+            # Force the ordinary named-file fallback, including create/unlink.
+            def named_capture(*args, **kwargs):
+                return tempfile.NamedTemporaryFile(*args, **kwargs)
+            with patch.object(audit.tempfile, "TemporaryFile", side_effect=named_capture):
+                result = audit.call([sys.executable, "-c", "print('capture')"],
+                                    {**os.environ, "TEMP": str(child_tmp)}, child_tmp,
+                                    capture_full=True)
+            self.assertEqual(result["exit_code"], 0)
+            after = child_tmp.stat()
+            self.assertEqual((original.st_mtime_ns, original.st_ctime_ns),
+                             (after.st_mtime_ns, after.st_ctime_ns))
+            self.assertEqual(list(child_tmp.iterdir()), [])
+
+    @unittest.skipUnless(os.name == "posix", "private POSIX directory mode")
+    def test_pi_qoder_observer_receives_private_fresh_authorities_under_shared_umask(self):
+        audit = load_audit()
+        class Observed(Exception):
+            pass
+        for target in ("pi", "qoder"):
+            with self.subTest(target=target), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                def observer(cli, env, project, case, *_args, **_kwargs):
+                    for path in (case, case / "home", project, case / "uap-data", case / "tmp",
+                                 project / ("." + target)):
+                        self.assertEqual(path.stat().st_mode & 0o077, 0, str(path))
+                    raise Observed()
+                route = next(key for key, value in audit.PI_QODER_INSTALLATION["ROUTES"].items()
+                             if value[:2] == (target, "skill"))
+                old = os.umask(0o002)
+                try:
+                    with patch.dict(audit.PI_QODER_INSTALLATION, {"PiQoderInstallationAudit": observer}):
+                        with self.assertRaises(Observed):
+                            audit.do_case("/unused/agentplugins", target, "skill", {}, 0, root, {},
+                                          installation_audit=route, installation_fixtures={})
+                finally:
+                    os.umask(old)
 
 
 if __name__ == "__main__":

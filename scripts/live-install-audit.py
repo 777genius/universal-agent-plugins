@@ -378,8 +378,9 @@ def call(argv, env, cwd, timeout=105, capture_files=False, capture_full=False):
             scratch = Path(env.get("TEMP", ""))
             if not scratch.is_absolute() or not scratch.is_dir() or scratch.is_symlink():
                 raise OSError("private output capture root unavailable")
-            with (tempfile.TemporaryFile(mode="w+b", dir=scratch) as stdout_file,
-                  tempfile.TemporaryFile(mode="w+b", dir=scratch) as stderr_file):
+            with (tempfile.TemporaryDirectory(prefix="uap-harness-capture-") as capture_root,
+                  tempfile.TemporaryFile(mode="w+b", dir=capture_root) as stdout_file,
+                  tempfile.TemporaryFile(mode="w+b", dir=capture_root) as stderr_file):
                 runner = _windows_file_call if sys.platform == "win32" else subprocess.run
                 try:
                     p = runner(argv, cwd=cwd, env=env, stdout=stdout_file,
@@ -2476,6 +2477,19 @@ def isolate_published_npm_cache(case_root, env):
     return cache, (info.st_mode, info.st_dev, info.st_ino)
 
 
+def private_case_directory(path, case_root):
+    """Create only fresh contained directories privately; never repair existing modes."""
+    relative = path.relative_to(case_root)
+    current = case_root
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError("private case directory is redirected")
+        current.mkdir(mode=0o700, exist_ok=True)
+        if not current.is_dir() or current.resolve(strict=True) != current:
+            raise ValueError("private case directory is not canonical")
+
+
 def isolated_client_env(home, case_root, data):
     """Every native client authority root must belong to this disposable case."""
     home, case_root, data = (p.resolve(strict=True) for p in (home, case_root, data))
@@ -2500,7 +2514,7 @@ def isolated_client_env(home, case_root, data):
         except ValueError:
             env.pop(key)
     temp = case_root / "tmp"
-    temp.mkdir(exist_ok=True)
+    temp.mkdir(mode=0o700, exist_ok=True)
     if not temp.resolve().is_relative_to(case_root):
         raise ValueError("child temp root would escape disposable case")
     roots = {
@@ -3695,7 +3709,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     if target == "claude" and kind == "skill" and sys.platform == "win32":
         CLAUDE_RETIREMENT_AUDIT["_WINDOWS"]["fresh_case"](case_root)
     else:
-        case_root.mkdir(mode=0o700 if windsurf_global_case or grok_pretrusted else 0o777, exist_ok=True)
+        case_root.mkdir(mode=0o700 if windsurf_global_case or grok_pretrusted or pi_qoder_installation_case else 0o777, exist_ok=True)
     if (runroot.is_symlink() or case_root.is_symlink() or not case_root.is_dir()
             or case_root.resolve(strict=True).parent != canonical_runroot):
         raise ValueError("audit case root escaped disposable run root")
@@ -3705,7 +3719,10 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         if (path.is_symlink() or
                 not path.parent.resolve().is_relative_to(canonical_case)):
             raise ValueError("nested audit directory escapes disposable case")
-        path.mkdir(parents=True, exist_ok=True, mode=0o700 if windsurf_global_case or grok_pretrusted or path == data else 0o777)
+        if pi_qoder_installation_case:
+            private_case_directory(path, case_root)
+        else:
+            path.mkdir(parents=True, exist_ok=True, mode=0o700 if windsurf_global_case or grok_pretrusted or path == data else 0o777)
         if path.is_symlink() or not path.resolve().is_relative_to(canonical_case):
             raise ValueError("nested audit directory escapes disposable case")
     native_roots = audit_native_roots(home, native_target)
@@ -3719,7 +3736,10 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     # Its content and position are independent from UAP-managed receipts.
     native_foreign = (native_roots[0] / "foreign-neighbor.txt") if native_roots else None
     if native_foreign:
-        native_foreign.parent.mkdir(parents=True, exist_ok=True)
+        if pi_qoder_installation_case:
+            private_case_directory(native_foreign.parent, case_root)
+        else:
+            native_foreign.parent.mkdir(parents=True, exist_ok=True)
         native_foreign.write_text("unmanaged native neighbor must survive\n")
     # A pre-existing, unrelated project Skill is an independently owned neighbor.
     project_skill_roots = (observed_project_skill_roots(target) if pi_qoder_installation_case
@@ -3743,11 +3763,17 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         project_foreign = None  # Fresh clean cohort only; never remove an existing sentinel.
     if pi_skills is not None:
         for folder in (project / ".pi/skills", project / ".pi/extensions"):
-            folder.mkdir(parents=True, exist_ok=True)
+            if pi_qoder_installation_case:
+                private_case_directory(folder, case_root)
+            else:
+                folder.mkdir(parents=True, exist_ok=True)
     if project_foreign:
         if not path_inside_case(project_foreign, case_root):
             raise ValueError("foreign Skill neighbor escapes disposable case")
-        project_foreign.parent.mkdir(parents=True, exist_ok=True)
+        if pi_qoder_installation_case:
+            private_case_directory(project_foreign.parent, case_root)
+        else:
+            project_foreign.parent.mkdir(parents=True, exist_ok=True)
         if target == "pi":
             # Recheck after creating parents; never overwrite a prior foreign
             # file or a hardlink when seeding the independent Pi project.
@@ -3783,6 +3809,23 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     if (os.name == "nt" and (target, kind) == ("codex", "skill")
             and Path(cli).suffix.casefold() == ".cmd"):
         published_npm_cache = isolate_published_npm_cache(case_root, env)
+    # Native diagnostic runtime writes have their own fresh profile and tmp.
+    # Create it before the installation observer freezes its authorities.
+    qoder_probe_env = None
+    qoder_probe_home = qoder_probe_data = qoder_probe_temp = None
+    if ((target, kind, sys.platform, platform.machine(), historical_baseline)
+            == ("qoder", "skill", "linux", "x86_64", False)):
+        probe_root = case_root / "qoder-probe"
+        probe_root.mkdir(mode=0o700)  # Existing state is never adopted or repaired.
+        qoder_probe_home, qoder_probe_data, qoder_probe_temp = (
+            probe_root / "home", probe_root / "uap-data", probe_root / "tmp")
+        for path in (qoder_probe_home, qoder_probe_data, qoder_probe_temp,
+                     qoder_probe_home / ".qoder", qoder_probe_home / ".config",
+                     qoder_probe_home / ".cache", qoder_probe_home / ".local/share",
+                     qoder_probe_home / ".local/state"):
+            private_case_directory(path, case_root)
+        qoder_probe_env = isolated_client_env(qoder_probe_home, case_root, qoder_probe_data)
+        qoder_probe_env.update({key: str(qoder_probe_temp) for key in ("TMPDIR", "TMP", "TEMP")})
     pi_qoder_installation = None
     if pi_qoder_installation_case:
         pi_qoder_installation = PI_QODER_INSTALLATION["PiQoderInstallationAudit"](
@@ -4005,9 +4048,9 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     if qoder_skill_case:
         native = next((AGENT_BINARIES[name] for name in EXECUTABLE["qoder"] if AGENT_BINARIES.get(name)), None)
         qoder_skill_diagnostic = QODER_SKILL_DIAGNOSTIC["QoderSkillDiagnostic"](
-            case_root, home, project, data, native, client_version,
+            case_root, qoder_probe_home, project, qoder_probe_data, native, client_version,
             artifacts=NATIVE_ARTIFACTS, run_probe=NATIVE_RESEARCH["run_probe"],
-            guard=assert_case_unchanged, env=env)
+            guard=assert_case_unchanged, env=qoder_probe_env, temp=qoder_probe_temp)
         audits.callback(qoder_skill_diagnostic.close)
         qoder_skill_diagnostic.observe("before")
     # Preserve the existing VS Code manual-only observation contract. These
@@ -4168,6 +4211,12 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         copilot_project_add_ready = copilot_project_skill_ready(
             added_json, matching[0], copilot_project_binding, project, identity)
         skill_bytes_match = skill_bytes_match and copilot_add_snapshot == scoped_snapshot((project,))
+
+    # Every selected Copilot Skill needs registration proof unless the separate
+    # complete owner/catalog contract is available. Raw-envelope fields keep
+    # selecting raw registration even when its path/binding could not be read.
+    copilot_registration_required = bool(copilot_skill_case and (copilot_skill_audit is None
+        or (type(added_json) is dict and ("items" in added_json or "status" in added_json))))
 
     def copilot_catalogs(phase, removed=False):
         try:
@@ -4429,7 +4478,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             and (repeat_native_unchanged or repeat_native_runtime_only) and repeat_lock_unchanged
             and gemini_repeat_observed
             and (not ((target == "grok" and kind == "skill") or copilot_project_binding is not None or copilot_raw_add_case) or repeat_project_unchanged)
-            and (copilot_project_binding is None or copilot_project_repeated)
+            and (not (copilot_registration_required or copilot_project_binding is not None)
+                 or (copilot_project_binding is not None and copilot_project_repeated))
             and (not copilot_raw_add_case or copilot_repeat_path == skill_path)
             and (not cursor_skill_case or cursor_repeat_project_unchanged)
         )
@@ -4768,8 +4818,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     )
     if copilot_skill_audit is not None:
         removal_verified = removal_verified and copilot_skill_native.get("after-remove") is True
-    if copilot_skill_case and copilot_project_binding:
-        removal_verified = removal_verified and copilot_project_removed
+    if copilot_registration_required or copilot_project_binding is not None:
+        removal_verified = removal_verified and copilot_project_binding is not None and copilot_project_removed
     diagnostics = (output["stdout_tail"] + "\n" + output["stderr_tail"]).lower()
     install_refused = is_cli_refusal(output)
     # Still remove an installed-but-unready Skill, but never call its lifecycle
@@ -4881,9 +4931,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     elif status == "passed" and kind == "plugin" and native_target == "kiro":
         # File delivery never substitutes for independent native inventories.
         status = "package-installed-native-unqualified"
-    if (status == "passed" and copilot_skill_case and type(added_json) is dict
-            and "items" in added_json and copilot_project_binding
-            and not (copilot_project_add_ready and copilot_project_repeat_ready)):
+    if (status == "passed" and (copilot_registration_required or copilot_project_binding is not None)
+            and not (copilot_project_binding and copilot_project_add_ready and copilot_project_repeat_ready)):
         status = "incomplete-native-proof"
     grok_native_verified = grok_runtime.finish() if grok_runtime is not None else None
     if status == "passed" and grok_runtime is not None and grok_native_verified is not True:

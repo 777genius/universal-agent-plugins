@@ -300,7 +300,13 @@ class PiQoderInstallationAudit:
             return observed, managed_digest(fd, observed)
 
     def _image(self):
-        return {str(path): frame(self.dirs[path][0]) for path in self.roots}
+        image = {str(path): frame(self.dirs[path][0]) for path in self.roots}
+        if self.target == "qoder":
+            image[str(self.profile)] = {}
+            if self._exists(self.profile):
+                with member(self.dirs[self.case][0], self._relative(self.profile)) as fd:
+                    image[str(self.profile)] = frame(fd)
+        return image
 
     def guard(self):
         try:
@@ -316,8 +322,7 @@ class PiQoderInstallationAudit:
             require(exact(frame(self.dirs[self.case / "tmp"][0]), self.tmp_frame), "private temp changed outside its original authority")
             for path, previous in self.foreign.items():
                 require(self._file(Path(path)) == previous, "foreign bytes or identity changed")
-            for path, previous in self.current_files.items():
-                require(self._file(Path(path)) == previous, "saved receipt changed between public calls")
+            require(exact(self._saved_files(), self.current_files), "saved receipt changed between public calls")
             for path, previous in self.current_owned.items():
                 require(exact(self._tree(Path(path))[0], previous), "managed/native package changed between public calls")
             for path, previous in self.runtime_stores.items():
@@ -664,9 +669,12 @@ class PiQoderInstallationAudit:
                     compact({"delta": delta, "omitted": max(0, len(changed) - len(delta))}).decode())
         self.tmp_frame = current
 
-    def _hold_saved(self):
-        self.current_files = {str(path): self._file(path) for path in (
+    def _saved_files(self):
+        return {str(path): self._file(path) for path in (
             self.lock_root / "uap.lock", self.lock_root / "uap.toml", self.state_root / "state-v2.json") if self._exists(path)}
+
+    def _hold_saved(self):
+        self.current_files = self._saved_files()
 
     def _public_list(self, document):
         require(type(document) is dict and exact(document.get("schema_version"), 1)
@@ -832,7 +840,10 @@ class PiQoderInstallationAudit:
                         self.refusal_dirs[str(path)] = value
                     allowed.add(str(path))
                 self.current = self._transition(allowed)
-                self._hold_saved()
+                if position == 0:
+                    self._hold_saved()
+                else:
+                    require(exact(self._saved_files(), self.current_files), "saved receipt changed during public list")
             else:
                 require(outcome["exit_code"] == 0 and stderr == "", "public lifecycle command failed")
                 if position == 0:
@@ -867,13 +878,16 @@ class PiQoderInstallationAudit:
                 if allowed is not None:
                     self.current = self._transition(allowed)
                 self.current_owned = owned
-                self._hold_saved()
+                if position in (0, 2, 4):
+                    self._hold_saved()
+                else:
+                    require(exact(self._saved_files(), self.current_files), "saved receipt changed during public list")
                 self.deliveries.append({"phase": COMMANDS[position], "native_frame": {root: frame_fact(value) for root, value in self.current.items()},
                     "saved_files": {path: fact for path, (_, fact) in self.current_files.items()},
                     "owned_trees": {path: frame_fact(value) for path, value in owned.items()}})
-            capture["admission"] = "verified"
             self.observations.append(capture)
             self.guard()
+            capture["admission"] = "verified"
         except (OSError, ValueError, KeyError, TypeError) as error:
             if capture is not None and len(self.observations) == position:
                 self.observations.append(capture)
@@ -1096,7 +1110,9 @@ def _summary(report, fixtures, acceptance, *, signed_release_pins):
                 or proof.get("acceptance") != acceptance
                 or proof.get("installation_qualified") is not (not negative) or proof.get("exact_refusal_verified") is not negative
                 or not _receipt_phases(proof, negative)
-                or (not negative and (not proof.get("owners") or not proof.get("selected")))):
+                or (not negative and (type(proof.get("owners")) is not dict
+                    or type(proof["owners"].get(identity)) is not dict
+                    or type(proof.get("selected")) is not dict or not proof["selected"]))):
             return result
         if (not refusal_row(row) if negative else not lifecycle_row(
                 row, kind, proof["owners"].get(identity, {}).get("uuid"), acceptance=acceptance)):

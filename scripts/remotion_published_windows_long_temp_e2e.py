@@ -22,7 +22,7 @@ import shutil
 import subprocess
 import tempfile
 
-from remotion_windows_long_temp_e2e import physical_temp_root, temp_root_authority
+from remotion_windows_long_temp_e2e import physical_temp_root_with_authority, temp_root_authority
 
 FIXTURE_SHA256 = "e22cb3b5b23e74a9e03b55e24a684ab93038f89cf18e28fd5d9755175754c0d9"
 REMOTION_SHA = "c7cb2fdcacd134fb2ccb9b7a44f9ffa44e467271"
@@ -336,6 +336,12 @@ def main():
     # Acquisition refusal is bounded and never supplies a native result.
     report.write_text(json.dumps({"stage": "acquisition", "status": "incomplete"}) + "\n", encoding="utf-8")
     cli, acquisition, execution_lease = acquire_published_cli()
+    close_attempted = False
+    def close_execution_lease():
+        nonlocal close_attempted
+        if not close_attempted:
+            close_attempted = True
+            execution_lease.close()
     try:
         try:
             execution_lease.guard()
@@ -345,7 +351,7 @@ def main():
             if version.returncode != 0 or version.stdout.strip() != "agentplugins 0.1.116":
                 raise SystemExit("published executable version does not match 0.1.116")
         except BaseException:
-            execution_lease.close()
+            close_execution_lease()
             raise
         evidence = {
             "source_checkout_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip(),
@@ -374,8 +380,7 @@ def main():
                 }
                 authority = temp_root_authority(created)
                 created_roots[label] = (created, authority)
-                physical_roots[label] = physical_temp_root(created, authority)
-                physical_authorities[label] = temp_root_authority(physical_roots[label])
+                physical_roots[label], physical_authorities[label] = physical_temp_root_with_authority(created, authority)
                 evidence["temp_roots"][label]["root_chars"] = len(str(physical_roots[label] / "skill-24"))
             short, long = physical_roots["runner-temp"], physical_roots["default-windows-temp"]
             created_lengths = {label: row["created_root_chars"]
@@ -436,14 +441,19 @@ def main():
             except Exception:
                 failures.append("published executable custody changed")
             finally:
-                execution_lease.close()
+                try:
+                    close_execution_lease()
+                except Exception as error:
+                    failures.append("published executable custody close failed")
+                    evidence["cleanup_error_type"] = type(error).__name__
+            evidence["failures"] = list(failures)
             report.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
         if failures:
             raise SystemExit("; ".join(failures))
         print("Published npm 0.1.116 Codex Remotion lifecycle PASS in both Windows TEMP profiles")
 
     finally:
-        execution_lease.close()
+        close_execution_lease()
 
 
 if __name__ == "__main__":

@@ -20,6 +20,8 @@ on:
       - 'scripts/test_pi_plugin_catalog_*.py'
       - 'scripts/test_native_client_research.py'
       - 'scripts/qoder_prepared_skill_audit.py'
+      - 'scripts/qoder_skill_diagnostic.py'
+      - 'scripts/grok_project_skill_audit.py'
       - 'scripts/test_qoder_prepared_skill_audit.py'
       - 'scripts/native_client_research.py'
       - 'scripts/published_codex_baseline.py'

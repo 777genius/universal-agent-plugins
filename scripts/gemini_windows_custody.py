@@ -29,6 +29,14 @@ def _refuse(clause):
     raise Refusal("Gemini Windows custody: " + clause)
 
 
+def _cleanup_preserving(primary, cleanup):
+    """Keep the custody refusal primary when releasing its handles also fails."""
+    try:
+        cleanup()
+    except BaseException as secondary:
+        primary.add_note("custody cleanup also failed: " + type(secondary).__name__)
+
+
 def parse_directory(body):
     """Decode FILE_ID_BOTH_DIR_INFO without interpreting platform ctypes."""
     if not isinstance(body, bytes) or not 104 <= len(body) <= _BUFFER:
@@ -293,8 +301,8 @@ class Custody:
                     or identity(self._facts(handle, True)) != identity(expected)):
                 _refuse("execution parent name identity")
             self.named_parents[str(path)] = handle
-        except BaseException:
-            self._close_handle(handle)
+        except BaseException as primary:
+            _cleanup_preserving(primary, lambda: self._close_handle(handle))
             raise
 
     def _child(self, path, directory):
@@ -318,15 +326,15 @@ class Custody:
                     or identity(self._facts(parent_handle, True)) != identity(parent_facts)):
                 _refuse("parent/member changed during open")
             return handle, facts
-        except BaseException:
-            self._close_handle(handle)
+        except BaseException as primary:
+            _cleanup_preserving(primary, lambda: self._close_handle(handle))
             raise
 
     def hold(self, path):
         try:
             self._hold(path)
-        except BaseException:
-            self.close()
+        except BaseException as primary:
+            _cleanup_preserving(primary, self.close)
             raise
 
     def _hold(self, path):
@@ -341,8 +349,8 @@ class Custody:
                     facts = self._facts(handle, True)
                     self._volume(handle, member, facts)
                     self._named(member, handle, facts)
-                except BaseException:
-                    self._close_handle(handle)
+                except BaseException as primary:
+                    _cleanup_preserving(primary, lambda: self._close_handle(handle))
                     raise
             else:
                 handle, facts = self._child(member, True)

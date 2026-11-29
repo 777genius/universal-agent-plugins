@@ -47,7 +47,7 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
         path.mkdir()
         (path / "foreign.txt").write_bytes(b"foreign replacement must survive\n")
 
-    def run_main(self, *, aliases=False, fault=None, outcome=None, version="agentplugins 0.1.116\n"):
+    def run_main(self, *, aliases=False, fault=None, outcome=None, version="agentplugins 0.1.116\n", close=None):
         """Run actual main and real authority helpers, replacing child transports only."""
         original_resolve, original_lstat = Path.resolve, Path.lstat
         foreign = self.base / "foreign-resolution"
@@ -85,6 +85,7 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
             return info
 
         def native_case(*args):
+            self.attempted_roots = [*getattr(self, "attempted_roots", []), args[5]]
             self.assertEqual(len(self.created), 2, "both handoffs must precede the first case")
             cli, target, kind, item, index, selected, names, pins = args
             self.assertEqual((cli, target, kind, index), (str(self.cli), "codex", "skill", 24))
@@ -92,7 +93,7 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
             self.assertEqual(item, fixtures["skills"][24])
             self.assertEqual(names, fixtures["plugin_declared_names"])
             self.assertEqual(pins, fixtures["signed_release_pins"])
-            lexical, physical, previous = self.created[len(self.calls)]
+            lexical, physical, previous = next(row for row in self.created if row[1] == selected)
             observed = self.codex["_real_directory"](selected)
             self.assertEqual(selected, physical)
             self.assertEqual(selected, selected.resolve(strict=True))
@@ -127,17 +128,26 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
         commands = SimpleNamespace(run=version_call, check_output=lambda *args, **kwargs:
                                   "inert-wrapper-source" if kwargs.get("text") else self.fixture_bytes)
         environment = SimpleNamespace(name="nt", environ={"RUNNER_TEMP": str(self.runner)})
-        lease = SimpleNamespace(guard=lambda: None, close=lambda: None)
+        lease = SimpleNamespace(guard=lambda: None, close=close or (lambda: None))
         def acquire():
             self.assertEqual(self.created, [], "published acquisition must precede custody profiles")
             return self.cli, {"package_name": "universal-agent-plugins", "package_version": "0.1.116",
                               "sha256_verified": True, "acquisition_scope": "runner-before-isolated-cases"}, lease
 
         main = self.script["main"]
+        handoff_name = ("physical_temp_root_with_authority" if "physical_temp_root_with_authority" in main.__globals__
+                        else "physical_temp_root")
+        handoff = main.__globals__[handoff_name]
+        def checked_handoff(*args):
+            result = handoff(*args)
+            if fault == "replace-after-handoff" and len(self.created) == 1:
+                self.replace(self.created[0][1])
+            return result
         error = None
         with patch.dict(main.__globals__, {
                 "os": environment, "subprocess": commands, "importlib": imports,
                 "acquire_published_cli": acquire,
+                handoff_name: checked_handoff,
                 "tempfile": SimpleNamespace(mkdtemp=create)}), \
                 patch.object(shutil, "which", return_value=str(self.cli)), \
                 patch.object(Path, "resolve", resolve), patch.object(Path, "lstat", lstat), \
@@ -146,10 +156,35 @@ class PublishedRemotionTempRootTest(unittest.TestCase):
                 main()
             except SystemExit as caught:
                 error = str(caught)
+            except Exception as caught:
+                error = type(caught).__name__ + ": " + str(caught)
             delete.assert_not_called()
         self.assertEqual(len(versions), 2 if version.strip() == "agentplugins 0.1.116" else 1)
         report = self.runner / "remotion-windows-published-0.1.116.json"
         return error, json.loads(report.read_text()) if report.exists() else None
+
+    def test_replacement_after_verified_handoff_never_reaches_case(self):
+        error, report = self.run_main(fault="replace-after-handoff")
+        self.assertIsNotNone(error)
+        self.assertNotIn(self.created[0][1], getattr(self, "attempted_roots", []))
+        self.assertEqual(report["results"]["runner-temp"]["error_type"], "RuntimeError")
+        self.assertEqual((self.created[0][1] / "foreign.txt").read_bytes(), b"foreign replacement must survive\n")
+        self.assertEqual((self.moved[0] / "owned.txt").read_bytes(), b"original owned bytes\n")
+
+    def test_source_native_path_wrapper_keeps_existing_return_contract(self):
+        from remotion_windows_long_temp_e2e import physical_temp_root, temp_root_authority
+        authority = temp_root_authority(self.runner)
+        self.assertEqual(physical_temp_root(self.runner, authority), self.runner)
+        self.assertEqual(temp_root_authority(self.runner), authority)
+
+    def test_close_refusal_preserves_completed_cases_and_fails(self):
+        close = Mock(side_effect=ValueError("inert close refusal"))
+        error, report = self.run_main(close=close)
+        self.assertIsNotNone(error)
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual(len(report["results"]), 2)
+        self.assertEqual(report["cleanup_error_type"], "ValueError")
+        close.assert_called_once()
 
     def test_same_object_alias_reaches_actual_main_as_physical_root_before_cases(self):
         error, report = self.run_main(aliases=True)
@@ -394,6 +429,26 @@ class PublishedExecutableNamedParentLeaseTest(unittest.TestCase):
         self.assertEqual(self.lease._close_handle.call_args_list,
                          [unittest.mock.call(20), unittest.mock.call(10)])
         self.assertEqual((self.lease.parents, self.lease.named_parents), ({}, {}))
+
+    def test_acquisition_refusal_stays_primary_when_all_handle_cleanup_is_attempted(self):
+        primary = self.refusal("later parent failed")
+        self.lease.named_parents = {str(self.path): 20}
+        self.lease._hold = Mock(side_effect=primary)
+        self.lease._close_handle = Mock(side_effect=self.refusal("close refused"))
+        with self.assertRaises(self.refusal) as caught:
+            self.lease.hold(self.path)
+        self.assertIs(caught.exception, primary)
+        self.assertTrue(any("cleanup" in note for note in primary.__notes__))
+        self.assertEqual(self.lease._close_handle.call_args_list,
+                         [unittest.mock.call(20), unittest.mock.call(10)])
+
+    def test_named_parent_refusal_stays_primary_when_local_close_refuses(self):
+        self.lease._name.return_value = "foreign"
+        self.lease._close_handle = Mock(side_effect=self.refusal("close refused"))
+        with self.assertRaisesRegex(self.refusal, "execution parent name identity") as caught:
+            self.lease._hold_named_parent(self.path, self.facts)
+        self.assertTrue(any("cleanup" in note for note in caught.exception.__notes__))
+        self.lease._close_handle.assert_called_once_with(20)
 
     def test_close_attempts_every_handle_after_one_close_refuses(self):
         self.lease.named_parents = {str(self.path): 20, "child": 21}

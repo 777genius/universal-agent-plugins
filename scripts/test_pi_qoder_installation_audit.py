@@ -128,10 +128,14 @@ class InertLifecycle:
 
     def prepare(self, root, *, admitted_pins=None, before_observer=None):
         case = root / (self.kind + "-" + str(self.index))
+        case.mkdir(mode=0o700)
         for relative in ("home", "project", "uap-data", "tmp"):
             (case / relative).mkdir(parents=True, mode=0o700)
         env = self.audit["isolated_client_env"](case / "home", case, case / "uap-data")
         self.bind(env, case / "project")
+        (self.home / ("." + self.target)).mkdir(mode=0o700)
+        if self.kind == "skill":
+            (self.project / ("." + self.target)).mkdir(mode=0o700)
         for path in (self.home / "foreign-untouched.txt", self.project / "foreign-untouched.txt",
                      self.home / ("." + self.target) / "foreign-neighbor.txt"):
             write(path, b"inert independent foreign content\n")
@@ -625,6 +629,88 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
             with self.subTest(phase=phase), self.assertRaises(ValueError):
                 self.exercise("qoder", "skill", 0, phase=phase, mutate=mutate)
 
+    def test_public_lists_cannot_rebaseline_saved_file_identity(self):
+        for target, kind, index in (("pi", "skill", 0), ("qoder", "skill", 0), ("pi", "plugin", 1)):
+            for phase in ("list", "repeat_list", "post_remove_list"):
+                def replace_lock(fixture, _outcome):
+                    path = fixture.lock_root / "uap.lock"
+                    atomic(path, path.read_bytes())
+                with self.subTest(target=target, kind=kind, phase=phase), self.assertRaisesRegex(
+                        ValueError, "saved receipt"):
+                    self.exercise(target, kind, index, phase=phase, mutate=replace_lock)
+
+        for relative in ("uap.lock", "uap.toml", "state-v2.json"):
+            with self.subTest(refusal_file=relative), TemporaryDirectory() as temporary:
+                fixture = InertLifecycle(self.audit, self.fixtures, "pi", "plugin", 26)
+                observer = fixture.prepare(Path(temporary).resolve())
+                try:
+                    observer.observe(fixture.argv("install"), fixture.refusal())
+                    write(fixture.data / relative, b"{}")
+                    with self.assertRaisesRegex(ValueError, "saved receipt"):
+                        observer.observe(fixture.argv("list"), fixture.outcome(fixture.document("post_remove_list")))
+                finally:
+                    observer.close()
+
+    def test_qoder_empty_managed_residue_is_refused_and_foreign_directory_is_preserved(self):
+        def leave_empty_sibling(fixture, _outcome):
+            (fixture.profile / "unowned-empty").mkdir(mode=0o700)
+        with self.assertRaisesRegex(ValueError, "unowned native delta"):
+            self.exercise("qoder", "skill", 0, phase="cleanup", mutate=leave_empty_sibling)
+
+        with TemporaryDirectory() as temporary:
+            fixture = InertLifecycle(self.audit, self.fixtures, "qoder", "skill", 0)
+            observer = fixture.prepare(Path(temporary).resolve(), before_observer=lambda f:
+                (f.profile / "foreign-empty").mkdir(parents=True, mode=0o700))
+            original = (fixture.profile / "foreign-empty").stat()
+            try:
+                for phase in PHASES:
+                    fixture.step(observer, phase)
+                proof = observer.finish(fixture.row())
+                self.assertTrue(proof["installation_qualified"], proof["errors"])
+                retained = (fixture.profile / "foreign-empty").stat()
+                self.assertEqual(installation.facts(retained), installation.facts(original))
+            finally:
+                observer.close()
+
+    def test_final_guard_failure_keeps_phase_unqualified(self):
+        with TemporaryDirectory() as temporary:
+            fixture = InertLifecycle(self.audit, self.fixtures, "qoder", "skill", 0)
+            observer = fixture.prepare(Path(temporary).resolve())
+            try:
+                fixture.author()
+                guard = observer.guard
+                def replace_before_final_guard():
+                    fixture.project.rename(fixture.case / "original-project")
+                    fixture.project.mkdir(mode=0o700)
+                    guard()
+                with patch.object(observer, "guard", side_effect=replace_before_final_guard), self.assertRaises(
+                        installation.PiQoderInstallationError):
+                    observer.observe(fixture.argv("install"), fixture.outcome(fixture.document("install")))
+                self.assertEqual(len(observer.observations), 1)
+                self.assertEqual(observer.observations[0]["admission"], "unqualified")
+                self.assertTrue(observer.errors)
+                self.assertEqual((fixture.case / "original-project/foreign-untouched.txt").read_bytes(),
+                                 b"inert independent foreign content\n")
+            finally:
+                observer.close()
+
+    def test_fixture_creates_private_case_and_native_roots_under_permissive_umask(self):
+        for target in ("pi", "qoder"):
+            with self.subTest(target=target), TemporaryDirectory() as temporary:
+                fixture = InertLifecycle(self.audit, self.fixtures, target, "skill", 0)
+                previous = os.umask(0o002)
+                observer = None
+                try:
+                    observer = fixture.prepare(Path(temporary).resolve())
+                    for path in (fixture.case, fixture.home, fixture.project, fixture.data,
+                                 fixture.case / "tmp", fixture.project / ("." + target)):
+                        self.assertEqual(path.stat().st_mode & 0o777, 0o700)
+                    observer.guard()
+                finally:
+                    os.umask(previous)
+                    if observer is not None:
+                        observer.close()
+
     def test_summary_phase_join_rejects_duplicate_unverified_or_missing_rows(self):
         phases = list(PHASES)
         for negative in (False, True):
@@ -1079,7 +1165,8 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
             self.assertTrue(result["installation_acceptance_passed"], acceptance)
             self.assertEqual(result["installation_passed"], 30)
             self.assertTrue(all(result[key] is False for key in installation.QUALIFICATION))
-            for mutation in ("removal", "acceptance", "report-acceptance", "native-count", "status", "missing-phase"):
+            for mutation in ("removal", "acceptance", "report-acceptance", "native-count", "status", "missing-phase",
+                             "owners-list", "owner-list", "owner-null", "owner-string"):
                 changed = copy.deepcopy(report)
                 row = changed["results"][0]
                 if mutation == "removal": row["removal_verified"] = False
@@ -1087,6 +1174,10 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                 elif mutation == "report-acceptance": changed["acceptance"] = "pi-skills-installation"
                 elif mutation == "native-count": changed["passed"] = 0 if clean else 30
                 elif mutation == "status": row["status"] = "incomplete-native-proof"
+                elif mutation == "owners-list": row["pi_qoder_installation_audit"]["owners"] = [None]
+                elif mutation.startswith("owner-"):
+                    row["pi_qoder_installation_audit"]["owners"][row["identity"]] = {
+                        "owner-list": [None], "owner-null": None, "owner-string": "invalid"}[mutation]
                 else: row["pi_qoder_installation_audit"]["observations"].pop()
                 with self.subTest(acceptance=acceptance, mutation=mutation):
                     self.assertFalse(installation.summary(changed, fixtures, acceptance,

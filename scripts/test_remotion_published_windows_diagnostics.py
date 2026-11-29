@@ -220,7 +220,7 @@ class PublishedTemporaryRootContracts(unittest.TestCase):
         self.assertIn(AUDIT.REMOTION_SHA, selected["source"])
         created, calls, admissions, options_seen = [], [], [], []
         marked = set()
-        original_handoff = AUDIT.physical_temp_root
+        original_handoff = AUDIT.physical_temp_root_with_authority
         original_authority = AUDIT.temp_root_authority
         original_lstat = Path.lstat
         original_mkdtemp = tempfile.mkdtemp
@@ -295,7 +295,7 @@ class PublishedTemporaryRootContracts(unittest.TestCase):
                 "os": environment, "subprocess": processes, "importlib": imports,
                 "acquire_published_cli": lambda: (cli, {"sha256_verified": True}, SimpleNamespace(guard=lambda: None, close=lambda: None)),
                 "tempfile": SimpleNamespace(mkdtemp=create), "shutil": fake_shutil,
-                "physical_temp_root": handoff, "temp_root_authority": original_authority}), \
+                "physical_temp_root_with_authority": handoff, "temp_root_authority": original_authority}), \
                 mock.patch.object(Path, "lstat", observed_lstat), redirect_stdout(stream):
             try:
                 AUDIT.main()

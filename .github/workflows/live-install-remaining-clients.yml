@@ -103,6 +103,14 @@ jobs:
       - name: Verify source-bound Cursor and Grok installation contracts
         if: ${{ matrix.target == 'cursor' || (matrix.target == 'grok' && matrix.kind == 'skill') }}
         run: python3 -m unittest discover -s scripts -p 'test_prepared_installation_audit.py'
+      - name: Set up Python for Grok audit contracts
+        if: ${{ matrix.target == 'grok' }}
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install pinned Grok audit parser
+        if: ${{ matrix.target == 'grok' }}
+        run: python3 -m pip install PyYAML==6.0.3
       - name: Verify bounded pretrusted Grok diagnostic contracts
         if: ${{ matrix.target == 'grok' }}
         run: |

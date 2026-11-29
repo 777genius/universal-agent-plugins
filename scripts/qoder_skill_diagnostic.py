@@ -32,8 +32,9 @@ class QoderDiagnosticCustodyError(ValueError):
 
 class QoderSkillDiagnostic:
     def __init__(self, case_root, home, project, data, executable, version, *,
-                 artifacts, run_probe, guard, env):
+                 artifacts, run_probe, guard, env, temp=None):
         self.case, self.home, self.project, self.data = map(Path, (case_root, home, project, data))
+        self.temp = Path(temp) if temp is not None else self.case / "tmp"
         self.executable = Path(executable) if executable else None
         self.artifacts, self.run_probe, self.guard_case, self.env = artifacts, run_probe, guard, env
         self.descriptors, self.pin_files, self.parent_facts, self.bound_dirs = [], [], {}, []
@@ -68,11 +69,11 @@ class QoderSkillDiagnostic:
             if (self.env.get("HOME") != str(self.home)
                     or self.env.get("QODER_CONFIG_DIR") != str(self.home / ".qoder")
                     or self.env.get("AGENTPLUGINS_HOME") != str(self.data)
-                    or any(self.env.get(key) != str(self.case / "tmp") for key in ("TMPDIR", "TMP", "TEMP"))):
+                    or any(self.env.get(key) != str(self.temp) for key in ("TMPDIR", "TMP", "TEMP"))):
                 raise ValueError("Qoder diagnostic environment does not select the disposable case")
             self.case_fd = self._open(self.case, directory=True)
             self.case_identity = self._directory_identity(os.fstat(self.case_fd))
-            for path in (self.home, self.project, self.data, self.case / "tmp",
+            for path in (self.home, self.project, self.data, self.temp,
                          self.home / ".qoder", self.project / ".qoder", self.project / ".qoder/skills"):
                 if not path.is_relative_to(self.case) or path.resolve(strict=True) != path:
                     raise ValueError("Qoder diagnostic authority is not a canonical case directory")

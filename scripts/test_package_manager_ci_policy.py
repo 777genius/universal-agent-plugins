@@ -535,6 +535,40 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                 events = body.split("\npermissions:", 1)[0]
                 self.assertIn("      - '.github/workflows/pr-changes.yml'\n", events)
 
+    def test_isolated_live_helpers_trigger_and_select_their_consumers(self):
+        events = self.workflows["live-install-audit.yml"].split("  workflow_dispatch:", 1)[0]
+        for path, remaining, live in (
+            ("scripts/qoder_skill_diagnostic.py", [], ["qoder"]),
+            ("scripts/grok_project_skill_audit.py", ["grok"], ["copilot"]),
+        ):
+            with self.subTest(path=path):
+                self.assertIn("      - '" + path + "'\n", events)
+                self.assertEqual(self.classify([path]), {
+                    "native_clients": [], "remaining_clients": remaining, "live_clients": live})
+
+    def test_kiro_boundary_watches_imported_python_dependencies(self):
+        body = (WORKFLOW.parent / "kiro-acp-boundary.yml").read_text()
+        events = body.split("  workflow_dispatch:", 1)[0]
+        for path in ("scripts/project_native_service.py", "scripts/project_native_kiro_auth.py",
+                     "scripts/native_client_draft.py"):
+            with self.subTest(path=path):
+                self.assertIn("      - '" + path + "'\n", events)
+        for path in ("install/integrationctl/adapters/process/**", "install/integrationctl/ports/**"):
+            self.assertIn("      - '" + path + "'\n", events)
+
+    def test_grok_contracts_provision_pinned_yaml_before_import(self):
+        body = self.job("live-install-remaining-clients.yml", "remaining-client-install")
+        setup = body.index("      - name: Set up Python for Grok audit contracts")
+        install = body.index("      - name: Install pinned Grok audit parser")
+        tests = body.index("      - name: Verify bounded pretrusted Grok diagnostic contracts")
+        self.assertLess(setup, install)
+        self.assertLess(install, tests)
+        self.assertIn("actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1", body[setup:install])
+        self.assertIn("python-version: '3.12'", body[setup:install])
+        self.assertIn("python3 -m pip install PyYAML==6.0.3", body[install:tests])
+        for step in (body[setup:install], body[install:tests]):
+            self.assertIn("if: ${{ matrix.target == 'grok' }}", step)
+
     def test_matrix_admission_skips_empty_but_failure_uses_full_even_with_partial_outputs(self):
         for workflow, job, full in (
             ("agentplugins-native-clients.yml", "native-client", self.full_native),
