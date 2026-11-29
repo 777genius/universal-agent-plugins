@@ -4,6 +4,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -29,6 +31,8 @@ class QoderPreparedRoutingContracts(unittest.TestCase):
             self.assertEqual(list(root.iterdir()), [])
 
 
+@unittest.skipUnless(sys.platform == "linux" and platform.machine() == "x86_64",
+                     "Qoder diagnostic transport is Linux x86_64 only")
 class QoderSkillDiagnosticTests(unittest.TestCase):
     """Inert public/native transports exercise the real diagnostic; never native proof."""
 

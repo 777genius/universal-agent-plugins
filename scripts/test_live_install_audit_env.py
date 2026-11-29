@@ -14421,8 +14421,6 @@ class LiveAuditImportBoundaryTests(unittest.TestCase):
         self.check_cold_file_import("helper-error")
 
 
-@unittest.skipUnless(sys.platform == "linux" and platform.machine() == "x86_64",
-                     "Qoder diagnostic transport is Linux x86_64 only")
 class LiveAuditKiroNativeEvidenceTests(unittest.TestCase):
     def test_active_file_lifecycle_without_skill_observer_stays_non_native(self):
         audit = load_audit()
