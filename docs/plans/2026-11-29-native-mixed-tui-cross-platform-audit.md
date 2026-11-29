@@ -29,6 +29,10 @@ The current-source mixed Codex/Claude gate now requires the real terminal keyboa
 
 Move the four Claude cache retirement/custody/diagnostic contract classes together (17 named test selectors, including the Windows alias of the common gate). Keep the Linux and Windows platform guards, shared fixture methods, test bodies, legacy exports and default discovery unchanged. The legacy file is now 12,065 lines. Extend the existing discovery/guard regression and shared CI routing fixture for the new module. Exact class source and test selector inventory were compared statically; runtime qualification remains required.
 
+## Foreign plugin native checkpoint
+
+The existing Claude foreign user plugin is provisioned with the real vendor CLI before UAP touches the project. Reuse the strict native inventory validator at the mixed lifecycle baseline, installation, unchanged replay and removal, in both selected and unrelated projects. A surviving cache without an enabled exact user-scope native registration is not preservation. Record discovery and final preservation only after the corresponding native checks. This reuses the existing inert foreign plugin, with no new production behavior or vendor credentials; hosted execution remains outstanding.
+
 ## Acceptance
 
 - All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.

@@ -253,6 +253,12 @@ func (f *browserProjectFixture) claudeInventory(t *testing.T, label string, orig
 	}
 	for _, project := range []string{f.claude.project, f.claude.otherProject} {
 		body := claudeProjectCapture(t, f.claude, label+"-plugins-"+filepath.Base(project), project, 0, "plugin", "list", "--json")
+		// A retained foreign cache is not enough: require the real native CLI
+		// to still report the external user plugin as enabled in both projects.
+		foreignCache := filepath.Join(f.claude.base.ConfigDir, "plugins", "cache", "uap-native-foreign", "uap-foreign-cache", "1.0.0")
+		if err := validateClaudeForeignCacheListing(body, foreignCache); err != nil {
+			t.Fatal("foreign native plugin registration changed at "+label, err)
+		}
 		value, err := shared.DecodeUniqueJSONValue(json.NewDecoder(bytes.NewReader(body)))
 		rows, ok := value.([]any)
 		if err != nil || !ok || !json.Valid(body) {

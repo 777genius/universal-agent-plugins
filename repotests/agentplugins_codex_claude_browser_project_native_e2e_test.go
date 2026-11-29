@@ -138,6 +138,9 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	f.trust(t, false)
 	f.codexInventory(t, "mixed-foreign-before", foreignWanted)
 	evidence["external_native_discovery"] = true
+	f.claudeInventory(t, "mixed-foreign-before", nil, false)
+	f.trust(t, false)
+	evidence["external_plugin_native_discovery"] = true
 
 	// First prove that UAP refuses the requested collision rather than adopting
 	// or rewriting the independently installed Skill.
@@ -200,6 +203,7 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	f.codexInventory(t, "mixed-removed", foreignWanted)
 	f.claudeInventory(t, "mixed-removed", original, false)
 	f.trust(t, true)
+	evidence["external_plugin_native_preserved"] = true
 	evidence["status"], evidence["final_bindings"], evidence["foreign_preserved"] = "passed", 0, true
 }
 
