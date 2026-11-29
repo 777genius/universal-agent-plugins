@@ -369,8 +369,11 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
 
     def test_native_matrix_not_lost_when_draft_becomes_ready(self):
         native = NATIVE_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", native)
-        self.assertIn("github.event.pull_request.draft == false", native)
+        self.assertIn("types: [opened, synchronize, reopened, ready_for_review, labeled]", native)
+        self.assertIn("branches: [main, 'feat/project-*', feat/source-transports-e2e, 'fix/live-audit-*']", native)
+        self.assertEqual(native.count("github.event.pull_request.draft == false"), 2)
+        self.assertEqual(native.count("contains(github.event.pull_request.labels.*.name, 'ci:full')"), 2)
+        self.assertEqual(native.count("github.event.label.name == 'ci:full'"), 2)
         # The PR classifier may narrow a client's cells, but an unavailable
         # classification or a shared source change must still admit all three.
         self.assertIn(

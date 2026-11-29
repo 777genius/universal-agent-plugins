@@ -2,8 +2,8 @@ name: Native Client Runtime
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main, 'feat/project-*', feat/source-transports-e2e]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+    branches: [main, 'feat/project-*', feat/source-transports-e2e, 'fix/live-audit-*']
     paths:
       - '.github/workflows/pr-changes.yml'
       - 'scripts/prepare-codex-linux-sandbox.sh'
@@ -71,7 +71,7 @@ jobs:
       pull-requests: read
   native-client:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.native_clients != '[]') && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'workflow_dispatch' || !inputs.sdk_linux_only) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.native_clients != '[]') && (github.event_name != 'pull_request' || github.event.pull_request.draft == false || (contains(github.event.pull_request.labels.*.name, 'ci:full') && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))) && (github.event_name != 'workflow_dispatch' || !inputs.sdk_linux_only) }}
     name: ${{ matrix.client }} runtime (${{ matrix.platform.target }})
     strategy:
       fail-fast: false
@@ -251,7 +251,7 @@ jobs:
   # so start with the exact project A/B native discovery and lifecycle fixture.
   opencode-v2-project:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || contains(fromJSON(needs.changes.result == 'success' && needs.changes.outputs.native_clients || '["codex","claude","opencode"]'), 'opencode')) && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'workflow_dispatch' || !inputs.sdk_linux_only) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || contains(fromJSON(needs.changes.result == 'success' && needs.changes.outputs.native_clients || '["codex","claude","opencode"]'), 'opencode')) && (github.event_name != 'pull_request' || github.event.pull_request.draft == false || (contains(github.event.pull_request.labels.*.name, 'ci:full') && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))) && (github.event_name != 'workflow_dispatch' || !inputs.sdk_linux_only) }}
     name: opencode V2 project runtime (${{ matrix.target }})
     strategy:
       fail-fast: false
