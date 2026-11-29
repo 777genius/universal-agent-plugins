@@ -215,8 +215,9 @@ jobs:
 
       # The full Required workflow intentionally skips Draft PRs. Keep the two
       # changed packages omitted from make test-core covered on this exact head.
-      - name: Run full bundle application and standalone installer suites
+      - name: Run full directory swap, bundle application and standalone installer suites
         run: |
+          go test -count=1 -timeout=10m ./install/integrationctl/adapters/dirswap
           go test -count=1 -timeout=10m ./cli/internal/app
           go test -count=1 -timeout=10m ./plugininstall/...
 
