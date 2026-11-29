@@ -43,6 +43,27 @@ The Linux full30 audit is retained. Six additional hosted cells in the existing 
 
 The mixed-state journey now removes one exact receipt-owned Claude project directory inside the disposable fixture, repairs only that selected saved Skill through the public CLI, requires the original installation/binding/physical identity and full restored payload, and verifies the intact sibling, external Codex Skill and native Claude user plugin again before owned-only removal. Existing native inventories and custody helpers remain the authority. Actual hosted qualification is still required.
 
+## Absent-client effects
+
+The mixed selector requires exactly the real pinned Codex and Claude choices. In addition to the receipt and foreign-client checks, the journey now asserts that OpenCode's disposable user config/data/cache/state and both projects' native/managed paths remain absent from baseline through refusal, installation, repeat, repair and removal. The independent inert control rejects unexpected files and empty directories. This is a negative effect test, not a claim of OpenCode native execution.
+
+## Coverage routing inventory (not qualification)
+
+| Active client(s) | Current-source execution routes | Remaining boundary |
+| --- | --- | --- |
+| Codex, Claude, OpenCode | Native Client Runtime on Linux/macOS/Windows; mixed Codex/Claude keyboard and saved lifecycle required in Codex source lane | Exact-head completion and retained native discovery; OpenCode V1/V2 scopes stay distinct |
+| Gemini, Copilot, Cline | Linux live full30 and project runtime; macOS/Windows representative plugin + Skill cells in live-install-audit | Additional full-cohort, trust/Prepared and actual native readback gaps must be reconciled, not inferred from historical npm |
+| Pi | Linux live full30 registration and dual Skill cohorts; Pi Global and Project Native Runtime on all three OS families | Registration, Prepared, native discovery and actual tool call remain separate |
+| Hermes, Antigravity | Dedicated three-OS native workflows; Hermes Project installation workflow | Prepared Project MCP/IDE boundaries per PROJECT_CLIENT_SUPPORT; no vendor authentication inferred |
+| Kiro | Three-OS no-auth installation gate; macOS full30 Prepared cohorts | Native discovery/runtime beyond admitted no-auth capabilities must remain separately qualified |
+| Kimi | Linux full30; current 2.5.2 project MCP/native call on Linux/macOS | Windows exact supported pinned host and per-kind current-source lifecycle require evidence; do not extrapolate 2.5.2 from another OS |
+| Qoder | Linux full30 and scoped native diagnostics; historical npm macOS/Windows lanes | Current-source macOS/Windows native registration or exact Prepared/refusal still needs separate evidence |
+| Cursor, Windsurf/Devin, Grok | Linux remaining-client audit and client-specific native/Prepared routes | macOS/Windows vendor provisioning and scope-specific evidence outstanding; optional authenticated model workflows not required |
+| ChatGPT Desktop/Web | Linux Codex-backed Desktop audit and existing user/manual mapping | No supported native project filesystem adapter; keep Web/manual and any unsupported surfaces separate |
+| VS Code | Frozen by owner; no new implementation or automatic native qualification | Preserve existing sources/fixtures |
+
+The table is an inventory of existing workflow routes and outstanding gaps, not an assertion of support or PASS for every cell.
+
 ## Acceptance
 
 - All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.

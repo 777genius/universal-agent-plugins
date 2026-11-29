@@ -3,6 +3,7 @@ package pluginkitairepo_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"maps"
 	"os"
 	"os/exec"
@@ -127,6 +128,14 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	f.codex.foreign(t, foreign, "---\nname: docx\ndescription: Independently installed inert Skill\n---\nPreserve this external Skill.\n")
 	before := nativeTreeDigest(t, foreignRoot)
 	foreignWanted := map[string]bool{"docx/codex": true}
+	absentPaths := mixedAbsentOpenCodePaths(base, f.codex.otherProject)
+	requireAbsent := func() {
+		t.Helper()
+		if err := requireMixedAbsentPaths(absentPaths); err != nil {
+			t.Fatal("unexpected effect on uninstalled OpenCode", err)
+		}
+	}
+	requireAbsent()
 	evidence := map[string]any{
 		"status": "failed", "scope": "project", "surface": surface, "os": runtime.GOOS, "arch": runtime.GOARCH,
 		"source_identity": nativeBrowserProjectIdentity(t), "source": nativeAnthropicSource,
@@ -164,6 +173,7 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 		if nativeTreeDigest(t, foreignRoot) != before {
 			t.Fatal("unselected external Codex Skill tree changed")
 		}
+		requireAbsent()
 		f.codex.requireForeign(t)
 		f.claude.requireForeign(t)
 	}
@@ -213,8 +223,72 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	f.codexInventory(t, "mixed-removed", foreignWanted)
 	f.claudeInventory(t, "mixed-removed", restored, false)
 	f.trust(t, true)
+	requireAbsent()
+	evidence["absent_opencode_unchanged"] = true
 	evidence["external_plugin_native_preserved"] = true
 	evidence["status"], evidence["final_bindings"], evidence["foreign_preserved"] = "passed", 0, true
+}
+
+// mixedAbsentOpenCodePaths names only disposable fixture paths: OpenCode has
+// no binary or configuration in this mixed host's admitted selector. Check
+// both its native layout and possible installer-owned project surfaces.
+func mixedAbsentOpenCodePaths(base *nativeFixture, otherProject string) []string {
+	paths := []string{
+		filepath.Join(base.Root, "xdg-config", "opencode"),
+		filepath.Join(base.Root, "xdg-data", "opencode"),
+		filepath.Join(base.Root, "xdg-cache", "opencode"),
+		filepath.Join(base.Root, "xdg-state", "opencode"),
+		filepath.Join(base.Home, ".config", "opencode"),
+		filepath.Join(base.Home, ".opencode"),
+		filepath.Join(base.Home, "AppData", "Roaming", "opencode"),
+		filepath.Join(base.Home, "AppData", "Local", "opencode"),
+	}
+	for _, project := range []string{base.Project, otherProject} {
+		for _, relative := range []string{".opencode", "opencode.json", "opencode.jsonc",
+			filepath.Join(".uap", "managed", "clients", "opencode"), filepath.Join(".uap", "clients", "opencode")} {
+			paths = append(paths, filepath.Join(project, relative))
+		}
+	}
+	return paths
+}
+
+func requireMixedAbsentPaths(paths []string) error {
+	for _, path := range paths {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			return fmt.Errorf("absent client path %s is present or cannot be inspected: %v", path, err)
+		}
+	}
+	return nil
+}
+
+func TestMixedProjectAbsentOpenCodePathsRejectUnexpectedWrites(t *testing.T) {
+	root := t.TempDir()
+	base := &nativeFixture{Root: root, Home: filepath.Join(root, "home"), Project: filepath.Join(root, "project")}
+	paths := mixedAbsentOpenCodePaths(base, filepath.Join(root, "project-B"))
+	if err := requireMixedAbsentPaths(paths); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range paths {
+		if err := os.MkdirAll(path, 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := requireMixedAbsentPaths(paths); err == nil {
+			t.Fatalf("accepted unexpected directory for absent client: %s", path)
+		}
+		if err := os.Remove(path); err != nil {
+			t.Fatal(err)
+		}
+		nativeWrite(t, path, []byte("unexpected absent-client fixture"), 0600)
+		if err := requireMixedAbsentPaths(paths); err == nil {
+			t.Fatalf("accepted unexpected file for absent client: %s", path)
+		}
+		if err := os.Remove(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := requireMixedAbsentPaths(paths); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // repairMixedProjectSkill deliberately removes only one receipt-owned directory
