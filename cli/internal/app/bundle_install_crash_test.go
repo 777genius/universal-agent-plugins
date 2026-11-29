@@ -44,4 +44,31 @@ func TestBundleReplacementProcessExitRetainsRecovery(t *testing.T) {
 		t.Fatalf("interrupted transaction must fence retries: %v", err)
 	}
 	requireBundleTransactionBody(t, backups[0], "old")
+	// The test owns this exact journal and stopped the original writer.
+	// Exercise the existing recovery manager without adding automatic replay
+	// of untrusted journals to the public bundle install command.
+	journals, err := filepath.Glob(filepath.Join(parent, ".plugin-kit-ai-bundle-*-journal"))
+	if err != nil || len(journals) != 1 {
+		t.Fatalf("missing durable recovery journal: %v %v", journals, err)
+	}
+	manager := dirswap.Manager{JournalDir: journals[0]}
+	receipts, err := manager.ListOpen()
+	if err != nil || len(receipts) != 1 || !receipts[0].HadActive {
+		t.Fatalf("expected original interrupted replacement: %v %v", receipts, err)
+	}
+	if err := manager.Recover(context.Background(), receipts[0].OperationID, false); err != nil {
+		t.Fatalf("cold rollback: %v", err)
+	}
+	requireBundleTransactionBody(t, dest, "old")
+	if _, err := os.Lstat(backups[0]); !os.IsNotExist(err) {
+		t.Fatalf("settled backup should have been restored: %v", err)
+	}
+	if err := os.Remove(journals[0]); err != nil {
+		t.Fatal(err)
+	}
+	retain, err := replaceInstalledBundle(staging, dest, true)
+	if err != nil || retain {
+		t.Fatalf("fresh installation after cold rollback: retain=%v err=%v", retain, err)
+	}
+	requireBundleTransactionBody(t, dest, "new")
 }

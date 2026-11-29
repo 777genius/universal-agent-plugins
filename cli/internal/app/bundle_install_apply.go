@@ -1,11 +1,12 @@
 package app
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 )
 
-func installBundleArchive(archivePath, dest string, force bool) (string, error) {
+func installBundleArchive(archivePath, dest string, force bool) (_ string, resultErr error) {
 	dest = filepath.Clean(dest)
 	absolute, err := filepath.Abs(dest)
 	if err != nil {
@@ -14,24 +15,28 @@ func installBundleArchive(archivePath, dest string, force bool) (string, error) 
 	if filepath.Dir(absolute) == absolute {
 		return "", fmt.Errorf("bundle install refuses a filesystem root")
 	}
-	tmp, cleanup, err := prepareBundleInstallWorkspace(absolute)
+	stage, err := prepareBundleInstallWorkspace(absolute)
 	if err != nil {
 		return "", err
 	}
 	cleanupStaging := true
 	defer func() {
-		if cleanupStaging {
-			cleanup()
-		}
+		resultErr = errors.Join(resultErr, stage.close(cleanupStaging))
 	}()
 
-	if err := extractBundleArchiveToDir(archivePath, tmp); err != nil {
+	if err := extractBundleArchiveToDir(archivePath, stage.path); err != nil {
 		return "", err
 	}
-	if err := syncBundleDirectories(tmp); err != nil {
+	if err := stage.verify(); err != nil {
 		return "", err
 	}
-	retain, err := replaceInstalledBundle(tmp, absolute, force)
+	if err := syncBundleDirectories(stage.path); err != nil {
+		return "", err
+	}
+	if err := stage.verify(); err != nil {
+		return "", err
+	}
+	retain, err := replaceInstalledBundle(stage.path, stage.dest, force)
 	if err != nil {
 		cleanupStaging = !retain
 		return "", err
