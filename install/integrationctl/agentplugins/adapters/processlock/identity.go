@@ -38,7 +38,7 @@ func openLockParent(path string) (*os.File, error) {
 	if !before.IsDir() || before.Mode()&os.ModeSymlink != 0 {
 		return nil, fmt.Errorf("mutation lock parent must be a real directory")
 	}
-	file, err := os.Open(path)
+	file, err := openLockParentDirectory(path)
 	if err != nil {
 		return nil, err
 	}

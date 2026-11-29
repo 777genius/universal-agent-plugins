@@ -82,3 +82,7 @@ func lockPathUTF16(path string) (*uint16, error) {
 	}
 	return windows.UTF16PtrFromString(absolute)
 }
+
+func openLockParentDirectory(path string) (*os.File, error) {
+	return os.Open(path)
+}

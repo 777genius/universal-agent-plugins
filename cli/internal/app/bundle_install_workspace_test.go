@@ -139,3 +139,34 @@ func TestBundleReplacementWorkspaceExtractionRefusesForeignSymlink(t *testing.T)
 		t.Fatalf("foreign directory changed: %v", err)
 	}
 }
+
+func TestBundleReplacementReturnsCanonicalInstallPath(t *testing.T) {
+	parent := t.TempDir()
+	actual := filepath.Join(parent, "actual")
+	alias := filepath.Join(parent, "alias")
+	if err := os.Mkdir(actual, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(actual, alias); err != nil {
+		t.Skipf("directory symlink unavailable: %v", err)
+	}
+	archive := filepath.Join(parent, "bundle.tar.gz")
+	writeBundleArchive(t, archive, exportMetadata{}, map[string]bundleEntry{
+		"payload": {mode: 0o644, body: []byte("verified")},
+	})
+	installed, err := installBundleArchive(archive, filepath.Join(alias, "installed"), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	canonical, err := filepath.EvalSymlinks(actual)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(canonical, "installed"); installed != want {
+		t.Fatalf("returned path %q, want published path %q", installed, want)
+	}
+	body, err := os.ReadFile(filepath.Join(installed, "payload"))
+	if err != nil || string(body) != "verified" {
+		t.Fatalf("published payload: %q %v", body, err)
+	}
+}

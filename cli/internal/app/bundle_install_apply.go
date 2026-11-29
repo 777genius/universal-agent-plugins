@@ -42,5 +42,5 @@ func installBundleArchive(archivePath, dest string, force bool) (_ string, resul
 		return "", err
 	}
 	cleanupStaging = false // publication moved staging to the destination
-	return dest, nil
+	return stage.dest, nil
 }
