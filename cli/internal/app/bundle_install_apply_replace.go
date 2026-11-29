@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/adapters/atomicfile"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/adapters/dirswap"
 )
 
@@ -50,6 +51,9 @@ func replaceInstalledBundleWithFault(tmp, dest string, force bool, fault func(st
 		}
 	}()
 
+	if err := atomicfile.SyncDirectory(parent); err != nil {
+		return false, fmt.Errorf("sync bundle journal parent: %w", err)
+	}
 	return runBundleSwap(tmp, dest, id, journal, force, fault)
 }
 
@@ -72,7 +76,6 @@ func bundleSiblingPaths(tmp, dest string) (string, string, error) {
 		return "", "", err
 	}
 	return filepath.Join(parent, filepath.Base(tmp)), filepath.Join(parent, filepath.Base(dest)), nil
-
 }
 
 func runBundleSwap(tmp, dest, id, journal string, force bool, fault func(string) error) (bool, error) {

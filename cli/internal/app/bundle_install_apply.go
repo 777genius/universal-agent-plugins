@@ -28,6 +28,9 @@ func installBundleArchive(archivePath, dest string, force bool) (string, error) 
 	if err := extractBundleArchiveToDir(archivePath, tmp); err != nil {
 		return "", err
 	}
+	if err := syncBundleDirectories(tmp); err != nil {
+		return "", err
+	}
 	retain, err := replaceInstalledBundle(tmp, absolute, force)
 	if err != nil {
 		cleanupStaging = !retain
