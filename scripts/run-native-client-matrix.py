@@ -430,6 +430,22 @@ def browser_native_tests(client, target, project_components, released, required_
     return "^(?:" + "|".join(re.escape(name) for name in sorted(required)) + ")$", required
 
 
+def project_terminal_environment(source, target):
+    # Independent of browser provisioning: the existing Unix PTY owner is also
+    # supported on macOS. Only this exact hosted source lane may launch it.
+    require_hosted(target)
+    if target not in ("linux-amd64", "linux-arm64", "darwin-arm64"):
+        raise ValueError("native project keyboard proof requires a supported Unix host")
+    python = Path(sys.executable).resolve(strict=True)
+    source = source.resolve(strict=True)
+    for path in (python, source / "scripts/terminal-ui/native_skills.py",
+                 source / "scripts/terminal-ui/pty_owner.py"):
+        if not path.is_file():
+            raise RuntimeError("native project keyboard tooling is missing: " + str(path))
+    return {"AGENTPLUGINS_NATIVE_PROJECT_SOURCE": str(source),
+            "AGENTPLUGINS_NATIVE_PROJECT_PYTHON": str(python)}
+
+
 def browser_runtime_environment(source):
     # Reuse the same disposable-hosted boundary and already pinned native tools.
     # Forward resolved tooling paths, never the provisioner's tokens or HOME.
@@ -652,6 +668,13 @@ def main():
         env[prefix + "_VERSION"] = expected_client_version(args)
         if dual_peer is not None:
             env["AGENTPLUGINS_NATIVE_PROJECT_SOURCE"] = str(source)
+            if args.target in ("linux-amd64", "linux-arm64", "darwin-arm64"):
+                terminal_env = project_terminal_environment(source, args.target)
+                env.update(terminal_env)
+                identity["project_terminal"] = {
+                    "surface": "native Unix PTY",
+                    "python_sha256": hashlib.sha256(Path(terminal_env["AGENTPLUGINS_NATIVE_PROJECT_PYTHON"]).read_bytes()).hexdigest(),
+                }
             env["AGENTPLUGINS_DUAL_CODEX_CLAUDE_NATIVE_E2E"] = "1"
             env["AGENTPLUGINS_CLAUDE_BIN"] = str(dual_peer[0])
             env["AGENTPLUGINS_CLAUDE_SHA256"] = dual_peer[1]["binary_sha256"]

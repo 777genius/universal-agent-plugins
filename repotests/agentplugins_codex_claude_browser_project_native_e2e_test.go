@@ -115,10 +115,7 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	}
 	nativeRequireDisposable(t)
 	surface := "cli-mixed-foreign"
-	if os.Getenv("AGENTPLUGINS_NATIVE_BROWSER_LIVE") == "1" {
-		if runtime.GOOS != "linux" {
-			t.Fatal("native keyboard proof is currently qualified only on the Linux browser lane")
-		}
+	if runtime.GOOS == "linux" || runtime.GOOS == "darwin" {
 		surface = "terminal-mixed-foreign"
 	}
 	f := newBrowserProjectFixture(t)
@@ -250,8 +247,12 @@ func nativeTerminalProjectSkillsInstall(t *testing.T, f *browserProjectFixture) 
 
 func nativeTerminalProjectSkillsInstallMode(t *testing.T, f *browserProjectFixture, mixed bool) {
 	t.Helper()
-	python := nativeBinary(t, "AGENTPLUGINS_NATIVE_BROWSER_PYTHON")
-	source := os.Getenv("AGENTPLUGINS_NATIVE_BROWSER_SOURCE")
+	pythonKey, sourceKey := "AGENTPLUGINS_NATIVE_BROWSER_PYTHON", "AGENTPLUGINS_NATIVE_BROWSER_SOURCE"
+	if mixed {
+		pythonKey, sourceKey = "AGENTPLUGINS_NATIVE_PROJECT_PYTHON", "AGENTPLUGINS_NATIVE_PROJECT_SOURCE"
+	}
+	python := nativeBinary(t, pythonKey)
+	source := os.Getenv(sourceKey)
 	driver := filepath.Join(source, "scripts", "terminal-ui", "native_skills.py")
 	if info, err := os.Stat(driver); !filepath.IsAbs(source) || err != nil || !info.Mode().IsRegular() {
 		t.Fatalf("terminal/native tooling file unavailable: %s: %v", driver, err)

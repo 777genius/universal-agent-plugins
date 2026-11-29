@@ -167,6 +167,27 @@ class NativeMatrixTests(unittest.TestCase):
                     matrix.browser_runtime_environment(Path("/unused"))
                 lookup.assert_not_called()
 
+    def test_project_terminal_tooling_does_not_require_browser_or_ambient_profile(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary).resolve()
+            driver = source / "scripts/terminal-ui"
+            driver.mkdir(parents=True)
+            for name in ("native_skills.py", "pty_owner.py"):
+                (driver / name).write_text("inert fixture", encoding="utf-8")
+            python = Path(matrix.sys.executable).resolve()
+            for target in ("linux-amd64", "darwin-arm64"):
+                with self.subTest(target=target), patch.object(matrix, "require_hosted") as hosted:
+                    result = matrix.project_terminal_environment(source, target)
+                    hosted.assert_called_once_with(target)
+                    self.assertEqual(result, {"AGENTPLUGINS_NATIVE_PROJECT_SOURCE": str(source),
+                                              "AGENTPLUGINS_NATIVE_PROJECT_PYTHON": str(python)})
+            with patch.object(matrix, "require_hosted"):
+                with self.assertRaises(ValueError):
+                    matrix.project_terminal_environment(source, "windows-amd64")
+                (driver / "pty_owner.py").unlink()
+                with self.assertRaises(RuntimeError):
+                    matrix.project_terminal_environment(source, "darwin-arm64")
+
     def test_browser_requires_both_native_lifecycles_without_widening_other_lanes(self):
         _, ordinary = matrix.select_native_tests("codex", project_components=True)
         self.assertNotIn(matrix.BROWSER_PROJECT_TEST, ordinary)

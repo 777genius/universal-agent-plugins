@@ -343,7 +343,7 @@ def main():
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--mixed-foreign-codex", action="store_true")
     args = parser.parse_args()
-    check(sys.platform == "linux", "native Skills keyboard proof is Linux only")
+    check(sys.platform in ("linux", "darwin"), "native Skills keyboard proof requires a Unix PTY")
     for name, expected in (("AGENTPLUGINS_NATIVE_DISPOSABLE_HOSTED", "1"),
                            ("GITHUB_ACTIONS", "true"), ("RUNNER_ENVIRONMENT", "github-hosted")):
         check(os.environ.get(name) == expected, "native Skills keyboard proof requires its hosted opt-in")
