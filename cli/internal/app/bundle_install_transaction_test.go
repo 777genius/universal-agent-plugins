@@ -116,3 +116,31 @@ func TestBundleReplacementNoForceEmptyDestination(t *testing.T) {
 	}
 	requireBundleTransactionBody(t, dest, "new")
 }
+
+// Direct transaction fixtures own their staging tree. Production publication
+// instead receives the proof sealed by bundleInstallWorkspace after extraction.
+func replaceInstalledBundle(tmp, dest string, force bool) (bool, error) {
+	return replaceInstalledBundleWithFault(tmp, dest, force, nil)
+}
+
+func replaceInstalledBundleWithFault(tmp, dest string, force bool, fault func(string) error) (bool, error) {
+	tmp, dest, err := bundleSiblingPaths(tmp, dest)
+	if err != nil {
+		return false, err
+	}
+	parent, err := os.Open(filepath.Dir(tmp))
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = parent.Close() }()
+	child, err := os.Open(tmp)
+	if err != nil {
+		return false, err
+	}
+	proof, err := dirswap.CapturePreparedDirectory(tmp, parent, child)
+	closeErr := child.Close()
+	if err := errors.Join(err, closeErr); err != nil {
+		return false, err
+	}
+	return replacePreparedBundle(tmp, dest, force, proof, fault)
+}

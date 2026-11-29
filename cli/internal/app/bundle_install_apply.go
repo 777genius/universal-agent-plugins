@@ -36,7 +36,11 @@ func installBundleArchive(archivePath, dest string, force bool) (_ string, resul
 	if err := stage.verify(); err != nil {
 		return "", err
 	}
-	retain, err := replaceInstalledBundle(stage.path, stage.dest, force)
+	proof, err := stage.sealPublication()
+	if err != nil {
+		return "", err
+	}
+	retain, err := replacePreparedBundle(stage.path, stage.dest, force, proof, nil)
 	if err != nil {
 		cleanupStaging = !retain
 		return "", err

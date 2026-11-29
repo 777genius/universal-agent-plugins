@@ -523,13 +523,13 @@ func (manager Manager) newReceipt(ctx context.Context, input Input) (Receipt, er
 	if err != nil {
 		return Receipt{}, fmt.Errorf("capture staged ownership: %w", err)
 	}
-	ownedBaseIdentity, err := physicalDirectoryIdentity(ownedBase)
+	ownedBaseIdentity, err := input.ExpectedPublication.directoryParentIdentity(ownedBase)
 	if err != nil {
 		return Receipt{}, err
 	}
 	stagingParentIdentity := ""
 	if operation == OperationSwap {
-		stagingParentIdentity, err = physicalDirectoryIdentity(filepath.Dir(stagingPath))
+		stagingParentIdentity, err = input.ExpectedPublication.directoryParentIdentity(filepath.Dir(stagingPath))
 		if err != nil {
 			return Receipt{}, err
 		}

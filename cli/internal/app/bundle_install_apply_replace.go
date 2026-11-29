@@ -15,19 +15,18 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/adapters/dirswap"
 )
 
-func replaceInstalledBundle(tmp, dest string, force bool) (bool, error) {
-	return replaceInstalledBundleWithFault(tmp, dest, force, nil)
-}
-
 // Reuse the directory journal and identity/digest-verified rollback. A private
 // per-destination journal directory also excludes cooperating bundle installs.
 // Never replay an arbitrary pre-existing journal in a caller-supplied directory.
-func replaceInstalledBundleWithFault(tmp, dest string, force bool, fault func(string) error) (retain bool, resultErr error) {
+func replacePreparedBundle(tmp, dest string, force bool, proof dirswap.PreparedPublication, fault func(string) error) (retain bool, resultErr error) {
 	tmp, dest, err := bundleSiblingPaths(tmp, dest)
 	if err != nil {
 		return false, err
 	}
 	parent := filepath.Dir(dest)
+	if err := proof.VerifyDirectoryParent(parent); err != nil {
+		return false, err
+	}
 
 	// A conservative case fold also excludes common aliases on case-insensitive
 	// filesystems. Distinct case-only names can retry sequentially on Unix.
@@ -54,7 +53,7 @@ func replaceInstalledBundleWithFault(tmp, dest string, force bool, fault func(st
 	if err := atomicfile.SyncDirectory(parent); err != nil {
 		return false, fmt.Errorf("sync bundle journal parent: %w", err)
 	}
-	return runBundleSwap(tmp, dest, id, journal, force, fault)
+	return runBundleSwap(tmp, dest, id, journal, force, proof, fault)
 }
 
 func bundleSiblingPaths(tmp, dest string) (string, string, error) {
@@ -78,7 +77,7 @@ func bundleSiblingPaths(tmp, dest string) (string, string, error) {
 	return filepath.Join(parent, filepath.Base(tmp)), filepath.Join(parent, filepath.Base(dest)), nil
 }
 
-func runBundleSwap(tmp, dest, id, journal string, force bool, fault func(string) error) (bool, error) {
+func runBundleSwap(tmp, dest, id, journal string, force bool, proof dirswap.PreparedPublication, fault func(string) error) (bool, error) {
 	original, err := inspectBundleDestination(dest, force)
 	if err != nil {
 		return false, err
@@ -87,7 +86,7 @@ func runBundleSwap(tmp, dest, id, journal string, force bool, fault func(string)
 	input := dirswap.Input{
 		OperationID: id, ClientBindingID: "bundle-install", Sequence: 1,
 		OwnedBase: filepath.Dir(dest), ActivePath: dest, StagingPath: tmp,
-		RequireAbsent: original == nil,
+		RequireAbsent: original == nil, ExpectedPublication: proof,
 	}
 	if original != nil {
 		input.VerifyActive = func(_ context.Context, path string) error {

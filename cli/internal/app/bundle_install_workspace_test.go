@@ -170,3 +170,54 @@ func TestBundleReplacementReturnsCanonicalInstallPath(t *testing.T) {
 		t.Fatalf("published payload: %q %v", body, err)
 	}
 }
+
+func TestBundleReplacementRejectsSubstitutedSealedStage(t *testing.T) {
+	for _, replace := range []bool{false, true} {
+		name := "fresh"
+		if replace {
+			name = "replace"
+		}
+		t.Run(name, func(t *testing.T) {
+			stage, err := prepareBundleInstallWorkspace(filepath.Join(t.TempDir(), "installed"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = stage.close(false) })
+			if replace {
+				if err := os.Mkdir(stage.dest, 0o700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(stage.dest, "plugin"), []byte("old"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := os.WriteFile(filepath.Join(stage.path, "plugin"), []byte("new"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			proof, err := stage.sealPublication()
+			if err != nil {
+				t.Fatal(err)
+			}
+			displaced := stage.path + ".original"
+			if err := os.Rename(stage.path, displaced); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Mkdir(stage.path, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(stage.path, "plugin"), []byte("foreign"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := replacePreparedBundle(stage.path, stage.dest, replace, proof, nil); err == nil {
+				t.Fatal("substituted sealed stage published")
+			}
+			requireBundleTransactionBody(t, displaced, "new")
+			requireBundleTransactionBody(t, stage.path, "foreign")
+			if replace {
+				requireBundleTransactionBody(t, stage.dest, "old")
+			} else if _, err := os.Lstat(stage.dest); !os.IsNotExist(err) {
+				t.Fatalf("unexpected destination: %v", err)
+			}
+		})
+	}
+}

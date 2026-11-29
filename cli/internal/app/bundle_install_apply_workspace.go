@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/adapters/dirswap"
 )
 
 // A staging directory is disposable only while it is the object we created.
@@ -150,4 +152,26 @@ func (stage *bundleInstallWorkspace) extractArchive(archivePath string) (resultE
 	}
 	defer func() { resultErr = errors.Join(resultErr, root.Close()) }()
 	return extractBundleArchiveToDir(archivePath, root)
+}
+
+// Seal the extracted tree against the original held parent and verified child.
+// The swap must consume this proof rather than capture whatever occupies the
+// staging name later, after creating its operation journal.
+func (stage *bundleInstallWorkspace) sealPublication() (dirswap.PreparedPublication, error) {
+	parent, err := stage.root.Open(".")
+	if err != nil {
+		return dirswap.PreparedPublication{}, err
+	}
+	defer func() { _ = parent.Close() }()
+	root, err := stage.openExtractionRoot()
+	if err != nil {
+		return dirswap.PreparedPublication{}, err
+	}
+	defer func() { _ = root.Close() }()
+	child, err := root.Open(".")
+	if err != nil {
+		return dirswap.PreparedPublication{}, err
+	}
+	defer func() { _ = child.Close() }()
+	return dirswap.CapturePreparedDirectory(stage.path, parent, child)
 }
