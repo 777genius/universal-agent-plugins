@@ -273,7 +273,7 @@ class CodexPluginSQLiteContracts:
 
     def test_pinned_system_github_literal_is_retained_only_with_complete_unchanged_proof(self):
         row, _ = self.run_case(system=True)
-        residual = ".codex/skills/.system/skill-creator/scripts/generate_openai_yaml.py"
+        residual = f".codex/{Path('skills/.system/skill-creator/scripts/generate_openai_yaml.py')}"
         self.assertEqual(row["native_residuals"], [residual])
         self.assertEqual(row["status"], "passed")
         self.assertTrue(row["removal_verified"])
@@ -326,6 +326,7 @@ class MarketingKitCodexSQLiteContracts:
         self.assertEqual(kwargs, {'sqlite_baseline': True})
         self.assertEqual(environment['CODEX_HOME'], str(self.home / '.codex'))
         with closing(sqlite3.connect(self.database)) as connection:
+            connection.execute('PRAGMA page_size=4096')
             connection.execute('CREATE TABLE fixture_rows (value TEXT)')
             connection.execute("INSERT INTO fixture_rows VALUES ('stable')")
             connection.commit()
@@ -527,6 +528,9 @@ class MarketingKitCodexSQLiteContracts:
         profiles = self.runner['MarketingCodexSQLiteProfiles']('codex')
         profiles.profiles['A'] = self.prepare(wrapped=True)
         profiles.checkpoint('final-qualification')
+        intermediate = profiles.evidence()['A']
+        self.assertEqual(intermediate['final_checkpoint'], 'not_run')
+        self.assertFalse(intermediate['runtime_semantics_unchanged'])
         profiles.profiles['A'].checkpoint('final-lifecycle')
         recorded = profiles.evidence()['A']
         self.assertTrue(recorded['runtime_semantics_unchanged'])
