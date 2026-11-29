@@ -27,6 +27,7 @@ on:
       - 'scripts/published_codex_baseline.py'
       - 'scripts/test_published_codex_baseline.py'
       - 'scripts/test_live_install_audit_env.py'
+      - 'scripts/live_install_audit_env_*.py'
       - 'scripts/test_live_install_audit_components.py'
       - 'scripts/test_live_install_audit_opencode_negative.py'
       - 'scripts/test_kimi_repeat_log_audit.py'

@@ -1,0 +1,23 @@
+# Native mixed-state TUI, three-platform installation evidence and audit suite decomposition
+
+Status: draft; owner-authorized 2026-11-29. Parent #1078 must qualify and merge independently. No release is included.
+
+## Scope and execution order
+
+1. Preserve #1078 unchanged; use this stacked draft to isolate new work. Reconcile against actual merged main before final qualification. Frozen VS Code implementation, dedicated fixtures and automatic qualification remain untouched.
+2. Real mixed-state keyboard journeys: reuse the hosted Codex/Claude native PTY driver, native provisioning, explicit disposable profiles, signed/pinned sources and independent client inventories. Seed outside UAP, verify native readback before UAP, then test a same-identity existing binding, a fresh supported target, an intentionally absent client and an unrelated foreign package. Verify truthful conflict/unchanged/installed/Prepared outcomes, no implicit adoption or overwrite, no hidden install on an absent/unselected client, exact retained bytes and stable receipts. Cover decline, confirmed install, repeat and owned-only remove; preserve all original native and keyboard tests. Extend genuine keyboard/console proof to macOS/Windows using existing PTY/ConPTY owners and vendor pins; no synthetic responder is native proof.
+3. Inventory the active client registry and three platform families. For each supported client/component/scope/OS record pinned vendor runtime, install, repeat, inspect, update/repair when applicable, remove, foreign protection and cold discovery outcome. A vendor-disallowed cell is an explicit unsupported/prepared/refusal result, never a native PASS or an invitation to bypass auth/trust. Reuse existing workflows and bounded jobs rather than multiply every 30-source cohort across every OS by default. Add missing representative genuine lanes and retain existing full cohorts. No real keys, vendor model calls or unreviewed installer downloads.
+4. Split independent client contract groups from `scripts/test_live_install_audit_env.py`; keep original unittest discovery and import paths including `scripts.test_live_install_audit_env` and direct invocation. No changed test bodies, decorators, fixtures, assertions, skips or expectations. Keep shared load helper small, route split files through same path gates, validate exact class/method inventory, run the old full suite and affected standalone modules on three real OS. Later split the large mixed environment class by cohesive responsibility using existing fixtures (not a new framework). Review import and monkeypatch boundaries before further moves.
+
+## First slice
+
+Gemini and Copilot groups: 59 original named methods moved byte-for-byte (excluding boundary whitespace) into two explicit modules. Legacy re-exports and shared loader maintain historical entrypoints. Other classes including frozen VS Code remain in place. Structural comparison: 449 named methods before and after, 17,601 → 15,462 lines in the original file. This is static source verification, not a test execution or a claim of runtime equivalence.
+
+## Acceptance
+
+- All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.
+- Mixed native terminal proof on actual Linux/macOS/Windows; exact vendor versions/binary digests, selected agent list and absence controls, bounded terminal evidence, state/list/readback and before/after ownership checks.
+- Per-client/OS/component matrix with explicit unsupported and manual activation boundaries. Fail on unexplained missing or misclassified evidence. No synthetic proof promoted to native.
+- Independent review, applicable final-head E2E and ordinary authorized merge, then actual resulting-main checks. Pending/skipped/cancelled are not PASS. Avoid restarting #1078 just to add unrelated coverage.
+
+Complexity: mixed TUI 7/10, platform matrix 8/10, mechanical split 4/10; estimated confidence before real host qualification 6/10. Test-only scope; no public product or security changes without a reproduced defect.

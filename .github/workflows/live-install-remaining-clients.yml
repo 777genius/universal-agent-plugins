@@ -21,6 +21,7 @@ on:
       - 'scripts/published_codex_baseline.py'
       - 'scripts/test_published_codex_baseline.py'
       - 'scripts/test_live_install_audit_env.py'
+      - 'scripts/live_install_audit_env_*.py'
       - 'scripts/grok_project_skill_audit.py'
       - 'scripts/test_grok_project_skill_audit.py'
       - 'scripts/test_live_install_audit_grok_profile.py'

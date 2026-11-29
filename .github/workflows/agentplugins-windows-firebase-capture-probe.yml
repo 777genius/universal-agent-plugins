@@ -13,6 +13,7 @@ on:
       - 'scripts/test_published_codex_baseline.py'
       - 'scripts/native_client_research.py'
       - 'scripts/test_live_install_audit_env.py'
+      - 'scripts/live_install_audit_env_*.py'
       - 'scripts/windows_owned_timeout.py'
       - 'scripts/test_windows_owned_timeout.py'
       - 'scripts/firebase_runtime_failure.py'
