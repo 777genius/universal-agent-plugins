@@ -474,9 +474,23 @@ class PiQoderInstallationAudit:
             active_state = self.clean_pi or self.kind == "plugin" and alias == self.name and self.index in PI_ACTIVE
             require(exact({k: binding.get(k) for k in STATE_KEYS}, expected_state(active_state)), "saved state differs from explicit installation contract")
             revision = binding.get("package_revision")
-            require(type(revision) is dict and revision.get("resolved_revision") == commit
+            # This cohort admits Git Skills or the existing pinned plugin
+            # sources, not WebSkill/catalog provenance. Preserve the old closed
+            # revision boundary before applying the public DTO projection.
+            revision_fields = {"version", "resolved_revision", "distribution_id", "release_sequence",
+                               "tree_digest", "manifest_digest"} | ({"skill"} if self.kind == "skill" else set())
+            require(type(revision) is dict and set(revision) <= revision_fields
+                    and type(revision.get("resolved_revision")) is str
+                    and re.fullmatch(r"[0-9a-f]{40}", revision["resolved_revision"])
+                    and revision["resolved_revision"] == commit
                     and all(revision.get(k) == locked[alias][k] for k in ("tree_digest", "manifest_digest"))
                     and package.get("version", "") == locked[alias].get("version", "") == revision.get("version", ""), "saved immutable revision differs")
+            if self.kind == "skill":
+                raw = locked[alias]["source"]["git"]
+                require(exact(revision.get("skill"), {"name": self.name, "requested_path": subpath,
+                    "resolved_path": raw["resolved_skill_path"], "raw_tree_digest": raw["raw_tree_digest"],
+                    "normalizer": raw["normalizer"]}) and "web_skill" not in revision,
+                    "saved raw Skill revision differs from locked source")
             if self.kind == "plugin" and not self.alias_sources[alias].startswith("github:"):
                 pin = self.pins[self.alias_sources[alias]]
                 require(revision.get("distribution_id") == pin["distribution"] and exact(revision.get("release_sequence"), pin["sequence"]), "saved signed revision differs")
@@ -670,10 +684,15 @@ class PiQoderInstallationAudit:
                     and node.get("mixed_version") is False and type(node.get("clients")) is list and len(node["clients"]) == 1, "public UUID/name/binding differs")
             client, binding = node["clients"][0], next(iter(owner["record"]["clients"].values()))
             repo, path, _, _ = self._expected_source(alias)
+            # read_public.go publicPackageRevision deliberately omits internal
+            # Skill/WebSkill/CatalogEvidence facts; saved custody above keeps them.
+            public_revision = {key: owner["revision"][key] for key in (
+                "version", "resolved_revision", "distribution_id", "release_sequence",
+                "tree_digest", "manifest_digest") if owner["revision"].get(key)}
             require(node.get("source") == repo + ("/" + path if path else "")
                     and node.get("version", "") == owner["revision"].get("version", "")
                     and client.get("client_id") == self.target and client.get("scope") == self.scope
-                    and exact(client.get("package_revision"), owner["revision"])
+                    and exact(client.get("package_revision"), public_revision)
                     and exact({k: client.get(k) for k in STATE_KEYS}, {k: binding[k] for k in STATE_KEYS}), "public source/revision/state differs")
             selected[alias] = copy.deepcopy(node)
         if self.selected:

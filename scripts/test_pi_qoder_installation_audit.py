@@ -207,6 +207,10 @@ class InertLifecycle:
                         "manifest_digest": pin["manifest_digest"] if pin else "sha256:" + digest(files["plugin.json"])}
             if signed:
                 revision.update(distribution_id=pin["distribution"], release_sequence=pin["sequence"])
+            if self.kind == "skill":
+                revision["skill"] = {"name": self.name, "requested_path": path, "resolved_path": path,
+                    "raw_tree_digest": "sha256:" + digest(b"inert raw selection/" + key.encode()),
+                    "normalizer": "agent-skill-package/v1"}
             is_active = self.clean_pi or self.kind == "plugin" and alias == self.name and self.index in (13, 22, 25, 29)
             state = {"materialization": "materialized", "activation": "active" if is_active else "prepared",
                 "authentication": "not_required" if is_active else "not_checked", "policy": "allowed", "verification": "installation_verified"}
@@ -221,7 +225,8 @@ class InertLifecycle:
                 "clients": {binding_id: binding}}
             node = {"installation_id": uid, "name": name, "source": repo + ("/" + path if path else ""),
                 "mixed_version": False, "clients": [{"client_id": self.target, "scope": self.scope, **state,
-                    "package_revision": revision, "affected_surfaces": [self.target]}]}
+                    "package_revision": {k: v for k, v in revision.items() if k != "skill"},
+                    "affected_surfaces": [self.target]}]}
             selector = {"kind": "release", "value": str(pin["sequence"])} if signed else {"kind": "commit", "value": commit}
             source = {"repository": repo, "path": path, "commit": commit, "requested": selector}
             if signed:
@@ -508,6 +513,44 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                 if target == "pi" and kind == "skill":
                     self.assertEqual(len(proof["coordination_files"]), 2)
                     self.assertTrue(all(fact["bytes"] == 0 for fact in proof["coordination_files"].values()))
+
+    def test_raw_skill_public_revision_is_closed_while_internal_source_facts_remain_required(self):
+        for target in ("pi", "qoder"):
+            for fault in ("missing", "wrong-digest", "extra-skill", "extra-unknown"):
+                def mutate(fixture, outcome, fault=fault):
+                    document = json.loads(outcome["stdout_full"])
+                    revision = document["data"]["installations"][0]["clients"][0]["package_revision"]
+                    if fault == "missing": revision.pop("resolved_revision")
+                    elif fault == "wrong-digest": revision["tree_digest"] = "sha256:" + "0" * 64
+                    elif fault == "extra-skill": revision["skill"] = fixture.owners[fixture.name]["revision"]["skill"]
+                    else: revision["unknown"] = "unexpected"
+                    outcome.update(fixture.outcome(document))
+                with self.subTest(target=target, public_fault=fault), self.assertRaises(ValueError):
+                    self.exercise(target, "skill", 0, phase="list", mutate=mutate)
+            for field in ("name", "requested_path", "resolved_path", "raw_tree_digest", "normalizer", "missing", "extra",
+                          "web", "catalog", "outer-extra", "empty-tree", "missing-manifest", "noncanonical-revision"):
+                def mutate(fixture, outcome, field=field):
+                    revision = next(iter(fixture.state["installations"][0]["clients"].values()))["package_revision"]
+                    if field == "missing": revision.pop("skill")
+                    elif field == "extra": revision["skill"]["unknown"] = "unexpected"
+                    elif field == "web": revision["web_skill"] = {}
+                    elif field == "catalog": revision["catalog_evidence"] = {}
+                    elif field == "outer-extra": revision["unknown"] = "unexpected"
+                    elif field == "empty-tree": revision["tree_digest"] = ""
+                    elif field == "missing-manifest": revision.pop("manifest_digest")
+                    elif field == "noncanonical-revision": revision["resolved_revision"] += " "
+                    else: revision["skill"][field] = "wrong"
+                    fixture.save_state()
+                with self.subTest(target=target, saved_fault=field), self.assertRaises(ValueError):
+                    self.exercise(target, "skill", 0, phase="install", mutate=mutate)
+
+        for field in ("skill", "web_skill", "catalog_evidence", "unknown"):
+            def mutate(fixture, outcome, field=field):
+                revision = next(iter(fixture.state["installations"][0]["clients"].values()))["package_revision"]
+                revision[field] = {}
+                fixture.save_state()
+            with self.subTest(plugin_provenance=field), self.assertRaises(ValueError):
+                self.exercise("pi", "plugin", 1, phase="install", mutate=mutate)
 
     def test_plugin_closure_retains_prepared_children_and_omits_only_unsupported_extension(self):
         row = self.exercise("pi", "plugin", 13)
