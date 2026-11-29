@@ -647,9 +647,14 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         self.assertIn("os: [macos-15, windows-2025]", body)
         self.assertIn("target: [gemini, copilot, cline, qoder]", body)
         self.assertIn("runs-on: ${{ matrix.os }}", body)
-        for pin in ("@google/gemini-cli@0.66.0", "@github/copilot@1.0.105", "cline@3.0.74",
-                    "@qoder-ai/qodercli@1.1.81"):
-            self.assertIn("npm install --global " + pin, body)
+        bootstrap = body.split("        id: native-install\n", 1)[1].split("\n      - name:", 1)[0]
+        pins = {"gemini": "@google/gemini-cli@0.66.0", "copilot": "@github/copilot@1.0.105",
+                "cline": "cline@3.0.74", "qoder": "@qoder-ai/qodercli@1.1.81"}
+        branches = re.findall(r"(?m)^            ([a-z]+)\) npm install --global ([^\s;]+) ;;$", bootstrap)
+        self.assertEqual(len(branches), len(pins))
+        self.assertEqual(dict(branches), pins)
+        self.assertIn('case "$TARGET" in', bootstrap)
+        self.assertIn("            *) exit 2 ;;", bootstrap)
         self.assertIn("go build -trimpath -ldflags='-X main.version=0.1.115'", body)
         self.assertIn('kinds = ("plugin",) if target == "qoder" else ("plugin", "skill")', body)
         self.assertIn('for kind in kinds:', body)

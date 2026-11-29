@@ -378,6 +378,7 @@ jobs:
             gemini) npm install --global @google/gemini-cli@0.66.0 ;;
             copilot) npm install --global @github/copilot@1.0.105 ;;
             cline) npm install --global cline@3.0.74 ;;
+            qoder) npm install --global @qoder-ai/qodercli@1.1.81 ;;
             *) exit 2 ;;
           esac
       - name: Prove real plugin and Skill lifecycle independently on this host
