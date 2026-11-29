@@ -17,6 +17,10 @@ Gemini and Copilot groups: 59 original named methods moved byte-for-byte (exclud
 
 Pi signed fallback/catalog and Qoder Prepared/diagnostic contracts: 20 additional original methods in five classes moved into two cohesive modules. The Pi receipt helper and its consumer remain together. Legacy imports are re-exported in both invocation modes, with explicit routing regression cases for both new paths. The static unique class/method inventory remains 449 across the legacy module and four extracted modules. The legacy file is now 14,723 lines (from 17,601 initially). Exact moved class source is preserved excluding boundary whitespace; runtime discovery, compilation and hosted qualification remain pending.
 
+## Third decomposition slice
+
+Independent source review corrected the detached Linux/x86_64 Qoder class guard (which had inadvertently become a Kiro guard) in `9faf3725`. Static comparison verified 449 original named methods and 36 class declarations with unchanged signatures and platform decorators. The next slice moves 56 original methods byte-for-byte into three narrowly scoped plain mixins: Marketing Kit receipts/refusal, source evidence, and native ownership. The historical `IsolatedClientEnvironmentTest` remains the only unittest collection class for them, preserving its original class-based test selectors. Frozen VS Code cases remain in their original class and source. A new discovery regression checks platform guards, duplicate collection and inherited methods; old tests are retained. The original file is now 12,692 lines, from 17,601 initially. The original 449 named methods plus one new regression remain in the suite; actual execution and independent review are still required.
+
 ## Acceptance
 
 - All prior tests discovered exactly once; no removed assertion, fixture or platform gate. Capture old/new inventory, real results and explicit skips, including direct file/module invocation and focused `-k` filters.
