@@ -645,12 +645,14 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         self.assertEqual(re.search(r"(?m)^    if: (.+)$", body)[1],
                          re.search(r"(?m)^    if: (.+)$", pilot)[1])
         self.assertIn("os: [macos-15, windows-2025]", body)
-        self.assertIn("target: [gemini, copilot, cline]", body)
+        self.assertIn("target: [gemini, copilot, cline, qoder]", body)
         self.assertIn("runs-on: ${{ matrix.os }}", body)
-        for pin in ("@google/gemini-cli@0.66.0", "@github/copilot@1.0.105", "cline@3.0.74"):
+        for pin in ("@google/gemini-cli@0.66.0", "@github/copilot@1.0.105", "cline@3.0.74",
+                    "@qoder-ai/qodercli@1.1.81"):
             self.assertIn("npm install --global " + pin, body)
         self.assertIn("go build -trimpath -ldflags='-X main.version=0.1.115'", body)
-        self.assertIn('for kind in ("plugin", "skill"):', body)
+        self.assertIn('kinds = ("plugin",) if target == "qoder" else ("plugin", "skill")', body)
+        self.assertIn('for kind in kinds:', body)
         self.assertIn('report.get("passed") == 1', body)
         self.assertIn('rows[0].get("status") == "passed"', body)
         self.assertIn('("repeat_verified", "removal_verified", "sentinels_preserved")', body)
@@ -675,29 +677,34 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             return fixture_bytes if path == fixture else original_read_bytes(path)
 
         for problem in (None, "missing", "malformed", "shape", "launch", "exit", "head", "run", "architecture",
-                        "source", "index", "count", "prepared", "sentinel"):
+                        "source", "index", "count", "prepared", "sentinel", "qoder", "qoder-unregistered", "qoder-remnant"):
             with self.subTest(problem=problem), TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 (root / "agentplugins-source").write_bytes(b"inert test binary")
+                target = "qoder" if problem and problem.startswith("qoder") else "cline"
+                pin = "1.1.81" if target == "qoder" else "3.0.74"
                 env = {"RUNNER_OS": "macOS", "RUNNER_ENVIRONMENT": "github-hosted", "GITHUB_SHA": "a" * 40,
-                       "AUDIT_PR_HEAD_SHA": "b" * 40, "GITHUB_RUN_ID": "123", "TARGET": "cline", "RUNNER_TEMP": temporary}
+                       "AUDIT_PR_HEAD_SHA": "b" * 40, "GITHUB_RUN_ID": "123", "TARGET": target, "RUNNER_TEMP": temporary}
                 attempts = []
 
                 def audit(argv, *, check):
                     kind = argv[argv.index("--kind") + 1]
                     attempts.append(kind)
-                    path = Path(argv[argv.index("--report-dir") + 1]) / f"cline-{kind}.json"
+                    path = Path(argv[argv.index("--report-dir") + 1]) / f"{target}-{kind}.json"
                     cases = fixtures["plugin_aliases"] if kind == "plugin" else fixtures["skills"]
-                    row = {"target": "cline", "kind": kind, "index": 0,
+                    row = {"target": target, "kind": kind, "index": 0,
                            "source": cases[0] if kind == "plugin" else cases[0]["source"], "status": "passed",
                            "repeat_verified": True, "removal_verified": True, "sentinels_preserved": True}
                     report = {"github_sha": env["GITHUB_SHA"], "pr_head_sha": env["AUDIT_PR_HEAD_SHA"],
                               "github_run_id": env["GITHUB_RUN_ID"], "platform": "darwin",
                               "architecture": platform.machine(), "fixture_sha256": fixture_digest,
-                              "target": "cline", "kind": kind, "fixture_count": len(cases),
+                              "target": target, "kind": kind, "fixture_count": len(cases),
                               "cli_version": {"status": "reported", "value": "agentplugins 0.1.115", "exit_code": 0},
-                              "client_version": {"status": "reported", "value": "3.0.74", "exit_code": 0},
+                              "client_version": {"status": "reported", "value": pin, "exit_code": 0},
                               "cases_attempted": 1, "passed": 1, "results": [row]}
+                    if target == "qoder":
+                        row["qoder_native_after_repeat"] = {"status": "unqualified-list" if problem == "qoder-unregistered" else "registered"}
+                        row["qoder_native_after_remove"] = {"status": "registered" if problem == "qoder-remnant" else "absent"}
                     if kind == "plugin":
                         if problem == "launch":
                             raise OSError("inert launch failure")
@@ -733,13 +740,13 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                       patch.object(Path, "read_bytes", read_bytes),
                       patch("subprocess.check_output", side_effect=["a" * 40, "c" * 40, ""]),
                       patch("subprocess.run", side_effect=audit)):
-                    if problem is None:
+                    if problem in (None, "qoder"):
                         exec(compile(program, "<native-audit-workflow>", "exec"), {})
                     else:
                         with self.assertRaisesRegex(SystemExit, "plugin:"):
                             exec(compile(program, "<native-audit-workflow>", "exec"), {})
-                self.assertEqual(attempts, ["plugin", "skill"])
-                self.assertTrue((root / "cross-platform-proof/cline-skill.json").is_file())
+                self.assertEqual(attempts, ["plugin"] if target == "qoder" else ["plugin", "skill"])
+                self.assertEqual((root / "cross-platform-proof" / f"{target}-skill.json").is_file(), target != "qoder")
 
     def test_opencode_v2_admission_preserves_selection_and_failure_fallback(self):
         body = self.job("agentplugins-native-clients.yml", "opencode-v2-project")

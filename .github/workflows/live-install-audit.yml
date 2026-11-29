@@ -242,6 +242,7 @@ jobs:
             gemini) npm install --global @google/gemini-cli@0.66.0 ;;
             copilot) npm install --global @github/copilot@1.0.105 ;;
             cline) npm install --global cline@3.0.74 ;;
+            qoder) npm install --global @qoder-ai/qodercli@1.1.81 ;;
             kimi)
               # Match the supported 2.5.2 Skill discovery and strict repeat-log proof.
               if [[ "$KIND" == "skill" ]]; then
@@ -318,8 +319,8 @@ jobs:
           retention-days: 14
 
   # Current checkout, not the separately qualified published npm release.
-  # Six cells complement the retained Linux full30 audit with a bounded
-  # plugin + Skill lifecycle on each actual Windows/macOS host.
+  # Eight cells complement the retained Linux full30 audit on actual Windows/macOS.
+  # Qoder uses the native User plugin registry; its Prepared Project Skills stay separate.
   cross-platform-native:
     needs: changes
     name: Current source native ${{ matrix.target }} / ${{ matrix.os }}
@@ -331,7 +332,7 @@ jobs:
       max-parallel: 3
       matrix:
         os: [macos-15, windows-2025]
-        target: [gemini, copilot, cline]
+        target: [gemini, copilot, cline, qoder]
     env:
       TARGET: ${{ matrix.target }}
       CLINE_NO_AUTO_UPDATE: '1'
@@ -406,7 +407,7 @@ jobs:
           run_id = os.environ["GITHUB_RUN_ID"]
           architecture = platform.machine()
           target = os.environ["TARGET"]
-          pin = {"gemini": "0.66.0", "copilot": "1.0.105", "cline": "3.0.74"}[target]
+          pin = {"gemini": "0.66.0", "copilot": "1.0.105", "cline": "3.0.74", "qoder": "1.1.81"}[target]
           temp = Path(os.environ["RUNNER_TEMP"])
           cli = temp / ("agentplugins-source.exe" if sys.platform == "win32" else "agentplugins-source")
           proof = temp / "cross-platform-proof"
@@ -446,11 +447,15 @@ jobs:
                       and rows[0].get("kind") == kind and rows[0].get("target") == target
                       and type(rows[0].get("index")) is int and rows[0].get("index") == 0
                       and rows[0].get("source") == expected_source and rows[0].get("status") == "passed"
+                      and (target != "qoder" or (rows[0].get("qoder_native_after_repeat") == {"status": "registered"}
+                                                and rows[0].get("qoder_native_after_remove") == {"status": "absent"}))
                       and all(rows[0].get(key) is True for key in
                               ("repeat_verified", "removal_verified", "sentinels_preserved")))
 
           failures = []
-          for kind in ("plugin", "skill"):
+          # Qoder Project Skills remain Prepared and need a separate platform-specific observer.
+          kinds = ("plugin",) if target == "qoder" else ("plugin", "skill")
+          for kind in kinds:
               try:
                   result = subprocess.run([sys.executable, "scripts/live-install-audit.py",
                                            "--cli", str(cli), "--target", target, "--kind", kind,

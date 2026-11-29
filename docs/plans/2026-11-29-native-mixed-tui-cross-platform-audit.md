@@ -84,3 +84,7 @@ Complexity: mixed TUI 7/10, platform matrix 8/10, mechanical split 4/10; estimat
 ## Windows audit custody decomposition
 
 Extract the platform-neutral Firebase lifecycle budget contract and Windows-only owned file capture contracts together (6 original named test methods, unchanged class source and Windows guard). Keep both original class exports, legacy discovery and shared path routing; extend the existing discovery regression to verify both class-level skip states. The monolith is now 10,713 lines (previously 11,016). Static selector equality and exact moved class text were checked; native Windows execution is still required.
+
+## Current-source cross-platform evidence follow-up
+
+The existing macOS/Windows representative audit now also schedules two actual Qoder 1.1.81 User-plugin cells using the same pinned vendor package as the published audit. Each requires a real native registered identity/version after repeat and native absence after removal, in addition to the complete lifecycle and foreign-file checks. The two Qoder Project Skill cells are still outstanding: their existing Linux-only Prepared observer is not a portable Ready claim. The earlier six Gemini/Copilot/Cline cells retain both kinds. The workflow attempts each admitted kind independently even if another report is missing or malformed, and binds each result to the exact checkout, PR head, run ID, host architecture and selected fixture. Local mocked report/admission controls do not qualify the actual vendor runtime or either host.
