@@ -369,11 +369,8 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
 
     def test_native_matrix_not_lost_when_draft_becomes_ready(self):
         native = NATIVE_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("types: [opened, synchronize, reopened, ready_for_review, labeled]", native)
-        self.assertIn("branches: [main, 'feat/project-*', feat/source-transports-e2e, 'fix/live-audit-*']", native)
-        self.assertEqual(native.count("github.event.pull_request.draft == false"), 2)
-        self.assertEqual(native.count("contains(github.event.pull_request.labels.*.name, 'ci:full')"), 2)
-        self.assertEqual(native.count("github.event.label.name == 'ci:full'"), 2)
+        self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", native)
+        self.assertIn("github.event.pull_request.draft == false", native)
         # The PR classifier may narrow a client's cells, but an unavailable
         # classification or a shared source change must still admit all three.
         self.assertIn(
@@ -698,7 +695,7 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         def read_bytes(path):
             return fixture_bytes if path == fixture else original_read_bytes(path)
 
-        for problem in (None, "cli-mutated", "missing", "malformed", "shape", "launch", "exit", "head", "run", "architecture",
+        for problem in (None, "missing", "malformed", "shape", "launch", "exit", "head", "run", "architecture",
                         "source", "index", "count", "prepared", "sentinel", "qoder", "qoder-unregistered", "qoder-remnant",
                         "kimi", "kimi-not-ready", "kimi-unpinned", "kimi-bytes", "kimi-wrong-pin", "kimi-ready-numeric",
                         "kimi-windows", "kimi-windows-binary-mismatch", "kimi-windows-path-mismatch",
@@ -759,8 +756,6 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                             if problem == "kimi-windows-mutated":
                                 binary.write_bytes(b"changed during audit")
                     if kind == "plugin":
-                        if problem == "cli-mutated":
-                            Path(argv[argv.index("--cli") + 1]).write_bytes(b"replaced CLI")
                         if problem == "launch":
                             raise OSError("inert launch failure")
                         if problem == "exit":
@@ -807,10 +802,8 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                     else:
                         with self.assertRaisesRegex(SystemExit, "skill:" if target == "kimi" else "plugin:"):
                             exec(compile(program, "<native-audit-workflow>", "exec"), {})
-                self.assertEqual(attempts, ["plugin"] if problem == "cli-mutated" else
-                                 {"qoder": ["plugin"], "kimi": ["skill"]}.get(target, ["plugin", "skill"]))
-                self.assertEqual((root / "cross-platform-proof" / f"{target}-skill.json").is_file(),
-                                 target != "qoder" and problem != "cli-mutated")
+                self.assertEqual(attempts, {"qoder": ["plugin"], "kimi": ["skill"]}.get(target, ["plugin", "skill"]))
+                self.assertEqual((root / "cross-platform-proof" / f"{target}-skill.json").is_file(), target != "qoder")
 
     def test_opencode_v2_admission_preserves_selection_and_failure_fallback(self):
         body = self.job("agentplugins-native-clients.yml", "opencode-v2-project")

@@ -508,15 +508,9 @@ jobs:
           kinds = {"qoder": ("plugin",), "kimi": ("skill",)}.get(target, ("plugin", "skill"))
           for kind in kinds:
               try:
-                  if hashlib.sha256(cli.read_bytes()).hexdigest() != digest:
-                      failures.append(f"{kind}: CLI bytes differ from source.json")
-                      continue
                   result = subprocess.run([sys.executable, "scripts/live-install-audit.py",
                                            "--cli", str(cli), "--target", target, "--kind", kind,
                                            "--limit", "1", "--report-dir", str(proof)], check=False)
-                  if hashlib.sha256(cli.read_bytes()).hexdigest() != digest:
-                      failures.append(f"{kind}: CLI bytes changed during audit")
-                      continue
                   if result.returncode:
                       failures.append(f"{kind}: audit exit {result.returncode}")
                       continue

@@ -6040,7 +6040,7 @@ def main():
         report["acceptance"] = args.acceptance
     report_file = report_dir / f"{args.target}-{args.kind}{report_suffix}.json"
     def save():
-        report_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        report_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     native_target = audit_client_id(args.target, args.kind)
     signed_release_pins = effective_signed_release_pins(doc, native_target)
     report["canonical_client_id"] = native_target

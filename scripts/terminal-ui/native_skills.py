@@ -253,7 +253,12 @@ def mixed_custody_before_confirmation(root):
 
 def unchanged_before_confirmation(root, project, env, before, foreign_codex=False):
     baseline = json.loads((root / "native-project-baseline.json").read_text(encoding="utf-8"))
-    profile = json.loads((Path(env["CLAUDE_CONFIG_DIR"]) / ".claude.json").read_text(encoding="utf-8"))
+    profile_path = Path(env["CLAUDE_CONFIG_DIR"]) / ".claude.json"
+    profile_info = profile_path.lstat()
+    check(stat.S_ISREG(profile_info.st_mode), "Claude native profile is not an ordinary file")
+    profile_bytes = profile_path.read_bytes()
+    check(0 < len(profile_bytes) <= LIMIT, "Claude native profile exceeded evidence bound")
+    profile = json.loads(profile_bytes.decode("utf-8"))
     projects = profile["projects"]
     selected_key = project.as_posix()
     selected_present = selected_key in projects
@@ -285,6 +290,7 @@ def unchanged_before_confirmation(root, project, env, before, foreign_codex=Fals
         check(not os.path.lexists(path), "selected installation changed before confirmation: " + str(path))
     observed = {"absent": [str(path) for path in absent],
                 "codex_config_sha256": hashlib.sha256(config.encode()).hexdigest(),
+                "claude_profile_sha256": hashlib.sha256(profile_bytes).hexdigest(),
                 "selected_claude_trust": False, "foreign_claude_trust_unchanged": True,
                 "selected_claude_record": {"present": selected_present, "value": selected_record},
                 "claude_project_settings_unchanged": True, "native_skill_directories": before}
