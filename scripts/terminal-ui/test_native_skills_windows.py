@@ -1,11 +1,55 @@
 """Inert controls for the real Windows mixed-state console transcript parser."""
-from pathlib import PureWindowsPath
+import json
+from pathlib import Path, PureWindowsPath
+from tempfile import TemporaryDirectory
 import unittest
 
 import native_skills_windows as w
 
 
 class WindowsNativeSkillsControls(unittest.TestCase):
+    def test_decline_snapshot_binds_the_entire_claude_profile(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            project, other, unrelated = root / "project", root / "project-B", root / "project-C"
+            claude, codex = root / "claude", root / "codex"
+            for directory in (project / ".claude", other, unrelated, claude, codex):
+                directory.mkdir(parents=True)
+            foreign_trust = {"hasTrustDialogAccepted": True}
+            env = {"CLAUDE_CONFIG_DIR": str(claude), "CODEX_HOME": str(codex)}
+            (root / "native-project-baseline.json").write_text(json.dumps({
+                "other_project": str(other), "foreign_trust": foreign_trust, "codex_config": "fixture = true"
+            }), encoding="utf-8")
+            (codex / "config.toml").write_text("fixture = true", encoding="utf-8")
+            (project / ".claude/settings.json").write_text(json.dumps({
+                "enabledPlugins": {"foreign-project-fixture@skills-dir": False}
+            }), encoding="utf-8")
+            profile = claude / ".claude.json"
+            initial = {"projects": {other.as_posix(): foreign_trust,
+                                    project.as_posix(): {"hasTrustDialogAccepted": False}}}
+            profile.write_text(json.dumps(initial), encoding="utf-8")
+            before = w.unchanged_before_confirmation(root, project, env, {})
+            self.assertRegex(before["claude_profile_sha256"], r"^[0-9a-f]{64}$")
+
+            expanded = {"projects": {**initial["projects"],
+                                     unrelated.as_posix(): {"hasTrustDialogAccepted": False}}}
+            profile.write_text(json.dumps(expanded), encoding="utf-8")
+            after_unrelated_project = w.unchanged_before_confirmation(root, project, env, {})
+            self.assertNotEqual(before["claude_profile_sha256"],
+                                after_unrelated_project["claude_profile_sha256"])
+
+            global_change = {**initial, "globalPreference": {"telemetry": False}}
+            profile.write_text(json.dumps(global_change), encoding="utf-8")
+            after_global_change = w.unchanged_before_confirmation(root, project, env, {})
+            self.assertNotEqual(before["claude_profile_sha256"],
+                                after_global_change["claude_profile_sha256"])
+
+            # Even a formatting-only rewrite is a mutation before consent.
+            profile.write_text(json.dumps(initial, indent=2), encoding="utf-8")
+            after_rewrite = w.unchanged_before_confirmation(root, project, env, {})
+            self.assertNotEqual(before["claude_profile_sha256"],
+                                after_rewrite["claude_profile_sha256"])
+
     def test_catalog_selection_requires_unique_exact_path_and_marker(self):
         good = "  3. [ ] docx (skills/docx)\r\n"
         self.assertEqual(w.skill_number(good, "docx", False), "3")
