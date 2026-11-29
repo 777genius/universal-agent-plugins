@@ -280,6 +280,7 @@ class NativeSkillsTrustRecordControls(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "trusted before confirmation"):
                 capture({"hasTrustDialogAccepted": True})
 
+
 class NativeSkillsScreenControls(unittest.TestCase):
     def test_native_root_snapshot_detects_same_content_and_dangling_symlinks(self):
         for populated in (False, True):

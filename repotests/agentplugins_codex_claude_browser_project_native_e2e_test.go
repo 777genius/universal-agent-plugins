@@ -3,6 +3,7 @@ package pluginkitairepo_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -158,9 +159,9 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	result, err := commandsRunInstaller(t, base.Root, base.Project, f.env, f.codex.installer, "mixed-collision-refusal",
 		"skills", "add", nativeAnthropicSource, "--skill", "docx", "--target", "codex",
 		"--scope", "project", "--project-root", base.Project, "--no-ui", "--yes")
-	exit, ok := err.(*exec.ExitError)
+	var exit *exec.ExitError
 	message, _ := result["message"].(string)
-	if !ok || exit.ExitCode() != 1 || result["code"] != "FOREIGN_DESTINATION" ||
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 || result["code"] != "FOREIGN_DESTINATION" ||
 		!strings.Contains(message, ".agents/skills/docx/SKILL.md") ||
 		strings.Contains(message, base.Project) || strings.Contains(message, base.Home) {
 		t.Fatalf("expected typed, project-relative collision refusal, got %v %+v", err, result)
@@ -298,8 +299,10 @@ func mixedAbsentOpenCodePaths(base *nativeFixture, otherProject string) []string
 
 func requireMixedAbsentPaths(paths []string) error {
 	for _, path := range paths {
-		if _, err := os.Lstat(path); !os.IsNotExist(err) {
-			return fmt.Errorf("absent client path %s is present or cannot be inspected: %v", path, err)
+		if _, err := os.Lstat(path); err == nil {
+			return fmt.Errorf("absent client path %s is present", path)
+		} else if !os.IsNotExist(err) {
+			return fmt.Errorf("absent client path %s cannot be inspected: %w", path, err)
 		}
 	}
 	return nil

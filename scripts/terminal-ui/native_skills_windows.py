@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from harness import check, clean
 from native_skills import (LIMIT, SKILLS, TARGETS, TARGET_LABELS, CONFIRMED,
                            arguments, compact, hashes, unchanged_before_confirmation,
-                           verified_decline, verified_result)
+                           require_unchanged_snapshot, verified_decline, verified_result)
 from skills_matrix import WindowsSession
 from windows_conpty import finish_console
 
@@ -121,6 +121,8 @@ def run_journey(root, project, installer, source, *, decline):
                   closure_verified=False)
     session = None
     try:
+        report["pre_session"] = unchanged_before_confirmation(
+            root, project, os.environ, before, foreign_codex=True)
         argv = arguments(installer, project, source) + ["--plain", "--color=never"]
         session = NativeWindowsSession(argv, SimpleNamespace(project=project, env=dict(os.environ)),
                                        evidence, 120)
@@ -128,6 +130,7 @@ def run_journey(root, project, installer, source, *, decline):
             report["detected_targets"] = select_and_review(session, project)
             report["preconfirmation"] = unchanged_before_confirmation(
                 root, project, os.environ, before, foreign_codex=True)
+            require_unchanged_snapshot(report["pre_session"], report["preconfirmation"])
             report["unchanged_before_confirmation"] = True
             with session.terminal.output_changed:
                 offset = len(session.raw)
@@ -148,8 +151,7 @@ def run_journey(root, project, installer, source, *, decline):
             verified_decline(visible(session.raw[offset:]).encode())
             report["postdecline"] = unchanged_before_confirmation(
                 root, project, os.environ, before, foreign_codex=True)
-            check(report["postdecline"] == report["preconfirmation"],
-                  "declined review changed the selected authority")
+            require_unchanged_snapshot(report["pre_session"], report["postdecline"])
             report["decline_verified"] = True
         else:
             verify_success(session.raw[offset:])
