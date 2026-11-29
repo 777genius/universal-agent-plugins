@@ -4,6 +4,7 @@ package processlock
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -23,5 +24,24 @@ func TestMutationLockWindowsLongPath(t *testing.T) {
 		if err := release(); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+func TestMutationLockWindowsCannotRenameLiveLock(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "mutation.lock")
+	lock := Lock{Path: path}
+	release, err := lock.Acquire(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = release() }()
+	if err := os.Rename(path, path+".moved"); err == nil {
+		t.Fatal("live lock could be renamed away from the cooperating lock path")
+	}
+	if err := release(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(path, path+".moved"); err != nil {
+		t.Fatalf("released lock could not be renamed: %v", err)
 	}
 }

@@ -37,7 +37,9 @@ func openLockFile(path string, create bool) (*os.File, error) {
 		disposition = windows.OPEN_ALWAYS
 	}
 	handle, err := windows.CreateFile(name, windows.GENERIC_READ|windows.GENERIC_WRITE,
-		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+		// Retain the legacy no-delete-sharing contract for the lifetime of
+		// the lock. A second process must not rename the locked inode away.
+		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE,
 		nil, disposition, windows.FILE_ATTRIBUTE_NORMAL|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
 	if err != nil {
 		return nil, err
