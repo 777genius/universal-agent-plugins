@@ -72,3 +72,7 @@ The table is an inventory of existing workflow routes and outstanding gaps, not 
 - Independent review, applicable final-head E2E and ordinary authorized merge, then actual resulting-main checks. Pending/skipped/cancelled are not PASS. Avoid restarting #1078 just to add unrelated coverage.
 
 Complexity: mixed TUI 7/10, platform matrix 8/10, mechanical split 4/10; estimated confidence before real host qualification 6/10. Test-only scope; no public product or security changes without a reproduced defect.
+
+## Windows audit custody decomposition
+
+Extract the platform-neutral Firebase lifecycle budget contract and Windows-only owned file capture contracts together (6 original named test methods, unchanged class source and Windows guard). Keep both original class exports, legacy discovery and shared path routing; extend the existing discovery regression to verify both class-level skip states. The monolith is now 10,713 lines (previously 11,016). Static selector equality and exact moved class text were checked; native Windows execution is still required.
