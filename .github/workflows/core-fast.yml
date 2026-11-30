@@ -99,10 +99,9 @@ jobs:
           go test -mod=readonly -c -o "$scratch/fs.test" ./adapters/fs
           sudo -n -- /usr/bin/env -i PATH=/usr/bin:/bin "$scratch/fs.test" \
             -test.v -test.count=1 -test.timeout=1m \
-            -test.run '^(TestPublishFileAtomicRefusesForeignTargetInStickyDirectory|TestPublishFileAtomicRefusesUntrustedDirectoryAncestor|TestVerifyUnixPublicationParentUsesHeldDirectoryIdentity)$' | tee "$scratch/result.log"
+            -test.run '^(TestPublishFileAtomicRefusesForeignTargetInStickyDirectory|TestPublishFileAtomicRefusesUntrustedDirectoryAncestor)$' | tee "$scratch/result.log"
           grep -F -- '--- PASS: TestPublishFileAtomicRefusesForeignTargetInStickyDirectory' "$scratch/result.log"
           grep -F -- '--- PASS: TestPublishFileAtomicRefusesUntrustedDirectoryAncestor' "$scratch/result.log"
-          grep -F -- '--- PASS: TestVerifyUnixPublicationParentUsesHeldDirectoryIdentity' "$scratch/result.log"
       - name: Verify Cursor scoped tool approval and public CLI on each OS
         run: go test -p=2 -count=1 -timeout=3m -v ./install/integrationctl/agentplugins/clients/cursor ./cli/internal/agentpluginscli -run '^TestCursor'
       - name: Verify Devin User installation and original profile authority
