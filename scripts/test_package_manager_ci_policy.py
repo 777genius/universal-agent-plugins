@@ -1,4 +1,4 @@
-"""Guard the fast-draft / full-ready package-manager CI contract.
+"""Guard the fast-draft / explicit full-draft / full-ready package-manager CI contract.
 
 Structural checks only; they do not substitute for GitHub event evaluation.
 Dependency-free so drafts can run without setting up Go or accounts.
@@ -70,10 +70,12 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
 
     def test_ready_pr_and_main_are_always_full(self):
         self.assertRegex(self.body, r"(?m)^  pull_request:\s*$")
-        self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", self.body)
+        self.assertIn("types: [opened, synchronize, reopened, ready_for_review, labeled]", self.body)
         self.assertRegex(self.body, r"(?m)^  push:\n    branches: \[main\]")
         self.assertRegex(self.body, r"(?m)^  workflow_dispatch:\s*$")
-        self.assertIn("github.event_name != 'pull_request' || github.event.pull_request.draft == false", self.body)
+        self.assertIn("github.event.pull_request.draft == false", self.body)
+        self.assertIn("github.event.label.name == 'ci:full'", self.body)
+        self.assertIn("contains(github.event.pull_request.labels.*.name, 'ci:full')", self.body)
         # Ordinary PRs stay on the four already-qualified source-build OSs.
         # Weekly/manual deep E2E expands to both genuine ARM64 hosted runners.
         self.assertIn("os: ${{ fromJSON(", self.body)
@@ -82,6 +84,44 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
         self.assertIn("schedule:", self.body)
         self.assertIn("fail-fast: false", self.body)
 
+    def test_ci_full_label_opts_into_real_package_matrix_without_bypassing_draft_default(self):
+        job = re.search(r"(?ms)^  package-manager:\\n(.*?)(?=^  [\\w-]+:|\\Z)", self.body)[1]
+        condition = re.search(r"(?m)^    if: (.+)$", job)[1]
+
+        def admitted(*, event="pull_request", action="synchronize", draft=False,
+                     label="", labels=()):
+            expression = condition.removeprefix("${" + "{").removesuffix("}}").strip()
+            values = {
+                "github.event_name": event,
+                "github.event.action": action,
+                "github.event.pull_request.draft": draft,
+                "github.event.label.name": label,
+                "github.event.pull_request.labels.*.name": list(labels),
+            }
+            for key in sorted(values, key=len, reverse=True):
+                expression = expression.replace(key, repr(values[key]))
+            expression = re.sub(r"\\btrue\\b", "True", expression)
+            expression = re.sub(r"\\bfalse\\b", "False", expression)
+            expression = expression.replace("&&", " and ").replace("||", " or ")
+            return eval(expression, {"__builtins__": {},
+                                     "contains": lambda items, value: value in items}, {})
+
+        cases = (
+            ({"draft": True}, False),
+            ({"draft": True, "labels": ("ci:full",)}, True),
+            ({"draft": True, "action": "labeled", "label": "ci:full",
+              "labels": ("ci:full",)}, True),
+            ({"draft": True, "action": "labeled", "label": "triage",
+              "labels": ("ci:full", "triage")}, False),
+            ({"draft": False}, True),
+            ({"draft": False, "action": "labeled", "label": "ci:full",
+              "labels": ("ci:full",)}, False),
+            ({"event": "push"}, True),
+            ({"event": "workflow_dispatch"}, True),
+        )
+        for context, expected in cases:
+            with self.subTest(context=context):
+                self.assertIs(admitted(**context), expected)
     def test_release_qualification_reuses_workflows_and_fail_closed_profiles(self):
         root = WORKFLOW.parent
         version = (root / "agentplugins-published-version.yml").read_text(encoding="utf-8")
@@ -364,11 +404,10 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
         # Replace superseded PR runs; preserve every non-PR run independently.
         concurrency = re.search(r"(?m)^concurrency:\n((?:  .+\n)+)", self.body)
         self.assertIsNotNone(concurrency)
-        self.assertEqual(concurrency[1],
-            "  group: package-manager-e2e-${{ github.event_name }}-${{ "
-            "github.event_name == 'pull_request' && (github.event.pull_request.number || github.ref) "
-            "|| github.run_id }}\n"
-            "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n")
+        self.assertIn("github.event.action != 'labeled'", concurrency[1])
+        self.assertIn("github.event.label.name == 'ci:full'", concurrency[1])
+        self.assertIn("github.event.pull_request.draft == true", concurrency[1])
+        self.assertIn("github.run_id", concurrency[1])
 
     def test_each_preflight_rejection_is_an_independent_fail_closed_step(self):
         # One native command per Actions step: Windows PowerShell must never
