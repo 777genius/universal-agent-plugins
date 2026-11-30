@@ -4,7 +4,9 @@ package fs
 
 import (
 	"errors"
+	"fmt"
 	"os"
+	"path/filepath"
 	"syscall"
 
 	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
@@ -34,12 +36,45 @@ func validateUnixParentMode(mode os.FileMode, owner, user int64) error {
 	return nil
 }
 
+// validateUnixDirectoryAncestors prevents another UID from renaming the
+// install directory through a writable ancestor while publication is bound
+// to its open directory handle. Shared writable ancestors are trusted only
+// when sticky; same-UID processes share the installer's filesystem authority.
+func validateUnixDirectoryAncestors(path string) error {
+	absolute, err := filepath.Abs(path)
+	if err != nil {
+		return domain.NewError(domain.ExitFS, "resolve install directory ancestors: "+err.Error())
+	}
+	ancestor := filepath.Dir(absolute)
+	for {
+		info, err := os.Stat(ancestor)
+		if err != nil {
+			return domain.NewError(domain.ExitFS, "inspect install directory ancestor: "+err.Error())
+		}
+		if err := validateUnixStagingParent(info); err != nil {
+			return fmt.Errorf("install directory ancestor %q: %w", ancestor, err)
+		}
+		next := filepath.Dir(ancestor)
+		if next == ancestor {
+			return nil
+		}
+		ancestor = next
+	}
+}
+
 func verifyUnixPublicationParent(dir string, held *os.File) error {
 	info, err := held.Stat()
 	if err != nil {
 		return domain.NewError(domain.ExitFS, "inspect held install directory: "+err.Error())
 	}
 	if err := validateUnixStagingParent(info); err != nil {
+		return err
+	}
+	canonical, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		return domain.NewError(domain.ExitFS, "resolve requested install directory: "+err.Error())
+	}
+	if err := validateUnixDirectoryAncestors(canonical); err != nil {
 		return err
 	}
 	current, err := os.Stat(dir)

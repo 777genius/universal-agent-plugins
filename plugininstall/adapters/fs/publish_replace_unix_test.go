@@ -58,3 +58,44 @@ func TestPublishFileAtomicRefusesForeignTargetInStickyDirectory(t *testing.T) {
 		t.Fatalf("foreign bytes changed: %q %v", got, err)
 	}
 }
+
+func TestPublishFileAtomicRefusesUntrustedDirectoryAncestor(t *testing.T) {
+	if os.Geteuid() != 0 {
+		t.Skip("real foreign-owner ancestor fixture requires root")
+	}
+	for _, tc := range []struct {
+		name  string
+		owner int
+		mode  os.FileMode
+	}{
+		{"foreign owner", 65534, 0o755},
+		{"foreign owner sticky", 65534, os.ModeSticky | 0o777},
+		{"root writable without sticky", 0, 0o777},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			ancestor := filepath.Join(root, "ancestor")
+			dir := filepath.Join(ancestor, "install")
+			if err := os.MkdirAll(dir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if tc.owner != 0 {
+				if err := os.Chown(ancestor, tc.owner, tc.owner); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := os.Chmod(ancestor, tc.mode); err != nil {
+				t.Fatal(err)
+			}
+			err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin",
+				strings.NewReader("new"), 3, 0o755, false)
+			if err == nil || !strings.Contains(err.Error(), "install directory ancestor") {
+				t.Fatalf("untrusted ancestor was not refused: %v", err)
+			}
+			entries, err := os.ReadDir(dir)
+			if err != nil || len(entries) != 0 {
+				t.Fatalf("refusal left a staged or published object: entries=%v err=%v", entries, err)
+			}
+		})
+	}
+}
