@@ -78,9 +78,10 @@ func createPrivateBundleDirectory(parent windows.Handle, name string, descriptor
 	}
 	var handle windows.Handle
 	var status windows.IO_STATUS_BLOCK
-	// Deny delete sharing from the creation itself, including deletion
-	// authorized by a shared parent's FILE_DELETE_CHILD permission.
-	err = windows.NtCreateFile(&handle, windows.FILE_READ_ATTRIBUTES|windows.SYNCHRONIZE, &attributes, &status, nil,
+	// Deny delete sharing from creation. Request directory data access
+	// (FILE_LIST_DIRECTORY in FILE_GENERIC_READ): an attributes-only open
+	// does not participate in the ordinary read/write/delete share checks.
+	err = windows.NtCreateFile(&handle, windows.FILE_GENERIC_READ, &attributes, &status, nil,
 		windows.FILE_ATTRIBUTE_NORMAL, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE,
 		windows.FILE_CREATE, windows.FILE_DIRECTORY_FILE|windows.FILE_OPEN_REPARSE_POINT|windows.FILE_SYNCHRONOUS_IO_NONALERT, 0, 0)
 	if err != nil {
