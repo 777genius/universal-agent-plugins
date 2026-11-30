@@ -156,8 +156,19 @@ func TestPluginServiceBundleInstallDestinationRequiresForceForNonEmptyPath(t *te
 	}
 
 	var svc PluginService
-	if _, err := svc.BundleInstall(PluginBundleInstallOptions{Archive: bundle, Dest: dest}); err == nil || !strings.Contains(err.Error(), "--force") {
-		t.Fatalf("error = %v", err)
+	_, refusal := svc.BundleInstall(PluginBundleInstallOptions{Archive: bundle, Dest: dest})
+	if refusal == nil || !strings.Contains(refusal.Error(), "--force") {
+		t.Fatalf("error = %v", refusal)
+	}
+	stages, err := filepath.Glob(filepath.Join(dir, ".plugin-kit-ai-bundle-*"))
+	if err != nil || len(stages) != 1 {
+		t.Fatalf("expected one retained staging tree: %v %v", stages, err)
+	}
+	if !strings.Contains(refusal.Error(), filepath.Base(stages[0])) {
+		t.Fatalf("retained staging path missing from refusal: %v", refusal)
+	}
+	if body, err := os.ReadFile(filepath.Join(dest, "keep.txt")); err != nil || string(body) != "keep" {
+		t.Fatalf("old destination changed: %q %v", body, err)
 	}
 	if _, err := svc.BundleInstall(PluginBundleInstallOptions{Archive: bundle, Dest: dest, Force: true}); err != nil {
 		t.Fatal(err)

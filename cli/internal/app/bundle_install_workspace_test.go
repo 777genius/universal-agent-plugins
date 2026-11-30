@@ -15,6 +15,11 @@ func TestBundleReplacementWorkspaceCleanupPreservesForeignDirectory(t *testing.T
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = stage.close(false) })
+	// Even a successful identity check must not authorize a later deletion
+	// by name: another process may rebind it immediately afterwards.
+	if err := stage.verify(); err != nil {
+		t.Fatal(err)
+	}
 	original := stage.path + ".original"
 	if err := os.Rename(stage.path, original); err != nil {
 		t.Fatal(err)
@@ -45,23 +50,42 @@ func TestBundleReplacementWorkspaceCleanupPreservesForeignDirectory(t *testing.T
 	}
 }
 
-func TestBundleReplacementWorkspaceCleanupRemovesOnlyOriginal(t *testing.T) {
+func TestBundleReplacementWorkspaceCleanupRetainsUnpublishedStage(t *testing.T) {
 	stage, err := prepareBundleInstallWorkspace(filepath.Join(t.TempDir(), "installed"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = stage.close(false) })
-	if err := os.WriteFile(filepath.Join(stage.path, "payload"), []byte("owned"), 0o600); err != nil {
+	payload := filepath.Join(stage.path, "payload")
+	if err := os.WriteFile(payload, []byte("owned"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := stage.verify(); err != nil {
 		t.Fatal(err)
 	}
+	if err := stage.close(true); err == nil || !strings.Contains(err.Error(), stage.path) {
+		t.Fatalf("retained workspace must be reported, got %v", err)
+	}
+	body, err := os.ReadFile(payload)
+	if err != nil || string(body) != "owned" {
+		t.Fatalf("unpublished stage changed: %q %v", body, err)
+	}
+}
+
+func TestBundleReplacementWorkspaceCleanupAllowsAbsentStage(t *testing.T) {
+	stage, err := prepareBundleInstallWorkspace(filepath.Join(t.TempDir(), "installed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = stage.close(false) })
+	if err := os.Rename(stage.path, stage.dest); err != nil {
+		t.Fatal(err)
+	}
 	if err := stage.close(true); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Lstat(stage.path); !os.IsNotExist(err) {
-		t.Fatalf("original staging not removed: %v", err)
+	if _, err := os.Stat(stage.dest); err != nil {
+		t.Fatalf("published directory lost: %v", err)
 	}
 }
 

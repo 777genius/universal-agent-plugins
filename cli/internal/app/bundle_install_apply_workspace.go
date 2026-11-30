@@ -57,7 +57,7 @@ func (stage *bundleInstallWorkspace) prepare() error {
 		return fmt.Errorf("bundle staging identity unavailable at %q: %w", stage.path, err)
 	}
 	if err := stage.verify(); err != nil {
-		return errors.Join(err, stage.removeOwned())
+		return errors.Join(err, stage.reportRetainedStage())
 	}
 	return nil
 }
@@ -103,24 +103,25 @@ func (stage *bundleInstallWorkspace) verify() error {
 	return nil
 }
 
-func (stage *bundleInstallWorkspace) removeOwned() error {
-	current, err := bundleRootIdentity(stage.root, stage.name)
+// A rooted lookup prevents escape from the parent, but cannot make a
+// subsequent RemoveAll conditional on the identity of the child. Do not
+// recursively delete a name that another process could have rebound.
+// Retain an unpublished workspace and tell the caller where to inspect it.
+func (stage *bundleInstallWorkspace) reportRetainedStage() error {
+	_, err := stage.root.Lstat(stage.name)
 	if os.IsNotExist(err) {
 		return nil // publication or rollback already moved this directory
 	}
 	if err != nil {
-		return fmt.Errorf("preserve bundle staging at %q: %w", stage.path, err)
+		return fmt.Errorf("preserve workspace at %q: %w", stage.path, err)
 	}
-	if !os.SameFile(stage.identity, current) {
-		return fmt.Errorf("bundle staging directory changed; preserve workspace at %q", stage.path)
-	}
-	return stage.root.RemoveAll(stage.name)
+	return fmt.Errorf("preserve workspace at %q: exclusive cleanup custody unavailable; inspect before removing", stage.path)
 }
 
-func (stage *bundleInstallWorkspace) close(remove bool) error {
+func (stage *bundleInstallWorkspace) close(cleanup bool) error {
 	var err error
-	if remove {
-		err = stage.removeOwned()
+	if cleanup {
+		err = stage.reportRetainedStage()
 	}
 	return errors.Join(err, stage.root.Close())
 }
