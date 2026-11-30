@@ -3,6 +3,7 @@
 package app
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -31,7 +32,7 @@ func createBundleStageDirectory(root *os.Root, name, path string) error {
 	user, tokenErr := token.GetTokenUser()
 	closeErr := token.Close()
 	if tokenErr != nil || closeErr != nil {
-		return fmt.Errorf("read current user SID for bundle staging ACL: %w", errorsJoin(tokenErr, closeErr))
+		return fmt.Errorf("read current user SID for bundle staging ACL: %w", errors.Join(tokenErr, closeErr))
 	}
 	sid := user.User.Sid.String()
 	if sid == "" {
@@ -67,12 +68,3 @@ func createBundleStageDirectory(root *os.Root, name, path string) error {
 	return nil
 }
 
-func errorsJoin(first, second error) error {
-	if first == nil {
-		return second
-	}
-	if second == nil {
-		return first
-	}
-	return fmt.Errorf("%v; close token: %w", first, second)
-}
