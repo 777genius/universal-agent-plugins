@@ -65,8 +65,18 @@ func TestBundleReplacementWindowsStageCustodyThroughExtractionHandoff(t *testing
 	if err := root.Close(); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.Rename(stage.path, moved); err == nil {
+		t.Fatal("creation custody was released before sealing")
+	}
+	proof, err := stage.sealPublication()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := proof.Close(); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Rename(stage.path, moved); err != nil {
-		t.Fatalf("creation custody leaked after extraction: %v", err)
+		t.Fatalf("creation custody leaked after sealing: %v", err)
 	}
 	if err := os.Mkdir(stage.path, 0o700); err != nil {
 		t.Fatal(err)

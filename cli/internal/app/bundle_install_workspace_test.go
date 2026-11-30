@@ -21,12 +21,9 @@ func TestBundleReplacementWorkspaceCleanupPreservesForeignDirectory(t *testing.T
 	if err := stage.verify(); err != nil {
 		t.Fatal(err)
 	}
-	// Simulate substitution after the creation-to-extraction handoff.
-	root, err := stage.openExtractionRoot()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := root.Close(); err != nil {
+	// Deliberately relinquish the creation guard to simulate a later
+	// substitution. Production keeps the guard until the stage is sealed.
+	if err := stage.releaseCreationHandle(); err != nil {
 		t.Fatal(err)
 	}
 	original := stage.path + ".original"
@@ -87,11 +84,7 @@ func TestBundleReplacementWorkspaceCleanupAllowsAbsentStage(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = stage.close(false) })
-	root, err := stage.openExtractionRoot()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := root.Close(); err != nil {
+	if err := stage.releaseCreationHandle(); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Rename(stage.path, stage.dest); err != nil {

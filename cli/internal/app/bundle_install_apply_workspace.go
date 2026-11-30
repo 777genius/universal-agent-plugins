@@ -131,9 +131,9 @@ func (stage *bundleInstallWorkspace) close(cleanup bool) error {
 	return errors.Join(err, stage.releaseCreationHandle(), stage.root.Close())
 }
 
-// Keep the creation handle until a verified extraction root takes custody.
-// On Windows both handles deny delete sharing; close the creation handle
-// only after the extraction root is held, never between creation and capture.
+// Keep the creation handle through extraction and sealing. Windows rooted
+// child opens share delete, so they cannot replace the original guard.
+// Release only after the dirswap proof has captured the original identity.
 func (stage *bundleInstallWorkspace) releaseCreationHandle() error {
 	if stage.creation == nil {
 		return nil
@@ -159,9 +159,6 @@ func (stage *bundleInstallWorkspace) openExtractionRoot() (*os.Root, error) {
 	}
 	if !os.SameFile(stage.identity, current) {
 		return nil, errors.Join(fmt.Errorf("bundle staging identity changed before extraction"), root.Close())
-	}
-	if err := stage.releaseCreationHandle(); err != nil {
-		return nil, errors.Join(err, root.Close())
 	}
 	return root, nil
 }
@@ -198,5 +195,12 @@ func (stage *bundleInstallWorkspace) sealPublication() (dirswap.PreparedPublicat
 	if err := errors.Join(statErr, closeErr); err != nil {
 		return dirswap.PreparedPublication{}, err
 	}
-	return dirswap.CapturePreparedDirectory(stage.path, parent, stagedInfo)
+	proof, err := dirswap.CapturePreparedDirectory(stage.path, parent, stagedInfo)
+	if err != nil {
+		return dirswap.PreparedPublication{}, err
+	}
+	if err := stage.releaseCreationHandle(); err != nil {
+		return dirswap.PreparedPublication{}, errors.Join(err, proof.Close())
+	}
+	return proof, nil
 }
