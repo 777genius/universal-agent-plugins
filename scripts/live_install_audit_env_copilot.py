@@ -711,10 +711,11 @@ class CopilotWholeProjectSkillAuditContracts(unittest.TestCase):
 
     def test_copilot_skill_git_prerequisite_refuses_existing_or_failed_init(self):
         for fault in ("git-preexisting", "git-failure"):
-            with self.subTest(fault=fault), self.assertRaises(RuntimeError):
-                self.exercise(fault=fault)
-            self.assertNotIn("add", self.last_calls)
-            self.assertFalse(self.last_probes)
+            with self.subTest(fault=fault):
+                with self.assertRaises(RuntimeError):
+                    self.exercise(fault=fault)
+                self.assertNotIn("add", self.last_calls)
+                self.assertFalse(self.last_probes)
 
     def test_whole_skill_noop_receipts_and_ancestor_identity_remain_strict(self):
         row, calls, _ = self.exercise(fault="repeat-receipt")
@@ -913,7 +914,12 @@ class CopilotProjectSkillRegistrationTests(unittest.TestCase):
                     elif mutation == "repeat-atomic-same-bytes":
                         publish(document)
                     elif mutation == "repeat-same-inode-write":
+                        previous = settings.stat()
                         settings.write_text(json.dumps(document), encoding="utf-8")
+                        os.utime(settings, ns=(previous.st_atime_ns, previous.st_mtime_ns - 10_000_000_000))
+                        current = settings.stat()
+                        self.assertEqual((current.st_dev, current.st_ino), (previous.st_dev, previous.st_ino))
+                        self.assertNotEqual(current.st_mtime_ns, previous.st_mtime_ns)
                     elif mutation == "repeat-managed-file":
                         (active / "foreign-created-on-repeat").write_text("not runtime state", encoding="utf-8")
                     elif mutation == "repeat-restored-skill":

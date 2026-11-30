@@ -55,6 +55,7 @@ def target_numbers(text):
 def verify_review(text, project):
     body = compact(text).replace("\\", "/")
     prefix = compact(project.as_posix())
+    check(body.count("→") == len(SKILLS), "review contains unexpected or missing bindings")
     for skill in SKILLS:
         binding = "install" + skill + "→ClaudeCode(" + prefix + "/.claude/skills/" + skill + ")"
         check(body.count(binding) == 1,

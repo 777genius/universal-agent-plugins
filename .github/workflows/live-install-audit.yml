@@ -452,13 +452,22 @@ jobs:
           if target == "kimi" and sys.platform == "win32" and os.environ.get("AUDIT_VENDOR_OUTCOME") == "success":
               directory = temp.resolve() / "verified-kimi"
               kimi_binary = directory / "kimi.exe"
-              kimi_provenance = json.loads((directory / "provenance.json").read_text(encoding="utf-8"))
-              found = shutil.which("kimi")
-              require(found and Path(found).resolve() == kimi_binary
-                      and isinstance(kimi_provenance, dict)
-                      and kimi_provenance.get("version") == "@moonshot-ai/kimi-code@2.3.2"
-                      and hashlib.sha256(kimi_binary.read_bytes()).hexdigest() == kimi_provenance.get("binary_sha256"),
-                      "Kimi Windows binary provenance differs")
+              try:
+                  kimi_provenance = json.loads((directory / "provenance.json").read_text(encoding="utf-8"))
+                  found = shutil.which("kimi")
+                  require(found and Path(found).resolve() == kimi_binary
+                          and isinstance(kimi_provenance, dict)
+                          and kimi_provenance.get("version") == "@moonshot-ai/kimi-code@2.3.2"
+                          and hashlib.sha256(kimi_binary.read_bytes()).hexdigest() == kimi_provenance.get("binary_sha256"),
+                          "Kimi Windows binary provenance differs")
+              except (OSError, ValueError, TypeError, SystemExit) as exc:
+                  (proof / "refusal.json").write_text(json.dumps({
+                      "status": "refused", "check": "kimi-windows-binary-provenance",
+                      "github_sha": head, "source_tree": tree, "pr_head_sha": pr_head,
+                      "github_run_id": run_id, "platform": sys.platform, "architecture": architecture,
+                      "target": target, "client_version_pin": pin, "binary_verified": False,
+                  }, indent=2), encoding="utf-8")
+                  raise SystemExit("Kimi Windows binary provenance differs") from exc
           (proof / "source.json").write_text(json.dumps({
               "github_sha": head, "source_tree": tree, "pr_head_sha": pr_head,
               "github_run_id": run_id, "cli_sha256": digest, "fixture_sha256": fixture_digest,

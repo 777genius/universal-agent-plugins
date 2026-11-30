@@ -49,6 +49,14 @@ class WindowsNativeSkillsControls(unittest.TestCase):
             after_rewrite = w.unchanged_before_confirmation(root, project, env, {})
             self.assertNotEqual(before["claude_profile_sha256"],
                                 after_rewrite["claude_profile_sha256"])
+            profile.write_text(json.dumps(initial), encoding="utf-8")
+            settings = project / ".claude/settings.json"
+            w.require_unchanged_snapshot(before, w.unchanged_before_confirmation(root, project, env, {}))
+            settings.write_text(json.dumps(json.loads(settings.read_text(encoding="utf-8")), indent=2), encoding="utf-8")
+            after_settings = w.unchanged_before_confirmation(root, project, env, {})
+            self.assertNotEqual(before["claude_project_settings_sha256"], after_settings["claude_project_settings_sha256"])
+            with self.assertRaises(AssertionError):
+                w.require_unchanged_snapshot(before, after_settings)
 
     def test_catalog_selection_requires_unique_exact_path_and_marker(self):
         good = "  3. [ ] docx (skills/docx)\r\n"
@@ -81,6 +89,8 @@ class WindowsNativeSkillsControls(unittest.TestCase):
                     good.replace(r"skills\docx)", r"skills\unrelated)"),
                     good.replace(r".claude\skills\docx)", r".claude\other\docx)"),
                     good.splitlines()[0] + "\n" + good,
+                    good + "\n" + good.splitlines()[0].replace(r"project\.claude", r"project-other\.claude"),
+                    good + "\n" + good.splitlines()[0].replace("docx", "unrelated"),
                     good.replace(r'project" in Claude Code.', r'project-other" in Claude Code.'),
                     good.replace("in Claude Code.", "in OpenAI Codex."),
                     good + r" install docx → OpenAI Codex (C:\fixture\project\.agents\skills\docx)"):

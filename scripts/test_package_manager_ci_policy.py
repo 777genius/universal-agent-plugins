@@ -241,7 +241,7 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
                             "Firebase source job must stay unconditional")
         events = body.split("  workflow_dispatch:", 1)[0]
         for path in ("scripts/firebase_runtime_failure.py",
-                     "scripts/test_firebase_runtime_failure.py"):
+                     "scripts/test_firebase_runtime_failure.py", "scripts/claude_windows_cache_custody.py"):
             self.assertIn("      - '" + path + "'", events)
         steps = dict(re.findall(r"(?ms)^      - name: ([^\n]+)\n(.*?)(?=^      - |\Z)", body))
         native = next(step for step in steps.values()
@@ -373,7 +373,7 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
         self.assertIn("branches: [main, 'feat/project-*', feat/source-transports-e2e, 'fix/live-audit-*']", native)
         self.assertEqual(native.count("github.event.pull_request.draft == false"), 2)
         self.assertEqual(native.count("contains(github.event.pull_request.labels.*.name, 'ci:full')"), 2)
-        self.assertEqual(native.count("github.event.label.name == 'ci:full'"), 2)
+        self.assertEqual(native.count("github.event.label.name == 'ci:full'"), 4)
         # The PR classifier may narrow a client's cells, but an unavailable
         # classification or a shared source change must still admit all three.
         self.assertIn(
@@ -803,6 +803,12 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                         with self.assertRaisesRegex(SystemExit, "Kimi Windows binary provenance differs"):
                             exec(compile(program, "<native-audit-workflow>", "exec"), {})
                         self.assertEqual(attempts, [])
+                        refusal = json.loads((root / "cross-platform-proof/refusal.json").read_text(encoding="utf-8"))
+                        self.assertEqual(refusal["status"], "refused")
+                        self.assertEqual(refusal["check"], "kimi-windows-binary-provenance")
+                        self.assertIs(refusal["binary_verified"], False)
+                        self.assertEqual(refusal["github_sha"], env["GITHUB_SHA"])
+                        self.assertFalse((root / "cross-platform-proof/source.json").exists())
                         continue
                     else:
                         with self.assertRaisesRegex(SystemExit, "skill:" if target == "kimi" else "plugin:"):
@@ -811,6 +817,30 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                                  {"qoder": ["plugin"], "kimi": ["skill"]}.get(target, ["plugin", "skill"]))
                 self.assertEqual((root / "cross-platform-proof" / f"{target}-skill.json").is_file(),
                                  target != "qoder" and problem != "cli-mutated")
+
+    def test_native_label_events_preserve_qualification(self):
+        workflow = self.workflows["agentplugins-native-clients.yml"]
+        concurrency = workflow.split("concurrency:\n", 1)[1].split("\njobs:", 1)[0]
+        real_event = "github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true))"
+        self.assertIn(real_event + " && github.event.pull_request.number", concurrency)
+        self.assertIn("(" + real_event + ") || github.event_name == 'push'", concurrency)
+        for job in ("native-client", "opencode-v2-project"):
+            condition = re.search(r"(?m)^    if: (.+)$", self.job("agentplugins-native-clients.yml", job))[1]
+            for draft, action, label, labels, admitted in (
+                (False, "labeled", "triage", ("triage",), False),
+                (False, "labeled", "ci:full", ("ci:full",), False),
+                (True, "labeled", "triage", ("ci:full", "triage"), False),
+                (True, "labeled", "ci:full", ("ci:full",), True),
+                (True, "synchronize", "", ("ci:full",), True),
+                (True, "synchronize", "", (), False),
+                (False, "ready_for_review", "", (), True),
+            ):
+                with self.subTest(job=job, draft=draft, action=action, label=label):
+                    self.assertEqual(self.expression(condition, selection='["opencode"]', draft=draft,
+                                                    action=action, label=label, labels=labels), admitted)
+                    event_replaces = action != "labeled" or (label == "ci:full" and draft)
+                    self.assertEqual(bool(self.expression(real_event, draft=draft, action=action,
+                                                          label=label, labels=labels)), event_replaces)
 
     def test_opencode_v2_admission_preserves_selection_and_failure_fallback(self):
         body = self.job("agentplugins-native-clients.yml", "opencode-v2-project")

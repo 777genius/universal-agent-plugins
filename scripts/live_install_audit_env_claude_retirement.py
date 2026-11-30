@@ -1,4 +1,5 @@
 """Claude cache retirement custody and bounded diagnostic contracts."""
+from contextlib import closing
 import json
 import os
 import runpy
@@ -538,29 +539,29 @@ class ClaudeWindowsCacheRetirementContracts(unittest.TestCase):
         for marker in (False, True):
             with self.subTest(marker=marker), TemporaryDirectory() as temporary:
                 f = self.fixture(Path(temporary).resolve() / "owned-case", audit)
-                subject = self.capture(audit, f)
-                backend = subject.windows
-                original = backend.nodes[""][1]
-                handles = [handle for handle, _facts in backend.nodes.values()]
-                handles += [handle for handle, _facts in backend.native.parents.values()]
-                for handle in handles:
-                    backend.native._noninherit(handle)
-                moved = self.retire(f, marker)
-                proof = subject.finish(self.residuals(audit, f), f["cleanup"])
-                self.assertEqual(proof["status"], "verified-cache-retirement-at-checkpoint",
-                                 proof.get("diagnostic"))
-                self.assertEqual(proof["cache_volume_serial"], original.volume)
-                self.assertEqual(proof["cache_file_id_128"], original.file_id.hex())
-                self.assertEqual(proof["cache_ntfs_selector_64"], original.file_index)
-                self.assertEqual(proof["orphaned_marker_present"], marker)
-                self.assertFalse(proof["writer_closure_claimed"])
-                self.assertTrue(moved.exists())
-                self.assertEqual(backend.nodes, {})
-                self.assertEqual(backend.native.parents, {})
-                flags = backend.native.ctypes.c_uint32()
-                for handle in handles:
-                    self.assertFalse(backend.native.kernel.GetHandleInformation(
-                        handle, backend.native.ctypes.byref(flags)))
+                with closing(self.capture(audit, f)) as subject:
+                    backend = subject.windows
+                    original = backend.nodes[""][1]
+                    handles = [handle for handle, _facts in backend.nodes.values()]
+                    handles += [handle for handle, _facts in backend.native.parents.values()]
+                    for handle in handles:
+                        backend.native._noninherit(handle)
+                    moved = self.retire(f, marker)
+                    proof = subject.finish(self.residuals(audit, f), f["cleanup"])
+                    self.assertEqual(proof["status"], "verified-cache-retirement-at-checkpoint",
+                                     proof.get("diagnostic"))
+                    self.assertEqual(proof["cache_volume_serial"], original.volume)
+                    self.assertEqual(proof["cache_file_id_128"], original.file_id.hex())
+                    self.assertEqual(proof["cache_ntfs_selector_64"], original.file_index)
+                    self.assertEqual(proof["orphaned_marker_present"], marker)
+                    self.assertFalse(proof["writer_closure_claimed"])
+                    self.assertTrue(moved.exists())
+                    self.assertEqual(backend.nodes, {})
+                    self.assertEqual(backend.native.parents, {})
+                    flags = backend.native.ctypes.c_uint32()
+                    for handle in handles:
+                        self.assertFalse(backend.native.kernel.GetHandleInformation(
+                            handle, backend.native.ctypes.byref(flags)))
 
     def test_rename_old_then_create_new_reaches_share_delete_and_refuses_replacements(self):
         audit = load_audit()
@@ -568,24 +569,24 @@ class ClaudeWindowsCacheRetirementContracts(unittest.TestCase):
             with self.subTest(replacement=replacement), TemporaryDirectory() as temporary:
                 root = Path(temporary).resolve()
                 f = self.fixture(root / "owned-case", audit)
-                subject = self.capture(audit, f)
-                moved = self.retire(f)
-                target = (moved / ".agentplugins-runtime/skills/owned-test/SKILL.md"
-                          if replacement == "file" else
-                          f["cache"].parent if replacement == "parent" else moved)
-                # Rename succeeds with our original HANDLEs still held. A fresh
-                # pathname with equal bytes must never acquire their identity.
-                old = root / "owned-case" / ("displaced-" + replacement)
-                body = target.read_bytes() if replacement == "file" else None
-                target.rename(old)
-                if body is not None:
-                    target.write_bytes(body)
-                else:
-                    target.mkdir()
-                proof = subject.finish(self.residuals(audit, f), f["cleanup"])
-                self.assertEqual(proof["status"], "unresolved-cache-retirement")
-                self.assertEqual(subject.windows.nodes, {})
-                self.assertEqual(subject.windows.native.parents, {})
+                with closing(self.capture(audit, f)) as subject:
+                    moved = self.retire(f)
+                    target = (moved / ".agentplugins-runtime/skills/owned-test/SKILL.md"
+                              if replacement == "file" else
+                              f["cache"].parent if replacement == "parent" else moved)
+                    # Rename succeeds with our original HANDLEs still held. A fresh
+                    # pathname with equal bytes must never acquire their identity.
+                    old = root / "owned-case" / ("displaced-" + replacement)
+                    body = target.read_bytes() if replacement == "file" else None
+                    target.rename(old)
+                    if body is not None:
+                        target.write_bytes(body)
+                    else:
+                        target.mkdir()
+                    proof = subject.finish(self.residuals(audit, f), f["cleanup"])
+                    self.assertEqual(proof["status"], "unresolved-cache-retirement")
+                    self.assertEqual(subject.windows.nodes, {})
+                    self.assertEqual(subject.windows.native.parents, {})
 
     def test_real_ads_and_acl_mutations_fail_closed_at_checkpoint(self):
         audit = load_audit()
@@ -593,52 +594,52 @@ class ClaudeWindowsCacheRetirementContracts(unittest.TestCase):
                          "container-dacl", "cache-dacl", "file-dacl", "late-stream"):
             with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
                 f = self.fixture(Path(temporary).resolve() / "owned-case", audit)
-                subject = self.capture(audit, f)
-                moved = self.retire(f)
-                payload = moved / ".agentplugins-runtime/skills/owned-test/SKILL.md"
-                if mutation in ("file-stream", "directory-stream"):
-                    target = payload if mutation == "file-stream" else moved
-                    Path(str(target) + ":unowned").write_bytes(b"foreign stream")
-                elif mutation == "late-stream":
-                    original = subject.snapshotter
-                    def change(roots):
-                        result = original(roots)
-                        Path(str(payload) + ":late").write_bytes(b"late")
-                        return result
-                    subject.snapshotter = change
-                else:
-                    target = {"case-dacl": f["home"].parent, "parent-dacl": f["cache"].parent,
-                              "container-dacl": moved.parent, "cache-dacl": moved,
-                              "file-dacl": payload}[mutation]
-                    self.change_dacl(subject, target, mutation != "file-dacl")
-                proof = subject.finish(self.residuals(audit, f), f["cleanup"])
-                self.assertEqual(proof["status"], "unresolved-cache-retirement")
-                self.assertEqual(subject.windows.nodes, {})
+                with closing(self.capture(audit, f)) as subject:
+                    moved = self.retire(f)
+                    payload = moved / ".agentplugins-runtime/skills/owned-test/SKILL.md"
+                    if mutation in ("file-stream", "directory-stream"):
+                        target = payload if mutation == "file-stream" else moved
+                        Path(str(target) + ":unowned").write_bytes(b"foreign stream")
+                    elif mutation == "late-stream":
+                        original = subject.snapshotter
+                        def change(roots):
+                            result = original(roots)
+                            Path(str(payload) + ":late").write_bytes(b"late")
+                            return result
+                        subject.snapshotter = change
+                    else:
+                        target = {"case-dacl": f["home"].parent, "parent-dacl": f["cache"].parent,
+                                  "container-dacl": moved.parent, "cache-dacl": moved,
+                                  "file-dacl": payload}[mutation]
+                        self.change_dacl(subject, target, mutation != "file-dacl")
+                    proof = subject.finish(self.residuals(audit, f), f["cleanup"])
+                    self.assertEqual(proof["status"], "unresolved-cache-retirement")
+                    self.assertEqual(subject.windows.nodes, {})
 
     def test_complete_volume_and_128_bit_identity_are_independent_authorities(self):
         audit = load_audit()
         for mutation in ("volume", "id-high-half", "directory-id"):
             with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
                 f = self.fixture(Path(temporary).resolve() / "owned-case", audit)
-                subject = self.capture(audit, f)
-                self.retire(f)
-                native = subject.windows.native
-                original = native._facts
-                target = subject.windows.nodes[""][1]
-                def changed(handle, directory):
-                    facts = original(handle, directory)
-                    if facts.file_id == target.file_id:
-                        if mutation == "volume":
-                            return facts._replace(volume=facts.volume ^ (1 << 40))
-                        if mutation == "id-high-half":
-                            body = bytearray(facts.file_id); body[15] ^= 1
-                            return facts._replace(file_id=bytes(body))
-                        return facts._replace(file_index=facts.file_index ^ (1 << 40))
-                    return facts
-                with patch.object(native, "_facts", side_effect=changed):
-                    proof = subject.finish(self.residuals(audit, f), f["cleanup"])
-                self.assertEqual(proof["status"], "unresolved-cache-retirement")
-                self.assertEqual(subject.windows.nodes, {})
+                with closing(self.capture(audit, f)) as subject:
+                    self.retire(f)
+                    native = subject.windows.native
+                    original = native._facts
+                    target = subject.windows.nodes[""][1]
+                    def changed(handle, directory):
+                        facts = original(handle, directory)
+                        if facts.file_id == target.file_id:
+                            if mutation == "volume":
+                                return facts._replace(volume=facts.volume ^ (1 << 40))
+                            if mutation == "id-high-half":
+                                body = bytearray(facts.file_id); body[15] ^= 1
+                                return facts._replace(file_id=bytes(body))
+                            return facts._replace(file_index=facts.file_index ^ (1 << 40))
+                        return facts
+                    with patch.object(native, "_facts", side_effect=changed):
+                        proof = subject.finish(self.residuals(audit, f), f["cleanup"])
+                    self.assertEqual(proof["status"], "unresolved-cache-retirement")
+                    self.assertEqual(subject.windows.nodes, {})
 
     def test_windows_bounds_hardlinks_and_unknown_metadata_refuse(self):
         audit = load_audit()

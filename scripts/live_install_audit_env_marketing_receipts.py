@@ -294,10 +294,9 @@ class MarketingReceiptContracts:
             locked.write_text(json.dumps(original) + "\n", encoding="utf-8")
             alter(locked)
             changed = json.loads(locked.read_text(encoding="utf-8"))
-            self.assertEqual(
-                changed["packages"][1]["tree_digest"], "sha256:0" + "b" * 63)
-            self.assertEqual(changed["packages"][0], original["packages"][0])
-            self.assertEqual(changed["packages"][2:], original["packages"][2:])
+            expected = json.loads(json.dumps(original))
+            expected["packages"][1]["tree_digest"] = "sha256:0" + "b" * 63
+            self.assertEqual(changed, expected)
             for bad in ({"packages": []}, {"packages": [
                     {"alias": "notion", "tree_digest": "not-sha256"}]}):
                 locked.write_text(json.dumps(bad), encoding="utf-8")
@@ -373,8 +372,10 @@ class MarketingReceiptContracts:
                 invoked, checked = [], []
 
                 def refuse(command, *_):
-                    self.assertEqual(command[:3], ["agentplugins", "install", "--locked"])
-                    self.assertEqual(command.count("--locked"), 1)
+                    expected = ["agentplugins", "install", "--locked", "--yes", "--scope", scope]
+                    if scope == "project":
+                        expected.extend(["--project-root", str(project)])
+                    self.assertEqual(command, expected + ["--format", "json"])
                     invoked.append(command)
                     self.assertEqual(json.loads(lock_file.read_text())["packages"][1][
                         "tree_digest"], "sha256:0" + "b" * 63)

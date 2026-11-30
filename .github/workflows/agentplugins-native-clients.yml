@@ -59,10 +59,10 @@ permissions:
   attestations: read
   pull-requests: read
 
-# Replace ordinary CI for the same PR/ref; keep manual runs independent.
+# Keep unrelated label events isolated so they cannot replace real qualification.
 concurrency:
-  group: agentplugins-native-clients-${{ github.event_name }}-${{ github.event.pull_request.number || github.event_name == 'push' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+  group: agentplugins-native-clients-${{ github.event_name }}-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && github.event.pull_request.number || github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ (github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true))) || github.event_name == 'push' }}
 
 jobs:
   changes:
@@ -71,7 +71,7 @@ jobs:
       pull-requests: read
   native-client:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.native_clients != '[]') && (github.event_name != 'pull_request' || github.event.pull_request.draft == false || (contains(github.event.pull_request.labels.*.name, 'ci:full') && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))) && (github.event_name != 'workflow_dispatch' || !inputs.sdk_linux_only) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.native_clients != '[]') && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) && (github.event_name != 'workflow_dispatch' || !inputs.sdk_linux_only) }}
     name: ${{ matrix.client }} runtime (${{ matrix.platform.target }})
     strategy:
       fail-fast: false
@@ -251,7 +251,7 @@ jobs:
   # so start with the exact project A/B native discovery and lifecycle fixture.
   opencode-v2-project:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || contains(fromJSON(needs.changes.result == 'success' && needs.changes.outputs.native_clients || '["codex","claude","opencode"]'), 'opencode')) && (github.event_name != 'pull_request' || github.event.pull_request.draft == false || (contains(github.event.pull_request.labels.*.name, 'ci:full') && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))) && (github.event_name != 'workflow_dispatch' || !inputs.sdk_linux_only) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || contains(fromJSON(needs.changes.result == 'success' && needs.changes.outputs.native_clients || '["codex","claude","opencode"]'), 'opencode')) && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) && (github.event_name != 'workflow_dispatch' || !inputs.sdk_linux_only) }}
     name: opencode V2 project runtime (${{ matrix.target }})
     strategy:
       fail-fast: false

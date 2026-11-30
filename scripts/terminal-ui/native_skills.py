@@ -272,7 +272,11 @@ def unchanged_before_confirmation(root, project, env, before, foreign_codex=Fals
           "selected Claude project was trusted before confirmation")
     check(projects[Path(baseline["other_project"]).as_posix()] == baseline["foreign_trust"],
           "foreign Claude trust changed before confirmation")
-    settings = json.loads((project / ".claude/settings.json").read_text(encoding="utf-8"))
+    settings_path = project / ".claude/settings.json"
+    check(stat.S_ISREG(settings_path.lstat().st_mode), "Claude project settings are not an ordinary file")
+    settings_bytes = settings_path.read_bytes()
+    check(0 < len(settings_bytes) <= LIMIT, "Claude project settings exceeded evidence bound")
+    settings = json.loads(settings_bytes.decode("utf-8"))
     check(settings == {"enabledPlugins": {"foreign-project-fixture@skills-dir": False}},
           "Claude project settings changed before confirmation")
     config = (Path(env["CODEX_HOME"]) / "config.toml").read_bytes().decode("utf-8")
@@ -293,6 +297,7 @@ def unchanged_before_confirmation(root, project, env, before, foreign_codex=Fals
                 "claude_profile_sha256": hashlib.sha256(profile_bytes).hexdigest(),
                 "selected_claude_trust": False, "foreign_claude_trust_unchanged": True,
                 "selected_claude_record": {"present": selected_present, "value": selected_record},
+                "claude_project_settings_sha256": hashlib.sha256(settings_bytes).hexdigest(),
                 "claude_project_settings_unchanged": True, "native_skill_directories": before}
     if foreign_codex:
         observed["mixed_custody"] = mixed_custody_before_confirmation(root)
