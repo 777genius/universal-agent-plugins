@@ -222,6 +222,12 @@ jobs:
           go test -count=1 -timeout=10m ./cli/internal/app
           go test -count=1 -timeout=10m ./plugininstall/...
 
+      - name: Verify standalone installer module dependency closure
+        working-directory: plugininstall
+        env:
+          GOWORK: 'off'
+        run: go test -mod=readonly -count=1 -timeout=10m ./...
+
       # Informational, never a gate, and a second pass on purpose:
       # adapters/clientdetect re-executes its own test binary to probe a client
       # version, and under -cover the child prints a GOCOVERDIR warning into the
