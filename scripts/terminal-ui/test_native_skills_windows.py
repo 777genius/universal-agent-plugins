@@ -81,14 +81,21 @@ class WindowsNativeSkillsControls(unittest.TestCase):
         project = PureWindowsPath(r"C:\fixture\project")
         docx = "skill-f593ff07a4b4c3733b89452d349834f5c6d4357e157f5-0123456789ab"
         frontend = "skill-b0a5b0253f26020d7acb797250495459c1bd758fe4405-abcdef012345"
+        quoted = json.dumps(str(project))
+        warning = (f"Warning: Installation may trust the selected project {quoted} in Claude Code. "
+                   "This preference remains after removal.")
         good = (rf"install docx → Claude Code (C:\fixture\project\.claude\skills\{docx})" "\n"
                 rf"install frontend-design → Claude Code (C:\fixture\project\.claude\skills\{frontend})" "\n"
-                r'Warning: Installation may trust the selected project "C:\fixture\project" in Claude Code. '
-                "This preference remains after removal.")
-        self.assertEqual(w.verify_review(good, project), {
+                + warning)
+        expected = {
             "docx": (project / ".claude/skills" / docx).as_posix(),
             "frontend-design": (project / ".claude/skills" / frontend).as_posix(),
-        })
+        }
+        self.assertEqual(w.verify_review(good, project), expected)
+        # Replay the observed ConPTY last-cell repaint inside a quoted escape.
+        boundary = good.index(r"\\fixture", good.index("Warning:")) + 1
+        wrapped = good[:boundary] + "\r\n\x1b[29;100H" + good[boundary-1:]
+        self.assertEqual(w.verify_review(w.visible(wrapped.encode()), project), expected)
         for bad in (good.replace(docx, "docx"), good.replace(docx, frontend),
                     good.replace("0123456789ab", "0123456789abc"),
                     good.replace(r"project\.claude", r"project-other\.claude"),
@@ -100,7 +107,10 @@ class WindowsNativeSkillsControls(unittest.TestCase):
                     good + "\n" + good.splitlines()[0].replace("docx", "unrelated"),
                     good.replace(r'project" in Claude Code.', r'project-other" in Claude Code.'),
                     good.replace("in Claude Code.", "in OpenAI Codex."),
-                    good + r" install docx → OpenAI Codex (C:\fixture\project\.agents\skills\docx)"):
+                    good + r" install docx → OpenAI Codex (C:\fixture\project\.agents\skills\docx)",
+                    good.replace(quoted, '"' + str(project) + '"'),
+                    good.replace(quoted, json.dumps(str(project).replace("fixture", "fix ture"))),
+                    good + "\n" + warning):
             with self.subTest(text=bad), self.assertRaises(AssertionError):
                 w.verify_review(bad, project)
 

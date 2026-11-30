@@ -76,9 +76,18 @@ def verify_review(text, project):
         bindings[skill] = matches[0]
         check("install" + skill + "→OpenAICodex(" not in body,
               "review includes an unselected foreign target")
-    warning = 'Installationmaytrusttheselectedproject"' + prefix + '"inClaudeCode.'
-    check(warning in body and "Thispreferenceremainsafterremoval." in body,
-          "review omitted the persistent project trust warning")
+    trust_prefix = "Warning: Installation may trust the selected project "
+    trust_suffix = " in Claude Code. This preference remains after removal."
+    warnings = [line.strip() for line in text.splitlines() if line.lstrip().startswith(trust_prefix)]
+    check(len(warnings) == 1 and warnings[0].endswith(trust_suffix),
+          "review omitted or duplicated the persistent project trust warning")
+    # Go formats the selected path with %q; decode its escaped Windows path
+    # before checking identity, without compacting whitespace inside the path.
+    try:
+        warned_project = json.loads(warnings[0][len(trust_prefix):-len(trust_suffix)])
+    except ValueError as error:
+        raise AssertionError("review trust warning has an invalid quoted project path") from error
+    check(warned_project == str(project), "review trust warning refers to another project")
     return bindings
 
 
