@@ -99,3 +99,87 @@ func TestPublishFileAtomicRefusesUntrustedDirectoryAncestor(t *testing.T) {
 		})
 	}
 }
+
+
+func TestVerifyUnixPublicationParentUsesHeldDirectoryIdentity(t *testing.T) {
+	if os.Geteuid() != 0 {
+		t.Skip("real foreign-owner fixture requires root")
+	}
+
+	root := t.TempDir()
+	trustedDir := filepath.Join(root, "trusted", "install")
+	untrustedParent := filepath.Join(root, "foreign-parent")
+	untrustedDir := filepath.Join(untrustedParent, "install")
+	aliasDir := filepath.Join(root, "foreign-alias")
+	for _, dir := range []string{trustedDir, untrustedDir, aliasDir} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Chown(untrustedParent, 65534, 65534); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(untrustedParent, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chown(aliasDir, 65534, 65534); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(aliasDir, 0o777); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		name        string
+		heldTarget  string
+		newTarget   string
+		wantFailure bool
+	}{
+		{
+			name:       "trusted held directory is checked despite untrusted alias retarget",
+			heldTarget: trustedDir,
+			newTarget:  untrustedDir,
+		},
+		{
+			name:        "untrusted held directory is rejected despite trusted alias retarget",
+			heldTarget:  untrustedDir,
+			newTarget:   trustedDir,
+			wantFailure: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			alias := filepath.Join(aliasDir, "install")
+			if err := os.Symlink(tc.heldTarget, alias); err != nil {
+				t.Fatal(err)
+			}
+			canonical, err := filepath.EvalSymlinks(alias)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fd, err := unix.Open(canonical, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			held := os.NewFile(uintptr(fd), canonical)
+			defer held.Close()
+
+			if err := os.Remove(alias); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Symlink(tc.newTarget, alias); err != nil {
+				t.Fatal(err)
+			}
+
+			err = verifyUnixPublicationParent(held)
+			if tc.wantFailure {
+				if err == nil || !strings.Contains(err.Error(), "untrusted owner") {
+					t.Fatalf("held untrusted directory was not rejected after alias retarget: %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("held trusted directory was affected by alias retarget: %v", err)
+			}
+		})
+	}
+}

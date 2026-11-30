@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"syscall"
 
 	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
@@ -36,33 +35,72 @@ func validateUnixParentMode(mode os.FileMode, owner, user int64) error {
 	return nil
 }
 
-// validateUnixDirectoryAncestors prevents another UID from renaming the
-// install directory through a writable ancestor while publication is bound
-// to its open directory handle. Shared writable ancestors are trusted only
-// when sticky; same-UID processes share the installer's filesystem authority.
-func validateUnixDirectoryAncestors(path string) error {
-	absolute, err := filepath.Abs(path)
-	if err != nil {
-		return domain.NewError(domain.ExitFS, "resolve install directory ancestors: "+err.Error())
+// validateUnixDirectoryStat applies the ownership/mode policy to a directory
+// reached from an already-open handle. It never resolves a caller-controlled
+// pathname.
+func validateUnixDirectoryStat(stat *unix.Stat_t) error {
+	if stat.Mode&unix.S_IFMT != unix.S_IFDIR {
+		return domain.NewError(domain.ExitFS, "install directory ancestor is not a directory")
 	}
-	ancestor := filepath.Dir(absolute)
-	for {
-		info, err := os.Stat(ancestor)
-		if err != nil {
-			return domain.NewError(domain.ExitFS, "inspect install directory ancestor: "+err.Error())
-		}
-		if err := validateUnixStagingParent(info); err != nil {
-			return fmt.Errorf("install directory ancestor %q: %w", ancestor, err)
-		}
-		next := filepath.Dir(ancestor)
-		if next == ancestor {
-			return nil
-		}
-		ancestor = next
+	mode := os.FileMode(stat.Mode & 0o777)
+	mode |= os.ModeDir
+	if stat.Mode&0o1000 != 0 {
+		mode |= os.ModeSticky
 	}
+	return validateUnixParentMode(mode, int64(stat.Uid), int64(os.Geteuid()))
 }
 
-func verifyUnixPublicationParent(dir string, held *os.File) error {
+// validateUnixDirectoryAncestors walks from the held install-directory handle
+// to the filesystem root using openat(".."). Every checked ancestor therefore
+// belongs to the same directory object used for staging and publication.
+// Foreign UIDs cannot rename the held directory after this check: each parent
+// is owned by the current UID/root, and writable shared parents must be sticky.
+func validateUnixDirectoryAncestors(heldFD int) error {
+	const maxDirectoryDepth = 1024
+	flags := unix.O_RDONLY | unix.O_DIRECTORY | unix.O_CLOEXEC | unix.O_NOFOLLOW
+	currentFD, err := unix.Openat(heldFD, ".", flags, 0)
+	if err != nil {
+		return domain.NewError(domain.ExitFS, "open held install directory for ancestry check: "+err.Error())
+	}
+	defer func() {
+		if currentFD >= 0 {
+			_ = unix.Close(currentFD)
+		}
+	}()
+
+	for depth := 0; depth < maxDirectoryDepth; depth++ {
+		var current unix.Stat_t
+		if err := unix.Fstat(currentFD, &current); err != nil {
+			return domain.NewError(domain.ExitFS, "inspect held install directory ancestor: "+err.Error())
+		}
+		if err := validateUnixDirectoryStat(&current); err != nil {
+			return fmt.Errorf("install directory ancestor: %w", err)
+		}
+
+		parentFD, err := unix.Openat(currentFD, "..", flags, 0)
+		if err != nil {
+			return domain.NewError(domain.ExitFS, "open install directory ancestor: "+err.Error())
+		}
+		var parent unix.Stat_t
+		if err := unix.Fstat(parentFD, &parent); err != nil {
+			_ = unix.Close(parentFD)
+			return domain.NewError(domain.ExitFS, "inspect install directory ancestor: "+err.Error())
+		}
+		if parent.Dev == current.Dev && parent.Ino == current.Ino {
+			_ = unix.Close(parentFD)
+			return nil
+		}
+
+		_ = unix.Close(currentFD)
+		currentFD = parentFD
+	}
+	return domain.NewError(domain.ExitFS, "install directory ancestor chain exceeds safe depth")
+}
+
+func verifyUnixPublicationParent(held *os.File) error {
+	if held == nil {
+		return domain.NewError(domain.ExitFS, "held install directory is unavailable")
+	}
 	info, err := held.Stat()
 	if err != nil {
 		return domain.NewError(domain.ExitFS, "inspect held install directory: "+err.Error())
@@ -70,18 +108,7 @@ func verifyUnixPublicationParent(dir string, held *os.File) error {
 	if err := validateUnixStagingParent(info); err != nil {
 		return err
 	}
-	canonical, err := filepath.EvalSymlinks(dir)
-	if err != nil {
-		return domain.NewError(domain.ExitFS, "resolve requested install directory: "+err.Error())
-	}
-	if err := validateUnixDirectoryAncestors(canonical); err != nil {
-		return err
-	}
-	current, err := os.Stat(dir)
-	if err != nil || !os.SameFile(info, current) {
-		return domain.NewError(domain.ExitFS, "requested install directory identity changed")
-	}
-	return nil
+	return validateUnixDirectoryAncestors(int(held.Fd()))
 }
 
 func publishUnixPayload(stageFD, parentFD int, name string, replace bool) error {

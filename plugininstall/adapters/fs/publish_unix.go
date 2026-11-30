@@ -22,11 +22,7 @@ func createStagedFile(dir string) (*stagedFile, error) {
 		return nil, domain.NewError(domain.ExitFS, "open install directory: "+err.Error())
 	}
 	parent := os.NewFile(uintptr(parentFD), canonical)
-	parentInfo, err := parent.Stat()
-	if err != nil {
-		return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect install directory: "+err.Error()), parent.Close())
-	}
-	if err := validateUnixStagingParent(parentInfo); err != nil {
+	if err := verifyUnixPublicationParent(parent); err != nil {
 		return nil, errors.Join(err, parent.Close())
 	}
 
@@ -65,7 +61,7 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			file: file,
 			path: filepath.Join(canonical, stageName, "payload"),
 		}
-		stage.verifyParentFunc = func() error { return verifyUnixPublicationParent(dir, parent) }
+		stage.verifyParentFunc = func() error { return verifyUnixPublicationParent(parent) }
 		stage.publishFunc = func(name string, replace bool) error {
 			// Both operations below are relative to the held staging directory
 			// handle, not its replaceable parent pathname. Its 0700 mode keeps
