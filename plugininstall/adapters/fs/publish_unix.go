@@ -60,6 +60,7 @@ func createStagedFile(dir string) (*stagedFile, error) {
 		}
 		file := os.NewFile(uintptr(fileFD), filepath.Join(canonical, stageName, "payload"))
 		if _, err := file.Stat(); err != nil {
+			_ = unix.Unlinkat(stageFD, "payload", 0)
 			_ = file.Close()
 			_ = stageDir.Close()
 			_ = unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR)
@@ -70,6 +71,9 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			path: filepath.Join(canonical, stageName, "payload"),
 		}
 		stage.publishFunc = func(name string, replace bool) error {
+			// Both operations below are relative to the held staging directory
+			// handle, not its replaceable parent pathname. Its 0700 mode keeps
+			// other UIDs out; a same-UID process shares this user's authority.
 			if !sameUnixInode(fileFD, stageFD, "payload") {
 				return domain.NewError(domain.ExitFS, "staged file identity changed; preserve "+stage.path)
 			}
@@ -95,9 +99,8 @@ func createStagedFile(dir string) (*stagedFile, error) {
 		}
 		stage.cleanupFunc = func(published bool) error {
 			var result error
-			// The source directory is held open. Unlink only the verified file
-			// entry within that original directory; never resolve the staging
-			// directory name again to remove a replacement.
+			// Unlink through the original directory handle. A substituted
+			// sibling name is never resolved for file cleanup.
 			if sameUnixInode(fileFD, stageFD, "payload") {
 				if err := unix.Unlinkat(stageFD, "payload", 0); err != nil && !errors.Is(err, unix.ENOENT) {
 					result = errors.Join(result, fmt.Errorf("preserve staged payload at %q: %w", stage.path, err))
@@ -110,6 +113,9 @@ func createStagedFile(dir string) (*stagedFile, error) {
 					result = errors.Join(result, err)
 				}
 			}
+			// Removing the directory itself is name-based, so do it only while
+			// the parent still names the same held directory. Otherwise leave
+			// the empty original directory and any foreign replacement intact.
 			if sameUnixInode(stageFD, parentFD, stageName) {
 				if err := unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR); err != nil && !errors.Is(err, unix.ENOENT) {
 					result = errors.Join(result, fmt.Errorf("preserve staging directory at %q: %w", filepath.Dir(stage.path), err))
@@ -117,8 +123,7 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			} else if !published {
 				result = errors.Join(result, fmt.Errorf("preserve staging directory at %q: its parent name changed", filepath.Dir(stage.path)))
 			}
-			result = errors.Join(result, file.Close(), stageDir.Close(), parent.Close())
-			return result
+			return errors.Join(result, file.Close(), stageDir.Close(), parent.Close())
 		}
 		stage.syncParentFunc = func() { _ = parent.Sync() }
 		return stage, nil

@@ -54,8 +54,8 @@ func createStagedFile(dir string) (*stagedFile, error) {
 		if err != nil {
 			return nil, errors.Join(domain.NewError(domain.ExitFS, "resolve staging path: "+err.Error()), windows.CloseHandle(parent))
 		}
-		// The open handle denies both write and delete sharing. The object
-		// cannot be modified or rebound by another process before handle rename.
+		// The open handle denies both write and delete sharing. Another process
+		// cannot modify or rebind this staged file before handle-based rename.
 		handle, err := windows.CreateFile(stageName, windows.GENERIC_READ|windows.GENERIC_WRITE|windows.DELETE|windows.SYNCHRONIZE,
 			windows.FILE_SHARE_READ, nil, windows.CREATE_NEW, windows.FILE_ATTRIBUTE_TEMPORARY|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
 		if err != nil {

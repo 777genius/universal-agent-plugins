@@ -10,10 +10,10 @@ import (
 )
 
 type stagedFile struct {
-	file          *os.File
-	path          string
-	publishFunc   func(string, bool) error
-	cleanupFunc   func(bool) error
+	file           *os.File
+	path           string
+	publishFunc    func(string, bool) error
+	cleanupFunc    func(bool) error
 	syncParentFunc func()
 }
 
