@@ -99,7 +99,7 @@ jobs:
           go test -mod=readonly -c -o "$scratch/fs.test" ./adapters/fs
           sudo -n -- /usr/bin/env -i PATH=/usr/bin:/bin "$scratch/fs.test" \
             -test.v -test.count=1 -test.timeout=1m \
-            -test.run '^(TestPublishFileAtomicRefusesForeignTargetInStickyDirectory|TestPublishFileAtomicRefusesUntrustedDirectoryAncestor|TestVerifyUnixPublicationParentUsesHeldDirectoryIdentity)
+            -test.run '^(TestPublishFileAtomicRefusesForeignTargetInStickyDirectory|TestPublishFileAtomicRefusesUntrustedDirectoryAncestor|TestVerifyUnixPublicationParentUsesHeldDirectoryIdentity)$' | tee "$scratch/result.log"
           grep -F -- '--- PASS: TestPublishFileAtomicRefusesForeignTargetInStickyDirectory' "$scratch/result.log"
           grep -F -- '--- PASS: TestPublishFileAtomicRefusesUntrustedDirectoryAncestor' "$scratch/result.log"
           grep -F -- '--- PASS: TestVerifyUnixPublicationParentUsesHeldDirectoryIdentity' "$scratch/result.log"

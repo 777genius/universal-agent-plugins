@@ -17,37 +17,38 @@ func createStagedFile(dir string) (*stagedFile, error) {
 	if err != nil {
 		return nil, domain.NewError(domain.ExitFS, "resolve install directory: "+err.Error())
 	}
-	parentFD, err := unix.Open(canonical, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+	chain, err := openUnixDirectoryChain(canonical)
 	if err != nil {
-		return nil, domain.NewError(domain.ExitFS, "open install directory: "+err.Error())
+		return nil, err
 	}
-	parent := os.NewFile(uintptr(parentFD), canonical)
-	if err := verifyUnixPublicationParent(parent); err != nil {
-		return nil, errors.Join(err, parent.Close())
+	parent := chain.directory()
+	if parent == nil {
+		return nil, errors.Join(domain.NewError(domain.ExitFS, "held install directory is unavailable"), chain.Close())
 	}
+	parentFD := int(parent.Fd())
 
 	for attempt := 0; attempt < 4; attempt++ {
 		stageName, err := randomStageName()
 		if err != nil {
-			return nil, errors.Join(domain.NewError(domain.ExitFS, "generate staging name: "+err.Error()), parent.Close())
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "generate staging name: "+err.Error()), chain.Close())
 		}
 		if err := unix.Mkdirat(parentFD, stageName, 0o700); err != nil {
 			if errors.Is(err, unix.EEXIST) {
 				continue
 			}
-			return nil, errors.Join(domain.NewError(domain.ExitFS, "create private staging directory: "+err.Error()), parent.Close())
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "create private staging directory: "+err.Error()), chain.Close())
 		}
 		stageFD, err := unix.Openat(parentFD, stageName, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
 		if err != nil {
 			_ = unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR)
-			return nil, errors.Join(domain.NewError(domain.ExitFS, "open private staging directory: "+err.Error()), parent.Close())
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "open private staging directory: "+err.Error()), chain.Close())
 		}
 		stageDir := os.NewFile(uintptr(stageFD), filepath.Join(canonical, stageName))
 		fileFD, err := unix.Openat(stageFD, "payload", unix.O_WRONLY|unix.O_CREAT|unix.O_EXCL|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0o600)
 		if err != nil {
 			_ = stageDir.Close()
 			_ = unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR)
-			return nil, errors.Join(domain.NewError(domain.ExitFS, "create staged payload: "+err.Error()), parent.Close())
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "create staged payload: "+err.Error()), chain.Close())
 		}
 		file := os.NewFile(uintptr(fileFD), filepath.Join(canonical, stageName, "payload"))
 		if _, err := file.Stat(); err != nil {
@@ -55,13 +56,13 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			_ = file.Close()
 			_ = stageDir.Close()
 			_ = unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR)
-			return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect staged payload: "+err.Error()), parent.Close())
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect staged payload: "+err.Error()), chain.Close())
 		}
 		stage := &stagedFile{
 			file: file,
 			path: filepath.Join(canonical, stageName, "payload"),
 		}
-		stage.verifyParentFunc = func() error { return verifyUnixPublicationParent(parent) }
+		stage.verifyParentFunc = func() error { return verifyUnixPublicationParent(chain) }
 		stage.publishFunc = func(name string, replace bool) error {
 			// Both operations below are relative to the held staging directory
 			// handle, not its replaceable parent pathname. Its 0700 mode keeps
@@ -103,12 +104,12 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			} else if !published {
 				result = errors.Join(result, fmt.Errorf("preserve staging directory at %q: its parent name changed", filepath.Dir(stage.path)))
 			}
-			return errors.Join(result, file.Close(), stageDir.Close(), parent.Close())
+			return errors.Join(result, file.Close(), stageDir.Close(), chain.Close())
 		}
 		stage.syncParentFunc = func() { _ = parent.Sync() }
 		return stage, nil
 	}
-	return nil, errors.Join(domain.NewError(domain.ExitFS, "could not allocate a unique staging directory"), parent.Close())
+	return nil, errors.Join(domain.NewError(domain.ExitFS, "could not allocate a unique staging directory"), chain.Close())
 }
 
 func sameUnixInode(fileFD, directoryFD int, name string) bool {

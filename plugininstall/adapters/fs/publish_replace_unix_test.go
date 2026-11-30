@@ -159,12 +159,11 @@ func TestVerifyUnixPublicationParentUsesHeldDirectoryIdentity(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			fd, err := unix.Open(canonical, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+			chain, err := openUnixDirectoryChain(canonical)
 			if err != nil {
 				t.Fatal(err)
 			}
-			held := os.NewFile(uintptr(fd), canonical)
-			defer held.Close()
+			defer chain.Close()
 
 			if err := os.Remove(alias); err != nil {
 				t.Fatal(err)
@@ -173,7 +172,7 @@ func TestVerifyUnixPublicationParentUsesHeldDirectoryIdentity(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			err = verifyUnixPublicationParent(held)
+			err = verifyUnixPublicationParent(chain)
 			if tc.wantFailure {
 				if err == nil || !strings.Contains(err.Error(), "untrusted owner") {
 					t.Fatalf("held untrusted directory was not rejected after alias retarget: %v", err)
