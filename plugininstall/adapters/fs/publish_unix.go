@@ -62,7 +62,7 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			file: file,
 			path: filepath.Join(canonical, stageName, "payload"),
 		}
-		stage.verifyParentFunc = func() error { return verifyUnixPublicationParent(chain) }
+		stage.verifyParentFunc = func() error { return verifyUnixRequestedDirectory(dir, chain) }
 		stage.publishFunc = func(name string, replace bool) error {
 			// Both operations below are relative to the held staging directory
 			// handle, not its replaceable parent pathname. Its 0700 mode keeps

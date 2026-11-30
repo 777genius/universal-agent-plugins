@@ -100,7 +100,7 @@ func TestPublishFileAtomicRefusesUntrustedDirectoryAncestor(t *testing.T) {
 	}
 }
 
-func TestPublishFileAtomicUsesOpenedDirectoryAfterRequestedSymlinkRebind(t *testing.T) {
+func TestPublishFileAtomicDirectoryChainRemainsBoundAfterRequestedSymlinkRebind(t *testing.T) {
 	root := t.TempDir()
 	first := filepath.Join(root, "first")
 	second := filepath.Join(root, "second")
@@ -113,16 +113,29 @@ func TestPublishFileAtomicUsesOpenedDirectoryAfterRequestedSymlinkRebind(t *test
 	if err := os.Symlink(first, link); err != nil {
 		t.Fatal(err)
 	}
-	reader := &symlinkRebindingReader{link: link, target: second, source: strings.NewReader("new")}
-	if err := (OS{}).PublishFileAtomic(context.Background(), link, "plugin", reader, 3, 0o755, false); err != nil {
-		t.Fatalf("publish through the originally opened directory: %v", err)
+	canonical, err := filepath.EvalSymlinks(link)
+	if err != nil {
+		t.Fatal(err)
 	}
-	got, err := os.ReadFile(filepath.Join(first, "plugin"))
-	if err != nil || string(got) != "new" {
-		t.Fatalf("publication did not remain bound to the opened directory: %q %v", got, err)
+	chain, err := openUnixDirectoryChain(canonical)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := os.Lstat(filepath.Join(second, "plugin")); !os.IsNotExist(err) {
-		t.Fatalf("publication followed the rebound request symlink: %v", err)
+	defer chain.Close()
+	if err := verifyUnixRequestedDirectory(link, chain); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(link); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(second, link); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyUnixPublicationParent(chain); err != nil {
+		t.Fatalf("held directory chain changed: %v", err)
+	}
+	if err := verifyUnixRequestedDirectory(link, chain); err == nil || !strings.Contains(err.Error(), "requested install directory identity changed") {
+		t.Fatalf("rebound request was accepted: %v", err)
 	}
 }
 
@@ -133,7 +146,11 @@ func TestPublishFileAtomicDirectoryChainDetectsReplacedAncestor(t *testing.T) {
 	if err := os.MkdirAll(install, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	chain, err := openUnixDirectoryChain(install)
+	canonical, err := filepath.EvalSymlinks(install)
+	if err != nil {
+		t.Fatal(err)
+	}
+	chain, err := openUnixDirectoryChain(canonical)
 	if err != nil {
 		t.Fatal(err)
 	}

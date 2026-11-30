@@ -161,6 +161,24 @@ func verifyUnixPublicationParent(chain *unixDirectoryChain) error {
 	return chain.verify()
 }
 
+// Validate trust only through the held chain. The requested path is checked
+// separately for reporting/installation semantics; it never grants authority
+// to a different directory, even if a symlink is rebound between checks.
+func verifyUnixRequestedDirectory(dir string, chain *unixDirectoryChain) error {
+	if err := verifyUnixPublicationParent(chain); err != nil {
+		return err
+	}
+	held, err := chain.directory().Stat()
+	if err != nil {
+		return domain.NewError(domain.ExitFS, "inspect held install directory: "+err.Error())
+	}
+	current, err := os.Stat(dir)
+	if err != nil || !os.SameFile(held, current) {
+		return domain.NewError(domain.ExitFS, "requested install directory identity changed")
+	}
+	return nil
+}
+
 func publishUnixPayload(stageFD, parentFD int, name string, replace bool) error {
 	if replace {
 		var target unix.Stat_t
