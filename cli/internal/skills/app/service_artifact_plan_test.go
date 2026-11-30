@@ -11,7 +11,7 @@ func TestFinalizeArtifactsDoesNotRemoveRetainedOutput(t *testing.T) {
 	t.Parallel()
 	const retained = "generated/skills/claude/demo/SKILL.md"
 	const obsolete = "generated/skills/codex/demo/SKILL.md"
-	result, err := finalizeArtifacts([]domain.Artifact{{RelPath: retained}}, map[string]struct{}{
+	result, err := finalizeArtifacts([]domain.Artifact{{RelPath: filepath.FromSlash(retained)}}, map[string]struct{}{
 		retained: {},
 		obsolete: {},
 	})

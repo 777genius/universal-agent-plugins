@@ -16,6 +16,9 @@ func ValidateSkillName(name string) error {
 			return fmt.Errorf("invalid skill name %q", name)
 		}
 	}
+	if reservedArtifactName(name) {
+		return fmt.Errorf("invalid skill name %q: reserved artifact name", name)
+	}
 	return nil
 }
 
@@ -25,7 +28,7 @@ func CanonicalArtifactPath(rel string) (string, error) {
 	canonical := filepath.ToSlash(rel)
 	parts := strings.Split(canonical, "/")
 	name, ok := artifactSkillName(parts)
-	if !ok || ValidateSkillName(name) != nil || !filepath.IsLocal(rel) || reservedArtifactName(name) {
+	if !ok || ValidateSkillName(name) != nil || !filepath.IsLocal(rel) {
 		return "", fmt.Errorf("invalid generated artifact path %q", rel)
 	}
 	return canonical, nil
