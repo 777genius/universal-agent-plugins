@@ -134,9 +134,12 @@ func TestPublishFileAtomicWindowsPublishedFileNotTemporary(t *testing.T) {
 	}
 }
 
-
 func TestPublishFileAtomicWindowsCommittedDestinationUsesHeldParent(t *testing.T) {
 	dir := t.TempDir()
+	canonicalDir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 	stage, err := createStagedFile(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -153,7 +156,7 @@ func TestPublishFileAtomicWindowsCommittedDestinationUsesHeldParent(t *testing.T
 		_ = stage.close(false)
 		t.Fatal("successful native rename was not recorded as committed")
 	}
-	want := filepath.Join(dir, "plugin.exe")
+	want := filepath.Join(canonicalDir, "plugin.exe")
 	if got := stage.committedDestination("plugin.exe"); got != want {
 		_ = stage.close(true)
 		t.Fatalf("committed destination = %q, want %q", got, want)
