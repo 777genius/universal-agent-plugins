@@ -329,7 +329,9 @@ class NativeSkillsScreenControls(unittest.TestCase):
     def test_decline_requires_exact_cancellation_without_consent_or_success(self):
         good = b"Installation canceled. No changes applied.\r\n"
         n.verified_decline(good)
-        for bad in (b"", good + good, b"Not " + good,
+        redraw = b"Previous review frame\r\x1b[13A\x1b[J\x1b[?25h"
+        n.verified_decline(redraw + good)
+        for bad in (b"", good + good, redraw + good + redraw + good, b"Not " + good,
                     good + ACKNOWLEDGED, good + VERIFIED,
                     good + b"Skills installation succeeded\n"):
             with self.subTest(transcript=bad), self.assertRaises(AssertionError):

@@ -79,15 +79,22 @@ class WindowsNativeSkillsControls(unittest.TestCase):
 
     def test_review_requires_exact_selected_project_and_persistent_trust(self):
         project = PureWindowsPath(r"C:\fixture\project")
-        good = (r"install docx → Claude Code (C:\fixture\project\.claude\skills\docx)" "\n"
-                r"install frontend-design → Claude Code (C:\fixture\project\.claude\skills\frontend-design)" "\n"
+        docx = "skill-f593ff07a4b4c3733b89452d349834f5c6d4357e157f5-0123456789ab"
+        frontend = "skill-b0a5b0253f26020d7acb797250495459c1bd758fe4405-abcdef012345"
+        good = (rf"install docx → Claude Code (C:\fixture\project\.claude\skills\{docx})" "\n"
+                rf"install frontend-design → Claude Code (C:\fixture\project\.claude\skills\{frontend})" "\n"
                 r'Warning: Installation may trust the selected project "C:\fixture\project" in Claude Code. '
                 "This preference remains after removal.")
-        w.verify_review(good, project)
-        for bad in (good.replace(r"project\.claude", r"project-other\.claude"),
+        self.assertEqual(w.verify_review(good, project), {
+            "docx": (project / ".claude/skills" / docx).as_posix(),
+            "frontend-design": (project / ".claude/skills" / frontend).as_posix(),
+        })
+        for bad in (good.replace(docx, "docx"), good.replace(docx, frontend),
+                    good.replace("0123456789ab", "0123456789abc"),
+                    good.replace(r"project\.claude", r"project-other\.claude"),
                     good.replace("This preference remains after removal.", ""),
-                    good.replace(r"skills\docx)", r"skills\unrelated)"),
-                    good.replace(r".claude\skills\docx)", r".claude\other\docx)"),
+                    good.replace(docx, "unrelated"),
+                    good.replace(r".claude\skills", r".claude\other"),
                     good.splitlines()[0] + "\n" + good,
                     good + "\n" + good.splitlines()[0].replace(r"project\.claude", r"project-other\.claude"),
                     good + "\n" + good.splitlines()[0].replace("docx", "unrelated"),
@@ -96,6 +103,14 @@ class WindowsNativeSkillsControls(unittest.TestCase):
                     good + r" install docx → OpenAI Codex (C:\fixture\project\.agents\skills\docx)"):
             with self.subTest(text=bad), self.assertRaises(AssertionError):
                 w.verify_review(bad, project)
+
+    def test_wrapped_target_prompt_preserves_content(self):
+        raw = b"Choose one or more by number or id, comma-separated [Enter keeps defaults]: Use all/none, or q to ca\r\n\x1b[29;100Hancel.\r\n>\x1b[1C"
+        self.assertRegex(w.clean(raw), w.TARGET_PROMPT)
+        self.assertIn("Use all/none, or q to cancel.", w.visible(raw))
+        self.assertEqual(w.visible(b"prefix-\r\n\x1b[29;100H-suffix"), "prefix-suffix")
+        self.assertEqual(w.visible(b"prefix-\r\n-suffix"), "prefix-\r\n-suffix")
+        self.assertNotRegex(w.clean(b"not a prompt >"), w.TARGET_PROMPT)
 
     def test_success_requires_post_consent_progress_and_final_native_result(self):
         good = ("Skills installation confirmed.\r\nInstalling selected Skills…\r\n"

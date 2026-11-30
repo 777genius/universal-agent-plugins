@@ -28,7 +28,11 @@ def visible(raw):
     # ConPTY can encode a space as cursor-forward; preserve semantic spacing
     # for the plain catalog and review without modifying the retained raw bytes.
     check(len(raw) <= LIMIT, "terminal transcript exceeded 1 MiB")
-    return clean(re.sub(rb"\x1b\[[0-9]*C", b" ", bytes(raw)))
+    # The existing 100-column console repeats its last cell after a wrapped
+    # line (CRLF + absolute cursor position). Collapse only that observed
+    # repaint, not ordinary newlines or arbitrary cursor movement.
+    wrapped = re.sub(rb"([ -~])\r\n\x1b\[\d+;100H\1", rb"\1", bytes(raw))
+    return clean(re.sub(rb"\x1b\[[0-9]*C", b" ", wrapped))
 
 
 def skill_number(text, name, selected):
@@ -56,15 +60,29 @@ def verify_review(text, project):
     body = compact(text).replace("\\", "/")
     prefix = compact(project.as_posix())
     check(body.count("→") == len(SKILLS), "review contains unexpected or missing bindings")
+    bindings = {}
     for skill in SKILLS:
-        binding = "install" + skill + "→ClaudeCode(" + prefix + "/.claude/skills/" + skill + ")"
-        check(body.count(binding) == 1,
+        # The pinned anthropics/skills source uses generated physical names,
+        # not the logical Skill name. The random installation suffix is joined
+        # to the actual owned receipt by the Go lifecycle after confirmation.
+        source_key = f"github-skill:anthropics/skills:{skill}:skills/{skill}"
+        declared = "skill-" + hashlib.sha256(source_key.encode()).hexdigest()[:56]
+        physical_prefix = declared[:51].rstrip(".-") + "-"
+        path = prefix + "/.claude/skills/" + physical_prefix
+        pattern = re.escape("install" + skill + "→ClaudeCode(") + "(" + re.escape(path) + r"[0-9a-f]{12})\)"
+        matches = re.findall(pattern, body)
+        check(len(matches) == 1,
               "review omitted or duplicated the exact selected project binding: " + skill)
+        bindings[skill] = matches[0]
         check("install" + skill + "→OpenAICodex(" not in body,
               "review includes an unselected foreign target")
     warning = 'Installationmaytrusttheselectedproject"' + prefix + '"inClaudeCode.'
     check(warning in body and "Thispreferenceremainsafterremoval." in body,
           "review omitted the persistent project trust warning")
+    return bindings
+
+
+TARGET_PROMPT = r"(?m)^>[ \t]*$"
 
 
 def read_after(session, marker, after=0):
@@ -92,12 +110,13 @@ def select_and_review(session, project):
     for skill in SKILLS:
         skill_number(basket, skill, True)
     check("2 selected" in basket, "basket lost a selected Skill")
-    offered = send_and_read(session, b"done\n", r"Use\s*all/none,\s*or\s*q\s*to\s*cancel\.[\r\n\s]*>")
+    offered = send_and_read(session, b"done\n", TARGET_PROMPT)
+    check("Choose one or more by number or id, comma-separated [Enter keeps defaults]:" in offered
+          and "Use all/none, or q to cancel." in offered, "wrong native target prompt")
     targets = target_numbers(offered)
     review = send_and_read(session, (targets["claude"] + "\n").encode(),
                            r"Install\s*these\s*Skills\?\s*\[Y/n\]")
-    verify_review(review, project)
-    return sorted(targets)
+    return sorted(targets), verify_review(review, project)
 
 
 def verify_success(raw):
@@ -129,7 +148,7 @@ def run_journey(root, project, installer, source, *, decline):
         session = NativeWindowsSession(argv, SimpleNamespace(project=project, env=dict(os.environ)),
                                        evidence, 120)
         try:
-            report["detected_targets"] = select_and_review(session, project)
+            report["detected_targets"], report["review_bindings"] = select_and_review(session, project)
             report["preconfirmation"] = unchanged_before_confirmation(
                 root, project, os.environ, before, foreign_codex=True)
             require_unchanged_snapshot(report["pre_session"], report["preconfirmation"])

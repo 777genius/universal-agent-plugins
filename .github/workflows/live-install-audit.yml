@@ -485,6 +485,12 @@ jobs:
               observed = version.get("value")
               pin_matches = isinstance(observed, str) and (observed == pin if target in ("cline", "kimi") else
                              re.search(r"(?<![0-9.])" + re.escape(pin) + r"(?![0-9.\w+-])", observed) is not None)
+              if target == "copilot":
+                  # The pinned CLI prints a sentence, ending its version in a
+                  # period, followed by an update hint. Match the first line
+                  # exactly rather than treating a fourth component as a pin.
+                  pin_matches = isinstance(observed, str) and observed.split("\n", 1)[0] in (
+                      f"GitHub Copilot CLI {pin}.", f"GitHub Copilot CLI {pin}")
               cases = fixtures["plugin_aliases"] if kind == "plugin" else fixtures["skills"]
               expected_source = cases[0] if kind == "plugin" else cases[0]["source"]
               return (report.get("github_sha") == head and report.get("pr_head_sha") == pr_head

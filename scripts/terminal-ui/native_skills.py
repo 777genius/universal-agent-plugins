@@ -345,7 +345,9 @@ def verified_result(raw, targets=TARGETS):
 def verified_decline(raw):
     text = clean(raw)
     canceled = "Installation canceled. No changes applied."
-    check(len(re.findall(r"(?m)^\s*" + re.escape(canceled) + r"\s*$", text)) == 1,
+    # Rich terminals erase the final frame after a carriage return without
+    # emitting a newline; ANSI stripping leaves that physical boundary intact.
+    check(sum(line.strip() == canceled for line in text.splitlines()) == 1,
           "terminal did not explicitly decline installation")
     for marker in (CONFIRMED, "Skills installation succeeded", "Skills installation verified."):
         check(marker not in text, "declined review reported installation: " + marker)

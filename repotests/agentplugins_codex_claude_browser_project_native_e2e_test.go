@@ -189,6 +189,22 @@ func TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle(t *testing.T) 
 	}
 	wanted := map[string]bool{"docx/claude": true, "frontend-design/claude": true}
 	original := f.state(t, wanted)
+	if runtime.GOOS == "windows" {
+		// Bind each displayed physical destination to the actual owned receipt,
+		// rather than assuming a logical Skill name is its directory name.
+		var review struct {
+			Bindings map[string]string `json:"review_bindings"`
+		}
+		body, err := os.ReadFile(filepath.Join(base.Root, "native-terminal-skills.json"))
+		if err != nil || len(body) > 1<<20 || json.Unmarshal(body, &review) != nil || len(review.Bindings) != len(original) {
+			t.Fatal("missing accepted Windows review bindings")
+		}
+		for _, skill := range []string{"docx", "frontend-design"} {
+			if review.Bindings[skill] != filepath.ToSlash(original[skill+"/claude"].binding.TargetLocator) {
+				t.Fatalf("accepted Windows review destination differs from receipt for %s", skill)
+			}
+		}
+	}
 	f.trust(t, true)
 	f.codexInventory(t, "mixed-installed", foreignWanted)
 	f.claudeInventory(t, "mixed-installed", original, true)

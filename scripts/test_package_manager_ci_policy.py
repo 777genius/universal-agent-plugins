@@ -702,14 +702,15 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                         "source", "index", "count", "prepared", "sentinel", "qoder", "qoder-unregistered", "qoder-remnant",
                         "kimi", "kimi-not-ready", "kimi-unpinned", "kimi-bytes", "kimi-wrong-pin", "kimi-ready-numeric",
                         "kimi-windows", "kimi-windows-binary-mismatch", "kimi-windows-path-mismatch",
-                        "kimi-windows-mutated", "kimi-windows-report-path"):
+                        "kimi-windows-mutated", "kimi-windows-report-path",
+                        "copilot", "copilot-wrong-pin", "copilot-extra-component", "copilot-prerelease"):
             with self.subTest(problem=problem), TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 windows = bool(problem and problem.startswith("kimi-windows"))
                 host = "win32" if windows else "darwin"
                 (root / ("agentplugins-source.exe" if windows else "agentplugins-source")).write_bytes(b"inert test binary")
-                target = next((client for client in ("qoder", "kimi") if problem and problem.startswith(client)), "cline")
-                pin = {"qoder": "1.1.81", "cline": "3.0.74", "kimi": "2.3.2"}[target]
+                target = next((client for client in ("qoder", "kimi", "copilot") if problem and problem.startswith(client)), "cline")
+                pin = {"qoder": "1.1.81", "cline": "3.0.74", "kimi": "2.3.2", "copilot": "1.0.105"}[target]
                 env = {"RUNNER_OS": "Windows" if windows else "macOS", "RUNNER_ENVIRONMENT": "github-hosted",
                        "GITHUB_SHA": "a" * 40, "AUDIT_PR_HEAD_SHA": "b" * 40, "GITHUB_RUN_ID": "123",
                        "TARGET": target, "RUNNER_TEMP": temporary, "AUDIT_VENDOR_OUTCOME": "success"}
@@ -741,6 +742,10 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                               "cli_version": {"status": "reported", "value": "agentplugins 0.1.115", "exit_code": 0},
                               "client_version": {"status": "reported", "value": pin, "exit_code": 0},
                               "cases_attempted": 1, "passed": 1, "results": [row]}
+                    if target == "copilot":
+                        version = {"copilot-wrong-pin": "1.0.106", "copilot-extra-component": pin + ".1",
+                                   "copilot-prerelease": pin + "-dev"}.get(problem, pin)
+                        report["client_version"]["value"] = f"GitHub Copilot CLI {version}.\nRun 'copilot update' to check for updates."
                     if target == "qoder":
                         row["qoder_native_after_repeat"] = {"status": "unqualified-list" if problem == "qoder-unregistered" else "registered"}
                         row["qoder_native_after_remove"] = {"status": "registered" if problem == "qoder-remnant" else "absent"}
@@ -797,7 +802,7 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                       patch.object(Path, "read_bytes", read_bytes),
                       patch("subprocess.check_output", side_effect=["a" * 40, "c" * 40, ""]),
                       patch("subprocess.run", side_effect=audit)):
-                    if problem in (None, "qoder", "kimi", "kimi-windows"):
+                    if problem in (None, "qoder", "kimi", "kimi-windows", "copilot"):
                         exec(compile(program, "<native-audit-workflow>", "exec"), {})
                     elif problem in ("kimi-windows-binary-mismatch", "kimi-windows-path-mismatch"):
                         with self.assertRaisesRegex(SystemExit, "Kimi Windows binary provenance differs"):
