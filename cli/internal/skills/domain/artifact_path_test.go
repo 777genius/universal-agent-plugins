@@ -34,7 +34,7 @@ func TestValidateArtifactBatch(t *testing.T) {
 			t.Errorf("accepted conflicting batch: %v", stale)
 		}
 	}
-	if err := ValidateArtifactBatch(append(writes, writes[0]), nil); err == nil {
+	if err := ValidateArtifactBatch([]Artifact{writes[0], writes[0]}, nil); err == nil {
 		t.Fatal("accepted duplicate write")
 	}
 }

@@ -12,9 +12,10 @@ func ValidateSkillName(name string) error {
 		return fmt.Errorf("skill name is empty")
 	}
 	for _, r := range name {
-		if !(r == '-' || r == '_' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z') {
-			return fmt.Errorf("invalid skill name %q", name)
+		if r == '-' || r == '_' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' {
+			continue
 		}
+		return fmt.Errorf("invalid skill name %q", name)
 	}
 	if reservedArtifactName(name) {
 		return fmt.Errorf("invalid skill name %q: reserved artifact name", name)
