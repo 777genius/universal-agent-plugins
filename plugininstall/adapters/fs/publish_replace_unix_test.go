@@ -233,7 +233,7 @@ func TestPublishFileAtomicUsesOpenedDirectoryAfterRequestedSymlinkRebind(t *test
 	}
 }
 
-func TestUnixDirectoryChainDetectsReplacedAncestor(t *testing.T) {
+func TestPublishFileAtomicDirectoryChainDetectsReplacedAncestor(t *testing.T) {
 	root := t.TempDir()
 	ancestor := filepath.Join(root, "ancestor")
 	install := filepath.Join(ancestor, "install")
