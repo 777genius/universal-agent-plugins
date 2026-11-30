@@ -36,10 +36,16 @@ func preparedDirectoryFixture(t *testing.T, replace bool) (Manager, Input, strin
 	if err != nil {
 		t.Fatal(err)
 	}
-	input.ExpectedPublication, err = CapturePreparedDirectory(input.StagingPath, parent, child)
-	if err := errors.Join(err, child.Close()); err != nil {
+	stagedInfo, statErr := child.Stat()
+	closeErr := child.Close()
+	if err := errors.Join(statErr, closeErr); err != nil {
 		t.Fatal(err)
 	}
+	input.ExpectedPublication, err = CapturePreparedDirectory(input.StagingPath, parent, stagedInfo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = input.ExpectedPublication.Close() })
 	return Manager{JournalDir: filepath.Join(root, "journal")}, input, body
 }
 
@@ -73,5 +79,39 @@ func TestPreparedDirectoryPublicationRejectsChangedContents(t *testing.T) {
 	assertBody(t, input.StagingPath, "changed after sealing")
 	if _, err := os.Lstat(manager.journalPath(input.OperationID)); !os.IsNotExist(err) {
 		t.Fatalf("unexpected journal: %v", err)
+	}
+}
+
+
+func TestPreparedDirectoryPublicationRejectsReplacementAtActivationBoundary(t *testing.T) {
+	manager, input, body := preparedDirectoryFixture(t, true)
+	displaced := input.StagingPath + ".displaced"
+	manager.Fault = func(phase string) error {
+		if phase != FaultPublicationVerified {
+			return nil
+		}
+		if err := os.Rename(input.StagingPath, displaced); err != nil {
+			return err
+		}
+		if err := os.Mkdir(input.StagingPath, 0o700); err != nil {
+			return err
+		}
+		return os.WriteFile(filepath.Join(input.StagingPath, "body"), []byte("foreign"), 0o600)
+	}
+	receipt, err := manager.Apply(context.Background(), input)
+	if err == nil {
+		t.Fatal("replacement staging directory was activated")
+	}
+	if receipt.OperationID == "" {
+		t.Fatalf("expected a recoverable receipt, got %v", err)
+	}
+	if err := manager.Rollback(context.Background(), receipt); err != nil {
+		t.Fatalf("restore old publication after refused activation: %v", err)
+	}
+	assertBody(t, input.ActivePath, "old")
+	assertBody(t, displaced, body)
+	assertBody(t, input.StagingPath, "foreign")
+	if _, err := os.Lstat(manager.journalPath(input.OperationID)); !os.IsNotExist(err) {
+		t.Fatalf("rollback journal remains: %v", err)
 	}
 }

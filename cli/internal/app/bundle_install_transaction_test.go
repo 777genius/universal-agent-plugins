@@ -137,9 +137,13 @@ func replaceInstalledBundleWithFault(tmp, dest string, force bool, fault func(st
 	if err != nil {
 		return false, err
 	}
-	proof, err := dirswap.CapturePreparedDirectory(tmp, parent, child)
+	stagedInfo, statErr := child.Stat()
 	closeErr := child.Close()
-	if err := errors.Join(err, closeErr); err != nil {
+	if err := errors.Join(statErr, closeErr); err != nil {
+		return false, err
+	}
+	proof, err := dirswap.CapturePreparedDirectory(tmp, parent, stagedInfo)
+	if err != nil {
 		return false, err
 	}
 	return replacePreparedBundle(tmp, dest, force, proof, fault)

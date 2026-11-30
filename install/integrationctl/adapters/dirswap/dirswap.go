@@ -32,8 +32,9 @@ const (
 	PhaseRollbackPending   = "rollback_pending"
 	PhaseRolledBack        = "rolled_back"
 
-	FaultBackupRenamed     = "backup_renamed"
-	FaultActivationApplied = "activation_applied"
+	FaultBackupRenamed       = "backup_renamed"
+	FaultPublicationVerified = "publication_verified"
+	FaultActivationApplied   = "activation_applied"
 	FaultBackupRemoved     = "backup_removed"
 	FaultRollbackRemoved   = "rollback_active_removed"
 )
@@ -188,7 +189,14 @@ func (manager Manager) Apply(ctx context.Context, input Input) (result Receipt, 
 		if err := matchesPublication(receipt, receipt.StagingPath); err != nil {
 			return receipt, err
 		}
-		if err := renameDirectoryExclusive(receipt.StagingPath, receipt.ActivePath); err != nil {
+		if input.ExpectedPublication.parentIdentity != "" {
+			if err := manager.inject(FaultPublicationVerified); err != nil {
+				return receipt, err
+			}
+			if err := renamePreparedDirectory(input.ExpectedPublication, receipt.StagingPath, receipt.ActivePath); err != nil {
+				return receipt, fmt.Errorf("activate prepared staging directory: %w", err)
+			}
+		} else if err := renameDirectoryExclusive(receipt.StagingPath, receipt.ActivePath); err != nil {
 			return receipt, fmt.Errorf("activate staged directory: %w", err)
 		}
 	}

@@ -171,8 +171,13 @@ func (stage *bundleInstallWorkspace) sealPublication() (dirswap.PreparedPublicat
 	defer func() { _ = root.Close() }()
 	child, err := root.Open(".")
 	if err != nil {
+		_ = root.Close()
 		return dirswap.PreparedPublication{}, err
 	}
-	defer func() { _ = child.Close() }()
-	return dirswap.CapturePreparedDirectory(stage.path, parent, child)
+	stagedInfo, statErr := child.Stat()
+	closeErr := errors.Join(child.Close(), root.Close())
+	if err := errors.Join(statErr, closeErr); err != nil {
+		return dirswap.PreparedPublication{}, err
+	}
+	return dirswap.CapturePreparedDirectory(stage.path, parent, stagedInfo)
 }

@@ -19,6 +19,7 @@ import (
 // per-destination journal directory also excludes cooperating bundle installs.
 // Never replay an arbitrary pre-existing journal in a caller-supplied directory.
 func replacePreparedBundle(tmp, dest string, force bool, proof dirswap.PreparedPublication, fault func(string) error) (retain bool, resultErr error) {
+	defer func() { resultErr = errors.Join(resultErr, proof.Close()) }()
 	tmp, dest, err := bundleSiblingPaths(tmp, dest)
 	if err != nil {
 		return false, err
