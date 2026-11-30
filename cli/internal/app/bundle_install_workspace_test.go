@@ -232,7 +232,7 @@ func TestBundleReplacementRejectsSubstitutedSealedStage(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(stage.path, "plugin"), []byte("foreign"), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := replacePreparedBundle(stage.path, stage.dest, replace, proof, nil); err == nil {
+			if _, err := replacePreparedBundle(stage.root, stage.path, stage.dest, replace, proof, nil); err == nil {
 				t.Fatal("substituted sealed stage published")
 			}
 			requireBundleTransactionBody(t, displaced, "new")
