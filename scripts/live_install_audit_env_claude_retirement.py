@@ -299,7 +299,10 @@ class ClaudeCacheRetirementAuditContracts(unittest.TestCase):
                                  1 if mutation == 'reminted-source' else 0)
                 self.assertTrue(row['native_residuals'])
                 accepted = mutation in (None, 'source-neighbor', 'other-target')
-                self.assertEqual(row['status'], 'passed' if accepted else 'cleanup-failed')
+                self.assertEqual(row['status'], 'passed' if accepted else 'cleanup-failed',
+                                 {key: row.get(key) for key in (
+                                     'claude_cache_retirement', 'removal_verified', 'sentinels_preserved',
+                                     'repeat_verified', 'post_lock_pinned', 'native_residuals')})
                 if accepted:
                     self.assertEqual(row['claude_cache_retirement']['status'],
                                      'verified-cache-retirement-at-checkpoint')
