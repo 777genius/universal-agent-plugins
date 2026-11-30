@@ -7,12 +7,31 @@ import (
 	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
 )
 
-func writeStagedFile(f *os.File, r io.Reader, size int64, perm uint32) (resultErr error) {
-	defer func() {
-		if err := f.Close(); err != nil && resultErr == nil {
-			resultErr = domain.NewError(domain.ExitFS, "close temp: "+err.Error())
-		}
-	}()
+type stagedFile struct {
+	file          *os.File
+	path          string
+	publishFunc   func(string, bool) error
+	cleanupFunc   func(bool) error
+	syncParentFunc func()
+}
+
+func (stage *stagedFile) publish(name string, replace bool) error {
+	return stage.publishFunc(name, replace)
+}
+
+func (stage *stagedFile) close(published bool) error {
+	return stage.cleanupFunc(published)
+}
+
+func (stage *stagedFile) syncParent() {
+	if stage.syncParentFunc != nil {
+		stage.syncParentFunc()
+	}
+}
+
+// The caller retains the handle through publication. Closing it before the
+// platform publication primitive would reopen a pathname race.
+func writeStagedFile(f *os.File, r io.Reader, size int64, perm uint32) error {
 	written, err := io.Copy(f, io.LimitReader(r, size+1))
 	if err != nil {
 		return domain.NewError(domain.ExitFS, "write: "+err.Error())
@@ -29,9 +48,9 @@ func writeStagedFile(f *os.File, r io.Reader, size int64, perm uint32) (resultEr
 	return nil
 }
 
-// The temporary name can disappear or be rebound while the original handle
-// remains open. Refuse a known substitution, including a symlink, rather than
-// publish an unverified file or delete the replacement during cleanup.
+// Kept as a narrow regression helper for callers which only have a pathname.
+// Production publication does not rely on this check followed by a pathname
+// operation; it uses the platform-specific held-object implementation.
 func verifyOwnedStage(path string, identity os.FileInfo) error {
 	current, err := os.Lstat(path)
 	if err != nil {
@@ -39,37 +58,6 @@ func verifyOwnedStage(path string, identity os.FileInfo) error {
 	}
 	if !current.Mode().IsRegular() || !os.SameFile(identity, current) {
 		return domain.NewError(domain.ExitFS, "staged file identity changed; preserve "+path)
-	}
-	return nil
-}
-
-func removeOwnedStage(path string, identity os.FileInfo) {
-	if verifyOwnedStage(path, identity) == nil {
-		_ = os.Remove(path)
-	}
-}
-
-func publishStagedFile(source, dest string, identity os.FileInfo, replace bool) error {
-	if replace {
-		info, err := os.Lstat(dest)
-		if err == nil && !info.Mode().IsRegular() {
-			return domain.NewError(domain.ExitFS, "install destination must be a regular file")
-		}
-		if err != nil && !os.IsNotExist(err) {
-			return domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error())
-		}
-	}
-	if err := verifyOwnedStage(source, identity); err != nil {
-		return err
-	}
-	if replace {
-		// Same-volume replacement on Windows can fail on sharing violations.
-		// Never unlink the previous executable to work around that failure.
-		if err := os.Rename(source, dest); err != nil {
-			return domain.NewError(domain.ExitFS, "replace: "+err.Error())
-		}
-	} else if err := publishExclusive(source, dest); err != nil {
-		return domain.NewError(domain.ExitFS, "exclusive publish: "+err.Error())
 	}
 	return nil
 }

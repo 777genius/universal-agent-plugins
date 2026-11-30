@@ -2,11 +2,11 @@ package fs
 
 import (
 	"context"
+	"errors"
 	"io"
 	"math"
 	"os"
 	"path/filepath"
-	"runtime"
 
 	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
 	"github.com/777genius/plugin-kit-ai/plugininstall/ports"
@@ -55,63 +55,40 @@ func (fs OS) WriteFileAtomic(ctx context.Context, dir, name string, r io.Reader,
 	return fs.PublishFileAtomic(ctx, dir, name, r, size, perm, true)
 }
 
-// PublishFileAtomic stages a complete same-directory file before publishing it.
-// The platform's no-replace publication never falls
-// back to a check followed by an overwriting rename.
-func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32, replace bool) error {
+// PublishFileAtomic keeps the staging object bound to an open directory/file
+// handle until publication and cleanup finish. The platform implementation
+// uses directory-relative publication on Unix and handle-based rename on Windows.
+func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32, replace bool) (resultErr error) {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	if size < 0 || size == math.MaxInt64 {
 		return domain.NewError(domain.ExitFS, "invalid installed file size")
 	}
+	if name == "" || name == "." || name == ".." || filepath.Base(name) != name {
+		return domain.NewError(domain.ExitFS, "installed file name must be a single path component")
+	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return domain.NewError(domain.ExitFS, "mkdir: "+err.Error())
 	}
-	dest := filepath.Join(dir, name)
-	f, err := os.CreateTemp(dir, ".plugin-kit-ai-install-*")
+	stage, err := createStagedFile(dir)
 	if err != nil {
-		return domain.NewError(domain.ExitFS, "temp file: "+err.Error())
-	}
-	tmpPath := f.Name()
-	identity, err := f.Stat()
-	if err != nil {
-		_ = f.Close()
-		return domain.NewError(domain.ExitFS, "inspect staged file: "+err.Error())
+		return err
 	}
 	published := false
 	defer func() {
-		// A successful replacement moved the staging name. An exclusive
-		// hardlink publication may still have its original staging link.
-		if !published || !replace {
-			removeOwnedStage(tmpPath, identity)
-		}
-		if published {
-			syncParentDir(dir)
-		}
+		resultErr = errors.Join(resultErr, stage.close(published))
 	}()
-	if err := writeStagedFile(f, r, size, perm); err != nil {
+	if err := writeStagedFile(stage.file, r, size, perm); err != nil {
 		return err
 	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if err := publishStagedFile(tmpPath, dest, identity, replace); err != nil {
+	if err := stage.publish(name, replace); err != nil {
 		return err
 	}
 	published = true
+	stage.syncParent()
 	return nil
-}
-
-// syncParentDir flushes directory metadata after rename (best effort; skipped on Windows).
-func syncParentDir(dir string) {
-	if runtime.GOOS == "windows" {
-		return
-	}
-	d, err := os.Open(dir)
-	if err != nil {
-		return
-	}
-	_ = d.Sync()
-	_ = d.Close()
 }

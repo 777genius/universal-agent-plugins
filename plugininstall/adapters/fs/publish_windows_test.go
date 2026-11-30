@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"testing"
+	"syscall"
 )
 
 func TestPublishFileAtomicWindowsSharingFailureKeepsOld(t *testing.T) {
@@ -36,5 +36,36 @@ func TestPublishFileAtomicWindowsSharingFailureKeepsOld(t *testing.T) {
 	got, err := os.ReadFile(target)
 	if err != nil || string(got) != "old" {
 		t.Fatalf("old executable changed: %q %v", got, err)
+	}
+}
+
+func TestPublishFileAtomicWindowsStageHandleRetainsCustody(t *testing.T) {
+	dir := t.TempDir()
+	reader := publishReader{func(p []byte) (int, error) {
+		candidates, err := filepath.Glob(filepath.Join(dir, ".plugin-kit-ai-install-*"))
+		if err != nil {
+			return 0, err
+		}
+		if len(candidates) != 1 {
+			t.Fatalf("staged file count %d", len(candidates))
+		}
+		if err := os.Rename(candidates[0], candidates[0]+".moved"); err == nil {
+			t.Fatal("another process renamed an open staged file")
+		}
+		if err := os.WriteFile(candidates[0], []byte("foreign"), 0o600); err == nil {
+			t.Fatal("another process modified an open staged file")
+		}
+		return copy(p, "new"), io.EOF
+	}}
+	if err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin", reader, 3, 0o755, false); err != nil {
+		t.Fatal(err)
+	}
+	body, err := os.ReadFile(filepath.Join(dir, "plugin"))
+	if err != nil || string(body) != "new" {
+		t.Fatalf("published bytes: %q %v", body, err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 1 {
+		t.Fatalf("unexpected staging residue: %v %v", entries, err)
 	}
 }

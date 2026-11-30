@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-func TestPublishFileAtomicRejectsSubstitutedStage(t *testing.T) {
+func TestPublishFileAtomicUsesHeldStagingDirectoryAfterNameReplacement(t *testing.T) {
 	for _, replace := range []bool{false, true} {
 		name := "exclusive"
 		if replace {
@@ -20,7 +20,7 @@ func TestPublishFileAtomicRejectsSubstitutedStage(t *testing.T) {
 			dir := t.TempDir()
 			dest := filepath.Join(dir, "plugin")
 			if replace {
-				if err := os.WriteFile(dest, []byte("old"), 0700); err != nil {
+				if err := os.WriteFile(dest, []byte("old"), 0o700); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -34,35 +34,49 @@ func TestPublishFileAtomicRejectsSubstitutedStage(t *testing.T) {
 					t.Fatalf("stage fixture count %d", len(candidates))
 				}
 				foreign = candidates[0]
-				displaced = filepath.Join(dir, "displaced")
+				displaced = foreign + ".displaced"
 				if err := os.Rename(foreign, displaced); err != nil {
 					return 0, err
 				}
-				if err := os.WriteFile(foreign, []byte("foreign"), 0600); err != nil {
+				if err := os.Mkdir(foreign, 0o700); err != nil {
+					return 0, err
+				}
+				if err := os.WriteFile(filepath.Join(foreign, "payload"), []byte("foreign"), 0o600); err != nil {
 					return 0, err
 				}
 				return copy(p, "new"), io.EOF
 			}}
-			err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin", reader, 3, 0755, replace)
-			if err == nil {
-				t.Error("publication accepted an inode other than the staged verified file")
+			if err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin", reader, 3, 0o755, replace); err != nil {
+				t.Fatalf("held-directory publication should use the original staged object: %v", err)
 			}
-			got, readErr := os.ReadFile(dest)
-			if replace {
-				if readErr != nil || string(got) != "old" {
-					t.Errorf("old target lost: %q %v", got, readErr)
-				}
-			} else if !os.IsNotExist(readErr) {
-				t.Errorf("unexpected fresh target: %q %v", got, readErr)
+			got, err := os.ReadFile(dest)
+			if err != nil || string(got) != "new" {
+				t.Fatalf("published bytes = %q %v", got, err)
 			}
-			got, readErr = os.ReadFile(foreign)
-			if readErr != nil || string(got) != "foreign" {
-				t.Errorf("foreign staging path changed: %q %v", got, readErr)
+			got, err = os.ReadFile(filepath.Join(foreign, "payload"))
+			if err != nil || string(got) != "foreign" {
+				t.Fatalf("foreign staging tree changed: %q %v", got, err)
 			}
-			got, readErr = os.ReadFile(displaced)
-			if readErr != nil || string(got) != "new" {
-				t.Errorf("displaced staging file changed: %q %v", got, readErr)
+			if _, err := os.Stat(filepath.Join(displaced, "payload")); !os.IsNotExist(err) {
+				t.Fatalf("original staging payload was not cleaned through its held directory: %v", err)
+			}
+			if _, err := os.Stat(displaced); err != nil {
+				t.Fatalf("renamed empty original directory should be preserved: %v", err)
 			}
 		})
+	}
+}
+
+func TestPublishFileAtomicRejectsSharedWritableParentWithoutStickyBit(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Chmod(dir, 0o777); err != nil {
+		t.Fatal(err)
+	}
+	err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin", strings.NewReader("new"), 3, 0o755, false)
+	if err == nil || !strings.Contains(err.Error(), "group/world writable") {
+		t.Fatalf("unsafe staging parent accepted: %v", err)
+	}
+	if err := os.Chmod(dir, 0o700); err != nil {
+		t.Fatal(err)
 	}
 }

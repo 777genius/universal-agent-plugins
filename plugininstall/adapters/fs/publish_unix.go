@@ -2,8 +2,132 @@
 
 package fs
 
-import "os"
+import (
+	"crypto/rand"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
 
-// Linking the fully prepared same-directory inode publishes it atomically
-// without replacement. Unsupported filesystems fail closed.
-func publishExclusive(source, target string) error { return os.Link(source, target) }
+	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
+	"golang.org/x/sys/unix"
+)
+
+func createStagedFile(dir string) (*stagedFile, error) {
+	canonical, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		return nil, domain.NewError(domain.ExitFS, "resolve install directory: "+err.Error())
+	}
+	parentFD, err := unix.Open(canonical, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, domain.NewError(domain.ExitFS, "open install directory: "+err.Error())
+	}
+	parent := os.NewFile(uintptr(parentFD), canonical)
+	parentInfo, err := parent.Stat()
+	if err != nil {
+		return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect install directory: "+err.Error()), parent.Close())
+	}
+	if !parentInfo.IsDir() {
+		return nil, errors.Join(domain.NewError(domain.ExitFS, "install path is not a directory"), parent.Close())
+	}
+	// The private staging directory excludes other UIDs. A writable non-sticky
+	// parent would let another UID rebind its name, so fail closed there.
+	if parentInfo.Mode().Perm()&0o022 != 0 && parentInfo.Mode()&os.ModeSticky == 0 {
+		return nil, errors.Join(domain.NewError(domain.ExitFS, "install directory is group/world writable without sticky-bit protection; refusing staging custody"), parent.Close())
+	}
+
+	for attempt := 0; attempt < 4; attempt++ {
+		stageName := ".plugin-kit-ai-install-" + rand.Text()
+		if err := unix.Mkdirat(parentFD, stageName, 0o700); err != nil {
+			if errors.Is(err, unix.EEXIST) {
+				continue
+			}
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "create private staging directory: "+err.Error()), parent.Close())
+		}
+		stageFD, err := unix.Openat(parentFD, stageName, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+		if err != nil {
+			_ = unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR)
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "open private staging directory: "+err.Error()), parent.Close())
+		}
+		stageDir := os.NewFile(uintptr(stageFD), filepath.Join(canonical, stageName))
+		fileFD, err := unix.Openat(stageFD, "payload", unix.O_WRONLY|unix.O_CREAT|unix.O_EXCL|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0o600)
+		if err != nil {
+			_ = stageDir.Close()
+			_ = unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR)
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "create staged payload: "+err.Error()), parent.Close())
+		}
+		file := os.NewFile(uintptr(fileFD), filepath.Join(canonical, stageName, "payload"))
+		if _, err := file.Stat(); err != nil {
+			_ = file.Close()
+			_ = stageDir.Close()
+			_ = unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR)
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect staged payload: "+err.Error()), parent.Close())
+		}
+		stage := &stagedFile{
+			file: file,
+			path: filepath.Join(canonical, stageName, "payload"),
+		}
+		stage.publishFunc = func(name string, replace bool) error {
+			if !sameUnixInode(fileFD, stageFD, "payload") {
+				return domain.NewError(domain.ExitFS, "staged file identity changed; preserve "+stage.path)
+			}
+			if replace {
+				var target unix.Stat_t
+				err := unix.Fstatat(parentFD, name, &target, unix.AT_SYMLINK_NOFOLLOW)
+				if err == nil && target.Mode&unix.S_IFMT != unix.S_IFREG {
+					return domain.NewError(domain.ExitFS, "install destination must be a regular file")
+				}
+				if err != nil && !errors.Is(err, unix.ENOENT) {
+					return domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error())
+				}
+				if err := unix.Renameat(stageFD, "payload", parentFD, name); err != nil {
+					return domain.NewError(domain.ExitFS, "replace: "+err.Error())
+				}
+			} else if err := unix.Linkat(stageFD, "payload", parentFD, name, 0); err != nil {
+				return domain.NewError(domain.ExitFS, "exclusive publish: "+err.Error())
+			}
+			if !sameUnixInode(fileFD, parentFD, name) {
+				return domain.NewError(domain.ExitFS, "published destination identity changed")
+			}
+			return nil
+		}
+		stage.cleanupFunc = func(published bool) error {
+			var result error
+			// The source directory is held open. Unlink only the verified file
+			// entry within that original directory; never resolve the staging
+			// directory name again to remove a replacement.
+			if sameUnixInode(fileFD, stageFD, "payload") {
+				if err := unix.Unlinkat(stageFD, "payload", 0); err != nil && !errors.Is(err, unix.ENOENT) {
+					result = errors.Join(result, fmt.Errorf("preserve staged payload at %q: %w", stage.path, err))
+				}
+			} else {
+				var current unix.Stat_t
+				if err := unix.Fstatat(stageFD, "payload", &current, unix.AT_SYMLINK_NOFOLLOW); err == nil {
+					result = errors.Join(result, fmt.Errorf("preserve substituted staging entry at %q", stage.path))
+				} else if !errors.Is(err, unix.ENOENT) {
+					result = errors.Join(result, err)
+				}
+			}
+			if sameUnixInode(stageFD, parentFD, stageName) {
+				if err := unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR); err != nil && !errors.Is(err, unix.ENOENT) {
+					result = errors.Join(result, fmt.Errorf("preserve staging directory at %q: %w", filepath.Dir(stage.path), err))
+				}
+			} else if !published {
+				result = errors.Join(result, fmt.Errorf("preserve staging directory at %q: its parent name changed", filepath.Dir(stage.path)))
+			}
+			result = errors.Join(result, file.Close(), stageDir.Close(), parent.Close())
+			return result
+		}
+		stage.syncParentFunc = func() { _ = parent.Sync() }
+		return stage, nil
+	}
+	return nil, errors.Join(domain.NewError(domain.ExitFS, "could not allocate a unique staging directory"), parent.Close())
+}
+
+func sameUnixInode(fileFD, directoryFD int, name string) bool {
+	var held, named unix.Stat_t
+	if unix.Fstat(fileFD, &held) != nil || unix.Fstatat(directoryFD, name, &named, unix.AT_SYMLINK_NOFOLLOW) != nil {
+		return false
+	}
+	return held.Dev == named.Dev && held.Ino == named.Ino && held.Mode&unix.S_IFMT == named.Mode&unix.S_IFMT
+}

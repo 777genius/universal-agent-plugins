@@ -3,27 +3,126 @@
 package fs
 
 import (
+	"crypto/rand"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
+	"unsafe"
+
+	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
+	"golang.org/x/sys/windows"
 )
 
-// MoveFile refuses an existing destination; source and target are siblings.
-// It also works on Windows filesystems without hardlink support.
-func publishExclusive(source, target string) error {
-	from, err := publicationPathUTF16(source)
-	if err == nil {
-		var to *uint16
-		to, err = publicationPathUTF16(target)
-		if err == nil {
-			err = syscall.MoveFile(from, to)
-		}
-	}
+type fileRenameInformation struct {
+	replaceIfExists uint32
+	rootDirectory   windows.Handle
+	fileNameLength  uint32
+	fileName        [1]uint16
+}
+
+func createStagedFile(dir string) (*stagedFile, error) {
+	canonical, err := filepath.EvalSymlinks(dir)
 	if err != nil {
-		return &os.LinkError{Op: "publish", Old: source, New: target, Err: err}
+		return nil, domain.NewError(domain.ExitFS, "resolve install directory: "+err.Error())
 	}
-	return nil
+	parentName, err := publicationPathUTF16(canonical)
+	if err != nil {
+		return nil, domain.NewError(domain.ExitFS, "resolve install directory: "+err.Error())
+	}
+	// Do not share delete access to the parent while publication is active.
+	const directoryAccess = 0x0002 | 0x0080 | 0x00100000 // FILE_ADD_FILE | FILE_READ_ATTRIBUTES | SYNCHRONIZE
+	parent, err := windows.CreateFile(parentName, directoryAccess, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE,
+		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+	if err != nil {
+		return nil, domain.NewError(domain.ExitFS, "open install directory: "+err.Error())
+	}
+	var parentInfo windows.ByHandleFileInformation
+	if err := windows.GetFileInformationByHandle(parent, &parentInfo); err != nil ||
+		parentInfo.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0 ||
+		parentInfo.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+		return nil, errors.Join(domain.NewError(domain.ExitFS, "install path is not an ordinary directory"), windows.CloseHandle(parent), err)
+	}
+
+	for attempt := 0; attempt < 4; attempt++ {
+		name := ".plugin-kit-ai-install-" + rand.Text()
+		path := filepath.Join(canonical, name)
+		stageName, err := publicationPathUTF16(path)
+		if err != nil {
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "resolve staging path: "+err.Error()), windows.CloseHandle(parent))
+		}
+		// The open handle denies both write and delete sharing. The object
+		// cannot be modified or rebound by another process before handle rename.
+		handle, err := windows.CreateFile(stageName, windows.GENERIC_READ|windows.GENERIC_WRITE|windows.DELETE|windows.SYNCHRONIZE,
+			windows.FILE_SHARE_READ, nil, windows.CREATE_NEW, windows.FILE_ATTRIBUTE_TEMPORARY|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+		if err != nil {
+			if errors.Is(err, windows.ERROR_FILE_EXISTS) || errors.Is(err, windows.ERROR_ALREADY_EXISTS) {
+				continue
+			}
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "create private staging file: "+err.Error()), windows.CloseHandle(parent))
+		}
+		file := os.NewFile(uintptr(handle), path)
+		if _, err := file.Stat(); err != nil {
+			var deleteFile byte = 1
+			_ = windows.SetFileInformationByHandle(handle, windows.FileDispositionInfo, &deleteFile, 1)
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect staged file: "+err.Error()), file.Close(), windows.CloseHandle(parent))
+		}
+		stage := &stagedFile{file: file, path: path}
+		stage.publishFunc = func(target string, replace bool) error {
+			if target == "" || target == "." || target == ".." || filepath.Base(target) != target {
+				return domain.NewError(domain.ExitFS, "installed file name must be a single path component")
+			}
+			info, err := file.Stat()
+			if err != nil || !info.Mode().IsRegular() {
+				return errors.Join(domain.NewError(domain.ExitFS, "staged file is not a regular file"), err)
+			}
+			if replace {
+				dest := filepath.Join(canonical, target)
+				current, err := os.Lstat(dest)
+				if err == nil && !current.Mode().IsRegular() {
+					return domain.NewError(domain.ExitFS, "install destination must be a regular file")
+				}
+				if err != nil && !os.IsNotExist(err) {
+					return domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error())
+				}
+			}
+			if err := renameStagedHandle(file, parent, target, replace); err != nil {
+				return domain.NewError(domain.ExitFS, "publish staged file: "+err.Error())
+			}
+			return nil
+		}
+		stage.cleanupFunc = func(published bool) error {
+			var result error
+			if !published {
+				var deleteFile byte = 1
+				if err := windows.SetFileInformationByHandle(handle, windows.FileDispositionInfo, &deleteFile, 1); err != nil {
+					result = fmt.Errorf("preserve staged file at %q: %w", path, err)
+				}
+			}
+			return errors.Join(result, file.Close(), windows.CloseHandle(parent))
+		}
+		return stage, nil
+	}
+	return nil, errors.Join(domain.NewError(domain.ExitFS, "could not allocate a unique staging file"), windows.CloseHandle(parent))
+}
+
+func renameStagedHandle(file *os.File, parent windows.Handle, name string, replace bool) error {
+	encoded, err := windows.UTF16FromString(name)
+	if err != nil {
+		return err
+	}
+	encoded = encoded[:len(encoded)-1]
+	bufferSize := int(unsafe.Offsetof(fileRenameInformation{}.fileName)) + len(encoded)*2
+	buffer := make([]byte, bufferSize)
+	info := (*fileRenameInformation)(unsafe.Pointer(&buffer[0]))
+	if replace {
+		info.replaceIfExists = 1
+	}
+	info.rootDirectory = parent
+	info.fileNameLength = uint32(len(encoded) * 2)
+	copy(unsafe.Slice((*uint16)(unsafe.Pointer(&info.fileName[0])), len(encoded)), encoded)
+	return windows.SetFileInformationByHandle(windows.Handle(file.Fd()), windows.FileRenameInfo, &buffer[0], uint32(len(buffer)))
 }
 
 func publicationPathUTF16(path string) (*uint16, error) {
@@ -31,12 +130,12 @@ func publicationPathUTF16(path string) (*uint16, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !strings.HasPrefix(absolute, `\\?\`) && !strings.HasPrefix(absolute, `\\.\`) && len(absolute) >= 248 {
-		if strings.HasPrefix(absolute, `\\`) {
-			absolute = `\\?\UNC\` + absolute[2:]
+	if !strings.HasPrefix(absolute, "\\\\?\\") && !strings.HasPrefix(absolute, "\\\\.\\") && len(absolute) >= 248 {
+		if strings.HasPrefix(absolute, "\\\\") {
+			absolute = "\\\\?\\UNC\\" + absolute[2:]
 		} else {
-			absolute = `\\?\` + absolute
+			absolute = "\\\\?\\" + absolute
 		}
 	}
-	return syscall.UTF16PtrFromString(absolute)
+	return windows.UTF16PtrFromString(absolute)
 }
