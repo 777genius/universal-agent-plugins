@@ -11,6 +11,9 @@ import (
 )
 
 func writeRepositoryArtifacts(root string, artifacts []domain.Artifact) error {
+	if err := domain.ValidateArtifactBatch(artifacts, nil); err != nil {
+		return err
+	}
 	for _, artifact := range artifacts {
 		full := filepath.Join(root, artifact.RelPath)
 		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
@@ -24,6 +27,9 @@ func writeRepositoryArtifacts(root string, artifacts []domain.Artifact) error {
 }
 
 func removeRepositoryArtifacts(root string, relPaths []string) error {
+	if err := domain.ValidateArtifactBatch(nil, relPaths); err != nil {
+		return err
+	}
 	for _, relPath := range relPaths {
 		full := filepath.Join(root, relPath)
 		if err := os.Remove(full); err != nil && !os.IsNotExist(err) {
@@ -74,14 +80,17 @@ func walkManagedFiles(root string, add func(relPath string)) error {
 			}
 			return err
 		}
-		if d.IsDir() {
+		if d.IsDir() || !d.Type().IsRegular() {
 			return nil
 		}
 		relPath, err := filepath.Rel(base, path)
 		if err != nil {
 			return err
 		}
-		add(relPath)
+		// A destination shape is necessary but is not proof of ownership.
+		if _, err := domain.CanonicalArtifactPath(relPath); err == nil {
+			add(relPath)
+		}
 		return nil
 	})
 	if os.IsNotExist(err) {
@@ -99,7 +108,10 @@ func walkGeneratedCommandDocs(root string, add func(relPath string)) error {
 		return err
 	}
 	for _, entry := range entries {
-		if entry.IsDir() || filepath.Ext(entry.Name()) != ".md" {
+		if !entry.Type().IsRegular() {
+			continue
+		}
+		if _, err := domain.CanonicalArtifactPath(filepath.Join("commands", entry.Name())); err != nil {
 			continue
 		}
 		full := filepath.Join(root, entry.Name())

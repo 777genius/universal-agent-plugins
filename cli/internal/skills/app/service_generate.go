@@ -3,7 +3,6 @@ package app
 import (
 	"fmt"
 	"path/filepath"
-	"sort"
 	"strings"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/skills/adapters/filesystem"
@@ -46,14 +45,14 @@ func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
 		return RenderResult{}, err
 	}
 	for _, path := range existingManaged {
-		managed[path] = struct{}{}
+		managed[filepath.ToSlash(path)] = struct{}{}
 	}
 	for _, name := range names {
 		doc := docs[name]
 		supportedRenderers := renderersForSkill(doc.Spec, renderers)
 		if len(supportedRenderers) == 0 {
 			for path := range managedPathsForSkill(name, selectedTargets) {
-				managed[path] = struct{}{}
+				managed[filepath.ToSlash(path)] = struct{}{}
 			}
 			continue
 		}
@@ -83,22 +82,10 @@ func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
 			})
 		}
 		for path := range managedPathsForSkill(name, selectedTargets) {
-			managed[path] = struct{}{}
+			managed[filepath.ToSlash(path)] = struct{}{}
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].RelPath < out[j].RelPath })
-	keep := make(map[string]struct{}, len(out))
-	for _, artifact := range out {
-		keep[artifact.RelPath] = struct{}{}
-	}
-	var stale []string
-	for path := range managed {
-		if _, ok := keep[path]; !ok {
-			stale = append(stale, path)
-		}
-	}
-	sort.Strings(stale)
-	return RenderResult{Artifacts: out, StalePaths: stale}, nil
+	return finalizeArtifacts(out, managed)
 }
 
 func renderTargets(target string) ([]renderer, map[string]struct{}, error) {
