@@ -161,6 +161,7 @@ jobs:
         if: ${{ !cancelled() && steps.source-build.outcome == 'success' }}
         shell: pwsh
         env:
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           AUDIT_VENDOR_OUTCOME: ${{ steps.native-bootstrap.outcome }}
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
@@ -187,7 +188,8 @@ jobs:
           actual_head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True, timeout=30).strip()
           actual_tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=30).strip()
           clean_worktree = subprocess.check_output(['git', 'status', '--porcelain'], text=True, timeout=30) == ''
-          assert actual_head == os.environ['GITHUB_SHA'] and clean_worktree
+          assert actual_head == os.environ['EXPECTED_COMMIT'], 'Source checkout changed after build'
+          assert clean_worktree, 'Source worktree changed after build'
           cli_version = subprocess.check_output([str(cli), 'version'], text=True, timeout=30).strip()
           assert cli_version == 'agentplugins 0.1.115', 'Source fixture version differs from Directory policy pin'
           cli_sha256 = hashlib.sha256(cli.read_bytes()).hexdigest()
