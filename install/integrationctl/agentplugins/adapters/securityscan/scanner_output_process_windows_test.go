@@ -14,7 +14,7 @@ import (
 
 // Use a real executable rather than a shell script on Windows. It accepts
 // the production scanner argument shape and emits one byte over each cap.
-func TestCommandScannerActualProcessOutputBoundWindows(t *testing.T) {
+func TestCommandScannerActualProcessOutputBound(t *testing.T) {
 	dir := t.TempDir()
 	program := filepath.Join(dir, "scanner.exe")
 	source := filepath.Join(dir, "scanner.go")

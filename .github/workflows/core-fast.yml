@@ -12,6 +12,7 @@ on:
       - 'repotests/agentplugins_codex_directory_inventory_native_test.go'
       # The only ports.PathPolicy implementation lives here.
       - 'install/integrationctl/adapters/pathpolicy/**'
+      - 'install/integrationctl/adapters/dirswap/**'
       - 'cli/internal/agentpluginscli/**'
       - 'cli/internal/app/bundle_install*.go'
       - 'plugininstall/**'
