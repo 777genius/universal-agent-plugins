@@ -4,12 +4,15 @@ package fs
 
 import (
 	"context"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"syscall"
 	"testing"
+
+	"golang.org/x/sys/windows"
 )
 
 func TestPublishFileAtomicWindowsSharingFailureKeepsOld(t *testing.T) {
@@ -31,12 +34,20 @@ func TestPublishFileAtomicWindowsSharingFailureKeepsOld(t *testing.T) {
 	if closeErr := syscall.CloseHandle(reader); closeErr != nil {
 		t.Fatal(closeErr)
 	}
-	if err == nil {
-		t.Fatal("replacement unexpectedly succeeded despite denied delete sharing")
+	if err == nil || !strings.Contains(err.Error(), "publish staged file:") ||
+		(!errors.Is(err, windows.STATUS_SHARING_VIOLATION) && !errors.Is(err, windows.STATUS_ACCESS_DENIED) && !errors.Is(err, windows.STATUS_CANNOT_DELETE)) {
+		t.Fatalf("expected native rename failure due to denied delete sharing, got %v", err)
 	}
 	got, err := os.ReadFile(target)
 	if err != nil || string(got) != "old" {
 		t.Fatalf("old executable changed: %q %v", got, err)
+	}
+	if err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true); err != nil {
+		t.Fatalf("replacement after handle release: %v", err)
+	}
+	got, err = os.ReadFile(target)
+	if err != nil || string(got) != "new" {
+		t.Fatalf("replacement after handle release: %q %v", got, err)
 	}
 }
 
@@ -84,5 +95,23 @@ func TestPublishFileAtomicWindowsSingleCharacterDestination(t *testing.T) {
 		if err != nil || string(got) != tc.body {
 			t.Fatalf("published bytes: %q %v", got, err)
 		}
+	}
+}
+
+func TestPublishFileAtomicWindowsCancelledReadOnlyStageIsRemoved(t *testing.T) {
+	dir := t.TempDir()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	reader := publishReader{func(p []byte) (int, error) {
+		cancel()
+		return copy(p, "new"), io.EOF
+	}}
+	err := (OS{}).PublishFileAtomic(ctx, dir, "plugin.exe", reader, 3, 0o555, false)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected cancellation, got %v", err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 0 {
+		t.Fatalf("cancelled read-only stage was retained: %v %v", entries, err)
 	}
 }

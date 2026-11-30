@@ -90,16 +90,19 @@ func createStagedFile(dir string) (*stagedFile, error) {
 				}
 			}
 			if err := renameStagedHandle(file, parent, target, replace); err != nil {
-				return domain.NewError(domain.ExitFS, "publish staged file: "+err.Error())
+				return fmt.Errorf("%w: %w", domain.NewError(domain.ExitFS, "publish staged file"), err)
 			}
 			return nil
 		}
 		stage.cleanupFunc = func(published bool) error {
 			var result error
 			if !published {
+				// Chmod on the held file handle clears FILE_ATTRIBUTE_READONLY.
+				// Never change the mode of a published executable.
+				chmodErr := file.Chmod(0o600)
 				var deleteFile byte = 1
 				if err := windows.SetFileInformationByHandle(handle, windows.FileDispositionInfo, &deleteFile, 1); err != nil {
-					result = fmt.Errorf("preserve staged file at %q: %w", path, err)
+					result = fmt.Errorf("preserve staged file at %q: %w", path, errors.Join(chmodErr, err))
 				}
 			}
 			return errors.Join(result, file.Close(), windows.CloseHandle(parent))

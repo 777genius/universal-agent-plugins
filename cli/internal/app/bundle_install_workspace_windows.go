@@ -17,54 +17,65 @@ import (
 // Child files/directories inherit the current-user, SYSTEM and Administrators
 // ACEs; an untrusted user of a shared destination parent cannot rewrite the
 // staged tree between its digest check and handle-bound publication.
-func createBundleStageDirectory(root *os.Root, name, path string) error {
-	parent, err := root.Stat(".")
+// The display path is not used for creation: resolve the leaf against the
+// retained root, even if an ancestor has moved.
+func createBundleStageDirectory(root *os.Root, name, _ string) error {
+	if name == "" || name == "." || name == ".." || filepath.Base(name) != name || strings.ContainsAny(name, "/\\:") {
+		return fmt.Errorf("bundle staging name must be a single path component")
+	}
+	descriptor, err := privateBundleStageDescriptor()
 	if err != nil {
-		return fmt.Errorf("inspect bundle staging parent: %w", err)
+		return err
 	}
-	if !parent.IsDir() {
-		return fmt.Errorf("bundle staging parent is not a directory")
+	parent, err := root.Open(".")
+	if err != nil {
+		return fmt.Errorf("open held bundle staging parent: %w", err)
 	}
+	createErr := createPrivateBundleDirectory(windows.Handle(parent.Fd()), name, descriptor)
+	return errors.Join(createErr, parent.Close())
+}
+
+func privateBundleStageDescriptor() (*windows.SECURITY_DESCRIPTOR, error) {
 	token, err := windows.OpenCurrentProcessToken()
 	if err != nil {
-		return fmt.Errorf("open current process token for bundle staging ACL: %w", err)
+		return nil, fmt.Errorf("open current process token for bundle staging ACL: %w", err)
 	}
 	user, tokenErr := token.GetTokenUser()
 	closeErr := token.Close()
 	if tokenErr != nil || closeErr != nil {
-		return fmt.Errorf("read current user SID for bundle staging ACL: %w", errors.Join(tokenErr, closeErr))
+		return nil, fmt.Errorf("read current user SID for bundle staging ACL: %w", errors.Join(tokenErr, closeErr))
 	}
 	sid := user.User.Sid.String()
 	if sid == "" {
-		return fmt.Errorf("current user SID unavailable for bundle staging ACL")
+		return nil, fmt.Errorf("current user SID unavailable for bundle staging ACL")
 	}
 	sddl := "O:" + sid + "D:P(A;OICI;FA;;;" + sid + ")(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"
 	descriptor, err := windows.SecurityDescriptorFromString(sddl)
 	if err != nil {
-		return fmt.Errorf("build private bundle staging ACL: %w", err)
+		return nil, fmt.Errorf("build private bundle staging ACL: %w", err)
 	}
-	absolute, err := windows.FullPath(filepath.Clean(path))
-	if err != nil {
-		return fmt.Errorf("resolve bundle staging path: %w", err)
-	}
-	if len(absolute) >= 248 && !strings.HasPrefix(absolute, `\\?\`) && !strings.HasPrefix(absolute, `\\.\`) {
-		if strings.HasPrefix(absolute, `\\`) {
-			absolute = `\\?\UNC\` + absolute[2:]
-		} else {
-			absolute = `\\?\` + absolute
-		}
-	}
-	name16, err := windows.UTF16PtrFromString(absolute)
+	return descriptor, nil
+}
+
+func createPrivateBundleDirectory(parent windows.Handle, name string, descriptor *windows.SECURITY_DESCRIPTOR) error {
+	leaf, err := windows.NewNTUnicodeString(name)
 	if err != nil {
 		return err
 	}
-	attributes := windows.SecurityAttributes{
-		Length: uint32(unsafe.Sizeof(windows.SecurityAttributes{})),
+	attributes := windows.OBJECT_ATTRIBUTES{
+		Length:             uint32(unsafe.Sizeof(windows.OBJECT_ATTRIBUTES{})),
+		RootDirectory:      parent,
+		ObjectName:         leaf,
+		Attributes:         windows.OBJ_CASE_INSENSITIVE,
 		SecurityDescriptor: descriptor,
 	}
-	if err := windows.CreateDirectory(name16, &attributes); err != nil {
+	var handle windows.Handle
+	var status windows.IO_STATUS_BLOCK
+	err = windows.NtCreateFile(&handle, windows.FILE_GENERIC_READ, &attributes, &status, nil,
+		windows.FILE_ATTRIBUTE_NORMAL, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+		windows.FILE_CREATE, windows.FILE_DIRECTORY_FILE|windows.FILE_OPEN_REPARSE_POINT, 0, 0)
+	if err != nil {
 		return fmt.Errorf("create private bundle staging directory: %w", err)
 	}
-	return nil
+	return windows.CloseHandle(handle)
 }
-
