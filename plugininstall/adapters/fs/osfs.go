@@ -79,18 +79,16 @@ func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, 
 }
 
 func publishStagedFile(ctx context.Context, stage *stagedFile, dir, name string, r io.Reader, size int64, perm uint32, replace bool) (resultErr error) {
-	locationVerified := false
 	defer func() {
+		destination := ""
+		if stage.committed {
+			destination = stage.committedDestination(name)
+		}
 		cleanupErr := stage.close(stage.committed)
 		if stage.committed && (resultErr != nil || cleanupErr != nil) {
-			requested := filepath.Join(dir, name)
-			destination := ""
-			if locationVerified {
-				destination = requested
-			}
 			resultErr = &domain.CommittedPublicationError{
 				Destination:   destination,
-				RequestedPath: requested,
+				RequestedPath: filepath.Join(dir, name),
 				Cause:         errors.Join(resultErr, cleanupErr),
 			}
 			return
@@ -117,6 +115,5 @@ func publishStagedFile(ctx context.Context, stage *stagedFile, dir, name string,
 	if err := stage.verifyParent(); err != nil {
 		return err
 	}
-	locationVerified = true
 	return nil
 }

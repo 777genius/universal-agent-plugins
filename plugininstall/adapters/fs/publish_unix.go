@@ -13,10 +13,11 @@ import (
 )
 
 type unixStage struct {
-	chain *unixDirectoryChain
-	dir   *os.File
-	file  *os.File
-	name  string
+	chain      *unixDirectoryChain
+	dir        *os.File
+	file       *os.File
+	name       string
+	parentPath string
 }
 
 func createStagedFile(dir string) (*stagedFile, error) {
@@ -49,6 +50,7 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			verifyParentFunc:      func() error { return verifyUnixRequestedDirectory(dir, chain) },
 			publishFunc:           held.publish,
 			verifyDestinationFunc: held.verifyDestination,
+			committedPathFunc:     held.committedDestination,
 			cleanupFunc:           held.cleanup,
 			syncParentFunc:        func() { _ = chain.directory().Sync() },
 		}, nil
@@ -84,7 +86,7 @@ func openUnixStage(chain *unixDirectoryChain, canonical, name string) (*unixStag
 		_ = unix.Unlinkat(parentFD, name, unix.AT_REMOVEDIR)
 		return nil, domain.NewError(domain.ExitFS, "inspect staged payload: "+err.Error())
 	}
-	return &unixStage{chain: chain, dir: stageDir, file: file, name: name}, nil
+	return &unixStage{chain: chain, dir: stageDir, file: file, name: name, parentPath: canonical}, nil
 }
 
 func (stage *unixStage) publish(name string, replace bool) error {
@@ -101,6 +103,13 @@ func (stage *unixStage) verifyDestination(name string) error {
 		return domain.NewError(domain.ExitFS, "published destination identity changed")
 	}
 	return nil
+}
+
+func (stage *unixStage) committedDestination(name string) string {
+	if stage.chain.verify() != nil || stage.verifyDestination(name) != nil {
+		return ""
+	}
+	return filepath.Join(stage.parentPath, name)
 }
 
 func (stage *unixStage) cleanup(published bool) error {

@@ -65,6 +65,16 @@ func createStagedFile(dir string) (*stagedFile, error) {
 		}
 		stage := &stagedFile{file: file, path: path}
 		stage.verifyParentFunc = func() error { return verifyWindowsPublicationParent(dir, parentInfo) }
+		stage.verifyDestinationFunc = func(target string) error {
+			return verifyWindowsPublishedDestination(file, canonical, target)
+		}
+		stage.committedPathFunc = func(target string) string {
+			if verifyWindowsPublicationParent(canonical, parentInfo) != nil ||
+				verifyWindowsPublishedDestination(file, canonical, target) != nil {
+				return ""
+			}
+			return filepath.Join(canonical, target)
+		}
 		stage.publishFunc = func(target string, replace bool) error {
 			if target == "" || target == "." || target == ".." || filepath.Base(target) != target {
 				return domain.NewError(domain.ExitFS, "installed file name must be a single path component")
@@ -104,6 +114,21 @@ func createStagedFile(dir string) (*stagedFile, error) {
 		return stage, nil
 	}
 	return nil, errors.Join(domain.NewError(domain.ExitFS, "could not allocate a unique staging file"), windows.CloseHandle(parent))
+}
+
+func verifyWindowsPublishedDestination(file *os.File, directory, name string) error {
+	held, err := file.Stat()
+	if err != nil || !held.Mode().IsRegular() {
+		return errors.Join(domain.NewError(domain.ExitFS, "inspect committed staged file"), err)
+	}
+	current, err := os.Lstat(filepath.Join(directory, name))
+	if err != nil {
+		return domain.NewError(domain.ExitFS, "inspect published destination: "+err.Error())
+	}
+	if !current.Mode().IsRegular() || !os.SameFile(held, current) {
+		return domain.NewError(domain.ExitFS, "published destination identity changed")
+	}
+	return nil
 }
 
 func renameStagedHandle(file *os.File, parent windows.Handle, name string, replace bool) error {

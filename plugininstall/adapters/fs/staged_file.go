@@ -15,6 +15,7 @@ type stagedFile struct {
 	verifyParentFunc      func() error
 	publishFunc           func(string, bool) error
 	verifyDestinationFunc func(string) error
+	committedPathFunc     func(string) string
 	cleanupFunc           func(bool) error
 	syncParentFunc        func()
 	committed             bool
@@ -41,6 +42,13 @@ func (stage *stagedFile) publish(name string, replace bool) error {
 		return stage.verifyDestinationFunc(name)
 	}
 	return nil
+}
+
+func (stage *stagedFile) committedDestination(name string) string {
+	if stage.committedPathFunc == nil {
+		return ""
+	}
+	return stage.committedPathFunc(name)
 }
 
 func (stage *stagedFile) verifyParent() error {

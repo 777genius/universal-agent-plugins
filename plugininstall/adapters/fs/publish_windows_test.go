@@ -133,3 +133,32 @@ func TestPublishFileAtomicWindowsPublishedFileNotTemporary(t *testing.T) {
 		t.Fatal("published executable retains temporary file attribute")
 	}
 }
+
+
+func TestPublishFileAtomicWindowsCommittedDestinationUsesHeldParent(t *testing.T) {
+	dir := t.TempDir()
+	stage, err := createStagedFile(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := writeStagedFile(stage.file, strings.NewReader("new"), 3, 0o755); err != nil {
+		_ = stage.close(false)
+		t.Fatal(err)
+	}
+	if err := stage.publish("plugin.exe", false); err != nil {
+		_ = stage.close(stage.committed)
+		t.Fatal(err)
+	}
+	if !stage.committed {
+		_ = stage.close(false)
+		t.Fatal("successful native rename was not recorded as committed")
+	}
+	want := filepath.Join(dir, "plugin.exe")
+	if got := stage.committedDestination("plugin.exe"); got != want {
+		_ = stage.close(true)
+		t.Fatalf("committed destination = %q, want %q", got, want)
+	}
+	if err := stage.close(true); err != nil {
+		t.Fatal(err)
+	}
+}

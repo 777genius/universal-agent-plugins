@@ -16,6 +16,9 @@ func (e *CommittedPublicationError) Error() string {
 	if e.Destination == "" {
 		return fmt.Sprintf("binary publication committed; requested path %q is not a verified installed location: %v", e.RequestedPath, e.Cause)
 	}
+	if e.RequestedPath != "" && e.RequestedPath != e.Destination {
+		return fmt.Sprintf("binary publication committed at %q for requested path %q; path verification or staging cleanup incomplete: %v", e.Destination, e.RequestedPath, e.Cause)
+	}
 	return fmt.Sprintf("binary publication committed for %q; path verification or staging cleanup incomplete: %v", e.Destination, e.Cause)
 }
 
