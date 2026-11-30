@@ -1145,6 +1145,54 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                 finally:
                     observer.close()
 
+    def test_clean_pi_native_catalog_admits_only_transient_agent_lock_directory(self):
+        for fault in (None, "residue", "store-mode", "foreign", "other-directory", "wrong-phase", "failed-response"):
+            with self.subTest(fault=fault), TemporaryDirectory() as temporary:
+                fixture = InertLifecycle(self.audit, self.fixtures, "pi", "skill", 0,
+                                         acceptance="pi-clean-native-skills")
+                observer = fixture.prepare(Path(temporary).resolve())
+                try:
+                    fixture.step(observer, "install")
+                    fixture.step(observer, "list")
+                    fixture.metadata(observer)
+                    agent = fixture.home / ".pi/agent"
+                    argv = ["/unit/pi", "--mode", "rpc", "--no-session", "--offline"]
+                    env = {"PI_CODING_AGENT_DIR": str(agent), "PI_OFFLINE": "1"}
+                    def probe(command, cwd, native_env, output, label, **kwargs):
+                        lock = agent / "auth.json.lock"
+                        lock.mkdir()
+                        if fault != "residue":
+                            lock.rmdir()
+                        if fault == "store-mode":
+                            (agent / "auth.json").chmod(0o644)
+                        elif fault == "foreign":
+                            atomic(fixture.home / "foreign-untouched.txt", b"changed")
+                        elif fault == "other-directory":
+                            extra = fixture.project / ".pi/extensions/temporary"
+                            extra.mkdir()
+                            extra.rmdir()
+                        return {"argv": command, "cwd": str(cwd), "error": None,
+                                "exit": 1 if fault == "failed-response" else 0,
+                                "stdin_written": True, "stdin_response_confirmed": True}, b"{}\\n", b""
+                    with patch.dict(observer.audit, {"AGENT_BINARIES": {"pi": "/unit/pi"}}):
+                        def run():
+                            return observer.native_catalog_probe(
+                                probe, argv, fixture.project, env, fixture.case,
+                                "pi-repeat-add" if fault == "wrong-phase" else "pi-after-add",
+                                memory_only=True, input_complete=lambda _: True)
+                        if fault is None:
+                            run()
+                            observer.guard()
+                            self.assertEqual(set(observer.native_catalog_frames), {"pi-after-add"})
+                            fixture.step(observer, "repeat_add")
+                            fixture.step(observer, "repeat_list")
+                        else:
+                            with self.assertRaises(ValueError):
+                                run()
+                            self.assertFalse(observer.native_catalog_frames)
+                finally:
+                    observer.close()
+
     def test_main_project_summaries_join_thirty_real_receipts_and_keep_native_verdict_separate(self):
         for acceptance, (target, kind) in installation.PROJECT_ACCEPTANCES.items():
             rows, fixtures = [], copy.deepcopy(self.fixtures)

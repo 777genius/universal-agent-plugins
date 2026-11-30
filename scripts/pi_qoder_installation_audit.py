@@ -18,7 +18,7 @@ import tomllib
 
 from prepared_installation_audit import exact, scoped_operation, completed_ids, grok_skill_identity
 from windsurf_global_skill_audit import (
-    LIMIT, EMPTY_INTENT, facts, member, read_file, frame, frame_fact, content,
+    LIMIT, EMPTY_INTENT, facts, member, read_file, frame, frame_fact, frame_changes, content,
     managed_digest, skill_digest, strict_json,
 )
 
@@ -142,6 +142,28 @@ def unchanged_private_tmp_frame(before, after):
     return True
 
 
+def clean_pi_catalog_frame(before, after, home):
+    """Pi 1.5.0 uses proper-lockfile 4.1.2 beside its two empty stores.
+
+    A successful read-only RPC can create and remove an adjacent lock
+    directory. Only the held agent directory's timestamps may differ.
+    All files, other directories, names and identities remain exact.
+    """
+    path = ".pi/agent"
+    left, right = before[str(home)].get(path), after[str(home)].get(path)
+    if (type(left) is not dict or type(right) is not dict
+            or left.get("kind") != "dir" or right.get("kind") != "dir"
+            or set(left) != set(right)):
+        return False
+    expected = copy.deepcopy(before)
+    for key in ("modified_ns", "changed_ns"):
+        if (type(left.get(key)) is not int or type(right.get(key)) is not int
+                or right[key] < left[key]):
+            return False
+        expected[str(home)][path][key] = right[key]
+    return exact(expected, after)
+
+
 def lifecycle_row(row, kind, uid, *, acceptance=None):
     """The same original row gates at finish and at the report's final join."""
     clean = acceptance == PI_CLEAN_ACCEPTANCE
@@ -182,6 +204,7 @@ class PiQoderInstallationAudit:
         self.current_files, self.current_owned, self.first_owned = {}, {}, None
         self.owners, self.selected, self.coordination, self.refusal_dirs = {}, {}, {}, {}
         self.runtime_stores, self.source_metadata = {}, None
+        self.native_catalog_frames = {}
         self.proof = None
         try:
             require((target, kind) in ROUTES.values() and type(index) is int and 0 <= index < 30, "route differs")
@@ -894,6 +917,45 @@ class PiQoderInstallationAudit:
             self.errors.append(str(error)[:2000])
             raise PiQoderInstallationError(str(error)[:2000], self.evidence()) from error
 
+    def native_catalog_probe(self, probe, argv, cwd, env, output, label, **kwargs):
+        """Bracket only the existing clean Pi offline get_commands RPC."""
+        try:
+            phases = {2: "pi-after-add", 4: "pi-repeat-add", 6: "pi-after-remove"}
+            require(self.clean_pi and not self.finished
+                    and label == phases.get(len(self.observations))
+                    and label not in self.native_catalog_frames
+                    and argv == [self.audit["AGENT_BINARIES"].get("pi"),
+                                 "--mode", "rpc", "--no-session", "--offline"]
+                    and cwd == self.project and output == self.case
+                    and env.get("PI_CODING_AGENT_DIR") == str(self.home / ".pi/agent")
+                    and env.get("PI_OFFLINE") == "1" and kwargs.get("memory_only") is True
+                    and callable(kwargs.get("input_complete")), "native catalog phase differs")
+            self.guard()
+            before = self.current
+            result = probe(argv, cwd, env, output, label, **kwargs)
+            record, stdout, stderr = result
+            require(type(record) is dict and record.get("error") is None
+                    and exact(record.get("exit"), 0) and record.get("argv") == argv
+                    and record.get("cwd") == str(cwd) and record.get("stdin_written") is True
+                    and record.get("stdin_response_confirmed") is True
+                    and type(stdout) is bytes and bool(stdout) and stderr == b"",
+                    "native catalog did not complete cleanly")
+            after = self._image()
+            if not clean_pi_catalog_frame(before, after, self.home):
+                delta = {Path(root).relative_to(self.case).as_posix(): frame_changes(before[root], value)
+                         for root, value in after.items() if not exact(before[root], value)}
+                require(False, "native catalog left unexpected custody delta: " + compact(delta).decode())
+            self.current = after
+            self.guard()
+            self.native_catalog_frames[label] = {
+                "agent_before": frame_fact({".pi/agent": before[str(self.home)][".pi/agent"]}),
+                "agent_after": frame_fact({".pi/agent": after[str(self.home)][".pi/agent"]}),
+            }
+            return result
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            self.errors.append(str(error)[:2000])
+            raise PiQoderInstallationError(str(error)[:2000], self.evidence()) from error
+
     def _metadata_argv(self):
         return [self.cli, "skills", "list", self.item["source"],
             "--path", "skills/" + self.item["folder"], "--scope", "project",
@@ -1042,6 +1104,7 @@ class PiQoderInstallationAudit:
             "coordination_files": {path: fact for path, (_, fact) in self.coordination.items()},
             "runtime_stores": {path: fact for path, (_, fact) in self.runtime_stores.items()},
             "source_metadata": copy.deepcopy(self.source_metadata),
+            "native_catalog_frames": copy.deepcopy(self.native_catalog_frames),
             "refusal_directories": copy.deepcopy(self.refusal_dirs),
             "owners": copy.deepcopy(self.owners), "selected": copy.deepcopy(self.selected),
             "observations": copy.deepcopy(self.observations), "deliveries": copy.deepcopy(self.deliveries), "errors": list(self.errors)}
