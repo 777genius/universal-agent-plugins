@@ -10,6 +10,7 @@ on:
       - 'install/integrationctl/agentplugins/**'
       - 'repotests/agentplugins_codex_claude_directory_plugin_native_e2e_test.go'
       - 'repotests/agentplugins_codex_directory_inventory_native_test.go'
+      - 'repotests/cli_bundle_install_runtime_e2e_test.go'
       # The only ports.PathPolicy implementation lives here.
       - 'install/integrationctl/adapters/pathpolicy/**'
       - 'install/integrationctl/adapters/dirswap/**'
@@ -82,7 +83,7 @@ jobs:
       - name: Verify scoped ownership, project lifecycle and legacy lock safety
         run: go test -p=2 -count=1 -timeout=12m ./install/integrationctl/agentplugins/domain ./install/integrationctl/agentplugins/adapters/statev2 ./install/integrationctl/agentplugins/adapters/nativeconfig ./install/integrationctl/agentplugins/adapters/legacylock ./install/integrationctl/agentplugins/clients/... ./install/integrationctl/agentplugins/providers ./install/integrationctl/agentplugins/planner ./install/integrationctl/agentplugins/installer ./install/integrationctl/agentplugins/environment ./install/integrationctl/agentplugins/usecase ./cli/internal/agentpluginscli ./cli/cmd/agentplugins -run 'Test(TargetContext|Project|PrepareRejectsCrossEnvironmentContext|StateLockSharesPhysicalLegacyFileLock|RemoveLegacyAbortsReconcileWhenLegacyStateReappears|RemoveLegacyDelegatesThenReconcilesStateV2|LegacyControllerRejectsForeignHomeBeforeLegacyEngine|LegacyControllerAcceptsOriginalUserHome|LegacyRemovalRequiresExplicitAllTargetAndReconcilesV2|MigrateStateIsExplicitPlanFirstAndPathRedacted|MigrateStateExplicitlyMigratesAuthoritativeSchemaTwoThroughFour)'
       - name: Verify critical filesystem and execution boundaries on each OS
-        run: go test -p=2 -count=1 -timeout=5m -v ./plugininstall/... ./install/integrationctl/adapters/dirswap ./install/integrationctl/agentplugins/adapters/processlock ./install/integrationctl/agentplugins/adapters/securityscan ./cli/internal/agentpluginscli/managementstate ./cli/internal/app -run '^(TestPreparedDirectoryPublication|TestInstaller_|TestPublishFileAtomic|TestRetryAfter|TestDownloadRetry|TestLock|TestReadOnlyLock|TestMutationLock|TestScannerBuffer|TestCommandScannerActualProcessOutputBound|TestCommandScannerStreamOverflow|TestObservationSerializedSizeBoundary|TestObservationLegacyOneByteOverflow|TestBaselineObservation|TestBundleReplacement|TestPluginServiceBundleInstall|TestInspectBundleDestination)'
+        run: go test -p=2 -count=1 -timeout=5m -v ./plugininstall/... ./install/integrationctl/adapters/dirswap ./install/integrationctl/agentplugins/adapters/processlock ./install/integrationctl/agentplugins/adapters/securityscan ./cli/internal/agentpluginscli/managementstate ./cli/internal/app -run '^(TestPreparedDirectoryPublication|TestPhysicalProfileRejectsSubstitutedStagingBeforeActivation|TestInstaller_|TestPublishFileAtomic|TestRetryAfter|TestDownloadRetry|TestLock|TestReadOnlyLock|TestMutationLock|TestScannerBuffer|TestCommandScannerActualProcessOutputBound|TestCommandScannerStreamOverflow|TestObservationSerializedSizeBoundary|TestObservationLegacyOneByteOverflow|TestBaselineObservation|TestBundleReplacement|TestPluginServiceBundleInstall|TestInspectBundleDestination)'
       - name: Verify Cursor scoped tool approval and public CLI on each OS
         run: go test -p=2 -count=1 -timeout=3m -v ./install/integrationctl/agentplugins/clients/cursor ./cli/internal/agentpluginscli -run '^TestCursor'
       - name: Verify Devin User installation and original profile authority
@@ -214,13 +215,16 @@ jobs:
       - name: Run install core tests
         run: make test-core
 
-      # The full Required workflow intentionally skips Draft PRs. Keep the two
-      # changed packages omitted from make test-core covered on this exact head.
+      # The full Required workflow intentionally skips Draft PRs. Keep the
+      # affected packages and real bundle CLI runtime flows covered here.
       - name: Run full directory swap, bundle application and standalone installer suites
         run: |
           go test -count=1 -timeout=10m ./install/integrationctl/adapters/dirswap
           go test -count=1 -timeout=10m ./cli/internal/app
           go test -count=1 -timeout=10m ./plugininstall/...
+
+      - name: Verify real bundle CLI install and bootstrap lifecycle
+        run: go test -count=1 -timeout=10m -v ./repotests -run '^TestPluginKitAIBundleInstall'
 
       - name: Verify standalone installer module dependency closure
         working-directory: plugininstall
