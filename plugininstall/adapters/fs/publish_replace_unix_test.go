@@ -149,6 +149,9 @@ func TestVerifyUnixPublicationParentUsesHeldDirectoryIdentity(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			alias := filepath.Join(aliasDir, "install")
+			if err := os.Remove(alias); err != nil && !os.IsNotExist(err) {
+				t.Fatal(err)
+			}
 			if err := os.Symlink(tc.heldTarget, alias); err != nil {
 				t.Fatal(err)
 			}
