@@ -56,12 +56,13 @@ def verify_review(text, project):
     body = compact(text).replace("\\", "/")
     prefix = compact(project.as_posix())
     for skill in SKILLS:
-        check("install" + skill + "→ClaudeCode(" + prefix + "/" in body,
-              "review omitted the selected project binding: " + skill)
+        binding = "install" + skill + "→ClaudeCode(" + prefix + "/.claude/skills/" + skill + ")"
+        check(body.count(binding) == 1,
+              "review omitted or duplicated the exact selected project binding: " + skill)
         check("install" + skill + "→OpenAICodex(" not in body,
               "review includes an unselected foreign target")
-    check("Installationmaytrusttheselectedproject" in body
-          and prefix in body and "Thispreferenceremainsafterremoval." in body,
+    warning = 'Installationmaytrusttheselectedproject"' + prefix + '"inClaudeCode.'
+    check(warning in body and "Thispreferenceremainsafterremoval." in body,
           "review omitted the persistent project trust warning")
 
 

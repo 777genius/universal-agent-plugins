@@ -78,6 +78,11 @@ class WindowsNativeSkillsControls(unittest.TestCase):
         w.verify_review(good, project)
         for bad in (good.replace(r"project\.claude", r"project-other\.claude"),
                     good.replace("This preference remains after removal.", ""),
+                    good.replace(r"skills\docx)", r"skills\unrelated)"),
+                    good.replace(r".claude\skills\docx)", r".claude\other\docx)"),
+                    good.splitlines()[0] + "\n" + good,
+                    good.replace(r'project" in Claude Code.', r'project-other" in Claude Code.'),
+                    good.replace("in Claude Code.", "in OpenAI Codex."),
                     good + r" install docx → OpenAI Codex (C:\fixture\project\.agents\skills\docx)"):
             with self.subTest(text=bad), self.assertRaises(AssertionError):
                 w.verify_review(bad, project)
