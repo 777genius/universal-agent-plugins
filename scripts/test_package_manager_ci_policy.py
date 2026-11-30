@@ -85,7 +85,7 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
         self.assertIn("fail-fast: false", self.body)
 
     def test_ci_full_label_opts_into_real_package_matrix_without_bypassing_draft_default(self):
-        job = re.search(r"(?ms)^  package-manager:\\n(.*?)(?=^  [\\w-]+:|\\Z)", self.body)[1]
+        job = re.search(r"(?ms)^  package-manager:\n(.*?)(?=^  [\w-]+:|\Z)", self.body)[1]
         condition = re.search(r"(?m)^    if: (.+)$", job)[1]
 
         def admitted(*, event="pull_request", action="synchronize", draft=False,
@@ -100,8 +100,8 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
             }
             for key in sorted(values, key=len, reverse=True):
                 expression = expression.replace(key, repr(values[key]))
-            expression = re.sub(r"\\btrue\\b", "True", expression)
-            expression = re.sub(r"\\bfalse\\b", "False", expression)
+            expression = re.sub(r"\btrue\b", "True", expression)
+            expression = re.sub(r"\bfalse\b", "False", expression)
             expression = expression.replace("&&", " and ").replace("||", " or ")
             return eval(expression, {"__builtins__": {},
                                      "contains": lambda items, value: value in items}, {})
@@ -122,6 +122,7 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
         for context, expected in cases:
             with self.subTest(context=context):
                 self.assertIs(admitted(**context), expected)
+
     def test_release_qualification_reuses_workflows_and_fail_closed_profiles(self):
         root = WORKFLOW.parent
         version = (root / "agentplugins-published-version.yml").read_text(encoding="utf-8")
