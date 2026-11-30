@@ -83,6 +83,9 @@ func publishStagedFile(ctx context.Context, stage *stagedFile, dir, name string,
 		destination := ""
 		if stage.committed {
 			destination = stage.committedDestination(name)
+			if destination == "" && resultErr == nil {
+				resultErr = domain.NewError(domain.ExitFS, "published destination could not be verified")
+			}
 		}
 		cleanupErr := stage.close(stage.committed)
 		if stage.committed && (resultErr != nil || cleanupErr != nil) {
