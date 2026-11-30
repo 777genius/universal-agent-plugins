@@ -3,7 +3,6 @@
 package fs
 
 import (
-	"crypto/rand"
 	"errors"
 	"fmt"
 	"os"
@@ -37,7 +36,10 @@ func createStagedFile(dir string) (*stagedFile, error) {
 	}
 
 	for attempt := 0; attempt < 4; attempt++ {
-		stageName := ".plugin-kit-ai-install-" + rand.Text()
+		stageName, err := randomStageName()
+		if err != nil {
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "generate staging name: "+err.Error()), parent.Close())
+		}
 		if err := unix.Mkdirat(parentFD, stageName, 0o700); err != nil {
 			if errors.Is(err, unix.EEXIST) {
 				continue

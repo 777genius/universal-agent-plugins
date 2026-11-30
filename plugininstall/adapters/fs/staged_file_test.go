@@ -2,7 +2,6 @@ package fs
 
 import (
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -41,8 +40,5 @@ func TestVerifyOwnedStageRejectsSubstitutedNameAfterClose(t *testing.T) {
 		if err != nil || string(got) != want {
 			t.Fatalf("bytes at %s: %q %v, want %q", name, got, err, want)
 		}
-	}
-	if filepath.Base(displaced) == "" {
-		t.Fatal("unreachable")
 	}
 }

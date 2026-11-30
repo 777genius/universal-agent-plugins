@@ -1,6 +1,8 @@
 package fs
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"io"
 	"os"
 
@@ -13,6 +15,14 @@ type stagedFile struct {
 	publishFunc   func(string, bool) error
 	cleanupFunc   func(bool) error
 	syncParentFunc func()
+}
+
+func randomStageName() (string, error) {
+	var value [16]byte
+	if _, err := rand.Read(value[:]); err != nil {
+		return "", err
+	}
+	return ".plugin-kit-ai-install-" + hex.EncodeToString(value[:]), nil
 }
 
 func (stage *stagedFile) publish(name string, replace bool) error {

@@ -3,7 +3,6 @@
 package fs
 
 import (
-	"crypto/rand"
 	"errors"
 	"fmt"
 	"os"
@@ -46,7 +45,10 @@ func createStagedFile(dir string) (*stagedFile, error) {
 	}
 
 	for attempt := 0; attempt < 4; attempt++ {
-		name := ".plugin-kit-ai-install-" + rand.Text()
+		name, err := randomStageName()
+		if err != nil {
+			return nil, errors.Join(domain.NewError(domain.ExitFS, "generate staging name: "+err.Error()), windows.CloseHandle(parent))
+		}
 		path := filepath.Join(canonical, name)
 		stageName, err := publicationPathUTF16(path)
 		if err != nil {

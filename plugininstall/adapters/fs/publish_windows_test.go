@@ -4,6 +4,7 @@ package fs
 
 import (
 	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
