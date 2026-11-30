@@ -18,13 +18,23 @@ import (
 type interceptPublisher struct {
 	fs.OS
 	beforePublish func(string) error
+	afterPublish  func(string) error
 }
 
 func (publisher interceptPublisher) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32, replace bool) error {
-	if err := publisher.beforePublish(filepath.Join(dir, name)); err != nil {
+	path := filepath.Join(dir, name)
+	if publisher.beforePublish != nil {
+		if err := publisher.beforePublish(path); err != nil {
+			return err
+		}
+	}
+	if err := publisher.OS.PublishFileAtomic(ctx, dir, name, r, size, perm, replace); err != nil {
 		return err
 	}
-	return publisher.OS.PublishFileAtomic(ctx, dir, name, r, size, perm, replace)
+	if publisher.afterPublish != nil {
+		return publisher.afterPublish(path)
+	}
+	return nil
 }
 
 func publicationTestInstaller(t *testing.T) *Installer {
@@ -89,5 +99,32 @@ func TestInstaller_PublicationRejectsLateCreatorWithoutForce(t *testing.T) {
 	body, err := os.ReadFile(dest)
 	if err != nil || string(body) != "foreign" {
 		t.Fatalf("concurrent creator lost: %q %v", body, err)
+	}
+}
+
+func TestInstaller_CommittedCleanupRetainsResult(t *testing.T) {
+	dir := t.TempDir()
+	dest := filepath.Join(dir, "plug")
+	if err := os.WriteFile(dest, []byte("old"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	injected := errors.New("cleanup failed after publication")
+	inst := publicationTestInstaller(t)
+	inst.FS = interceptPublisher{afterPublish: func(path string) error {
+		return &domain.CommittedPublicationError{Destination: path, Cause: injected}
+	}}
+	result, err := inst.Run(context.Background(), Input{
+		Owner: "o", Repo: "r", Tag: "v1", InstallDir: dir, OutputName: "plug", Force: true, Target: testTarget(),
+	})
+	var committed *domain.CommittedPublicationError
+	if !errors.As(err, &committed) || !errors.Is(err, injected) {
+		t.Fatalf("expected committed outcome, got %v", err)
+	}
+	if result.ResolvedInstallPath != dest || !result.Overwrote || result.ReleaseRef != "v1" {
+		t.Fatalf("committed result discarded: %+v", result)
+	}
+	body, err := os.ReadFile(dest)
+	if err != nil || string(body) != "verified-new" {
+		t.Fatalf("committed executable: %q %v", body, err)
 	}
 }

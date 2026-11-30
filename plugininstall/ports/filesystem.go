@@ -23,6 +23,8 @@ type FileSystem interface {
 // InstallPublisher expresses the final publication policy. A false replace flag
 // must atomically refuse any existing destination, including a concurrent creator.
 // A true flag must retain the previous file until successful publication.
+// A domain.CommittedPublicationError means publication succeeded but cleanup
+// did not; callers must retain the committed result and report the residue.
 type InstallPublisher interface {
 	PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32, replace bool) error
 }

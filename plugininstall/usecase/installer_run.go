@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
@@ -44,8 +45,10 @@ func (in *Installer) runInstall(ctx context.Context, input Input) (Result, error
 	if err != nil {
 		return Result{}, err
 	}
-	if err := in.writeInstalledBinary(ctx, req, dest, payload.binData); err != nil {
-		return Result{}, err
+	writeErr := in.writeInstalledBinary(ctx, req, dest, payload.binData)
+	var committed *domain.CommittedPublicationError
+	if writeErr != nil && !errors.As(writeErr, &committed) {
+		return Result{}, writeErr
 	}
 	return Result{
 		ResolvedInstallPath: dest.destPath,
@@ -57,7 +60,7 @@ func (in *Installer) runInstall(ctx context.Context, input Input) (Result, error
 		TargetGOARCH:        req.input.Target.GOARCH,
 		Overwrote:           dest.overwrote,
 		PayloadKind:         payload.payloadKind,
-	}, nil
+	}, writeErr
 }
 
 func (in *Installer) resolveRelease(ctx context.Context, req installRequest) (*domain.Release, error) {

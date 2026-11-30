@@ -77,7 +77,15 @@ func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, 
 	}
 	published := false
 	defer func() {
-		resultErr = errors.Join(resultErr, stage.close(published))
+		cleanupErr := stage.close(published)
+		if cleanupErr == nil {
+			return
+		}
+		if published {
+			resultErr = &domain.CommittedPublicationError{Destination: filepath.Join(dir, name), Cause: cleanupErr}
+			return
+		}
+		resultErr = errors.Join(resultErr, cleanupErr)
 	}()
 	if err := writeStagedFile(stage.file, r, size, perm); err != nil {
 		return err
