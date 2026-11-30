@@ -110,7 +110,7 @@ func publishStagedFile(ctx context.Context, stage *stagedFile, dir, name string,
 	if stage.committed {
 		if syncErr := stage.syncParent(); syncErr != nil {
 			publishErr = errors.Join(publishErr, domain.NewError(domain.ExitFS,
-				"sync install directory after publication: "+syncErr.Error()))
+				"sync install directory after publication"), syncErr)
 		}
 	}
 	if publishErr != nil {
