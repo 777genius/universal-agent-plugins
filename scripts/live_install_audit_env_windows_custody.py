@@ -88,6 +88,41 @@ class WindowsFirebaseBudgetContracts(unittest.TestCase):
 
 @unittest.skipUnless(sys.platform == "win32", "owned file capture requires Windows jobs")
 class WindowsOwnedFileCaptureContracts(unittest.TestCase):
+    def test_copilot_repeat_log_private_windows_case(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            case = Path(temporary).resolve() / "case"
+            audit.CLAUDE_RETIREMENT_AUDIT["_WINDOWS"]["fresh_case"](case)
+            home = case / "home"
+            logs = home / ".copilot" / "logs"
+            logs.mkdir(parents=True)
+            foreign = logs / "foreign.log"
+            foreign.write_bytes(b"unchanged")
+            roots = [home / ".copilot"]
+            before = audit.snapshot(roots)
+            def admits():
+                return audit.copilot_skill_repeat_log_only(before, audit.snapshot(roots), home, case)
+            first, second, third = [logs / f"process-{index}-456.log" for index in (123, 789, 222)]
+            first.write_bytes(b"")
+            self.assertIn(r".copilot/logs\process-123-456.log", audit.snapshot(roots))
+            self.assertTrue(admits())
+            second.write_bytes(b"")
+            self.assertTrue(admits())
+            third.write_bytes(b"")
+            self.assertFalse(admits())
+            third.unlink()
+            first.write_bytes(b"changed")
+            self.assertFalse(admits())
+            first.write_bytes(b"")
+            foreign.write_bytes(b"changed")
+            self.assertFalse(admits())
+            foreign.write_bytes(b"unchanged")
+            link = case / "second-name"
+            os.link(first, link)
+            self.assertFalse(admits())
+            link.unlink()
+            self.assertTrue(admits())
+
     def test_native_snapshot_reads_filename_execute_shims_and_readonly_files(self):
         import stat
         audit = load_audit()

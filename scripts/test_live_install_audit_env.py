@@ -111,6 +111,20 @@ class IsolatedClientEnvironmentTest(
             with self.subTest(mutated=mutated):
                 self.assertFalse(audit.copilot_skill_success_response(mutated, "agentplugins remove"))
 
+    def test_copilot_skill_repeat_snapshot_keys(self):
+        name = load_audit().copilot_repeat_log_name
+        self.assertEqual(name(".copilot/logs/process-123-456.log", False), "process-123-456.log")
+        self.assertEqual(name(r".copilot/logs\process-123-456.log", True), "process-123-456.log")
+        for key, windows in (
+                (r".copilot/logs\process-123-456.log", False),
+                (".copilot/logs/process-123-456.log", True),
+                (r".copilot/logs\..\process-123-456.log", True),
+                (r".copilot/logs\nested\process-123-456.log", True),
+                (".copilot/logs/process-123-456.log:stream", False),
+                (".copilot/logs/process-123-456.log/child", False)):
+            self.assertIsNone(name(key, windows), key)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX owner/mode control")
     def test_copilot_skill_repeat_only_owns_empty_new_process_logs(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:

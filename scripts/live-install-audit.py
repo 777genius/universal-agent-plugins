@@ -835,6 +835,15 @@ def check_copilot_snapshot_unchanged(home, case_root, before, after, stage, log_
             failure.copilot_snapshot_delta = {"diagnostic_error": type(error).__name__}
         raise failure
 
+def copilot_repeat_log_name(relative, windows):
+    """Match exactly the native snapshot key for this host, not normalized aliases."""
+    prefix = ".copilot/logs" + ("\\" if windows else "/")
+    if not isinstance(relative, str) or not relative.startswith(prefix):
+        return None
+    name = relative[len(prefix):]
+    return name if re.fullmatch(r"process-[0-9]+-[0-9]+\.log", name) else None
+
+
 def copilot_skill_repeat_log_only(before, after, home, case_root):
     """Admit only empty, new, owned process logs from the Copilot Skills repeat probe.
 
@@ -843,12 +852,24 @@ def copilot_skill_repeat_log_only(before, after, home, case_root):
     """
     if not isinstance(before, dict) or not isinstance(after, dict):
         return False
-    if any(after.get(key) != value for key, value in before.items()):
+    if any(key not in after or after[key] != value for key, value in before.items()):
         return False
     created = set(after) - set(before)
     if not 1 <= len(created) <= 2:
         return False
+    windows = os.name == "nt"
+    empty = hashlib.sha256(b"").hexdigest()
+    paths = []
+    for relative in created:
+        name = copilot_repeat_log_name(relative, windows)
+        if name is None or after[relative] != empty:
+            return False
+        paths.append(home / ".copilot" / "logs" / name)
     try:
+        if windows:
+            backend = CLAUDE_RETIREMENT_AUDIT["_WINDOWS"]
+            return (backend is not None and home.parent == case_root
+                    and backend["verify_empty_private_logs"](case_root, home, paths))
         home_info = home.lstat()
         for folder in (home / ".copilot", home / ".copilot" / "logs"):
             info = folder.lstat()
@@ -856,21 +877,16 @@ def copilot_skill_repeat_log_only(before, after, home, case_root):
                     or stat.S_IMODE(info.st_mode) & 0o022
                     or not path_inside_case(folder, case_root)):
                 return False
-        for relative in created:
-            if re.fullmatch(r"\.copilot/logs/process-[0-9]+-[0-9]+\.log", relative) is None:
-                return False
-            path = home / relative
+        for path in paths:
             info = path.lstat()
             if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
                     or info.st_uid != home_info.st_uid or info.st_size != 0
                     or stat.S_IMODE(info.st_mode) & 0o022
-                    or after[relative] != hashlib.sha256(b"").hexdigest()
                     or not path_inside_case(path, case_root)):
                 return False
     except (OSError, ValueError):
         return False
     return True
-
 
 def exact_native_identity(text, identity):
     """Recognize an identity token in native data, never a URL substring."""
@@ -2845,10 +2861,11 @@ def historical_plugin_lock_files_absent(user_root, project_root):
 
 
 def kimi_log_evidence_eligible(target, kind, platform, version):
-    """Only pinned native Kimi Skills versions may enter strict log-append proof."""
-    return (target == "kimi" and kind == "skill" and platform == "linux"
+    """Only observed pinned native Kimi Skills may enter strict log-append proof."""
+    return (target == "kimi" and kind == "skill"
             and isinstance(version, dict) and version.get("status") == "reported"
-            and version.get("value") in ("2.3.2", "2.5.2")
+            and ((platform == "linux" and version.get("value") in ("2.3.2", "2.5.2"))
+                 or (platform == "darwin" and version.get("value") == "2.3.2"))
             and type(version.get("exit_code")) is int and version["exit_code"] == 0)
 
 
@@ -3706,7 +3723,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     canonical_runroot = runroot.resolve(strict=True)
     if case_root.is_symlink():
         raise ValueError("audit case root is redirected")
-    if target == "claude" and kind == "skill" and sys.platform == "win32":
+    if kind == "skill" and sys.platform == "win32" and (
+            target == "claude" or (target == "copilot" and os.name == "nt")):
         CLAUDE_RETIREMENT_AUDIT["_WINDOWS"]["fresh_case"](case_root)
     else:
         case_root.mkdir(mode=0o700 if windsurf_global_case or grok_pretrusted or pi_qoder_installation_case else 0o777, exist_ok=True)
