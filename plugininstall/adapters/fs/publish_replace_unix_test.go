@@ -185,3 +185,75 @@ func TestVerifyUnixPublicationParentUsesHeldDirectoryIdentity(t *testing.T) {
 		})
 	}
 }
+
+
+type symlinkRebindingReader struct {
+	link    string
+	target  string
+	source  *strings.Reader
+	rebound bool
+}
+
+func (reader *symlinkRebindingReader) Read(buffer []byte) (int, error) {
+	if !reader.rebound {
+		reader.rebound = true
+		if err := os.Remove(reader.link); err != nil {
+			return 0, err
+		}
+		if err := os.Symlink(reader.target, reader.link); err != nil {
+			return 0, err
+		}
+	}
+	return reader.source.Read(buffer)
+}
+
+func TestPublishFileAtomicUsesOpenedDirectoryAfterRequestedSymlinkRebind(t *testing.T) {
+	root := t.TempDir()
+	first := filepath.Join(root, "first")
+	second := filepath.Join(root, "second")
+	for _, directory := range []string{first, second} {
+		if err := os.Mkdir(directory, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	link := filepath.Join(root, "install")
+	if err := os.Symlink(first, link); err != nil {
+		t.Fatal(err)
+	}
+	reader := &symlinkRebindingReader{link: link, target: second, source: strings.NewReader("new")}
+	if err := (OS{}).PublishFileAtomic(context.Background(), link, "plugin", reader, 3, 0o755, false); err != nil {
+		t.Fatalf("publish through the originally opened directory: %v", err)
+	}
+	got, err := os.ReadFile(filepath.Join(first, "plugin"))
+	if err != nil || string(got) != "new" {
+		t.Fatalf("publication did not remain bound to the opened directory: %q %v", got, err)
+	}
+	if _, err := os.Lstat(filepath.Join(second, "plugin")); !os.IsNotExist(err) {
+		t.Fatalf("publication followed the rebound request symlink: %v", err)
+	}
+}
+
+func TestUnixDirectoryChainDetectsReplacedAncestor(t *testing.T) {
+	root := t.TempDir()
+	ancestor := filepath.Join(root, "ancestor")
+	install := filepath.Join(ancestor, "install")
+	if err := os.MkdirAll(install, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	chain, err := openUnixDirectoryChain(install)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer chain.Close()
+
+	moved := filepath.Join(root, "moved")
+	if err := os.Rename(ancestor, moved); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(install, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyUnixPublicationParent(chain); err == nil {
+		t.Fatal("publication parent verification accepted a replaced ancestor")
+	}
+}
