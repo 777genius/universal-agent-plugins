@@ -28,7 +28,7 @@ func createPrivateStagedHandle(parent windows.Handle, name string) (windows.Hand
 	var handle windows.Handle
 	var status windows.IO_STATUS_BLOCK
 	err = windows.NtCreateFile(&handle, windows.FILE_GENERIC_READ|windows.FILE_GENERIC_WRITE|windows.DELETE|windows.SYNCHRONIZE,
-		&attributes, &status, nil, windows.FILE_ATTRIBUTE_TEMPORARY, windows.FILE_SHARE_READ,
+		&attributes, &status, nil, windows.FILE_ATTRIBUTE_NORMAL, windows.FILE_SHARE_READ,
 		windows.FILE_CREATE, windows.FILE_NON_DIRECTORY_FILE|windows.FILE_OPEN_REPARSE_POINT|windows.FILE_SYNCHRONOUS_IO_NONALERT, 0, 0)
 	return handle, err
 }

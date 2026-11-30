@@ -115,3 +115,21 @@ func TestPublishFileAtomicWindowsCancelledReadOnlyStageIsRemoved(t *testing.T) {
 		t.Fatalf("cancelled read-only stage was retained: %v %v", entries, err)
 	}
 }
+
+func TestPublishFileAtomicWindowsPublishedFileNotTemporary(t *testing.T) {
+	dir := t.TempDir()
+	if err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, false); err != nil {
+		t.Fatal(err)
+	}
+	name, err := syscall.UTF16PtrFromString(filepath.Join(dir, "plugin.exe"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	attributes, err := windows.GetFileAttributes(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if attributes&windows.FILE_ATTRIBUTE_TEMPORARY != 0 {
+		t.Fatal("published executable retains temporary file attribute")
+	}
+}

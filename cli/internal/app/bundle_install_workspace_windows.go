@@ -19,20 +19,27 @@ import (
 // staged tree between its digest check and handle-bound publication.
 // The display path is not used for creation: resolve the leaf against the
 // retained root, even if an ancestor has moved.
-func createBundleStageDirectory(root *os.Root, name, _ string) error {
+func createBundleStageDirectory(root *os.Root, name, path string) (*os.File, error) {
 	if name == "" || name == "." || name == ".." || filepath.Base(name) != name || strings.ContainsAny(name, "/\\:") {
-		return fmt.Errorf("bundle staging name must be a single path component")
+		return nil, fmt.Errorf("bundle staging name must be a single path component")
 	}
 	descriptor, err := privateBundleStageDescriptor()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	parent, err := root.Open(".")
 	if err != nil {
-		return fmt.Errorf("open held bundle staging parent: %w", err)
+		return nil, fmt.Errorf("open held bundle staging parent: %w", err)
 	}
-	createErr := createPrivateBundleDirectory(windows.Handle(parent.Fd()), name, descriptor)
-	return errors.Join(createErr, parent.Close())
+	handle, createErr := createPrivateBundleDirectory(windows.Handle(parent.Fd()), name, descriptor)
+	closeErr := parent.Close()
+	if createErr != nil {
+		return nil, errors.Join(createErr, closeErr)
+	}
+	if closeErr != nil {
+		return nil, errors.Join(closeErr, windows.CloseHandle(handle))
+	}
+	return os.NewFile(uintptr(handle), path), nil
 }
 
 func privateBundleStageDescriptor() (*windows.SECURITY_DESCRIPTOR, error) {
@@ -57,10 +64,10 @@ func privateBundleStageDescriptor() (*windows.SECURITY_DESCRIPTOR, error) {
 	return descriptor, nil
 }
 
-func createPrivateBundleDirectory(parent windows.Handle, name string, descriptor *windows.SECURITY_DESCRIPTOR) error {
+func createPrivateBundleDirectory(parent windows.Handle, name string, descriptor *windows.SECURITY_DESCRIPTOR) (windows.Handle, error) {
 	leaf, err := windows.NewNTUnicodeString(name)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	attributes := windows.OBJECT_ATTRIBUTES{
 		Length:             uint32(unsafe.Sizeof(windows.OBJECT_ATTRIBUTES{})),
@@ -71,11 +78,13 @@ func createPrivateBundleDirectory(parent windows.Handle, name string, descriptor
 	}
 	var handle windows.Handle
 	var status windows.IO_STATUS_BLOCK
-	err = windows.NtCreateFile(&handle, windows.FILE_GENERIC_READ, &attributes, &status, nil,
-		windows.FILE_ATTRIBUTE_NORMAL, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
-		windows.FILE_CREATE, windows.FILE_DIRECTORY_FILE|windows.FILE_OPEN_REPARSE_POINT, 0, 0)
+	// Deny delete sharing from the creation itself, including deletion
+	// authorized by a shared parent's FILE_DELETE_CHILD permission.
+	err = windows.NtCreateFile(&handle, windows.FILE_READ_ATTRIBUTES|windows.SYNCHRONIZE, &attributes, &status, nil,
+		windows.FILE_ATTRIBUTE_NORMAL, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE,
+		windows.FILE_CREATE, windows.FILE_DIRECTORY_FILE|windows.FILE_OPEN_REPARSE_POINT|windows.FILE_SYNCHRONOUS_IO_NONALERT, 0, 0)
 	if err != nil {
-		return fmt.Errorf("create private bundle staging directory: %w", err)
+		return 0, fmt.Errorf("create private bundle staging directory: %w", err)
 	}
-	return windows.CloseHandle(handle)
+	return handle, nil
 }

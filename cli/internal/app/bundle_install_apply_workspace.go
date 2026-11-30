@@ -14,6 +14,7 @@ import (
 // Keep the parent rooted across extraction, publication and cleanup.
 type bundleInstallWorkspace struct {
 	root             *os.Root
+	creation         *os.File
 	path, dest, name string
 	parent, identity os.FileInfo
 }
@@ -48,13 +49,17 @@ func (stage *bundleInstallWorkspace) prepare() error {
 	if err != nil {
 		return err
 	}
-	if err := createBundleStageDirectory(stage.root, stage.name, stage.path); err != nil {
+	stage.creation, err = createBundleStageDirectory(stage.root, stage.name, stage.path)
+	if err != nil {
 		return err
 	}
-	stage.identity, err = bundleRootIdentity(stage.root, stage.name)
+	stage.identity, err = stage.creation.Stat()
 	if err != nil {
 		// No captured ownership: never delete a potentially substituted tree.
 		return fmt.Errorf("bundle staging identity unavailable at %q: %w", stage.path, err)
+	}
+	if !stage.identity.IsDir() || stage.identity.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("bundle staging creation did not yield a real directory")
 	}
 	if err := stage.verify(); err != nil {
 		return errors.Join(err, stage.reportRetainedStage())
@@ -123,7 +128,19 @@ func (stage *bundleInstallWorkspace) close(cleanup bool) error {
 	if cleanup {
 		err = stage.reportRetainedStage()
 	}
-	return errors.Join(err, stage.root.Close())
+	return errors.Join(err, stage.releaseCreationHandle(), stage.root.Close())
+}
+
+// Keep the creation handle until a verified extraction root takes custody.
+// On Windows both handles deny delete sharing; close the creation handle
+// only after the extraction root is held, never between creation and capture.
+func (stage *bundleInstallWorkspace) releaseCreationHandle() error {
+	if stage.creation == nil {
+		return nil
+	}
+	file := stage.creation
+	stage.creation = nil
+	return file.Close()
 }
 
 // Open the child relative to the held parent and verify the original identity.
@@ -142,6 +159,9 @@ func (stage *bundleInstallWorkspace) openExtractionRoot() (*os.Root, error) {
 	}
 	if !os.SameFile(stage.identity, current) {
 		return nil, errors.Join(fmt.Errorf("bundle staging identity changed before extraction"), root.Close())
+	}
+	if err := stage.releaseCreationHandle(); err != nil {
+		return nil, errors.Join(err, root.Close())
 	}
 	return root, nil
 }

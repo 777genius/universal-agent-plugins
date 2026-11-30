@@ -13,13 +13,16 @@ import (
 // In a sticky shared parent, the sticky bit protects our owned entry; a
 // writable non-sticky parent cannot provide the source-name custody needed
 // for an atomic directory publication.
-func createBundleStageDirectory(root *os.Root, name, path string) error {
+func createBundleStageDirectory(root *os.Root, name, _ string) (*os.File, error) {
 	parent, err := root.Stat(".")
 	if err != nil {
-		return fmt.Errorf("inspect bundle staging parent: %w", err)
+		return nil, fmt.Errorf("inspect bundle staging parent: %w", err)
 	}
 	if err := dirswap.ValidatePreparedDirectoryParent(parent); err != nil {
-		return err
+		return nil, err
 	}
-	return root.Mkdir(name, 0o700)
+	if err := root.Mkdir(name, 0o700); err != nil {
+		return nil, err
+	}
+	return root.Open(name)
 }
