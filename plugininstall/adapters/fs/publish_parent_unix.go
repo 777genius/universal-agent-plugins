@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 	"syscall"
 
 	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
@@ -35,80 +37,128 @@ func validateUnixParentMode(mode os.FileMode, owner, user int64) error {
 	return nil
 }
 
-// validateUnixDirectoryStat applies the ownership/mode policy to a directory
-// reached from an already-open handle. It never resolves a caller-controlled
-// pathname.
-func validateUnixDirectoryStat(stat *unix.Stat_t) error {
-	if stat.Mode&unix.S_IFMT != unix.S_IFDIR {
-		return domain.NewError(domain.ExitFS, "install directory ancestor is not a directory")
-	}
-	mode := os.FileMode(stat.Mode & 0o777)
-	mode |= os.ModeDir
-	if stat.Mode&0o1000 != 0 {
-		mode |= os.ModeSticky
-	}
-	return validateUnixParentMode(mode, int64(stat.Uid), int64(os.Geteuid()))
+// unixDirectoryChain retains every directory handle from / to the publication
+// parent. Verification is relative to those handles; it never re-resolves the
+// caller's mutable path or follows a substituted ancestor.
+type unixDirectoryChain struct {
+	handles []*os.File
+	names   []string
 }
 
-// validateUnixDirectoryAncestors walks from the held install-directory handle
-// to the filesystem root using openat(".."). Every checked ancestor therefore
-// belongs to the same directory object used for staging and publication.
-// Foreign UIDs cannot rename the held directory after this check: each parent
-// is owned by the current UID/root, and writable shared parents must be sticky.
-func validateUnixDirectoryAncestors(heldFD int) error {
-	const maxDirectoryDepth = 1024
-	flags := unix.O_RDONLY | unix.O_DIRECTORY | unix.O_CLOEXEC | unix.O_NOFOLLOW
-	currentFD, err := unix.Openat(heldFD, ".", flags, 0)
-	if err != nil {
-		return domain.NewError(domain.ExitFS, "open held install directory for ancestry check: "+err.Error())
+func (chain *unixDirectoryChain) directory() *os.File {
+	if chain == nil || len(chain.handles) == 0 {
+		return nil
 	}
-	defer func() {
-		if currentFD >= 0 {
-			_ = unix.Close(currentFD)
-		}
-	}()
+	return chain.handles[len(chain.handles)-1]
+}
 
-	for depth := 0; depth < maxDirectoryDepth; depth++ {
-		var current unix.Stat_t
-		if err := unix.Fstat(currentFD, &current); err != nil {
-			return domain.NewError(domain.ExitFS, "inspect held install directory ancestor: "+err.Error())
+func (chain *unixDirectoryChain) Close() error {
+	if chain == nil {
+		return nil
+	}
+	var result error
+	for i := len(chain.handles) - 1; i >= 0; i-- {
+		if chain.handles[i] != nil {
+			result = errors.Join(result, chain.handles[i].Close())
 		}
-		if err := validateUnixDirectoryStat(&current); err != nil {
-			return fmt.Errorf("install directory ancestor: %w", err)
-		}
+	}
+	chain.handles = nil
+	chain.names = nil
+	return result
+}
 
-		parentFD, err := unix.Openat(currentFD, "..", flags, 0)
+func openUnixDirectoryChain(path string) (*unixDirectoryChain, error) {
+	absolute, err := filepath.Abs(path)
+	if err != nil {
+		return nil, domain.NewError(domain.ExitFS, "resolve install directory: "+err.Error())
+	}
+	absolute = filepath.Clean(absolute)
+	if !filepath.IsAbs(absolute) {
+		return nil, domain.NewError(domain.ExitFS, "install directory must be absolute")
+	}
+	rootFD, err := unix.Open(string(filepath.Separator),
+		unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, domain.NewError(domain.ExitFS, "open install directory root: "+err.Error())
+	}
+	root := os.NewFile(uintptr(rootFD), string(filepath.Separator))
+	if root == nil {
+		_ = unix.Close(rootFD)
+		return nil, domain.NewError(domain.ExitFS, "open install directory root: invalid handle")
+	}
+	chain := &unixDirectoryChain{handles: []*os.File{root}}
+	relative := strings.TrimPrefix(absolute, string(filepath.Separator))
+	if relative != "" {
+		components := strings.Split(relative, string(filepath.Separator))
+		currentPath := string(filepath.Separator)
+		for i, name := range components {
+			if name == "" || name == "." || name == ".." {
+				return nil, errors.Join(domain.NewError(domain.ExitFS, "install directory contains an invalid path component"), chain.Close())
+			}
+			parent := chain.directory()
+			parentInfo, err := parent.Stat()
+			if err != nil {
+				return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect install directory ancestor: "+err.Error()), chain.Close())
+			}
+			if err := validateUnixStagingParent(parentInfo); err != nil {
+				return nil, errors.Join(fmt.Errorf("install directory ancestor %q: %w", currentPath, err), chain.Close())
+			}
+			childFD, err := unix.Openat(int(parent.Fd()), name,
+				unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+			if err != nil {
+				return nil, errors.Join(domain.NewError(domain.ExitFS, "open install directory component: "+err.Error()), chain.Close())
+			}
+			child := os.NewFile(uintptr(childFD), filepath.Join(currentPath, name))
+			childInfo, err := child.Stat()
+			if err != nil {
+				return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect install directory component: "+err.Error()), child.Close(), chain.Close())
+			}
+			label := "install directory ancestor"
+			if i == len(components)-1 {
+				label = "install directory"
+			}
+			if err := validateUnixStagingParent(childInfo); err != nil {
+				return nil, errors.Join(fmt.Errorf("%s %q: %w", label, child.Name(), err), child.Close(), chain.Close())
+			}
+			if !sameUnixInode(int(child.Fd()), int(parent.Fd()), name) {
+				return nil, errors.Join(domain.NewError(domain.ExitFS, "install directory ancestor identity changed"), child.Close(), chain.Close())
+			}
+			chain.handles = append(chain.handles, child)
+			chain.names = append(chain.names, name)
+			currentPath = filepath.Join(currentPath, name)
+		}
+	}
+	if err := chain.verify(); err != nil {
+		return nil, errors.Join(err, chain.Close())
+	}
+	return chain, nil
+}
+
+func (chain *unixDirectoryChain) verify() error {
+	if chain == nil || len(chain.handles) == 0 || len(chain.names)+1 != len(chain.handles) {
+		return domain.NewError(domain.ExitFS, "install directory handle chain is unavailable")
+	}
+	for i, handle := range chain.handles {
+		info, err := handle.Stat()
 		if err != nil {
-			return domain.NewError(domain.ExitFS, "open install directory ancestor: "+err.Error())
+			return domain.NewError(domain.ExitFS, "inspect held install directory: "+err.Error())
 		}
-		var parent unix.Stat_t
-		if err := unix.Fstat(parentFD, &parent); err != nil {
-			_ = unix.Close(parentFD)
-			return domain.NewError(domain.ExitFS, "inspect install directory ancestor: "+err.Error())
+		label := "install directory ancestor"
+		if i == len(chain.handles)-1 {
+			label = "install directory"
 		}
-		if parent.Dev == current.Dev && parent.Ino == current.Ino {
-			_ = unix.Close(parentFD)
-			return nil
+		if err := validateUnixStagingParent(info); err != nil {
+			return fmt.Errorf("%s %q: %w", label, handle.Name(), err)
 		}
-
-		_ = unix.Close(currentFD)
-		currentFD = parentFD
+		if i > 0 && !sameUnixInode(int(handle.Fd()), int(chain.handles[i-1].Fd()), chain.names[i-1]) {
+			return domain.NewError(domain.ExitFS, "install directory ancestor identity changed")
+		}
 	}
-	return domain.NewError(domain.ExitFS, "install directory ancestor chain exceeds safe depth")
+	return nil
 }
 
-func verifyUnixPublicationParent(held *os.File) error {
-	if held == nil {
-		return domain.NewError(domain.ExitFS, "held install directory is unavailable")
-	}
-	info, err := held.Stat()
-	if err != nil {
-		return domain.NewError(domain.ExitFS, "inspect held install directory: "+err.Error())
-	}
-	if err := validateUnixStagingParent(info); err != nil {
-		return err
-	}
-	return validateUnixDirectoryAncestors(int(held.Fd()))
+func verifyUnixPublicationParent(chain *unixDirectoryChain) error {
+	return chain.verify()
 }
 
 func publishUnixPayload(stageFD, parentFD int, name string, replace bool) error {
