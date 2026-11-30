@@ -349,8 +349,11 @@ def verified_decline(raw):
     # emitting a newline; ANSI stripping leaves that physical boundary intact.
     check(sum(line.strip() == canceled for line in text.splitlines()) == 1,
           "terminal did not explicitly decline installation")
-    for marker in (CONFIRMED, "Skills installation succeeded", "Skills installation verified."):
+    for marker in (CONFIRMED, "Installing selected Skills", "Skills installation succeeded",
+                   "Skills installation verified."):
         check(marker not in text, "declined review reported installation: " + marker)
+    check(re.search(r"(?m)^\s*(Claude Code|OpenAI Codex)\s+[·●✓!×]\s+[0-2]/2\s+[^\r\n]+", text) is None,
+          "declined review reported installation progress")
 
 
 def preserve(session, report, root, evidence, *, closed, name="skills"):

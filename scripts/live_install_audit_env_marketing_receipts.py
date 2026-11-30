@@ -371,7 +371,8 @@ class MarketingReceiptContracts:
                 original_bytes = lock_file.read_bytes()
                 invoked, checked = [], []
 
-                def refuse(command, *_):
+                def refuse(command, command_env, *_):
+                    self.assertEqual(command_env["AGENTPLUGINS_HOME"], str(data))
                     expected = ["agentplugins", "install", "--locked", "--yes", "--scope", scope]
                     if scope == "project":
                         expected.extend(["--project-root", str(project)])

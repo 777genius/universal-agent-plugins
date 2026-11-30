@@ -601,10 +601,11 @@ class ClaudeWindowsCacheRetirementContracts(unittest.TestCase):
                         target = payload if mutation == "file-stream" else moved
                         Path(str(target) + ":unowned").write_bytes(b"foreign stream")
                     elif mutation == "late-stream":
+                        late_writes = []
                         original = subject.snapshotter
                         def change(roots):
                             result = original(roots)
-                            Path(str(payload) + ":late").write_bytes(b"late")
+                            late_writes.append(Path(str(payload) + ":late").write_bytes(b"late"))
                             return result
                         subject.snapshotter = change
                     else:
@@ -613,8 +614,11 @@ class ClaudeWindowsCacheRetirementContracts(unittest.TestCase):
                                   "file-dacl": payload}[mutation]
                         self.change_dacl(subject, target, mutation != "file-dacl")
                     proof = subject.finish(self.residuals(audit, f), f["cleanup"])
+                    if mutation == "late-stream":
+                        self.assertEqual(late_writes, [4], "late stream write must complete")
                     self.assertEqual(proof["status"], "unresolved-cache-retirement")
                     self.assertEqual(subject.windows.nodes, {})
+                    self.assertEqual(subject.windows.native.parents, {})
 
     def test_complete_volume_and_128_bit_identity_are_independent_authorities(self):
         audit = load_audit()

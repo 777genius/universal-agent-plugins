@@ -634,7 +634,11 @@ class CopilotWholeProjectSkillAuditContracts(unittest.TestCase):
                 if fault == "exit": record["exit"] = 7
                 elif fault == "timeout": record.update(exit=None, error="timeout")
                 return record, stdout, stderr
-            with patch.object(audit, "call", side_effect=call), patch.object(audit, "COPILOT_CATALOG_PROBE", side_effect=probe, create=True), patch.dict(audit.AGENT_BINARIES, {"copilot": "/inert/copilot"}):
+            # The call seam is synthetic; bind a disposable existing file to
+            # the same prerequisite the real audit checks, independent of host PATH.
+            fake_git = root / "fixture-git"
+            fake_git.write_bytes(b"inert Git call fixture")
+            with patch.object(audit, "GIT_EXECUTABLE", str(fake_git)), patch.object(audit, "call", side_effect=call), patch.object(audit, "COPILOT_CATALOG_PROBE", side_effect=probe, create=True), patch.dict(audit.AGENT_BINARIES, {"copilot": "/inert/copilot"}):
                 row = audit.do_case("/inert/uap", "copilot", "skill", item, 0, root, {})
             return row, calls, probes
 
@@ -710,11 +714,13 @@ class CopilotWholeProjectSkillAuditContracts(unittest.TestCase):
         self.assertTrue(self.late_mutation_written)
 
     def test_copilot_skill_git_prerequisite_refuses_existing_or_failed_init(self):
-        for fault in ("git-preexisting", "git-failure"):
+        for fault, reason, calls in (
+                ("git-preexisting", "disposable project Git metadata must be initially absent", []),
+                ("git-failure", "genuine isolated project Git init failed", ["git-init"])):
             with self.subTest(fault=fault):
-                with self.assertRaises(RuntimeError):
+                with self.assertRaisesRegex(RuntimeError, reason):
                     self.exercise(fault=fault)
-                self.assertNotIn("add", self.last_calls)
+                self.assertEqual(self.last_calls, calls)
                 self.assertFalse(self.last_probes)
 
     def test_whole_skill_noop_receipts_and_ancestor_identity_remain_strict(self):

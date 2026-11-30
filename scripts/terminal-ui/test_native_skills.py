@@ -333,7 +333,10 @@ class NativeSkillsScreenControls(unittest.TestCase):
         n.verified_decline(redraw + good)
         for bad in (b"", good + good, redraw + good + redraw + good, b"Not " + good,
                     good + ACKNOWLEDGED, good + VERIFIED,
-                    good + b"Skills installation succeeded\n"):
+                    good + b"Skills installation succeeded\n",
+                    b"Installing selected Skills\r\n" + good,
+                    "Claude Code ● 0/2 preparing\r\n".encode() + good,
+                    good + "OpenAI Codex ✓ 2/2 installed\r\n".encode()):
             with self.subTest(transcript=bad), self.assertRaises(AssertionError):
                 n.verified_decline(bad)
 
