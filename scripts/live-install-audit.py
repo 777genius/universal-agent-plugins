@@ -4081,8 +4081,15 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     file_capture = (sys.platform == "win32" and kind == "plugin" and item == "firebase")
     capture_option = {"capture_files": True} if file_capture else {}
     if pi_skills is not None:
+        pi_api = globals()
+        if pi_skills == "clean-native" and pi_qoder_installation is not None:
+            # The installation observer brackets the original real native RPC.
+            # The existing Pi observer still validates its complete response.
+            def pi_catalog_probe(*args, **kwargs):
+                return pi_qoder_installation.native_catalog_probe(COPILOT_CATALOG_PROBE, *args, **kwargs)
+            pi_api = {**pi_api, "COPILOT_CATALOG_PROBE": pi_catalog_probe}
         pi_skill_audit = pi_project_skill_audit()["PiProjectSkillAudit"](
-            home, project, data, item, globals(), audits, pi_skills, env, client_version, cli, audited_call)
+            home, project, data, item, pi_api, audits, pi_skills, env, client_version, cli, audited_call)
         pi_skill_proof = pi_skill_audit.evidence
     if qoder_prepared:
         qoder_skill_audit = qoder_prepared_audit()["QoderPreparedSkillAudit"](
