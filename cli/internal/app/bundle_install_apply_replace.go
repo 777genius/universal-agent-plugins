@@ -18,7 +18,7 @@ import (
 // Reuse the directory journal and identity/digest-verified rollback. A private
 // per-destination journal directory also excludes cooperating bundle installs.
 // Never replay an arbitrary pre-existing journal in a caller-supplied directory.
-func replacePreparedBundle(tmp, dest string, force bool, proof dirswap.PreparedPublication, fault func(string) error) (retain bool, resultErr error) {
+func replacePreparedBundle(root *os.Root, tmp, dest string, force bool, proof dirswap.PreparedPublication, fault func(string) error) (retain bool, resultErr error) {
 	defer func() { resultErr = errors.Join(resultErr, proof.Close()) }()
 	tmp, dest, err := bundleSiblingPaths(tmp, dest)
 	if err != nil {
@@ -33,8 +33,11 @@ func replacePreparedBundle(tmp, dest string, force bool, proof dirswap.PreparedP
 	// filesystems. Distinct case-only names can retry sequentially on Unix.
 	sum := sha256.Sum256([]byte(strings.ToLower(filepath.Base(dest))))
 	id := "bundle-" + hex.EncodeToString(sum[:16])
-	journal := filepath.Join(parent, ".plugin-kit-ai-"+id+"-journal")
-	if err := os.Mkdir(journal, 0o700); err != nil {
+	journalName := ".plugin-kit-ai-" + id + "-journal"
+	journal := filepath.Join(parent, journalName)
+	// The caller passes the same root from which its sealed proof was made.
+	// Use a rooted leaf for journal creation and cleanup, not a tainted path.
+	if err := root.Mkdir(journalName, 0o700); err != nil {
 		if os.IsExist(err) {
 			return false, fmt.Errorf("bundle destination has an active or interrupted install; inspect %q before retrying", journal)
 		}
@@ -44,7 +47,7 @@ func replacePreparedBundle(tmp, dest string, force bool, proof dirswap.PreparedP
 		if !retain {
 			// Never RemoveAll here: a partially persisted or foreign journal is
 			// evidence, not disposable staging.
-			if err := os.Remove(journal); err != nil {
+			if err := root.Remove(journalName); err != nil {
 				retain = true
 				resultErr = errors.Join(resultErr, fmt.Errorf("bundle journal retained at %q: %w", journal, err))
 			}
@@ -120,7 +123,23 @@ func runBundleSwap(tmp, dest, id, journal string, force bool, proof dirswap.Prep
 }
 
 func inspectBundleDestination(dest string, force bool) (os.FileInfo, error) {
-	before, err := os.Lstat(dest)
+	parent, name := filepath.Dir(dest), filepath.Base(dest)
+	if parent == dest {
+		name = "."
+	}
+	root, err := os.OpenRoot(parent)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
+	return inspectRootedBundleDestination(root, name, dest, force)
+}
+
+func inspectRootedBundleDestination(root *os.Root, name, dest string, force bool) (os.FileInfo, error) {
+	before, err := root.Lstat(name)
 	if os.IsNotExist(err) {
 		return nil, nil
 	}
@@ -130,7 +149,7 @@ func inspectBundleDestination(dest string, force bool) (os.FileInfo, error) {
 	if !before.IsDir() || before.Mode()&os.ModeSymlink != 0 {
 		return nil, fmt.Errorf("bundle install destination %s must be a real directory", dest)
 	}
-	file, err := os.Open(dest)
+	file, err := root.Open(name)
 	if err != nil {
 		return nil, err
 	}
@@ -151,7 +170,7 @@ func inspectBundleDestination(dest string, force bool) (os.FileInfo, error) {
 			return nil, fmt.Errorf("bundle install destination %s already exists and is not empty; use --force to overwrite", dest)
 		}
 	}
-	current, err := os.Lstat(dest)
+	current, err := root.Lstat(name)
 	if err != nil {
 		return nil, err
 	}

@@ -128,12 +128,17 @@ func replaceInstalledBundleWithFault(tmp, dest string, force bool, fault func(st
 	if err != nil {
 		return false, err
 	}
-	parent, err := os.Open(filepath.Dir(tmp))
+	root, err := os.OpenRoot(filepath.Dir(tmp))
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = root.Close() }()
+	parent, err := root.Open(".")
 	if err != nil {
 		return false, err
 	}
 	defer func() { _ = parent.Close() }()
-	child, err := os.Open(tmp)
+	child, err := root.Open(filepath.Base(tmp))
 	if err != nil {
 		return false, err
 	}
@@ -146,5 +151,5 @@ func replaceInstalledBundleWithFault(tmp, dest string, force bool, fault func(st
 	if err != nil {
 		return false, err
 	}
-	return replacePreparedBundle(tmp, dest, force, proof, fault)
+	return replacePreparedBundle(root, tmp, dest, force, proof, fault)
 }

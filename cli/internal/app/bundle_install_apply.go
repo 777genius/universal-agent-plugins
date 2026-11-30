@@ -40,7 +40,7 @@ func installBundleArchive(archivePath, dest string, force bool) (_ string, resul
 	if err != nil {
 		return "", err
 	}
-	retain, err := replacePreparedBundle(stage.path, stage.dest, force, proof, nil)
+	retain, err := replacePreparedBundle(stage.root, stage.path, stage.dest, force, proof, nil)
 	if err != nil {
 		cleanupStaging = !retain
 		return "", err

@@ -54,7 +54,10 @@ func (lock Lock) Acquire(ctx context.Context) (ports.UnlockFunc, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := protectWriterLock(ctx, file, parentFile, absolute, opened); err != nil {
+	// Once the nonblocking kernel lock is acquired, finish publishing its
+	// metadata before returning control to the caller. In particular, do not
+	// invoke a caller's cancellation checkpoint in this partial state.
+	if err := protectWriterLock(file, parentFile, absolute, opened); err != nil {
 		return nil, errors.Join(err, releaseFile(file), file.Close())
 	}
 	if err := lock.writeMetadata(file, absolute, opened); err != nil {
@@ -63,10 +66,7 @@ func (lock Lock) Acquire(ctx context.Context) (ports.UnlockFunc, error) {
 	return verifiedLockRelease(file, absolute, opened), nil
 }
 
-func protectWriterLock(ctx context.Context, file, parentFile *os.File, path string, opened os.FileInfo) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
+func protectWriterLock(file, parentFile *os.File, path string, opened os.FileInfo) error {
 	if err := verifyLockParent(parentFile, filepath.Dir(path)); err != nil {
 		return err
 	}
