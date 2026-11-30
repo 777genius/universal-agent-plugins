@@ -443,22 +443,19 @@ func linuxDescendantIdentitiesWith(root int, deadline time.Time, maxVisits int, 
 					return result, withOrdinaryCleanupOrigin("parent_identity_read", fmt.Errorf("revalidate stable supervisor descendant %d parent %d: %w", pid, parent, parentErr))
 				}
 				if parentStillOwned {
-					// A procfs stat snapshot can straddle the child's own exit:
-					// its sampled state is still live while PPID has become zero.
-					// Require fresh proof that this exact child completed before
-					// accepting that race; live reparenting and PID reuse still fail.
-					current, currentErr := ops.readIdentity(pid)
-					if linuxProcessGone(currentErr) || (currentErr == nil && current.startTime == observedStartTime && current.zombie) {
+					keep, err := revalidateLinuxSupervisorAdoption(root, parent, identity, deadline, maxVisits, ops)
+					if !keep {
 						_ = ops.closePidfd(pidfd)
+						if err != nil {
+							return result, err
+						}
 						continue
 					}
-					_ = ops.closePidfd(pidfd)
-					return result, withOrdinaryCleanupOrigin("parent_changed", errors.Join(fmt.Errorf("revalidate stable supervisor descendant %d: live parent changed from %d to %d", pid, parent, identity.ppid), currentErr))
 				}
 				// The first children snapshot proved ancestry and the pidfd plus
-				// start time proves the same child survived. If its exact parent
-				// exited during acquisition, accept the kernel reparenting race;
-				// signaling remains bound to the child's stable handle.
+				// start time proves the same child survived. Accept natural
+				// reparenting after the exact parent exited or direct adoption
+				// by the supervisor was independently confirmed above.
 			}
 			visited[pid] = struct{}{}
 			result[pid] = linuxSupervisorDescendant{process: linuxTrackedProcess{startTime: identity.startTime, pidfd: pidfd}}
@@ -469,6 +466,27 @@ func linuxDescendantIdentitiesWith(root int, deadline time.Time, maxVisits int, 
 		}
 	}
 	return result, nil
+}
+
+// Linux can reparent a child to this supervisor before its original parent
+// is observable as exited. Keep only the same pidfd-bound identity when a
+// fresh bounded census independently proves direct supervisor adoption.
+// Unrelated reparenting, ambiguous observations and PID reuse remain errors.
+func revalidateLinuxSupervisorAdoption(root, parent int, identity linuxProcessIdentity, deadline time.Time, maxVisits int, ops linuxDescendantTraversalOps) (bool, error) {
+	pid := identity.pid
+	current, currentErr := ops.readIdentity(pid)
+	if linuxProcessGone(currentErr) || (currentErr == nil && current.startTime == identity.startTime && current.zombie) {
+		return false, nil
+	}
+	if currentErr == nil && parent != root && identity.ppid == root && current.ppid == root && current.startTime == identity.startTime {
+		children, err := ops.directChildren(root, deadline, maxVisits-1)
+		start, present := children[pid]
+		if err == nil && present && start == identity.startTime && time.Now().Before(deadline) {
+			return true, nil
+		}
+		currentErr = err
+	}
+	return false, withOrdinaryCleanupOrigin("parent_changed", errors.Join(fmt.Errorf("revalidate stable supervisor descendant %d: live parent changed from %d to %d", pid, parent, identity.ppid), currentErr))
 }
 
 func newDuplexCommandContainment(cmd *exec.Cmd) (*commandContainment, error) {
