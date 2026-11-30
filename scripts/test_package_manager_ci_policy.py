@@ -259,7 +259,17 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
         self.assertIn("assert cli_version == 'agentplugins " + source_version + "'", source)
         self.assertIn("if: ${{ !cancelled() && steps.source-build.outcome == 'success' }}", source)
         self.assertIn("AUDIT_VENDOR_OUTCOME: ${{ steps.native-bootstrap.outcome }}", source)
-        self.assertIn("assert actual_head == os.environ['GITHUB_SHA'] and clean_worktree", source)
+        # The source job explicitly checks out the PR head, not the synthetic
+        # merge commit in GITHUB_SHA. The post-build receipt must use that
+        # same immutable authority on PRs and the event SHA on manual runs.
+        expected = "${{ github.event.pull_request.head.sha || github.sha }}"
+        checkout = body.split("      - name: Verify exact source checkout", 1)[0]
+        self.assertIn("          ref: " + expected, checkout)
+        self.assertIn("EXPECTED_COMMIT: " + expected, steps["Verify exact source checkout"])
+        self.assertIn("EXPECTED_COMMIT: " + expected, source)
+        self.assertIn("assert actual_head == os.environ['EXPECTED_COMMIT']", source)
+        self.assertIn("assert clean_worktree,", source)
+        self.assertNotIn("assert actual_head == os.environ['GITHUB_SHA']", source)
         self.assertIn("'source_tree': actual_tree", source)
         self.assertIn("'source_cli_sha256': cli_sha256", source)
         self.assertIn("Current-source Windows Firebase native lifecycle unqualified", source)
