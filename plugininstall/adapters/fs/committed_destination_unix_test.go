@@ -72,6 +72,10 @@ func TestPublishFileAtomicPostCommitRequestedAliasRebind(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	canonicalFirst, err := filepath.EvalSymlinks(first)
+	if err != nil {
+		t.Fatal(err)
+	}
 	alias := filepath.Join(root, "requested")
 	if err := os.Symlink(first, alias); err != nil {
 		t.Fatal(err)
@@ -93,7 +97,7 @@ func TestPublishFileAtomicPostCommitRequestedAliasRebind(t *testing.T) {
 	err = publishStagedFile(context.Background(), stage, alias, "plugin", strings.NewReader("new"), 3, 0o755, false)
 	var committed *domain.CommittedPublicationError
 	if !errors.As(err, &committed) || committed.RequestedPath != filepath.Join(alias, "plugin") ||
-		committed.Destination != filepath.Join(first, "plugin") || !strings.Contains(err.Error(), "requested install directory identity changed") {
+		committed.Destination != filepath.Join(canonicalFirst, "plugin") || !strings.Contains(err.Error(), "requested install directory identity changed") {
 		t.Fatalf("expected committed but unverified alias, got %v", err)
 	}
 	got, err := os.ReadFile(filepath.Join(first, "plugin"))

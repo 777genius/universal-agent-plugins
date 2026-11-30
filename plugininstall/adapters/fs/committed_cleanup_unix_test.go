@@ -21,7 +21,11 @@ func TestPublishFileAtomicReportsCommittedCleanupFailure(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
-			dest := filepath.Join(dir, "plugin")
+			canonical, err := filepath.EvalSymlinks(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dest := filepath.Join(canonical, "plugin")
 			if replace {
 				if err := os.WriteFile(dest, []byte("old"), 0o700); err != nil {
 					t.Fatal(err)
