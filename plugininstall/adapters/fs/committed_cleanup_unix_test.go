@@ -43,7 +43,7 @@ func TestPublishFileAtomicReportsCommittedCleanupFailure(t *testing.T) {
 				}
 				return copy(p, "new"), io.EOF
 			}}
-			err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin", reader, 3, 0o755, replace)
+			err = (OS{}).PublishFileAtomic(context.Background(), dir, "plugin", reader, 3, 0o755, replace)
 			var committed *domain.CommittedPublicationError
 			if !errors.As(err, &committed) || committed.Destination != dest {
 				t.Errorf("expected distinct committed outcome for %s, got %T %v", dest, err, err)
