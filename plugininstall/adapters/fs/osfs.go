@@ -78,14 +78,18 @@ func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, 
 	published := false
 	defer func() {
 		cleanupErr := stage.close(published)
-		if cleanupErr == nil {
-			return
-		}
 		if published {
-			resultErr = &domain.CommittedPublicationError{Destination: filepath.Join(dir, name), Cause: cleanupErr}
+			if resultErr != nil || cleanupErr != nil {
+				resultErr = &domain.CommittedPublicationError{
+					Destination: filepath.Join(dir, name),
+					Cause:       errors.Join(resultErr, cleanupErr),
+				}
+			}
 			return
 		}
-		resultErr = errors.Join(resultErr, cleanupErr)
+		if cleanupErr != nil {
+			resultErr = errors.Join(resultErr, cleanupErr)
+		}
 	}()
 	if err := writeStagedFile(stage.file, r, size, perm); err != nil {
 		return err
@@ -98,5 +102,7 @@ func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, 
 	}
 	published = true
 	stage.syncParent()
-	return nil
+	// A moved ancestor can change the requested path even after the last
+	// pre-publication check. Do not report ordinary success in that case.
+	return stage.verifyParent()
 }

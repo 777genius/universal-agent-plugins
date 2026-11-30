@@ -10,11 +10,12 @@ import (
 )
 
 type stagedFile struct {
-	file           *os.File
-	path           string
-	publishFunc    func(string, bool) error
-	cleanupFunc    func(bool) error
-	syncParentFunc func()
+	file             *os.File
+	path             string
+	verifyParentFunc func() error
+	publishFunc      func(string, bool) error
+	cleanupFunc      func(bool) error
+	syncParentFunc   func()
 }
 
 func randomStageName() (string, error) {
@@ -26,7 +27,14 @@ func randomStageName() (string, error) {
 }
 
 func (stage *stagedFile) publish(name string, replace bool) error {
+	if err := stage.verifyParent(); err != nil {
+		return err
+	}
 	return stage.publishFunc(name, replace)
+}
+
+func (stage *stagedFile) verifyParent() error {
+	return stage.verifyParentFunc()
 }
 
 func (stage *stagedFile) close(published bool) error {

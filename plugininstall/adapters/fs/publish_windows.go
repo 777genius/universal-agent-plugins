@@ -50,16 +50,9 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			return nil, errors.Join(domain.NewError(domain.ExitFS, "generate staging name: "+err.Error()), windows.CloseHandle(parent))
 		}
 		path := filepath.Join(canonical, name)
-		stageName, err := publicationPathUTF16(path)
+		handle, err := createPrivateStagedHandle(parent, name)
 		if err != nil {
-			return nil, errors.Join(domain.NewError(domain.ExitFS, "resolve staging path: "+err.Error()), windows.CloseHandle(parent))
-		}
-		// The open handle denies both write and delete sharing. Another process
-		// cannot modify or rebind this staged file before handle-based rename.
-		handle, err := windows.CreateFile(stageName, windows.GENERIC_READ|windows.GENERIC_WRITE|windows.DELETE|windows.SYNCHRONIZE,
-			windows.FILE_SHARE_READ, nil, windows.CREATE_NEW, windows.FILE_ATTRIBUTE_TEMPORARY|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
-		if err != nil {
-			if errors.Is(err, windows.ERROR_FILE_EXISTS) || errors.Is(err, windows.ERROR_ALREADY_EXISTS) {
+			if errors.Is(err, windows.STATUS_OBJECT_NAME_COLLISION) {
 				continue
 			}
 			return nil, errors.Join(domain.NewError(domain.ExitFS, "create private staging file: "+err.Error()), windows.CloseHandle(parent))
@@ -71,6 +64,7 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect staged file: "+err.Error()), file.Close(), windows.CloseHandle(parent))
 		}
 		stage := &stagedFile{file: file, path: path}
+		stage.verifyParentFunc = func() error { return verifyWindowsPublicationParent(dir, parentInfo) }
 		stage.publishFunc = func(target string, replace bool) error {
 			if target == "" || target == "." || target == ".." || filepath.Base(target) != target {
 				return domain.NewError(domain.ExitFS, "installed file name must be a single path component")

@@ -65,6 +65,7 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			file: file,
 			path: filepath.Join(canonical, stageName, "payload"),
 		}
+		stage.verifyParentFunc = func() error { return verifyUnixPublicationParent(dir, parent) }
 		stage.publishFunc = func(name string, replace bool) error {
 			// Both operations below are relative to the held staging directory
 			// handle, not its replaceable parent pathname. Its 0700 mode keeps
@@ -72,20 +73,8 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			if !sameUnixInode(fileFD, stageFD, "payload") {
 				return domain.NewError(domain.ExitFS, "staged file identity changed; preserve "+stage.path)
 			}
-			if replace {
-				var target unix.Stat_t
-				err := unix.Fstatat(parentFD, name, &target, unix.AT_SYMLINK_NOFOLLOW)
-				if err == nil && target.Mode&unix.S_IFMT != unix.S_IFREG {
-					return domain.NewError(domain.ExitFS, "install destination must be a regular file")
-				}
-				if err != nil && !errors.Is(err, unix.ENOENT) {
-					return domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error())
-				}
-				if err := unix.Renameat(stageFD, "payload", parentFD, name); err != nil {
-					return domain.NewError(domain.ExitFS, "replace: "+err.Error())
-				}
-			} else if err := unix.Linkat(stageFD, "payload", parentFD, name, 0); err != nil {
-				return domain.NewError(domain.ExitFS, "exclusive publish: "+err.Error())
+			if err := publishUnixPayload(stageFD, parentFD, name, replace); err != nil {
+				return err
 			}
 			if !sameUnixInode(fileFD, parentFD, name) {
 				return domain.NewError(domain.ExitFS, "published destination identity changed")
