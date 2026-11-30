@@ -64,13 +64,16 @@ func renamePreparedDirectory(proof PreparedPublication, stagingPath, activePath 
 		return err
 	}
 	encoded = encoded[:len(encoded)-1]
-	bufferSize := max(int(unsafe.Sizeof(preparedDirectoryRenameInformation{})), int(unsafe.Offsetof(preparedDirectoryRenameInformation{}.fileName))+len(encoded)*2)
+	// Keep the held parent as the native rename root rather than converting
+	// the target back to an absolute path in the Win32 wrapper.
+	bufferSize := int(unsafe.Sizeof(preparedDirectoryRenameInformation{})) + len(encoded)*2
 	buffer := make([]byte, bufferSize)
 	info := (*preparedDirectoryRenameInformation)(unsafe.Pointer(&buffer[0]))
 	info.rootDirectory = windows.Handle(custody.parent.Fd())
 	info.fileNameLength = uint32(len(encoded) * 2)
 	copy(unsafe.Slice((*uint16)(unsafe.Pointer(&info.fileName[0])), len(encoded)), encoded)
-	if err := windows.SetFileInformationByHandle(stagingHandle, windows.FileRenameInfo, &buffer[0], uint32(len(buffer))); err != nil {
+	var status windows.IO_STATUS_BLOCK
+	if err := windows.NtSetInformationFile(stagingHandle, &status, &buffer[0], uint32(len(buffer)), windows.FileRenameInformation); err != nil {
 		_ = stagingFile.Close()
 		return fmt.Errorf("activate held prepared staging directory: %w", err)
 	}

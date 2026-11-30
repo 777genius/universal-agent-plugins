@@ -115,7 +115,9 @@ func renameStagedHandle(file *os.File, parent windows.Handle, name string, repla
 		return err
 	}
 	encoded = encoded[:len(encoded)-1]
-	bufferSize := max(int(unsafe.Sizeof(fileRenameInformation{})), int(unsafe.Offsetof(fileRenameInformation{}.fileName))+len(encoded)*2)
+	// NtSetInformationFile accepts a parent-relative FILE_RENAME_INFORMATION.
+	// The Win32 wrapper returned ERROR_INVALID_PARAMETER on the native runner.
+	bufferSize := int(unsafe.Sizeof(fileRenameInformation{})) + len(encoded)*2
 	buffer := make([]byte, bufferSize)
 	info := (*fileRenameInformation)(unsafe.Pointer(&buffer[0]))
 	if replace {
@@ -124,7 +126,8 @@ func renameStagedHandle(file *os.File, parent windows.Handle, name string, repla
 	info.rootDirectory = parent
 	info.fileNameLength = uint32(len(encoded) * 2)
 	copy(unsafe.Slice((*uint16)(unsafe.Pointer(&info.fileName[0])), len(encoded)), encoded)
-	return windows.SetFileInformationByHandle(windows.Handle(file.Fd()), windows.FileRenameInfo, &buffer[0], uint32(len(buffer)))
+	var status windows.IO_STATUS_BLOCK
+	return windows.NtSetInformationFile(windows.Handle(file.Fd()), &status, &buffer[0], uint32(len(buffer)), windows.FileRenameInformation)
 }
 
 func publicationPathUTF16(path string) (*uint16, error) {

@@ -3,6 +3,7 @@ package app
 import (
 	"archive/tar"
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -63,7 +64,7 @@ func TestBundleReplacementWorkspaceCleanupRetainsUnpublishedStage(t *testing.T) 
 	if err := stage.verify(); err != nil {
 		t.Fatal(err)
 	}
-	if err := stage.close(true); err == nil || !strings.Contains(err.Error(), stage.path) {
+	if err := stage.close(true); err == nil || !strings.Contains(err.Error(), fmt.Sprintf("%q", stage.path)) {
 		t.Fatalf("retained workspace must be reported, got %v", err)
 	}
 	body, err := os.ReadFile(payload)

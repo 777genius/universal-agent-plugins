@@ -31,9 +31,23 @@ func TestMutationLockCompletesMetadataBeforeCallerCancellationCheckpoint(t *test
 	if err != nil {
 		t.Fatalf("writer exposed a partially acquired lock to caller cancellation: %v", err)
 	}
-	defer func() { _ = release() }()
+	defer func() {
+		if release != nil {
+			_ = release()
+		}
+	}()
 	if ctx.Err() != nil {
 		t.Fatal("caller checkpoint ran before completed acquisition")
+	}
+	if !errors.Is(checkpoint.Err(), context.Canceled) {
+		t.Fatal("caller cancellation checkpoint did not fire")
+	}
+	// Windows enforces the held byte-range lock against separate readers,
+	// even within this process. Inspect persisted metadata after release.
+	releaseErr := release()
+	release = nil
+	if releaseErr != nil {
+		t.Fatal(releaseErr)
 	}
 	body, err := os.ReadFile(path)
 	if err != nil {
@@ -42,8 +56,5 @@ func TestMutationLockCompletesMetadataBeforeCallerCancellationCheckpoint(t *test
 	var record metadata
 	if err := json.Unmarshal(body, &record); err != nil || record.PID != os.Getpid() || record.AcquiredAt == "" {
 		t.Fatalf("incomplete acquired-lock metadata: %q %v", body, err)
-	}
-	if !errors.Is(checkpoint.Err(), context.Canceled) {
-		t.Fatal("caller cancellation checkpoint did not fire")
 	}
 }
