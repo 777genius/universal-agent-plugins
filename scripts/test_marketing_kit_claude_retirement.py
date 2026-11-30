@@ -9,6 +9,7 @@ from pathlib import Path
 import runpy
 import shutil
 import sys
+import textwrap
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -1136,22 +1137,41 @@ class SignedClosureRetirementContracts(unittest.TestCase):
     def test_child_private_creation_keeps_strict_passive_mode_authority(self):
         probe = runpy.run_path(str(ROOT / "scripts/native_client_research.py"))["run_probe"]
         body = ("import os,sys; fd=os.open(sys.argv[1], os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o666); "
-                "os.write(fd, sys.argv[2].encode()); os.close(fd)")
+                "os.write(fd, sys.argv[2].encode()); os.close(fd); "
+                "os.chmod(sys.argv[1], 0o644) if sys.argv[3] == 'unsafe' else None")
+        workflow = (ROOT / ".github/workflows/marketing-kit-project-release-e2e.yml").read_text()
+        step = workflow.split("      - name: Exercise actual signed Marketing Kit and three mandatory dependencies\n", 1)[1]
+        script = textwrap.dedent(step.split("      - name:", 1)[0].split("        run: |\n", 1)[1])
+        # Execute the owning shell block, including its target selection. Only
+        # preflight commands and the lifecycle executable are inert substitutes.
+        shell = '''
+python3() {
+    if [[ "$1" == -m ]]; then return 0; fi
+    [[ "$1" == scripts/marketing-kit-project-release-e2e.py ]] || return 42
+    command "$INERT_PYTHON" -c "$INERT_LAUNCH" "$PENDING" "$EXPECTED" "$MUTATION"
+}
+agentplugins() { :; }
+'''
+        launcher = "import os,subprocess,sys; before=os.umask(0o022); os.umask(before); subprocess.run([sys.executable,'-c',os.environ['INERT_CHILD'],*sys.argv[1:]],check=True); after=os.umask(0o022); os.umask(after); assert before == after"
         original_mask = os.umask(0o022)
         try:
-            for private in (False, True):
-                with self.subTest(private=private), self.fixture() as f:
+            for target, unsafe in ((None, False), ("claude", False), ("codex", False), ("claude", True)):
+                private = target == "claude" and not unsafe
+                with self.subTest(target=target, unsafe=unsafe), self.fixture() as f:
                     _, pending, document = self.author_passive_usage(f, temporary=False)
                     subject = self.capture(f)
                     self.retire(f)
                     partial = copy.deepcopy(document)
                     del partial["pluginUsage"][f["owners"][0]["key"]]
                     expected = json.dumps(partial).encode()
-                    options = {"umask": 0o077} if private else {}
+                    env = {"PATH": os.environ["PATH"], "TARGET": target or "claude",
+                           "RUNNER_TEMP": str(f["root"] / "runner"), "INERT_PYTHON": sys.executable,
+                           "INERT_LAUNCH": launcher, "INERT_CHILD": body, "PENDING": str(pending),
+                           "EXPECTED": expected.decode(), "MUTATION": "unsafe" if unsafe else "none"}
+                    argv = (["bash", "-e", "-c", shell + script + '\n[[ "$(umask)" == 0022 ]]']
+                            if target else [sys.executable, "-c", body, str(pending), expected.decode(), "none"])
                     record, stdout, stderr = probe(
-                        [sys.executable, "-c", body, str(pending), expected.decode()],
-                        f["project"], {}, f["root"], "inert-private-create",
-                        memory_only=True, **options)
+                        argv, f["project"], env, f["root"], "inert-private-create", memory_only=True)
                     self.assertEqual((record["exit"], record["error"], stdout, stderr), (0, None, b"", b""))
                     self.assertEqual(os.umask(0o022), 0o022)
                     self.assertEqual(pending.stat().st_mode & 0o777, 0o600 if private else 0o644)

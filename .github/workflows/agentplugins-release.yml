@@ -174,8 +174,8 @@ jobs:
             -envelope cmd/agentplugins/directory_bootstrap_inputs/envelope.json \
             -trust cmd/agentplugins/directory_bootstrap_inputs/trusted-keys.json \
             -check cmd/agentplugins/directory_bootstrap_generated.go \
-            -expected-key-id uap-directory-2026-01 \
-            -expected-public-key HalXARjat+v3ylTPLMAnvuavRo4ZfrF+DbWwsjlp2bI= \
+            -expected-key-id uap-directory-2026-11 \
+            -expected-public-key k0F0ZlRXsgUa3+OMOUle6GdpihXUUcHI+42wNeuGAMc= \
             -release-at "${release_at}"
       - name: Test standard-first engine and CLI
         run: |

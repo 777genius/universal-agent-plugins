@@ -26,6 +26,48 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
     def setUpClass(cls):
         cls.body = WORKFLOW.read_text(encoding="utf-8")
 
+    def test_kimi_skill_pin_matches_strict_repeat_log_observer(self):
+        workflow = WORKFLOW.with_name("live-install-audit.yml").read_text(encoding="utf-8")
+        branch = workflow.split("            kimi)", 1)[1].split(";;", 1)[0]
+        pins = re.findall(r"npm install --global @moonshot-ai/kimi-code@([^\s;]+)", branch)
+        self.assertIn('if [[ "$KIND" == "skill" ]]; then', branch)
+        self.assertEqual(pins, ["2.5.2", "2.4.1"])
+        source = (WORKFLOW.parents[2] / "scripts/live-install-audit.py").read_text(encoding="utf-8")
+        # Evaluate only the real pure predicate, without importing the live
+        # harness or running any of its module-level setup.
+        import ast
+        tree = ast.parse(source)
+        predicate = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                         and node.name == "kimi_log_evidence_eligible")
+        self.assertEqual([arg.arg for arg in predicate.args.args], ["target", "kind", "platform", "version"])
+        self.assertIsInstance(predicate.body[-1], ast.Return)
+        expression = compile(ast.Expression(predicate.body[-1].value), "kimi_log_evidence_eligible", "eval")
+        builtins = {"isinstance": isinstance, "dict": dict, "type": type, "int": int}
+        def eligible(target, kind, platform, version):
+            return eval(expression, {"__builtins__": builtins},
+                        {"target": target, "kind": kind, "platform": platform, "version": version})
+
+        assignment = next(node for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                          and any(isinstance(target, ast.Name) and target.id == "kimi_log_case"
+                                  for target in node.targets))
+        self.assertEqual(ast.dump(assignment.value), ast.dump(ast.parse(
+            "kimi_log_evidence_eligible(target, kind, sys.platform, client_version)", mode="eval").body))
+        version = {"status": "reported", "value": pins[0], "exit_code": 0}
+        for value, expected in ((pins[0], True), ("2.3.2", True), (pins[1], False),
+                                ("2.3.1", False), ("2.5.3", False), (pins[0] + "\n", False), ("", False)):
+            with self.subTest(version=value):
+                self.assertIs(eligible("kimi", "skill", "linux", {**version, "value": value}), expected)
+        for target, kind, platform, changed in (
+                ("copilot", "skill", "linux", version), ("kimi", "plugin", "linux", version),
+                ("kimi", "skill", "darwin", version), ("kimi", "skill", "win32", version),
+                ("kimi", "skill", "linux", {**version, "status": "unreported"}),
+                ("kimi", "skill", "linux", {**version, "exit_code": 1}),
+                ("kimi", "skill", "linux", {**version, "exit_code": False}),
+                ("kimi", "skill", "linux", {**version, "exit_code": 0.0}),
+                ("kimi", "skill", "linux", None)):
+            with self.subTest(target=target, kind=kind, platform=platform, version=changed):
+                self.assertIs(eligible(target, kind, platform, changed), False)
+
     def test_ready_pr_and_main_are_always_full(self):
         self.assertRegex(self.body, r"(?m)^  pull_request:\s*$")
         self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", self.body)
@@ -492,6 +534,52 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             with self.subTest(workflow=workflow):
                 events = body.split("\npermissions:", 1)[0]
                 self.assertIn("      - '.github/workflows/pr-changes.yml'\n", events)
+
+    def test_isolated_live_helpers_trigger_and_select_their_consumers(self):
+        events = self.workflows["live-install-audit.yml"].split("  workflow_dispatch:", 1)[0]
+        for path, remaining, live in (
+            ("scripts/qoder_skill_diagnostic.py", [], ["qoder"]),
+            ("scripts/grok_project_skill_audit.py", ["grok"], ["copilot"]),
+        ):
+            with self.subTest(path=path):
+                self.assertIn("      - '" + path + "'\n", events)
+                self.assertEqual(self.classify([path]), {
+                    "native_clients": [], "remaining_clients": remaining, "live_clients": live})
+
+    def test_kiro_boundary_watches_imported_python_dependencies(self):
+        body = (WORKFLOW.parent / "kiro-acp-boundary.yml").read_text()
+        events = body.split("  workflow_dispatch:", 1)[0]
+        for path in ("scripts/project_native_service.py", "scripts/project_native_kiro_auth.py",
+                     "scripts/native_client_draft.py"):
+            with self.subTest(path=path):
+                self.assertIn("      - '" + path + "'\n", events)
+        for path in ("install/integrationctl/adapters/process/**", "install/integrationctl/ports/**"):
+            self.assertIn("      - '" + path + "'\n", events)
+
+    def test_grok_contracts_provision_pinned_yaml_before_import(self):
+        body = self.job("live-install-remaining-clients.yml", "remaining-client-install")
+        setup = body.index("      - name: Set up Python for Grok audit contracts")
+        install = body.index("      - name: Install pinned Grok audit parser")
+        tests = body.index("      - name: Verify bounded pretrusted Grok diagnostic contracts")
+        self.assertLess(setup, install)
+        self.assertLess(install, tests)
+        self.assertIn("actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1", body[setup:install])
+        self.assertIn("python-version: '3.12'", body[setup:install])
+        self.assertIn("id: grok-audit-python", body[setup:install])
+        interpreter = "GROK_AUDIT_PYTHON: ${{ steps.grok-audit-python.outputs.python-path }}"
+        self.assertIn(interpreter, body[install:tests])
+        self.assertIn('"$GROK_AUDIT_PYTHON" -m pip install PyYAML==6.0.3', body[install:tests])
+        audit = body.split("      - name: Run real acquisitions and report every source and outcome", 1)[1]
+        audit = audit.split("      - name:", 1)[0]
+        self.assertIn(interpreter, audit)
+        binding = audit.index('audit_python="$GROK_AUDIT_PYTHON"')
+        self.assertGreater(binding, audit.rindex("export PATH="))
+        self.assertIn('audit_python=python3', audit[:binding])
+        self.assertIn('if [[ "$AUDIT_TARGET" == grok ]]; then', audit[:binding])
+        self.assertIn('import yaml; raise SystemExit(yaml.__version__ != "6.0.3")', audit[binding:])
+        self.assertIn('"$audit_python" scripts/live-install-audit.py', audit[binding:])
+        for step in (body[setup:install], body[install:tests]):
+            self.assertIn("if: ${{ matrix.target == 'grok' }}", step)
 
     def test_matrix_admission_skips_empty_but_failure_uses_full_even_with_partial_outputs(self):
         for workflow, job, full in (

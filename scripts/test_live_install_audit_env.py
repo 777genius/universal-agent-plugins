@@ -22,6 +22,9 @@ import runpy
 import struct
 import time
 
+import platform
+from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[1]
 COPILOT_TRUST_FIXTURE_SUPPORTED = (hasattr(os, "getuid") and os.open in os.supports_dir_fd
                                    and hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_DIRECTORY"))
@@ -7099,7 +7102,10 @@ module.exports = {
         self.assertLess(workflow.index("id: host-node"), workflow.index("id: kiro-node"))
         self.assertLess(workflow.index("id: kiro-node"), workflow.index("id: vendor-install"))
         run = workflow.split("      - name: Run real acquisitions and report every source and outcome\n", 1)[1]
-        prefix = textwrap.dedent(run.split("        run: |\n", 1)[1].split("          python3 scripts/live-install-audit.py", 1)[0])
+        script = run.split("        run: |\n", 1)[1].split("\n      - name:", 1)[0]
+        invocation = '          "$audit_python" scripts/live-install-audit.py'
+        self.assertEqual(script.count(invocation), 1)
+        prefix = textwrap.dedent(script.split(invocation, 1)[0])
         fixed = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$RUNNER_TEMP/vendor-root/usr/bin:$HOME/.local/bin"
         self.assertTrue(prefix.startswith('audit_go_bin=""\n'))
         self.assertIn('audit_go="$(command -v go)"', prefix)
@@ -8364,7 +8370,7 @@ module.exports = {
         with TemporaryDirectory() as temporary:
             home = Path(temporary) / "home"
             profile = home / ".copilot"
-            profile.mkdir(parents=True)
+            profile.mkdir(parents=True, exist_ok=True)
             native = str(Path(temporary) / "trusted-copilot")
             env = {"HOME": str(home)}
             valid = {"name": "atlassian", "marketplace": "agentplugins-aaaaaaaaaaaa",
@@ -8574,7 +8580,7 @@ module.exports = {
             case = Path(temporary).resolve(strict=True)
             home = case / "home"
             profile = home / ".copilot"
-            profile.mkdir(parents=True)
+            profile.mkdir(parents=True, exist_ok=True)
             project, data = case / "project", case / "uap-data"
             project.mkdir()
             data.mkdir()
@@ -9022,7 +9028,7 @@ module.exports = {
         with TemporaryDirectory() as temporary:
             home = Path(temporary) / "home"
             profile = home / ".qoder"
-            profile.mkdir(parents=True)
+            profile.mkdir(parents=True, exist_ok=True)
             # macOS /var may resolve to /private/var; the production probe
             # requires the same canonical directory as isolated_client_env.
             env = {"QODER_CONFIG_DIR": str(profile.resolve(strict=True))}
@@ -9936,13 +9942,21 @@ module.exports = {
         failed = {"exit_code": 1, "stdout_tail": "", "stderr_tail": "test refusal",
                   "timeout": False, "_json": {"data": {"installations": []}}}
         original_call = audit.call
-        def fake_call(argv, env, cwd, timeout=105):
+        git_environments = []
+        capture_modes = []
+        def fake_call(argv, env, cwd, timeout=105, *, capture_full=False):
             if argv[0] == audit.GIT_EXECUTABLE:
+                git_environments.append(dict(env))
+                self.assertFalse(capture_full)
                 return original_call(argv, env, cwd, timeout)
             self.assertTrue((cwd / ".git").is_dir())
-            return dict(failed)
+            self.assertIs(capture_full, target == "copilot")
+            capture_modes.append(capture_full)
+            return {**failed, **({"stdout_full": json.dumps(failed["_json"]), "stderr_full": ""}
+                                if capture_full else {})}
         for target in ("grok", "copilot"):
             with self.subTest(target=target), TemporaryDirectory() as temporary:
+                capture_modes.clear()
                 root = Path(temporary).resolve()
                 with patch.object(audit, "call", side_effect=fake_call):
                     result = audit.do_case("/unused/agentplugins", target, "skill",
@@ -9950,10 +9964,12 @@ module.exports = {
                 project = root / "skill-00/project"
                 self.assertEqual(result["status"], "install-failed")  # mocked add is not PASS
                 self.assertTrue(result["sentinels_preserved"])
+                self.assertEqual(set(capture_modes), {target == "copilot"})
                 self.assertTrue((project / ".git").is_dir())
                 self.assertFalse((project / ".git").is_symlink())
                 checked = subprocess.run([audit.GIT_EXECUTABLE, "-C", str(project),
                                           "rev-parse", "--show-toplevel"],
+                                         env=git_environments[-1],
                                          capture_output=True, text=True, check=False)
                 self.assertEqual(checked.returncode, 0)
                 self.assertEqual(Path(checked.stdout.strip()).resolve(), project)
@@ -10344,6 +10360,127 @@ module.exports = {
             self.assertTrue((project / ".git").is_dir())
 
 
+    def test_marketing_kit_source_refusal_retains_actual_preflight_without_qualifying(self):
+        runner = run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))
+        inspect = runner["inspect_signed_closure"]
+        calls = []
+        def transport(argv, *_):
+            calls.append(argv)
+            value = self._marketing_kit_info_response(runner, argv[2])
+            value["_json"]["data"]["selected_release"]["repository"] = "PRIVATE-unexpected-source"
+            return value
+        with patch.dict(inspect.__globals__, {"invoke": transport}):
+            with self.assertRaises(AssertionError) as raised:
+                inspect("agentplugins", {}, Path("."), "cursor")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][1], "info")
+        self.assertNotIn("PRIVATE-unexpected-source", str(raised.exception))
+        self.assertIn("signed Directory immutable source identity changed", str(raised.exception))
+
+
+    def test_marketing_kit_source_refusal_diagnostic_is_bounded_and_preserves_field_shapes(self):
+        runner = run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))
+        inspect = runner["inspect_signed_closure"]
+        for mutation in ("renamed", "bool", "float", "oversized", "object", "surrogate", "null-release"):
+            with self.subTest(mutation=mutation):
+                def transport(argv, *_):
+                    value = self._marketing_kit_info_response(runner, argv[2])
+                    release = value["_json"]["data"]["selected_release"]
+                    if mutation == "renamed": release["revision"] = release.pop("resolved_revision")
+                    elif mutation == "bool": release["release_sequence"] = True
+                    elif mutation == "float": release["release_sequence"] = 1.0
+                    elif mutation == "oversized": release["repository"] = "PRIVATE" * 10000
+                    elif mutation == "object": release["repository"] = {"token": "PRIVATE"}
+                    elif mutation == "surrogate": release["repository"] = "\ud800"
+                    else: value["_json"]["data"]["selected_release"] = None
+                    return value
+                with patch.dict(inspect.__globals__, {"invoke": transport}):
+                    with self.assertRaises(AssertionError) as raised:
+                        inspect("agentplugins", {}, Path("."), "codex")
+                text = str(raised.exception)
+                diagnostic = json.loads(text.split(": ", 1)[1])
+                self.assertNotIn("PRIVATE", text)
+                self.assertLess(len(text), 10000)
+                observed = diagnostic["observed_release"]
+                if mutation == "renamed": self.assertIsNone(observed["resolved_revision"])
+                elif mutation in ("bool", "float"): self.assertEqual(observed["release_sequence"], {"type": mutation})
+                elif mutation == "object": self.assertEqual(observed["repository"], {"type": "dict"})
+                elif mutation in ("oversized", "surrogate"):
+                    self.assertEqual(set(observed["repository"]), {"type", "length", "sha256"})
+                else: self.assertIsNone(observed["id"])
+
+
+
+
+
+
+
+
+    def test_isolated_git_prerequisite_only_for_kimi_and_grok_skills(self):
+        audit = load_audit()
+        failed = {"exit_code": 1, "stdout_tail": "", "stderr_tail": "test refusal",
+                  "timeout": False, "_json": {"data": {"installations": []}}}
+        fixture = {"name": "frontend-design", "source": "unused",
+                   "repo": "example/skills", "folder": "frontend-design",
+                   "skill_md_git_blob_sha1": "0" * 40}
+        with (TemporaryDirectory() as temporary,
+              patch.object(audit, "call", return_value=failed),
+              patch.object(audit, "initialize_project_skill_git_root") as initialize):
+            root = Path(temporary).resolve()
+            for target, kind, item in (
+                    ("kimi", "plugin", "atlassian"),
+                    ("grok", "plugin", "atlassian"),
+                    ("qoder", "skill", fixture)):
+                audit.do_case("/unused/agentplugins", target, kind, item, 0,
+                              root / f"{target}-{kind}", {})
+            self.assertEqual(initialize.call_count, 0)
+            for target in ("kimi", "grok"):
+                audit.do_case("/unused/agentplugins", target, "skill", fixture,
+                              0, root / f"{target}-skill", {})
+            self.assertEqual(initialize.call_count, 2)
+            self.assertEqual(
+                {call.args[0] for call in initialize.call_args_list},
+                {root / "kimi-skill/skill-00/project",
+                 root / "grok-skill/skill-00/project"})
+
+
+    def test_grok_project_skill_gets_real_git_root_before_install(self):
+        # BUG-063: upstream grok inspect projectRoot is Git-discovered, not cwd.
+        audit = load_audit()
+        self.assertTrue(audit.GIT_EXECUTABLE and Path(audit.GIT_EXECUTABLE).is_file())
+        item = {"name": "frontend-design", "source": "unused",
+                "repo": "example/skills", "folder": "frontend-design",
+                "skill_md_git_blob_sha1": "0" * 40}
+        failed = {"exit_code": 1, "stdout_tail": "", "stderr_tail": "test refusal",
+                  "timeout": False, "_json": {"data": {"installations": []}}}
+        original_call = audit.call
+        git_environments = []
+        def fake_call(argv, env, cwd, timeout=105):
+            if argv[0] == audit.GIT_EXECUTABLE:
+                git_environments.append(dict(env))
+                return original_call(argv, env, cwd, timeout)
+            return dict(failed)
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            with patch.object(audit, "call", side_effect=fake_call):
+                result = audit.do_case("/unused/agentplugins", "grok", "skill",
+                                       item, 0, root, {})
+            project = root / "skill-00/project"
+            self.assertEqual(result["status"], "install-failed")  # mocked add is not PASS
+            self.assertTrue(result["sentinels_preserved"])
+            self.assertTrue((project / ".git").is_dir())
+            self.assertFalse((project / ".git").is_symlink())
+            checked = subprocess.run([audit.GIT_EXECUTABLE, "-C", str(project),
+                                      "rev-parse", "--show-toplevel"],
+                                     env=git_environments[-1],
+                                     capture_output=True, text=True, check=False)
+            self.assertEqual(checked.returncode, 0)
+            self.assertEqual(Path(checked.stdout.strip()).resolve(), project)
+            self.assertTrue((project / ".grok/skills/foreign-neighbor/SKILL.md").is_file())
+            self.assertFalse((project / ".grok/plugins/foreign-neighbor").exists())
+
+
+
 
 class CrossPlatformPublishedProofRegressions(unittest.TestCase):
     """Keep raw published client proofs honest on ARM and Windows runners."""
@@ -10389,7 +10526,7 @@ class CrossPlatformPublishedProofRegressions(unittest.TestCase):
             root = Path(temporary).resolve()
             home = root / "home"
             profile = home / ".qoder"
-            profile.mkdir(parents=True)
+            profile.mkdir(parents=True, exist_ok=True)
             trusted_binary = str(root / "trusted-qodercli")
             env = {"QODER_CONFIG_DIR": str(profile.resolve(strict=True))}
             rows = [{"id": "atlassian@local", "version": "0.1.0"}]
@@ -10748,6 +10885,36 @@ class CrossPlatformPublishedProofRegressions(unittest.TestCase):
                 for repeat in (False, True):
                     self.assertEqual(audit.install_case_timeout(
                         "claude", "plugin", "firebase", repeat=repeat), 105)
+
+
+    def test_current_opencode_exact_direct_sources_remain_only_verified_negatives(self):
+        # Original .115 artifact 14726623430 supplies these four completed
+        # lifecycles; none had native attribution or an active component.
+        audit = load_audit()
+        fixture = json.loads(audit.FIXTURES.read_text())
+        names = {"itential-builder", "google-cloud-storage", "cometchat-skills", "uizze-ui-slop"}
+        sources = [source for source, name in fixture["plugin_declared_names"].items() if name in names]
+        self.assertEqual(len(sources), 4)
+        for source in sources:
+            row = {"status": "package-installed-native-unqualified", "kind": "plugin",
+                   "target": "opencode", "source": source, "prepared_components_only": False,
+                   "native_component_candidates": [], "native_identity_files": [],
+                   "listed_identity": True, "repeat_verified": True, "removal_verified": True,
+                   "native_residuals": [], "post_remove_identity_registered": False,
+                   "sentinels_preserved": True, "failed_install_residue": False,
+                   "install": {"exit_code": 0}, "cleanup": {"exit_code": 0}}
+            with self.subTest(source=source):
+                self.assertTrue(audit.expected_negative_coverage(row, "agentplugins 0.1.115"))
+                self.assertEqual(row["status"], "package-installed-native-unqualified")
+                for version in (None, "agentplugins 0.1.114", "agentplugins 0.1.116", "agentplugins 0.1.115-other"):
+                    self.assertFalse(audit.expected_negative_coverage(row, version))
+                for key, value in (("source", source.rsplit("@", 1)[0] + "@" + "0" * 40),
+                                   ("target", "kiro"), ("repeat_verified", False),
+                                   ("removal_verified", False), ("native_residuals", ["owned-remnant"]),
+                                   ("native_component_candidates", ["unexpected-native"]),
+                                   ("post_remove_identity_registered", True), ("sentinels_preserved", False)):
+                    self.assertFalse(audit.expected_negative_coverage({**row, key: value}, "agentplugins 0.1.115"))
+
 
 
 class WindowsFirebaseBudgetContracts(unittest.TestCase):
@@ -12316,7 +12483,7 @@ class GeminiEmptySessionRuntimeContracts(unittest.TestCase):
                 foreign = root / 'foreign-settings.json'
                 foreign.write_bytes(original)
                 if changed == 'preexisting':
-                    profile.mkdir(parents=True)
+                    profile.mkdir(parents=True, exist_ok=True)
                     settings.write_bytes(b'{"context":{"includeDirectoryTree":true}}\n')
                 calls = []
 
@@ -12650,6 +12817,78 @@ class LiveAuditNativeVersionRoutingTests(unittest.TestCase):
                                  {"client_version": native_version} if forwarded else {})
                 report = json.loads((Path(temporary) / f"{target}-{kind}.json").read_text())
                 self.assertEqual(report["client_version"], native_version)
+
+
+    def test_windsurf_version_and_catalog_case_share_the_selected_devin_binary(self):
+        from io import StringIO
+
+        for extra_alias in (False, True):
+            with self.subTest(extra_alias=extra_alias), TemporaryDirectory() as temporary:
+                audit = load_audit()
+                document = json.loads(audit.FIXTURES.read_text())
+                source = next(iter(audit.WINDSURF_GLOBAL_AUDIT["CASES"]))
+                selected = document["plugin_aliases"].index(source)
+                document["plugin_aliases"][0], document["plugin_aliases"][selected] = (
+                    document["plugin_aliases"][selected], document["plugin_aliases"][0])
+                fixture = Path(temporary) / "fixtures.json"
+                fixture.write_text(json.dumps(document))
+                binary = str(Path(temporary) / "selected-devin")
+                binaries = {"devin": binary}
+                if extra_alias:
+                    binaries["windsurf"] = str(Path(temporary) / "other-windsurf")
+                native_version = {"status": "reported", "exit_code": 0,
+                                  "value": "devin 3000.12.57 (96542e930752)"}
+                argv = ["live-install-audit.py", "--cli", sys.executable, "--target", "windsurf",
+                        "--kind", "plugin", "--limit", "1", "--report-dir", temporary]
+                with (patch.object(sys, "argv", argv), patch.object(sys, "stdout", StringIO()),
+                      patch.object(audit, "FIXTURES", fixture),
+                      patch.dict(audit.AGENT_BINARIES, binaries, clear=True),
+                      patch.object(audit, "vendor_bootstrap_attested", return_value=True),
+                      patch.object(audit, "version_evidence", return_value=native_version) as probe,
+                      patch.object(audit, "do_case", return_value={"status": "passed"}) as case):
+                    self.assertEqual(audit.main(), 0)
+                self.assertEqual(probe.call_args.args[0], [binary, "--version"])
+                self.assertEqual(case.call_args.kwargs,
+                                 {"client_version": native_version, "client_binary": binary})
+                report = json.loads((Path(temporary) / "windsurf-plugin.json").read_text())
+                self.assertEqual(report["client_binary"], binary)
+
+
+    def test_catalog_entrypoint_passes_observed_versions_only_to_relevant_cases(self):
+        from io import StringIO
+
+        for target, kind, forwarded in (("gemini", "skill", True),
+                                        ("gemini", "plugin", False),
+                                        ("opencode", "skill", True),
+                                        ("opencode", "plugin", True),
+                                        ("qoder", "skill", True),
+                                        ("qoder", "plugin", True)):
+            with self.subTest(target=target, kind=kind), TemporaryDirectory() as temporary:
+                audit = load_audit()
+                native_version = {"status": "reported", "exit_code": 0,
+                                  "value": {"gemini": "0.66.0", "opencode": "1.18.34", "qoder": "1.1.81"}[target]}
+                installer_version = {"status": "reported", "exit_code": 0, "value": "0.1.95"}
+                argv = ["live-install-audit.py", "--cli", sys.executable, "--target", target,
+                        "--kind", kind, "--limit", "1", "--report-dir", temporary]
+
+                def version(command, _env, _cwd):
+                    return native_version if command[-1] == "--version" else installer_version
+
+                with (patch.object(sys, "argv", argv),
+                      patch.object(sys, "stdout", StringIO()),
+                      patch.dict(audit.AGENT_BINARIES, {target: sys.executable}, clear=True),
+                      patch.object(audit, "vendor_bootstrap_attested", return_value=True),
+                      patch.object(audit, "version_evidence", side_effect=version) as probe,
+                      patch.object(audit, "do_case", return_value={"status": "passed"}) as case):
+                    self.assertEqual(audit.main(), 0)
+                self.assertEqual(probe.call_count, 2)
+                self.assertEqual(case.call_count, 1)
+                self.assertEqual(case.call_args.args[1:3], (target, kind))
+                self.assertEqual(case.call_args.kwargs,
+                                 {"client_version": native_version} if forwarded else {})
+                report = json.loads((Path(temporary) / f"{target}-{kind}.json").read_text())
+                self.assertEqual(report["client_version"], native_version)
+
 
 
 class MarketingKitCodexSQLiteTest(unittest.TestCase):
@@ -13190,7 +13429,7 @@ class PiPluginNativeQualificationTests(unittest.TestCase):
 
 class CopilotManagedSkillReceiptTest(unittest.TestCase):
     @staticmethod
-    def fixture(project):
+    def fixture(project, *, registration=False):
         # Identity constants are from the original Live Audit frontend-design
         # receipt. The inert payload below has its own independent blob pin.
         body = b"---\nname: frontend-design\ndescription: Inert source-bound fixture.\n---\n"
@@ -13222,6 +13461,19 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                        "path": "skills/frontend-design",
                        "resolved_skill_path": "skills/frontend-design"}}}
         lock = {"packages": [package]}
+        if registration:
+            lock["lock_version"] = 1
+            package.update(source_key="github-skill:anthropics/skills:frontend-design:skills/frontend-design",
+                           digest_algorithm="agentplugins-tree-sha256-v1")
+            package["source"]["git"].update(normalizer="agent-skill-package/v1",
+                requested={"kind": "commit", "value": item["ref"]})
+            marketplace = "agentplugins-" + hashlib.sha256(physical.encode()).hexdigest()[:12]
+            settings = project / ".github/copilot/settings.local.json"
+            settings.parent.mkdir(parents=True, exist_ok=True)
+            settings.write_text(json.dumps({"extraKnownMarketplaces": {marketplace: {"source": {
+                "source": "directory", "path": destination.relative_to(project).as_posix()}}},
+                "enabledPlugins": {name + "@" + marketplace: True}}))
+
         (project / "uap.lock").write_text(json.dumps(lock), encoding="utf-8")
         (project / "uap.toml").write_text("frontend-design\n", encoding="utf-8")
         return {"project": project, "file": skill, "body": body, "item": item,
@@ -13322,7 +13574,7 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
     def test_real_case_requires_both_receipts_clean_removal_and_public_ready(self):
         from copy import deepcopy
         import shutil
-        for scenario in ("ready", "prepared", "repeat-receipt", "repeat-bytes", "remove-residue", "remove-relocated"):
+        for scenario in ("ready", "prepared", "repeat-receipt", "repeat-bytes", "remove-residue", "remove-relocated", "missing-normalizer", "missing-items", "nonobject"):
             with self.subTest(scenario=scenario), TemporaryDirectory() as temporary:
                 audit = load_audit()
                 root = Path(temporary).resolve()
@@ -13333,7 +13585,7 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                     if command == "skills":
                         state["count"] += 1
                         if state["count"] == 1:
-                            state["fixture"] = self.fixture(Path(cwd))
+                            state["fixture"] = self.fixture(Path(cwd), registration=True)
                             state["installed"] = True
                         f = state["fixture"]
                         doc = deepcopy(f["receipt"])
@@ -13343,10 +13595,17 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                                 doc["items"][0]["candidateId"] = "sha256:" + "d" * 64
                             elif scenario == "repeat-bytes":
                                 f["file"].write_bytes(f["body"] + b"changed on repeat\n")
+                        if scenario == "missing-normalizer":
+                            f["lock"]["packages"][0]["source"]["git"].pop("normalizer", None)
+                            (f["project"] / "uap.lock").write_text(json.dumps(f["lock"]))
+                        elif scenario == "missing-items":
+                            doc.pop("items")
+                        elif scenario == "nonobject":
+                            doc = []
                         if scenario == "prepared":
                             doc["readiness"] = "needs_action"
                             doc["next_actions"] = [{"code": "verify_native"}]
-                            f["node"]["clients"][0]["activation"] = "prepared"
+                            f["node"]["clients"][0].update(activation="prepared", authentication="not_checked")
                     elif command == "list":
                         doc = {"schema_version": 1, "command": "list", "result": "success", "data": {
                             "installations": [deepcopy(state["fixture"]["node"])] if state["installed"] else []}}
@@ -13359,14 +13618,21 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                             shutil.rmtree(destination)
                         (f["project"] / "uap.lock").write_text('{"packages":[]}')
                         state["installed"] = False
+                        (f["project"] / ".github/copilot/settings.local.json").write_text(
+                            '{"extraKnownMarketplaces":{},"enabledPlugins":{}}')
+                        state["removed"] = True
                         doc = {"schema_version": 1, "command": "agentplugins remove", "result": "success", "data": {}}
                     else:
                         raise AssertionError("unexpected public command: " + repr(argv))
                     return {"exit_code": 0, "timeout": False, "stdout_tail": json.dumps(doc),
-                            "stderr_tail": "", "_json": doc}
+                            "stderr_tail": "", "stdout_full": json.dumps(doc), "stderr_full": "", "_json": doc}
                 with patch.object(audit, "call", side_effect=call), \
                      patch.object(audit, "initialize_project_skill_git_root"):
                     row = audit.do_case("/unused/agentplugins", "copilot", "skill", item, 0, root, {})
+                if scenario in ("missing-items", "nonobject"):
+                    self.assertNotEqual(row["status"], "passed")
+                    self.assertFalse(row["repeat_verified"])
+                    continue
                 self.assertTrue(row["skill_path"])
                 self.assertTrue(row["skill_bytes_match"])
                 self.assertTrue(row["lock_exact_source_pinned"])
@@ -13383,6 +13649,11 @@ class CopilotManagedSkillReceiptTest(unittest.TestCase):
                         self.assertTrue(row["repeat_verified"])
                         self.assertTrue(row["removal_verified"])
                         self.assertFalse(any(row["public_skill_ready"].values()))
+                    elif scenario == "missing-normalizer":
+                        self.assertTrue(state["removed"])
+                        self.assertIsNone(row["copilot_project_skill_registration"]["binding"])
+                        self.assertFalse(row["repeat_verified"])
+                        self.assertFalse(row["removal_verified"])
                     elif scenario.startswith("repeat"):
                         self.assertFalse(row["repeat_verified"])
                         self.assertTrue(row["removal_verified"])
@@ -13415,7 +13686,7 @@ class CopilotManagedSkillConsistencyTest(unittest.TestCase):
                 if command == "skills":
                     state["adds"] += 1
                     if state["adds"] == 1:
-                        state["fixture"] = CopilotManagedSkillReceiptTest.fixture(Path(cwd))
+                        state["fixture"] = CopilotManagedSkillReceiptTest.fixture(Path(cwd), registration=True)
                         state["installed"] = True
                     f = state["fixture"]
                     doc = deepcopy(f["receipt"])
@@ -13452,6 +13723,8 @@ class CopilotManagedSkillConsistencyTest(unittest.TestCase):
                     shutil.rmtree(f["file"].parents[2])
                     (f["project"] / "uap.lock").write_text('{"packages":[]}')
                     state["installed"] = False
+                    (f["project"] / ".github/copilot/settings.local.json").write_text(
+                        '{"extraKnownMarketplaces":{},"enabledPlugins":{}}')
                     phase = "remove"
                     doc = {"schema_version": 1, "command": "agentplugins remove", "result": "success", "data": {}}
                 else:
@@ -13459,7 +13732,7 @@ class CopilotManagedSkillConsistencyTest(unittest.TestCase):
                 if envelope_change is not None and envelope_change[0] == phase:
                     mutate(doc, *envelope_change[1:])
                 return {"exit_code": 0, "timeout": False, "stdout_tail": json.dumps(doc),
-                        "stderr_tail": "", "_json": doc}
+                        "stderr_tail": "", "stdout_full": json.dumps(doc), "stderr_full": "", "_json": doc}
 
             with patch.object(audit, "call", side_effect=call), \
                  patch.object(audit, "initialize_project_skill_git_root"), \
@@ -13494,10 +13767,12 @@ class CopilotManagedSkillConsistencyTest(unittest.TestCase):
                 for value in values:
                     with self.subTest(phase=phase, key=key, value=value):
                         row = self.run_case(client_change=(phase, key, value))
-                        self.assertEqual(row["status"], "incomplete-native-proof")
+                        self.assertEqual(row["status"], "cleanup-failed" if phase == "after-add" else "repeat-add-unqualified")
                         self.assertTrue(row["skill_bytes_match"])
-                        self.assertTrue(row["repeat_verified"])
-                        self.assertTrue(row["removal_verified"])
+                        self.assertFalse(row["repeat_verified"])
+                        self.assertEqual(row["removal_verified"], phase == "repeat-add")
+                        if phase == "after-add":
+                            self.assertIsNone(row["copilot_project_skill_registration"]["binding"])
                         self.assertFalse(row["public_skill_ready"][phase])
                         other = "repeat-add" if phase == "after-add" else "after-add"
                         self.assertTrue(row["public_skill_ready"][other])
@@ -15927,7 +16202,7 @@ class CopilotWholeProjectSkillAuditContracts(unittest.TestCase):
             def response(document):
                 text = json.dumps(document)
                 return {"exit_code": 0, "timeout": False, "stdout_tail": text,
-                        "stderr_tail": "", "_json": document}
+                        "stderr_tail": "", "stdout_full": text, "stderr_full": "", "_json": document}
 
             def install(env, project):
                 self.assertTrue((project / ".git").is_dir(), "ordinary Copilot discovery requires the initialized Project Git root")
@@ -16213,6 +16488,1116 @@ class CopilotWholeProjectSkillAuditContracts(unittest.TestCase):
         self.assertEqual(len(captures), 1)
         self.assertEqual(captures[0]["exit"], 0)
         self.assertIn("installedFrom", captures[0]["stdout"])
+
+
+
+
+class LiveAuditImportBoundaryTests(unittest.TestCase):
+    def check_cold_file_import(self, outcome):
+        source = Path(__file__).resolve().parent / "live-install-audit.py"
+        program = textwrap.dedent('''
+            import importlib.util
+            import os
+            from pathlib import Path
+            import sys
+            from unittest.mock import patch
+
+            source = Path(sys.argv[1]).resolve()
+            path_object, before_path = sys.path, sys.path[:]
+            before_env = dict(os.environ)
+            assert str(source.parent) not in sys.path
+            spec = importlib.util.spec_from_file_location("cold_live_audit", source)
+            audit = importlib.util.module_from_spec(spec)
+            with patch("subprocess.Popen", side_effect=AssertionError("import started a child")) as child:
+                if sys.argv[2] == "helper-error":
+                    def fail_helper(path):
+                        assert Path(path).parent == source.parent
+                        assert sys.path[0] == str(source.parent)
+                        raise RuntimeError("inert helper failure")
+
+                    with patch("runpy.run_path", side_effect=fail_helper):
+                        try:
+                            spec.loader.exec_module(audit)
+                        except RuntimeError as error:
+                            assert str(error) == "inert helper failure"
+                        else:
+                            raise AssertionError("helper failure was swallowed")
+                else:
+                    spec.loader.exec_module(audit)
+                    assert Path(audit.GROK_PROJECT_AUDIT["__file__"]).resolve() == source.with_name(
+                        "grok_project_skill_audit.py")
+                    for name in ("native_client_project_artifacts", "project_native_runtime"):
+                        assert Path(sys.modules[name].__file__).resolve() == source.with_name(name + ".py")
+                child.assert_not_called()
+            assert sys.path is path_object
+            assert sys.path == before_path
+            assert dict(os.environ) == before_env
+        ''')
+        environment = dict(os.environ)
+        environment.pop("PYTHONPATH", None)
+        with TemporaryDirectory() as working_directory:
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", "-c", program, str(source), outcome],
+                cwd=working_directory, env=environment, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_cold_file_import_restores_path_without_starting_children(self):
+        self.check_cold_file_import("success")
+
+    def test_cold_file_import_restores_path_after_helper_failure(self):
+        self.check_cold_file_import("helper-error")
+
+
+@unittest.skipUnless(sys.platform == "linux" and platform.machine() == "x86_64",
+                     "Qoder diagnostic transport is Linux x86_64 only")
+class QoderSkillDiagnosticTests(unittest.TestCase):
+    """Inert public/native transports exercise the real diagnostic; never native proof."""
+
+    def run_case(self, mutation=None, version=None, budget=False):
+        import shutil
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            runroot = Path(temporary).resolve()
+            case, project = runroot / "skill-00", runroot / "skill-00/project"
+            package = runroot / "inert-unit-npm-package"
+            bodies = {"package.json": b'{"name":"inert-unit-only"}\n',
+                      "bundle/qoder-npm-dispatcher.cjs": b"// inert unit dispatcher; never executed\n",
+                      "bundle/qodercli.js": b"// inert unit source; never executed\n"}
+            pins = {}
+            for relative, content in bodies.items():
+                path = package / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+                pins[relative] = (len(content), hashlib.sha256(content).hexdigest())
+            executable = package / "bundle/qoder-npm-dispatcher.cjs"
+            executable.chmod(0o755)
+            if mutation == "wrong-source-pin":
+                (package / "bundle/qodercli.js").write_bytes(b"coherent version is not a source pin\n")
+            audit.AGENT_BINARIES["qoder"] = str(executable)
+            name, uid = "frontend-design", "4f0c9c5f-f4d7-4e73-b7d9-6b97dc485ebb"
+            body = b"---\nname: frontend-design\ndescription: inert unit only\n---\n"
+            item = {"repo": "anthropics/skills", "name": name, "folder": name,
+                    "ref": "ca45fc496a3436251f191354091d557da31c15b5",
+                    "skill_md_git_blob_sha1": hashlib.sha1(b"blob " + str(len(body)).encode() + b"\0" + body).hexdigest()}
+            item["source"] = f'https://github.com/{item["repo"]}/tree/{item["ref"]}/skills/{name}'
+            generated = "skill-b0a5b0253f26020d7acb797250495459c1bd758fe440530b3db1347e"
+            managed = project / ".uap/managed/clients/qoder" / (generated[:51] + "-81a740412153")
+            native = project / ".qoder/skills" / name
+            revision = {"resolved_revision": item["ref"], "tree_digest": "sha256:" + "b" * 64,
+                        "manifest_digest": "sha256:" + "c" * 64}
+            binding = {"name": generated, "installation_id": uid,
+                       "source": "anthropics/skills/skills/frontend-design",
+                       "clients": [{"client_id": "qoder", "scope": "project", "policy": "allowed",
+                                    "materialization": "materialized", "verification": "installation_verified",
+                                    "activation": "prepared", "authentication": "not_checked",
+                                    "package_revision": revision}]}
+            locked = {"lock_version": 1, "packages": [{"alias": name, "targets": ["qoder"],
+                      "tree_digest": revision["tree_digest"], "manifest_digest": revision["manifest_digest"],
+                      "source": {"git": {"kind": "skill", "skill": name, "repository": item["repo"],
+                                         "commit": item["ref"], "path": "skills/" + name}}}]}
+            state = {"installed": False, "add_count": 0, "remove_count": 0, "native": [], "streams": {}}
+
+            def public(argv, env, cwd, timeout=120, **kwargs):
+                self.assertEqual(cwd, project)
+                if argv[1:3] == ["skills", "add"]:
+                    state["add_count"] += 1
+                    if not state["installed"]:
+                        for destination in (managed / "skills" / name, native):
+                            destination.mkdir(parents=True)
+                            (destination / "SKILL.md").write_bytes(body)
+                        (project / "uap.toml").write_text("# inert desired source\n")
+                        (project / "uap.lock").write_text(json.dumps(locked))
+                        state["installed"] = True
+                    result = {"command": "skills add", "readiness": "needs_action", "next_actions": [{"kind": "verify_native"}]}
+                elif argv[1] == "list":
+                    result = {"data": {"installations": [binding] if state["installed"] else []}}
+                elif argv[1] == "remove":
+                    state["remove_count"] += 1
+                    self.assertEqual(argv[2], name)  # Preserve the existing Qoder public cleanup selector.
+                    shutil.rmtree(managed)
+                    shutil.rmtree(native)
+                    (project / "uap.lock").write_text('{"lock_version":1,"packages":[]}')
+                    state["installed"] = False
+                    result = {"status": "succeeded"}
+                else:
+                    self.fail("Unexpected public child: " + repr(argv))
+                return {"exit_code": 0, "timeout": False, "stdout_tail": json.dumps(result),
+                        "stderr_tail": "", "_json": result}
+
+            def probe(argv, cwd, env, output, label, **kwargs):
+                phase = label.removeprefix("qoder-skill-diagnostic-")
+                self.assertIn(phase, ("before", "add", "repeat", "remove"))
+                self.assertEqual(argv, [str(executable), "--config-dir", str(case / "qoder-probe/home/.qoder"), "skills", "list"])
+                self.assertEqual(cwd, project)
+                self.assertEqual(output, case)
+                self.assertEqual(kwargs, {"timeout": 30, "limit": 1 << 20, "memory_only": True})
+                self.assertEqual(env["QODER_CONFIG_DIR"], str(case / "qoder-probe/home/.qoder"))
+                self.assertNotIn("QODER_PERSONAL_ACCESS_TOKEN", env)
+                state["native"].append(phase)
+                if mutation == "probe-profile-write":
+                    self.assertNotEqual(env["HOME"], str(case / "home"))
+                    self.assertNotEqual(env["TEMP"], str(case / "tmp"))
+                    held_home = audit.scoped_snapshot((case / "home",))
+                    runtime = Path(env["QODER_CONFIG_DIR"]) / "runtime-state"
+                    runtime.write_text("ordinary diagnostic runtime state\n")
+                    self.assertEqual(audit.scoped_snapshot((case / "home",)), held_home)
+                    self.assertFalse(any((case / "tmp").iterdir()))
+                stdout = b"Discovered Agent Skills:\n\nforeign-neighbor [Enabled]\n  Description: unrelated\n"
+                if phase in ("add", "repeat"):
+                    stdout += (name + " [Disabled]\n  Description: inert unit only\n  When to use: unit\n"
+                               "  Model:       inherit\n  Tools:       Read\n  Location:    " + str(native / "SKILL.md") + "\n\n").encode()
+                stderr = b"unit capture \x00\xff\n"
+                if mutation == "before-cache" and phase == "before":
+                    (case / "home/.qoder/unknown-cache").write_bytes(b"unqualified runtime delta")
+                if mutation == "repeat-owned" and phase == "repeat":
+                    (native / "SKILL.md").write_bytes(body + b"unqualified native write\n")
+                if mutation == "symlink-parent" and phase == "add":
+                    skills = project / ".qoder/skills"
+                    skills.rename(project / ".qoder/original-skills")
+                    skills.symlink_to(runroot / "nonexistent-outside")
+                if mutation == "profile-replaced" and phase == "add":
+                    profile = case / "qoder-probe/home/.qoder"
+                    profile.rename(case / "home/original-qoder")
+                    profile.mkdir()
+                if mutation == "pin-replaced" and phase == "before":
+                    source = package / "bundle/qodercli.js"
+                    candidate = source.with_suffix(".new")
+                    candidate.write_bytes(source.read_bytes())
+                    candidate.replace(source)
+                record = {"probe": label, "argv": argv, "cwd": str(cwd), "error": None,
+                          "exit": 0, "elapsed_seconds": 0.001,
+                          **{key + "_bytes": len(value) for key, value in (("stdout", stdout), ("stderr", stderr))},
+                          **{key + "_sha256": hashlib.sha256(value).hexdigest()
+                             for key, value in (("stdout", stdout), ("stderr", stderr))}}
+                if mutation == "deadline":
+                    record.update(error="probe exceeded deadline", exit=-9)
+                if mutation == "output-limit":
+                    record.update(error="probe exceeded output limit", exit=-9)
+                if mutation == "record-count":
+                    record["stdout_bytes"] += 1
+                if mutation == "record-probe" and phase == "add":
+                    record["probe"] = "qoder-skill-diagnostic-before"
+                if mutation == "record-error-absent":
+                    del record["error"]
+                state["streams"][phase] = (stdout, stderr)
+                return record, stdout, stderr
+
+            globals_ = audit.QODER_SKILL_DIAGNOSTIC["QoderSkillDiagnostic"].__init__.__globals__
+            overrides = {"PINS": pins, "ARCHIVE_SHA256": hashlib.sha256(b"inert unit archive only").hexdigest()}
+            if budget:
+                overrides["FILE_LIMIT"] = 8
+            scandir = os.scandir
+            @contextmanager
+            def mutate_after_scan(directory):
+                with scandir(directory) as entries:
+                    yield entries
+                if (mutation == "post-frame-root-create" and isinstance(directory, int)
+                        and state["native"] == ["before"] and not state.get("root_changed")):
+                    held, named = os.fstat(directory), case.stat()
+                    if (held.st_dev, held.st_ino) == (named.st_dev, named.st_ino):
+                        (case / "late-root-entry").write_bytes(b"created after root enumeration\n")
+                        state["root_changed"] = True
+            diagnostic = audit.QODER_SKILL_DIAGNOSTIC["QoderSkillDiagnostic"]
+            frame = diagnostic._frame
+            def frame_with_mutation(verifier):
+                with patch.object(os, "scandir", side_effect=mutate_after_scan):
+                    return frame(verifier)
+            with patch.dict(globals_, overrides), patch.object(audit, "call", side_effect=public), \
+                    patch.dict(audit.NATIVE_RESEARCH, {"run_probe": probe}), \
+                    patch.object(diagnostic, "_frame", frame_with_mutation):
+                try:
+                    row = audit.do_case("/unused/agentplugins", "qoder", "skill", item, 0, runroot, {},
+                                        client_version=version or {"status": "reported", "value": "1.1.81", "exit_code": 0})
+                except audit.QODER_SKILL_DIAGNOSTIC["QoderDiagnosticCustodyError"] as error:
+                    row = {"error": error, "qoder_skill_diagnostic": error.audit_evidence}
+            return row, state
+
+    def assert_unqualified(self, proof):
+        self.assertTrue(proof["diagnostic_only"])
+        self.assertTrue(proof["closed"])
+        self.assertTrue(all(value is False for key, value in proof.items() if key.endswith("_qualified")))
+
+    def test_four_real_diagnostic_phases_keep_prepared_and_raw_bytes(self):
+        import base64
+        row, state = self.run_case()
+        self.assertEqual(row["status"], "incomplete-native-proof")
+        self.assertTrue(row["repeat_verified"] and row["removal_verified"] and row["sentinels_preserved"])
+        self.assertEqual(row["public_skill_ready"], {"after-add": False, "repeat-add": False})
+        self.assertEqual(state["native"], ["before", "add", "repeat", "remove"])
+        self.assertEqual(state["remove_count"], 1)
+        proof = row["qoder_skill_diagnostic"]
+        self.assert_unqualified(proof)
+        self.assertEqual(proof["unexecuted_phases"], [])
+        self.assertIn("project/.qoder/skills/foreign-neighbor/SKILL.md", proof["original_authority"])
+        for observation in proof["observations"]:
+            self.assertTrue(observation["capture_complete"])
+            self.assertTrue(observation["case_changes"]["unchanged"])
+            self.assertEqual((base64.b64decode(observation["stdout_base64"]),
+                              base64.b64decode(observation["stderr_base64"])), state["streams"][observation["phase"]])
+
+    def test_wrong_version_or_entrypoint_pin_does_not_invoke_native(self):
+        for mutation, version in (("wrong-source-pin", None), (None, {"status": "reported", "value": "1.1.80", "exit_code": 0})):
+            with self.subTest(mutation=mutation, version=version):
+                row, state = self.run_case(mutation, version)
+                self.assertEqual(state["native"], [])
+                self.assertEqual(row["status"], "incomplete-native-proof")
+                proof = row["qoder_skill_diagnostic"]
+                self.assert_unqualified(proof)
+                self.assertFalse(proof["entrypoint_pins_verified"])
+                self.assertEqual(proof["unexecuted_phases"], ["before", "add", "repeat", "remove"])
+                self.assertTrue(all(o["status"] == "unexecuted-prerequisites" for o in proof["observations"]))
+
+    def test_deadline_output_limit_or_bad_record_retains_prefix_and_cleanup(self):
+        for mutation in ("deadline", "output-limit", "record-count"):
+            with self.subTest(mutation=mutation):
+                row, state = self.run_case(mutation)
+                self.assertEqual(state["remove_count"], 1)
+                self.assertEqual(row["status"], "incomplete-native-proof")
+                self.assert_unqualified(row["qoder_skill_diagnostic"])
+                observations = row["qoder_skill_diagnostic"]["observations"]
+                self.assertEqual(state["native"], ["before"])
+                self.assertFalse(observations[0]["capture_complete"])
+                self.assertEqual(observations[0]["stream_scope"], "retained-prefixes")
+                self.assertTrue(all(o["status"] == "unexecuted-after-incomplete-capture"
+                                    and not o["capture_complete"] for o in observations[1:]))
+                self.assertEqual(row["qoder_skill_diagnostic"]["unexecuted_phases"], ["add", "repeat", "remove"])
+
+    def test_replayed_phase_and_absent_error_cannot_describe_complete_capture(self):
+        for mutation, phases in (("record-probe", ["before", "add"]),
+                                 ("record-error-absent", ["before"])):
+            with self.subTest(mutation=mutation):
+                row, state = self.run_case(mutation)
+                proof = row["qoder_skill_diagnostic"]
+                self.assert_unqualified(proof)
+                self.assertEqual(state["native"], phases)
+                failed = proof["observations"][len(phases) - 1]
+                self.assertFalse(failed["capture_record_consistent"])
+                self.assertFalse(failed["capture_complete"])
+                self.assertEqual(failed["stream_scope"], "retained-prefixes")
+                self.assertEqual(state["remove_count"], 1)
+
+    def test_probe_runtime_writes_use_separate_home_and_remain_in_diagnostic_evidence(self):
+        row, state = self.run_case("probe-profile-write")
+        proof = row["qoder_skill_diagnostic"]
+        self.assert_unqualified(proof)
+        self.assertEqual(state["native"], ["before", "add", "repeat", "remove"])
+        self.assertTrue(row["repeat_verified"] and row["removal_verified"])
+        self.assertEqual(row["native_file_delta"], 0)
+        self.assertTrue(any(entry["path"] == "qoder-probe/home/.qoder/runtime-state"
+                            for observation in proof["observations"]
+                            for entry in observation["case_changes"]["entries"]))
+        self.assertNotEqual(row["status"], "passed")
+
+    def test_probe_writes_stay_observed_without_original_baseline_adoption(self):
+        for mutation, phase, path in (("before-cache", "before", "home/.qoder/unknown-cache"),
+                                     ("repeat-owned", "repeat", "project/.qoder/skills/frontend-design/SKILL.md")):
+            with self.subTest(mutation=mutation):
+                row, state = self.run_case(mutation)
+                proof = row["qoder_skill_diagnostic"]
+                self.assert_unqualified(proof)
+                observation = next(o for o in proof["observations"] if o["phase"] == phase)
+                self.assertFalse(observation["case_changes"]["unchanged"])
+                self.assertIn(path, [entry["path"] for entry in observation["case_changes"]["entries"]])
+                if mutation == "before-cache":
+                    self.assertNotIn(path, proof["original_authority"])
+                    self.assertGreater(row["native_file_delta"], 0)
+
+    def test_changed_profile_parent_or_held_pin_retains_capture_and_refuses(self):
+        for mutation in ("symlink-parent", "profile-replaced", "pin-replaced"):
+            with self.subTest(mutation=mutation):
+                row, state = self.run_case(mutation)
+                self.assertIn("error", row)
+                proof = row["qoder_skill_diagnostic"]
+                self.assert_unqualified(proof)
+                observation = proof["observations"][-1]
+                self.assertEqual(observation["status"], "unqualified-custody")
+                self.assertIn("stdout_base64", observation)
+                self.assertEqual(state["remove_count"], 0)
+
+    def test_bounded_frame_refuses_probe_without_native_or_status_promotion(self):
+        row, state = self.run_case(budget=True)
+        self.assertEqual(state["native"], [])
+        self.assertEqual(state["remove_count"], 1)
+        self.assertEqual(row["status"], "incomplete-native-proof")
+        proof = row["qoder_skill_diagnostic"]
+        self.assert_unqualified(proof)
+        self.assertEqual(proof["unexecuted_phases"], ["before", "add", "repeat", "remove"])
+        self.assertTrue(all(o["status"] == "unqualified-budget" and not o["capture_complete"]
+                            for o in proof["observations"]))
+
+    def test_case_root_changed_after_post_probe_enumeration_is_refused(self):
+        row, state = self.run_case("post-frame-root-create")
+        self.assertTrue(state["root_changed"])
+        self.assertIn("error", row)
+        proof = row["qoder_skill_diagnostic"]
+        self.assert_unqualified(proof)
+        observation = proof["observations"][-1]
+        self.assertEqual(observation["status"], "unqualified-custody")
+        self.assertIn("root changed during capture", observation["reason"])
+        self.assertIn("stdout_base64", observation)
+        self.assertNotIn("case_changes", observation)
+        self.assertEqual(state["native"], ["before"])
+        self.assertEqual(state["add_count"], 0)
+
+
+@unittest.skipUnless(sys.platform == "linux", "held Copilot registration fixture requires Linux metadata")
+class CopilotProjectSkillRegistrationTests(unittest.TestCase):
+    """Inert public transport exercises the real audit; never native evidence."""
+
+    def run_case(self, mutation=None, readiness=("ready", "ready"), initial=None):
+        import shutil
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            runroot = Path(temporary).resolve()
+            case, project = runroot / "skill-00", runroot / "skill-00/project"
+            settings = project / ".github/copilot/settings.local.json"
+            name = "skill-b0a5b0253f26020d7acb797250495459c1bd758fe440530b3db1347e"
+            uid = "4f0c9c5f-f4d7-4e73-b7d9-6b97dc485ebb"
+            physical = "skill-b0a5b0253f26020d7acb797250495459c1bd758fe4405-81a740412153"
+            marketplace = "agentplugins-" + hashlib.sha256(physical.encode()).hexdigest()[:12]
+            directory = ".uap/managed/clients/copilot/" + physical
+            active, skill = project / directory, project / directory / "skills/frontend-design/SKILL.md"
+            body = b"---\nname: frontend-design\ndescription: inert unit only\n---\n"
+            item = {"repo": "anthropics/skills", "name": "frontend-design", "folder": "frontend-design",
+                    "ref": "ca45fc496a3436251f191354091d557da31c15b5",
+                    "skill_md_git_blob_sha1": hashlib.sha1(b"blob " + str(len(body)).encode() + b"\0" + body).hexdigest()}
+            item["source"] = f'https://github.com/{item["repo"]}/tree/{item["ref"]}/skills/{item["folder"]}'
+            revision = {"resolved_revision": item["ref"], "tree_digest": "sha256:" + "b" * 64,
+                        "manifest_digest": "sha256:" + "c" * 64}
+            binding = {"name": name, "installation_id": uid, "source": "anthropics/skills/skills/frontend-design",
+                       "clients": [{"client_id": "copilot", "scope": "project", "policy": "allowed",
+                                    "materialization": "materialized", "verification": "installation_verified",
+                                    "activation": "active", "authentication": "not_required", "package_revision": revision,
+                                    "affected_surfaces": ["copilot"]}]}
+            git = {"kind": "skill", "skill": item["name"], "repository": item["repo"],
+                   "path": "skills/frontend-design", "resolved_skill_path": "skills/frontend-design",
+                   "requested": {"kind": "commit", "value": item["ref"]}, "commit": item["ref"],
+                   "normalizer": "agent-skill-package/v1", "raw_tree_digest": "sha256:" + "e" * 64}
+            lock = {"lock_version": 1, "packages": [{"alias": item["name"], "source": {"git": git},
+                    "source_key": "github-skill:anthropics/skills:frontend-design:skills/frontend-design",
+                    "targets": ["copilot"], "digest_algorithm": "agentplugins-tree-sha256-v1",
+                    "tree_digest": revision["tree_digest"], "manifest_digest": revision["manifest_digest"]}]}
+            document = {"extraKnownMarketplaces": {marketplace: {"source": {"source": "directory", "path": directory}}},
+                        "enabledPlugins": {name + "@" + marketplace: True}}
+            empty = {"extraKnownMarketplaces": {}, "enabledPlugins": {}}
+            state = {"installed": False, "add_count": 0, "calls": [], "remove_selector": None,
+                     "git_calls": 0, "probes": []}
+            self.last_registration_state = state
+            private = None
+
+            def publish_private(env):
+                nonlocal private
+                public_client = binding["clients"][0]
+                if private is None:
+                    source_key = lock["packages"][0]["source_key"]
+                    source_hash = hashlib.sha256(source_key.encode()).hexdigest()
+                    binding_id = "client_" + hashlib.sha256(
+                        "\0".join((uid, "copilot", "project", str(active))).encode()).hexdigest()[:24]
+                    private_revision = {**revision, "skill": {"name": item["name"],
+                        "requested_path": git["path"], "resolved_path": git["resolved_skill_path"],
+                        "raw_tree_digest": git["raw_tree_digest"], "normalizer": git["normalizer"]}}
+                    registration = {"Marketplace": marketplace, "Plugin": name, "Directory": directory}
+                    registration_digest = "sha256:" + hashlib.sha256(b"copilot-project-registration-v1\0" +
+                        json.dumps(registration, separators=(",", ":")).encode()).hexdigest()
+                    managed = "sha256:" + "d" * 64
+                    key = name + "@" + marketplace
+                    client = {**public_client, "package_revision": private_revision,
+                        "client_binding_id": binding_id, "physical_artifact_id": physical,
+                        "target_locator": str(active), "native_profile_root": str(project), "native_objects": [
+                            {"object_id": "package:copilot:" + physical, "kind": "managed_package_directory",
+                             "logical_name": name, "path": str(active), "managed_digest": managed, "protection_class": "managed"},
+                            {"object_id": "copilot_project_plugin_registration:" + key, "kind": "copilot_project_plugin_registration",
+                             "logical_name": key, "path": str(settings), "managed_digest": registration_digest, "protection_class": "managed"}],
+                        "receipts": [{"operation_id": "unit-owned-install", "sequence": 1, "mutation_type": "directory_swap",
+                            "client_binding_id": binding_id, "active_path": str(active), "after_digest": managed, "phase": "committed",
+                            "environment_authority": {"environment_id": "project-default", "alias": item["name"],
+                                "client_id": "copilot", "expected_action": "install", "source_key": source_key}}]}
+                    private = {"schema_version": 5, "installations": [{"installation_id": uid, "declared_name": name,
+                        "origin_mode": "direct", "source": {"stable_source_key": source_key,
+                            "source_binding_id": "src_" + source_hash[:24], "repository": item["repo"],
+                            "package_subpath": git["path"], "resolved_revision": item["ref"], "tree_digest": revision["tree_digest"]},
+                        "package": {"format_id": "agent-plugins/1.0.0", "declared_name": name,
+                            "manifest_digest": revision["manifest_digest"], "inventory": {"skills": [item["name"]], "mcp_present": False}},
+                        "clients": {binding_id: client}}], "environment_receipts": [{"receipt_id": "unit-owned-environment",
+                            "environment_id": "project-default", "alias": item["name"], "client_id": "copilot",
+                            "installation_id": uid, "client_binding_id": binding_id, "source_key": source_key,
+                            "package_digest": revision["tree_digest"], "desired_action": "install", "phase": "committed"}]}
+                    (active / "plugin.json").write_text(json.dumps({
+                        "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", "name": name}))
+                    home = Path(env["HOME"])
+                    (home / ".copilot/logs").mkdir()
+                    (home / ".copilot/config.json").write_text(json.dumps({"trustedFolders": [str(project)]}))
+                else:
+                    client = next(iter(private["installations"][0]["clients"].values()))
+                    client.update(activation=public_client["activation"], authentication=public_client["authentication"])
+                path = project / ".uap/state-v2.json"
+                content = json.dumps(private)
+                if not path.exists() or path.read_text() != content:
+                    path.write_text(content)
+
+            def publish(value):
+                settings.parent.mkdir(parents=True, exist_ok=True)
+                candidate = settings.with_suffix(".unit-pending")
+                candidate.write_text(json.dumps(value), encoding="utf-8")
+                os.replace(candidate, settings)
+
+            if initial is not None:
+                publish(initial)
+
+            def fake_call(argv, env, cwd, timeout=105, *, capture_full=False):
+                self.assertEqual(cwd, project)
+                if argv[0] == audit.GIT_EXECUTABLE:
+                    self.assertFalse(capture_full)
+                    self.assertEqual(argv[1:2], ["-c"])
+                    self.assertEqual(argv[-2:], ["init", "--quiet"])
+                    self.assertTrue(argv[2].startswith("core.hooksPath=" + str(case)))
+                    self.assertEqual(env["GIT_CONFIG_NOSYSTEM"], "1")
+                    self.assertTrue(Path(env["GIT_CONFIG_GLOBAL"]).is_relative_to(case))
+                    state["git_calls"] += 1
+                    (project / ".git").mkdir()
+                    return {"exit_code": 0, "timeout": False, "stdout_tail": "", "stderr_tail": ""}
+                self.assertTrue(capture_full)
+                state["calls"].append(argv[1])
+                result = {"schema_version": 1, "command": argv[1], "result": "success"}
+                if argv[1] == "skills":
+                    state["add_count"] += 1
+                    repeated = state["add_count"] == 2
+                    if not repeated:
+                        skill.parent.mkdir(parents=True)
+                        skill.write_bytes(body + b"first add changed the selected Skill\n"
+                                          if mutation == "first-add-restored-skill" else body)
+                        (project / "uap.toml").write_text("schema_version = 1\n[dependencies]\n", encoding="utf-8")
+                        raw_lock = json.loads(json.dumps(lock))
+                        if mutation == "missing-lock-normalizer":
+                            raw_lock["packages"][0]["source"]["git"].pop("normalizer")
+                        (project / "uap.lock").write_text(json.dumps(raw_lock), encoding="utf-8")
+                        publish(document)
+                        state["installed"] = True
+                        if mutation == "add-disabled":
+                            publish({**document, "enabledPlugins": {name + "@" + marketplace: False}})
+                        if mutation == "add-numeric-enabled":
+                            publish({**document, "enabledPlugins": {name + "@" + marketplace: 1}})
+                        if mutation == "add-wrong-directory":
+                            publish({**document, "extraKnownMarketplaces": {marketplace: {
+                                "source": {"source": "directory", "path": directory + "-reminted"}}}})
+                    elif mutation == "repeat-atomic-same-bytes":
+                        publish(document)
+                    elif mutation == "repeat-same-inode-write":
+                        settings.write_text(json.dumps(document), encoding="utf-8")
+                    elif mutation == "repeat-managed-file":
+                        (active / "foreign-created-on-repeat").write_text("not runtime state", encoding="utf-8")
+                    elif mutation == "repeat-restored-skill":
+                        skill.write_bytes(body + b"repeat add changed the selected Skill\n")
+                    result.update(command="skills add", status="succeeded", scope="project", scope_selection_reason="explicit",
+                                  readiness=readiness[int(repeated)],
+                                  next_actions=[] if readiness[int(repeated)] == "ready" else [{"code": "verify_native"}],
+                                  items=[{"alias": item["name"], "candidateId": "sha256:" + "f" * 64,
+                                          "targetId": "copilot", "status": "unchanged" if repeated else "succeeded",
+                                          "destinationPath": str(active)}])
+                    if mutation == "repeat-candidate" and repeated:
+                        result["items"][0]["candidateId"] = "sha256:" + "e" * 64
+                    if mutation == "ready-prepared-binding":
+                        binding["clients"][0].update(activation="prepared", authentication="not_checked")
+                    elif readiness[int(repeated)] == "needs_action":
+                        binding["clients"][0].update(activation="prepared", authentication="not_checked")
+                    else:
+                        binding["clients"][0].update(activation="active", authentication="not_required")
+                    publish_private(env)
+                elif argv[1] == "remove":
+                    state["remove_selector"] = argv[2]
+                    self.assertEqual(argv[2], item["name"] if mutation == "missing-lock-normalizer" else uid)
+                    shutil.rmtree(active)
+                    (project / "uap.lock").write_text('{"lock_version":1,"packages":[]}', encoding="utf-8")
+                    private["installations"][0]["clients"] = {}
+                    private["environment_receipts"] = []
+                    (project / ".uap/state-v2.json").write_text(json.dumps(private))
+                    state["installed"] = False
+                    if mutation != "retained-pair":
+                        publish(empty)  # Real adapter removal retains the empty maps by atomic publication.
+                    if mutation == "marketplace-half":
+                        publish({**empty, "extraKnownMarketplaces": document["extraKnownMarketplaces"]})
+                    elif mutation == "enabled-half":
+                        publish({**empty, "enabledPlugins": document["enabledPlugins"]})
+                    elif mutation == "disabled-pair":
+                        publish({**document, "enabledPlugins": {name + "@" + marketplace: False}})
+                    elif mutation == "reminted-registration":
+                        publish({"extraKnownMarketplaces": {"agentplugins-reminted": {"source": {
+                            "source": "directory", "path": directory + "-reminted"}}},
+                            "enabledPlugins": {name + "@agentplugins-reminted": True}})
+                    elif mutation == "remove-duplicate":
+                        settings.write_text('{"enabledPlugins":{},"enabledPlugins":{}}', encoding="utf-8")
+                    elif mutation == "remove-nonfinite":
+                        settings.write_text('{"enabledPlugins":{"other":1e999}}', encoding="utf-8")
+                    elif mutation == "remove-symlink":
+                        settings.unlink()
+                        settings.symlink_to(project / "missing-settings")
+                    elif mutation == "remove-parent-substitution":
+                        settings.parent.rename(project / ".github/replaced-copilot-unit")
+                        publish(empty)
+                    elif mutation == "skill-symlink":
+                        skill.parent.mkdir(parents=True)
+                        skill.symlink_to(project / "unmanaged")
+                    elif mutation == "native-residue":
+                        (case / "home/.copilot/agent-registry.json").write_text(
+                            '{"skills":{"frontend-design":{}}}', encoding="utf-8")
+                elif argv[1] == "list":
+                    entries = [json.loads(json.dumps(binding))] if state["installed"] else []
+                    if state["installed"] and state["add_count"] == 1:
+                        if mutation == "first-list-skill":
+                            skill.write_bytes(body + b"first list changed the selected Skill\n")
+                        elif mutation == "first-add-restored-skill":
+                            skill.write_bytes(body)
+                    if state["installed"] and state["add_count"] == 2:
+                        if mutation == "repeat-restored-skill":
+                            skill.write_bytes(body)
+                        if mutation == "repeat-uuid":
+                            entries[0]["installation_id"] = "1" * 8 + "-1111-1111-1111-" + "1" * 12
+                        elif mutation == "repeat-source":
+                            entries[0]["source"] += "-reminted"
+                        elif mutation == "repeat-name":
+                            entries[0]["name"] += "-reminted"
+                        elif mutation == "repeat-revision":
+                            entries[0]["clients"][0]["package_revision"]["tree_digest"] = "sha256:" + "d" * 64
+                    if not state["installed"]:
+                        if mutation in ("same-source-new-uuid", "same-name-new-source", "all-reminted"):
+                            reminted = json.loads(json.dumps(binding))
+                            reminted["installation_id"] = "1" * 8 + "-1111-1111-1111-" + "1" * 12
+                            if mutation != "same-name-new-source":
+                                reminted["name"] = "other-generated-name"
+                            if mutation != "same-source-new-uuid":
+                                reminted["source"] = "example/other/skills/other"
+                            entries = [reminted]
+                        elif mutation == "post-list-settings":
+                            publish(document)
+                        elif mutation == "post-list-skill":
+                            skill.parent.mkdir(parents=True)
+                            skill.write_bytes(body)
+                        elif mutation == "post-list-foreign":
+                            (project / "foreign-untouched.txt").write_text("changed by list", encoding="utf-8")
+                    result["data"] = {"installations": entries}
+                full = json.dumps(result)
+                if argv[1] == "skills" and (mutation == "duplicate-public-add" or
+                        (mutation == "duplicate-public-repeat" and state["add_count"] == 2)):
+                    full = full[:-1] + ',"readiness":"ready"}'
+                return {"exit_code": 0, "timeout": False, "stdout_tail": full[-1800:], "stderr_tail": "",
+                        "stdout_full": full, "stderr_full": "", "_json": result}
+
+            def probe(argv, cwd, env, output, label, **kwargs):
+                self.assertEqual(cwd, project)
+                self.assertTrue((project / ".git").is_dir())
+                self.assertEqual(argv, ["/inert/copilot", argv[1], "list", "--json"])
+                self.assertIn(argv[1], ("plugin", "skill"))
+                self.assertEqual(env["COPILOT_HOME"], str(case / "home/.copilot"))
+                self.assertEqual(kwargs["timeout"], 30)
+                self.assertIs(kwargs["memory_only"], True)
+                self.assertTrue(0 < kwargs["limit"] <= 1 << 20)
+                state["probes"].append(label)
+                catalog = []
+                if state["installed"]:
+                    if argv[1] == "plugin":
+                        catalog = [{"name": name, "marketplace": marketplace, "version": "0.0.0",
+                                    "enabled": True, "source": "live", "installedFrom": str(active)}]
+                    else:
+                        catalog = [{"name": item["name"], "description": "inert unit only", "source": "plugin",
+                                    "path": str(skill.parent), "enabled": True}]
+                stdout, stderr = json.dumps(catalog).encode(), b""
+                return ({"argv": argv, "cwd": str(cwd), "exit": 0, "error": None,
+                         "stdout_bytes": len(stdout), "stderr_bytes": 0,
+                         "stdout_sha256": hashlib.sha256(stdout).hexdigest(),
+                         "stderr_sha256": hashlib.sha256(stderr).hexdigest()}, stdout, stderr)
+
+            with patch.object(audit, "call", side_effect=fake_call), \
+                 patch.object(audit, "COPILOT_CATALOG_PROBE", side_effect=probe), \
+                 patch.dict(audit.AGENT_BINARIES, {"copilot": "/inert/copilot"}, clear=True):
+                result = audit.do_case("/unused/unit-agentplugins", "copilot", "skill", item, 0, runroot, {})
+            if state["remove_selector"] is not None:
+                self.assertEqual(state["remove_selector"], item["name"] if mutation == "missing-lock-normalizer" else uid)
+            return result, state
+
+    def test_raw_skill_without_registration_binding_never_passes_but_still_cleans(self):
+        result, state = self.run_case("missing-lock-normalizer")
+        self.assertIsNone(result["copilot_project_skill_registration"]["binding"])
+        self.assertNotEqual(result["status"], "passed")
+        self.assertFalse(result["repeat_verified"])
+        self.assertFalse(result["removal_verified"])
+        self.assertIsNotNone(state["remove_selector"])
+        self.assertEqual(state["calls"], ["skills", "list", "skills", "list", "remove", "list"])
+
+    def test_atomic_empty_settings_cleanup_and_unchanged_repeat(self):
+        for initial in (None, {}, {"extraKnownMarketplaces": {}, "enabledPlugins": {}}):
+            with self.subTest(initial=initial):
+                result, state = self.run_case(initial=initial)
+                self.assertEqual(result["status"], "passed")  # Inert wiring verdict only.
+                self.assertTrue(result["removal_verified"])
+                self.assertTrue(result["repeat_verified"])
+                self.assertTrue(result["repeat_project_unchanged"])
+                self.assertEqual(Path(result["skill_path"]).parts[:4], (".uap", "managed", "clients", "copilot"))
+                proof = result["copilot_project_skill_registration"]
+                self.assertEqual([proof[key] for key in ("added", "repeated", "removed")], [True] * 3)
+                self.assertEqual(proof["public_ready"], {"add": True, "repeat": True})
+                captures = proof["captures"]
+                self.assertEqual(set(captures), {"before", "after-add", "after-list", "repeat-add", "repeat-list",
+                                               "after-remove", "after-remove-list"})
+                self.assertEqual(captures["after-add"], captures["repeat-list"])
+                self.assertEqual(captures["after-remove"], captures["after-remove-list"])
+                self.assertEqual(captures["after-add"]["identity"][0], captures["after-remove"]["identity"][0])
+                self.assertNotEqual(captures["after-add"]["identity"][1], captures["after-remove"]["identity"][1])
+                self.assertEqual(captures["after-remove"]["status"], "observed")
+                self.assertFalse(any(key.startswith("_") for capture in captures.values() for key in capture))
+                self.assertEqual(state["calls"], ["skills", "list", "skills", "list", "remove", "list"])
+                self.assertEqual(state["git_calls"], 1)
+                self.assertEqual(len(state["probes"]), 6)
+                self.assertEqual(result["copilot_project_skill_native"],
+                                 {"after-add": True, "repeat-add": True, "after-remove": True})
+                self.assertEqual(result["copilot_project_skill_proof"]["owner"]["installation_id"],
+                                 state["remove_selector"])
+
+    def test_first_list_cannot_replace_the_pinned_skill_bytes(self):
+        result, _ = self.run_case("first-list-skill")
+        self.assertFalse(result["skill_bytes_match"])
+        self.assertNotEqual(result["status"], "passed")
+
+    def test_first_list_cannot_hide_a_first_add_skill_rewrite(self):
+        result, _ = self.run_case("first-add-restored-skill")
+        self.assertFalse(result["skill_bytes_match"])
+        self.assertNotEqual(result["status"], "passed")
+
+    def test_repeat_list_cannot_hide_a_repeat_add_skill_rewrite(self):
+        # Restoring the bytes during list cannot restore held file custody.
+        # The combined observer stops before another native child or cleanup.
+        with self.assertRaisesRegex(RuntimeError, "whole Project Skill custody changed") as caught:
+            self.run_case("repeat-restored-skill")
+        self.assertEqual(self.last_registration_state["calls"], ["skills", "list", "skills", "list"])
+        self.assertIsNone(self.last_registration_state["remove_selector"])
+        self.assertEqual(len(self.last_registration_state["probes"]), 2)
+        captures = caught.exception.copilot_project_skill_proof["catalogs"]
+        self.assertEqual(set(captures), {"after-add"})
+        self.assertEqual(len(captures["after-add"]), 2)
+
+    def test_retained_partial_disabled_or_reminted_registration_rejects_cleanup(self):
+        for mutation in ("retained-pair", "marketplace-half", "enabled-half", "disabled-pair", "reminted-registration",
+                         "remove-duplicate", "remove-nonfinite", "post-list-settings", "skill-symlink",
+                         "post-list-skill", "native-residue", "post-list-foreign", "remove-parent-substitution"):
+            with self.subTest(mutation=mutation):
+                if mutation == "remove-parent-substitution":
+                    # A replaced settings parent now fails the held root guard,
+                    # before any after-remove native observation can qualify it.
+                    with self.assertRaisesRegex(RuntimeError, "whole Project Skill root custody changed") as caught:
+                        self.run_case(mutation)
+                    self.assertEqual(self.last_registration_state["calls"],
+                                     ["skills", "list", "skills", "list", "remove", "list"])
+                    self.assertEqual(len(self.last_registration_state["probes"]), 4)
+                    self.assertNotIn("after-remove", caught.exception.copilot_project_skill_proof["catalogs"])
+                    continue
+                result, _ = self.run_case(mutation)
+                self.assertEqual(result["status"], "cleanup-failed")
+                if mutation != "post-list-foreign":
+                    self.assertFalse(result["removal_verified"])
+
+    def test_reminted_public_source_name_or_uuid_rejects_cleanup(self):
+        for mutation in ("same-source-new-uuid", "same-name-new-source", "all-reminted"):
+            with self.subTest(mutation=mutation):
+                result, _ = self.run_case(mutation)
+                self.assertEqual(result["status"], "cleanup-failed")
+                self.assertFalse(result["removal_verified"])
+                if mutation == "same-source-new-uuid":
+                    self.assertTrue(result["post_remove_identity_registered"])
+
+    def test_repeat_replacement_binding_or_source_changes_never_qualify(self):
+        for mutation in ("repeat-atomic-same-bytes", "repeat-same-inode-write", "repeat-managed-file",
+                         "repeat-uuid", "repeat-source", "repeat-name", "repeat-revision",
+                         "add-disabled", "add-numeric-enabled", "add-wrong-directory"):
+            with self.subTest(mutation=mutation):
+                if mutation in ("add-disabled", "add-numeric-enabled", "add-wrong-directory"):
+                    # An invalid initial registration cannot authorize the
+                    # private observer or subsequent public/native children.
+                    result, state = self.run_case(mutation)
+                    self.assertNotEqual(result["status"], "passed")
+                    self.assertEqual(result["copilot_project_skill_proof"]["status"],
+                                     "unqualified-whole-project-skill-owner")
+                    self.assertIsNone(result["copilot_project_skill_native"])
+                    self.assertFalse(result["repeat_verified"])
+                    self.assertFalse(result["removal_verified"])
+                    self.assertEqual(state["calls"], ["skills", "list"])
+                    self.assertFalse(state["probes"])
+                    self.assertIsNone(state["remove_selector"])
+                    continue
+                if mutation == "repeat-managed-file":
+                    with self.assertRaisesRegex(RuntimeError, "whole Project Skill custody changed") as caught:
+                        self.run_case(mutation)
+                    self.assertEqual(len(caught.exception.copilot_project_skill_proof["catalogs"]["after-add"]), 2)
+                    self.assertEqual(self.last_registration_state["calls"], ["skills", "list", "skills", "list"])
+                    self.assertIsNone(self.last_registration_state["remove_selector"])
+                    self.assertEqual(len(self.last_registration_state["probes"]), 2)
+                    continue
+                if mutation in ("repeat-uuid", "repeat-source", "repeat-name", "repeat-revision"):
+                    # A fresh public/private owner disagreement is a hard
+                    # ownership refusal; do not issue remove against a remint.
+                    with self.assertRaisesRegex(ValueError, "whole Project Skill ownership is unresolved"):
+                        self.run_case(mutation)
+                    self.assertEqual(self.last_registration_state["calls"], ["skills", "list", "skills", "list"])
+                    self.assertIsNone(self.last_registration_state["remove_selector"])
+                    self.assertEqual(len(self.last_registration_state["probes"]), 2)
+                    continue
+                result, _ = self.run_case(mutation)
+                self.assertEqual(result["status"], "repeat-add-unqualified")
+                self.assertFalse(result["repeat_verified"])
+                self.assertTrue(result["removal_verified"])
+
+    def test_ready_needs_source_receipts_and_needs_action_stays_non_native(self):
+        for readiness in (("needs_action", "needs_action"), ("ready", "needs_action"), ("needs_action", "ready")):
+            with self.subTest(readiness=readiness):
+                result, _ = self.run_case(readiness=readiness)
+                self.assertEqual(result["status"], "incomplete-native-proof")
+                self.assertTrue(result["removal_verified"])
+                self.assertTrue(result["repeat_verified"])
+        for mutation in ("repeat-candidate", "ready-prepared-binding", "duplicate-public-add", "duplicate-public-repeat"):
+            with self.subTest(mutation=mutation):
+                if mutation.startswith("duplicate-public-"):
+                    # Strict full-JSON rejection must remain a typed ownership
+                    # refusal, before a native probe for the malformed phase.
+                    with self.assertRaisesRegex(ValueError, "whole Project Skill ownership is unresolved"):
+                        self.run_case(mutation)
+                    repeated = mutation == "duplicate-public-repeat"
+                    self.assertEqual(self.last_registration_state["calls"],
+                                     ["skills", "list"] * (2 if repeated else 1))
+                    self.assertEqual(len(self.last_registration_state["probes"]), 2 if repeated else 0)
+                    self.assertIsNone(self.last_registration_state["remove_selector"])
+                    continue
+                result, _ = self.run_case(mutation)
+                self.assertEqual(result["status"], "incomplete-native-proof")
+                self.assertTrue(result["removal_verified"])
+
+    def test_settings_reader_rejects_unsafe_missing_leaf_and_malformed_documents(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            case = Path(temporary).resolve()
+            project = case / "project"
+            settings = project / ".github/copilot/settings.local.json"
+            settings.parent.mkdir(parents=True)
+            other = case / "other"
+            other.mkdir()
+            settings.parent.rmdir()
+            settings.parent.symlink_to(other, target_is_directory=True)
+            self.assertEqual(audit.copilot_project_settings_capture(project, case)["status"], "unqualified")
+            settings.parent.unlink()
+            settings.parent.mkdir()
+            original_lstat = Path.lstat
+            def reparse_parent(path, *args, **kwargs):
+                info = original_lstat(path, *args, **kwargs)
+                if path == settings.parent:
+                    return SimpleNamespace(st_mode=info.st_mode, st_file_attributes=0x400, st_reparse_tag=0xA0000003)
+                return info
+            with patch.object(Path, "lstat", reparse_parent):
+                self.assertEqual(audit.copilot_project_settings_capture(project, case)["status"], "unqualified")
+            for body in ('{"enabledPlugins":{},"enabledPlugins":{}}', '{"enabledPlugins":{"x":NaN}}',
+                         '{"enabledPlugins":{"x":1e999}}', '', '[]', '{"unexpected":{}}'):
+                with self.subTest(body=body):
+                    settings.write_text(body, encoding="utf-8")
+                    self.assertEqual(audit.copilot_project_settings_capture(project, case)["status"], "unqualified")
+            settings.unlink()
+            settings.symlink_to(other / "absent")
+            self.assertEqual(audit.copilot_project_settings_capture(project, case)["status"], "unqualified")
+        with self.assertRaisesRegex(ValueError, "ancestor was redirected"):
+            self.run_case("remove-symlink")
+        with self.assertRaisesRegex(ValueError, "fixture is not safely empty"):
+            self.run_case(initial={"enabledPlugins": {"foreign": True}})
+
+
+class LiveAuditKiroNativeEvidenceTests(unittest.TestCase):
+    def test_active_file_lifecycle_without_skill_observer_stays_non_native(self):
+        audit = load_audit()
+        component = {"name": "unit-plugin", "kind": "mcp_server", "support": "native"}
+        supported = {"data": {"actions": [{"client_id": "kiro", "component_support": [component]}]}}
+        variants = [(supported, "package-installed-native-unqualified")]
+        for components in ([{**component, "kind": "skill"}],
+                           [component, {**component, "name": "unit-skill", "kind": "skill"}],
+                           [{**component, "support": "prepared"}],
+                           [{**component, "kind": "unknown"}],
+                           [{**component, "support": "unknown"}],
+                           [{**component, "support": "unsupported"}], [], None):
+            expected = ("prepared-lifecycle-passed" if components == [{**component, "support": "prepared"}]
+                        else "package-installed-native-unqualified")
+            variants.append(({"data": {"actions": [{"client_id": "kiro", "component_support": components}]}}, expected))
+        variants.extend((value, "package-installed-native-unqualified") for value in (
+            None, {}, {"data": {"actions": []}},
+            {"data": {"actions": [{"component_support": [component]}]}},
+            {"data": {"actions": [{"client_id": "other", "component_support": [component]}]}}))
+        source = "github:example/package@" + "a" * 40
+        node = {"installation_id": "owned-unit", "name": "unit-plugin", "source": "example/package",
+                "clients": [{"client_id": "kiro", "scope": "user", "activation": "active",
+                             "verification": "installation_verified", "package_revision": {"resolved_revision": "a" * 40}}]}
+        for added, expected in variants:
+            with self.subTest(added=added), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                owned = root / "plugin-00/home/.kiro/skills/unit-plugin/SKILL.md"
+                state = {"installed": False}
+
+                def call(argv, _env, _cwd, _timeout=105, **_kwargs):
+                    operation = argv[1]
+                    if operation == "add":
+                        owned.parent.mkdir(parents=True, exist_ok=True)
+                        owned.write_text("---\nname: unit-plugin\ndescription: inert file\n---\n")
+                        state["installed"] = True
+                        value = added
+                    elif operation == "remove":
+                        owned.unlink()
+                        state["installed"] = False
+                        value = {"result": "success"}
+                    else:
+                        value = {"data": {"installations": [node] if state["installed"] else []}}
+                    return {"exit_code": 0, "stdout_tail": "", "stderr_tail": "", "timeout": False, "_json": value}
+
+                with patch.object(audit, "call", side_effect=call):
+                    result = audit.do_case("/unused/uap", "kiro", "plugin", source, 0, root,
+                                           {source: "unit-plugin"})
+                self.assertEqual(result["status"], expected)
+                self.assertTrue(result["repeat_verified"])
+                self.assertTrue(result["removal_verified"])
+                self.assertTrue(result["sentinels_preserved"])
+                self.assertFalse(audit.expected_negative_coverage(result, "agentplugins 0.1.115"))
+
+
+class LiveAuditDevinGlobalEvidenceTests(unittest.TestCase):
+    def test_failed_add_cannot_hide_mutation_in_selected_global_profile(self):
+        audit = load_audit()
+        for system, key in (("linux", "XDG_CONFIG_HOME"), ("darwin", "XDG_CONFIG_HOME"),
+                            ("win32", "APPDATA")):
+            with self.subTest(system=system), TemporaryDirectory() as temporary:
+                def call(argv, env, _cwd, _timeout=105, **_kwargs):
+                    added = argv[1] == "add"
+                    if added:
+                        profile = Path(env[key]) / "devin"
+                        profile.mkdir(parents=True, exist_ok=True)
+                        (profile / "mcp_config.json").write_text(
+                            '{"mcpServers":{"atlassian":{"url":"https://example.invalid/mcp"}}}')
+                    return {"exit_code": 1 if added else 0, "stdout_tail": "",
+                            "stderr_tail": "inert add failure" if added else "", "timeout": False,
+                            "_json": None if added else {"data": {"installations": []}}}
+
+                with patch.object(audit.sys, "platform", system), \
+                     patch.object(audit, "call", side_effect=call):
+                    result = audit.do_case("/unused/uap", "windsurf", "plugin", "atlassian",
+                                           0, Path(temporary).resolve(), {})
+                self.assertEqual(result["status"], "failed-install-residue")
+                self.assertTrue(result["failed_install_residue"])
+                self.assertIn("devin/mcp_config.json", result["native_identity_files"])
+                self.assertTrue(result["sentinels_preserved"])
+
+    @unittest.skipIf(os.name == "nt", "requires ordinary unprivileged symlink creation")
+    def test_redirected_global_profile_stops_after_child(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            base = Path(temporary).resolve()
+            foreign = base / "foreign"
+            foreign.mkdir()
+            marker = foreign / "unchanged.txt"
+            marker.write_text("foreign bytes")
+
+            def call(_argv, env, _cwd, _timeout=105, **_kwargs):
+                profile = Path(env["XDG_CONFIG_HOME"]) / "devin"
+                if profile.exists():
+                    profile.rename(profile.with_name("original-devin"))
+                profile.symlink_to(foreign, target_is_directory=True)
+                return {"exit_code": 1, "stdout_tail": "", "stderr_tail": "inert failure",
+                        "timeout": False, "_json": None}
+
+            with patch.object(audit.sys, "platform", "linux"), \
+                 patch.object(audit, "call", side_effect=call) as child:
+                with self.assertRaisesRegex(ValueError, "ancestor was redirected"):
+                    audit.do_case("/unused/uap", "windsurf", "plugin", "atlassian",
+                                  0, base / "run", {})
+            self.assertEqual(child.call_count, 1)
+            self.assertEqual(marker.read_text(), "foreign bytes")
+
+
+class KiroDirectPreparedLifecycleTests(unittest.TestCase):
+    """Original public row projections and inert cleanup regression; no native proof."""
+
+    @staticmethod
+    def recorded_rows():
+        # remaining-client-kiro-plugin.json, run 44939583949, zero-based rows 21/24/27.
+        # These are the complete public list installation facts from that original artifact.
+        rows = (
+            ("sanity-io/agent-toolkit", "sanity", "3ed3a143f8d3413faa7790ac0b2274fd3a8a6320",
+             "93f1590c-e09b-4014-b9f7-8bd02502d85f", "1.0.0",
+             "c02e90a28469ff7c67ac1bdae28bee66c4f280aac4f7f00e48509d0522b565c2",
+             "3014016b8d78767b677a5a0b0ce05c03260caa15ecca6ff2efbecf79cf89a661"),
+            ("GoogleCloudPlatform/google-cloud-storage-plugin", "google-cloud-storage", "b346e39698fcdfdc711ca3ee35e41c8dbaa1aa2b",
+             "53a583b6-93a4-4f9d-9392-313f25332853", "1.2.0",
+             "fe39a4a7d74309dc558178435aa3ec22f5b060ff1c3194842592e3293a18d6ac",
+             "f88a697e417fcb6d3b50aa4dd7ced412ef4514a76144fe8980216833836772ad"),
+            ("cometchat/cometchat-skills", "cometchat-skills", "8652f1ea41d12e5058123db1e4e6babef9c918f1",
+             "76f87837-564e-4121-aaef-e27ab4956dea", "5.1.0",
+             "d9d5bd85581b88fda0820cee837d3480c36b0a79084832022a60d805396e8410",
+             "2c8ea317034b147cc7f9d05de5f38a24bc59ece84cb732174c501ceccd343a86"),
+        )
+        return [("github:" + repo + "@" + commit, {
+            "installation_id": uid, "name": name, "version": version, "source": repo.lower(), "mixed_version": False,
+            "clients": [{"install_intent": "prepare", "client_id": "kiro", "scope": "user",
+                         "materialization": "materialized", "activation": "prepared", "authentication": "not_checked",
+                         "policy": "allowed", "verification": "package_validated", "affected_surfaces": ["kiro"],
+                         "package_revision": {"version": version, "resolved_revision": commit,
+                                              "tree_digest": "sha256:" + tree, "manifest_digest": "sha256:" + manifest}}]})
+                for repo, name, commit, uid, version, tree, manifest in rows]
+
+    def test_original_direct_git_prepared_rows_are_selected_for_lifecycle(self):
+        audit = load_audit()
+        for source, node in self.recorded_rows():
+            with self.subTest(source=source):
+                response = {"schema_version": 1, "command": "list", "result": "success",
+                            "data": {"installations": [node]}}
+                self.assertEqual(audit.matching_installations(response, node["name"], "kiro", "plugin", source), [node])
+
+    def test_direct_prepared_route_requires_exact_source_commit_target_and_state(self):
+        audit = load_audit()
+        source, original = self.recorded_rows()[0]
+        changes = [("node", "name", "unrelated"), ("node", "source", "foreign/agent-toolkit"),
+                   ("node", "source", "https://github.com/" + original["source"]),
+                   ("node", "source", original["source"] + "@" + "a" * 40),
+                   ("node", "source", original["source"] + "/extra"),
+                   ("node", "installation_id", "display-id"), ("node", "installation_id", None),
+                   ("client", "client_id", "cursor"), ("client", "scope", "project"),
+                   ("client", "materialization", "absent"), ("client", "activation", "failed"),
+                   ("client", "activation", "active"), ("client", "authentication", "not_required"),
+                   ("client", "policy", "blocked"), ("client", "verification", "not_run"),
+                   ("client", "package_revision", {}), ("revision", "resolved_revision", "0" * 40),
+                   ("revision", "tree_digest", "sha256:short"), ("revision", "manifest_digest", None)]
+        for section, key, value in changes:
+            with self.subTest(section=section, key=key, value=value):
+                node = json.loads(json.dumps(original))
+                selected = node if section == "node" else node["clients"][0]
+                if section == "revision":
+                    selected = selected["package_revision"]
+                selected[key] = value
+                self.assertEqual(audit.matching_installations({"data": {"installations": [node]}},
+                                 original["name"], "kiro", "plugin", source), [])
+        for clients in ([], original["clients"] * 2, [*original["clients"], {"client_id": "cursor"}], [None]):
+            with self.subTest(clients=clients):
+                node = dict(original, clients=clients)
+                self.assertEqual(audit.matching_installations({"data": {"installations": [node]}},
+                                 original["name"], "kiro", "plugin", source), [])
+        for selector in (source.split("@", 1)[0] + "@main", source[:-1], source + "/extra", "sanity", None):
+            with self.subTest(selector=selector):
+                self.assertFalse(audit.kiro_direct_prepared_installation(original, original["name"], "kiro", "plugin", selector))
+        for target in ("cursor", "grok", "windsurf"):
+            with self.subTest(target=target):
+                node = json.loads(json.dumps(original))
+                node["clients"][0]["client_id"] = target
+                self.assertEqual(audit.matching_installations({"data": {"installations": [node]}},
+                                 original["name"], target, "plugin", source), [])
+
+    def test_direct_prepared_repeats_and_removes_original_uuid_without_native_acceptance(self):
+        audit = load_audit()
+        modes = [(source, node, "clean") for source, node in self.recorded_rows()]
+        source, node = self.recorded_rows()[0]
+        modes.extend((source, node, mode) for mode in ("repeat-uuid", "repeat-digest", "repeat-state", "remove-residue", "foreign-change", "reminted-name", "reminted-source"))
+        for source, original, mode in modes:
+            with self.subTest(source=source, mode=mode), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                config = root / "plugin-00/home/.kiro/settings/mcp.json"
+                state, operations = {"installed": False, "adds": 0}, []
+
+                def child(argv, _env, cwd, timeout=105, **_kwargs):
+                    operation = argv[1]
+                    operations.append(operation)
+                    if operation == "add":
+                        self.assertEqual(argv[2], source)
+                        state["adds"] += 1
+                        config.parent.mkdir(parents=True, exist_ok=True)
+                        config.write_text(json.dumps({"mcpServers": {original["name"]: {"command": "inert-never-execute"}}}))
+                        state["installed"] = True
+                        document = {"data": {"actions": [{"component_support": [
+                            {"kind": "mcp_server", "name": original["name"], "support": "native"}]}]}}
+                    elif operation == "remove":
+                        self.assertEqual(argv[2], original["installation_id"])
+                        if mode != "remove-residue":
+                            config.unlink()
+                        state["installed"] = False
+                        if mode == "foreign-change":
+                            (cwd / "foreign-untouched.txt").write_text("changed foreign fixture")
+                        document = {"result": "success"}
+                    elif operation == "list":
+                        row = json.loads(json.dumps(original))
+                        if state["adds"] == 2:
+                            if mode == "repeat-uuid": row["installation_id"] = "00000000-0000-4000-8000-000000000001"
+                            elif mode == "repeat-digest": row["clients"][0]["package_revision"]["tree_digest"] = "sha256:" + "0" * 64
+                            elif mode == "repeat-state": row["clients"][0].update(activation="active", verification="installation_verified")
+                        remaining = [row] if state["installed"] else []
+                        if not state["installed"] and mode in ("reminted-name", "reminted-source"):
+                            row["installation_id"] = "00000000-0000-4000-8000-000000000001"
+                            if mode == "reminted-name": row["name"] = "renamed-prepared-package"
+                            else: row["source"] = "different/repository"
+                            remaining = [row]
+                        document = {"data": {"installations": remaining}}
+                    else:
+                        raise AssertionError(argv)
+                    return {"exit_code": 0, "stdout_tail": "", "stderr_tail": "", "timeout": False, "_json": document}
+
+                with patch.object(audit, "call", side_effect=child):
+                    result = audit.do_case("/unused/agentplugins", "kiro", "plugin", source, 0, root,
+                                           {source: original["name"]})
+                self.assertEqual(operations, ["add", "list", "add", "list", "remove", "list"])
+                self.assertTrue(result["prepared_binding"])
+                self.assertNotEqual(result["status"], "passed")
+                self.assertFalse(audit.expected_negative_coverage(result))
+                if mode == "clean":
+                    self.assertEqual(result["status"], "incomplete-native-proof")
+                    self.assertTrue(result["repeat_verified"])
+                    self.assertTrue(result["removal_verified"])
+                    self.assertTrue(result["sentinels_preserved"])
+                    self.assertEqual(result["repeat_installation_ids"], [original["installation_id"]])
+                else:
+                    self.assertNotEqual(result["status"], "prepared-lifecycle-passed")
+                    gate = ("repeat_verified" if mode.startswith("repeat-") else
+                            "sentinels_preserved" if mode == "foreign-change" else "removal_verified")
+                    self.assertFalse(result[gate], (mode, gate))
+
+
+class PrivateLiveHarnessRegressionTests(unittest.TestCase):
+    def test_full_capture_fallback_never_touches_checked_child_temp(self):
+        audit = load_audit()
+        import tempfile
+        with TemporaryDirectory() as temporary:
+            child_tmp = Path(temporary) / "child-tmp"
+            child_tmp.mkdir(mode=0o700)
+            original = child_tmp.stat()
+            # Force the ordinary named-file fallback, including create/unlink.
+            def named_capture(*args, **kwargs):
+                return tempfile.NamedTemporaryFile(*args, **kwargs)
+            with patch.object(audit.tempfile, "TemporaryFile", side_effect=named_capture):
+                result = audit.call([sys.executable, "-c", "print('capture')"],
+                                    {**os.environ, "TEMP": str(child_tmp)}, child_tmp,
+                                    capture_full=True)
+            self.assertEqual(result["exit_code"], 0)
+            after = child_tmp.stat()
+            self.assertEqual((original.st_mtime_ns, original.st_ctime_ns),
+                             (after.st_mtime_ns, after.st_ctime_ns))
+            self.assertEqual(list(child_tmp.iterdir()), [])
+
+    @unittest.skipUnless(os.name == "posix", "private POSIX directory mode")
+    def test_pi_qoder_observer_receives_private_fresh_authorities_under_shared_umask(self):
+        audit = load_audit()
+        class Observed(Exception):
+            pass
+        for target in ("pi", "qoder"):
+            with self.subTest(target=target), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                def observer(cli, env, project, case, *_args, **_kwargs):
+                    for path in (case, case / "home", project, case / "uap-data", case / "tmp",
+                                 project / ("." + target)):
+                        self.assertEqual(path.stat().st_mode & 0o077, 0, str(path))
+                    raise Observed()
+                route = next(key for key, value in audit.PI_QODER_INSTALLATION["ROUTES"].items()
+                             if value[:2] == (target, "skill"))
+                old = os.umask(0o002)
+                try:
+                    with patch.dict(audit.PI_QODER_INSTALLATION, {"PiQoderInstallationAudit": observer}):
+                        with self.assertRaises(Observed):
+                            audit.do_case("/unused/agentplugins", target, "skill", {}, 0, root, {},
+                                          installation_audit=route, installation_fixtures={})
+                finally:
+                    os.umask(old)
 
 
 if __name__ == "__main__":

@@ -313,6 +313,20 @@ func TestCIPathPolicy_HeavyNativeMatrixSelection(t *testing.T) {
 		{"rename from Cursor acquisition", []string{"docs/archive.py", "scripts/project_native_cursor_acquisition.py"}, "", "", "", "[]", "[\"cursor\"]", "[]"},
 		{"live qoder", []string{"scripts/qoder_prepared_skill_audit.py"}, "", "", "", "[]", "[]", "[\"qoder\"]"},
 		{"live pi qoder", []string{"scripts/pi_project_skill_audit.py", "scripts/test_qoder_prepared_skill_audit.py"}, "", "", "", "[]", "[]", "[\"qoder\",\"pi\"]"},
+		{"Pi Qoder shared audit", []string{"scripts/pi_qoder_installation_audit.py"}, "", "", "", "[]", "[]", "[\"qoder\",\"pi\"]"},
+		{"Pi Qoder shared audit test", []string{"scripts/test_pi_qoder_installation_audit.py"}, "", "", "", "[]", "[]", "[\"qoder\",\"pi\"]"},
+		{"Qoder diagnostic", []string{"scripts/qoder_skill_diagnostic.py"}, "", "", "", "[]", "[]", "[\"qoder\"]"},
+		{"Grok audit", []string{"scripts/grok_project_skill_audit.py"}, "", "", "", "[]", "[\"grok\"]", "[\"copilot\"]"},
+		{"Grok audit test", []string{"scripts/test_grok_project_skill_audit.py"}, "", "", "", "[]", "[\"grok\"]", "[]"},
+		{"Grok profile test", []string{"scripts/test_live_install_audit_grok_profile.py"}, "", "", "", "[]", "[\"grok\"]", "[]"},
+		{"Windsurf installation audit", []string{"scripts/windsurf_installation_audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[]"},
+		{"Windsurf installation audit test", []string{"scripts/test_windsurf_installation_audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[]"},
+		{"Windsurf Global audit", []string{"scripts/windsurf_global_skill_audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[\"qoder\",\"pi\"]"},
+		{"Windsurf Global audit test", []string{"scripts/test_windsurf_global_skill_audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[]"},
+		{"shared prepared audit", []string{"scripts/prepared_installation_audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[]"},
+		{"shared prepared audit test", []string{"scripts/test_prepared_installation_audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[]"},
+		{"Kiro audit test", []string{"scripts/test_kiro_installation_audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[]"},
+		{"Kiro and Grok scoped audit tests", []string{"scripts/test_kiro_installation_audit.py", "scripts/grok_project_skill_audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[\"copilot\"]"},
 		{"fixture", []string{"tests/live-install/fixtures.json"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[\"codex\",\"claude\",\"opencode\",\"gemini\",\"copilot\",\"cline\",\"kimi\",\"qoder\",\"pi\"]"},
 		{"classifier modified", []string{".github/workflows/pr-changes.yml"}, "", "", "", "[\"codex\",\"claude\",\"opencode\"]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[\"codex\",\"claude\",\"opencode\",\"gemini\",\"copilot\",\"cline\",\"kimi\",\"qoder\",\"pi\"]"},
 		{"rename into shared", []string{"install/integrationctl/agentplugins/clients/claude/x.go", "install/integrationctl/agentplugins/clients/shared/x.go"}, "", "", "", "[\"codex\",\"claude\",\"opencode\"]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[]"},
@@ -350,4 +364,14 @@ func TestCIPathPolicy_HeavyMatrixWiring(t *testing.T) {
 			t.Fatalf("%s must use the shared native selector", tc.workflow)
 		}
 	}
+}
+
+func TestCIPathPolicy_LiveWindsurfGlobalAuditTrigger(t *testing.T) {
+	paths, _ := triggerSettings(t, RepoRoot(t), "live-install-audit.yml", "pull_request")["paths"].([]any)
+	for _, path := range paths {
+		if path == "scripts/windsurf_global_skill_audit.py" {
+			return
+		}
+	}
+	t.Fatal("Windsurf global audit changes must trigger the live Pi/Qoder matrix")
 }

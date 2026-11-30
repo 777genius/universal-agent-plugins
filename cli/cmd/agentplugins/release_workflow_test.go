@@ -76,8 +76,8 @@ func TestStableReleaseRequiresVerifiedReproducibleBootstrapBeforeBuild(t *testin
 		"-envelope cmd/agentplugins/directory_bootstrap_inputs/envelope.json",
 		"-trust cmd/agentplugins/directory_bootstrap_inputs/trusted-keys.json",
 		"-check cmd/agentplugins/directory_bootstrap_generated.go",
-		"-expected-key-id " + defaultDirectoryKeyID,
-		"-expected-public-key " + defaultDirectoryPublicKey,
+		"-expected-key-id " + nextDirectoryKeyID,
+		"-expected-public-key " + nextDirectoryPublicKey,
 		"-release-at \"${release_at}\"",
 		"CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w -X main.version=${version} -X github.com/777genius/plugin-kit-ai/cli/internal/authoring/commands.Enabled=release-cli-contract-v1 -X github.com/777genius/plugin-kit-ai/cli/internal/authoring/commands.Revision=${SOURCE_COMMIT}\" -o \"${RUNNER_TEMP}/${asset}\" ./cmd/agentplugins",
 	} {
