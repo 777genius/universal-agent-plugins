@@ -83,5 +83,5 @@ func renamePreparedDirectory(proof PreparedPublication, stagingPath, activePath 
 	if err := matchesProof(activePath, proof.identity, proof.digest); err != nil {
 		return err
 	}
-	return custody.closeStagingHandle()
+	return custody.Close()
 }

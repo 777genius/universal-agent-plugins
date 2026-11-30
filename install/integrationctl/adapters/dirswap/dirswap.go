@@ -2,6 +2,7 @@ package dirswap
 
 import (
 	"context"
+	"errors"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -35,8 +36,8 @@ const (
 	FaultBackupRenamed       = "backup_renamed"
 	FaultPublicationVerified = "publication_verified"
 	FaultActivationApplied   = "activation_applied"
-	FaultBackupRemoved     = "backup_removed"
-	FaultRollbackRemoved   = "rollback_active_removed"
+	FaultBackupRemoved       = "backup_removed"
+	FaultRollbackRemoved     = "rollback_active_removed"
 )
 
 type ProfileOwner struct {
@@ -114,7 +115,12 @@ type Manager struct {
 
 func (manager Manager) Apply(ctx context.Context, input Input) (result Receipt, resultErr error) {
 	input.PublicationParentAuthority = clonePublicationParent(input.PublicationParentAuthority)
-	defer func() { resultErr = manager.recoveryError(result, resultErr) }()
+	defer func() {
+		if resultErr != nil && input.ExpectedPublication.parentIdentity != "" {
+			resultErr = errors.Join(resultErr, input.ExpectedPublication.Close())
+		}
+		resultErr = manager.recoveryError(result, resultErr)
+	}()
 	if err := ctx.Err(); err != nil {
 		return Receipt{}, err
 	}

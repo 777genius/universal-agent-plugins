@@ -168,7 +168,6 @@ func (stage *bundleInstallWorkspace) sealPublication() (dirswap.PreparedPublicat
 	if err != nil {
 		return dirswap.PreparedPublication{}, err
 	}
-	defer func() { _ = root.Close() }()
 	child, err := root.Open(".")
 	if err != nil {
 		_ = root.Close()
