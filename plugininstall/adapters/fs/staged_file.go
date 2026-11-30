@@ -17,7 +17,7 @@ type stagedFile struct {
 	verifyDestinationFunc func(string) error
 	committedPathFunc     func(string) string
 	cleanupFunc           func(bool) error
-	syncParentFunc        func()
+	syncParentFunc        func() error
 	committed             bool
 }
 
@@ -59,10 +59,11 @@ func (stage *stagedFile) close(published bool) error {
 	return stage.cleanupFunc(published)
 }
 
-func (stage *stagedFile) syncParent() {
-	if stage.syncParentFunc != nil {
-		stage.syncParentFunc()
+func (stage *stagedFile) syncParent() error {
+	if stage.syncParentFunc == nil {
+		return nil
 	}
+	return stage.syncParentFunc()
 }
 
 // The caller retains the handle through publication. Closing it before the

@@ -52,7 +52,7 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			verifyDestinationFunc: held.verifyDestination,
 			committedPathFunc:     held.committedDestination,
 			cleanupFunc:           held.cleanup,
-			syncParentFunc:        func() { _ = chain.directory().Sync() },
+			syncParentFunc:        func() error { return chain.directory().Sync() },
 		}, nil
 	}
 	return nil, errors.Join(domain.NewError(domain.ExitFS, "could not allocate a unique staging directory"), chain.Close())

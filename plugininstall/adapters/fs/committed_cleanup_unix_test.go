@@ -57,3 +57,36 @@ func TestPublishFileAtomicReportsCommittedCleanupFailure(t *testing.T) {
 		})
 	}
 }
+
+func TestPublishFileAtomicReportsCommittedDirectorySyncFailure(t *testing.T) {
+	dir := t.TempDir()
+	stage, err := createStagedFile(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	syncErr := errors.New("injected directory sync failure")
+	syncCalls := 0
+	stage.syncParentFunc = func() error {
+		syncCalls++
+		return syncErr
+	}
+
+	err = publishStagedFile(context.Background(), stage, dir, "plugin",
+		strings.NewReader("new"), 3, 0o755, false)
+	var committed *domain.CommittedPublicationError
+	if !errors.As(err, &committed) || committed.Destination != filepath.Join(dir, "plugin") ||
+		committed.RequestedPath != filepath.Join(dir, "plugin") || !errors.Is(err, syncErr) {
+		t.Fatalf("expected committed outcome carrying directory sync failure, got %T %v", err, err)
+	}
+	if syncCalls != 1 || !stage.committed {
+		t.Fatalf("directory sync calls=%d committed=%v", syncCalls, stage.committed)
+	}
+	got, readErr := os.ReadFile(filepath.Join(dir, "plugin"))
+	if readErr != nil || string(got) != "new" {
+		t.Fatalf("committed bytes: %q %v", got, readErr)
+	}
+	entries, readErr := os.ReadDir(dir)
+	if readErr != nil || len(entries) != 1 || entries[0].Name() != "plugin" {
+		t.Fatalf("unexpected staging residue: %v %v", entries, readErr)
+	}
+}
