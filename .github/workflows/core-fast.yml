@@ -241,7 +241,7 @@ jobs:
           go test -count=1 -timeout=10m ./plugininstall/...
 
       - name: Verify real bundle CLI install and bootstrap lifecycle
-        run: go test -count=1 -timeout=10m -v ./repotests -run '^TestPluginKitAIBundleInstall'
+        run: go test -count=1 -timeout=10m -v ./repotests -run '^(TestPluginKitAIBundleInstall|TestCIDeferredNativePR_ReadyAndReleaseBoundary)$'
 
       - name: Verify standalone installer module dependency closure
         working-directory: plugininstall
