@@ -164,6 +164,7 @@ for (const mobile of [false, true]) {
       expect(sizes.height).toBeGreaterThanOrEqual(mobile ? 44 : 32);
       await details.locator('.skillspector__dialog-close').click();
       await expect(details).not.toHaveAttribute('open');
+      await expect(details.locator(':scope > summary')).toBeFocused();
       await card.getByRole('button', { name: 'Install I18n State 00', exact: true }).click();
       await expect(page.getByRole('dialog').locator('.install-dialog__footer .command-snippet--add pre')).toContainText(
         'npx -y universal-agent-plugins@latest add i18n-state-00',

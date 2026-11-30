@@ -57,6 +57,79 @@ test('does not flag unaffected 3/5 or fixed 11/14 majors', () => {
   assert.equal(vulnerabilityFor('minimatch@9.0.9'), 'GHSA-g3hv-75wg-m249');
 });
 
+test('rejects the introduced MCP server advisory range through transitive and peer edges', () => {
+  for (const version of ['2.0.0', '2.1.0', '2.2.99']) {
+    const key = `@modelcontextprotocol/server@${version}`;
+    assert.equal(vulnerabilityFor(key), 'GHSA-46jr-4wx8-v453');
+    const graph = fixture.replace('      glob: 13.0.6', `      '@modelcontextprotocol/server': ${version}`)
+      .replace('  glob@13.0.6:', `  '@modelcontextprotocol/server@${version}':`);
+    assert.ok(auditLock(graph).some(({ package: pkg, path }) => pkg === key && path.length > 1));
+  }
+  for (const version of ['2.3.0', '2.4.0', '3.0.0'])
+    assert.equal(vulnerabilityFor(`@modelcontextprotocol/server@${version}`), null);
+  const peerGraph = fixture.replaceAll('peer@2.0.0', '@modelcontextprotocol/server@2.0.0');
+  assert.ok(auditLock(peerGraph).some(({ package: pkg }) => pkg === '@modelcontextprotocol/server@2.0.0'));
+  assert.throws(() => vulnerabilityFor('@modelcontextprotocol/server@next'), /Unsupported advisory package version/);
+});
+
+const registryAdvisories = [
+  ['simple-git', '3.36.0', '4.0.1', 'GHSA-x6jw-m9v5-85vh'],
+  ['@simple-git/argv-parser', '1.1.1', '2.0.1', 'GHSA-v5rq-49vh-5v5c'],
+  ['compression', '1.8.1', '1.8.2', 'GHSA-vc2v-76pw-4v95'],
+  ['zod', '4.5.4', '4.6.6', 'GHSA-mrhx-c7xc-m3w5'],
+  ['fast-uri', '3.1.8', '3.1.9', 'GHSA-w74x-v6f9-j3xg'],
+];
+
+test('rejects current registry advisory versions and accepts their first fixed releases', () => {
+  for (const [name, vulnerable, fixed, advisory] of registryAdvisories) {
+    assert.equal(vulnerabilityFor(name + '@' + vulnerable), advisory);
+    assert.equal(vulnerabilityFor(name + '@' + fixed), null);
+    assert.throws(() => vulnerabilityFor(name + '@next'), /Unsupported advisory package version/);
+  }
+  assert.equal(vulnerabilityFor('simple-git@3.14.0'), 'GHSA-g4wm-2vf7-vfgr');
+  assert.equal(vulnerabilityFor('simple-git@4.0.0'), 'GHSA-x6jw-m9v5-85vh');
+  assert.equal(vulnerabilityFor('@simple-git/argv-parser@2.0.0'), 'GHSA-v5rq-49vh-5v5c');
+  assert.equal(vulnerabilityFor('zod@4.6.5'), 'GHSA-mrhx-c7xc-m3w5');
+});
+
+test('finds the new advisory families through actual transitive snapshot edges', () => {
+  for (const [name, version, , advisory] of registryAdvisories) {
+    const key = name + '@' + version;
+    const graph = fixture.replace('      glob: 13.0.6', "      '" + name + "': " + version)
+      .replace('  glob@13.0.6:', "  '" + key + "':");
+    const finding = auditLock(graph).find(({ package: pkg }) => pkg === key);
+    assert.equal(finding?.advisory, advisory, key);
+    assert.deepEqual(finding?.path, ['@a/entry@1.0.0(peer@2.0.0)', key]);
+  }
+});
+
+test('does not lose new advisory families carried only in a peer qualifier', () => {
+  for (const [name, version, fixed] of registryAdvisories) {
+    const key = name + '@' + version;
+    const graph = fixture.replaceAll('peer@2.0.0', key);
+    assert.ok(auditLock(graph).some(({ package: pkg }) => pkg === key), key);
+    const fixedKey = name + '@' + fixed;
+    assert.ok(!auditLock(fixture.replaceAll('peer@2.0.0', fixedKey))
+      .some(({ package: pkg }) => pkg === fixedKey), fixedKey);
+  }
+});
+
+test('covers every reviewed fast-uri affected release line and fixed boundary', () => {
+  for (const version of [
+    '1.0.0', '2.0.0', '2.4.1', '2.4.2', '2.4.7',
+    '3.0.0', '3.1.2', '3.1.3', '3.1.8', '4.0.0', '4.0.1', '4.2.2',
+  ]) assert.equal(vulnerabilityFor('fast-uri@' + version), 'GHSA-w74x-v6f9-j3xg');
+  for (const version of ['2.4.8', '2.4.9', '3.1.9', '3.2.0', '4.2.3', '4.2.4', '5.0.0'])
+    assert.equal(vulnerabilityFor('fast-uri@' + version), null);
+});
+
+test('keeps fixed successors clear across supported release lines', () => {
+  for (const key of [
+    'simple-git@4.1.0', '@simple-git/argv-parser@3.0.0', 'compression@2.0.0',
+    'zod@4.6.7', 'zod@5.0.0', 'fast-uri@2.4.8', 'fast-uri@4.2.4',
+  ]) assert.equal(vulnerabilityFor(key), null, key);
+});
+
 test('fails closed for a lockfile without snapshots', () => {
   assert.throws(() => parsePnpmLock('importers:\n  .:\n    dependencies: {}\n'));
 });
