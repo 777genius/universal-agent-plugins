@@ -112,6 +112,16 @@ class WindowsNativeSkillsControls(unittest.TestCase):
         self.assertEqual(w.visible(b"prefix-\r\n-suffix"), "prefix-\r\n-suffix")
         self.assertNotRegex(w.clean(b"not a prompt >"), w.TARGET_PROMPT)
 
+    def test_decline_rejects_progress_after_console_rendering(self):
+        good = b"Installation canceled. No changes applied.\r\n"
+        redraw = b"Previous review frame\r\x1b[13A\x1b[J\x1b[?25h"
+        w.verified_decline(w.visible(redraw + good).encode())
+        for raw in (b"Installing selected Skills\r\n" + good,
+                    "Claude Code ● 0/2 preparing\r\n".encode() + good,
+                    good + "OpenAI Codex ✓ 2/2 installed\r\n".encode()):
+            with self.subTest(raw=raw), self.assertRaises(AssertionError):
+                w.verified_decline(w.visible(raw).encode())
+
     def test_success_requires_post_consent_progress_and_final_native_result(self):
         good = ("Skills installation confirmed.\r\nInstalling selected Skills…\r\n"
                 "Skills installation succeeded\r\nClaude Code\r\n"
