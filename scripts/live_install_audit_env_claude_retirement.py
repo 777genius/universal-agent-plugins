@@ -86,7 +86,13 @@ class ClaudeCacheRetirementAuditContracts(unittest.TestCase):
     def retire(self, f, marker=True):
         import shutil
         quarantine = f['cache'].parent / ('.agentplugins-cache-retire-' + '1' * 32)
-        quarantine.mkdir(mode=0o700)
+        # CPython 3.12.4+ on Windows gives mode=0700 a protected OWNER RIGHTS
+        # DACL rather than inheriting the explicitly private fixture parent.
+        # Windows Go mkdir inherits that parent; retain POSIX 0700 elsewhere.
+        if sys.platform == 'win32':
+            quarantine.mkdir()
+        else:
+            quarantine.mkdir(mode=0o700)
         moved = quarantine / 'retired'
         f['cache'].rename(moved)
         if marker:
@@ -496,19 +502,29 @@ class ClaudeWindowsCacheRetirementContracts(unittest.TestCase):
         get = native.security.GetSecurityDescriptorDacl
         get.restype, get.argtypes = c.c_int, [c.c_void_p, c.POINTER(c.c_int),
                                              c.POINTER(c.c_void_p), c.POINTER(c.c_int)]
-        change = native.security.SetSecurityInfo
-        change.restype, change.argtypes = c.c_uint32, [c.c_void_p, c.c_int, c.c_uint32,
+        change = native.security.SetNamedSecurityInfoW
+        change.restype, change.argtypes = c.c_uint32, [c.c_wchar_p, c.c_int, c.c_uint32,
             c.c_void_p, c.c_void_p, c.c_void_p, c.c_void_p]
-        sid = "S-1-1-0" if broad else native.user
-        text = "D:P(A;OICI;FA;;;" + sid + ")"
+        # Only disposable fixture paths are passed here. Retain the private
+        # principals for cleanup, but introduce a real forbidden trustee on
+        # directory mutations. File mutation removes inherited principals.
+        if broad:
+            text = "D:P" + "".join("(A;OICI;FA;;;" + sid + ")" for sid in sorted(native.allowed))
+            text += "(A;;FR;;;S-1-1-0)"
+        else:
+            text = "D:P(A;;FA;;;" + native.user + ")"
         self.assertTrue(native.security.ConvertStringSecurityDescriptorToSecurityDescriptorW(
             text, 1, c.byref(descriptor), None))
         handle = None
         try:
             self.assertTrue(get(descriptor, c.byref(present), c.byref(dacl), c.byref(defaulted)))
+            self.assertTrue(present.value and dacl.value)
             handle = native._handle(native.kernel.CreateFileW(
-                str(path), 0x40000, 7, None, 3, 0x02200000, None), "test ACL mutation")
-            self.assertEqual(change(handle, 1, 0x80000004, None, None, dacl, None), 0)
+                str(path), 0x20000, 7, None, 3, 0x02200000, None), "test ACL readback")
+            subject.windows.deadline = time.monotonic() + 5
+            before = native.acl(handle)
+            self.assertEqual(change(str(path), 1, 0x80000004, None, None, dacl, None), 0)
+            self.assertNotEqual(native.acl(handle), before, "DACL mutation must be observable")
         finally:
             if handle is not None:
                 native._close_handle(handle)
