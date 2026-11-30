@@ -132,9 +132,19 @@ def verify_success(raw):
     text = visible(raw)
     verified_result(text.encode(), ("claude",))
     consent = text.find(CONFIRMED)
-    progress = text.find("Installing selected Skills")
     result = text.find("Skills installation succeeded")
-    check(text.count(CONFIRMED) == 1 and 0 <= consent < progress < result,
+    # Plain mode emits per-client activity rows, not the rich progress heading.
+    # Keep the consent boundary and require actual activity for both Skills.
+    rows = list(re.finditer(r"(?m)^[ \t]*(Claude Code|OpenAI Codex)[ \t]+([·●✓!×])"
+                           r"[ \t]+([0-2])/2[ \t]+([^\r\n]+)", text))
+    installing = {row[4].strip().removeprefix("installing — ") for row in rows
+                  if row[2] == "●" and row[3] != "2" and row[4].strip().startswith("installing — ")}
+    headings = list(re.finditer(re.escape("Installing selected Skills"), text))
+    check(text.count(CONFIRMED) == 1 and text.count("Skills installation succeeded") == 1
+          and 0 <= consent < result
+          and all(consent < row.start() < result and row[1] == "Claude Code" for row in rows)
+          and all(consent < heading.start() < result for heading in headings)
+          and installing == set(SKILLS),
           "plain console lacks ordered explicit consent, activity and final result")
 
 

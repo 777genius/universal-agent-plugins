@@ -133,14 +133,26 @@ class WindowsNativeSkillsControls(unittest.TestCase):
                 w.verified_decline(w.visible(raw).encode())
 
     def test_success_requires_post_consent_progress_and_final_native_result(self):
-        good = ("Skills installation confirmed.\r\nInstalling selected Skills…\r\n"
-                "Skills installation succeeded\r\nClaude Code\r\n"
-                "  ✓ docx — installed\r\n  ✓ frontend-design — installed\r\n"
-                "Skills installation verified.\r\n").encode()
+        # Actual Windows plain ConPTY output (run 46468536796) has activity
+        # rows without the rich "Installing selected Skills" heading.
+        first = "  Claude Code  ● 0/2 installing — docx\r\n".encode()
+        second = "  Claude Code  ● 1/2 installing — frontend-design\r\n".encode()
+        good = (b"Skills installation confirmed.\r\n"
+                + "  Claude Code  · 0/2 queued\r\n".encode()
+                + first + second
+                + ("  Claude Code  ✓ 2/2 installed\r\n"
+                   "Skills installation succeeded\r\nClaude Code\r\n"
+                   "  ✓ docx — installed\r\n  ✓ frontend-design — installed\r\n"
+                   "Skills installation verified.\r\n").encode())
         w.verify_success(good)
-        for bad in (good.replace(b"Installing selected Skills", b"Missing activity"),
+        for bad in (good.replace(first, b""), good.replace(second, b""),
+                    first + good, good + first,
+                    good.replace(first, first.replace(b"Claude Code", b"OpenAI Codex")),
                     b"Installing selected Skills\r\n" + good,
+                    good.replace(first + second, b"Installing selected Skills\r\n"),
                     good.replace(b"Skills installation confirmed.\r\n", b""),
+                    good.replace(b"Skills installation verified.\r\n", b""),
+                    good.replace(first, first.replace(b"docx", b"other")),
                     good.replace(b"Claude Code", b"OpenAI Codex")):
             with self.subTest(raw=bad), self.assertRaises(AssertionError):
                 w.verify_success(bad)
