@@ -18,7 +18,7 @@ func openPreparedDirectoryHandles(path string, parent *os.File, stagedInfo os.Fi
 	if err != nil {
 		return nil, nil, err
 	}
-	const parentAccess = 0x0002 | 0x0080 | 0x00100000 // FILE_ADD_FILE | FILE_READ_ATTRIBUTES | SYNCHRONIZE
+	const parentAccess = 0x0004 | 0x0080 | 0x00100000 // FILE_ADD_SUBDIRECTORY | FILE_READ_ATTRIBUTES | SYNCHRONIZE
 	parentHandle, err := windows.CreateFile(parentName, parentAccess, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE,
 		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
 	if err != nil {

@@ -48,7 +48,7 @@ func (stage *bundleInstallWorkspace) prepare() error {
 	if err != nil {
 		return err
 	}
-	if err := stage.root.Mkdir(stage.name, 0o700); err != nil {
+	if err := createBundleStageDirectory(stage.root, stage.name, stage.path); err != nil {
 		return err
 	}
 	stage.identity, err = bundleRootIdentity(stage.root, stage.name)

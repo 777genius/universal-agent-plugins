@@ -856,6 +856,22 @@ func validatePhysicalRoles(r Receipt) error {
 		if role.path == "" {
 			continue
 		}
+		// Once activation is pending, rollback is allowed to encounter a
+		// substituted staging name. That name is foreign evidence: validate its
+		// syntax and parent authority, but never follow, adopt, or remove it.
+		// The active/backup roles below still have to prove the exact recovery
+		// object before any mutation is allowed.
+		if role.path == r.StagingPath && (r.Phase == PhaseActivationPending ||
+			r.Phase == PhaseRollbackPending || r.Phase == PhaseRolledBack) {
+			if _, err := os.Lstat(role.path); os.IsNotExist(err) {
+				continue
+			} else if err != nil {
+				return err
+			}
+			if err := matchesPublication(r, role.path); err != nil {
+				continue
+			}
+		}
 		if exists, err := realDirectoryExists(role.path); err != nil {
 			return err
 		} else if exists {
