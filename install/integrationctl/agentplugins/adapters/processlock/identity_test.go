@@ -31,7 +31,7 @@ func TestMutationLockRejectsHardlinkWithoutChangingForeignFile(t *testing.T) {
 			_ = unlock()
 		}
 		if err == nil {
-			t.Fatalf("hardlinked lock accepted (read-only=%v)", readOnly)
+			t.Fatalf("hard-link lock accepted (read-only=%v)", readOnly)
 		}
 		body, err := os.ReadFile(foreign)
 		if err != nil || string(body) != "foreign bytes" {

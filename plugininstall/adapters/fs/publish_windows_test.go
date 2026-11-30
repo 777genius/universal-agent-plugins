@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"testing"
 	"syscall"
+	"testing"
 )
 
 func TestPublishFileAtomicWindowsSharingFailureKeepsOld(t *testing.T) {
@@ -68,5 +68,21 @@ func TestPublishFileAtomicWindowsStageHandleRetainsCustody(t *testing.T) {
 	entries, err := os.ReadDir(dir)
 	if err != nil || len(entries) != 1 {
 		t.Fatalf("unexpected staging residue: %v %v", entries, err)
+	}
+}
+
+func TestPublishFileAtomicWindowsSingleCharacterDestination(t *testing.T) {
+	dir := t.TempDir()
+	for _, tc := range []struct {
+		body    string
+		replace bool
+	}{{"old", false}, {"new", true}} {
+		if err := (OS{}).PublishFileAtomic(context.Background(), dir, "x", strings.NewReader(tc.body), 3, 0o755, tc.replace); err != nil {
+			t.Fatal(err)
+		}
+		got, err := os.ReadFile(filepath.Join(dir, "x"))
+		if err != nil || string(got) != tc.body {
+			t.Fatalf("published bytes: %q %v", got, err)
+		}
 	}
 }

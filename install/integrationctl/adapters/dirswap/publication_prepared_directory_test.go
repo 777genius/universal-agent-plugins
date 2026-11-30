@@ -82,7 +82,6 @@ func TestPreparedDirectoryPublicationRejectsChangedContents(t *testing.T) {
 	}
 }
 
-
 func TestPreparedDirectoryPublicationRejectsReplacementAtActivationBoundary(t *testing.T) {
 	manager, input, body := preparedDirectoryFixture(t, true)
 	displaced := input.StagingPath + ".displaced"
@@ -114,4 +113,17 @@ func TestPreparedDirectoryPublicationRejectsReplacementAtActivationBoundary(t *t
 	if _, err := os.Lstat(manager.journalPath(input.OperationID)); !os.IsNotExist(err) {
 		t.Fatalf("rollback journal remains: %v", err)
 	}
+}
+
+func TestPreparedDirectoryPublicationSingleCharacterDestination(t *testing.T) {
+	manager, input, body := preparedDirectoryFixture(t, false)
+	input.ActivePath = filepath.Join(input.OwnedBase, "x")
+	receipt, err := manager.Apply(context.Background(), input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := manager.Commit(context.Background(), receipt); err != nil {
+		t.Fatal(err)
+	}
+	assertBody(t, input.ActivePath, body)
 }

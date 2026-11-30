@@ -2,10 +2,10 @@ package dirswap
 
 import (
 	"context"
-	"errors"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -174,40 +174,8 @@ func (manager Manager) Apply(ctx context.Context, input Input) (result Receipt, 
 	if err := manager.inject(PhaseActivationPending); err != nil {
 		return receipt, err
 	}
-	if err := manager.validateReceipt(receipt); err != nil {
+	if err := manager.activate(ctx, input, receipt); err != nil {
 		return receipt, err
-	}
-	if receipt.HadActive {
-		if err := matchesBackup(receipt, receipt.BackupPath); err != nil {
-			return receipt, err
-		}
-		if err := input.VerifyActive(ctx, receipt.BackupPath); err != nil {
-			return receipt, fmt.Errorf("verify moved backup: %w", err)
-		}
-		if err := matchesBackup(receipt, receipt.BackupPath); err != nil {
-			return receipt, err
-		}
-	}
-	if err := manager.validateReceipt(receipt); err != nil {
-		return receipt, err
-	}
-	if receipt.Operation == OperationSwap {
-		if err := matchesPublication(receipt, receipt.StagingPath); err != nil {
-			return receipt, err
-		}
-		if input.ExpectedPublication.parentIdentity != "" {
-			if err := manager.inject(FaultPublicationVerified); err != nil {
-				return receipt, err
-			}
-			if err := renamePreparedDirectory(input.ExpectedPublication, receipt.StagingPath, receipt.ActivePath); err != nil {
-				return receipt, fmt.Errorf("activate prepared staging directory: %w", err)
-			}
-		} else if err := renameDirectoryExclusive(receipt.StagingPath, receipt.ActivePath); err != nil {
-			return receipt, fmt.Errorf("activate staged directory: %w", err)
-		}
-	}
-	if err := syncReceiptParents(receipt, receipt.Operation == OperationSwap); err != nil {
-		return receipt, fmt.Errorf("sync directory swap parents after activation rename: %w", err)
 	}
 	if err := manager.inject(FaultActivationApplied); err != nil {
 		return receipt, err

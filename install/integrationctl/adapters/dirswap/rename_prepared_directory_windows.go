@@ -64,7 +64,7 @@ func renamePreparedDirectory(proof PreparedPublication, stagingPath, activePath 
 		return err
 	}
 	encoded = encoded[:len(encoded)-1]
-	bufferSize := int(unsafe.Offsetof(preparedDirectoryRenameInformation{}.fileName)) + len(encoded)*2
+	bufferSize := max(int(unsafe.Sizeof(preparedDirectoryRenameInformation{})), int(unsafe.Offsetof(preparedDirectoryRenameInformation{}.fileName))+len(encoded)*2)
 	buffer := make([]byte, bufferSize)
 	info := (*preparedDirectoryRenameInformation)(unsafe.Pointer(&buffer[0]))
 	info.rootDirectory = windows.Handle(custody.parent.Fd())

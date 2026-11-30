@@ -5,6 +5,8 @@ package app
 import (
 	"fmt"
 	"os"
+
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/adapters/dirswap"
 )
 
 // createBundleStageDirectory keeps the source entry private to this user.
@@ -16,11 +18,8 @@ func createBundleStageDirectory(root *os.Root, name, path string) error {
 	if err != nil {
 		return fmt.Errorf("inspect bundle staging parent: %w", err)
 	}
-	if !parent.IsDir() {
-		return fmt.Errorf("bundle staging parent is not a directory")
-	}
-	if parent.Mode().Perm()&0o022 != 0 && parent.Mode()&os.ModeSticky == 0 {
-		return fmt.Errorf("bundle staging refuses a group/world-writable parent without sticky-bit protection")
+	if err := dirswap.ValidatePreparedDirectoryParent(parent); err != nil {
+		return err
 	}
 	return root.Mkdir(name, 0o700)
 }

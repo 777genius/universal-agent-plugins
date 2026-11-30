@@ -115,7 +115,7 @@ func renameStagedHandle(file *os.File, parent windows.Handle, name string, repla
 		return err
 	}
 	encoded = encoded[:len(encoded)-1]
-	bufferSize := int(unsafe.Offsetof(fileRenameInformation{}.fileName)) + len(encoded)*2
+	bufferSize := max(int(unsafe.Sizeof(fileRenameInformation{})), int(unsafe.Offsetof(fileRenameInformation{}.fileName))+len(encoded)*2)
 	buffer := make([]byte, bufferSize)
 	info := (*fileRenameInformation)(unsafe.Pointer(&buffer[0]))
 	if replace {

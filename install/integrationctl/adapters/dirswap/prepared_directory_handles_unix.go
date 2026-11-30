@@ -13,23 +13,20 @@ import (
 
 // Keep the original parent descriptor and open the staging directory relative
 // to it. Other UIDs cannot rebind the staging name: reject writable
-// non-sticky parents; in sticky parents, the private entry is owned by us.
+// non-sticky parents and untrusted directory owners; the staging entry is ours.
 func openPreparedDirectoryHandles(path string, parent *os.File, stagedInfo os.FileInfo) (*os.File, *os.File, error) {
 	parentInfo, err := parent.Stat()
 	if err != nil {
 		return nil, nil, fmt.Errorf("inspect prepared publication parent: %w", err)
 	}
-	if !parentInfo.IsDir() {
-		return nil, nil, fmt.Errorf("prepared publication parent is not a directory")
-	}
-	if parentInfo.Mode().Perm()&0o022 != 0 && parentInfo.Mode()&os.ModeSticky == 0 {
-		return nil, nil, fmt.Errorf("prepared publication parent is group/world writable without sticky-bit protection")
+	if err := ValidatePreparedDirectoryParent(parentInfo); err != nil {
+		return nil, nil, err
 	}
 	if stagedInfo.Mode().Perm()&0o022 != 0 {
 		return nil, nil, fmt.Errorf("prepared staging directory is group/world writable")
 	}
 	stat, ok := stagedInfo.Sys().(*syscall.Stat_t)
-	if !ok || stat.Uid != uint32(os.Geteuid()) {
+	if !ok || int64(stat.Uid) != int64(os.Geteuid()) {
 		return nil, nil, fmt.Errorf("prepared staging directory is not owned by the current user")
 	}
 	parentFD, err := unix.Dup(int(parent.Fd()))

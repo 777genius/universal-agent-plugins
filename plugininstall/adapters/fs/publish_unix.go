@@ -26,13 +26,8 @@ func createStagedFile(dir string) (*stagedFile, error) {
 	if err != nil {
 		return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect install directory: "+err.Error()), parent.Close())
 	}
-	if !parentInfo.IsDir() {
-		return nil, errors.Join(domain.NewError(domain.ExitFS, "install path is not a directory"), parent.Close())
-	}
-	// The private staging directory excludes other UIDs. A writable non-sticky
-	// parent would let another UID rebind its name, so fail closed there.
-	if parentInfo.Mode().Perm()&0o022 != 0 && parentInfo.Mode()&os.ModeSticky == 0 {
-		return nil, errors.Join(domain.NewError(domain.ExitFS, "install directory is group/world writable without sticky-bit protection; refusing staging custody"), parent.Close())
+	if err := validateUnixStagingParent(parentInfo); err != nil {
+		return nil, errors.Join(err, parent.Close())
 	}
 
 	for attempt := 0; attempt < 4; attempt++ {
