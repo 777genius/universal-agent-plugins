@@ -1753,6 +1753,31 @@ ulimit() {
                     if row[operation] is not None:
                         self.assertTrue({"_json", "stdout_full", "stderr_full"}.isdisjoint(row[operation]))
 
+    def test_incomplete_positive_sequence_retains_bounded_public_refusal(self):
+        with TemporaryDirectory() as temporary:
+            observer, _ = self.fixture(Path(temporary).resolve())
+            row = self.row(0)
+            row["status"] = "install-failed"
+            sequence = self.sequence(observer, row)
+            observer.observe(sequence[0][0], self.outcome(code=1,
+                stderr="PRIVATE-UNBOUNDED-PREFIX" + "x" * 2000 + "scanner download refused"))
+            observer.observe(sequence[1][0], self.outcome(
+                {"schema_version": 1, "command": "list", "result": "success",
+                 "data": {"installations": []}}))
+            with self.assertRaisesRegex(ValueError, "Devin Global installation evidence is unresolved") as caught:
+                observer.finish(row, row["source"], 0, self.fixtures)
+            diagnostic = caught.exception.windsurf_installation_diagnostics
+            self.assertEqual(diagnostic["status"], "unresolved")
+            self.assertEqual(diagnostic["public_status"], "install-failed")
+            self.assertEqual((diagnostic["observation_count"], diagnostic["expected_observation_count"]), (2, 6))
+            self.assertEqual([(x["operation"], x["exit_code"], x["timeout"])
+                              for x in diagnostic["commands"]], [("add", 1, False), ("list", 0, False)])
+            self.assertTrue(diagnostic["commands"][0]["stderr_tail"].endswith("scanner download refused"))
+            self.assertEqual(len(diagnostic["commands"][0]["stderr_tail"]), 1800)
+            exported = json.dumps(diagnostic)
+            for forbidden in ("PRIVATE-UNBOUNDED-PREFIX", "_json", "stderr_full", "stdout_tail", "argv"):
+                self.assertNotIn(forbidden, exported)
+
     def test_real_do_case_rejects_wrong_route_before_any_public_call(self):
         with TemporaryDirectory() as temporary, patch.dict(self.audit["do_case"].__globals__, {
                 "call": lambda *args, **kwargs: self.fail("wrong route executed a public command")}):
