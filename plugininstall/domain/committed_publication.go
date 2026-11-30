@@ -6,11 +6,16 @@ import "fmt"
 // directory followed by failed path verification or staging cleanup. Callers
 // must not assume rollback or blindly retry the installation.
 type CommittedPublicationError struct {
-	Destination string
-	Cause       error
+	// Destination is empty when the installed location cannot be verified.
+	Destination   string
+	RequestedPath string
+	Cause         error
 }
 
 func (e *CommittedPublicationError) Error() string {
+	if e.Destination == "" {
+		return fmt.Sprintf("binary publication committed; requested path %q is not a verified installed location: %v", e.RequestedPath, e.Cause)
+	}
 	return fmt.Sprintf("binary publication committed for %q; path verification or staging cleanup incomplete: %v", e.Destination, e.Cause)
 }
 

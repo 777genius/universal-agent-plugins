@@ -58,7 +58,7 @@ func (fs OS) WriteFileAtomic(ctx context.Context, dir, name string, r io.Reader,
 // PublishFileAtomic keeps the staging object bound to an open directory/file
 // handle until publication and cleanup finish. The platform implementation
 // uses directory-relative publication on Unix and handle-based rename on Windows.
-func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32, replace bool) (resultErr error) {
+func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32, replace bool) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -75,15 +75,23 @@ func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, 
 	if err != nil {
 		return err
 	}
-	published := false
+	return publishStagedFile(ctx, stage, dir, name, r, size, perm, replace)
+}
+
+func publishStagedFile(ctx context.Context, stage *stagedFile, dir, name string, r io.Reader, size int64, perm uint32, replace bool) (resultErr error) {
+	locationVerified := false
 	defer func() {
-		cleanupErr := stage.close(published)
-		if published {
-			if resultErr != nil || cleanupErr != nil {
-				resultErr = &domain.CommittedPublicationError{
-					Destination: filepath.Join(dir, name),
-					Cause:       errors.Join(resultErr, cleanupErr),
-				}
+		cleanupErr := stage.close(stage.committed)
+		if stage.committed && (resultErr != nil || cleanupErr != nil) {
+			requested := filepath.Join(dir, name)
+			destination := ""
+			if locationVerified {
+				destination = requested
+			}
+			resultErr = &domain.CommittedPublicationError{
+				Destination:   destination,
+				RequestedPath: requested,
+				Cause:         errors.Join(resultErr, cleanupErr),
 			}
 			return
 		}
@@ -97,12 +105,18 @@ func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, 
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if err := stage.publish(name, replace); err != nil {
+	publishErr := stage.publish(name, replace)
+	if stage.committed {
+		stage.syncParent()
+	}
+	if publishErr != nil {
+		return publishErr
+	}
+	// A moved ancestor can change the requested path even after the last
+	// pre-publication check. Do not report it as an installed location.
+	if err := stage.verifyParent(); err != nil {
 		return err
 	}
-	published = true
-	stage.syncParent()
-	// A moved ancestor can change the requested path even after the last
-	// pre-publication check. Do not report ordinary success in that case.
-	return stage.verifyParent()
+	locationVerified = true
+	return nil
 }

@@ -37,7 +37,7 @@ type CommittedPublicationError = domain.CommittedPublicationError
 
 // Install downloads and verifies a release tarball and writes the binary to InstallDir.
 // If a CommittedPublicationError is returned, the populated result describes the
-// committed installation and the error describes incomplete staging cleanup.
+// committed publication; its path is empty when the location could not be verified.
 // This file is the module composition root: the only place that wires concrete adapters into usecase.Installer.
 func Install(ctx context.Context, p Params) (Result, error) {
 	got, err := newInstaller(p).Run(ctx, buildInstallInput(p))

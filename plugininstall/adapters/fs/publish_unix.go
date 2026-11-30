@@ -12,6 +12,13 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+type unixStage struct {
+	chain *unixDirectoryChain
+	dir   *os.File
+	file  *os.File
+	name  string
+}
+
 func createStagedFile(dir string) (*stagedFile, error) {
 	canonical, err := filepath.EvalSymlinks(dir)
 	if err != nil {
@@ -21,95 +28,107 @@ func createStagedFile(dir string) (*stagedFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	parent := chain.directory()
-	if parent == nil {
+	if chain.directory() == nil {
 		return nil, errors.Join(domain.NewError(domain.ExitFS, "held install directory is unavailable"), chain.Close())
 	}
-	parentFD := int(parent.Fd())
-
 	for attempt := 0; attempt < 4; attempt++ {
-		stageName, err := randomStageName()
+		name, err := randomStageName()
 		if err != nil {
 			return nil, errors.Join(domain.NewError(domain.ExitFS, "generate staging name: "+err.Error()), chain.Close())
 		}
-		if err := unix.Mkdirat(parentFD, stageName, 0o700); err != nil {
-			if errors.Is(err, unix.EEXIST) {
-				continue
-			}
-			return nil, errors.Join(domain.NewError(domain.ExitFS, "create private staging directory: "+err.Error()), chain.Close())
+		held, err := openUnixStage(chain, canonical, name)
+		if errors.Is(err, unix.EEXIST) {
+			continue
 		}
-		stageFD, err := unix.Openat(parentFD, stageName, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
 		if err != nil {
-			_ = unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR)
-			return nil, errors.Join(domain.NewError(domain.ExitFS, "open private staging directory: "+err.Error()), chain.Close())
+			return nil, errors.Join(err, chain.Close())
 		}
-		stageDir := os.NewFile(uintptr(stageFD), filepath.Join(canonical, stageName))
-		fileFD, err := unix.Openat(stageFD, "payload", unix.O_WRONLY|unix.O_CREAT|unix.O_EXCL|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0o600)
-		if err != nil {
-			_ = stageDir.Close()
-			_ = unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR)
-			return nil, errors.Join(domain.NewError(domain.ExitFS, "create staged payload: "+err.Error()), chain.Close())
-		}
-		file := os.NewFile(uintptr(fileFD), filepath.Join(canonical, stageName, "payload"))
-		if _, err := file.Stat(); err != nil {
-			_ = unix.Unlinkat(stageFD, "payload", 0)
-			_ = file.Close()
-			_ = stageDir.Close()
-			_ = unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR)
-			return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect staged payload: "+err.Error()), chain.Close())
-		}
-		stage := &stagedFile{
-			file: file,
-			path: filepath.Join(canonical, stageName, "payload"),
-		}
-		stage.verifyParentFunc = func() error { return verifyUnixRequestedDirectory(dir, chain) }
-		stage.publishFunc = func(name string, replace bool) error {
-			// Both operations below are relative to the held staging directory
-			// handle, not its replaceable parent pathname. Its 0700 mode keeps
-			// other UIDs out; a same-UID process shares this user's authority.
-			if !sameUnixInode(fileFD, stageFD, "payload") {
-				return domain.NewError(domain.ExitFS, "staged file identity changed; preserve "+stage.path)
-			}
-			if err := publishUnixPayload(stageFD, parentFD, name, replace); err != nil {
-				return err
-			}
-			if !sameUnixInode(fileFD, parentFD, name) {
-				return domain.NewError(domain.ExitFS, "published destination identity changed")
-			}
-			return nil
-		}
-		stage.cleanupFunc = func(published bool) error {
-			var result error
-			// Unlink through the original directory handle. A substituted
-			// sibling name is never resolved for file cleanup.
-			if sameUnixInode(fileFD, stageFD, "payload") {
-				if err := unix.Unlinkat(stageFD, "payload", 0); err != nil && !errors.Is(err, unix.ENOENT) {
-					result = errors.Join(result, fmt.Errorf("preserve staged payload at %q: %w", stage.path, err))
-				}
-			} else {
-				var current unix.Stat_t
-				if err := unix.Fstatat(stageFD, "payload", &current, unix.AT_SYMLINK_NOFOLLOW); err == nil {
-					result = errors.Join(result, fmt.Errorf("preserve substituted staging entry at %q", stage.path))
-				} else if !errors.Is(err, unix.ENOENT) {
-					result = errors.Join(result, err)
-				}
-			}
-			// Removing the directory itself is name-based, so do it only while
-			// the parent still names the same held directory. Otherwise leave
-			// the empty original directory and any foreign replacement intact.
-			if sameUnixInode(stageFD, parentFD, stageName) {
-				if err := unix.Unlinkat(parentFD, stageName, unix.AT_REMOVEDIR); err != nil && !errors.Is(err, unix.ENOENT) {
-					result = errors.Join(result, fmt.Errorf("preserve staging directory at %q: %w", filepath.Dir(stage.path), err))
-				}
-			} else if !published {
-				result = errors.Join(result, fmt.Errorf("preserve staging directory at %q: its parent name changed", filepath.Dir(stage.path)))
-			}
-			return errors.Join(result, file.Close(), stageDir.Close(), chain.Close())
-		}
-		stage.syncParentFunc = func() { _ = parent.Sync() }
-		return stage, nil
+		return &stagedFile{
+			file:                  held.file,
+			path:                  held.file.Name(),
+			verifyParentFunc:      func() error { return verifyUnixRequestedDirectory(dir, chain) },
+			publishFunc:           held.publish,
+			verifyDestinationFunc: held.verifyDestination,
+			cleanupFunc:           held.cleanup,
+			syncParentFunc:        func() { _ = chain.directory().Sync() },
+		}, nil
 	}
 	return nil, errors.Join(domain.NewError(domain.ExitFS, "could not allocate a unique staging directory"), chain.Close())
+}
+
+func openUnixStage(chain *unixDirectoryChain, canonical, name string) (*unixStage, error) {
+	parentFD := int(chain.directory().Fd())
+	if err := unix.Mkdirat(parentFD, name, 0o700); err != nil {
+		if errors.Is(err, unix.EEXIST) {
+			return nil, err
+		}
+		return nil, domain.NewError(domain.ExitFS, "create private staging directory: "+err.Error())
+	}
+	stageFD, err := unix.Openat(parentFD, name, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+	if err != nil {
+		_ = unix.Unlinkat(parentFD, name, unix.AT_REMOVEDIR)
+		return nil, domain.NewError(domain.ExitFS, "open private staging directory: "+err.Error())
+	}
+	stageDir := os.NewFile(uintptr(stageFD), filepath.Join(canonical, name))
+	fileFD, err := unix.Openat(stageFD, "payload", unix.O_WRONLY|unix.O_CREAT|unix.O_EXCL|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0o600)
+	if err != nil {
+		_ = stageDir.Close()
+		_ = unix.Unlinkat(parentFD, name, unix.AT_REMOVEDIR)
+		return nil, domain.NewError(domain.ExitFS, "create staged payload: "+err.Error())
+	}
+	file := os.NewFile(uintptr(fileFD), filepath.Join(canonical, name, "payload"))
+	if _, err := file.Stat(); err != nil {
+		_ = unix.Unlinkat(stageFD, "payload", 0)
+		_ = file.Close()
+		_ = stageDir.Close()
+		_ = unix.Unlinkat(parentFD, name, unix.AT_REMOVEDIR)
+		return nil, domain.NewError(domain.ExitFS, "inspect staged payload: "+err.Error())
+	}
+	return &unixStage{chain: chain, dir: stageDir, file: file, name: name}, nil
+}
+
+func (stage *unixStage) publish(name string, replace bool) error {
+	// Both operations are relative to held directory handles. The private
+	// staging directory excludes other UIDs, not processes sharing this UID.
+	if !sameUnixInode(int(stage.file.Fd()), int(stage.dir.Fd()), "payload") {
+		return domain.NewError(domain.ExitFS, "staged file identity changed; preserve "+stage.file.Name())
+	}
+	return publishUnixPayload(int(stage.dir.Fd()), int(stage.chain.directory().Fd()), name, replace)
+}
+
+func (stage *unixStage) verifyDestination(name string) error {
+	if !sameUnixInode(int(stage.file.Fd()), int(stage.chain.directory().Fd()), name) {
+		return domain.NewError(domain.ExitFS, "published destination identity changed")
+	}
+	return nil
+}
+
+func (stage *unixStage) cleanup(published bool) error {
+	fileFD, stageFD := int(stage.file.Fd()), int(stage.dir.Fd())
+	parentFD := int(stage.chain.directory().Fd())
+	var result error
+	// Unlink through the original directory handle, never a substituted path.
+	if sameUnixInode(fileFD, stageFD, "payload") {
+		if err := unix.Unlinkat(stageFD, "payload", 0); err != nil && !errors.Is(err, unix.ENOENT) {
+			result = errors.Join(result, fmt.Errorf("preserve staged payload at %q: %w", stage.file.Name(), err))
+		}
+	} else {
+		var current unix.Stat_t
+		if err := unix.Fstatat(stageFD, "payload", &current, unix.AT_SYMLINK_NOFOLLOW); err == nil {
+			result = errors.Join(result, fmt.Errorf("preserve substituted staging entry at %q", stage.file.Name()))
+		} else if !errors.Is(err, unix.ENOENT) {
+			result = errors.Join(result, err)
+		}
+	}
+	// Directory removal is name-based; preserve a substituted sibling.
+	if sameUnixInode(stageFD, parentFD, stage.name) {
+		if err := unix.Unlinkat(parentFD, stage.name, unix.AT_REMOVEDIR); err != nil && !errors.Is(err, unix.ENOENT) {
+			result = errors.Join(result, fmt.Errorf("preserve staging directory at %q: %w", stage.dir.Name(), err))
+		}
+	} else if !published {
+		result = errors.Join(result, fmt.Errorf("preserve staging directory at %q: its parent name changed", stage.dir.Name()))
+	}
+	return errors.Join(result, stage.file.Close(), stage.dir.Close(), stage.chain.Close())
 }
 
 func sameUnixInode(fileFD, directoryFD int, name string) bool {

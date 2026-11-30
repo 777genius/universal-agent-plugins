@@ -10,12 +10,14 @@ import (
 )
 
 type stagedFile struct {
-	file             *os.File
-	path             string
-	verifyParentFunc func() error
-	publishFunc      func(string, bool) error
-	cleanupFunc      func(bool) error
-	syncParentFunc   func()
+	file                  *os.File
+	path                  string
+	verifyParentFunc      func() error
+	publishFunc           func(string, bool) error
+	verifyDestinationFunc func(string) error
+	cleanupFunc           func(bool) error
+	syncParentFunc        func()
+	committed             bool
 }
 
 func randomStageName() (string, error) {
@@ -30,7 +32,15 @@ func (stage *stagedFile) publish(name string, replace bool) error {
 	if err := stage.verifyParent(); err != nil {
 		return err
 	}
-	return stage.publishFunc(name, replace)
+	if err := stage.publishFunc(name, replace); err != nil {
+		return err
+	}
+	// The syscall is the commit point, not the subsequent verification.
+	stage.committed = true
+	if stage.verifyDestinationFunc != nil {
+		return stage.verifyDestinationFunc(name)
+	}
+	return nil
 }
 
 func (stage *stagedFile) verifyParent() error {

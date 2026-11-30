@@ -128,3 +128,21 @@ func TestInstaller_CommittedCleanupRetainsResult(t *testing.T) {
 		t.Fatalf("committed executable: %q %v", body, err)
 	}
 }
+
+func TestInstaller_CommittedUnverifiedLocationIsNotReported(t *testing.T) {
+	dir := t.TempDir()
+	inst := publicationTestInstaller(t)
+	inst.FS = interceptPublisher{afterPublish: func(path string) error {
+		return &domain.CommittedPublicationError{RequestedPath: path, Cause: errors.New("destination identity changed")}
+	}}
+	result, err := inst.Run(context.Background(), Input{
+		Owner: "o", Repo: "r", Tag: "v1", InstallDir: dir, OutputName: "plug", Target: testTarget(),
+	})
+	var committed *domain.CommittedPublicationError
+	if !errors.As(err, &committed) || committed.RequestedPath != filepath.Join(dir, "plug") {
+		t.Fatalf("expected committed outcome with requested path, got %v", err)
+	}
+	if result.ResolvedInstallPath != "" || result.ReleaseRef != "v1" {
+		t.Fatalf("unverified location reported or committed metadata lost: %+v", result)
+	}
+}

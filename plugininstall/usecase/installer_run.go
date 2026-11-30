@@ -50,8 +50,12 @@ func (in *Installer) runInstall(ctx context.Context, input Input) (Result, error
 	if writeErr != nil && !errors.As(writeErr, &committed) {
 		return Result{}, writeErr
 	}
+	resolvedPath := dest.destPath
+	if committed != nil {
+		resolvedPath = committed.Destination
+	}
 	return Result{
-		ResolvedInstallPath: dest.destPath,
+		ResolvedInstallPath: resolvedPath,
 		InstalledFileName:   dest.outName,
 		ReleaseRef:          strings.TrimSpace(rel.TagName),
 		ReleaseSource:       req.releaseSource,
