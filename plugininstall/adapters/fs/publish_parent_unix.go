@@ -77,7 +77,7 @@ func openUnixDirectoryChain(path string) (*unixDirectoryChain, error) {
 		return nil, domain.NewError(domain.ExitFS, "install directory must be absolute")
 	}
 	rootFD, err := unix.Open(string(filepath.Separator),
-		unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+		unixDirectoryOpenFlags(absolute == string(filepath.Separator)), 0)
 	if err != nil {
 		return nil, domain.NewError(domain.ExitFS, "open install directory root: "+err.Error())
 	}
@@ -92,36 +92,9 @@ func openUnixDirectoryChain(path string) (*unixDirectoryChain, error) {
 		components := strings.Split(relative, string(filepath.Separator))
 		currentPath := string(filepath.Separator)
 		for i, name := range components {
-			if name == "" || name == "." || name == ".." {
-				return nil, errors.Join(domain.NewError(domain.ExitFS, "install directory contains an invalid path component"), chain.Close())
-			}
-			parent := chain.directory()
-			parentInfo, err := parent.Stat()
+			child, err := openUnixDirectoryComponent(chain.directory(), currentPath, name, i == len(components)-1)
 			if err != nil {
-				return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect install directory ancestor: "+err.Error()), chain.Close())
-			}
-			if err := validateUnixStagingParent(parentInfo); err != nil {
-				return nil, errors.Join(fmt.Errorf("install directory ancestor %q: %w", currentPath, err), chain.Close())
-			}
-			childFD, err := unix.Openat(int(parent.Fd()), name,
-				unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
-			if err != nil {
-				return nil, errors.Join(domain.NewError(domain.ExitFS, "open install directory component: "+err.Error()), chain.Close())
-			}
-			child := os.NewFile(uintptr(childFD), filepath.Join(currentPath, name))
-			childInfo, err := child.Stat()
-			if err != nil {
-				return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect install directory component: "+err.Error()), child.Close(), chain.Close())
-			}
-			label := "install directory ancestor"
-			if i == len(components)-1 {
-				label = "install directory"
-			}
-			if err := validateUnixStagingParent(childInfo); err != nil {
-				return nil, errors.Join(fmt.Errorf("%s %q: %w", label, child.Name(), err), child.Close(), chain.Close())
-			}
-			if !sameUnixInode(int(child.Fd()), int(parent.Fd()), name) {
-				return nil, errors.Join(domain.NewError(domain.ExitFS, "install directory ancestor identity changed"), child.Close(), chain.Close())
+				return nil, errors.Join(err, chain.Close())
 			}
 			chain.handles = append(chain.handles, child)
 			chain.names = append(chain.names, name)
@@ -132,6 +105,39 @@ func openUnixDirectoryChain(path string) (*unixDirectoryChain, error) {
 		return nil, errors.Join(err, chain.Close())
 	}
 	return chain, nil
+}
+
+func openUnixDirectoryComponent(parent *os.File, parentPath, name string, final bool) (*os.File, error) {
+	if name == "" || name == "." || name == ".." {
+		return nil, domain.NewError(domain.ExitFS, "install directory contains an invalid path component")
+	}
+	parentInfo, err := parent.Stat()
+	if err != nil {
+		return nil, domain.NewError(domain.ExitFS, "inspect install directory ancestor: "+err.Error())
+	}
+	if err := validateUnixStagingParent(parentInfo); err != nil {
+		return nil, fmt.Errorf("install directory ancestor %q: %w", parentPath, err)
+	}
+	childFD, err := unix.Openat(int(parent.Fd()), name, unixDirectoryOpenFlags(final), 0)
+	if err != nil {
+		return nil, domain.NewError(domain.ExitFS, "open install directory component: "+err.Error())
+	}
+	child := os.NewFile(uintptr(childFD), filepath.Join(parentPath, name))
+	childInfo, err := child.Stat()
+	if err != nil {
+		return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect install directory component: "+err.Error()), child.Close())
+	}
+	label := "install directory ancestor"
+	if final {
+		label = "install directory"
+	}
+	if err := validateUnixStagingParent(childInfo); err != nil {
+		return nil, errors.Join(fmt.Errorf("%s %q: %w", label, child.Name(), err), child.Close())
+	}
+	if !sameUnixInode(int(child.Fd()), int(parent.Fd()), name) {
+		return nil, errors.Join(domain.NewError(domain.ExitFS, "install directory ancestor identity changed"), child.Close())
+	}
+	return child, nil
 }
 
 func (chain *unixDirectoryChain) verify() error {
