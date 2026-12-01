@@ -132,7 +132,7 @@ func windowsReplacementMode(parent windows.Handle, directory, name string, repla
 		return false, 0, nil
 	}
 	if err != nil {
-		return false, 0, domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error())
+		return false, 0, errors.Join(domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error()), err)
 	}
 	closeProbe := func(primary error) error {
 		return errors.Join(primary, windows.CloseHandle(probe))
@@ -154,7 +154,7 @@ func windowsReplacementMode(parent windows.Handle, directory, name string, repla
 	target, targetInfo, err := openWindowsReplacementTarget(parent, name,
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE)
 	if err != nil {
-		return false, 0, closeProbe(domain.NewError(domain.ExitFS, "reopen install destination: "+err.Error()))
+		return false, 0, closeProbe(errors.Join(domain.NewError(domain.ExitFS, "reopen install destination: "+err.Error()), err))
 	}
 	if !sameWindowsReplacementIdentity(probeInfo, targetInfo) {
 		return false, 0, errors.Join(domain.NewError(domain.ExitFS, "install destination identity changed during inspection"),
@@ -257,7 +257,7 @@ func verifyWindowsReplacementParent(parent windows.Handle, directory string, tru
 		nil, windows.OPEN_EXISTING,
 		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
 	if err != nil {
-		return domain.NewError(domain.ExitFS, "install directory has an incompatible open handle: "+err.Error())
+		return errors.Join(domain.NewError(domain.ExitFS, "install directory has an incompatible open handle: "+err.Error()), err)
 	}
 	defer windows.CloseHandle(probe)
 	var current, held windows.ByHandleFileInformation
