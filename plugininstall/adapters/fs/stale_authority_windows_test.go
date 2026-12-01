@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -169,6 +170,23 @@ func requireRetainedAuthority(t *testing.T, handle windows.Handle, rights uint32
 	t.Logf("retained access mask: 0x%08x", info[1])
 }
 
+// Observe the destination without relaxing the production sharing probe.
+func readStaleAuthorityDestination(path string) ([]byte, error) {
+	name, err := publicationPathUTF16(path)
+	if err != nil {
+		return nil, err
+	}
+	handle, err := windows.CreateFile(name, windows.GENERIC_READ,
+		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+	if err != nil {
+		return nil, err
+	}
+	file := os.NewFile(uintptr(handle), path)
+	body, readErr := io.ReadAll(file)
+	return body, errors.Join(readErr, file.Close())
+}
+
 func requireStaleAuthorityNTFS(t *testing.T, path string) {
 	t.Helper()
 	handle, err := openWindowsPublicationParent(path)
@@ -295,7 +313,10 @@ func TestWindowsA2RevokedPrincipalAuthority(t *testing.T) {
 				return (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
 			}
 			publishErr := publish()
-			body, readErr := os.ReadFile(target)
+			// The retained child DELETE handle requires the observing open
+			// to share DELETE too. os.ReadFile omits that share flag on
+			// Windows, which would make the byte assertion inconclusive.
+			body, readErr := readStaleAuthorityDestination(target)
 			if publishErr == nil || readErr != nil || string(body) != "old" {
 				t.Errorf("stale foreign %s was not refused with original bytes intact: publication=%v read=%v bytes=%q", tc.name, publishErr, readErr, body)
 			} else if derivedDelete {
