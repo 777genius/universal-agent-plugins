@@ -26,8 +26,7 @@ type fileRenameInformation struct {
 }
 
 const (
-	fileRenameRootDirectoryOffset = (unsafe.Sizeof(uint32(0)) + unsafe.Alignof(windows.Handle(0)) - 1) &
-		^(unsafe.Alignof(windows.Handle(0)) - 1)
+	fileRenameRootDirectoryOffset = (unsafe.Sizeof(uint32(0)) + unsafe.Alignof(windows.Handle(0)) - 1) &^ (unsafe.Alignof(windows.Handle(0)) - 1)
 	fileRenameFileNameLengthOffset = fileRenameRootDirectoryOffset + unsafe.Sizeof(windows.Handle(0))
 	fileRenameFileNameOffset       = fileRenameFileNameLengthOffset + unsafe.Sizeof(uint32(0))
 	fileRenameInformationSize     = (fileRenameFileNameOffset + unsafe.Sizeof(uint16(0)) +
