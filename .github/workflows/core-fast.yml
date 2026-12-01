@@ -129,13 +129,16 @@ jobs:
           go-version: "1.26.11"
           cache: false
       - name: Qualify revoked foreign principal on native NTFS
-        if: ${{ runner.environment == 'github-hosted' }}
         shell: pwsh
         working-directory: plugininstall
         env:
           GOWORK: 'off'
+          UAP_A2_RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
           $ErrorActionPreference = 'Stop'
+          if ($env:UAP_A2_RUNNER_ENVIRONMENT -ne 'github-hosted') {
+            throw 'A2 qualification requires a disposable GitHub-hosted runner'
+          }
           $exe = Join-Path $env:RUNNER_TEMP 'uap-a2-qualification.test.exe'
           go test -mod=readonly -c -o $exe ./adapters/fs
           if ($LASTEXITCODE -ne 0) { throw 'qualification build failed' }
@@ -153,8 +156,33 @@ jobs:
             $env:UAP_WINDOWS_A2_QUALIFY = '1'
             $env:UAP_WINDOWS_A2_USER = $account
             $env:UAP_WINDOWS_A2_PASSWORD = $password
-            & $exe '-test.v' '-test.count=1' '-test.timeout=2m' '-test.run=^TestWindowsA2RevokedPrincipalAuthority$'
-            if ($LASTEXITCODE -ne 0) { throw 'native A2 security acceptance failed' }
+            # Run the existing trusted-handle and old-reader controls in the
+            # same native binary as the foreign-principal acceptance matrix.
+            $controls = @(
+              'TestPublishFileAtomicWindowsForceReplacementPreexistingParentAuthorityBoundary'
+              'TestPublishFileAtomicWindowsForceReplacementAllowsTrustedPreexistingTargetACLHandle'
+              'TestPublishFileAtomicWindowsForceReplacementPreservesOpenReader'
+            )
+            $foreign = 'TestWindowsA2RevokedPrincipalAuthority'
+            $pattern = '^(' + (($controls + $foreign) -join '|') + ')$'
+            & $exe '-test.v' '-test.count=1' '-test.timeout=2m' "-test.run=$pattern" | Tee-Object -Variable evidence
+            $testExit = $LASTEXITCODE
+            $rows = @('target-write-dacl', 'target-write-owner', 'parent-write-dacl',
+              'parent-write-owner', 'parent-retained-delete-child-mask', 'parent-derived-target-delete',
+              'ancestor-write-dacl', 'ancestor-write-owner')
+            $expected = $controls + $foreign + @($rows | ForEach-Object { "$foreign/$_" })
+            foreach ($name in $expected) {
+              if (@($evidence -match ('^=== RUN\s+' + [regex]::Escape($name) + '$')).Count -ne 1) {
+                throw "native A2 evidence missing execution: $name"
+              }
+            }
+            if ($evidence -match '^\s*--- SKIP:') { throw 'native A2 qualification skipped a test' }
+            if ($testExit -ne 0) { throw 'native A2 security acceptance failed' }
+            foreach ($name in $expected) {
+              if (@($evidence -match ('^\s*--- PASS: ' + [regex]::Escape($name) + ' \(')).Count -ne 1) {
+                throw "native A2 evidence missing PASS: $name"
+              }
+            }
           } finally {
             Remove-Item Env:UAP_WINDOWS_A2_QUALIFY, Env:UAP_WINDOWS_A2_USER, Env:UAP_WINDOWS_A2_PASSWORD -ErrorAction SilentlyContinue
             if ($created) { Remove-LocalUser -Name $account }
