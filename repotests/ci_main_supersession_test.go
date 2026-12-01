@@ -44,10 +44,17 @@ func TestCIMainPushEvidenceIsNeverCancelledByNextMerge(t *testing.T) {
 			if !slices.Equal(actual, tc.triggers) {
 				t.Fatalf("original qualification event roster changed: got %v, want %v", actual, tc.triggers)
 			}
-			if got, want := w.Concurrency.Group, tc.prefix+"-"+suffix; got != want {
+			wantSuffix, wantCancel := suffix, prOnly
+			if tc.file == "package-manager-e2e.yml" {
+				// Only an actual qualifying PR event can supersede a PR run.
+				// Each push, schedule, dispatch and unrelated label has its own run ID.
+				wantSuffix = "${{ github.event_name }}-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && github.event.pull_request.number || github.run_id }}"
+				wantCancel = "${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) }}"
+			}
+			if got, want := w.Concurrency.Group, tc.prefix+"-"+wantSuffix; got != want {
 				t.Fatalf("main push must retain exact run identity: got %q, want %q", got, want)
 			}
-			if w.Concurrency.Cancel != prOnly {
+			if w.Concurrency.Cancel != wantCancel {
 				t.Fatalf("only obsolete PR runs may be canceled: %s", w.Concurrency.Cancel)
 			}
 		})
