@@ -162,15 +162,38 @@ class IsolatedClientEnvironmentTest(
             self.assertFalse(audit.copilot_skill_repeat_log_only(
                 before, audit.snapshot(roots, include_directories=True), home, case))
 
+    @unittest.skipUnless(os.name == "posix", "POSIX owner/mode control")
     def test_copilot_skill_repeat_refuses_stable_unreadable_snapshot_entries(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:
             case = Path(temporary).resolve()
             home = case / "home"
-            empty = hashlib.sha256(b"").hexdigest()
-            before = {"home/.copilot/config.json": "unreadable"}
-            after = {**before, "home/.copilot/logs/process-123-456.log": empty}
+            logs = home / ".copilot" / "logs"
+            logs.mkdir(parents=True, mode=0o700)
+            config = home / ".copilot" / "config.json"
+            config.write_bytes(b"protected")
+            roots = [home / ".copilot"]
+            before = audit.snapshot(roots, include_directories=True)
+            (logs / "process-123-456.log").write_bytes(b"")
+            after = audit.snapshot(roots, include_directories=True)
+            self.assertTrue(audit.copilot_skill_repeat_log_only(before, after, home, case))
+            key = ".copilot/config.json"
+            self.assertIn(key, before)
+            self.assertIn(key, after)
+            before[key] = after[key] = "unreadable"
             self.assertFalse(audit.copilot_skill_repeat_log_only(before, after, home, case))
+
+    def test_copilot_repeat_unchanged_shortcut_refuses_unreadable_entries(self):
+        unchanged = load_audit().copilot_repeat_snapshot_unchanged
+        readable = {".copilot/config.json": hashlib.sha256(b"protected").hexdigest()}
+        unreadable = {".copilot/config.json": "unreadable"}
+        self.assertTrue(unchanged(readable, dict(readable)))
+        self.assertFalse(unchanged(readable, {**readable, "new": "changed"}))
+        for before, after in ((unreadable, dict(unreadable)), (readable, unreadable),
+                              (unreadable, readable)):
+            with self.subTest(before=before, after=after):
+                with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
+                    unchanged(before, after)
 
     def test_copilot_snapshot_comparison_refuses_stable_unreadable_entries(self):
         audit = load_audit()
