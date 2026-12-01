@@ -30,7 +30,6 @@ func createStagedFile(dir string) (*stagedFile, error) {
 	if err != nil {
 		return nil, domain.NewError(domain.ExitFS, "resolve install directory: "+err.Error())
 	}
-	// Do not share delete access to the parent while publication is active.
 	const directoryAccess = 0x0002 | 0x0080 | 0x00100000 // FILE_ADD_FILE | FILE_READ_ATTRIBUTES | SYNCHRONIZE
 	// The held parent is the publication namespace lock. Share reads only: a second
 	// process must not open the directory for FILE_ADD_FILE/FILE_DELETE_CHILD
