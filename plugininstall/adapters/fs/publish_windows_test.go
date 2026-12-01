@@ -164,9 +164,9 @@ func TestPublishFileAtomicWindowsSharingFailureKeepsOld(t *testing.T) {
 	if closeErr := syscall.CloseHandle(reader); closeErr != nil {
 		t.Fatal(closeErr)
 	}
-	if err == nil || !strings.Contains(err.Error(), "publish staged file:") ||
-		(!errors.Is(err, windows.STATUS_SHARING_VIOLATION) && !errors.Is(err, windows.STATUS_ACCESS_DENIED) && !errors.Is(err, windows.STATUS_CANNOT_DELETE)) {
-		t.Fatalf("expected native rename failure due to denied delete sharing, got %v", err)
+	if err == nil || !strings.Contains(err.Error(), "inspect install destination:") ||
+		(!errors.Is(err, windows.STATUS_SHARING_VIOLATION) && !errors.Is(err, windows.ERROR_SHARING_VIOLATION)) {
+		t.Fatalf("expected preflight sharing violation before POSIX rename, got %v", err)
 	}
 	got, err := os.ReadFile(target)
 	if err != nil || string(got) != "old" {

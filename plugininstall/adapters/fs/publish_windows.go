@@ -133,7 +133,10 @@ func windowsReplacementMode(parent windows.Handle, directory, name string, repla
 	if !replace {
 		return false, 0, nil, nil
 	}
-	probe, probeInfo, err := openWindowsReplacementTarget(parent, name, windows.FILE_SHARE_READ)
+	// Request DELETE in the restrictive probe as well as read-data access.
+	// This explicitly checks whether an existing reader permits delete sharing;
+	// POSIX rename's open-handle semantics are not a substitute for that check.
+	probe, probeInfo, err := openWindowsReplacementTarget(parent, name, windows.DELETE, windows.FILE_SHARE_READ)
 	if errors.Is(err, windows.STATUS_OBJECT_NAME_NOT_FOUND) {
 		return false, 0, nil, nil
 	}
@@ -165,7 +168,7 @@ func windowsReplacementMode(parent windows.Handle, directory, name string, repla
 	// It refuses pre-existing handles that can mutate or delete the target.
 	// The second handle permits the atomic rename; the validated DACLs prevent
 	// an untrusted principal from acquiring those rights after the probe.
-	target, targetInfo, err := openWindowsReplacementTarget(parent, name,
+	target, targetInfo, err := openWindowsReplacementTarget(parent, name, 0,
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE)
 	if err != nil {
 		return false, 0, nil, closeProbe(errors.Join(domain.NewError(domain.ExitFS, "reopen install destination: "+err.Error()), err))
@@ -183,7 +186,7 @@ func windowsReplacementMode(parent windows.Handle, directory, name string, repla
 	return true, target, ancestors, nil
 }
 
-func openWindowsReplacementTarget(parent windows.Handle, name string, share uint32) (windows.Handle, windows.ByHandleFileInformation, error) {
+func openWindowsReplacementTarget(parent windows.Handle, name string, extraAccess, share uint32) (windows.Handle, windows.ByHandleFileInformation, error) {
 	var empty windows.ByHandleFileInformation
 	if name == "" || name == "." || name == ".." || filepath.Base(name) != name ||
 		strings.ContainsAny(name, "/\\:") || strings.IndexByte(name, 0) >= 0 {
@@ -202,7 +205,7 @@ func openWindowsReplacementTarget(parent windows.Handle, name string, share uint
 	var handle windows.Handle
 	var status windows.IO_STATUS_BLOCK
 	err = windows.NtCreateFile(&handle,
-		uint32(windows.FILE_READ_DATA|windows.FILE_READ_ATTRIBUTES|windows.READ_CONTROL|windows.SYNCHRONIZE),
+		uint32(windows.FILE_READ_DATA|windows.FILE_READ_ATTRIBUTES|windows.READ_CONTROL|windows.SYNCHRONIZE)|extraAccess,
 		&attributes, &status, nil, 0, share, windows.FILE_OPEN,
 		windows.FILE_NON_DIRECTORY_FILE|windows.FILE_OPEN_REPARSE_POINT|windows.FILE_SYNCHRONOUS_IO_NONALERT, 0, 0)
 	if err != nil {
