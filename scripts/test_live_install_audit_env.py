@@ -221,6 +221,57 @@ class IsolatedClientEnvironmentTest(
             self.assertEqual(before["directory:.copilot/logs"], after["directory:.copilot/logs"])
             self.assertNotEqual(before["directory:.copilot/."], after["directory:.copilot/."])
 
+    def test_snapshot_combines_file_limit_with_root_identity(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".copilot"
+            logs = root / "logs"
+            logs.mkdir(parents=True)
+            normal = logs / "entry.log"
+            normal.write_bytes(b"")
+            oversized = root / "foreign"
+            oversized.write_bytes(b"abcd")
+            opened = []
+            original = audit.NATIVE_ARTIFACTS["open_member"]
+
+            def open_member(candidate):
+                opened.append(Path(candidate))
+                return original(candidate)
+
+            def limit(index, relative):
+                return 3
+
+            with patch.dict(audit.NATIVE_ARTIFACTS, {"open_member": open_member}):
+                before = audit.snapshot([root], include_directories=True, file_limit=limit)
+            self.assertEqual(before[".copilot/foreign"], "unreadable")
+            self.assertEqual(before[f".copilot/{Path('logs') / 'entry.log'}"],
+                             hashlib.sha256(b"").hexdigest())
+            self.assertEqual(opened, [normal])
+            moved = root.with_name(".copilot-moved")
+            replacement = root.with_name(".copilot-replacement")
+            root.rename(moved)
+            replacement.mkdir()
+            (moved / "logs").rename(replacement / "logs")
+            (moved / "foreign").rename(replacement / "foreign")
+            moved.rmdir()
+            replacement.rename(root)
+            after = audit.snapshot([root], include_directories=True, file_limit=limit)
+            self.assertNotEqual(before["directory:.copilot/."], after["directory:.copilot/."])
+            self.assertEqual(before["directory:.copilot/logs"], after["directory:.copilot/logs"])
+            self.assertEqual(after[".copilot/foreign"], "unreadable")
+
+    def test_snapshot_reports_unreadable_root_without_directory_tracking(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / "profile"
+            with patch.object(Path, "lstat", side_effect=PermissionError("denied")):
+                for include_directories in (False, True):
+                    with self.subTest(include_directories=include_directories):
+                        self.assertEqual(audit.snapshot([root], include_directories=include_directories),
+                                         {"root-kind:profile": "unreadable"})
+                with self.assertRaisesRegex(AssertionError, "protected scope snapshot unreadable"):
+                    audit.scoped_snapshot([root])
+
     def test_gemini_repeat_snapshot_tracks_ordinary_empty_directory_deltas(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:

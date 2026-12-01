@@ -9,6 +9,12 @@ import (
 	"time"
 )
 
+// expiredGitHubReleaseRedirect is GitHub release-assets' non-standard 618
+// response for an expired signed redirect. Retrying starts again at the
+// original pinned release URL, obtaining a fresh redirect.
+// The checksum remains mandatory before the downloaded bytes are installed.
+const expiredGitHubReleaseRedirect = 618
+
 // transientNetworkError is the narrow adapter contract for classifying a
 // transport failure. The caller still retries only errors with this contract.
 type transientNetworkError interface {
@@ -30,6 +36,11 @@ func downloadReleaseArchive(ctx context.Context, client *http.Client, url string
 		if err != nil {
 			return nil, err
 		}
+		if attempt > 0 {
+			// Revalidate the original release URL instead of accepting a cached
+			// redirect that may still point at the expired signed asset URL.
+			request.Header.Set("Cache-Control", "no-cache")
+		}
 		response, err := client.Do(request)
 		if err != nil {
 			if ctx.Err() != nil {
@@ -45,7 +56,7 @@ func downloadReleaseArchive(ctx context.Context, client *http.Client, url string
 			status := response.StatusCode
 			_ = response.Body.Close()
 			if (status != http.StatusBadGateway && status != http.StatusServiceUnavailable &&
-				status != http.StatusGatewayTimeout) || attempt == 2 {
+				status != http.StatusGatewayTimeout && status != expiredGitHubReleaseRedirect) || attempt == 2 {
 				return nil, fmt.Errorf("download lintai security scanner: HTTP %d", status)
 			}
 		}

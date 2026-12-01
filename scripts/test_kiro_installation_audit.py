@@ -462,6 +462,25 @@ class KiroInstallationTests(unittest.TestCase):
                     else:
                         with self.assertRaises(ValueError): observer.refusal_image()
 
+    def test_refusal_snapshot_rejects_oversized_file_before_opening(self):
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
+            observer = self.fixture(Path(directory).resolve(), "plugin", resources)
+            path = observer.data / "foreign-file"
+            with path.open("wb") as stream:
+                stream.truncate((1 << 20) + 1)
+            opened = []
+            original = observer.audit["NATIVE_ARTIFACTS"]["open_member"]
+
+            def open_member(candidate):
+                if Path(candidate) == path:
+                    opened.append(str(candidate))
+                return original(candidate)
+
+            with patch.dict(observer.audit["NATIVE_ARTIFACTS"], {"open_member": open_member}):
+                with self.assertRaises(AssertionError):
+                    observer.refusal_image()
+            self.assertEqual(opened, [])
+
     def test_removal_preserves_unrelated_saved_entries(self):
         for kind in ("plugin", "skill"):
             for mutate in (False, True):

@@ -972,7 +972,22 @@ class WindsurfInstallationAudit:
             remove_identity = owner["uuid"]
         expected = [add, listed] if negative else [add, listed, add, listed,
                     [self.cli, "remove", remove_identity, *scope], listed]
-        require([entry[0] for entry in self.observations] == expected)
+        try:
+            require([entry[0] for entry in self.observations] == expected)
+        except ValueError as error:
+            # Keep the bounded public failure when an incomplete command
+            # sequence prevents final custody. Never export raw receipts.
+            error.windsurf_installation_diagnostics = {
+                "status": "unresolved", "public_status": row.get("status"),
+                "observation_count": len(self.observations),
+                "expected_observation_count": len(expected),
+                "commands": [{"operation": argv[1] if len(argv) > 1 and argv[1] in ("add", "list", "remove") else None,
+                              "exit_code": outcome.get("exit_code") if type(outcome.get("exit_code")) is int else None,
+                              "timeout": outcome.get("timeout") if type(outcome.get("timeout")) is bool else None,
+                              "stderr_tail": outcome["stderr_tail"][-1800:] if type(outcome.get("stderr_tail")) is str else ""}
+                             for argv, outcome, _ in self.observations],
+            }
+            raise
         require(row.get("sentinels_preserved") is True
                 and all(row.get(key) is False for key in (
                     "failed_install_registered", "failed_install_residue", "post_remove_identity_registered"))
