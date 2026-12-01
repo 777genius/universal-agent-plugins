@@ -15,7 +15,7 @@ missing acceptance assertion.
 This work does not authorize a new feature or a new CLI release. In particular,
 it excludes deferred Skill-resource diagnostics/MCP probe (#1114), frozen VS Code
 (#530), Codex credential forwarding (#832), source-installed Hermes Project MCP
-(#942), the preserved legacy generator transaction (#1154/#858), a root MCP
+(#942), legacy release-binary publication (#1163), the preserved legacy generator transaction (#1154/#858), a root MCP
 proxy, automatic arbitrary Skill runtime setup, enterprise-policy expansion,
 stack upgrades, signing changes, tags and public publication.
 
@@ -34,7 +34,7 @@ Always re-read live refs, changes, reviews and checks before a write or merge.
 | #1078, #1152, #1153 | Merged | Preserve their behavior; do not count their already-written diff as new work |
 | #1162 | Draft, `ecceeb3877674acd789ae4022685fb11cd491b53` when inspected | Review and qualify unreadable/replaced native-root handling, ordinary regressions and affected native audit lanes |
 | #1161 | Open, `6e37979069a4a32b5f45c8eb86e9b48d9572869b` | Finish Pi qualification and applicable CI; preserve the distinction between 1.4 component checks and 1.5 trust-only checks |
-| #1163 | Active independent follow-up, `d2c3d119ef1b35cbfcd301853ab1cfdb32fe8964` when inspected | Track the unresolved Windows production guarantee; a test-only PR does not establish remediation |
+| #1163 | Active independent follow-up, `d2c3d119ef1b35cbfcd301853ab1cfdb32fe8964` when inspected | Separate legacy release-binary installer; preserve its unresolved status, without adding it to this implementation scope |
 | Kimi Windows historical audit | Three unresolved observations recorded in #1162 | Classify readiness, repeat-log mutation and oversized unscanned cache evidence separately; no unsupported success claim |
 
 The baseline Package Manager run
@@ -136,25 +136,26 @@ new native observation mechanism.
 5. Fix only a necessary scoped CI/fixture defect, then complete normal review,
    merge and applicable postmerge checks.
 
-## 7. Workstream D — Windows production follow-up (#1163)
+## 7. Independent work — legacy Windows binary publication (#1163)
 
-This branch is being changed independently. Do not concurrently edit its test or
-workflow files. Re-read its head before consuming any result.
+The source call graph confines `plugininstall/adapters/fs/publish_windows.go`
+to the preserved release-binary installer:
 
-The acceptance question is the production filesystem guarantee and its normal
-compatibility, not whether a diagnostic test compiles. Inspect the production
-defense and refusal/cleanup semantics statically. Retain the unresolved status
-until a concrete production correction, or a substantiated finding that the
-existing defense already supplies the guarantee, and applicable verified results
-support closure. A failed setup, arbitrary unrelated error, or test-only diff cannot
-establish that guarantee. This completion plan does not add or improve exploit
-reproduction, foreign-principal attack procedures or privileged environment setup.
+`cli/cmd/plugin-kit-ai/install.go` → `cli/internal/app.InstallRunner` →
+`plugininstall.Install` → `plugininstall/usecase` →
+`plugininstall/adapters/fs.OS.PublishFileAtomic`.
 
-Independent ordinary validation must preserve successful authorized publication,
-precise failure reporting, original destination bytes on refusal, staging
-cleanup, and the existing supported reader/recovery behavior. If the resolution
-would change the public contract or threat model, stop that decision at a
-concrete reviewable proposal rather than silently weakening the guarantee.
+The public MCP/Skills route uses `cli/internal/agentpluginscli` and the distinct
+`install/integrationctl/agentplugins` installer core. No production import of
+`plugininstall` was found in that route or standard authoring. The concrete
+facade invokes `app.Installer.Apply`. PR #1163 itself identifies its scope as
+the A2 security-acceptance follow-up to #1153.
+
+Therefore, this request does not include changing, qualifying or merging #1163.
+Its unresolved status is retained; no fix is claimed. An actual repository
+required-check failure may still block integration, but shared CI placement alone
+does not make a separate product contract part of MCP/Skills implementation.
+Do not add vulnerability demonstrations or privileged reproduction fixtures.
 
 ## 8. Verification matrix and evidence ownership
 
@@ -191,7 +192,8 @@ require ordinary waiting, not blind reruns.
    current code and overlapping changes. Reject stale updates; never force away
    another worker's commits.
 4. Review/fix #1162 and qualify it with the existing tests. Diagnose Kimi and Pi
-   independently while applicable CI runs. Keep #1163 as an explicit dependency.
+   independently while applicable CI runs. Leave #1163 with its independent owner;
+   its legacy binary-publication contract is outside this implementation scope.
 5. Commit and push each cohesive verified change promptly. Continue independent
    work while CI runs, then inspect results before integration.
 6. For relevant Go changes, use the pinned toolchain, `make lint` and
@@ -213,11 +215,12 @@ The earlier 1,000–3,000-line estimate was a planning reserve, not an accepted
 change budget or a quota. Workstream A currently requires no new installer
 production code; its existing audit fix is already written. No new Kimi product
 change is justified without a supported-path failure. Estimate each concrete
-correction after diagnosis. The Windows production decision remains uncertain;
-the earlier range does not authorize expanding its contract or implementation.
+correction after diagnosis. The unrelated legacy Windows publication estimate
+is excluded; the earlier range does not authorize expanding that contract or
+implementation.
 
-Complexity: 6/10. Confidence in ordinary lifecycle/audit plan: 8/10. Confidence in
-the unresolved Windows production estimate: 5/10. Reliability is accepted through
+Complexity: 6/10. Confidence in the scoped lifecycle/audit plan: 8/10.
+Reliability is accepted through
 the observable invariants and executed gates above, not a subjective score.
 
 ## 11. Plan review record
@@ -274,20 +277,21 @@ Two independent static reviews confirmed the scope and requested explicit
 singleton/GUID proof for the primary volume; one also identified the avoidable
 shell-architecture constraint. These corrections are included before push.
 
-## 13. Windows production decision remains unresolved
+## 13. Scope correction after production call-graph review
 
-The static review of the existing Windows publication adapter did not establish
-a compatible small correction for the unresolved authority-history guarantee.
-Current access-control snapshots alone are not evidence about the full history
-of already granted access. Additional snapshots cannot be presented as proof
-that this gap has closed.
+The initial plan incorrectly promoted #1163 from a related open issue to a
+dependency of this request. Root review and an independent scope review checked
+the actual production caller chain and corrected sections 1, 2, 7, 9 and 10.
+The original user scope takes precedence over that generated-plan assumption.
 
-Do not turn that finding into an exploit fixture, relax qualification, close the
-issue from a test-only PR, or silently disable compatible replacement behavior.
-Restricting existing-target replacement or moving publication into a newly
-controlled namespace would change the public contract or architecture and needs
-a concrete owner decision after the independent work above is complete.
-Preserve the current distinction between precommit refusal and committed
-publication errors, original destination bytes, owned staging cleanup and
-supported readers. No production fix or complete Windows qualification is
-claimed by this plan update.
+Evidence: [legacy command](https://github.com/777genius/universal-agent-plugins/blob/209153163d93b3e5db9542079f86e79e7704ab18/cli/cmd/plugin-kit-ai/install.go),
+[legacy composition](https://github.com/777genius/universal-agent-plugins/blob/209153163d93b3e5db9542079f86e79e7704ab18/plugininstall/install_build.go)
+and [public installer facade](https://github.com/777genius/universal-agent-plugins/blob/209153163d93b3e5db9542079f86e79e7704ab18/cli/internal/agentpluginscli/installer_facade.go).
+The separate static Windows assessment remains unresolved and does not justify
+an automatic product restriction or architecture change under this task.
+
+The historical Kimi Windows observations also remain unqualified, not silently
+resolved. They do not alone demonstrate a defect in the finite positive lane
+already selected by its existing workflow. Completion requires the specified
+Linux 2.5.2 30-Skill evidence and truthful limits; it does not authorize a new
+Windows observation mechanism or a broader cross-platform support claim.
