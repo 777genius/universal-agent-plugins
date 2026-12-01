@@ -42,9 +42,8 @@ mkdir -m 700 "$RUNNER_TEMP/grok-readonly-evidence"
 
 sudo apt-get install --yes --no-install-recommends \
   build-essential meson ninja-build pkg-config libcap-dev libselinux1-dev curl xz-utils
-curl --fail --location --proto '=https' --tlsv1.2 \
-  --output "$RUNNER_TEMP/bubblewrap-0.13.1.tar.xz" \
-  https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz
+python3 -I -B "$grok_runtime_scripts/grok_bubblewrap_fetch.py" \
+  --output "$RUNNER_TEMP/bubblewrap-0.13.1.tar.xz"
 printf '%s  %s\n' \
   0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d \
   "$RUNNER_TEMP/bubblewrap-0.13.1.tar.xz" | sha256sum --check --strict

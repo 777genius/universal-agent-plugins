@@ -321,6 +321,7 @@ class MarketingKitCodexSQLiteContracts:
         self.home = Path(self.env['HOME'])
         self.database = self.home / '.local/state/codex-sqlite/state_5.sqlite'
         self.bootstrap_mutation = None
+        self.native_binary = str(Path(sys.executable).resolve())
 
     async def discover(self, binary, project, profile, environment, **kwargs):
         self.assertEqual(kwargs, {'sqlite_baseline': True})
@@ -340,8 +341,8 @@ class MarketingKitCodexSQLiteContracts:
                 patch.dict(self.runner['prepare_codex_sqlite'].__globals__, {
                     'invoke': version_probe or (lambda *args, **kwargs: {'exit_code': 0, 'timeout': False,
                                             'stdout_full': 'codex-cli 0.153.4\n'})}):
-            with patch.dict(self.runner['audit']['AGENT_BINARIES'], {'codex': sys.executable}):
-                proof = self.runner['prepare_codex_sqlite'](sys.executable, self.env, self.project)
+            with patch.dict(self.runner['audit']['AGENT_BINARIES'], {'codex': self.native_binary}):
+                proof = self.runner['prepare_codex_sqlite'](self.native_binary, self.env, self.project)
                 return proof if wrapped else proof.runtime
 
     def test_marketing_kit_version_probe_uses_removed_separate_native_profile(self):
@@ -349,7 +350,7 @@ class MarketingKitCodexSQLiteContracts:
 
         def probe(argv, env, project, timeout, *, capture_full=False):
             self.assertTrue(capture_full)
-            self.assertEqual(argv, [sys.executable, '--version'])
+            self.assertEqual(argv, [self.native_binary, '--version'])
             self.assertEqual(project, self.project)
             self.assertEqual(env['HOME'], str(self.home))
             version_home = Path(env['CODEX_HOME'])

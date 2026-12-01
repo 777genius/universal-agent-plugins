@@ -175,6 +175,10 @@ class WindowsOwnedFileCaptureContracts(unittest.TestCase):
         from concurrent.futures import ThreadPoolExecutor
         import time
 
+        # The capture deadline includes cold Python/bootstrap startup. Keep
+        # fixture readiness in a smaller, independently enforced budget so an
+        # explicit launcher exit cannot race the command timeout after release.
+        startup_timeout, command_timeout = 10, 20
         api = C.WinDLL("kernel32", use_last_error=True)
         api.OpenProcess.argtypes, api.OpenProcess.restype = [W.DWORD, W.BOOL, W.DWORD], W.HANDLE
         api.WaitForSingleObject.argtypes, api.WaitForSingleObject.restype = [W.HANDLE, W.DWORD], W.DWORD
@@ -195,7 +199,7 @@ class WindowsOwnedFileCaptureContracts(unittest.TestCase):
                         f"pending.replace({str(root / 'owned-pids.json')!r}); "
                         f"Path({str(ready)!r}).write_text('ready'); "
                         "print('{\"result\":\"success\",\"private\":\"timeout-owned-bytes\"}',flush=True)\n"
-                        f"deadline=time.monotonic()+3\n"
+                        f"deadline=time.monotonic()+{startup_timeout}\n"
                         f"while not Path({str(gate)!r}).exists():\n"
                         "    if time.monotonic() >= deadline: raise RuntimeError('inert owner gate expired')\n"
                         "    time.sleep(.01)\n"
@@ -204,10 +208,10 @@ class WindowsOwnedFileCaptureContracts(unittest.TestCase):
                 try:
                     with ThreadPoolExecutor(max_workers=1) as worker:
                         future = worker.submit(audit.call, [sys.executable, "-c", body],
-                                               self.environment(root), root, timeout=3,
+                                               self.environment(root), root, timeout=command_timeout,
                                                capture_files=True, capture_full=capture_full)
                         try:
-                            deadline = time.monotonic() + 3
+                            deadline = time.monotonic() + startup_timeout
                             while not ready.exists():
                                 self.assertLess(time.monotonic(), deadline, "owned fixture startup deadline")
                                 self.assertFalse(future.done(), "owned fixture exited before its startup gate")
@@ -219,9 +223,11 @@ class WindowsOwnedFileCaptureContracts(unittest.TestCase):
                                 self.assertTrue(handle, {"role": role, "winerror": C.get_last_error()})
                                 handles[role] = handle
                                 self.assertEqual(api.WaitForSingleObject(handle, 0), 258, {"role": role})
+                            self.assertLess(time.monotonic(), deadline,
+                                            "owned fixture readiness/handle capture deadline")
                         finally:
                             gate.write_text("release")
-                        result = future.result(timeout=13)
+                        result = future.result(timeout=command_timeout + 10)
                     waits = {role: int(api.WaitForSingleObject(handle, 0))
                              for role, handle in handles.items()}
                     refusal = result.get("stderr_tail") == "owned Windows command descendants remained after launcher exit"

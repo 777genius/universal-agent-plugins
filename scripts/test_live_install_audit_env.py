@@ -2495,7 +2495,7 @@ class IsolatedClientEnvironmentTest(
                     "tempfile": SimpleNamespace(TemporaryDirectory=CheckedCleanup),
                     }), \
                     patch.dict(runner["audit"], {"copilot_native_roots_guard": make_guard}), \
-                    patch.dict(runner["audit"]["AGENT_BINARIES"], {"codex": sys.executable}), \
+                    patch.dict(runner["audit"]["AGENT_BINARIES"], {"codex": str(Path(sys.executable).resolve())}), \
                     patch.dict(runner["audit"]["CODEX_RUNTIME_AUDIT"]["CodexPluginSQLiteAudit"].__init__.__globals__,
                                {"_exchange": native_exchange}), \
                     patch.object(Path, "open", checked_open), \
