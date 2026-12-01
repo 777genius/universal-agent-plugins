@@ -697,10 +697,26 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
     def test_current_source_cross_platform_native_lifecycle_is_tier_gated(self):
         body = self.job("live-install-audit.yml", "cross-platform-native")
         pilot = self.job("live-install-audit.yml", "native-pilot")
+        tier_gate = ("(github.event_name != 'pull_request' || "
+                     "(github.event.action != 'labeled' || "
+                     "(github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && "
+                     "(github.event.pull_request.draft == false || "
+                     "contains(github.event.pull_request.labels.*.name, 'ci:full')))")
         self.assertEqual(re.search(r"(?m)^    if: (.+)$", body)[1],
-                         re.search(r"(?m)^    if: (.+)$", pilot)[1])
-        self.assertIn("os: [macos-15, windows-2025]", body)
-        self.assertIn("target: [gemini, copilot, cline, qoder, kimi]", body)
+                         "${{ !cancelled() && " + tier_gate + " }}")
+        # The dedicated manual Cline lane bypasses the broad pilot, while
+        # both jobs retain exactly the same PR-tier and cancellation gates.
+        self.assertEqual(re.search(r"(?m)^    if: (.+)$", pilot)[1],
+                         "${{ !cancelled() && (github.event_name != 'workflow_dispatch' || "
+                         "inputs.current_source_lane != 'cline-windows') && " + tier_gate + " }}")
+        manual_cline = ("github.event_name == 'workflow_dispatch' && "
+                        "inputs.current_source_lane == 'cline-windows'")
+        self.assertEqual(re.search(r"(?m)^        os: (.+)$", body)[1],
+                         "${{ fromJSON(" + manual_cline +
+                         " && '[\"windows-2025\"]' || '[\"macos-15\",\"windows-2025\"]') }}")
+        self.assertEqual(re.search(r"(?m)^        target: (.+)$", body)[1],
+                         "${{ fromJSON(" + manual_cline +
+                         " && '[\"cline\"]' || '[\"gemini\",\"copilot\",\"cline\",\"qoder\",\"kimi\"]') }}")
         self.assertIn("runs-on: ${{ matrix.os }}", body)
         bootstrap = body.split("        id: native-install\n", 1)[1].split("\n      - name:", 1)[0]
         pins = {"gemini": "@google/gemini-cli@0.66.0", "copilot": "@github/copilot@1.0.105",
