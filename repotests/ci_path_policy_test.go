@@ -309,6 +309,8 @@ func TestCIPathPolicy_HeavyNativeMatrixSelection(t *testing.T) {
 		{"live shared", []string{"scripts/live-install-audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[\"codex\",\"claude\",\"opencode\",\"gemini\",\"copilot\",\"cline\",\"kimi\",\"qoder\",\"pi\"]"},
 		{"remaining workflow", []string{".github/workflows/live-install-remaining-clients.yml"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[]"},
 		{"live workflow", []string{".github/workflows/live-install-audit.yml"}, "", "", "", "[]", "[]", "[\"codex\",\"claude\",\"opencode\",\"gemini\",\"copilot\",\"cline\",\"kimi\",\"qoder\",\"pi\"]"},
+		{"Cline certificate observer", []string{"scripts/cline_certificate_audit.py"}, "", "", "", "[]", "[]", "[\"cline\"]"},
+		{"Cline certificate contracts", []string{"scripts/test_cline_certificate_audit.py"}, "", "", "", "[]", "[]", "[\"cline\"]"},
 		{"retention", []string{"scripts/codex_plugin_retention_audit.py"}, "", "", "", "[]", "[\"chatgpt\"]", "[\"codex\"]"},
 		{"retention test", []string{"scripts/test_codex_plugin_retention_audit.py"}, "", "", "", "[]", "[\"chatgpt\"]", "[\"codex\"]"},
 		{"Cursor acquisition", []string{"scripts/project_native_cursor_acquisition.py"}, "", "", "", "[]", "[\"cursor\"]", "[]"},
@@ -381,4 +383,17 @@ func TestCIPathPolicy_LiveWindsurfGlobalAuditTrigger(t *testing.T) {
 		}
 	}
 	t.Fatal("Windsurf global audit changes must trigger the live Pi/Qoder matrix")
+}
+
+func TestCIPathPolicy_ClineCertificateAuditTrigger(t *testing.T) {
+	paths, _ := triggerSettings(t, RepoRoot(t), "live-install-audit.yml", "pull_request")["paths"].([]any)
+	for _, want := range []string{"scripts/cline_certificate_audit.py", "scripts/test_cline_certificate_audit.py"} {
+		found := false
+		for _, path := range paths {
+			found = found || path == want
+		}
+		if !found {
+			t.Errorf("%s must trigger current-source Cline audit", want)
+		}
+	}
 }
