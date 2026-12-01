@@ -282,3 +282,79 @@ func TestReleaseScannerFallsBackToPrivateRootWhenSharedCacheIsEmpty(t *testing.T
 		t.Fatalf("the shared cache must never be written: %v", entries)
 	}
 }
+
+func TestReleaseScannerRefreshesExpiredGitHubSignedRedirect(t *testing.T) {
+	archive := tarArchive(t, "release/lintai", []byte("pinned-scanner"))
+	pinRetryTestRelease(t, archive)
+
+	var originRequests, assetRequests atomic.Int32
+	assetServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assetRequests.Add(1)
+		if r.URL.Query().Get("token") == "expired" {
+			w.WriteHeader(expiredGitHubReleaseRedirect)
+			return
+		}
+		_, _ = w.Write(archive)
+	}))
+	defer assetServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/lintai.tar.gz" {
+			t.Errorf("retry must restart at the original release URL, got %q", r.URL.Path)
+		}
+		if originRequests.Add(1) == 1 {
+			http.Redirect(w, r, assetServer.URL+"/asset?token=expired", http.StatusFound)
+			return
+		}
+		http.Redirect(w, r, assetServer.URL+"/asset?token=fresh", http.StatusFound)
+	}))
+	defer originServer.Close()
+
+	scanner := ReleaseScanner{
+		Root: t.TempDir(), HTTPClient: originServer.Client(), Origin: originServer.URL + "/",
+		GOOS: "test", GOARCH: "test",
+	}
+	got, err := scanner.resolve(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := os.ReadFile(got)
+	if err != nil || string(body) != "pinned-scanner" {
+		t.Fatalf("verified scanner bytes: got=%q err=%v", body, err)
+	}
+	if originRequests.Load() != 2 || assetRequests.Load() != 2 {
+		t.Fatalf("expired redirect must refresh from original URL exactly once: origin=%d asset=%d",
+			originRequests.Load(), assetRequests.Load())
+	}
+}
+
+func TestReleaseScannerFailsClosedAfterRepeatedExpiredSignedRedirect(t *testing.T) {
+	archive := tarArchive(t, "lintai", []byte("pinned-scanner"))
+	pinRetryTestRelease(t, archive)
+
+	var originRequests, assetRequests atomic.Int32
+	assetServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		assetRequests.Add(1)
+		w.WriteHeader(expiredGitHubReleaseRedirect)
+	}))
+	defer assetServer.Close()
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		originRequests.Add(1)
+		http.Redirect(w, r, assetServer.URL+"/asset?token=expired", http.StatusFound)
+	}))
+	defer originServer.Close()
+
+	root := t.TempDir()
+	_, err := (ReleaseScanner{
+		Root: root, HTTPClient: originServer.Client(), Origin: originServer.URL + "/",
+		GOOS: "test", GOARCH: "test",
+	}).resolve(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "HTTP 618") ||
+		originRequests.Load() != 3 || assetRequests.Load() != 3 {
+		t.Fatalf("repeated expired redirects must fail after three original-URL attempts: err=%v origin=%d asset=%d",
+			err, originRequests.Load(), assetRequests.Load())
+	}
+	if _, statErr := os.Lstat(filepath.Join(root, "0.1.3", "test-test", "lintai")); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("expired redirect installed an unverified scanner: %v", statErr)
+	}
+}
