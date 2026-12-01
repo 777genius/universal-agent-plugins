@@ -1599,11 +1599,26 @@ def codex_arg0_image_pin(binary):
         if not path.is_absolute() or path.resolve(strict=True) != path:
             raise ValueError("Codex arg0 executable authority is redirected")
         info = path.lstat()
-        digest = audit["native_file_digest"](path, max_bytes=512 << 20)
+        read_failure = {}
+        digest = audit["native_file_digest"](path, max_bytes=512 << 20, failure_facts=read_failure)
+        identity_stable = (audit["NATIVE_ARTIFACTS"]["identity"](path.lstat())
+                           == audit["NATIVE_ARTIFACTS"]["identity"](info))
+        digest_verified = type(digest) is str and re.fullmatch(r"[0-9a-f]{64}", digest) is not None
         if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_mode & 0o022
-                or not re.fullmatch(r"[0-9a-f]{64}", digest)
-                or audit["NATIVE_ARTIFACTS"]["identity"](path.lstat()) != audit["NATIVE_ARTIFACTS"]["identity"](info)):
-            raise ValueError("Codex arg0 executable authority is not a stable image")
+                or not digest_verified or not identity_stable):
+            # Keep admission strict. Export only authored metadata and reader
+            # codes, never paths, bytes, arbitrary digests or OS error text.
+            facts = {"role": "native-image" if path == native else
+                              "npm-entrypoint" if path == binary else "npm-manifest",
+                     "mode": stat.S_IMODE(info.st_mode), "links": info.st_nlink,
+                     "bytes": info.st_size, "regular": stat.S_ISREG(info.st_mode),
+                     "identity_stable": identity_stable,
+                     "digest_status": "sha256" if digest_verified else
+                         digest if digest in ("unreadable", "symlink", "non-regular") else "unexpected"}
+            if read_failure:
+                facts["read_failure"] = read_failure
+            raise ValueError("Codex arg0 executable authority is not a stable image; "
+                             + json.dumps(facts, sort_keys=True))
         facts[path] = (audit["NATIVE_ARTIFACTS"]["identity"](info), digest)
     if not native.stat().st_mode & 0o111:
         raise ValueError("Codex arg0 native image is not executable")

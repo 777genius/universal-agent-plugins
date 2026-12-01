@@ -14,8 +14,10 @@ from unittest.mock import Mock, patch
 
 if __package__:
     from .live_install_audit_env_support import load_audit
+    from .marketing_kit_test_fixtures import private_codex_executable
 else:
     from live_install_audit_env_support import load_audit
+    from marketing_kit_test_fixtures import private_codex_executable
 
 
 class CodexPluginSQLiteContracts:
@@ -321,7 +323,7 @@ class MarketingKitCodexSQLiteContracts:
         self.home = Path(self.env['HOME'])
         self.database = self.home / '.local/state/codex-sqlite/state_5.sqlite'
         self.bootstrap_mutation = None
-        self.native_binary = str(Path(sys.executable).resolve())
+        self.native_binary = private_codex_executable(self.root)
 
     async def discover(self, binary, project, profile, environment, **kwargs):
         self.assertEqual(kwargs, {'sqlite_baseline': True})

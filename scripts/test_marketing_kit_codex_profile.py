@@ -14,6 +14,10 @@ import unittest
 from unittest.mock import patch
 
 from marketing_kit_codex_profile import CodexProfile
+if __package__:
+    from .marketing_kit_test_fixtures import private_codex_executable
+else:
+    from marketing_kit_test_fixtures import private_codex_executable
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -78,7 +82,7 @@ class MarketingCodexProfileContracts(unittest.TestCase):
             return {"data": [{"cwd": str(project), "errors": [], "skills": []}]}
         import sys
         with tempfile.TemporaryDirectory() as temporary, \
-                patch.dict(audit["AGENT_BINARIES"], {"codex": str(Path(sys.executable).resolve())}), \
+                patch.dict(audit["AGENT_BINARIES"], {"codex": private_codex_executable(Path(temporary))}), \
                 patch.dict(runtime_globals, {"_exchange": exchange}), \
                 patch.dict(runner["prepare_codex_sqlite"].__globals__, {
                     "invoke": lambda *a, **k: {"exit_code": 0, "stdout_full": "codex-cli 0.153.4"}}):
@@ -110,6 +114,41 @@ class MarketingCodexProfileContracts(unittest.TestCase):
             self.assertFalse(record["runtime_semantics_unchanged"])
             self.assertEqual(record["final_checkpoint"], "failed")
             self.assertEqual(record["failed_phase"], "late-orchestrator-check")
+
+    @unittest.skipUnless(sys.platform == "linux", "strict Linux image fixture custody")
+    def test_marketing_fixtures_do_not_borrow_external_interpreter_authority(self):
+        if __package__:
+            from .test_live_install_audit_env import IsolatedClientEnvironmentTest, MarketingKitCodexSQLiteTest
+        else:
+            from test_live_install_audit_env import IsolatedClientEnvironmentTest, MarketingKitCodexSQLiteTest
+        runner = runpy.run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))
+        cases = ((MarketingKitCodexSQLiteTest, "test_marketing_kit_version_probe_uses_removed_separate_native_profile"),
+                 (IsolatedClientEnvironmentTest, "test_marketing_kit_real_codex_main_captures_evidence_before_cleanup"))
+        for mutation in ("group-write", "hardlink"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                external = root / "external-python"
+                external.write_bytes(b"inert externally managed interpreter surrogate")
+                external.chmod(0o775 if mutation == "group-write" else 0o755)
+                if mutation == "hardlink":
+                    os.link(external, root / "external-python-alias")
+                original = external.lstat()
+                with self.assertRaisesRegex(ValueError, "not a stable image"):
+                    runner["codex_arg0_image_pin"](external)
+                # Preserve every existing stage, version and custody assertion
+                # while the ambient interpreter demonstrably fails admission.
+                failures = []
+                with patch.object(sys, "executable", str(external)):
+                    for case_type, name in cases:
+                        result = unittest.TestResult()
+                        case_type(name).run(result)
+                        if not result.wasSuccessful():
+                            failures.append((name, result.errors + result.failures))
+                self.assertEqual(failures, [])
+                current = external.lstat()
+                self.assertEqual((original.st_mode, original.st_nlink, original.st_ino),
+                                 (current.st_mode, current.st_nlink, current.st_ino))
+                self.assertEqual(external.read_bytes(), b"inert externally managed interpreter surrogate")
 
     def test_shared_bootstrap_protects_foreign_bytes_and_records_exact_runtime(self):
         with self.fixture() as (_, _, home, _, _, database, observer):
@@ -347,6 +386,40 @@ class MarketingCodexProfileContracts(unittest.TestCase):
                     (home / ".codex/apply_patch").symlink_to(image)
                 with self.assertRaisesRegex(AssertionError, "native Marketing Kit remnants"):
                     runner["check_removed_native_components"]("codex", home, root, "foreign", codex_profile=observer)
+
+    @unittest.skipUnless(sys.platform == "linux", "pinned Linux arg0 dispatch artifacts")
+    def test_dispatch_image_refusal_retains_only_bounded_authored_facts(self):
+        runner = runpy.run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))
+        for variant in ("mode", "reader", "unknown-digest"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temporary:
+                image = Path(temporary).resolve() / "PRIVATE-IMAGE-PATH"
+                image.write_bytes(b"PRIVATE-IMAGE-BYTES")
+                image.chmod(0o775 if variant == "mode" else 0o755)
+                original = runner["audit"]["native_file_digest"]
+                def capture(path, *, max_bytes, failure_facts):
+                    self.assertEqual(path, image)
+                    self.assertEqual(max_bytes, 512 << 20)
+                    if variant == "reader":
+                        failure_facts.update(operation="open", reason="os-error", errno=13, winerror=None)
+                        return "unreadable"
+                    if variant == "unknown-digest":
+                        return "PRIVATE-DIGEST-VALUE"
+                    return original(path, max_bytes=max_bytes, failure_facts=failure_facts)
+                with patch.dict(runner["audit"], {"native_file_digest": capture}):
+                    with self.assertRaisesRegex(ValueError, "not a stable image;") as refused:
+                        runner["codex_arg0_image_pin"](image)
+                message = str(refused.exception)
+                self.assertNotIn("PRIVATE", message)
+                facts = json.loads(message.split("; ", 1)[1])
+                expected = {"role": "native-image", "mode": 0o775 if variant == "mode" else 0o755,
+                            "links": 1, "bytes": len(b"PRIVATE-IMAGE-BYTES"), "regular": True,
+                            "identity_stable": True,
+                            "digest_status": {"mode": "sha256", "reader": "unreadable",
+                                              "unknown-digest": "unexpected"}[variant]}
+                if variant == "reader":
+                    expected["read_failure"] = {"operation": "open", "reason": "os-error",
+                                                "errno": 13, "winerror": None}
+                self.assertEqual(facts, expected)
 
     @unittest.skipUnless(sys.platform == "linux", "pinned Linux arg0 dispatch artifacts")
     def test_dispatch_image_pin_uses_selected_npm_package_not_profile_links(self):
