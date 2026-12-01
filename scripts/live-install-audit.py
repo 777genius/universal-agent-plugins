@@ -524,7 +524,7 @@ def snapshot_read_failure(facts, root_index, key, detail):
         pass
 
 
-def native_file_digest(path, *, failure_facts=None):
+def native_file_digest(path, *, failure_facts=None, max_bytes=None):
     """Hash one held regular file; a pathname swap cannot redirect or block the read."""
     operation = "initial-lstat"
 
@@ -541,6 +541,8 @@ def native_file_digest(path, *, failure_facts=None):
             return "symlink"
         if not stat.S_ISREG(initial.st_mode):
             return "non-regular"
+        if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 0 or initial.st_size > max_bytes):
+            return unreadable("file-size-limit")
         operation = "open"
         descriptor = NATIVE_ARTIFACTS["open_member"](path)
         try:
@@ -548,6 +550,8 @@ def native_file_digest(path, *, failure_facts=None):
             opened = os.fstat(descriptor)
             if not stat.S_ISREG(opened.st_mode):
                 return "non-regular"
+            if max_bytes is not None and opened.st_size > max_bytes:
+                return unreadable("file-size-limit")
             if not NATIVE_ARTIFACTS["same_opened"](initial, opened, path=path):
                 return unreadable("opened-identity-changed")
             sha, remaining = hashlib.sha256(), opened.st_size + 1
@@ -577,7 +581,7 @@ def native_file_digest(path, *, failure_facts=None):
         return unreadable("os-error" if isinstance(error, OSError) else "value-error", error)
 
 
-def snapshot(root, *, include_directories=False, failure_facts=None):
+def snapshot(root, *, include_directories=False, failure_facts=None, file_limit=None):
     """Record native entries; Gemini repeat also preserves ordinary directory identities."""
     found = {}
     for root_index, target_root in enumerate(root):
@@ -621,11 +625,13 @@ def snapshot(root, *, include_directories=False, failure_facts=None):
                 path = Path(base) / name
                 relative = str(path.relative_to(target_root))
                 key = f"{target_root.name}/{relative}"
+                relative = path.relative_to(target_root).as_posix()
+                max_bytes = file_limit(root_index, relative) if file_limit is not None else None
                 if failure_facts is None:
-                    found[key] = native_file_digest(path)
+                    found[key] = native_file_digest(path, max_bytes=max_bytes)
                 else:
                     detail = {}
-                    found[key] = native_file_digest(path, failure_facts=detail)
+                    found[key] = native_file_digest(path, failure_facts=detail, max_bytes=max_bytes)
                     if found[key] == "unreadable":
                         try:
                             snapshot_read_failure(failure_facts, root_index, key, detail)
@@ -733,11 +739,11 @@ def failed_case_diagnostics(row):
     return evidence
 
 
-def scoped_snapshot(roots, *, snapshotter=None):
+def scoped_snapshot(roots, *, snapshotter=None, file_limit=None):
     """Record protected file and directory identities without following links."""
     roots = tuple(Path(root) for root in roots)
     snapshot_failures = {}
-    state = (snapshot(roots, failure_facts=snapshot_failures)
+    state = (snapshot(roots, failure_facts=snapshot_failures, file_limit=file_limit)
              if snapshotter is None else snapshotter(roots))
     # The shared audit records failed file reads and walk errors as
     # 'unreadable'. Identical failures before/after must not prove isolation.

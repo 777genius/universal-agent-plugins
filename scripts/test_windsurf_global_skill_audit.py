@@ -551,6 +551,53 @@ class WindsurfGlobalSkillAuditTests(unittest.TestCase):
             ITEM, "github:workato-devs/recipe-skills@afa1e729a013061c7b328271fadcdf240091cf3c"})
         self.assertNotIn(ITEM.replace("05fc4f0d2b97b7c042dd9949ad658568e4a1324e", "main"), proof.CASES)
 
+    def test_frame_rechecks_namespace_and_file_identity_after_tree_capture(self):
+        for mutation in ("late-entry", "late-replacement"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory(prefix="windsurf-frame-race-") as temporary:
+                root = Path(temporary).resolve()
+                write(root / "owned.txt", b"before")
+                fd = proof.custody.open_directory(root)
+                original = proof.custody.tree
+
+                def capture_then_mutate(directory, **options):
+                    observed = original(directory, **options)
+                    if mutation == "late-entry":
+                        write(root / "late.txt", b"late entry")
+                    else:
+                        atomic(root / "owned.txt", b"after!")
+                    return observed
+
+                try:
+                    with mock.patch.object(proof.custody, "tree", side_effect=capture_then_mutate):
+                        with self.assertRaisesRegex(ValueError, "Windsurf custody"):
+                            proof.frame(fd)
+                finally:
+                    os.close(fd)
+
+    def test_frame_shares_one_deadline_between_hash_and_custody_recheck(self):
+        with tempfile.TemporaryDirectory(prefix="windsurf-frame-deadline-") as temporary:
+            root = Path(temporary).resolve()
+            write(root / "owned.txt", b"bounded")
+            fd = proof.custody.open_directory(root)
+            original = proof.custody.tree
+            clock = [0.0]
+
+            def monotonic():
+                return clock[0]
+
+            def finish_hash_then_expire(directory, **options):
+                observed = original(directory, **options)
+                clock[0] = 11.0
+                return observed
+
+            try:
+                with mock.patch.object(proof.time, "monotonic", side_effect=monotonic), \
+                     mock.patch.object(proof.custody, "tree", side_effect=finish_hash_then_expire):
+                    with self.assertRaisesRegex(ValueError, "bounded custody frame deadline"):
+                        proof.frame(fd)
+            finally:
+                os.close(fd)
+
     def test_digest_formats_preserve_distinct_order_empty_dirs_and_execute_bits(self):
         with tempfile.TemporaryDirectory(prefix="windsurf-digest-unit-") as temporary:
             root = Path(temporary)

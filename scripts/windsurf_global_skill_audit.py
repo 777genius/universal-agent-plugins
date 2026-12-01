@@ -184,25 +184,28 @@ def read_file(root_fd, relative, limit=LIMIT):
 
 
 def frame(root_fd):
-    """Existing finite descriptor tree, augmented with full timestamp custody."""
+    """Build a bounded frame, then recheck namespace and identity before returning."""
     started = time.monotonic()
-    observed, _, _ = custody.tree(root_fd)
+    deadline = started + 10
+    observed, _, _ = custody.tree(
+        root_fd, deadline=deadline, deadline_message="bounded custody frame deadline")
+    custody.verify_tree(root_fd, observed, deadline=deadline,
+                        deadline_message="bounded custody frame deadline")
     result = {}
     for relative, row in observed.items():
-        require(time.monotonic() - started < 10, "bounded custody frame deadline")
-        if relative:
-            with member(root_fd, relative) as fd:
-                info = os.fstat(fd)
-        else:
-            info = os.fstat(root_fd)
-        require(info.st_uid == os.getuid(), "custody tree has a different owner")
+        require(time.monotonic() < deadline, "bounded custody frame deadline")
         if row[0] == "file":
-            require((info.st_mode, info.st_dev, info.st_ino, info.st_nlink, info.st_size,
-                     info.st_mtime_ns, info.st_uid, info.st_gid) == row[1:-1], "custody file changed after hashing")
-            result[relative] = {"kind": "file", **facts(info), "sha256": row[-1]}
+            _, mode, device, inode, links, size, modified, uid, gid, changed, digest = row
+            info = {"device": device, "inode": inode, "mode": mode, "links": links,
+                    "bytes": size, "modified_ns": modified, "changed_ns": changed,
+                    "uid": uid, "gid": gid, "sha256": digest}
         else:
-            require((info.st_mode, info.st_dev, info.st_ino, info.st_uid, info.st_gid) == row[1:], "custody directory changed")
-            result[relative] = {"kind": "dir", **facts(info)}
+            _, mode, device, inode, uid, gid, links, size, modified, changed = row
+            info = {"device": device, "inode": inode, "mode": mode, "links": links,
+                    "bytes": size, "modified_ns": modified, "changed_ns": changed,
+                    "uid": uid, "gid": gid}
+        require(info["uid"] == os.getuid(), "custody tree has a different owner")
+        result[relative] = {"kind": row[0], **info}
     return result
 
 
