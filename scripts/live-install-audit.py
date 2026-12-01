@@ -582,14 +582,28 @@ def native_file_digest(path, *, failure_facts=None, max_bytes=None):
 
 
 def snapshot(root, *, include_directories=False, failure_facts=None, file_limit=None):
-    """Record native entries; Gemini repeat also preserves ordinary directory identities."""
+    """Record native entries; Gemini and Copilot repeat also preserve ordinary directory identities."""
     found = {}
     for root_index, target_root in enumerate(root):
-        if target_root.is_symlink():
+        try:
+            root_info = target_root.lstat()
+        except FileNotFoundError:
+            if include_directories:
+                found[f"root-kind:{target_root.name}"] = "absent"
+            continue
+        except OSError:
+            found[f"root-kind:{target_root.name}"] = "unreadable"
+            continue
+        if stat.S_ISLNK(root_info.st_mode):
             found[f"{target_root.name}/.native-root"] = "symlink"
             continue
-        if not target_root.is_dir():
+        if not stat.S_ISDIR(root_info.st_mode):
+            if include_directories:
+                found[f"root-kind:{target_root.name}"] = "non-directory"
             continue
+        if include_directories:
+            found[f"directory:{target_root.name}/."] = (
+                f"{root_info.st_mode}:{root_info.st_dev}:{root_info.st_ino}")
 
         def walk_error(error):
             try:
@@ -818,6 +832,9 @@ def copilot_snapshot_delta(before, after):
 
 def check_copilot_snapshot_unchanged(home, case_root, before, after, stage, log_limit):
     """Only this real read may create bounded new vendor process logs."""
+    if any(value == "unreadable" for value in before.values()) or any(
+            value == "unreadable" for value in after.values()):
+        raise AssertionError(stage + ": protected snapshot contains unreadable entries")
     prefix = home.name + "/" + str(Path(".copilot") / "logs") + os.sep
     created = [key for key in after if key not in before and key.startswith(prefix)]
     if len(created) > log_limit:
@@ -841,6 +858,22 @@ def check_copilot_snapshot_unchanged(home, case_root, before, after, stage, log_
             failure.copilot_snapshot_delta = {"diagnostic_error": type(error).__name__}
         raise failure
 
+def copilot_repeat_snapshot_unchanged(before, after):
+    """Reject unreadable evidence even when the repeat snapshots compare equal."""
+    if any(value == "unreadable" for state in (before, after) for value in state.values()):
+        raise AssertionError("Copilot Skill public repeat: protected snapshot contains unreadable entries")
+    return before == after
+
+
+def copilot_repeat_log_name(relative, windows):
+    """Match exactly the native snapshot key for this host, not normalized aliases."""
+    prefix = ".copilot/logs" + ("\\" if windows else "/")
+    if not isinstance(relative, str) or not relative.startswith(prefix):
+        return None
+    name = relative[len(prefix):]
+    return name if re.fullmatch(r"process-[0-9]+-[0-9]+\.log", name) else None
+
+
 def copilot_skill_repeat_log_only(before, after, home, case_root):
     """Admit only empty, new, owned process logs from the Copilot Skills repeat probe.
 
@@ -849,12 +882,29 @@ def copilot_skill_repeat_log_only(before, after, home, case_root):
     """
     if not isinstance(before, dict) or not isinstance(after, dict):
         return False
-    if any(after.get(key) != value for key, value in before.items()):
+    # Two identical unreadable sentinels are not evidence that protected bytes
+    # stayed unchanged. Refuse before considering the bounded process-log delta.
+    if any(value == "unreadable" for value in before.values()) or any(
+            value == "unreadable" for value in after.values()):
+        return False
+    if any(key not in after or after[key] != value for key, value in before.items()):
         return False
     created = set(after) - set(before)
     if not 1 <= len(created) <= 2:
         return False
+    windows = os.name == "nt"
+    empty = hashlib.sha256(b"").hexdigest()
+    paths = []
+    for relative in created:
+        name = copilot_repeat_log_name(relative, windows)
+        if name is None or after[relative] != empty:
+            return False
+        paths.append(home / ".copilot" / "logs" / name)
     try:
+        if windows:
+            backend = CLAUDE_RETIREMENT_AUDIT["_WINDOWS"]
+            return (backend is not None and home.parent == case_root
+                    and backend["verify_empty_private_logs"](case_root, home, paths))
         home_info = home.lstat()
         for folder in (home / ".copilot", home / ".copilot" / "logs"):
             info = folder.lstat()
@@ -862,21 +912,16 @@ def copilot_skill_repeat_log_only(before, after, home, case_root):
                     or stat.S_IMODE(info.st_mode) & 0o022
                     or not path_inside_case(folder, case_root)):
                 return False
-        for relative in created:
-            if re.fullmatch(r"\.copilot/logs/process-[0-9]+-[0-9]+\.log", relative) is None:
-                return False
-            path = home / relative
+        for path in paths:
             info = path.lstat()
             if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
                     or info.st_uid != home_info.st_uid or info.st_size != 0
                     or stat.S_IMODE(info.st_mode) & 0o022
-                    or after[relative] != hashlib.sha256(b"").hexdigest()
                     or not path_inside_case(path, case_root)):
                 return False
     except (OSError, ValueError):
         return False
     return True
-
 
 def exact_native_identity(text, identity):
     """Recognize an identity token in native data, never a URL substring."""
@@ -2851,10 +2896,11 @@ def historical_plugin_lock_files_absent(user_root, project_root):
 
 
 def kimi_log_evidence_eligible(target, kind, platform, version):
-    """Only pinned native Kimi Skills versions may enter strict log-append proof."""
-    return (target == "kimi" and kind == "skill" and platform == "linux"
+    """Only observed pinned native Kimi Skills may enter strict log-append proof."""
+    return (target == "kimi" and kind == "skill"
             and isinstance(version, dict) and version.get("status") == "reported"
-            and version.get("value") in ("2.3.2", "2.5.2")
+            and ((platform == "linux" and version.get("value") in ("2.3.2", "2.5.2"))
+                 or (platform == "darwin" and version.get("value") == "2.3.2"))
             and type(version.get("exit_code")) is int and version["exit_code"] == 0)
 
 
@@ -3712,7 +3758,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     canonical_runroot = runroot.resolve(strict=True)
     if case_root.is_symlink():
         raise ValueError("audit case root is redirected")
-    if target == "claude" and kind == "skill" and sys.platform == "win32":
+    if kind == "skill" and sys.platform == "win32" and (
+            target == "claude" or (target == "copilot" and os.name == "nt")):
         CLAUDE_RETIREMENT_AUDIT["_WINDOWS"]["fresh_case"](case_root)
     else:
         case_root.mkdir(mode=0o700 if windsurf_global_case or grok_pretrusted or pi_qoder_installation_case else 0o777, exist_ok=True)
@@ -4050,7 +4097,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     native_snapshot = scoped_snapshot if historical_baseline and kind == "plugin" else snapshot
     before = native_snapshot(native_roots)
     claude_before = (scoped_snapshot(native_roots)
-                     if (target, kind, sys.platform) == ("claude", "skill", "linux") else None)
+                     if (target, kind) == ("claude", "skill")
+                     and sys.platform in ("linux", "win32") else None)
     if qoder_skill_case:
         native = next((AGENT_BINARIES[name] for name in EXECUTABLE["qoder"] if AGENT_BINARIES.get(name)), None)
         qoder_skill_diagnostic = QODER_SKILL_DIAGNOSTIC["QoderSkillDiagnostic"](
@@ -4352,7 +4400,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     if installed or windsurf_owned:
         gemini_repeat_phases = target == "gemini" and kind == "skill"
         capture_repeat_phases = codex_runtime is not None or gemini_repeat_phases
-        before_repeat_native = snapshot(native_roots, include_directories=gemini_runtime is not None)
+        before_repeat_native = snapshot(native_roots, include_directories=gemini_runtime is not None or copilot_raw_add_case)
         before_repeat_runtime = (codex_runtime.temporary_git_state()
                                  if codex_runtime is not None else None)
         repeat_project_snapshot = scoped_snapshot if copilot_raw_add_case else snapshot
@@ -4385,7 +4433,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                 and cursor_after_repeat_add == cursor_skill_tree_before)
         kimi_log_after = (kimi_repeat_log_capture(home, project, case_root,
                             kimi_repeat_log_facts["captures"]["after-add"]) if kimi_log_case else None)
-        after_repeat_add = (snapshot(native_roots, include_directories=gemini_runtime is not None)
+        after_repeat_add = (snapshot(native_roots, include_directories=gemini_runtime is not None or copilot_raw_add_case)
                             if capture_repeat_phases else None)
         if gemini_runtime is not None:
             gemini_runtime.checkpoint("after-public-repeat-add", after_repeat_add,
@@ -4401,7 +4449,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             cursor_after_repeat_list = cursor_skill_tree_snapshot()
             cursor_repeat_project_unchanged = (cursor_repeat_project_unchanged
                 and cursor_after_repeat_list == cursor_skill_tree_before)
-        after_repeat_list = (snapshot(native_roots, include_directories=gemini_runtime is not None)
+        after_repeat_list = (snapshot(native_roots, include_directories=gemini_runtime is not None or copilot_raw_add_case)
                              if capture_repeat_phases else None)
         if gemini_runtime is not None:
             gemini_runtime.checkpoint("after-public-repeat-list", after_repeat_list,
@@ -4440,7 +4488,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             codex_runtime.checkpoint("repeat-installed", True)
             codex_repeat_ready = CODEX_RUNTIME_AUDIT["public_skill_ready"](
                 repeat_add_json, repeat_matches, identity)
-        after_repeat_native = snapshot(native_roots, include_directories=gemini_runtime is not None)
+        after_repeat_native = snapshot(native_roots, include_directories=gemini_runtime is not None or copilot_raw_add_case)
         kimi_log_listed = (kimi_repeat_log_capture(home, project, case_root,
                             kimi_repeat_log_facts["captures"]["post-list"]) if kimi_log_case else None)
         gemini_repeat_valid = (gemini_runtime.finish(after_repeat_native)
@@ -4451,7 +4499,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             if gemini_repeat_phases:
                 # Only public-operation phases occurred; no native checkpoint was invoked.
                 repeat_native_phases = repeat_native_phases[:2]
-        repeat_native_unchanged = after_repeat_native == before_repeat_native
+        repeat_native_unchanged = (copilot_repeat_snapshot_unchanged(before_repeat_native, after_repeat_native)
+                                   if copilot_skill_case else after_repeat_native == before_repeat_native)
         if not repeat_native_unchanged:
             repeat_native_changes = snapshot_change_evidence(
                 before_repeat_native, after_repeat_native)
@@ -6053,7 +6102,7 @@ def main():
         report["acceptance"] = args.acceptance
     report_file = report_dir / f"{args.target}-{args.kind}{report_suffix}.json"
     def save():
-        report_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        report_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     native_target = audit_client_id(args.target, args.kind)
     signed_release_pins = effective_signed_release_pins(doc, native_target)
     report["canonical_client_id"] = native_target

@@ -2,7 +2,7 @@ name: Package manager E2E
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - 'cli/**'
       - 'install/integrationctl/**'
@@ -51,11 +51,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: package-manager-e2e-${{ github.event_name }}-${{ github.event_name == 'pull_request' && (github.event.pull_request.number || github.ref) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: package-manager-e2e-${{ github.event_name }}-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && github.event.pull_request.number || github.event_name != 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) }}
 
 jobs:
-  # Drafts get cheap evidence validation; ready PRs and main get real E2E.
+  # Drafts get cheap evidence validation by default; ci:full opts into real E2E.
   draft-preflight:
     if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
     name: draft evidence preflight
@@ -76,7 +76,8 @@ jobs:
         run: python -B -m unittest discover -s scripts -p test_package_manager_ci_policy.py
 
   package-manager:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    # A Draft can run the real matrix only through the explicit ci:full label.
+    if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}
     name: package-manager (${{ matrix.os }})
     # Real Git containment requires a conventional procfs on Linux. This focused
     # qualification uses disposable hosted runners, including both Mac architectures.

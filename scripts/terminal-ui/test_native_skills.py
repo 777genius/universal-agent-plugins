@@ -1,5 +1,6 @@
 """Stream and inert owned-process controls for the keyboard driver; no agent runs."""
 from contextlib import ExitStack
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -101,6 +102,23 @@ class NativeSkillsProgressTests(unittest.TestCase):
         self.assertEqual(frames, [frames[0]] * len(layouts))
         self.assertEqual(offsets, [len(before + ACKNOWLEDGED + QUEUED + PROGRESS) - 1] * len(layouts))
 
+    def test_single_selected_agent_requires_its_own_progress_after_consent(self):
+        queued = "\r\x1b[2K  Claude Code  · 0/2 queued\r\n".encode()
+        active = "\r\x1b[1A\r\x1b[2K  Claude Code  ● 0/2 preparing\r\n".encode()
+        transcript = ACKNOWLEDGED + queued + active
+        for chunks in ([transcript], [ACKNOWLEDGED, queued, active],
+                       [bytes([value]) for value in transcript]):
+            with self.subTest(reads=len(chunks)):
+                session = StreamSession(b"", chunks)
+                self.assertEqual(n.wait_install_progress(session, 0, ("claude",)), len(transcript))
+                self.assertIn("Claude Code", session.frames["install-progress"])
+                self.assertNotIn("OpenAI Codex", session.frames["install-progress"])
+        foreign = "\r\x1b[2K  OpenAI Codex  ● 0/2 preparing\r\n".encode()
+        session = StreamSession(b"", [ACKNOWLEDGED + foreign + active])
+        with self.assertRaisesRegex(AssertionError, "unselected agent"):
+            n.wait_install_progress(session, 0, ("claude",))
+        self.assertNotIn("install-progress", session.frames)
+
     def test_completion_before_progress_or_without_progress_is_rejected(self):
         for transcript in (VERIFIED + PROGRESS, QUEUED + FINISHED + VERIFIED):
             with self.subTest(transcript=transcript):
@@ -155,6 +173,114 @@ class NativeSkillsProgressTests(unittest.TestCase):
 
 
 
+class MixedCustodyTests(unittest.TestCase):
+    def test_mixed_custody_rejects_each_preconsent_or_decline_side_effect(self):
+        for mutation in ("clean", "foreign", "registry", "absent-file", "absent-directory", "escape", "missing-baseline"):
+            with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                foreign = root / "foreign/skill.md"
+                registry = root / "foreign/installed_plugins.json"
+                foreign.parent.mkdir()
+                foreign.write_bytes(b"external skill")
+                registry.write_bytes(b'{"plugins":{}}')
+                absent = root / "project/.opencode"
+                absent.parent.mkdir()
+                baseline = {"foreign_files": {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                                             for p in (foreign, registry)},
+                            "absent_paths": [absent.relative_to(root).as_posix()]}
+                receipt = root / "native-project-mixed-custody.json"
+                receipt.write_text(json.dumps(baseline), encoding="utf-8")
+                self.assertEqual(n.mixed_custody_before_confirmation(root),
+                                 {"foreign_files_verified": 2, "absent_paths_verified": 1})
+                if mutation == "clean":
+                    continue
+                if mutation == "foreign":
+                    foreign.write_bytes(b"modified skill")
+                elif mutation == "registry":
+                    registry.write_bytes(b'{"plugins":{"unexpected":true}}')
+                elif mutation == "absent-file":
+                    absent.write_bytes(b"unexpected")
+                elif mutation == "absent-directory":
+                    absent.mkdir()
+                elif mutation == "escape":
+                    baseline["absent_paths"] = ["../outside"]
+                    receipt.write_text(json.dumps(baseline), encoding="utf-8")
+                else:
+                    receipt.write_text('{}', encoding="utf-8")
+                with self.assertRaises(AssertionError):
+                    n.mixed_custody_before_confirmation(root)
+
+    def test_mixed_custody_refuses_symlinked_ancestors(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            foreign = root / "foreign"
+            foreign.mkdir()
+            file = foreign / "keep"
+            file.write_bytes(b"same bytes")
+            receipt = root / "native-project-mixed-custody.json"
+            receipt.write_text(json.dumps({"foreign_files": {"foreign/keep": hashlib.sha256(file.read_bytes()).hexdigest()},
+                                           "absent_paths": ["absent"]}), encoding="utf-8")
+            moved = root / "moved"
+            foreign.rename(moved)
+            try:
+                foreign.symlink_to(moved, target_is_directory=True)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest(str(error))
+            with self.assertRaisesRegex(AssertionError, "redirected mixed-state custody path"):
+                n.mixed_custody_before_confirmation(root)
+
+
+class NativeSkillsTrustRecordControls(unittest.TestCase):
+    def test_decline_snapshot_distinguishes_absent_false_and_changed_trust_record(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            project, other = root / "project", root / "project-B"
+            claude, codex = root / "claude", root / "codex"
+            for directory in (project / ".claude", other, claude, codex):
+                directory.mkdir(parents=True)
+            config = "fixture = true"
+            foreign_trust = {"hasTrustDialogAccepted": True}
+            env = {"CLAUDE_CONFIG_DIR": str(claude), "CODEX_HOME": str(codex)}
+            (root / "native-project-baseline.json").write_text(json.dumps({
+                "other_project": str(other), "foreign_trust": foreign_trust, "codex_config": config
+            }), encoding="utf-8")
+            (codex / "config.toml").write_bytes(config.encode())
+            (project / ".claude/settings.json").write_text(json.dumps({
+                "enabledPlugins": {"foreign-project-fixture@skills-dir": False}
+            }), encoding="utf-8")
+            profile = claude / ".claude.json"
+
+            def capture(selected, present=True):
+                projects = {other.as_posix(): foreign_trust}
+                if present:
+                    projects[project.as_posix()] = selected
+                profile.write_text(json.dumps({"projects": projects}), encoding="utf-8")
+                return n.unchanged_before_confirmation(root, project, env, {})
+
+            absent = capture(None, present=False)
+            denied = capture({"hasTrustDialogAccepted": False})
+            self.assertEqual(absent["selected_claude_record"], {"present": False, "value": None})
+            self.assertEqual(denied["selected_claude_record"],
+                             {"present": True, "value": {"hasTrustDialogAccepted": False}})
+            self.assertNotEqual(absent, denied)
+            self.assertNotEqual(denied, capture({"hasTrustDialogAccepted": False, "allowedTools": []}))
+            self.assertEqual(denied, capture({"hasTrustDialogAccepted": False}))
+            n.require_unchanged_snapshot(denied, capture({"hasTrustDialogAccepted": False}))
+            with self.assertRaisesRegex(AssertionError, "selected authority changed"):
+                n.require_unchanged_snapshot(absent, denied)
+            nested = capture({"hasTrustDialogAccepted": False, "nested": [False]})
+            with self.assertRaisesRegex(AssertionError, "selected authority changed"):
+                n.require_unchanged_snapshot(nested, capture({"hasTrustDialogAccepted": False, "nested": [0]}))
+            for malformed_flag in (0, 1, None, "false", []):
+                with self.subTest(flag=malformed_flag), self.assertRaisesRegex(AssertionError, "malformed"):
+                    capture({"hasTrustDialogAccepted": malformed_flag})
+            for malformed in (None, [], "false"):
+                with self.subTest(record=malformed), self.assertRaisesRegex(AssertionError, "malformed"):
+                    capture(malformed)
+            with self.assertRaisesRegex(AssertionError, "trusted before confirmation"):
+                capture({"hasTrustDialogAccepted": True})
+
+
 class NativeSkillsScreenControls(unittest.TestCase):
     def test_native_root_snapshot_detects_same_content_and_dangling_symlinks(self):
         for populated in (False, True):
@@ -183,6 +309,47 @@ class NativeSkillsScreenControls(unittest.TestCase):
                 root.write_text("not a Skill directory")
                 with self.assertRaisesRegex(AssertionError, "not a directory"):
                     n.hashes(root)
+
+    def test_mixed_keyboard_selection_keeps_only_fresh_target(self):
+        full = "Choose targets enter submit\n[•] Claude Code (claude)\n[•] OpenAI Codex (codex)"
+        views = iter((full, full.replace("[•] Claude", "[ ] Claude"), full,
+                      full.replace("[•] OpenAI", "[ ] OpenAI")))
+
+        def wait(_session, _label, predicate):
+            view = next(views)
+            n.check(predicate(view), "selection predicate refused")
+            return view
+
+        with patch.object(n, "wait_screen", side_effect=wait), patch.object(n, "key") as keys:
+            session = object()
+            self.assertEqual(n.choose_targets(session, ("claude",)), ["claude", "codex"])
+            self.assertEqual([call.args[1] for call in keys.call_args_list],
+                             [b" ", b" ", b"\x1b[B", b" ", b"\r"])
+
+    def test_decline_requires_exact_cancellation_without_consent_or_success(self):
+        good = b"Installation canceled. No changes applied.\r\n"
+        n.verified_decline(good)
+        redraw = b"Previous review frame\r\x1b[13A\x1b[J\x1b[?25h"
+        n.verified_decline(redraw + good)
+        for bad in (b"", good + good, redraw + good + redraw + good, b"Not " + good,
+                    good + ACKNOWLEDGED, good + VERIFIED,
+                    good + b"Skills installation succeeded\n",
+                    b"Installing selected Skills\r\n" + good,
+                    "Claude Code ● 0/2 preparing\r\n".encode() + good,
+                    good + "OpenAI Codex ✓ 2/2 installed\r\n".encode()):
+            with self.subTest(transcript=bad), self.assertRaises(AssertionError):
+                n.verified_decline(bad)
+
+    def test_single_agent_result_rejects_unselected_or_missing_bindings(self):
+        good = ("Skills installation succeeded\nClaude Code\n"
+                "  ✓ docx — installed\n  ✓ frontend-design — installed\n"
+                "Skills installation verified.\n")
+        n.verified_result(good.encode(), ("claude",))
+        for bad in (good.replace("Claude Code", "OpenAI Codex"),
+                    good.replace("  ✓ frontend-design — installed\n", ""),
+                    good.replace("Skills installation verified.", "setup required")):
+            with self.subTest(result=bad), self.assertRaises(AssertionError):
+                n.verified_result(bad.encode(), ("claude",))
 
     def test_expanded_review_requires_a_destination_inside_the_selected_project(self):
         project = Path("/private/fixture/project")

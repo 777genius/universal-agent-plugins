@@ -456,6 +456,7 @@ func exactTierConditions(w tierWorkflow, expected map[string]string) bool {
 
 var nativeAuditConditions = map[string]string{
 	"native-pilot": heavyPRNativePilot, "real-native-cli-matrix": heavyPRNativeMatrix,
+	"cross-platform-native": heavyPRNativePilot,
 }
 
 func TestCITiers_NativeClassifierAndCancellationConditions(t *testing.T) {
@@ -493,6 +494,7 @@ func TestCITiers_NativeClassifierAndCancellationConditions(t *testing.T) {
 				// A job's own future result cannot alter its admission.
 				"changes":                !tc.canceled,
 				"native-pilot":           !tc.canceled,
+				"cross-platform-native": !tc.canceled,
 				"published-cli-smoke":    tc.smoke,
 				"real-native-cli-matrix": tc.selection && tc.pilot == "success",
 			}

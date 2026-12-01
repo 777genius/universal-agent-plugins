@@ -116,7 +116,7 @@ REQUIRED_TESTS = {
 PROJECT_TESTS = {
     # Expanded current-source matrix: also require genuine user/global raw Skill
     # E2E. Released/draft native qualification keeps its existing test set.
-    "codex": {"TestAgentpluginsCodexNativeProjectComponentsLifecycle", "TestAgentpluginsCodexNativeTrustedProjectMCP", "TestAgentpluginsCodexNativeProjectModelForeignMCP", "TestAgentpluginsCodexNativeForeignSkillCLIRefusal", "TestAgentpluginsCodexNativeRawUserSkillLifecycle", "TestAgentpluginsCodexClaudeNativeDualUserSkillLifecycle", "TestAgentpluginsCodexClaudeNativeDirectoryPluginLifecycle"},
+    "codex": {"TestAgentpluginsCodexNativeProjectComponentsLifecycle", "TestAgentpluginsCodexNativeTrustedProjectMCP", "TestAgentpluginsCodexNativeProjectModelForeignMCP", "TestAgentpluginsCodexNativeForeignSkillCLIRefusal", "TestAgentpluginsCodexNativeRawUserSkillLifecycle", "TestAgentpluginsCodexClaudeNativeDualUserSkillLifecycle", "TestAgentpluginsCodexClaudeNativeDirectoryPluginLifecycle", "TestAgentpluginsCodexClaudeNativeMixedProjectSkillsLifecycle"},
     "claude": {"TestAgentpluginsClaudeNativeProjectPreparedLifecycle", "TestAgentpluginsClaudeNativeTrustedProjectDiscovery", "TestAgentpluginsClaudeNativeTrustedProjectMCPCall", "TestAgentpluginsClaudeNativeSecondaryProfileIsolation", "TestAgentpluginsClaudeNativeRawUserSkillLifecycle"},
     "opencode": {"TestAgentpluginsOpenCodeNativeProjectComponentsLifecycle"},
 }
@@ -430,6 +430,26 @@ def browser_native_tests(client, target, project_components, released, required_
     return "^(?:" + "|".join(re.escape(name) for name in sorted(required)) + ")$", required
 
 
+def project_terminal_environment(source, target):
+    # Independent of browser provisioning. Reuse the existing platform owners.
+    require_hosted(target)
+    if target not in ("linux-amd64", "linux-arm64", "darwin-arm64", "windows-amd64"):
+        raise ValueError("native project keyboard proof requires a supported host")
+    python = Path(sys.executable).resolve(strict=True)
+    source = source.resolve(strict=True)
+    names = ["native_skills.py", "harness.py"]
+    if target == "windows-amd64":
+        names.extend(("native_skills_windows.py", "windows_conpty.py", "windows_job.py",
+                      "skills_matrix.py", "skills_fixture.py", "skills_oracles.py"))
+    else:
+        names.append("pty_owner.py")
+    for path in (python, *(source / "scripts/terminal-ui" / name for name in names)):
+        if not path.is_file():
+            raise RuntimeError("native project keyboard tooling is missing: " + str(path))
+    return {"AGENTPLUGINS_NATIVE_PROJECT_SOURCE": str(source),
+            "AGENTPLUGINS_NATIVE_PROJECT_PYTHON": str(python)}
+
+
 def browser_runtime_environment(source):
     # Reuse the same disposable-hosted boundary and already pinned native tools.
     # Forward resolved tooling paths, never the provisioner's tokens or HOME.
@@ -651,6 +671,13 @@ def main():
         env[prefix + "_SHA256"] = client_evidence["binary_sha256"]
         env[prefix + "_VERSION"] = expected_client_version(args)
         if dual_peer is not None:
+            env["AGENTPLUGINS_NATIVE_PROJECT_SOURCE"] = str(source)
+            terminal_env = project_terminal_environment(source, args.target)
+            env.update(terminal_env)
+            identity["project_terminal"] = {
+                "surface": "native Windows Plain ConPTY" if args.target == "windows-amd64" else "native Unix PTY",
+                "python_sha256": hashlib.sha256(Path(terminal_env["AGENTPLUGINS_NATIVE_PROJECT_PYTHON"]).read_bytes()).hexdigest(),
+            }
             env["AGENTPLUGINS_DUAL_CODEX_CLAUDE_NATIVE_E2E"] = "1"
             env["AGENTPLUGINS_CLAUDE_BIN"] = str(dual_peer[0])
             env["AGENTPLUGINS_CLAUDE_SHA256"] = dual_peer[1]["binary_sha256"]
