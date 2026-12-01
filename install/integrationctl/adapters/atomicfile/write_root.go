@@ -43,7 +43,7 @@ func WriteRoot(root *os.Root, name string, data []byte, mode os.FileMode) error 
 }
 
 func createRootTemp(root *os.Root, name string) (*os.File, string, error) {
-	for attempt := 0; attempt < 4; attempt++ {
+	for range 4 {
 		var nonce [16]byte
 		if _, err := rand.Read(nonce[:]); err != nil {
 			return nil, "", err

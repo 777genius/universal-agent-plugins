@@ -12,7 +12,11 @@ func TestWriteRootCreatesReplacesAndRejectsUnsafeNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	defer func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	for _, body := range []string{"old complete bytes", "new complete bytes"} {
 		if err := WriteRoot(root, "receipt.json", []byte(body), 0o600); err != nil {
 			t.Fatal(err)

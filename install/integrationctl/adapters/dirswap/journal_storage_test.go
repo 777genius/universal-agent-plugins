@@ -17,7 +17,11 @@ func TestJournalRootApplyLoadCommitAndRollback(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer root.Close()
+			defer func() {
+				if err := root.Close(); err != nil {
+					t.Error(err)
+				}
+			}()
 			manager.JournalRoot = root
 			manager.CheckOpen = true
 			receipt, err := manager.Apply(t.Context(), input)
@@ -55,7 +59,11 @@ func TestJournalRootRejectsMismatchedDirectoryWithoutEffects(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	defer func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	manager.JournalRoot = root
 	if _, err := manager.Apply(t.Context(), input); err == nil {
 		t.Fatal("mismatched receipt directory capability accepted")
