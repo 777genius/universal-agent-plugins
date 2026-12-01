@@ -24,19 +24,9 @@ func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
 	if err != nil {
 		return RenderResult{}, err
 	}
-	docs := make(map[string]domain.SkillDocument, len(names))
-	var failures []ValidationFailure
-	for _, name := range names {
-		doc, err := s.Repo.LoadSkill(opts.Root, name)
-		if err != nil {
-			failures = append(failures, ValidationFailure{Path: filepath.Join("skills", name, "SKILL.md"), Message: err.Error()})
-			continue
-		}
-		docs[name] = doc
-		failures = append(failures, validateDoc(opts.Root, name, doc)...)
-	}
-	if len(failures) > 0 {
-		return RenderResult{}, formatValidationError("cannot generate invalid skills", failures)
+	docs, err := s.loadGenerationDocs(opts.Root, names)
+	if err != nil {
+		return RenderResult{}, err
 	}
 	var out []domain.Artifact
 	// Only observed inventory entries are stale candidates. A possible output
@@ -82,6 +72,24 @@ func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
 		}
 	}
 	return finalizeArtifacts(out, managed)
+}
+
+func (s Service) loadGenerationDocs(root string, names []string) (map[string]domain.SkillDocument, error) {
+	docs := make(map[string]domain.SkillDocument, len(names))
+	var failures []ValidationFailure
+	for _, name := range names {
+		doc, err := s.Repo.LoadSkill(root, name)
+		if err != nil {
+			failures = append(failures, ValidationFailure{Path: filepath.Join("skills", name, "SKILL.md"), Message: err.Error()})
+			continue
+		}
+		docs[name] = doc
+		failures = append(failures, validateDoc(root, name, doc)...)
+	}
+	if len(failures) > 0 {
+		return nil, formatValidationError("cannot generate invalid skills", failures)
+	}
+	return docs, nil
 }
 
 func renderTargets(target string) ([]renderer, map[string]struct{}, error) {
