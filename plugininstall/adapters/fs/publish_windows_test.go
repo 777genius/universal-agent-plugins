@@ -678,3 +678,51 @@ func TestPublishFileAtomicWindowsLocalVolumeBoundary(t *testing.T) {
 		t.Fatal("actual local volume root was not recognized")
 	}
 }
+
+func TestPublishFileAtomicWindowsForceReplacementPreservesOpenReader(t *testing.T) {
+	dir := t.TempDir()
+	protectWindowsPublicationDirectory(t, dir)
+	const leaf = "plugin-水.exe"
+	target := filepath.Join(dir, leaf)
+	if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	name, err := syscall.UTF16PtrFromString(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handle, err := windows.CreateFile(name, windows.GENERIC_READ,
+		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+		nil, windows.OPEN_EXISTING, windows.FILE_ATTRIBUTE_NORMAL, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := os.NewFile(uintptr(handle), target)
+	defer func() {
+		if err := old.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	before, err := old.Stat()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := (OS{}).PublishFileAtomic(context.Background(), dir, leaf, strings.NewReader("new"), 3, 0o755, true); err != nil {
+		t.Fatal(err)
+	}
+	previous, err := io.ReadAll(old)
+	if err != nil || string(previous) != "old" {
+		t.Fatalf("held reader no longer sees old bytes: %q %v", previous, err)
+	}
+	current, err := os.ReadFile(target)
+	if err != nil || string(current) != "new" {
+		t.Fatalf("published path does not see new bytes: %q %v", current, err)
+	}
+	after, err := os.Stat(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if os.SameFile(before, after) {
+		t.Fatal("replacement reused the old file object")
+	}
+}

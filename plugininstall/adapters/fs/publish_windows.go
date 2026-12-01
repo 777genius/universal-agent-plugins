@@ -16,7 +16,7 @@ import (
 )
 
 type fileRenameInformation struct {
-	replaceIfExists uint32
+	flags           uint32
 	rootDirectory   windows.Handle
 	fileNameLength  uint32
 	fileName        [1]uint16
@@ -492,19 +492,24 @@ func renameStagedHandle(file *os.File, parent windows.Handle, name string, repla
 		return err
 	}
 	encoded = encoded[:len(encoded)-1]
-	// NtSetInformationFile accepts a parent-relative FILE_RENAME_INFORMATION.
+	// Use the native parent-relative FILE_RENAME_INFORMATION with the Ex class.
+	// The legacy class rejects a target with open handles; POSIX replacement
+	// preserves those handles on the old object while new opens see the new file.
 	// The Win32 wrapper returned ERROR_INVALID_PARAMETER on the native runner.
 	bufferSize := int(unsafe.Sizeof(fileRenameInformation{})) + len(encoded)*2
 	buffer := make([]byte, bufferSize)
 	info := (*fileRenameInformation)(unsafe.Pointer(&buffer[0]))
 	if replace {
-		info.replaceIfExists = 1
+		info.flags = windows.FILE_RENAME_REPLACE_IF_EXISTS | windows.FILE_RENAME_POSIX_SEMANTICS
 	}
 	info.rootDirectory = parent
 	info.fileNameLength = uint32(len(encoded) * 2)
 	copy(unsafe.Slice((*uint16)(unsafe.Pointer(&info.fileName[0])), len(encoded)), encoded)
 	var status windows.IO_STATUS_BLOCK
-	return windows.NtSetInformationFile(windows.Handle(file.Fd()), &status, &buffer[0], uint32(len(buffer)), windows.FileRenameInformation)
+	// FILE_INFORMATION_CLASS::FileRenameInformationEx (Windows 10 1709+).
+	// Do not fall back to a weaker operation if the filesystem refuses it.
+	const fileRenameInformationEx uint32 = 65
+	return windows.NtSetInformationFile(windows.Handle(file.Fd()), &status, &buffer[0], uint32(len(buffer)), fileRenameInformationEx)
 }
 
 func publicationPathUTF16(path string) (*uint16, error) {
