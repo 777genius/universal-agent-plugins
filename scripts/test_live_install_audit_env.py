@@ -342,6 +342,30 @@ class IsolatedClientEnvironmentTest(
             self.assertEqual(audit.native_identity_residuals(
                 [root], "removed-skill", list(audit.snapshot([root])), "kimi"), [])
 
+    def test_native_residual_scan_preserves_non_directory_root_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.write_bytes(b"native residue")
+            for include_directories in (False, True):
+                with self.subTest(include_directories=include_directories):
+                    observed = audit.snapshot([root], include_directories=include_directories)
+                    self.assertEqual(observed, {"root-kind:.kimi-code": "non-directory"})
+                    self.assertEqual(audit.native_identity_residuals(
+                        [root], "removed-skill", list(observed), "kimi"),
+                        [".kimi-code: unreadable-root"])
+            # Restoring the directory name cannot repair the incomplete snapshot.
+            root.unlink()
+            root.mkdir()
+            (root / "removed-skill").write_bytes(b"native residue")
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+            (root / "removed-skill").unlink()
+            root.rmdir()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(audit.snapshot([root])), "kimi"), [])
+
     def test_gemini_repeat_snapshot_tracks_ordinary_empty_directory_deltas(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:

@@ -599,8 +599,8 @@ def snapshot(root, *, include_directories=False, failure_facts=None, file_limit=
             found[f"{target_root.name}/.native-root"] = "symlink"
             continue
         if not stat.S_ISDIR(root_info.st_mode):
-            if include_directories:
-                found[f"root-kind:{target_root.name}"] = "non-directory"
+            # A native root replaced by a file cannot prove an empty inventory.
+            found[f"root-kind:{target_root.name}"] = "non-directory"
             continue
         if include_directories:
             found[f"directory:{target_root.name}/."] = (
