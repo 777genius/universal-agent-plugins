@@ -178,6 +178,9 @@ func TestGrokConfigHeldReadRefusesFullMetadataAndParentChangesDuringRead(t *test
 			if err != nil {
 				return nil, err
 			}
+			// Restored attributes are observable here through ctime. Wait for
+			// an independently measured filesystem tick, not a fixed delay.
+			projectNativeFixtureLaterTick(t, path)
 			switch mode {
 			case "mode-restored":
 				if err := os.Chmod(path, 0640); err != nil {
