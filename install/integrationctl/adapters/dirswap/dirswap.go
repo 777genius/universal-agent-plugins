@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -108,6 +107,9 @@ type Manager struct {
 	CheckOpen      bool
 	Namespace      string
 	JournalDir     string
+	// JournalRoot is an optional caller-owned receipt directory capability.
+	// It must name JournalDir and remain open through all manager operations.
+	JournalRoot *os.Root
 	// Fault is a test seam around durable phases and otherwise unreachable
 	// crash windows. Production callers leave it nil.
 	Fault func(phase string) error
@@ -131,7 +133,7 @@ func (manager Manager) Apply(ctx context.Context, input Input) (result Receipt, 
 	if err != nil {
 		return Receipt{}, err
 	}
-	if _, err := os.Lstat(manager.journalPath(receipt.OperationID)); err == nil {
+	if _, err := manager.statJournal(receipt.OperationID); err == nil {
 		return Receipt{}, fmt.Errorf("directory swap operation %q already exists", receipt.OperationID)
 	} else if !os.IsNotExist(err) {
 		return Receipt{}, fmt.Errorf("inspect directory swap journal: %w", err)
@@ -348,7 +350,7 @@ func (manager Manager) ListOpen() ([]Receipt, error) {
 	if strings.TrimSpace(manager.JournalDir) == "" {
 		return nil, fmt.Errorf("directory swap journal dir is required")
 	}
-	entries, err := os.ReadDir(manager.JournalDir)
+	entries, err := manager.readJournalDirectory()
 	if os.IsNotExist(err) {
 		return nil, nil
 	}
@@ -668,39 +670,6 @@ func syncReceiptParents(receipt Receipt, includeStaging bool) error {
 		}
 	}
 	return nil
-}
-
-func (manager Manager) save(receipt Receipt) error {
-	if err := receipt.validatePublicationParent(); err != nil {
-		return err
-	}
-	if err := manager.validatePhysical(receipt); err != nil {
-		return err
-	}
-	if err := os.MkdirAll(manager.JournalDir, 0o700); err != nil {
-		return err
-	}
-	body, err := json.MarshalIndent(receipt, "", "  ")
-	if err != nil {
-		return err
-	}
-	body = append(body, '\n')
-	return atomicfile.Write(manager.journalPath(receipt.OperationID), body, 0o600)
-}
-
-func (manager Manager) removeJournal(receipt Receipt) error {
-	if err := receipt.validatePublicationParent(); err != nil {
-		return err
-	}
-	path := manager.journalPath(receipt.OperationID)
-	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
-		return err
-	}
-	return atomicfile.SyncDirectory(manager.JournalDir)
-}
-
-func (manager Manager) journalPath(operationID string) string {
-	return filepath.Join(manager.JournalDir, operationID+".json")
 }
 
 func (manager Manager) inject(phase string) error {

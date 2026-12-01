@@ -98,15 +98,19 @@ func createPrivateBundleDirectory(parent windows.Handle, name string, descriptor
 // authority on that exact directory from creation through cleanup. The held
 // handle denies delete sharing; parent-object sharing alone cannot protect a
 // child name. Never release custody and then remove a name.
-func createBundleJournal(root *os.Root, name, path string) (func(bool) error, error) {
+func createBundleJournal(root *os.Root, name, path string) (os.FileInfo, func(bool) error, error) {
 	file, err := createBundleDirectory(root, name, path, windows.FILE_GENERIC_READ|windows.DELETE)
 	if errors.Is(err, windows.STATUS_OBJECT_NAME_COLLISION) {
-		return nil, errors.Join(os.ErrExist, err)
+		return nil, nil, errors.Join(os.ErrExist, err)
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return func(retain bool) error {
+	identity, err := file.Stat()
+	if err != nil {
+		return nil, nil, errors.Join(err, closeBundleJournalHandle(file, true))
+	}
+	return identity, func(retain bool) error {
 		return closeBundleJournalHandle(file, retain)
 	}, nil
 }

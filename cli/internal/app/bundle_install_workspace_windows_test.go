@@ -99,7 +99,7 @@ func TestBundleReplacementWindowsJournalHeldThroughCleanup(t *testing.T) {
 	defer root.Close()
 	const name = "journal"
 	path := filepath.Join(parent, name)
-	closeJournal, err := createBundleJournal(root, name, path)
+	_, closeJournal, err := createBundleJournal(root, name, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +108,7 @@ func TestBundleReplacementWindowsJournalHeldThroughCleanup(t *testing.T) {
 			_ = closeJournal(true)
 		}
 	}()
-	if duplicate, err := createBundleJournal(root, name, path); !errors.Is(err, os.ErrExist) {
+	if _, duplicate, err := createBundleJournal(root, name, path); !errors.Is(err, os.ErrExist) {
 		if duplicate != nil {
 			_ = duplicate(true)
 		}
@@ -192,7 +192,7 @@ func TestBundleReplacementWindowsJournalRetainsNonemptyDirectory(t *testing.T) {
 	}
 	defer root.Close()
 	path := filepath.Join(parent, "journal")
-	closeJournal, err := createBundleJournal(root, "journal", path)
+	_, closeJournal, err := createBundleJournal(root, "journal", path)
 	if err != nil {
 		t.Fatal(err)
 	}

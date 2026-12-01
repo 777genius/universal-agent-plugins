@@ -37,7 +37,7 @@ func replacePreparedBundle(root *os.Root, tmp, dest string, force bool, proof di
 	journal := filepath.Join(parent, journalName)
 	// The caller passes the same root from which its sealed proof was made.
 	// Use a rooted leaf for journal creation and cleanup, not a tainted path.
-	closeJournal, err := createBundleJournal(root, journalName, journal)
+	journalRoot, closeJournal, err := openBundleJournal(root, journalName, journal)
 	if err != nil {
 		if errors.Is(err, os.ErrExist) {
 			return false, fmt.Errorf("bundle destination has an active or interrupted install; inspect %q before retrying", journal)
@@ -56,7 +56,7 @@ func replacePreparedBundle(root *os.Root, tmp, dest string, force bool, proof di
 	if err := atomicfile.SyncDirectory(parent); err != nil {
 		return false, fmt.Errorf("sync bundle journal parent: %w", err)
 	}
-	return runBundleSwap(tmp, dest, id, journal, force, proof, fault)
+	return runBundleSwap(tmp, dest, id, journal, journalRoot, force, proof, fault)
 }
 
 func bundleSiblingPaths(tmp, dest string) (string, string, error) {
@@ -80,12 +80,12 @@ func bundleSiblingPaths(tmp, dest string) (string, string, error) {
 	return filepath.Join(parent, filepath.Base(tmp)), filepath.Join(parent, filepath.Base(dest)), nil
 }
 
-func runBundleSwap(tmp, dest, id, journal string, force bool, proof dirswap.PreparedPublication, fault func(string) error) (bool, error) {
+func runBundleSwap(tmp, dest, id, journal string, journalRoot *os.Root, force bool, proof dirswap.PreparedPublication, fault func(string) error) (bool, error) {
 	original, err := inspectBundleDestination(dest, force)
 	if err != nil {
 		return false, err
 	}
-	manager := dirswap.Manager{JournalDir: journal, Fault: fault}
+	manager := dirswap.Manager{JournalDir: journal, JournalRoot: journalRoot, Fault: fault}
 	input := dirswap.Input{
 		OperationID: id, ClientBindingID: "bundle-install", Sequence: 1,
 		OwnedBase: filepath.Dir(dest), ActivePath: dest, StagingPath: tmp,
