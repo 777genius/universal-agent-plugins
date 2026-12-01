@@ -499,14 +499,14 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
 
     def expression(self, expression, *, result="success", selection="[]", pilot="success",
                    cancelled=False, event="pull_request", action="synchronize", draft=False,
-                   label="", labels=(), sdk_only=False):
+                   label="", labels=(), sdk_only=False, current_source_lane="all"):
         # Only the expression vocabulary used by these four admission gates.
         # Values replace complete context atoms before the restricted evaluation.
         values = {"needs.changes.result": result, "needs.native-pilot.result": pilot,
                   "github.event_name": event, "github.event.action": action,
                   "github.event.pull_request.draft": draft, "github.event.label.name": label,
                   "github.event.pull_request.labels.*.name": list(labels),
-                  "inputs.sdk_linux_only": sdk_only}
+                  "inputs.sdk_linux_only": sdk_only, "inputs.current_source_lane": current_source_lane}
         for name in ("native_clients", "remaining_clients", "live_clients"):
             values["needs.changes.outputs." + name] = selection
         expression = expression.strip().removeprefix("${{").removesuffix("}}").strip()
@@ -697,10 +697,34 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
     def test_current_source_cross_platform_native_lifecycle_is_tier_gated(self):
         body = self.job("live-install-audit.yml", "cross-platform-native")
         pilot = self.job("live-install-audit.yml", "native-pilot")
-        self.assertEqual(re.search(r"(?m)^    if: (.+)$", body)[1],
-                         re.search(r"(?m)^    if: (.+)$", pilot)[1])
-        self.assertIn("os: [macos-15, windows-2025]", body)
-        self.assertIn("target: [gemini, copilot, cline, qoder, kimi]", body)
+        condition = re.search(r"(?m)^    if: (.+)$", body)[1]
+        pilot_condition = re.search(r"(?m)^    if: (.+)$", pilot)[1]
+        os_matrix = re.search(r"(?m)^        os: (.+)$", body)[1]
+        target_matrix = re.search(r"(?m)^        target: (.+)$", body)[1]
+        cases = (
+            ({}, True, True),
+            ({"draft": True}, False, False),
+            ({"draft": True, "labels": ("ci:full",)}, True, True),
+            ({"draft": True, "action": "labeled", "label": "ci:full",
+              "labels": ("ci:full",)}, True, True),
+            ({"action": "labeled", "label": "unrelated"}, False, False),
+            ({"action": "labeled", "label": "ci:full"}, False, False),
+            ({"cancelled": True}, False, False),
+            ({"event": "workflow_dispatch"}, True, True),
+            ({"event": "workflow_dispatch", "current_source_lane": "cline-windows"}, True, False),
+            ({"event": "workflow_dispatch", "current_source_lane": "cline-windows",
+              "cancelled": True}, False, False),
+        )
+        for context, expected_cross, expected_pilot in cases:
+            with self.subTest(context=context):
+                self.assertIs(self.expression(condition, **context), expected_cross)
+                self.assertIs(self.expression(pilot_condition, **context), expected_pilot)
+                cline_only = (context.get("event") == "workflow_dispatch" and
+                              context.get("current_source_lane") == "cline-windows")
+                self.assertEqual(self.expression(os_matrix, **context),
+                                 ["windows-2025"] if cline_only else ["macos-15", "windows-2025"])
+                self.assertEqual(self.expression(target_matrix, **context),
+                                 ["cline"] if cline_only else ["gemini", "copilot", "cline", "qoder", "kimi"])
         self.assertIn("runs-on: ${{ matrix.os }}", body)
         bootstrap = body.split("        id: native-install\n", 1)[1].split("\n      - name:", 1)[0]
         pins = {"gemini": "@google/gemini-cli@0.66.0", "copilot": "@github/copilot@1.0.105",
