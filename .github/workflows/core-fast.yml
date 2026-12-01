@@ -302,6 +302,16 @@ jobs:
             (cd "$module" && go build ./...)
           done
 
+      # FileRenameInformationEx has a fixed 64-bit RootDirectory field even
+      # for 32-bit Windows processes. Compile the real Windows test package
+      # for 386 so its source-level ABI assertions are evaluated on that ABI.
+      - name: Compile Windows 386 file-publication ABI and tests
+        env:
+          GOOS: windows
+          GOARCH: "386"
+        working-directory: plugininstall
+        run: go test -c -o "$RUNNER_TEMP/plugininstall-fs-windows-386.test.exe" ./adapters/fs
+
   vet-all:
     name: vet-all
     runs-on: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:github-hosted') && 'ubuntu-latest' || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
