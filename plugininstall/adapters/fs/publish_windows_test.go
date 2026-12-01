@@ -391,6 +391,62 @@ func TestPublishFileAtomicWindowsForceReplacementRejectsUntrustedTargetGrant(t *
 	}
 }
 
+func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingParentWriter(t *testing.T) {
+	dir := t.TempDir()
+	protectWindowsPublicationDirectory(t, dir)
+	target := filepath.Join(dir, "plugin.exe")
+	if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	name, err := publicationPathUTF16(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const fileAddFile = 0x00000002
+	writer, err := windows.CreateFile(name, uint32(fileAddFile|windows.FILE_READ_ATTRIBUTES),
+		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
+	if closeErr := windows.CloseHandle(writer); closeErr != nil {
+		t.Fatal(closeErr)
+	}
+	if !errors.Is(err, windows.ERROR_SHARING_VIOLATION) && !errors.Is(err, windows.STATUS_SHARING_VIOLATION) {
+		t.Fatalf("pre-existing namespace writer was not refused: %v", err)
+	}
+	body, err := os.ReadFile(target)
+	if err != nil || string(body) != "old" {
+		t.Fatalf("pre-existing namespace writer refusal changed old bytes: %q %v", body, err)
+	}
+}
+
+func TestPublishFileAtomicWindowsForceReplacementRejectsReparseTarget(t *testing.T) {
+	dir := t.TempDir()
+	protectWindowsPublicationDirectory(t, dir)
+	foreign := filepath.Join(dir, "foreign.bin")
+	target := filepath.Join(dir, "plugin.exe")
+	if err := os.WriteFile(foreign, []byte("foreign"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(foreign, target); err != nil {
+		t.Skipf("file symlink creation is unavailable: %v", err)
+	}
+	err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
+	if err == nil {
+		t.Fatal("force replacement accepted a reparse-point destination")
+	}
+	info, err := os.Lstat(target)
+	if err != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Fatalf("reparse destination was changed: info=%v err=%v", info, err)
+	}
+	body, err := os.ReadFile(foreign)
+	if err != nil || string(body) != "foreign" {
+		t.Fatalf("reparse target changed foreign bytes: %q %v", body, err)
+	}
+}
+
 func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingDeleteHandle(t *testing.T) {
 	dir := t.TempDir()
 	protectWindowsPublicationDirectory(t, dir)
