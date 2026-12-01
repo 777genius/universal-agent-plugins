@@ -25,6 +25,9 @@ func TestPublishFileAtomicRejectsRetargetedInstallDirectory(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
+			if replace {
+				preparePublicationTestDirectory(t, original)
+			}
 			alias := filepath.Join(root, "requested")
 			if err := os.Symlink(original, alias); err != nil {
 				if runtime.GOOS == "windows" {
