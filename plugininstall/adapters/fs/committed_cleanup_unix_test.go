@@ -72,6 +72,9 @@ func TestPublishFileAtomicReportsCommittedDirectorySyncFailure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if stage.syncParentFunc == nil {
+		t.Fatal("Unix staged publication must retain its parent-directory sync")
+	}
 	syncErr := errors.New("injected directory sync failure")
 	syncCalls := 0
 	stage.syncParentFunc = func() error {
