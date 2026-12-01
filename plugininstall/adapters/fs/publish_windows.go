@@ -68,6 +68,7 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			return nil, errors.Join(domain.NewError(domain.ExitFS, "inspect staged file: "+err.Error()), file.Close(), windows.CloseHandle(parent))
 		}
 		var replacementTarget windows.Handle
+		var replacementAncestors []windows.Handle
 		stage := &stagedFile{file: file, path: path}
 		stage.verifyParentFunc = func() error { return verifyWindowsPublicationParent(dir, parentInfo) }
 		stage.verifyDestinationFunc = func(target string) error {
@@ -88,11 +89,12 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			if err != nil || !info.Mode().IsRegular() {
 				return errors.Join(domain.NewError(domain.ExitFS, "staged file is not a regular file"), err)
 			}
-			replaceExisting, targetHandle, err := windowsReplacementMode(parent, canonical, target, replace)
+			replaceExisting, targetHandle, ancestors, err := windowsReplacementMode(parent, canonical, target, replace)
 			if err != nil {
 				return fmt.Errorf("%w: %w", domain.NewError(domain.ExitFS, "publish staged file"), err)
 			}
 			replacementTarget = targetHandle
+			replacementAncestors = ancestors
 			if err := renameStagedHandle(file, parent, target, replaceExisting); err != nil {
 				return fmt.Errorf("%w: %w", domain.NewError(domain.ExitFS, "publish staged file"), err)
 			}
@@ -104,6 +106,10 @@ func createStagedFile(dir string) (*stagedFile, error) {
 				result = errors.Join(result, windows.CloseHandle(replacementTarget))
 				replacementTarget = 0
 			}
+			for _, ancestor := range replacementAncestors {
+				result = errors.Join(result, windows.CloseHandle(ancestor))
+			}
+			replacementAncestors = nil
 			if !published {
 				// Chmod on the held file handle clears FILE_ATTRIBUTE_READONLY.
 				// Never change the mode of a published executable.
@@ -123,29 +129,37 @@ func createStagedFile(dir string) (*stagedFile, error) {
 // Force replaces an existing regular file only when the held directory and
 // target have a stable, trusted cross-principal security boundary. An absent
 // target always uses the native no-replace rename, which preserves newcomers.
-func windowsReplacementMode(parent windows.Handle, directory, name string, replace bool) (bool, windows.Handle, error) {
+func windowsReplacementMode(parent windows.Handle, directory, name string, replace bool) (bool, windows.Handle, []windows.Handle, error) {
 	if !replace {
-		return false, 0, nil
+		return false, 0, nil, nil
 	}
 	probe, probeInfo, err := openWindowsReplacementTarget(parent, name, windows.FILE_SHARE_READ)
 	if errors.Is(err, windows.STATUS_OBJECT_NAME_NOT_FOUND) {
-		return false, 0, nil
+		return false, 0, nil, nil
 	}
 	if err != nil {
-		return false, 0, errors.Join(domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error()), err)
+		return false, 0, nil, errors.Join(domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error()), err)
 	}
+	var ancestors []windows.Handle
 	closeProbe := func(primary error) error {
+		for _, ancestor := range ancestors {
+			primary = errors.Join(primary, windows.CloseHandle(ancestor))
+		}
 		return errors.Join(primary, windows.CloseHandle(probe))
 	}
 	trusted, err := windowsReplacementTrustedSIDs()
 	if err != nil {
-		return false, 0, closeProbe(domain.NewError(domain.ExitFS, "inspect trusted publication identity: "+err.Error()))
+		return false, 0, nil, closeProbe(domain.NewError(domain.ExitFS, "inspect trusted publication identity: "+err.Error()))
 	}
 	if err := verifyWindowsReplacementParent(parent, directory, trusted); err != nil {
-		return false, 0, closeProbe(err)
+		return false, 0, nil, closeProbe(err)
+	}
+	ancestors, err = retainWindowsReplacementAncestry(parent, directory, trusted)
+	if err != nil {
+		return false, 0, nil, closeProbe(err)
 	}
 	if err := validateWindowsReplacementDACL(probe, false, trusted); err != nil {
-		return false, 0, closeProbe(err)
+		return false, 0, nil, closeProbe(err)
 	}
 	// The first open deliberately omits FILE_SHARE_WRITE and FILE_SHARE_DELETE.
 	// It refuses pre-existing handles that can mutate or delete the target.
@@ -154,19 +168,19 @@ func windowsReplacementMode(parent windows.Handle, directory, name string, repla
 	target, targetInfo, err := openWindowsReplacementTarget(parent, name,
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE)
 	if err != nil {
-		return false, 0, closeProbe(errors.Join(domain.NewError(domain.ExitFS, "reopen install destination: "+err.Error()), err))
+		return false, 0, nil, closeProbe(errors.Join(domain.NewError(domain.ExitFS, "reopen install destination: "+err.Error()), err))
 	}
 	if !sameWindowsReplacementIdentity(probeInfo, targetInfo) {
-		return false, 0, errors.Join(domain.NewError(domain.ExitFS, "install destination identity changed during inspection"),
-			windows.CloseHandle(target), windows.CloseHandle(probe))
+		return false, 0, nil, errors.Join(domain.NewError(domain.ExitFS, "install destination identity changed during inspection"),
+			windows.CloseHandle(target), closeProbe(nil))
 	}
 	if err := validateWindowsReplacementDACL(target, false, trusted); err != nil {
-		return false, 0, errors.Join(err, windows.CloseHandle(target), windows.CloseHandle(probe))
+		return false, 0, nil, errors.Join(err, windows.CloseHandle(target), closeProbe(nil))
 	}
 	if err := windows.CloseHandle(probe); err != nil {
-		return false, 0, errors.Join(domain.NewError(domain.ExitFS, "close install destination probe"), err, windows.CloseHandle(target))
+		return false, 0, nil, errors.Join(domain.NewError(domain.ExitFS, "close install destination probe"), err, windows.CloseHandle(target), closeWindowsReplacementAncestors(ancestors))
 	}
-	return true, target, nil
+	return true, target, ancestors, nil
 }
 
 func openWindowsReplacementTarget(parent windows.Handle, name string, share uint32) (windows.Handle, windows.ByHandleFileInformation, error) {
@@ -188,7 +202,7 @@ func openWindowsReplacementTarget(parent windows.Handle, name string, share uint
 	var handle windows.Handle
 	var status windows.IO_STATUS_BLOCK
 	err = windows.NtCreateFile(&handle,
-		uint32(windows.FILE_READ_ATTRIBUTES|windows.READ_CONTROL|windows.SYNCHRONIZE),
+		uint32(windows.FILE_READ_DATA|windows.FILE_READ_ATTRIBUTES|windows.READ_CONTROL|windows.SYNCHRONIZE),
 		&attributes, &status, nil, 0, share, windows.FILE_OPEN,
 		windows.FILE_NON_DIRECTORY_FILE|windows.FILE_OPEN_REPARSE_POINT|windows.FILE_SYNCHRONOUS_IO_NONALERT, 0, 0)
 	if err != nil {
@@ -257,7 +271,7 @@ func verifyWindowsReplacementParent(parent windows.Handle, directory string, tru
 	// DELETE-capable handles. The held parent itself is read-only and shares
 	// read access, so it remains compatible with this probe.
 	probe, err := windows.CreateFile(name,
-		windows.FILE_READ_ATTRIBUTES|windows.READ_CONTROL, windows.FILE_SHARE_READ,
+		windows.FILE_LIST_DIRECTORY|windows.FILE_READ_ATTRIBUTES|windows.READ_CONTROL, windows.FILE_SHARE_READ,
 		nil, windows.OPEN_EXISTING,
 		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
 	if err != nil {
@@ -284,25 +298,138 @@ func verifyWindowsReplacementParent(parent windows.Handle, directory string, tru
 	return closeProbe(validateWindowsReplacementDACL(parent, true, trusted))
 }
 
+// VOLUME_NAME_GUID resolves SUBST aliases to their real object, and excludes
+// UNC/share roots. Only a bare local volume root ends inheritance naturally.
+func windowsReplacementLocalVolumeRoot(handle windows.Handle) bool {
+	const bufferSize = 1024
+	buffer := make([]uint16, bufferSize)
+	length, err := windows.GetFinalPathNameByHandle(handle, &buffer[0], bufferSize, 1) // VOLUME_NAME_GUID
+	if err != nil || length == 0 || length >= bufferSize {
+		return false
+	}
+	name := windows.UTF16ToString(buffer[:length])
+	const prefix = `\\?\Volume{`
+	if !strings.HasPrefix(name, prefix) || !strings.HasSuffix(name, `}\`) {
+		return false
+	}
+	guid := strings.TrimSuffix(strings.TrimPrefix(name, prefix), `}\`)
+	_, err = windows.GUIDFromString("{" + guid + "}")
+	return err == nil
+}
+
+func closeWindowsReplacementAncestors(handles []windows.Handle) error {
+	var result error
+	for _, handle := range handles {
+		result = errors.Join(result, windows.CloseHandle(handle))
+	}
+	return result
+}
+
+// An unprotected DACL can receive new grants from any inheritance ancestor.
+// Pin ordinary ancestors until a protected boundary and check their authority
+// to change ACLs, not their unrelated permission to create sibling files.
+func retainWindowsReplacementAncestry(parent windows.Handle, directory string, trusted []*windows.SID) (retained []windows.Handle, result error) {
+	protected, err := windowsReplacementDACL(parent, true, false, trusted)
+	if err != nil || protected || windowsReplacementLocalVolumeRoot(parent) {
+		return nil, err
+	}
+	defer func() {
+		if result != nil {
+			result = errors.Join(result, closeWindowsReplacementAncestors(retained))
+			retained = nil
+		}
+	}()
+	paths := []string{directory}
+	handles := []windows.Handle{parent}
+	for range 64 {
+		ancestor := filepath.Dir(paths[len(paths)-1])
+		if ancestor == paths[len(paths)-1] {
+			return retained, domain.NewError(domain.ExitFS, "install replacement inheritance has no protected boundary")
+		}
+		name, err := publicationPathUTF16(ancestor)
+		if err != nil {
+			return retained, err
+		}
+		handle, err := windows.CreateFile(name,
+			windows.FILE_LIST_DIRECTORY|windows.FILE_READ_ATTRIBUTES|windows.READ_CONTROL|windows.SYNCHRONIZE,
+			windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE, nil, windows.OPEN_EXISTING,
+			windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+		if err != nil {
+			return retained, domain.NewError(domain.ExitFS, "open install inheritance ancestor: "+err.Error())
+		}
+		retained = append(retained, handle)
+		paths, handles = append(paths, ancestor), append(handles, handle)
+		var info windows.ByHandleFileInformation
+		if err := windows.GetFileInformationByHandle(handle, &info); err != nil ||
+			info.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0 || info.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+			return retained, errors.Join(domain.NewError(domain.ExitFS, "install inheritance ancestor is not an ordinary directory"), err)
+		}
+		protected, err = windowsReplacementDACL(handle, true, true, trusted)
+		if err != nil {
+			return retained, err
+		}
+		if !protected && !windowsReplacementLocalVolumeRoot(handle) {
+			continue
+		}
+		return retained, verifyWindowsReplacementChain(paths, handles)
+	}
+	return retained, domain.NewError(domain.ExitFS, "install replacement inheritance exceeds depth limit")
+}
+
+// Absolute acquisition alone cannot establish ancestry: a pathname may
+// have moved before its ancestor was pinned. Reopen each child relative
+// to the next retained parent and match the actual held identities.
+func verifyWindowsReplacementChain(paths []string, handles []windows.Handle) error {
+	for child := len(handles) - 2; child >= 0; child-- {
+		leaf, err := windows.NewNTUnicodeString(filepath.Base(paths[child]))
+		if err != nil {
+			return err
+		}
+		attributes := windows.OBJECT_ATTRIBUTES{RootDirectory: handles[child+1], ObjectName: leaf, Attributes: windows.OBJ_CASE_INSENSITIVE}
+		attributes.Length = uint32(unsafe.Sizeof(attributes))
+		var probe windows.Handle
+		var status windows.IO_STATUS_BLOCK
+		err = windows.NtCreateFile(&probe, windows.FILE_LIST_DIRECTORY|windows.FILE_READ_ATTRIBUTES|windows.SYNCHRONIZE,
+			&attributes, &status, nil, 0, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE, windows.FILE_OPEN,
+			windows.FILE_DIRECTORY_FILE|windows.FILE_OPEN_REPARSE_POINT|windows.FILE_SYNCHRONOUS_IO_NONALERT, 0, 0)
+		runtime.KeepAlive(leaf)
+		if err != nil {
+			return domain.NewError(domain.ExitFS, "bind install inheritance child: "+err.Error())
+		}
+		var actual, held windows.ByHandleFileInformation
+		actualErr := windows.GetFileInformationByHandle(probe, &actual)
+		heldErr := windows.GetFileInformationByHandle(handles[child], &held)
+		closeErr := windows.CloseHandle(probe)
+		if actualErr != nil || heldErr != nil || closeErr != nil || !sameWindowsReplacementIdentity(actual, held) ||
+			actual.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+			return errors.Join(domain.NewError(domain.ExitFS, "install inheritance ancestry changed"), actualErr, heldErr, closeErr)
+		}
+	}
+	return nil
+}
+
 func validateWindowsReplacementDACL(handle windows.Handle, directory bool, trusted []*windows.SID) error {
+	_, err := windowsReplacementDACL(handle, directory, false, trusted)
+	return err
+}
+
+func windowsReplacementDACL(handle windows.Handle, directory, authorityOnly bool, trusted []*windows.SID) (bool, error) {
 	descriptor, err := windows.GetSecurityInfo(handle, windows.SE_FILE_OBJECT,
 		windows.OWNER_SECURITY_INFORMATION|windows.DACL_SECURITY_INFORMATION)
 	if err != nil || descriptor == nil || !descriptor.IsValid() {
-		return errors.Join(domain.NewError(domain.ExitFS, "install replacement security descriptor is unavailable"), err)
+		return false, errors.Join(domain.NewError(domain.ExitFS, "install replacement security descriptor is unavailable"), err)
 	}
 	owner, _, err := descriptor.Owner()
 	if err != nil || !windowsReplacementSIDTrusted(owner, trusted) {
-		return errors.Join(domain.NewError(domain.ExitFS, "install replacement owner is not trusted"), err)
+		return false, errors.Join(domain.NewError(domain.ExitFS, "install replacement owner is not trusted"), err)
 	}
-	if directory {
-		control, _, err := descriptor.Control()
-		if err != nil || control&windows.SE_DACL_PROTECTED == 0 {
-			return errors.Join(domain.NewError(domain.ExitFS, "install replacement directory must have a protected DACL"), err)
-		}
+	control, _, err := descriptor.Control()
+	if err != nil {
+		return false, err
 	}
 	acl, _, err := descriptor.DACL()
 	if err != nil || acl == nil || acl.AceCount == 0 {
-		return errors.Join(domain.NewError(domain.ExitFS, "install replacement DACL is absent or permissive"), err)
+		return false, errors.Join(domain.NewError(domain.ExitFS, "install replacement DACL is absent or permissive"), err)
 	}
 	const (
 		fileDeleteChild     windows.ACCESS_MASK = 0x00000040
@@ -315,6 +442,15 @@ func validateWindowsReplacementDACL(handle windows.Handle, directory bool, trust
 	if directory {
 		unsafeRights |= fileDeleteChild | fileAddFile | fileAddSubdirectory
 	}
+	if authorityOnly {
+		unsafeRights = windows.WRITE_DAC | windows.WRITE_OWNER | windows.GENERIC_ALL | windows.MAXIMUM_ALLOWED
+	}
+	err = validateWindowsReplacementACEs(acl, unsafeRights, trusted)
+	runtime.KeepAlive(descriptor)
+	return control&windows.SE_DACL_PROTECTED != 0, err
+}
+
+func validateWindowsReplacementACEs(acl *windows.ACL, unsafeRights windows.ACCESS_MASK, trusted []*windows.SID) error {
 	for index := uint32(0); index < uint32(acl.AceCount); index++ {
 		var ace *windows.ACCESS_ALLOWED_ACE
 		if err := windows.GetAce(acl, index, &ace); err != nil || ace == nil {
@@ -333,10 +469,8 @@ func validateWindowsReplacementDACL(handle windows.Handle, directory bool, trust
 			return domain.NewError(domain.ExitFS, "install replacement DACL grants an untrusted namespace or file mutation right")
 		}
 	}
-	runtime.KeepAlive(descriptor)
 	return nil
 }
-
 func verifyWindowsPublishedDestination(file *os.File, directory, name string) error {
 	held, err := file.Stat()
 	if err != nil || !held.Mode().IsRegular() {

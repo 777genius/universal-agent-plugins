@@ -5,6 +5,7 @@ package fs
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -313,8 +314,8 @@ func TestPublishFileAtomicWindowsForceAbsentUsesExclusivePublication(t *testing.
 		t.Fatal(err)
 	}
 	defer windows.CloseHandle(parent)
-	replace, replacementTarget, err := windowsReplacementMode(parent, dir, "plugin.exe", true)
-	if err != nil || replace || replacementTarget != 0 {
+	replace, replacementTarget, ancestors, err := windowsReplacementMode(parent, dir, "plugin.exe", true)
+	if err != nil || replace || replacementTarget != 0 || len(ancestors) != 0 {
 		t.Fatalf("absent force destination must select exclusive publication: replace=%v target=%v err=%v", replace, replacementTarget, err)
 	}
 	// Model a newcomer after the absent decision and before the native commit.
@@ -354,21 +355,98 @@ func TestPublishFileAtomicWindowsForceReplacementRejectsUntrustedParentGrant(t *
 	}
 }
 
-func TestPublishFileAtomicWindowsForceReplacementRejectsUnprotectedParent(t *testing.T) {
-	dir := t.TempDir()
-	sid := windowsTestUserSID(t)
-	setWindowsTestDACL(t, dir, "D:(A;OICI;FA;;;"+sid+")(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)")
-	target := filepath.Join(dir, "plugin.exe")
-	if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
+func TestPublishFileAtomicWindowsForceReplacementInheritedAuthority(t *testing.T) {
+	for _, tc := range []struct {
+		name, ancestorGrant string
+		refuse              bool
+	}{
+		{name: "trusted-inheritance"},
+		{name: "ancestor-create-sibling", ancestorGrant: "0x00000002"},
+		{name: "ancestor-write-dacl", ancestorGrant: "0x00040000", refuse: true},
+		{name: "ancestor-write-owner", ancestorGrant: "0x00080000", refuse: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ancestor := t.TempDir()
+			sid := windowsTestUserSID(t)
+			sddl := "D:P(A;OICI;FA;;;" + sid + ")(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"
+			if tc.ancestorGrant != "" {
+				// Non-inheritable: the leaf remains closed, while this authority
+				// can later introduce new inheritable grants on the ancestor.
+				sddl += "(A;;" + tc.ancestorGrant + ";;;WD)"
+			}
+			setWindowsTestDACL(t, ancestor, sddl)
+			dir := filepath.Join(ancestor, "ordinary-inherited-child")
+			if err := os.Mkdir(dir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			target := filepath.Join(dir, "plugin.exe")
+			if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			descriptor := func(path string) *windows.SECURITY_DESCRIPTOR {
+				t.Helper()
+				d, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION|windows.DACL_SECURITY_INFORMATION)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return d
+			}
+			before := descriptor(dir)
+			control, _, err := before.Control()
+			if err != nil || control&windows.SE_DACL_PROTECTED != 0 {
+				t.Fatalf("fixture must inherit: %v", err)
+			}
+			ancestorBefore := descriptor(ancestor).String()
+			targetBefore := descriptor(target).String()
+			err = (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
+			want := "new"
+			if tc.refuse {
+				want = "old"
+				if err == nil || !strings.Contains(err.Error(), "untrusted namespace or file mutation right") {
+					t.Fatalf("unsafe inheritance authority accepted: %v", err)
+				}
+			} else if err != nil {
+				t.Fatalf("safe inherited replacement: %v", err)
+			}
+			body, readErr := os.ReadFile(target)
+			if readErr != nil || string(body) != want {
+				t.Fatalf("replacement bytes: %q %v", body, readErr)
+			}
+			if descriptor(dir).String() != before.String() || descriptor(ancestor).String() != ancestorBefore {
+				t.Fatal("publication changed directory DACL/protection")
+			}
+			if tc.refuse && descriptor(target).String() != targetBefore {
+				t.Fatal("refusal changed target DACL")
+			}
+		})
+	}
+}
+
+func TestPublishFileAtomicWindowsForceReplacementRejectsDisconnectedAncestry(t *testing.T) {
+	ancestor := t.TempDir()
+	protectWindowsPublicationDirectory(t, ancestor)
+	left, right := filepath.Join(ancestor, "left"), filepath.Join(ancestor, "right")
+	for _, path := range []string{left, right} {
+		if err := os.Mkdir(path, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	held, err := openWindowsPublicationParent(left)
+	if err != nil {
 		t.Fatal(err)
 	}
-	err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
-	if err == nil || !strings.Contains(err.Error(), "protected DACL") {
-		t.Fatalf("unprotected parent DACL was accepted: %v", err)
+	defer func() {
+		if err := windows.CloseHandle(held); err != nil {
+			t.Error(err)
+		}
+	}()
+	trusted, err := windowsReplacementTrustedSIDs()
+	if err != nil {
+		t.Fatal(err)
 	}
-	body, err := os.ReadFile(target)
-	if err != nil || string(body) != "old" {
-		t.Fatalf("unprotected parent refusal changed old bytes: %q %v", body, err)
+	retained, err := retainWindowsReplacementAncestry(held, right, trusted)
+	if err == nil || len(retained) != 0 {
+		t.Fatalf("disconnected ancestry accepted: handles=%v err=%v", retained, err)
 	}
 }
 
@@ -391,7 +469,7 @@ func TestPublishFileAtomicWindowsForceReplacementRejectsUntrustedTargetGrant(t *
 	}
 }
 
-func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingParentAuthority(t *testing.T) {
+func TestPublishFileAtomicWindowsForceReplacementPreexistingParentAuthorityBoundary(t *testing.T) {
 	dir := t.TempDir()
 	protectWindowsPublicationDirectory(t, dir)
 	target := filepath.Join(dir, "plugin.exe")
@@ -422,18 +500,26 @@ func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingParentAuthori
 			if closeErr := windows.CloseHandle(writer); closeErr != nil {
 				t.Fatal(closeErr)
 			}
-			if !errors.Is(err, windows.ERROR_SHARING_VIOLATION) && !errors.Is(err, windows.STATUS_SHARING_VIOLATION) {
-				t.Fatalf("pre-existing parent authority was not refused: %v", err)
+			want := "new"
+			if tc.name == "add-file" {
+				want = "old"
+				if !errors.Is(err, windows.ERROR_SHARING_VIOLATION) && !errors.Is(err, windows.STATUS_SHARING_VIOLATION) {
+					t.Fatalf("pre-existing data writer was not refused: %v", err)
+				}
+			} else if err != nil {
+				// WRITE_DAC and DELETE_CHILD are not data/share categories;
+				// current trusted-user authority is outside same-user isolation.
+				t.Fatalf("trusted metadata-only parent handle blocked publication: %v", err)
 			}
 			body, err := os.ReadFile(target)
-			if err != nil || string(body) != "old" {
-				t.Fatalf("pre-existing parent authority refusal changed old bytes: %q %v", body, err)
+			if err != nil || string(body) != want {
+				t.Fatalf("parent handle boundary bytes: %q %v", body, err)
 			}
 		})
 	}
 }
 
-func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingTargetACLHandle(t *testing.T) {
+func TestPublishFileAtomicWindowsForceReplacementAllowsTrustedPreexistingTargetACLHandle(t *testing.T) {
 	dir := t.TempDir()
 	protectWindowsPublicationDirectory(t, dir)
 	target := filepath.Join(dir, "plugin.exe")
@@ -454,12 +540,12 @@ func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingTargetACLHand
 	if closeErr := windows.CloseHandle(writer); closeErr != nil {
 		t.Fatal(closeErr)
 	}
-	if !errors.Is(err, windows.STATUS_SHARING_VIOLATION) {
-		t.Fatalf("pre-existing target WRITE_DAC handle was not refused: %v", err)
+	if err != nil {
+		t.Fatalf("trusted metadata-only target handle blocked publication: %v", err)
 	}
 	body, err := os.ReadFile(target)
-	if err != nil || string(body) != "old" {
-		t.Fatalf("pre-existing target WRITE_DAC refusal changed old bytes: %q %v", body, err)
+	if err != nil || string(body) != "new" {
+		t.Fatalf("trusted target ACL handle compatibility bytes: %q %v", body, err)
 	}
 }
 
@@ -515,5 +601,80 @@ func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingDeleteHandle(
 	body, err := os.ReadFile(target)
 	if err != nil || string(body) != "old" {
 		t.Fatalf("pre-existing DELETE handle refusal changed old bytes: %q %v", body, err)
+	}
+}
+
+func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingDataWriter(t *testing.T) {
+	for _, access := range []uint32{windows.FILE_WRITE_DATA} {
+		t.Run(fmt.Sprintf("access-%x", access), func(t *testing.T) {
+			dir := t.TempDir()
+			protectWindowsPublicationDirectory(t, dir)
+			target := filepath.Join(dir, "plugin.exe")
+			if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			name, err := syscall.UTF16PtrFromString(target)
+			if err != nil {
+				t.Fatal(err)
+			}
+			writer, err := windows.CreateFile(name, access|windows.FILE_READ_ATTRIBUTES,
+				windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+				nil, windows.OPEN_EXISTING, windows.FILE_ATTRIBUTE_NORMAL, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
+			if closeErr := windows.CloseHandle(writer); closeErr != nil {
+				t.Fatal(closeErr)
+			}
+			if !errors.Is(err, windows.STATUS_SHARING_VIOLATION) {
+				t.Fatalf("pre-existing DELETE-capable handle was not refused: %v", err)
+			}
+			body, err := os.ReadFile(target)
+			if err != nil || string(body) != "old" {
+				t.Fatalf("pre-existing DELETE handle refusal changed old bytes: %q %v", body, err)
+			}
+		})
+	}
+}
+
+func TestPublishFileAtomicWindowsLocalVolumeBoundary(t *testing.T) {
+	subdir, err := openWindowsPublicationParent(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := windows.CloseHandle(subdir); err != nil {
+			t.Error(err)
+		}
+	}()
+	if windowsReplacementLocalVolumeRoot(subdir) {
+		t.Fatal("subdirectory classified as volume root")
+	}
+	buffer := make([]uint16, 1024)
+	length, err := windows.GetFinalPathNameByHandle(subdir, &buffer[0], uint32(len(buffer)), 1)
+	if err != nil {
+		t.Skipf("local volume GUID unavailable: %v", err)
+	}
+	if length == 0 || length >= uint32(len(buffer)) {
+		t.Fatal("invalid final path length")
+	}
+	name := windows.UTF16ToString(buffer[:length])
+	end := strings.Index(name, `}\`)
+	if !strings.HasPrefix(name, `\\?\Volume{`) || end < 0 {
+		t.Fatalf("not a local volume path: %q", name)
+	}
+	// Open the actual volume GUID root, never change its ACL or contents.
+	root, err := openWindowsPublicationParent(name[:end+2])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := windows.CloseHandle(root); err != nil {
+			t.Error(err)
+		}
+	}()
+	if !windowsReplacementLocalVolumeRoot(root) {
+		t.Fatal("actual local volume root was not recognized")
 	}
 }
