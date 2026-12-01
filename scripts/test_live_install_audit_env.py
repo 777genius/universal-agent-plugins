@@ -366,6 +366,45 @@ class IsolatedClientEnvironmentTest(
             self.assertEqual(audit.native_identity_residuals(
                 [root], "removed-skill", list(audit.snapshot([root])), "kimi"), [])
 
+    def test_native_residual_scan_preserves_linked_root_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.mkdir()
+            (root / "removed-skill").write_bytes(b"native residue")
+            # Model the root observed as a link before it is restored to a
+            # directory. This does not require Windows symlink privileges.
+            with patch.object(Path, "lstat", return_value=SimpleNamespace(
+                    st_mode=audit.stat.S_IFLNK)):
+                observed = audit.snapshot([root])
+            self.assertEqual(observed, {"root-kind:.kimi-code": "symlink"})
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+
+    def test_native_residual_scan_rejects_root_changed_after_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.mkdir()
+            observed = audit.snapshot([root])
+            self.assertEqual(observed, {})
+            root.rmdir()
+            root.write_bytes(b"unexpected replacement")
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+            with patch.object(Path, "lstat", side_effect=PermissionError("denied")):
+                self.assertEqual(audit.native_identity_residuals(
+                    [root], "removed-skill", list(observed), "kimi"),
+                    [".kimi-code: unreadable-root"])
+            root.unlink()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"), [])
+            root.mkdir()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"), [])
+
     def test_gemini_repeat_snapshot_tracks_ordinary_empty_directory_deltas(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:

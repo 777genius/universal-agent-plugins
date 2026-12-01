@@ -596,7 +596,7 @@ def snapshot(root, *, include_directories=False, failure_facts=None, file_limit=
             found[f"root-kind:{target_root.name}"] = "unreadable"
             continue
         if stat.S_ISLNK(root_info.st_mode):
-            found[f"{target_root.name}/.native-root"] = "symlink"
+            found[f"root-kind:{target_root.name}"] = "symlink"
             continue
         if not stat.S_ISDIR(root_info.st_mode):
             # A native root replaced by a file cannot prove an empty inventory.
@@ -1597,8 +1597,16 @@ def native_identity_residuals(native_roots, identity, observed_paths, target,
         # negative evidence if pathname access recovers before this scan.
         if f"root-kind:{root.name}" in observed_paths:
             leftover.append(root.name + ": unreadable-root")
-        if root.is_symlink():
-            leftover.append(root.name + ": symlink")
+        try:
+            root_mode = root.lstat().st_mode
+        except FileNotFoundError:
+            root_mode = None
+        except OSError:
+            leftover.append(root.name + ": unreadable-root")
+            continue
+        if root_mode is not None and not stat.S_ISDIR(root_mode):
+            leftover.append(root.name + (": symlink" if stat.S_ISLNK(root_mode)
+                                         else ": unreadable-root"))
             continue
         for observed in observed_paths:
             if not observed.startswith(prefix):
