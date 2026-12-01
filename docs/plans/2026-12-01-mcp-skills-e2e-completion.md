@@ -231,3 +231,63 @@ boundaries; clarified inconclusive-root wording and the ordinary-snapshot input
 contract; made line estimates defect-driven rather than an implementation quota;
 allowed a substantiated existing-defense conclusion instead of requiring
 unnecessary production code; and kept verification scoped to applicable gates.
+
+## 12. Scoped CI correction from observed Pi qualification failure
+
+The six genuine Pi jobs in
+[run 46701118833](https://github.com/777genius/universal-agent-plugins/actions/runs/46701118833)
+passed on source `6e37979069a4a32b5f45c8eb86e9b48d9572869b`. The original
+nine report archives were inspected: three Pi 1.4.0 component reports and six
+version/OS trust reports. Their successful result does not excuse an unrelated
+required same-head gate.
+
+Authoring native run
+[46701007100](https://github.com/777genius/universal-agent-plugins/actions/runs/46701007100),
+Windows amd64 job 142856434697, placed its primary fixture on ReFS. The authoring
+contract requires fixed NTFS and a distinct second fixed NTFS filesystem. Keep
+that contract and its mandatory test inventory unchanged.
+
+The bounded correction belongs to the existing workflow and its owned-volume
+helper only:
+
+1. Select a fresh disposable primary fixture under the runner's existing
+   LocalApplicationData parent. Verify the parent and resolve its actual volume
+   through an inert file in the owned fixture; require exactly one fixed NTFS
+   volume with a usable GUID identity. Never substitute a lexical drive-letter
+   guess if this fails.
+2. Reuse the existing fresh 256 MiB VHD fixture on both hosted Windows
+   architectures. Preserve the image ownership journal, exact image-to-disk
+   mapping, RAW/size/system exclusions and repeated identity checks. Its NTFS
+   volume must differ from both the system and primary fixture volumes.
+3. Keep tests, profiles, temporary files, caches, binaries and primary evidence
+   on the qualified root. Keep that evidence outside the VHD so always-run
+   detachment and removal preserve both evidence groups.
+4. Preserve source SHA, native Go architecture, offline execution, exact test
+   inventory, timeout and structured-result gates. Setup shell process
+   architecture is not a new product or native-Go requirement.
+5. Require ordinary hosted execution and owned-image cleanup on both Windows
+   architectures. Static YAML/Bash checks and independent review cannot prove
+   native PowerShell/storage behavior. Do not describe prior Pi reports as
+   execution of the new fixture commit.
+
+Two independent static reviews confirmed the scope and requested explicit
+singleton/GUID proof for the primary volume; one also identified the avoidable
+shell-architecture constraint. These corrections are included before push.
+
+## 13. Windows production decision remains unresolved
+
+The static review of the existing Windows publication adapter did not establish
+a compatible small correction for the unresolved authority-history guarantee.
+Current access-control snapshots alone are not evidence about the full history
+of already granted access. Additional snapshots cannot be presented as proof
+that this gap has closed.
+
+Do not turn that finding into an exploit fixture, relax qualification, close the
+issue from a test-only PR, or silently disable compatible replacement behavior.
+Restricting existing-target replacement or moving publication into a newly
+controlled namespace would change the public contract or architecture and needs
+a concrete owner decision after the independent work above is complete.
+Preserve the current distinction between precommit refusal and committed
+publication errors, original destination bytes, owned staging cleanup and
+supported readers. No production fix or complete Windows qualification is
+claimed by this plan update.
