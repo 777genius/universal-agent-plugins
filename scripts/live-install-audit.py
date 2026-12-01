@@ -6199,7 +6199,7 @@ def main():
                                  **({"pi_skills": pi_mode} if pi_mode is not None else {}),
                                  **({"pi_registration": True} if pi_registration else {}),
                                  **({"client_version": report.get("client_version")}
-                                    if (args.target, args.kind) in (("gemini", "skill"), ("kimi", "skill"))
+                                    if (args.target, args.kind) in (("gemini", "skill"), ("kimi", "skill"), ("cline", "skill"))
                                     or args.target in ("opencode", "qoder") or pi_mode is not None or pi_registration or grok_pretrusted
                                     or ((args.target, args.kind) == ("windsurf", "plugin")
                                         and isinstance(item, str) and item in WINDSURF_GLOBAL_AUDIT["CASES"]) else {}),

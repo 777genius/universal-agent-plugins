@@ -1,5 +1,7 @@
 """Bounded Cline CA bootstrap custody; no vendor process or model execution."""
 import hashlib
+import io
+import json
 import os
 from pathlib import Path
 from runpy import run_path
@@ -120,6 +122,38 @@ class ClineCertificateCustodyTests(unittest.TestCase):
 
 
 class ClineCertificateCompositionTests(unittest.TestCase):
+    def test_main_passes_real_version_evidence_to_selected_cline_skill_case(self):
+        from live_install_audit_env_support import load_audit
+        audit=load_audit()
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve(); scratch=root/'scratch'; scratch.mkdir()
+            cli=root/'inert-uap'; cli.write_text('never executed')
+            native=str(root/'inert-cline'); reports=root/'reports'; output=io.StringIO()
+            expected={'status':'reported','value':'3.0.74','exit_code':0}
+            def version_command(argv, env, cwd, timeout=105, **kwargs):
+                self.assertTrue(Path(env['HOME']).is_relative_to(scratch))
+                self.assertTrue(Path(cwd).is_relative_to(scratch))
+                self.assertEqual(argv, [native,'--version'] if argv[0]==native else [str(cli),'version'])
+                return {'exit_code':0,'timeout':False,'stdout_tail':'3.0.74\n' if argv[0]==native else 'agentplugins 0.1.115\n','stderr_tail':''}
+            argv=['live-install-audit.py','--cli',str(cli),'--target','cline','--kind','skill','--limit','1','--report-dir',str(reports)]
+            with (patch.object(audit.sys,'argv',argv), patch.object(audit.sys,'stdout',output),
+                  patch.dict(audit.os.environ,{'AUDIT_VENDOR_OUTCOME':'success'}),
+                  patch.dict(audit.AGENT_BINARIES,{'cline':native},clear=True),
+                  patch.object(audit,'published_audit_temp_parent',return_value=scratch),
+                  patch.object(audit,'call',side_effect=version_command) as command,
+                  patch.object(audit,'do_case',return_value={'status':'incomplete-native-proof'}) as case):
+                # This checks routing/version plumbing only; it cannot qualify
+                # native lifecycle proof from a mocked case result.
+                self.assertEqual(audit.main(),1)
+            self.assertEqual(command.call_count,2)
+            case.assert_called_once()
+            self.assertEqual(case.call_args.args[1:3],('cline','skill'))
+            self.assertEqual(case.call_args.args[3],json.loads(audit.FIXTURES.read_text())['skills'][0])
+            self.assertEqual(case.call_args.kwargs.get('client_version'),expected)
+            report=json.loads((reports/'cline-skill.json').read_text())
+            self.assertEqual(report['client_version'],expected)
+            self.assertEqual(report['passed'],0)
+
     def test_real_case_gate_retains_raw_ca_and_every_old_removal_condition(self):
         from live_install_audit_env_support import load_audit
         for mutation in (None, 'old-counterfactual', 'post-list', 'registration', 'skill-leftover', 'lock', 'extra-residual'):
