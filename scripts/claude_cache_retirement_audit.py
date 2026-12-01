@@ -137,7 +137,8 @@ def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authori
 
 def verify_tree(fd, observed, *, deadline, deadline_message='Windsurf custody frame deadline'):
     """Recheck the complete namespace and held metadata without re-reading file bytes."""
-    require(type(observed) is dict and 0 < len(observed) <= MAX_FILES, deadline_message)
+    require(type(observed) is dict and 0 < len(observed) <= MAX_FILES,
+            'Windsurf custody snapshot is invalid')
 
     def budget():
         require(time.monotonic() < deadline, deadline_message)
@@ -148,7 +149,7 @@ def verify_tree(fd, observed, *, deadline, deadline_message='Windsurf custody fr
             for entry in entries:
                 budget()
                 found.append(entry.name)
-                require(len(found) <= MAX_FILES, deadline_message)
+                require(len(found) <= MAX_FILES, 'Windsurf custody directory exceeds entry bound')
         return sorted(found)
 
     def directory_facts(info):
@@ -161,16 +162,19 @@ def verify_tree(fd, observed, *, deadline, deadline_message='Windsurf custody fr
 
     children = {'': []}
     for relative, row in observed.items():
-        require(type(relative) is str and type(row) is tuple and bool(row), deadline_message)
+        require(type(relative) is str and type(row) is tuple and bool(row),
+                'Windsurf custody snapshot is invalid')
         if not relative:
-            require(row[0] == 'dir', deadline_message)
+            require(row[0] == 'dir', 'Windsurf custody root is not a directory')
             continue
         parts = relative.split('/')
-        require(all(part not in ('', '.', '..') for part in parts), deadline_message)
+        require(all(part not in ('', '.', '..') for part in parts),
+                'Windsurf custody snapshot has a noncanonical path')
         parent = '/'.join(parts[:-1])
         children.setdefault(parent, []).append(parts[-1])
     for parent, values in children.items():
-        require(parent == '' or (parent in observed and observed[parent][0] == 'dir'), deadline_message)
+        require(parent == '' or (parent in observed and observed[parent][0] == 'dir'),
+                'Windsurf custody snapshot has a non-directory parent')
         values.sort()
 
     seen, files, total = set(), 0, 0
@@ -178,21 +182,25 @@ def verify_tree(fd, observed, *, deadline, deadline_message='Windsurf custody fr
     def visit(directory, relative, depth):
         nonlocal files, total
         budget()
-        require(depth <= MAX_DEPTH, deadline_message)
+        require(depth <= MAX_DEPTH, 'Windsurf custody tree exceeds depth bound')
         row = observed.get(relative)
         require(type(row) is tuple and row[0] == 'dir'
-                and directory_facts(os.fstat(directory)) == row[1:], deadline_message)
+                and directory_facts(os.fstat(directory)) == row[1:],
+                'Windsurf custody directory changed after hashing')
         metadata(directory)
         expected = children.get(relative, [])
-        require(names(directory) == expected, 'Windsurf custody directory entries changed after hashing')
+        require(names(directory) == expected,
+                'Windsurf custody directory entries changed after hashing')
         for name in expected:
             budget()
             child = relative + '/' + name if relative else name
             child_row = observed.get(child)
-            require(type(child_row) is tuple and child_row[0] in ('dir', 'file'), deadline_message)
+            require(type(child_row) is tuple and child_row[0] in ('dir', 'file'),
+                    'Windsurf custody child is missing from the captured tree')
             before = os.stat(name, dir_fd=directory, follow_symlinks=False)
             if child_row[0] == 'dir':
-                require(directory_facts(before) == child_row[1:], 'Windsurf custody directory changed after hashing')
+                require(directory_facts(before) == child_row[1:],
+                        'Windsurf custody directory changed after hashing')
                 flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_DIRECTORY | getattr(os, 'O_CLOEXEC', 0)
                 child_fd = os.open(name, flags, dir_fd=directory)
                 try:
@@ -219,16 +227,16 @@ def verify_tree(fd, observed, *, deadline, deadline_message='Windsurf custody fr
                 require(file_facts(after) == child_row[1:-1],
                         'Windsurf custody file changed during verification')
             seen.add(child)
-        require(names(directory) == expected, 'Windsurf custody directory entries changed during verification')
+        require(names(directory) == expected,
+                'Windsurf custody directory entries changed during verification')
         metadata(directory)
         require(directory_facts(os.fstat(directory)) == row[1:],
                 'Windsurf custody directory changed during verification')
         budget()
 
     visit(fd, '', 0)
-    require(seen == set(observed) - {''}, deadline_message)
+    require(seen == set(observed) - {''}, 'Windsurf custody namespace differs from captured tree')
     return True
-
 
 def content(snapshot):
     return {path: (row[0], bool(row[1] & 0o111), row[5], row[-1]) if row[0] == 'file'

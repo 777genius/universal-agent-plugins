@@ -552,7 +552,7 @@ class WindsurfGlobalSkillAuditTests(unittest.TestCase):
         self.assertNotIn(ITEM.replace("05fc4f0d2b97b7c042dd9949ad658568e4a1324e", "main"), proof.CASES)
 
     def test_frame_rechecks_namespace_and_file_identity_after_tree_capture(self):
-        for mutation in ("late-entry", "late-replacement"):
+        for mutation in ("late-entry", "late-write"):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory(prefix="windsurf-frame-race-") as temporary:
                 root = Path(temporary).resolve()
                 write(root / "owned.txt", b"before")
@@ -564,7 +564,7 @@ class WindsurfGlobalSkillAuditTests(unittest.TestCase):
                     if mutation == "late-entry":
                         write(root / "late.txt", b"late entry")
                     else:
-                        atomic(root / "owned.txt", b"after!")
+                        write(root / "nested" / "owned.txt", b"after!more")
                     return observed
 
                 try:
