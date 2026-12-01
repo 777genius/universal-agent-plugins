@@ -4365,7 +4365,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     if installed or windsurf_owned:
         gemini_repeat_phases = target == "gemini" and kind == "skill"
         capture_repeat_phases = codex_runtime is not None or gemini_repeat_phases
-        before_repeat_native = snapshot(native_roots, include_directories=gemini_runtime is not None)
+        before_repeat_native = snapshot(native_roots, include_directories=gemini_runtime is not None or copilot_raw_add_case)
         before_repeat_runtime = (codex_runtime.temporary_git_state()
                                  if codex_runtime is not None else None)
         repeat_project_snapshot = scoped_snapshot if copilot_raw_add_case else snapshot
@@ -4398,7 +4398,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                 and cursor_after_repeat_add == cursor_skill_tree_before)
         kimi_log_after = (kimi_repeat_log_capture(home, project, case_root,
                             kimi_repeat_log_facts["captures"]["after-add"]) if kimi_log_case else None)
-        after_repeat_add = (snapshot(native_roots, include_directories=gemini_runtime is not None)
+        after_repeat_add = (snapshot(native_roots, include_directories=gemini_runtime is not None or copilot_raw_add_case)
                             if capture_repeat_phases else None)
         if gemini_runtime is not None:
             gemini_runtime.checkpoint("after-public-repeat-add", after_repeat_add,
@@ -4414,7 +4414,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             cursor_after_repeat_list = cursor_skill_tree_snapshot()
             cursor_repeat_project_unchanged = (cursor_repeat_project_unchanged
                 and cursor_after_repeat_list == cursor_skill_tree_before)
-        after_repeat_list = (snapshot(native_roots, include_directories=gemini_runtime is not None)
+        after_repeat_list = (snapshot(native_roots, include_directories=gemini_runtime is not None or copilot_raw_add_case)
                              if capture_repeat_phases else None)
         if gemini_runtime is not None:
             gemini_runtime.checkpoint("after-public-repeat-list", after_repeat_list,
@@ -4453,7 +4453,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             codex_runtime.checkpoint("repeat-installed", True)
             codex_repeat_ready = CODEX_RUNTIME_AUDIT["public_skill_ready"](
                 repeat_add_json, repeat_matches, identity)
-        after_repeat_native = snapshot(native_roots, include_directories=gemini_runtime is not None)
+        after_repeat_native = snapshot(native_roots, include_directories=gemini_runtime is not None or copilot_raw_add_case)
         kimi_log_listed = (kimi_repeat_log_capture(home, project, case_root,
                             kimi_repeat_log_facts["captures"]["post-list"]) if kimi_log_case else None)
         gemini_repeat_valid = (gemini_runtime.finish(after_repeat_native)

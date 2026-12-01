@@ -133,29 +133,34 @@ class IsolatedClientEnvironmentTest(
             logs = home / ".copilot" / "logs"
             logs.mkdir(parents=True, mode=0o700)
             roots = [home / ".copilot", home / ".config" / "copilot"]
-            before = audit.snapshot(roots)
+            before = audit.snapshot(roots, include_directories=True)
             first = logs / "process-123-456.log"
             second = logs / "process-789-101.log"
             first.write_bytes(b"")
-            after = audit.snapshot(roots)
+            after = audit.snapshot(roots, include_directories=True)
             self.assertTrue(audit.copilot_skill_repeat_log_only(before, after, home, case))
             second.write_bytes(b"")
             self.assertTrue(audit.copilot_skill_repeat_log_only(
-                before, audit.snapshot(roots), home, case))
+                before, audit.snapshot(roots, include_directories=True), home, case))
             (logs / "process-222-333.log").write_bytes(b"")
             self.assertFalse(audit.copilot_skill_repeat_log_only(
-                before, audit.snapshot(roots), home, case))
+                before, audit.snapshot(roots, include_directories=True), home, case))
             (logs / "process-222-333.log").unlink()
+            nested = logs / "unexpected-directory"
+            nested.mkdir()
+            self.assertFalse(audit.copilot_skill_repeat_log_only(
+                before, audit.snapshot(roots, include_directories=True), home, case))
+            nested.rmdir()
             first.write_bytes(b"changed")
             self.assertFalse(audit.copilot_skill_repeat_log_only(
-                before, audit.snapshot(roots), home, case))
+                before, audit.snapshot(roots, include_directories=True), home, case))
             first.write_bytes(b"")
             second.unlink()
             first.unlink()
             link = logs / "process-123-456.log"
             link.symlink_to(case)
             self.assertFalse(audit.copilot_skill_repeat_log_only(
-                before, audit.snapshot(roots), home, case))
+                before, audit.snapshot(roots, include_directories=True), home, case))
 
     def test_marketing_current_vscode_boundary_preserves_authenticated_managed_user_grants(self):
         runner = run_path(str(Path(__file__).resolve().parent /

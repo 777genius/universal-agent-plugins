@@ -99,9 +99,10 @@ class WindowsOwnedFileCaptureContracts(unittest.TestCase):
             foreign = logs / "foreign.log"
             foreign.write_bytes(b"unchanged")
             roots = [home / ".copilot"]
-            before = audit.snapshot(roots)
+            before = audit.snapshot(roots, include_directories=True)
             def admits():
-                return audit.copilot_skill_repeat_log_only(before, audit.snapshot(roots), home, case)
+                return audit.copilot_skill_repeat_log_only(
+                    before, audit.snapshot(roots, include_directories=True), home, case)
             first, second, third = [logs / f"process-{index}-456.log" for index in (123, 789, 222)]
             first.write_bytes(b"")
             self.assertIn(r".copilot/logs\process-123-456.log", audit.snapshot(roots))
@@ -111,6 +112,10 @@ class WindowsOwnedFileCaptureContracts(unittest.TestCase):
             third.write_bytes(b"")
             self.assertFalse(admits())
             third.unlink()
+            nested = logs / "unexpected-directory"
+            nested.mkdir()
+            self.assertFalse(admits())
+            nested.rmdir()
             first.write_bytes(b"changed")
             self.assertFalse(admits())
             first.write_bytes(b"")
