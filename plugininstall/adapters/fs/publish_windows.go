@@ -15,6 +15,38 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+// This is the native WDK FILE_RENAME_INFORMATION_EX layout passed to
+// NtSetInformationFile. RootDirectory is a pointer-sized HANDLE; 64-bit
+// alignment inserts padding before it, while 32-bit Windows does not.
+type fileRenameInformation struct {
+	flags          uint32
+	rootDirectory  windows.Handle
+	fileNameLength uint32
+	fileName       [1]uint16
+}
+
+const (
+	fileRenameRootDirectoryOffset = (unsafe.Sizeof(uint32(0)) + unsafe.Alignof(windows.Handle(0)) - 1) &
+		^(unsafe.Alignof(windows.Handle(0)) - 1)
+	fileRenameFileNameLengthOffset = fileRenameRootDirectoryOffset + unsafe.Sizeof(windows.Handle(0))
+	fileRenameFileNameOffset       = fileRenameFileNameLengthOffset + unsafe.Sizeof(uint32(0))
+	fileRenameInformationSize     = (fileRenameFileNameOffset + unsafe.Sizeof(uint16(0)) +
+		unsafe.Alignof(fileRenameInformation{}) - 1) &^ (unsafe.Alignof(fileRenameInformation{}) - 1)
+)
+
+// Compile-time assertions protect both native HANDLE layouts. The Windows/386
+// cross-build evaluates the 32-bit offsets; native Windows builds evaluate 64-bit.
+var (
+	_ [unsafe.Offsetof(fileRenameInformation{}.rootDirectory) - fileRenameRootDirectoryOffset]byte
+	_ [fileRenameRootDirectoryOffset - unsafe.Offsetof(fileRenameInformation{}.rootDirectory)]byte
+	_ [unsafe.Offsetof(fileRenameInformation{}.fileNameLength) - fileRenameFileNameLengthOffset]byte
+	_ [fileRenameFileNameLengthOffset - unsafe.Offsetof(fileRenameInformation{}.fileNameLength)]byte
+	_ [unsafe.Offsetof(fileRenameInformation{}.fileName) - fileRenameFileNameOffset]byte
+	_ [fileRenameFileNameOffset - unsafe.Offsetof(fileRenameInformation{}.fileName)]byte
+	_ [unsafe.Sizeof(fileRenameInformation{}) - fileRenameInformationSize]byte
+	_ [fileRenameInformationSize - unsafe.Sizeof(fileRenameInformation{})]byte
+)
+
 func createStagedFile(dir string) (*stagedFile, error) {
 	canonical, err := filepath.EvalSymlinks(dir)
 	if err != nil {
@@ -505,8 +537,7 @@ func renameStagedHandle(file *os.File, parent windows.Handle, name string, repla
 	if replace {
 		info.flags = windows.FILE_RENAME_REPLACE_IF_EXISTS | windows.FILE_RENAME_POSIX_SEMANTICS
 	}
-	info.reserved = 0
-	info.rootDirectory = uint64(parent)
+	info.rootDirectory = parent
 	info.fileNameLength = nameBytes
 	copy(unsafe.Slice((*uint16)(unsafe.Pointer(&info.fileName[0])), len(encoded)), encoded)
 	var status windows.IO_STATUS_BLOCK
