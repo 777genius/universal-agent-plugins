@@ -15,6 +15,56 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+func windowsTestUserSID(t *testing.T) string {
+	t.Helper()
+	user, err := windows.GetCurrentProcessToken().GetTokenUser()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return user.User.Sid.String()
+}
+
+func setWindowsTestDACL(t *testing.T, path, sddl string) {
+	t.Helper()
+	descriptor, err := windows.SecurityDescriptorFromString(sddl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	acl, _, err := descriptor.DACL()
+	if err != nil || acl == nil {
+		t.Fatalf("test DACL unavailable: %v", err)
+	}
+	control, _, err := descriptor.Control()
+	if err != nil {
+		t.Fatal(err)
+	}
+	flags := windows.DACL_SECURITY_INFORMATION
+	if control&windows.SE_DACL_PROTECTED != 0 {
+		flags |= windows.PROTECTED_DACL_SECURITY_INFORMATION
+	} else {
+		flags |= windows.UNPROTECTED_DACL_SECURITY_INFORMATION
+	}
+	if err := windows.SetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, flags, nil, nil, acl, nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func protectWindowsPublicationDirectory(t *testing.T, path string) {
+	t.Helper()
+	sid := windowsTestUserSID(t)
+	setWindowsTestDACL(t, path, "D:P(A;OICI;FA;;;"+sid+")(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)")
+}
+
+func openWindowsPublicationParent(dir string) (windows.Handle, error) {
+	name, err := publicationPathUTF16(dir)
+	if err != nil {
+		return 0, err
+	}
+	const access = windows.FILE_LIST_DIRECTORY | windows.FILE_TRAVERSE | windows.FILE_READ_ATTRIBUTES | windows.READ_CONTROL | windows.SYNCHRONIZE
+	return windows.CreateFile(name, access, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE,
+		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+}
+
 func openWindowsDeleteParent(dir string) (windows.Handle, error) {
 	name, err := publicationPathUTF16(dir)
 	if err != nil {
@@ -95,6 +145,7 @@ func TestPublishFileAtomicWindowsParentHandleRejectsIncompatibleDirectoryOpens(t
 
 func TestPublishFileAtomicWindowsSharingFailureKeepsOld(t *testing.T) {
 	dir := t.TempDir()
+	protectWindowsPublicationDirectory(t, dir)
 	target := filepath.Join(dir, "plugin.exe")
 	if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
 		t.Fatal(err)
@@ -162,6 +213,7 @@ func TestPublishFileAtomicWindowsStageHandleRetainsCustody(t *testing.T) {
 
 func TestPublishFileAtomicWindowsSingleCharacterDestination(t *testing.T) {
 	dir := t.TempDir()
+	protectWindowsPublicationDirectory(t, dir)
 	for _, tc := range []struct {
 		body    string
 		replace bool
@@ -247,16 +299,6 @@ func TestPublishFileAtomicWindowsCommittedDestinationUsesHeldParent(t *testing.T
 func TestPublishFileAtomicWindowsForceAbsentUsesExclusivePublication(t *testing.T) {
 	dir := t.TempDir()
 	target := filepath.Join(dir, "plugin.exe")
-	replace, err := windowsReplacementMode(target, true)
-	if err != nil || replace {
-		t.Fatalf("absent force destination must select exclusive publication: %v %v", replace, err)
-	}
-	// Model a newcomer between the absent check and the native rename.
-	// Create it before acquiring the parent handle so the test does not
-	// depend on whether this filesystem permits sibling writes during custody.
-	if err := os.WriteFile(target, []byte("newcomer"), 0o600); err != nil {
-		t.Fatal(err)
-	}
 	stage, err := createStagedFile(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -266,10 +308,23 @@ func TestPublishFileAtomicWindowsForceAbsentUsesExclusivePublication(t *testing.
 			t.Error(err)
 		}
 	}()
+	parent, err := openWindowsPublicationParent(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer windows.CloseHandle(parent)
+	replace, replacementTarget, err := windowsReplacementMode(parent, dir, "plugin.exe", true)
+	if err != nil || replace || replacementTarget != 0 {
+		t.Fatalf("absent force destination must select exclusive publication: replace=%v target=%v err=%v", replace, replacementTarget, err)
+	}
+	// Model a newcomer after the absent decision and before the native commit.
+	if err := os.WriteFile(target, []byte("newcomer"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	if err := writeStagedFile(stage.file, strings.NewReader("payload"), 7, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := stage.publish("plugin.exe", replace); !errors.Is(err, windows.STATUS_OBJECT_NAME_COLLISION) {
+	if err := renameStagedHandle(stage.file, parent, "plugin.exe", replace); !errors.Is(err, windows.STATUS_OBJECT_NAME_COLLISION) {
 		t.Fatalf("exclusive publication must refuse the newcomer: %v", err)
 	}
 	if stage.committed {
@@ -278,5 +333,90 @@ func TestPublishFileAtomicWindowsForceAbsentUsesExclusivePublication(t *testing.
 	body, err := os.ReadFile(target)
 	if err != nil || string(body) != "newcomer" {
 		t.Fatalf("newcomer changed: %q %v", body, err)
+	}
+}
+
+func TestPublishFileAtomicWindowsForceReplacementRejectsUntrustedParentGrant(t *testing.T) {
+	dir := t.TempDir()
+	sid := windowsTestUserSID(t)
+	setWindowsTestDACL(t, dir, "D:P(A;OICI;FA;;;"+sid+")(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x00000046;;;WD)")
+	target := filepath.Join(dir, "plugin.exe")
+	if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
+	if err == nil || !strings.Contains(err.Error(), "untrusted namespace or file mutation right") {
+		t.Fatalf("untrusted parent namespace grant was accepted: %v", err)
+	}
+	body, err := os.ReadFile(target)
+	if err != nil || string(body) != "old" {
+		t.Fatalf("untrusted parent refusal changed old bytes: %q %v", body, err)
+	}
+}
+
+func TestPublishFileAtomicWindowsForceReplacementRejectsUnprotectedParent(t *testing.T) {
+	dir := t.TempDir()
+	sid := windowsTestUserSID(t)
+	setWindowsTestDACL(t, dir, "D:(A;OICI;FA;;;"+sid+")(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)")
+	target := filepath.Join(dir, "plugin.exe")
+	if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
+	if err == nil || !strings.Contains(err.Error(), "protected DACL") {
+		t.Fatalf("unprotected parent DACL was accepted: %v", err)
+	}
+	body, err := os.ReadFile(target)
+	if err != nil || string(body) != "old" {
+		t.Fatalf("unprotected parent refusal changed old bytes: %q %v", body, err)
+	}
+}
+
+func TestPublishFileAtomicWindowsForceReplacementRejectsUntrustedTargetGrant(t *testing.T) {
+	dir := t.TempDir()
+	protectWindowsPublicationDirectory(t, dir)
+	target := filepath.Join(dir, "plugin.exe")
+	if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	sid := windowsTestUserSID(t)
+	setWindowsTestDACL(t, target, "D:P(A;;FA;;;"+sid+")(A;;FA;;;SY)(A;;FA;;;BA)(A;;0x00010002;;;WD)")
+	err := (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
+	if err == nil || !strings.Contains(err.Error(), "untrusted namespace or file mutation right") {
+		t.Fatalf("untrusted target grant was accepted: %v", err)
+	}
+	body, err := os.ReadFile(target)
+	if err != nil || string(body) != "old" {
+		t.Fatalf("untrusted target refusal changed old bytes: %q %v", body, err)
+	}
+}
+
+func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingDeleteHandle(t *testing.T) {
+	dir := t.TempDir()
+	protectWindowsPublicationDirectory(t, dir)
+	target := filepath.Join(dir, "plugin.exe")
+	if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	name, err := syscall.UTF16PtrFromString(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writer, err := syscall.CreateFile(name, syscall.DELETE|syscall.FILE_READ_ATTRIBUTES,
+		syscall.FILE_SHARE_READ|syscall.FILE_SHARE_WRITE|syscall.FILE_SHARE_DELETE,
+		nil, syscall.OPEN_EXISTING, syscall.FILE_ATTRIBUTE_NORMAL, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
+	if closeErr := syscall.CloseHandle(writer); closeErr != nil {
+		t.Fatal(closeErr)
+	}
+	if !errors.Is(err, windows.STATUS_SHARING_VIOLATION) {
+		t.Fatalf("pre-existing DELETE-capable handle was not refused: %v", err)
+	}
+	body, err := os.ReadFile(target)
+	if err != nil || string(body) != "old" {
+		t.Fatalf("pre-existing DELETE handle refusal changed old bytes: %q %v", body, err)
 	}
 }
