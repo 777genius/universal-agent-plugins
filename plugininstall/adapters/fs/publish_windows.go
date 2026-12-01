@@ -32,7 +32,10 @@ func createStagedFile(dir string) (*stagedFile, error) {
 	}
 	// Do not share delete access to the parent while publication is active.
 	const directoryAccess = 0x0002 | 0x0080 | 0x00100000 // FILE_ADD_FILE | FILE_READ_ATTRIBUTES | SYNCHRONIZE
-	parent, err := windows.CreateFile(parentName, directoryAccess, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE,
+	// The held parent is the publication namespace lock. Share reads only: a second
+	// process must not open the directory for FILE_ADD_FILE/FILE_DELETE_CHILD
+	// between destination preflight and the handle-relative rename.
+	parent, err := windows.CreateFile(parentName, directoryAccess, windows.FILE_SHARE_READ,
 		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
 	if err != nil {
 		return nil, domain.NewError(domain.ExitFS, "open install directory: "+err.Error())
