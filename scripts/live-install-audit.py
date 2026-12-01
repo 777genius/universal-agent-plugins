@@ -1593,6 +1593,10 @@ def native_identity_residuals(native_roots, identity, observed_paths, target,
 
     for root in native_roots:
         prefix = root.name + "/"
+        # A failed root snapshot has no child inventory. Do not lose that
+        # negative evidence if pathname access recovers before this scan.
+        if f"root-kind:{root.name}" in observed_paths:
+            leftover.append(root.name + ": unreadable-root")
         if root.is_symlink():
             leftover.append(root.name + ": symlink")
             continue

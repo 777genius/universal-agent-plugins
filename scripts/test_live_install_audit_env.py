@@ -320,6 +320,28 @@ class IsolatedClientEnvironmentTest(
                 with self.assertRaisesRegex(AssertionError, "protected scope snapshot unreadable"):
                     audit.scoped_snapshot([root])
 
+    def test_native_residual_scan_preserves_unreadable_root_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.mkdir()
+            (root / "removed-skill").write_bytes(b"native residue")
+            with patch.object(Path, "lstat", side_effect=PermissionError("denied")):
+                observed = audit.snapshot([root])
+            self.assertEqual(observed, {"root-kind:.kimi-code": "unreadable"})
+            # Later pathname access succeeds, but the earlier root inventory
+            # is still incomplete; it cannot prove native removal.
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(audit.snapshot([root])), "kimi"),
+                [".kimi-code/removed-skill"])
+            (root / "removed-skill").unlink()
+            root.rmdir()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(audit.snapshot([root])), "kimi"), [])
+
     def test_gemini_repeat_snapshot_tracks_ordinary_empty_directory_deltas(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:
