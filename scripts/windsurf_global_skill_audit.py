@@ -188,7 +188,8 @@ def frame(root_fd):
     started = time.monotonic()
     deadline = started + 10
     observed, _, _ = custody.tree(
-        root_fd, deadline=deadline, deadline_message="bounded custody frame deadline")
+        root_fd, deadline=deadline, deadline_message="bounded custody frame deadline",
+        full_facts=True)
     custody.verify_tree(root_fd, observed, deadline=deadline,
                         deadline_message="bounded custody frame deadline")
     result = {}
