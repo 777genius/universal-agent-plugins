@@ -39,6 +39,8 @@ func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
 		return RenderResult{}, formatValidationError("cannot generate invalid skills", failures)
 	}
 	var out []domain.Artifact
+	// Only observed inventory entries are stale candidates. A possible output
+	// path derived from a source skill does not establish ownership.
 	managed := make(map[string]struct{})
 	existingManaged, err := s.Repo.ListManagedArtifacts(opts.Root, selectedTargets)
 	if err != nil {
@@ -51,9 +53,6 @@ func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
 		doc := docs[name]
 		supportedRenderers := renderersForSkill(doc.Spec, renderers)
 		if len(supportedRenderers) == 0 {
-			for path := range managedPathsForSkill(name, selectedTargets) {
-				managed[filepath.ToSlash(path)] = struct{}{}
-			}
 			continue
 		}
 		for _, r := range supportedRenderers {
@@ -80,9 +79,6 @@ func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
 				RelPath: filepath.Join("commands", name+".md"),
 				Content: cmdBody,
 			})
-		}
-		for path := range managedPathsForSkill(name, selectedTargets) {
-			managed[filepath.ToSlash(path)] = struct{}{}
 		}
 	}
 	return finalizeArtifacts(out, managed)
@@ -117,17 +113,5 @@ func renderersForSkill(spec domain.SkillSpec, candidates []renderer) []renderer 
 			out = append(out, candidate)
 		}
 	}
-	return out
-}
-
-func managedPathsForSkill(name string, selectedTargets map[string]struct{}) map[string]struct{} {
-	out := make(map[string]struct{})
-	if _, ok := selectedTargets["claude"]; ok {
-		out[filepath.Join("generated", "skills", "claude", name, "SKILL.md")] = struct{}{}
-	}
-	if _, ok := selectedTargets["codex"]; ok {
-		out[filepath.Join("generated", "skills", "codex", name, "SKILL.md")] = struct{}{}
-	}
-	out[filepath.Join("commands", name+".md")] = struct{}{}
 	return out
 }
