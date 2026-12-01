@@ -38,7 +38,7 @@ func setWindowsTestDACL(t *testing.T, path, sddl string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	flags := windows.DACL_SECURITY_INFORMATION
+	flags := windows.SECURITY_INFORMATION(windows.DACL_SECURITY_INFORMATION)
 	if control&windows.SE_DACL_PROTECTED != 0 {
 		flags |= windows.PROTECTED_DACL_SECURITY_INFORMATION
 	} else {
