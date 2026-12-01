@@ -15,13 +15,13 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-func openWindowsMutationParent(dir string) (windows.Handle, error) {
+func openWindowsDeleteParent(dir string) (windows.Handle, error) {
 	name, err := publicationPathUTF16(dir)
 	if err != nil {
 		return 0, err
 	}
-	const mutationAccess = 0x0002 | 0x0040 | 0x0080 | 0x00100000 // FILE_ADD_FILE | FILE_DELETE_CHILD | FILE_READ_ATTRIBUTES | SYNCHRONIZE
-	return windows.CreateFile(name, mutationAccess,
+	const deleteAccess = windows.DELETE | windows.FILE_READ_ATTRIBUTES | windows.SYNCHRONIZE
+	return windows.CreateFile(name, deleteAccess,
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
 		nil, windows.OPEN_EXISTING,
 		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
@@ -29,16 +29,16 @@ func openWindowsMutationParent(dir string) (windows.Handle, error) {
 
 func TestPublishFileAtomicWindowsParentHandleRejectsIncompatibleDirectoryOpens(t *testing.T) {
 	dir := t.TempDir()
-	// An incompatible open of the directory object must prevent the publisher
-	// from acquiring its parent handle. Child operations are tested separately.
-	writer, err := openWindowsMutationParent(dir)
+	// A DELETE-capable open conflicts with retained parent rename custody.
+	// Directory writes must stay shared for the publisher's native rename.
+	writer, err := openWindowsDeleteParent(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if stage, err := createStagedFile(dir); err == nil {
 		_ = stage.close(false)
 		_ = windows.CloseHandle(writer)
-		t.Fatal("publisher acquired a parent while another writer held it")
+		t.Fatal("publisher acquired a parent while a DELETE-capable handle held it")
 	} else if !strings.Contains(err.Error(), "open install directory:") {
 		_ = windows.CloseHandle(writer)
 		t.Fatalf("publisher did not fail at the held parent open: %v", err)
@@ -51,13 +51,17 @@ func TestPublishFileAtomicWindowsParentHandleRejectsIncompatibleDirectoryOpens(t
 	if err != nil {
 		t.Fatal(err)
 	}
-	writer, err = openWindowsMutationParent(dir)
+	writer, err = openWindowsDeleteParent(dir)
 	if !errors.Is(err, windows.ERROR_SHARING_VIOLATION) {
 		if err == nil {
 			_ = windows.CloseHandle(writer)
 		}
 		_ = stage.close(false)
 		t.Fatalf("an incompatible directory-object open bypassed parent sharing: %v", err)
+	}
+	if err := os.Rename(dir, dir+".moved"); err == nil {
+		_ = stage.close(false)
+		t.Fatal("held publication parent could be renamed")
 	}
 	if err := writeStagedFile(stage.file, strings.NewReader("new"), 3, 0o755); err != nil {
 		_ = stage.close(false)
@@ -74,7 +78,13 @@ func TestPublishFileAtomicWindowsParentHandleRejectsIncompatibleDirectoryOpens(t
 	if err != nil || string(body) != "new" {
 		t.Fatalf("published bytes while parent handle was held: %q %v", body, err)
 	}
-	writer, err = openWindowsMutationParent(dir)
+	if err := os.Rename(dir, dir+".moved"); err != nil {
+		t.Fatalf("parent rename custody leaked after publication release: %v", err)
+	}
+	if err := os.Rename(dir+".moved", dir); err != nil {
+		t.Fatal(err)
+	}
+	writer, err = openWindowsDeleteParent(dir)
 	if err != nil {
 		t.Fatalf("parent remained locked after publication release: %v", err)
 	}

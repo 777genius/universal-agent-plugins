@@ -30,11 +30,12 @@ func createStagedFile(dir string) (*stagedFile, error) {
 	if err != nil {
 		return nil, domain.NewError(domain.ExitFS, "resolve install directory: "+err.Error())
 	}
-	const directoryAccess = 0x0002 | 0x0080 | 0x00100000 // FILE_ADD_FILE | FILE_READ_ATTRIBUTES | SYNCHRONIZE
-	// Retain the ordinary directory object and reject incompatible opens of
-	// that object. This share mode is not a recursive lock on child names;
-	// the native no-replace rename enforces exclusive publication.
-	parent, err := windows.CreateFile(parentName, directoryAccess, windows.FILE_SHARE_READ,
+	const directoryAccess = windows.FILE_LIST_DIRECTORY | windows.FILE_TRAVERSE | windows.FILE_READ_ATTRIBUTES | windows.SYNCHRONIZE
+	// LIST_DIRECTORY participates in sharing checks; omitting SHARE_DELETE
+	// retains parent rename custody. Share writes so the native rename can
+	// open its target directory for FILE_WRITE_DATA without conflicting with
+	// our own handle. Child-name exclusivity belongs to no-replace rename.
+	parent, err := windows.CreateFile(parentName, directoryAccess, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE,
 		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
 	if err != nil {
 		return nil, domain.NewError(domain.ExitFS, "open install directory: "+err.Error())
