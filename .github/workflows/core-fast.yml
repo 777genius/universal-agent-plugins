@@ -302,9 +302,9 @@ jobs:
             (cd "$module" && go build ./...)
           done
 
-      # FileRenameInformationEx has a fixed 64-bit RootDirectory field even
-      # for 32-bit Windows processes. Compile the real Windows test package
-      # for 386 so its source-level ABI assertions are evaluated on that ABI.
+      # NtSetInformationFile uses the native WDK layout with a pointer-sized
+      # HANDLE. Compile the Windows test package for 386 so its ABI assertions
+      # are evaluated against the 32-bit offsets as well as native 64-bit builds.
       - name: Compile Windows 386 file-publication ABI and tests
         env:
           GOOS: windows
