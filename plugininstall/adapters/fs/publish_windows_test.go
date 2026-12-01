@@ -15,6 +15,70 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+
+func openWindowsMutationParent(dir string) (windows.Handle, error) {
+	name, err := publicationPathUTF16(dir)
+	if err != nil {
+		return 0, err
+	}
+	const mutationAccess = 0x0002 | 0x0040 | 0x0080 | 0x00100000 // FILE_ADD_FILE | FILE_DELETE_CHILD | FILE_READ_ATTRIBUTES | SYNCHRONIZE
+	return windows.CreateFile(name, mutationAccess,
+		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+		nil, windows.OPEN_EXISTING,
+		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+}
+
+func TestPublishFileAtomicWindowsParentHandleExcludesConcurrentWriters(t *testing.T) {
+	dir := t.TempDir()
+	// A writer already holding namespace mutation access must prevent the
+	// publisher from acquiring custody; it must not proceed on a racy path.
+	writer, err := openWindowsMutationParent(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stage, err := createStagedFile(dir); err == nil {
+		_ = stage.close(false)
+		_ = windows.CloseHandle(writer)
+		t.Fatal("publisher acquired a parent while another writer held it")
+	}
+	if err := windows.CloseHandle(writer); err != nil {
+		t.Fatal(err)
+	}
+
+	stage, err := createStagedFile(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writer, err = openWindowsMutationParent(dir)
+	if err == nil {
+		_ = windows.CloseHandle(writer)
+		_ = stage.close(false)
+		t.Fatal("another process opened the held publication parent for namespace mutation")
+	}
+	if err := writeStagedFile(stage.file, strings.NewReader("new"), 3, 0o755); err != nil {
+		_ = stage.close(false)
+		t.Fatal(err)
+	}
+	if err := stage.publish("plugin.exe", false); err != nil {
+		_ = stage.close(stage.committed)
+		t.Fatal(err)
+	}
+	if err := stage.close(true); err != nil {
+		t.Fatal(err)
+	}
+	body, err := os.ReadFile(filepath.Join(dir, "plugin.exe"))
+	if err != nil || string(body) != "new" {
+		t.Fatalf("published bytes after exclusive parent custody: %q %v", body, err)
+	}
+	writer, err = openWindowsMutationParent(dir)
+	if err != nil {
+		t.Fatalf("parent remained locked after publication release: %v", err)
+	}
+	if err := windows.CloseHandle(writer); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestPublishFileAtomicWindowsSharingFailureKeepsOld(t *testing.T) {
 	dir := t.TempDir()
 	target := filepath.Join(dir, "plugin.exe")
