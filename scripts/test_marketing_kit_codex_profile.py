@@ -349,6 +349,40 @@ class MarketingCodexProfileContracts(unittest.TestCase):
                     runner["check_removed_native_components"]("codex", home, root, "foreign", codex_profile=observer)
 
     @unittest.skipUnless(sys.platform == "linux", "pinned Linux arg0 dispatch artifacts")
+    def test_dispatch_image_refusal_retains_only_bounded_authored_facts(self):
+        runner = runpy.run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))
+        for variant in ("mode", "reader", "unknown-digest"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temporary:
+                image = Path(temporary).resolve() / "PRIVATE-IMAGE-PATH"
+                image.write_bytes(b"PRIVATE-IMAGE-BYTES")
+                image.chmod(0o775 if variant == "mode" else 0o755)
+                original = runner["audit"]["native_file_digest"]
+                def capture(path, *, max_bytes, failure_facts):
+                    self.assertEqual(path, image)
+                    self.assertEqual(max_bytes, 512 << 20)
+                    if variant == "reader":
+                        failure_facts.update(operation="open", reason="os-error", errno=13, winerror=None)
+                        return "unreadable"
+                    if variant == "unknown-digest":
+                        return "PRIVATE-DIGEST-VALUE"
+                    return original(path, max_bytes=max_bytes, failure_facts=failure_facts)
+                with patch.dict(runner["audit"], {"native_file_digest": capture}):
+                    with self.assertRaisesRegex(ValueError, "not a stable image;") as refused:
+                        runner["codex_arg0_image_pin"](image)
+                message = str(refused.exception)
+                self.assertNotIn("PRIVATE", message)
+                facts = json.loads(message.split("; ", 1)[1])
+                expected = {"role": "native-image", "mode": 0o775 if variant == "mode" else 0o755,
+                            "links": 1, "bytes": len(b"PRIVATE-IMAGE-BYTES"), "regular": True,
+                            "identity_stable": True,
+                            "digest_status": {"mode": "sha256", "reader": "unreadable",
+                                              "unknown-digest": "unexpected"}[variant]}
+                if variant == "reader":
+                    expected["read_failure"] = {"operation": "open", "reason": "os-error",
+                                                "errno": 13, "winerror": None}
+                self.assertEqual(facts, expected)
+
+    @unittest.skipUnless(sys.platform == "linux", "pinned Linux arg0 dispatch artifacts")
     def test_dispatch_image_pin_uses_selected_npm_package_not_profile_links(self):
         runner = runpy.run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))
         with tempfile.TemporaryDirectory() as temporary:
