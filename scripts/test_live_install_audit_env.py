@@ -203,6 +203,24 @@ class IsolatedClientEnvironmentTest(
             ValueError("other-secret"), Path(__file__).resolve().parents[1])["file"], "unqualified")
 
 
+    def test_snapshot_include_directories_tracks_root_replacement(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".copilot"
+            child = root / "logs"
+            child.mkdir(parents=True)
+            before = audit.snapshot([root], include_directories=True)
+            moved = root.with_name(".copilot-moved")
+            replacement = root.with_name(".copilot-replacement")
+            root.rename(moved)
+            replacement.mkdir()
+            (moved / "logs").rename(replacement / "logs")
+            moved.rmdir()
+            replacement.rename(root)
+            after = audit.snapshot([root], include_directories=True)
+            self.assertEqual(before["directory:.copilot/logs"], after["directory:.copilot/logs"])
+            self.assertNotEqual(before["directory:.copilot/."], after["directory:.copilot/."])
+
     def test_gemini_repeat_snapshot_tracks_ordinary_empty_directory_deltas(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:

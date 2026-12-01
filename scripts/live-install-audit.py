@@ -581,11 +581,26 @@ def snapshot(root, *, include_directories=False, failure_facts=None):
     """Record native entries; Gemini repeat also preserves ordinary directory identities."""
     found = {}
     for root_index, target_root in enumerate(root):
-        if target_root.is_symlink():
+        try:
+            root_info = target_root.lstat()
+        except FileNotFoundError:
+            if include_directories:
+                found[f"root-kind:{target_root.name}"] = "absent"
+            continue
+        except OSError:
+            if include_directories:
+                found[f"root-kind:{target_root.name}"] = "unreadable"
+            continue
+        if stat.S_ISLNK(root_info.st_mode):
             found[f"{target_root.name}/.native-root"] = "symlink"
             continue
-        if not target_root.is_dir():
+        if not stat.S_ISDIR(root_info.st_mode):
+            if include_directories:
+                found[f"root-kind:{target_root.name}"] = "non-directory"
             continue
+        if include_directories:
+            found[f"directory:{target_root.name}/."] = (
+                f"{root_info.st_mode}:{root_info.st_dev}:{root_info.st_ino}")
 
         def walk_error(error):
             try:
