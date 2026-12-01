@@ -571,7 +571,8 @@ class NativeReadFailureFactsTest(unittest.TestCase):
         for index in range(20):
             (self.home / ("PRIVATE-" + str(index))).write_bytes(b"body")
 
-        def refused(_path, *, failure_facts=None):
+        def refused(_path, *, failure_facts=None, max_bytes=None):
+            self.assertIsNone(max_bytes)
             self.audit.native_read_failure(failure_facts, "open", "os-error",
                                            OSError(errno.EACCES, "PRIVATE"))
             return "unreadable"

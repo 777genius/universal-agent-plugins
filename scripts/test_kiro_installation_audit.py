@@ -460,7 +460,8 @@ class KiroInstallationTests(unittest.TestCase):
                     if name != "foreign-file" and size <= limit:
                         self.assertEqual(observer.refusal_image(), observer.refusal_initial)
                     else:
-                        with self.assertRaises(ValueError): observer.refusal_image()
+                        with self.assertRaisesRegex(AssertionError, '^protected scope snapshot unreadable: native entry$'):
+                            observer.refusal_image()
 
     def test_refusal_snapshot_rejects_oversized_file_before_opening(self):
         with tempfile.TemporaryDirectory() as directory, ExitStack() as resources:
