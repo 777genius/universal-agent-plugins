@@ -872,6 +872,11 @@ def copilot_skill_repeat_log_only(before, after, home, case_root):
     """
     if not isinstance(before, dict) or not isinstance(after, dict):
         return False
+    # Two identical unreadable sentinels are not evidence that protected bytes
+    # stayed unchanged. Refuse before considering the bounded process-log delta.
+    if any(value == "unreadable" for value in before.values()) or any(
+            value == "unreadable" for value in after.values()):
+        return False
     if any(key not in after or after[key] != value for key, value in before.items()):
         return False
     created = set(after) - set(before)
