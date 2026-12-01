@@ -313,6 +313,113 @@ class HistoricalModeTest(unittest.TestCase):
                 self.assertEqual(rejected.exception.code, 2)
                 case.assert_not_called()
 
+    def test_scope_lock_absence_rejects_partial_user_files_and_links(self):
+        live = self.load_live()
+        with tempfile.TemporaryDirectory() as temp:
+            user = Path(temp) / "uap-data"
+            project = Path(temp) / "project"
+            user.mkdir()
+            project.mkdir()
+            (project / "uap.lock").write_text("foreign project lock")
+            self.assertTrue(live.scoped_lock_files_absent(user))
+            for name in ("uap.toml", "uap.lock"):
+                path = user / name
+                path.write_text("partial lock")
+                self.assertFalse(live.scoped_lock_files_absent(user))
+                path.unlink()
+                path.mkdir()
+                self.assertFalse(live.scoped_lock_files_absent(user))
+                path.rmdir()
+            if os.name != "nt":
+                (user / "uap.lock").symlink_to(project / "uap.lock")
+                self.assertFalse(live.scoped_lock_files_absent(user))
+                (user / "uap.lock").unlink()
+            self.assertTrue(live.scoped_lock_files_absent(user))
+
+    def test_expired_plugin_lock_guard_checks_both_isolated_roots(self):
+        live = self.load_live()
+        with tempfile.TemporaryDirectory() as temp:
+            user, project = Path(temp) / "uap-data", Path(temp) / "project"
+            user.mkdir()
+            project.mkdir()
+            self.assertTrue(live.historical_plugin_lock_files_absent(user, project))
+            for root in (user, project):
+                for name in ("uap.toml", "uap.lock"):
+                    with self.subTest(root=root.name, file=name):
+                        path = root / name
+                        path.write_text("unexpected")
+                        self.assertFalse(live.historical_plugin_lock_files_absent(user, project))
+                        path.unlink()
+                        path.mkdir()
+                        self.assertFalse(live.historical_plugin_lock_files_absent(user, project))
+                        path.rmdir()
+                        if os.name != "nt":
+                            path.symlink_to(user if root == project else project,
+                                            target_is_directory=True)
+                            self.assertFalse(live.historical_plugin_lock_files_absent(user, project))
+                            path.unlink()
+            self.assertTrue(live.historical_plugin_lock_files_absent(user, project))
+
+    def test_historical_native_snapshot_detects_deletion_and_list_side_effects(self):
+        live = self.load_live()
+        with tempfile.TemporaryDirectory() as temp:
+            profile = Path(temp) / ".codex"
+            system = profile / "skills/.system/imagegen/LICENSE.txt"
+            system.parent.mkdir(parents=True)
+            system.write_bytes(b"pinned system file")
+            before = live.snapshot([profile])
+            self.assertTrue(before)
+            self.assertEqual(before, live.snapshot([profile]))  # read-only list
+            system.unlink()
+            deleted = live.snapshot([profile])
+            self.assertNotEqual(before, deleted)
+            self.assertTrue(set(before.items()) ^ set(deleted.items()))
+            system.write_bytes(b"pinned system file")
+            self.assertEqual(before, live.snapshot([profile]))
+            unexpected = profile / "plugins/unexpected/plugin.json"
+            unexpected.parent.mkdir(parents=True)
+            unexpected.write_text('{"foreign":true}')
+            self.assertNotEqual(before, live.snapshot([profile]))  # mutated list
+
+    def test_historical_refusal_detects_empty_directories_at_each_child_phase(self):
+        from types import SimpleNamespace
+
+        for mutation in (None, "add", "list", "add-restored-by-list"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temp:
+                live = self.load_live()
+                root = Path(temp).resolve()
+                empty = root / "plugin-00/home/.codex/plugins"
+
+                def child(argv, _env, _cwd, _timeout=105, **_kwargs):
+                    if argv[1] == "add":
+                        if mutation in ("add", "add-restored-by-list"):
+                            empty.mkdir()
+                        result = {"result": "error"}
+                    else:
+                        self.assertEqual(argv[1], "list")
+                        if mutation == "list":
+                            empty.mkdir()
+                        elif mutation == "add-restored-by-list":
+                            empty.rmdir()
+                        result = {"data": {"installations": []}}
+                    return {"exit_code": 1 if argv[1] == "add" else 0,
+                            "stdout_tail": "", "stderr_tail": "signed Directory snapshot has expired",
+                            "timeout": False, "_json": result}
+
+                with (patch.dict(live.AGENT_BINARIES, {}, clear=True),
+                      patch.dict(live.HISTORICAL_CODEX, {"PublishedBaseline":
+                          lambda *_args: SimpleNamespace(after_command=lambda: None, proof={})}),
+                      patch.object(live, "call", side_effect=child) as transport):
+                    result = live.do_case("/inert/npm-launcher", "codex", "plugin", "context7", 0,
+                                          root, {}, historical_baseline=True)
+                self.assertEqual(transport.call_count, 2)
+                self.assertEqual(result["historical_native_unchanged"], {
+                    "after-add": mutation not in ("add", "add-restored-by-list"),
+                    "after-list": mutation not in ("add", "list"),
+                    "final": mutation not in ("add", "list")})
+                self.assertFalse(result["removal_verified"])
+                self.assertNotEqual(result["status"], "passed")
+
     def test_source_version_string_cannot_qualify_historical_mode_or_native_ready(self):
         live = self.load_live()
         with tempfile.TemporaryDirectory() as temporary:

@@ -20,7 +20,12 @@ on:
       - 'scripts/test_codex_plugin_retention_audit.py'
       - 'scripts/published_codex_baseline.py'
       - 'scripts/test_published_codex_baseline.py'
+      - 'scripts/marketing_kit_test_fixtures.py'
       - 'scripts/test_live_install_audit_env.py'
+      - 'scripts/live_install_audit_env_*.py'
+      - 'scripts/grok_project_skill_audit.py'
+      - 'scripts/test_grok_project_skill_audit.py'
+      - 'scripts/test_live_install_audit_grok_profile.py'
       - 'scripts/test_kimi_repeat_log_audit.py'
       - 'scripts/devin_project_auto_install_e2e.py'
       - 'scripts/test_devin_project_auto_install_e2e.py'
@@ -64,7 +69,7 @@ jobs:
       pull-requests: read
   remaining-client-install:
     needs: changes
-    name: ${{ (((matrix.target == 'kiro' || matrix.target == 'windsurf') && matrix.kind == 'plugin') || ((matrix.target == 'kiro' || matrix.target == 'cursor') && matrix.kind == 'skill')) && 'Prepared installation 30' || matrix.target == 'vscode' && matrix.kind == 'plugin' && 'Manual preparation observation 30' || 'Full 30' }} ${{ matrix.kind }} / ${{ matrix.target }} (report even if blocked)
+    name: ${{ (((matrix.target == 'kiro' || matrix.target == 'windsurf') && matrix.kind == 'plugin') || ((matrix.target == 'kiro' || matrix.target == 'cursor') && matrix.kind == 'skill')) && 'Prepared installation 30' || matrix.target == 'vscode' && matrix.kind == 'plugin' && 'Manual preparation observation 30' || 'Full 30' }} ${{ matrix.kind }} / ${{ matrix.target }}${{ matrix.project_profile == 'owner-pretrusted' && ' / owner-pretrusted Project' || '' }} (report even if blocked)
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.remaining_clients != '[]') && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
     # Darwin refuses Kiro's automatic MCP duplex containment. This lane can
     # measure the real native CLI and owned Prepared lifecycle, while keeping
@@ -77,6 +82,8 @@ jobs:
       matrix:
         target: ${{ fromJSON(needs.changes.result == 'success' && needs.changes.outputs.remaining_clients || '["cursor","kiro","windsurf","grok","chatgpt"]') }}
         kind: [plugin, skill]
+        project_profile: [cold]
+        include: ${{ fromJSON(contains(fromJSON(needs.changes.result == 'success' && needs.changes.outputs.remaining_clients || '["cursor","kiro","windsurf","grok","chatgpt"]'), 'grok') && '[{"target":"grok","kind":"skill","project_profile":"owner-pretrusted"}]' || '[]') }}
         # Public ChatGPT Desktop supports User scope only; Skills use Project.
         # Keep its documented-unsupported refusal outside this positive audit.
         exclude:
@@ -98,6 +105,22 @@ jobs:
       - name: Verify source-bound Cursor and Grok installation contracts
         if: ${{ matrix.target == 'cursor' || (matrix.target == 'grok' && matrix.kind == 'skill') }}
         run: python3 -m unittest discover -s scripts -p 'test_prepared_installation_audit.py'
+      - name: Set up Python for Grok audit contracts
+        if: ${{ matrix.target == 'grok' }}
+        id: grok-audit-python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install pinned Grok audit parser
+        if: ${{ matrix.target == 'grok' }}
+        env:
+          GROK_AUDIT_PYTHON: ${{ steps.grok-audit-python.outputs.python-path }}
+        run: '"$GROK_AUDIT_PYTHON" -m pip install PyYAML==6.0.3'
+      - name: Verify bounded pretrusted Grok diagnostic contracts
+        if: ${{ matrix.target == 'grok' }}
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_grok_project_skill_audit.py'
+          python3 -m unittest discover -s scripts -p 'test_live_install_audit_grok_profile.py'
       - name: Verify exact Kiro installation custody and refusal
         if: ${{ matrix.target == 'kiro' }}
         run: python3 -m unittest discover -s scripts -p 'test_kiro_installation_audit.py'
@@ -630,8 +653,10 @@ jobs:
         env:
           AUDIT_KIND: ${{ matrix.kind }}
           AUDIT_TARGET: ${{ matrix.target }}
+          AUDIT_PROJECT_PROFILE: ${{ matrix.project_profile }}
           AUDIT_VENDOR_OUTCOME: ${{ steps.vendor-install.outcome }}
           KIRO_NODE_BIN: ${{ steps.kiro-node.outputs.bin }}
+          GROK_AUDIT_PYTHON: ${{ steps.grok-audit-python.outputs.python-path }}
         shell: bash
         run: |
           audit_go_bin=""
@@ -657,7 +682,7 @@ jobs:
             acceptance=(--acceptance cursor-prepared-skills-installation)
           elif [[ "$AUDIT_TARGET" == kiro && "$AUDIT_KIND" == skill ]]; then
             acceptance=(--acceptance kiro-skills-installation)
-          elif [[ "$AUDIT_TARGET" == grok && "$AUDIT_KIND" == skill ]]; then
+          elif [[ "$AUDIT_TARGET" == grok && "$AUDIT_KIND" == skill && "$AUDIT_PROJECT_PROFILE" == cold ]]; then
             acceptance=(--acceptance grok-prepared-skills-installation)
           elif [[ "$AUDIT_TARGET" == windsurf && "$AUDIT_KIND" == plugin ]]; then
             acceptance=(--acceptance windsurf-global-installation)
@@ -684,15 +709,22 @@ jobs:
           if [[ "$AUDIT_TARGET" == kiro && "$AUDIT_KIND" == plugin ]]; then
             [[ "$(command -v docker)" == "$RUNNER_TEMP/vendor-root/usr/bin/docker" ]]
           fi
-          python3 scripts/live-install-audit.py \
+          audit_python=python3
+          if [[ "$AUDIT_TARGET" == grok ]]; then
+            [[ "$GROK_AUDIT_PYTHON" == /* && -f "$GROK_AUDIT_PYTHON" && -x "$GROK_AUDIT_PYTHON" ]]
+            audit_python="$GROK_AUDIT_PYTHON"
+            "$audit_python" -c 'import yaml; raise SystemExit(yaml.__version__ != "6.0.3")'
+          fi
+          "$audit_python" scripts/live-install-audit.py \
             --cli "$RUNNER_TEMP/agentplugins-audit" \
             --target "$AUDIT_TARGET" --kind "$AUDIT_KIND" --limit 30 \
-            --report-dir "$RUNNER_TEMP/live-audit-report" "${acceptance[@]}"
+            --report-dir "$RUNNER_TEMP/live-audit-report" "${acceptance[@]}" \
+            --grok-project-profile "$AUDIT_PROJECT_PROFILE"
       - name: Preserve exact per-case evidence, even if vendor install or CLI fails
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.0
         with:
-          name: remaining-client-${{ matrix.target }}-${{ matrix.kind }}
+          name: remaining-client-${{ matrix.target }}-${{ matrix.kind }}${{ matrix.project_profile == 'owner-pretrusted' && '-owner-pretrusted' || '' }}
           path: |
             ${{ runner.temp }}/live-audit-report/
             ${{ runner.temp }}/vendor-proof/

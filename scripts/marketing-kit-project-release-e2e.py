@@ -1559,6 +1559,130 @@ def native_component_residuals(target, home, case_root, stage, project_scope=Fal
     return leftovers
 
 
+
+def codex_arg0_image_pin(binary):
+    """Bind Linux dispatch aliases to the selected image before public installs.
+
+    Codex 0.153.4 commit 3d2ee51ca2d5db578f328aa75e20aa22c0197c9a,
+    codex-rs/arg0/src/lib.rs, creates four current_exe symlinks.
+    Its npm bin/codex.js selects the platform package or legacy vendor root.
+    A profile's own symlink never supplies executable authority.
+    """
+    if audit["sys"].platform != "linux":
+        return None
+    binary = Path(binary)
+    native, protected = binary, [binary]
+    read = audit["CODEX_RUNTIME_AUDIT"]["_regular_bytes"]
+    if binary.name == "codex.js":
+        package = binary.parent.parent
+        metadata = package / "package.json"
+        document = json.loads(read(metadata, 65536))
+        if (document.get("name") != "@openai/codex" or document.get("version") != "0.153.4"
+                or document.get("bin") != {"codex": "bin/codex.js"}):
+            raise ValueError("Codex arg0 npm package differs from pinned version")
+        protected.append(metadata)
+        architecture = audit["platform"].machine()
+        triple = {"x86_64": "x86_64-unknown-linux-musl", "aarch64": "aarch64-unknown-linux-musl"}.get(architecture)
+        platform_package = {"x86_64": "codex-linux-x64", "aarch64": "codex-linux-arm64"}.get(architecture)
+        if triple is None:
+            raise ValueError("Codex arg0 native platform is unqualified")
+        candidates = [base / "vendor" / triple / "bin/codex" for base in (
+            package / "node_modules/@openai" / platform_package,
+            package.parent / platform_package, package)]
+        existing = [path for path in candidates if os.path.lexists(path)]
+        if len(existing) != 1:
+            raise ValueError("Codex arg0 native image is ambiguous or absent")
+        native = existing[0]
+        protected.append(native)
+    facts = {}
+    for path in protected:
+        if not path.is_absolute() or path.resolve(strict=True) != path:
+            raise ValueError("Codex arg0 executable authority is redirected")
+        info = path.lstat()
+        read_failure = {}
+        digest = audit["native_file_digest"](path, max_bytes=512 << 20, failure_facts=read_failure)
+        identity_stable = (audit["NATIVE_ARTIFACTS"]["identity"](path.lstat())
+                           == audit["NATIVE_ARTIFACTS"]["identity"](info))
+        digest_verified = type(digest) is str and re.fullmatch(r"[0-9a-f]{64}", digest) is not None
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_mode & 0o022
+                or not digest_verified or not identity_stable):
+            # Keep admission strict. Export only authored metadata and reader
+            # codes, never paths, bytes, arbitrary digests or OS error text.
+            facts = {"role": "native-image" if path == native else
+                              "npm-entrypoint" if path == binary else "npm-manifest",
+                     "mode": stat.S_IMODE(info.st_mode), "links": info.st_nlink,
+                     "bytes": info.st_size, "regular": stat.S_ISREG(info.st_mode),
+                     "identity_stable": identity_stable,
+                     "digest_status": "sha256" if digest_verified else
+                         digest if digest in ("unreadable", "symlink", "non-regular") else "unexpected"}
+            if read_failure:
+                facts["read_failure"] = read_failure
+            raise ValueError("Codex arg0 executable authority is not a stable image; "
+                             + json.dumps(facts, sort_keys=True))
+        facts[path] = (audit["NATIVE_ARTIFACTS"]["identity"](info), digest)
+    if not native.stat().st_mode & 0o111:
+        raise ValueError("Codex arg0 native image is not executable")
+    return {"native": native, "files": facts}
+
+
+def codex_arg0_artifacts(home, pin):
+    """Validate the closed vendor dispatch tree without changing the raw scan."""
+    if pin is None:
+        return {}
+    files, runtime = audit["NATIVE_ARTIFACTS"], audit["CODEX_RUNTIME_AUDIT"]
+    for path, (identity, digest) in pin["files"].items():
+        if (path.resolve(strict=True) != path or files["identity"](path.lstat()) != identity
+                or audit["native_file_digest"](path, max_bytes=512 << 20) != digest):
+            raise ValueError("Codex arg0 original executable image changed")
+    root = home / ".codex/tmp/arg0"
+    anchors = {}
+    for path in (home, home / ".codex", root.parent, root):
+        info = runtime["_real_directory"](path)
+        if info.st_uid != os.getuid() or info.st_mode & 0o022:
+            raise ValueError("Codex arg0 directory ownership or permissions differ")
+        anchors[path] = (info.st_mode, info.st_dev, info.st_ino, info.st_uid, info.st_gid)
+    aliases = {"apply_patch", "applypatch", "codex-execve-wrapper", "codex-linux-sandbox"}
+    names = runtime["_bounded_member_names"](root, 64)
+    result, observed = {}, {}
+    for name in names:
+        if re.fullmatch(r"codex-arg0[A-Za-z0-9]{6}", name) is None:
+            raise ValueError("Codex arg0 session name is unqualified")
+        directory = root / name
+        info = runtime["_real_directory"](directory)
+        if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+            raise ValueError("Codex arg0 session directory is not private")
+        members = runtime["_bounded_member_names"](directory, 5)
+        if set(members) != aliases | {".lock"}:
+            raise ValueError("Codex arg0 session has unknown or missing members")
+        lock = directory / ".lock"
+        if runtime["_regular_bytes"](lock, 0) != b"" or lock.lstat().st_uid != os.getuid():
+            raise ValueError("Codex arg0 session lock is not an owned empty file")
+        observed[directory] = files["identity"](info)
+        observed[lock] = files["identity"](lock.lstat())
+        for alias in sorted(aliases):
+            path = directory / alias
+            before = path.lstat()
+            if (not stat.S_ISLNK(before.st_mode) or before.st_uid != os.getuid()
+                    or before.st_nlink != 1 or os.readlink(path) != str(pin["native"])):
+                raise ValueError("Codex arg0 alias is not the original native image")
+            observed[path] = files["identity"](before)
+            if files["identity"](path.lstat()) != observed[path]:
+                raise ValueError("Codex arg0 alias changed during inspection")
+            key = ".codex/" + path.relative_to(home / ".codex").as_posix() + ": symlink"
+            result[key] = {"kind": "vendor-arg0-dispatch-symlink",
+                           "native_image_sha256": pin["files"][pin["native"]][1]}
+    if runtime["_bounded_member_names"](root, 64) != names:
+        raise ValueError("Codex arg0 namespace changed during inspection")
+    for path, identity in observed.items():
+        if files["identity"](path.lstat()) != identity:
+            raise ValueError("Codex arg0 member changed during inspection")
+    for path, identity in anchors.items():
+        info = runtime["_real_directory"](path)
+        if (info.st_mode, info.st_dev, info.st_ino, info.st_uid, info.st_gid) != identity:
+            raise ValueError("Codex arg0 ancestry changed during inspection")
+    return result
+
+
 def check_removed_native_components(target, home, case_root, stage, project_scope=False,
                                     copilot_disabled_proof=None, claude_retirement=None,
                                     cleanup=None, codex_profile=None, keep_claude_retirement=False,
@@ -1581,12 +1705,17 @@ def check_removed_native_components(target, home, case_root, stage, project_scop
             raise AssertionError(f"{stage}: Codex proof belongs to another profile")
         codex_profile.checkpoint("native-cleanup")
         system = codex_profile.system_files()
+        dispatch = codex_arg0_artifacts(home, getattr(codex_profile, "arg0_image_pin", None))
+        allowed = {**system, **dispatch}
         if native_component_residuals(target, home, case_root, stage, project_scope) != leftovers:
             raise AssertionError(f"{stage}: native residuals changed during System Skill proof")
         codex_profile.guard()
-        if leftovers and all(path in system for path in leftovers):
-            return {"status": "verified-unchanged-pinned-system-files-at-checkpoint",
-                    "native_version": "0.153.4", "residuals": {path: system[path] for path in sorted(leftovers)},
+        if leftovers and all(path in allowed for path in leftovers):
+            if codex_arg0_artifacts(home, getattr(codex_profile, "arg0_image_pin", None)) != dispatch:
+                raise AssertionError(f"{stage}: Codex arg0 artifacts changed during residual proof")
+            return {"status": ("verified-pinned-native-artifacts-at-checkpoint" if dispatch else
+                               "verified-unchanged-pinned-system-files-at-checkpoint"),
+                    "native_version": "0.153.4", "residuals": {path: allowed[path] for path in sorted(leftovers)},
                     "atomic_snapshot_claimed": False, "writer_closure_claimed": False}
     if leftovers:
         # BUG-045: vendor-disabled preferences are not active registrations,
@@ -2096,7 +2225,10 @@ def prepare_codex_sqlite(binary, env, project):
             or version.get("stdout_full", "").strip() != "codex-cli 0.153.4"
             or scoped_snapshot((home, project, Path(env["AGENTPLUGINS_HOME"]))) != protected):
         raise AssertionError("Codex SQLite audit requires unchanged native 0.153.4 version probe")
-    return CodexProfile(audit, case.parent, env, project)
+    pin = codex_arg0_image_pin(binary)
+    observer = CodexProfile(audit, case.parent, env, project)
+    observer.arg0_image_pin = pin
+    return observer
 
 
 class MarketingCodexSQLiteProfiles:

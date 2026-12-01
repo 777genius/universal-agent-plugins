@@ -7,9 +7,14 @@ on:
       - '.github/workflows/pr-changes.yml'
       - 'scripts/prepare-codex-linux-sandbox.sh'
       - 'scripts/live-install-audit.py'
+      - 'scripts/run-native-client-matrix.py'
+      - 'scripts/native_client_draft.py'
       - 'scripts/prepared_installation_audit.py'
       - 'scripts/test_prepared_installation_audit.py'
       - 'scripts/windsurf_installation_audit.py'
+      - 'scripts/windsurf_global_skill_audit.py'
+      - 'scripts/pi_qoder_installation_audit.py'
+      - 'scripts/test_pi_qoder_installation_audit.py'
       - 'scripts/test_windsurf_installation_audit.py'
       - 'scripts/pi_project_skill_audit.py'
       - 'scripts/test_pi_project_skill_audit.py'
@@ -17,11 +22,15 @@ on:
       - 'scripts/test_pi_plugin_catalog_*.py'
       - 'scripts/test_native_client_research.py'
       - 'scripts/qoder_prepared_skill_audit.py'
+      - 'scripts/qoder_skill_diagnostic.py'
+      - 'scripts/grok_project_skill_audit.py'
       - 'scripts/test_qoder_prepared_skill_audit.py'
       - 'scripts/native_client_research.py'
       - 'scripts/published_codex_baseline.py'
       - 'scripts/test_published_codex_baseline.py'
+      - 'scripts/marketing_kit_test_fixtures.py'
       - 'scripts/test_live_install_audit_env.py'
+      - 'scripts/live_install_audit_env_*.py'
       - 'scripts/test_live_install_audit_components.py'
       - 'scripts/test_live_install_audit_opencode_negative.py'
       - 'scripts/test_kimi_repeat_log_audit.py'
@@ -100,6 +109,7 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts -p 'test_live_install_audit_env.py'
           python3 -m unittest discover -s scripts -p 'test_qoder_prepared_skill_audit.py'
+          python3 -m unittest discover -s scripts -p 'test_pi_qoder_installation_audit.py'
           python3 -m unittest discover -s scripts -p 'test_pi_project_skill_audit.py'
           python3 -m unittest discover -s scripts -p 'test_pi_plugin_catalog_*.py'
           python3 -m unittest discover -s scripts -p 'test_native_client_research.py'
@@ -235,6 +245,7 @@ jobs:
             gemini) npm install --global @google/gemini-cli@0.66.0 ;;
             copilot) npm install --global @github/copilot@1.0.105 ;;
             cline) npm install --global cline@3.0.74 ;;
+            qoder) npm install --global @qoder-ai/qodercli@1.1.81 ;;
             kimi)
               # Match the supported 2.5.2 Skill discovery and strict repeat-log proof.
               if [[ "$KIND" == "skill" ]]; then
@@ -307,5 +318,245 @@ jobs:
         with:
           name: live-install-full-${{ matrix.target }}-${{ matrix.kind }}
           path: ${{ runner.temp }}/full-proof/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Current checkout, not the separately qualified published npm release.
+  # Ten cells complement the retained Linux full30 audit on actual Windows/macOS.
+  # Qoder uses the native User plugin registry; Kimi uses the native Project Skill route.
+  cross-platform-native:
+    needs: changes
+    name: Current source native ${{ matrix.target }} / ${{ matrix.os }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        os: [macos-15, windows-2025]
+        target: [gemini, copilot, cline, qoder, kimi]
+    env:
+      TARGET: ${{ matrix.target }}
+      CLINE_NO_AUTO_UPDATE: '1'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.0.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+      - name: Require actual native Gemini custody contracts
+        if: matrix.target == 'gemini'
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m unittest scripts.test_gemini_windows_runtime_audit -v
+          else
+            python -m unittest scripts.test_live_install_audit_env.GeminiEmptySessionRuntimeContracts -v
+          fi
+      - name: Require actual Windows Copilot repeat-log custody
+        if: matrix.target == 'copilot' && runner.os == 'Windows'
+        shell: bash
+        run: python -m unittest scripts.test_live_install_audit_env.WindowsOwnedFileCaptureContracts.test_copilot_repeat_log_private_windows_case -v
+      - name: Build checked-out source CLI with signed Registry eligibility
+        id: source-build
+        shell: bash
+        run: |
+          suffix=''
+          if [[ "$RUNNER_OS" == Windows ]]; then suffix='.exe'; fi
+          go build -trimpath -ldflags='-X main.version=0.1.115' -o "$RUNNER_TEMP/agentplugins-source$suffix" ./cli/cmd/agentplugins
+      - name: Provision SHA-pinned genuine Windows Kimi executable
+        if: matrix.target == 'kimi' && runner.os == 'Windows'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, os, runpy
+          from pathlib import Path
+
+          matrix = runpy.run_path("scripts/run-native-client-matrix.py")
+          pin = matrix["PINS"]["windows-amd64"]["kimi"]
+          if pin[:4] != ("github", "MoonshotAI/kimi-code", "@moonshot-ai/kimi-code@2.3.2", "kimi-code-win32-x64.zip"):
+              raise SystemExit("Unexpected Kimi archive pin")
+          directory = Path(os.environ["RUNNER_TEMP"]).resolve() / "verified-kimi"
+          directory.mkdir()
+          binary, evidence = matrix["provision"](pin, directory, "kimi")
+          if binary != directory / "kimi.exe" or evidence["version"] != pin[2] or evidence["archive_integrity"] != pin[4]:
+              raise SystemExit("Unexpected Kimi native provenance")
+          (directory / "provenance.json").write_text(json.dumps(evidence), encoding="utf-8")
+          with Path(os.environ["GITHUB_PATH"]).open("a", encoding="utf-8") as stream:
+              stream.write(str(directory) + "\n")
+          PY
+      - name: Install pinned genuine native client without credentials
+        id: native-install
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$TARGET" in
+            gemini) npm install --global @google/gemini-cli@0.66.0 ;;
+            copilot) npm install --global @github/copilot@1.0.105 ;;
+            cline) npm install --global cline@3.0.74 ;;
+            qoder) npm install --global @qoder-ai/qodercli@1.1.81 ;;
+            kimi)
+              if [[ "$RUNNER_OS" == Windows ]]; then
+                python -c 'import os, pathlib, shutil; expected = pathlib.Path(os.environ["RUNNER_TEMP"]).resolve() / "verified-kimi/kimi.exe"; found = shutil.which("kimi"); raise SystemExit(0 if found and pathlib.Path(found).resolve() == expected else 2)'
+              else
+                npm install --global @moonshot-ai/kimi-code@2.3.2
+              fi ;;
+            *) exit 2 ;;
+          esac
+      - name: Prove real plugin and Skill lifecycle independently on this host
+        if: ${{ !cancelled() && steps.source-build.outcome == 'success' }}
+        shell: bash
+        env:
+          AUDIT_VENDOR_OUTCOME: ${{ steps.native-install.outcome }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, platform, re, shutil, subprocess, sys
+          from pathlib import Path
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(message)
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          expected_platform = {"macOS": "darwin", "Windows": "win32"}[os.environ["RUNNER_OS"]]
+          require(sys.platform == expected_platform and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted",
+                  "This proof requires the actual GitHub-hosted platform")
+          head, tree = git("rev-parse", "HEAD"), git("rev-parse", "HEAD^{tree}")
+          require(head == os.environ["GITHUB_SHA"] and not git("status", "--porcelain"),
+                  "Audit must use the exact unmodified checkout")
+          pr_head = os.environ.get("AUDIT_PR_HEAD_SHA") or None
+          run_id = os.environ["GITHUB_RUN_ID"]
+          architecture = platform.machine()
+          target = os.environ["TARGET"]
+          pin = {"gemini": "0.66.0", "copilot": "1.0.105", "cline": "3.0.74", "qoder": "1.1.81", "kimi": "2.3.2"}[target]
+          temp = Path(os.environ["RUNNER_TEMP"])
+          cli = temp / ("agentplugins-source.exe" if sys.platform == "win32" else "agentplugins-source")
+          proof = temp / "cross-platform-proof"
+          proof.mkdir()
+          digest = hashlib.sha256(cli.read_bytes()).hexdigest()
+          fixture_bytes = Path("tests/live-install/fixtures.json").read_bytes()
+          fixture_digest = hashlib.sha256(fixture_bytes).hexdigest()
+          fixtures = json.loads(fixture_bytes)
+          kimi_binary = kimi_provenance = None
+          if target == "kimi" and sys.platform == "win32" and os.environ.get("AUDIT_VENDOR_OUTCOME") == "success":
+              directory = temp.resolve() / "verified-kimi"
+              kimi_binary = directory / "kimi.exe"
+              try:
+                  kimi_provenance = json.loads((directory / "provenance.json").read_text(encoding="utf-8"))
+                  found = shutil.which("kimi")
+                  require(found and Path(found).resolve() == kimi_binary
+                          and isinstance(kimi_provenance, dict)
+                          and kimi_provenance.get("version") == "@moonshot-ai/kimi-code@2.3.2"
+                          and hashlib.sha256(kimi_binary.read_bytes()).hexdigest() == kimi_provenance.get("binary_sha256"),
+                          "Kimi Windows binary provenance differs")
+              except (OSError, ValueError, TypeError, SystemExit) as exc:
+                  (proof / "refusal.json").write_text(json.dumps({
+                      "status": "refused", "check": "kimi-windows-binary-provenance",
+                      "github_sha": head, "source_tree": tree, "pr_head_sha": pr_head,
+                      "github_run_id": run_id, "platform": sys.platform, "architecture": architecture,
+                      "target": target, "client_version_pin": pin, "binary_verified": False,
+                  }, indent=2), encoding="utf-8")
+                  raise SystemExit("Kimi Windows binary provenance differs") from exc
+          (proof / "source.json").write_text(json.dumps({
+              "github_sha": head, "source_tree": tree, "pr_head_sha": pr_head,
+              "github_run_id": run_id, "cli_sha256": digest, "fixture_sha256": fixture_digest,
+              "platform": sys.platform, "architecture": architecture, "target": target,
+              "client_version_pin": pin, "kimi_windows_provenance": kimi_provenance,
+          }, indent=2), encoding="utf-8")
+
+          def qualified(report, kind):
+              if not isinstance(report, dict):
+                  return False
+              version, rows = report.get("client_version"), report.get("results")
+              if (not isinstance(version, dict) or not isinstance(rows, list)
+                      or len(rows) != 1 or not isinstance(rows[0], dict)):
+                  return False
+              observed = version.get("value")
+              pin_matches = isinstance(observed, str) and (observed == pin if target in ("cline", "kimi") else
+                             re.search(r"(?<![0-9.])" + re.escape(pin) + r"(?![0-9.\w+-])", observed) is not None)
+              if target == "copilot":
+                  # The pinned CLI prints a sentence, ending its version in a
+                  # period, followed by an update hint. Match the first line
+                  # exactly rather than treating a fourth component as a pin.
+                  pin_matches = isinstance(observed, str) and observed.split("\n", 1)[0] in (
+                      f"GitHub Copilot CLI {pin}.", f"GitHub Copilot CLI {pin}")
+              cases = fixtures["plugin_aliases"] if kind == "plugin" else fixtures["skills"]
+              expected_source = cases[0] if kind == "plugin" else cases[0]["source"]
+              return (report.get("github_sha") == head and report.get("pr_head_sha") == pr_head
+                      and report.get("github_run_id") == run_id and report.get("platform") == sys.platform
+                      and report.get("architecture") == architecture and report.get("fixture_sha256") == fixture_digest
+                      and report.get("target") == target and report.get("kind") == kind
+                      and report.get("cli_version") == {"status": "reported", "value": "agentplugins 0.1.115", "exit_code": 0}
+                      and version.get("status") == "reported" and version.get("exit_code") == 0 and pin_matches
+                      and report.get("fixture_count") == len(cases)
+                      and type(report.get("cases_attempted")) is int and report.get("cases_attempted") == 1
+                      and type(report.get("passed")) is int and report.get("passed") == 1
+                      and rows[0].get("kind") == kind and rows[0].get("target") == target
+                      and type(rows[0].get("index")) is int and rows[0].get("index") == 0
+                      and rows[0].get("source") == expected_source and rows[0].get("status") == "passed"
+                      and (target != "qoder" or (rows[0].get("qoder_native_after_repeat") == {"status": "registered"}
+                                                and rows[0].get("qoder_native_after_remove") == {"status": "absent"}))
+                      and (target != "kimi" or (isinstance(rows[0].get("public_skill_ready"), dict)
+                                               and set(rows[0]["public_skill_ready"]) == {"after-add", "repeat-add"}
+                                               and all(value is True for value in rows[0]["public_skill_ready"].values())
+                                               and rows[0].get("lock_exact_source_pinned") is True
+                                               and rows[0].get("skill_bytes_match") is True
+                                               and (sys.platform != "win32" or (
+                                                   kimi_binary is not None and report.get("client_binary") == str(kimi_binary)
+                                                   and hashlib.sha256(kimi_binary.read_bytes()).hexdigest() == kimi_provenance["binary_sha256"]))))
+                      and all(rows[0].get(key) is True for key in
+                              ("repeat_verified", "removal_verified", "sentinels_preserved")))
+
+          failures = []
+          # Qoder Prepared Project Skills and Kimi User plugin reload remain separate.
+          kinds = {"qoder": ("plugin",), "kimi": ("skill",)}.get(target, ("plugin", "skill"))
+          for kind in kinds:
+              try:
+                  if hashlib.sha256(cli.read_bytes()).hexdigest() != digest:
+                      failures.append(f"{kind}: CLI bytes differ from source.json")
+                      continue
+                  result = subprocess.run([sys.executable, "scripts/live-install-audit.py",
+                                           "--cli", str(cli), "--target", target, "--kind", kind,
+                                           "--limit", "1", "--report-dir", str(proof)], check=False)
+                  if hashlib.sha256(cli.read_bytes()).hexdigest() != digest:
+                      failures.append(f"{kind}: CLI bytes changed during audit")
+                      continue
+                  if result.returncode:
+                      failures.append(f"{kind}: audit exit {result.returncode}")
+                      continue
+                  report = json.loads((proof / f"{target}-{kind}.json").read_text(encoding="utf-8"))
+              except (OSError, ValueError) as exc:
+                  failures.append(f"{kind}: audit evidence unavailable ({type(exc).__name__})")
+                  continue
+              try:
+                  accepted = qualified(report, kind)
+              except (OSError, ValueError, KeyError, TypeError):
+                  accepted = False
+              if not accepted:
+                  failures.append(f"{kind}: exact native lifecycle evidence not qualified")
+          require(not failures, "; ".join(failures))
+          PY
+      - name: Preserve current-source native outcomes even on failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.0
+        with:
+          name: live-install-cross-platform-${{ matrix.target }}-${{ matrix.os }}
+          path: ${{ runner.temp }}/cross-platform-proof/
           if-no-files-found: warn
           retention-days: 14

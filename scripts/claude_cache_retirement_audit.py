@@ -23,9 +23,9 @@ def metadata(fd):
         _DARWIN['check'](fd)
 
 
-def require(value):
+def require(value, message='Claude cache retirement authority is unresolved'):
     if not value:
-        raise ValueError('Claude cache retirement authority is unresolved')
+        raise ValueError(message)
 
 
 def ordinary(path):
@@ -53,12 +53,41 @@ def named_directory(path, fd):
     require(os.path.samestat(ordinary(path), os.fstat(fd)))
 
 
-def tree(fd):
-    """Full descriptor-rooted byte/identity comparison, not a package digest engine."""
+def file_digest(fd, expected, budget):
+    """Hash the held file within the caller's size and shared time bounds."""
+    require(stat.S_ISREG(expected.st_mode) and expected.st_nlink == 1
+            and 0 <= expected.st_size <= MAX_FILE_BYTES)
+    digest, consumed = hashlib.sha256(), 0
+    while True:
+        budget()
+        block = os.read(fd, min(262144, expected.st_size - consumed + 1))
+        if not block:
+            break
+        consumed += len(block)
+        require(consumed <= expected.st_size)
+        digest.update(block)
+    require(consumed == expected.st_size
+            and _FILES['identity'](expected) == _FILES['identity'](os.fstat(fd)))
+    return digest.hexdigest()
+
+
+def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authority is unresolved',
+         full_facts=False):
+    """Hash one descriptor-rooted tree under the caller's existing total deadline.
+
+    Retirement compares the same cache across its authorized rename and marker
+    creation, so its established tuple contract excludes directory timestamps
+    and file ctime. Full custody frames opt into those additional facts when
+    no such transition is allowed. Both callers retain the same bounded reads
+    and descriptor identity checks.
+    """
     result, files, total = {}, 0, 0
-    deadline = time.monotonic() + 5
+    if deadline is None:
+        deadline = time.monotonic() + 5
+
     def budget():
-        require(time.monotonic() < deadline)
+        require(time.monotonic() < deadline, deadline_message)
+
     def names(directory):
         found = []
         with os.scandir(directory) as entries:
@@ -67,13 +96,19 @@ def tree(fd):
                 found.append(entry.name)
                 require(len(found) <= MAX_FILES)
         return sorted(found)
+
+    def directory_facts(info):
+        stable = (info.st_mode, info.st_dev, info.st_ino, info.st_uid, info.st_gid)
+        return stable + ((info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+                         if full_facts else ())
+
     def visit(directory, relative, depth):
         nonlocal files, total
         budget()
         require(depth <= MAX_DEPTH and len(result) <= MAX_FILES)
         info = os.fstat(directory)
         metadata(directory)
-        result[relative] = ('dir', info.st_mode, info.st_dev, info.st_ino, info.st_uid, info.st_gid)
+        result[relative] = ('dir', *directory_facts(info))
         before_names = names(directory)
         for name in before_names:
             budget()
@@ -86,7 +121,7 @@ def tree(fd):
             require(not (stat.S_ISDIR(before.st_mode) and name == '.git')
                     and not (stat.S_ISREG(before.st_mode)
                              and name in ('.uap-integrations.lock', '.plugin-kit-ai.lock')))
-            flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+            flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, 'O_CLOEXEC', 0)
             child_fd = os.open(name, flags | (os.O_DIRECTORY if stat.S_ISDIR(before.st_mode) else 0),
                                dir_fd=directory)
             try:
@@ -100,20 +135,13 @@ def tree(fd):
                     total += before.st_size
                     require(files <= MAX_FILES and before.st_nlink == 1
                             and 0 <= before.st_size <= MAX_FILE_BYTES and total <= MAX_TREE_BYTES)
-                    digest, consumed = hashlib.sha256(), 0
-                    while True:
-                        budget()
-                        block = os.read(child_fd, min(65536, before.st_size - consumed + 1))
-                        if not block:
-                            break
-                        consumed += len(block)
-                        require(consumed <= before.st_size)
-                        digest.update(block)
-                    require(consumed == before.st_size
-                            and _FILES['identity'](held) == _FILES['identity'](os.fstat(child_fd)))
+                    digest = file_digest(child_fd, held, budget)
                     result[child] = ('file', before.st_mode, before.st_dev, before.st_ino,
                                      before.st_nlink, before.st_size, before.st_mtime_ns,
-                                     before.st_uid, before.st_gid, digest.hexdigest())
+                                     before.st_uid, before.st_gid)
+                    if full_facts:
+                        result[child] += (before.st_ctime_ns,)
+                    result[child] += (digest,)
                 metadata(child_fd)
                 require(_FILES['identity'](before) == _FILES['identity'](
                     os.stat(name, dir_fd=directory, follow_symlinks=False)))
@@ -122,9 +150,125 @@ def tree(fd):
         require(names(directory) == before_names)
         metadata(directory)
         budget()
+
     visit(fd, '', 0)
     return result, files, total
 
+
+def verify_tree(fd, observed, *, deadline, deadline_message='Windsurf custody frame deadline'):
+    """Recheck the complete namespace, metadata and bytes under one deadline."""
+    require(type(observed) is dict and 0 < len(observed) <= MAX_FILES,
+            'Windsurf custody snapshot is invalid')
+
+    def budget():
+        require(time.monotonic() < deadline, deadline_message)
+
+    def names(directory):
+        found = []
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                budget()
+                found.append(entry.name)
+                require(len(found) <= MAX_FILES, 'Windsurf custody directory exceeds entry bound')
+        return sorted(found)
+
+    def directory_facts(info):
+        return (info.st_mode, info.st_dev, info.st_ino, info.st_uid, info.st_gid,
+                info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+    def file_facts(info):
+        return (info.st_mode, info.st_dev, info.st_ino, info.st_nlink, info.st_size,
+                info.st_mtime_ns, info.st_uid, info.st_gid, info.st_ctime_ns)
+
+    children = {'': []}
+    for relative, row in observed.items():
+        require(type(relative) is str and type(row) is tuple and bool(row),
+                'Windsurf custody snapshot is invalid')
+        if not relative:
+            require(row[0] == 'dir', 'Windsurf custody root is not a directory')
+            continue
+        parts = relative.split('/')
+        require(all(part not in ('', '.', '..') for part in parts),
+                'Windsurf custody snapshot has a noncanonical path')
+        parent = '/'.join(parts[:-1])
+        children.setdefault(parent, []).append(parts[-1])
+    for parent, values in children.items():
+        require(parent == '' or (parent in observed and observed[parent][0] == 'dir'),
+                'Windsurf custody snapshot has a non-directory parent')
+        values.sort()
+
+    seen, files, total = set(), 0, 0
+
+    def visit(directory, relative, depth):
+        nonlocal files, total
+        budget()
+        require(depth <= MAX_DEPTH, 'Windsurf custody tree exceeds depth bound')
+        row = observed.get(relative)
+        require(type(row) is tuple and row[0] == 'dir'
+                and directory_facts(os.fstat(directory)) == row[1:],
+                'Windsurf custody directory changed after hashing')
+        metadata(directory)
+        expected = children.get(relative, [])
+        require(names(directory) == expected,
+                'Windsurf custody directory entries changed after hashing')
+        for name in expected:
+            budget()
+            child = relative + '/' + name if relative else name
+            child_row = observed.get(child)
+            require(type(child_row) is tuple and child_row[0] in ('dir', 'file'),
+                    'Windsurf custody child is missing from the captured tree')
+            before = os.stat(name, dir_fd=directory, follow_symlinks=False)
+            if child_row[0] == 'dir':
+                require(directory_facts(before) == child_row[1:],
+                        'Windsurf custody directory changed after hashing')
+                flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_DIRECTORY | getattr(os, 'O_CLOEXEC', 0)
+                child_fd = os.open(name, flags, dir_fd=directory)
+                try:
+                    held = os.fstat(child_fd)
+                    require(_FILES['same_opened'](before, held)
+                            and directory_facts(held) == child_row[1:],
+                            'Windsurf custody directory identity changed')
+                    metadata(child_fd)
+                    visit(child_fd, child, depth + 1)
+                    metadata(child_fd)
+                    after = os.stat(name, dir_fd=directory, follow_symlinks=False)
+                    require(directory_facts(after) == child_row[1:],
+                            'Windsurf custody directory changed during verification')
+                finally:
+                    os.close(child_fd)
+            else:
+                files += 1
+                total += before.st_size
+                require(stat.S_ISREG(before.st_mode) and file_facts(before) == child_row[1:-1]
+                        and files <= MAX_FILES and before.st_nlink == 1
+                        and 0 <= before.st_size <= MAX_FILE_BYTES and total <= MAX_TREE_BYTES,
+                        'Windsurf custody file changed after hashing')
+                flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, 'O_CLOEXEC', 0)
+                child_fd = os.open(name, flags, dir_fd=directory)
+                try:
+                    held = os.fstat(child_fd)
+                    require(file_facts(held) == child_row[1:-1],
+                            'Windsurf custody file identity changed during verification')
+                    metadata(child_fd)
+                    require(file_digest(child_fd, held, budget) == child_row[-1],
+                            'Windsurf custody file bytes changed after hashing')
+                    metadata(child_fd)
+                    after = os.stat(name, dir_fd=directory, follow_symlinks=False)
+                    require(file_facts(os.fstat(child_fd)) == file_facts(after) == child_row[1:-1],
+                            'Windsurf custody file changed during verification')
+                finally:
+                    os.close(child_fd)
+            seen.add(child)
+        require(names(directory) == expected,
+                'Windsurf custody directory entries changed during verification')
+        metadata(directory)
+        require(directory_facts(os.fstat(directory)) == row[1:],
+                'Windsurf custody directory changed during verification')
+        budget()
+
+    visit(fd, '', 0)
+    require(seen == set(observed) - {''}, 'Windsurf custody namespace differs from captured tree')
+    return True
 
 def content(snapshot):
     return {path: (row[0], bool(row[1] & 0o111), row[5], row[-1]) if row[0] == 'file'

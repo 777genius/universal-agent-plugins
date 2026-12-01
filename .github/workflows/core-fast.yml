@@ -35,6 +35,7 @@ on:
       - 'scripts/published_codex_baseline.py'
       - 'scripts/test_published_codex_baseline.py'
       - 'scripts/test_live_install_audit_env.py'
+      - 'scripts/live_install_audit_env_*.py'
       - 'scripts/gemini_runtime_audit.py'
       - 'scripts/gemini_windows_custody.py'
       - 'scripts/test_gemini_windows_runtime_audit.py'
