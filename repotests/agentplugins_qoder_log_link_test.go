@@ -396,8 +396,10 @@ func qoderLogMutateFixture(t *testing.T, root, link, kind string) {
 			err = os.Symlink("next-run", link)
 		}
 	case "same-target-rotation":
-		if err = os.Remove(link); err == nil {
-			err = os.Symlink("run-private-target", link)
+		before := projectNativeFixtureRetainInode(t, link)
+		err = os.Symlink("run-private-target", link)
+		if err == nil {
+			projectNativeFixtureRequireReplacement(t, before, link)
 		}
 	}
 	if err != nil {

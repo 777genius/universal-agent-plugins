@@ -53,8 +53,34 @@ def named_directory(path, fd):
     require(os.path.samestat(ordinary(path), os.fstat(fd)))
 
 
-def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authority is unresolved'):
-    """Hash one descriptor-rooted tree under the caller's existing total deadline."""
+def file_digest(fd, expected, budget):
+    """Hash the held file within the caller's size and shared time bounds."""
+    require(stat.S_ISREG(expected.st_mode) and expected.st_nlink == 1
+            and 0 <= expected.st_size <= MAX_FILE_BYTES)
+    digest, consumed = hashlib.sha256(), 0
+    while True:
+        budget()
+        block = os.read(fd, min(262144, expected.st_size - consumed + 1))
+        if not block:
+            break
+        consumed += len(block)
+        require(consumed <= expected.st_size)
+        digest.update(block)
+    require(consumed == expected.st_size
+            and _FILES['identity'](expected) == _FILES['identity'](os.fstat(fd)))
+    return digest.hexdigest()
+
+
+def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authority is unresolved',
+         full_facts=False):
+    """Hash one descriptor-rooted tree under the caller's existing total deadline.
+
+    Retirement compares the same cache across its authorized rename and marker
+    creation, so its established tuple contract excludes directory timestamps
+    and file ctime. Full custody frames opt into those additional facts when
+    no such transition is allowed. Both callers retain the same bounded reads
+    and descriptor identity checks.
+    """
     result, files, total = {}, 0, 0
     if deadline is None:
         deadline = time.monotonic() + 5
@@ -72,8 +98,9 @@ def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authori
         return sorted(found)
 
     def directory_facts(info):
-        return (info.st_mode, info.st_dev, info.st_ino, info.st_uid, info.st_gid,
-                info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+        stable = (info.st_mode, info.st_dev, info.st_ino, info.st_uid, info.st_gid)
+        return stable + ((info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+                         if full_facts else ())
 
     def visit(directory, relative, depth):
         nonlocal files, total
@@ -108,20 +135,13 @@ def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authori
                     total += before.st_size
                     require(files <= MAX_FILES and before.st_nlink == 1
                             and 0 <= before.st_size <= MAX_FILE_BYTES and total <= MAX_TREE_BYTES)
-                    digest, consumed = hashlib.sha256(), 0
-                    while True:
-                        budget()
-                        block = os.read(child_fd, min(262144, before.st_size - consumed + 1))
-                        if not block:
-                            break
-                        consumed += len(block)
-                        require(consumed <= before.st_size)
-                        digest.update(block)
-                    require(consumed == before.st_size
-                            and _FILES['identity'](held) == _FILES['identity'](os.fstat(child_fd)))
+                    digest = file_digest(child_fd, held, budget)
                     result[child] = ('file', before.st_mode, before.st_dev, before.st_ino,
                                      before.st_nlink, before.st_size, before.st_mtime_ns,
-                                     before.st_uid, before.st_gid, before.st_ctime_ns, digest.hexdigest())
+                                     before.st_uid, before.st_gid)
+                    if full_facts:
+                        result[child] += (before.st_ctime_ns,)
+                    result[child] += (digest,)
                 metadata(child_fd)
                 require(_FILES['identity'](before) == _FILES['identity'](
                     os.stat(name, dir_fd=directory, follow_symlinks=False)))
@@ -136,7 +156,7 @@ def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authori
 
 
 def verify_tree(fd, observed, *, deadline, deadline_message='Windsurf custody frame deadline'):
-    """Recheck the complete namespace and held metadata without re-reading file bytes."""
+    """Recheck the complete namespace, metadata and bytes under one deadline."""
     require(type(observed) is dict and 0 < len(observed) <= MAX_FILES,
             'Windsurf custody snapshot is invalid')
 
@@ -223,9 +243,21 @@ def verify_tree(fd, observed, *, deadline, deadline_message='Windsurf custody fr
                         and files <= MAX_FILES and before.st_nlink == 1
                         and 0 <= before.st_size <= MAX_FILE_BYTES and total <= MAX_TREE_BYTES,
                         'Windsurf custody file changed after hashing')
-                after = os.stat(name, dir_fd=directory, follow_symlinks=False)
-                require(file_facts(after) == child_row[1:-1],
-                        'Windsurf custody file changed during verification')
+                flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, 'O_CLOEXEC', 0)
+                child_fd = os.open(name, flags, dir_fd=directory)
+                try:
+                    held = os.fstat(child_fd)
+                    require(file_facts(held) == child_row[1:-1],
+                            'Windsurf custody file identity changed during verification')
+                    metadata(child_fd)
+                    require(file_digest(child_fd, held, budget) == child_row[-1],
+                            'Windsurf custody file bytes changed after hashing')
+                    metadata(child_fd)
+                    after = os.stat(name, dir_fd=directory, follow_symlinks=False)
+                    require(file_facts(os.fstat(child_fd)) == file_facts(after) == child_row[1:-1],
+                            'Windsurf custody file changed during verification')
+                finally:
+                    os.close(child_fd)
             seen.add(child)
         require(names(directory) == expected,
                 'Windsurf custody directory entries changed during verification')
