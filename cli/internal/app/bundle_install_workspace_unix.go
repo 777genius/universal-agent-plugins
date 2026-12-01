@@ -26,3 +26,17 @@ func createBundleStageDirectory(root *os.Root, name, _ string) (*os.File, error)
 	}
 	return root.Open(name)
 }
+
+// The sealed Unix publication proof has already validated parent ownership
+// and sticky-directory rules. Preserve the existing nonrecursive cleanup.
+func createBundleJournal(root *os.Root, name, _ string) (func(bool) error, error) {
+	if err := root.Mkdir(name, 0o700); err != nil {
+		return nil, err
+	}
+	return func(retain bool) error {
+		if retain {
+			return nil
+		}
+		return root.Remove(name)
+	}, nil
+}

@@ -37,20 +37,19 @@ func replacePreparedBundle(root *os.Root, tmp, dest string, force bool, proof di
 	journal := filepath.Join(parent, journalName)
 	// The caller passes the same root from which its sealed proof was made.
 	// Use a rooted leaf for journal creation and cleanup, not a tainted path.
-	if err := root.Mkdir(journalName, 0o700); err != nil {
-		if os.IsExist(err) {
+	closeJournal, err := createBundleJournal(root, journalName, journal)
+	if err != nil {
+		if errors.Is(err, os.ErrExist) {
 			return false, fmt.Errorf("bundle destination has an active or interrupted install; inspect %q before retrying", journal)
 		}
 		return false, fmt.Errorf("create bundle publication journal: %w", err)
 	}
 	defer func() {
-		if !retain {
-			// Never RemoveAll here: a partially persisted or foreign journal is
-			// evidence, not disposable staging.
-			if err := root.Remove(journalName); err != nil {
-				retain = true
-				resultErr = errors.Join(resultErr, fmt.Errorf("bundle journal retained at %q: %w", journal, err))
-			}
+		// Never RemoveAll here: a partially persisted or foreign journal is
+		// evidence, not disposable staging.
+		if err := closeJournal(retain); err != nil {
+			retain = true
+			resultErr = errors.Join(resultErr, fmt.Errorf("bundle journal retained at %q: %w", journal, err))
 		}
 	}()
 
