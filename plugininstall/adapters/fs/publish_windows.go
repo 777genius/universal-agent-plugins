@@ -187,7 +187,7 @@ func openWindowsReplacementTarget(parent windows.Handle, name string, share uint
 	var handle windows.Handle
 	var status windows.IO_STATUS_BLOCK
 	err = windows.NtCreateFile(&handle,
-		windows.ACCESS_MASK(windows.FILE_READ_ATTRIBUTES)|windows.READ_CONTROL|windows.SYNCHRONIZE,
+		uint32(windows.FILE_READ_ATTRIBUTES|windows.READ_CONTROL|windows.SYNCHRONIZE),
 		&attributes, &status, nil, 0, share, windows.FILE_OPEN,
 		windows.FILE_NON_DIRECTORY_FILE|windows.FILE_OPEN_REPARSE_POINT|windows.FILE_SYNCHRONOUS_IO_NONALERT, 0, 0)
 	if err != nil {
@@ -303,9 +303,9 @@ func validateWindowsReplacementDACL(handle windows.Handle, directory bool, trust
 		fileAddFile         windows.ACCESS_MASK = 0x00000002
 		fileAddSubdirectory windows.ACCESS_MASK = 0x00000004
 	)
-	unsafeRights := windows.FILE_WRITE_DATA | windows.FILE_APPEND_DATA | windows.FILE_WRITE_EA |
+	unsafeRights := windows.ACCESS_MASK(windows.FILE_WRITE_DATA | windows.FILE_APPEND_DATA | windows.FILE_WRITE_EA |
 		windows.FILE_WRITE_ATTRIBUTES | windows.DELETE | windows.WRITE_DAC | windows.WRITE_OWNER |
-		windows.GENERIC_WRITE | windows.GENERIC_ALL | windows.MAXIMUM_ALLOWED | windows.ACCESS_SYSTEM_SECURITY
+		windows.GENERIC_WRITE | windows.GENERIC_ALL | windows.MAXIMUM_ALLOWED | windows.ACCESS_SYSTEM_SECURITY)
 	if directory {
 		unsafeRights |= fileDeleteChild | fileAddFile | fileAddSubdirectory
 	}
