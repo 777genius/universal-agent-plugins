@@ -20,6 +20,7 @@ func TestPublishFileAtomicPreservesOldOnFailure(t *testing.T) {
 	for _, scenario := range []string{"reader-error", "short", "long", "cancel"} {
 		t.Run(scenario, func(t *testing.T) {
 			dir := t.TempDir()
+			preparePublicationTestDirectory(t, dir)
 			target := filepath.Join(dir, "plugin")
 			if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
 				t.Fatal(err)
@@ -75,6 +76,7 @@ func TestPublishFileAtomicExclusiveConcurrentCreator(t *testing.T) {
 
 func TestPublishFileAtomicSuccessAndReplace(t *testing.T) {
 	dir := t.TempDir()
+	preparePublicationTestDirectory(t, dir)
 	fs := OS{}
 	for _, tc := range []struct {
 		body    string
