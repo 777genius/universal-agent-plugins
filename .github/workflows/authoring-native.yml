@@ -74,11 +74,24 @@ jobs:
       - name: Prepare disposable second NTFS filesystem on Windows ARM64
         if: matrix.os == 'windows' && matrix.arch == 'arm64'
         shell: pwsh
-        run: ./cli/internal/authoring/commands/testdata/windows_arm64_volume.ps1 -Mode Setup
+        run: |
+          # RUNNER_TEMP can reside on ReFS on windows-11-arm. The production
+          # authoring contract requires local fixed NTFS and the VHD is the
+          # distinct second volume, not a substitute for the primary fixture.
+          $primary = Get-Volume -DriveLetter C
+          if ($primary.FileSystem -ne 'NTFS' -or $primary.DriveType -ne 'Fixed') {
+            throw 'Windows ARM64 primary fixture requires fixed NTFS on C:'
+          }
+          ./cli/internal/authoring/commands/testdata/windows_arm64_volume.ps1 -Mode Setup
       - name: Native offline tests and actual entrypoint builds
         run: |
           set -euo pipefail
           export NATIVE_ROOT="$RUNNER_TEMP/authoring-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if [[ "$EXPECTED_OS/$EXPECTED_ARCH" == windows/arm64 ]]; then
+            # Use the verified primary NTFS drive for all native test profiles.
+            # mkdir below must create the run-specific root, never reuse it.
+            NATIVE_ROOT="C:/authoring-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          fi
           if [[ "$EXPECTED_OS" == windows ]]; then
             NATIVE_ROOT="$(cygpath -m "$NATIVE_ROOT")"
             export NATIVE_ROOT
