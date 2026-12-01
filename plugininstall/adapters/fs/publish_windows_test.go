@@ -402,14 +402,14 @@ func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingDeleteHandle(
 	if err != nil {
 		t.Fatal(err)
 	}
-	writer, err := syscall.CreateFile(name, syscall.DELETE|syscall.FILE_READ_ATTRIBUTES,
-		syscall.FILE_SHARE_READ|syscall.FILE_SHARE_WRITE|syscall.FILE_SHARE_DELETE,
-		nil, syscall.OPEN_EXISTING, syscall.FILE_ATTRIBUTE_NORMAL, 0)
+	writer, err := windows.CreateFile(name, uint32(windows.DELETE|windows.FILE_READ_ATTRIBUTES),
+		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+		nil, windows.OPEN_EXISTING, windows.FILE_ATTRIBUTE_NORMAL, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	err = (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
-	if closeErr := syscall.CloseHandle(writer); closeErr != nil {
+	if closeErr := windows.CloseHandle(writer); closeErr != nil {
 		t.Fatal(closeErr)
 	}
 	if !errors.Is(err, windows.STATUS_SHARING_VIOLATION) {
