@@ -27,10 +27,10 @@ func openWindowsMutationParent(dir string) (windows.Handle, error) {
 		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
 }
 
-func TestPublishFileAtomicWindowsParentHandleExcludesConcurrentWriters(t *testing.T) {
+func TestPublishFileAtomicWindowsParentHandleRejectsIncompatibleDirectoryOpens(t *testing.T) {
 	dir := t.TempDir()
-	// A writer already holding namespace mutation access must prevent the
-	// publisher from acquiring custody; it must not proceed on a racy path.
+	// An incompatible open of the directory object must prevent the publisher
+	// from acquiring its parent handle. Child operations are tested separately.
 	writer, err := openWindowsMutationParent(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -57,7 +57,7 @@ func TestPublishFileAtomicWindowsParentHandleExcludesConcurrentWriters(t *testin
 			_ = windows.CloseHandle(writer)
 		}
 		_ = stage.close(false)
-		t.Fatalf("another process opened the held publication parent for namespace mutation: %v", err)
+		t.Fatalf("an incompatible directory-object open bypassed parent sharing: %v", err)
 	}
 	if err := writeStagedFile(stage.file, strings.NewReader("new"), 3, 0o755); err != nil {
 		_ = stage.close(false)
@@ -72,7 +72,7 @@ func TestPublishFileAtomicWindowsParentHandleExcludesConcurrentWriters(t *testin
 	}
 	body, err := os.ReadFile(filepath.Join(dir, "plugin.exe"))
 	if err != nil || string(body) != "new" {
-		t.Fatalf("published bytes after exclusive parent custody: %q %v", body, err)
+		t.Fatalf("published bytes while parent handle was held: %q %v", body, err)
 	}
 	writer, err = openWindowsMutationParent(dir)
 	if err != nil {

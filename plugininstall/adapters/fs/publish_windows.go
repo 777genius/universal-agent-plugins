@@ -31,9 +31,9 @@ func createStagedFile(dir string) (*stagedFile, error) {
 		return nil, domain.NewError(domain.ExitFS, "resolve install directory: "+err.Error())
 	}
 	const directoryAccess = 0x0002 | 0x0080 | 0x00100000 // FILE_ADD_FILE | FILE_READ_ATTRIBUTES | SYNCHRONIZE
-	// The held parent is the publication namespace lock. Share reads only: a second
-	// process must not open the directory for FILE_ADD_FILE/FILE_DELETE_CHILD
-	// between destination preflight and the handle-relative rename.
+	// Retain the ordinary directory object and reject incompatible opens of
+	// that object. This share mode is not a recursive lock on child names;
+	// the native no-replace rename enforces exclusive publication.
 	parent, err := windows.CreateFile(parentName, directoryAccess, windows.FILE_SHARE_READ,
 		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
 	if err != nil {
