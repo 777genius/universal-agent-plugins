@@ -15,13 +15,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-type fileRenameInformation struct {
-	flags          uint32
-	rootDirectory  windows.Handle
-	fileNameLength uint32
-	fileName       [1]uint16
-}
-
 func createStagedFile(dir string) (*stagedFile, error) {
 	canonical, err := filepath.EvalSymlinks(dir)
 	if err != nil {
@@ -512,7 +505,8 @@ func renameStagedHandle(file *os.File, parent windows.Handle, name string, repla
 	if replace {
 		info.flags = windows.FILE_RENAME_REPLACE_IF_EXISTS | windows.FILE_RENAME_POSIX_SEMANTICS
 	}
-	info.rootDirectory = parent
+	info.reserved = 0
+	info.rootDirectory = uint64(parent)
 	info.fileNameLength = nameBytes
 	copy(unsafe.Slice((*uint16)(unsafe.Pointer(&info.fileName[0])), len(encoded)), encoded)
 	var status windows.IO_STATUS_BLOCK
