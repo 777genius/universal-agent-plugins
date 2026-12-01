@@ -15,7 +15,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-
 func openWindowsMutationParent(dir string) (windows.Handle, error) {
 	name, err := publicationPathUTF16(dir)
 	if err != nil {
@@ -40,6 +39,9 @@ func TestPublishFileAtomicWindowsParentHandleExcludesConcurrentWriters(t *testin
 		_ = stage.close(false)
 		_ = windows.CloseHandle(writer)
 		t.Fatal("publisher acquired a parent while another writer held it")
+	} else if !strings.Contains(err.Error(), "open install directory:") {
+		_ = windows.CloseHandle(writer)
+		t.Fatalf("publisher did not fail at the held parent open: %v", err)
 	}
 	if err := windows.CloseHandle(writer); err != nil {
 		t.Fatal(err)
@@ -50,10 +52,12 @@ func TestPublishFileAtomicWindowsParentHandleExcludesConcurrentWriters(t *testin
 		t.Fatal(err)
 	}
 	writer, err = openWindowsMutationParent(dir)
-	if err == nil {
-		_ = windows.CloseHandle(writer)
+	if !errors.Is(err, windows.ERROR_SHARING_VIOLATION) {
+		if err == nil {
+			_ = windows.CloseHandle(writer)
+		}
 		_ = stage.close(false)
-		t.Fatal("another process opened the held publication parent for namespace mutation")
+		t.Fatalf("another process opened the held publication parent for namespace mutation: %v", err)
 	}
 	if err := writeStagedFile(stage.file, strings.NewReader("new"), 3, 0o755); err != nil {
 		_ = stage.close(false)
