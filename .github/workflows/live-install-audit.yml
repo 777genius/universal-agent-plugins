@@ -336,7 +336,7 @@ jobs:
   cross-platform-native:
     needs: changes
     name: Current source native ${{ matrix.target }} / ${{ matrix.os }}
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
+    if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.current_source_lane != 'cline-windows') && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
