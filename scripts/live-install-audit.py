@@ -832,6 +832,9 @@ def copilot_snapshot_delta(before, after):
 
 def check_copilot_snapshot_unchanged(home, case_root, before, after, stage, log_limit):
     """Only this real read may create bounded new vendor process logs."""
+    if any(value == "unreadable" for value in before.values()) or any(
+            value == "unreadable" for value in after.values()):
+        raise AssertionError(stage + ": protected snapshot contains unreadable entries")
     prefix = home.name + "/" + str(Path(".copilot") / "logs") + os.sep
     created = [key for key in after if key not in before and key.startswith(prefix)]
     if len(created) > log_limit:
