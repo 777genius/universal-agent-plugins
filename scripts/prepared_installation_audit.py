@@ -543,6 +543,7 @@ class KiroInstallationAudit:
             current, held = path.lstat(), os.fstat(fd)
             kiro_require(self.file_identity(current) == self.file_identity(held) == self.file_identity(expected)
                          and current.st_nlink == held.st_nlink == expected.st_nlink == 1
+                         and current.st_ctime_ns == held.st_ctime_ns == expected.st_ctime_ns
                          and self.held_bytes(fd) == body)
         kiro_require(all(self.audit["path_inside_case"](root, self.case) for root in self.roots))
 
@@ -587,9 +588,21 @@ class KiroInstallationAudit:
     def read_document(self, path):
         return json.loads(self.read_bytes(path), object_pairs_hook=kiro_unique_pairs, parse_constant=kiro_nonfinite)
 
+    @staticmethod
+    def refusal_cache_limits():
+        """Match the two bounded cache wire formats without widening other files."""
+        encoded = lambda size: 4 * ((size + 2) // 3)
+        return {"directory-v1-cache.json": encoded(4 << 20) + encoded(16 << 10) + 4096,
+                "discovery-v1-cache.json": encoded((16 << 10) + (16 << 20) + (16 << 10) + (10 << 20)) + 4096}
+
     def refusal_snapshot(self, roots):
         """Add local file link/ctime and owner custody to shared snapshots."""
-        image = self.audit["scoped_snapshot"](roots)
+        caches = self.refusal_cache_limits()
+        def file_limit(index, relative):
+            if index == 0 and Path(relative).parent == Path("."):
+                return caches.get(Path(relative).name, 1 << 20)
+            return 1 << 20
+        image = self.audit["scoped_snapshot"](roots, file_limit=file_limit)
         for key, value in tuple(image.items()):
             if not key.startswith("metadata:"):
                 continue
@@ -619,12 +632,9 @@ class KiroInstallationAudit:
         image = self.refusal_snapshot(roots)
         kiro_require(not any(key.startswith(("link:", "root-link:")) for key in image)
                      and not any(value in ("unreadable", "symlink", "non-regular") for value in image.values()))
-        # Canonical cache.go record ceilings: base64 payload(s) + JSON overhead.
-        # directoryv1 encodes snapshot/envelope separately; discoveryv1 bounds
-        # their aggregate with pointer and search. Other reads remain 1 MiB.
-        encoded = lambda size: 4 * ((size + 2) // 3)
-        caches = {"directory-v1-cache.json": encoded(4 << 20) + encoded(16 << 10) + 4096,
-                  "discovery-v1-cache.json": encoded((16 << 10) + (16 << 20) + (16 << 10) + (10 << 20)) + 4096}
+        # The same producer ceilings are enforced during the first hash and
+        # again by held reads below; an oversized file is never fully scanned.
+        caches = self.refusal_cache_limits()
         permitted = set(caches) | {name + ".lock" for name in caches}
         for root in roots:
             for path in root.rglob("*"):
@@ -668,7 +678,46 @@ class KiroInstallationAudit:
             result["packages"] = value["packages"]
         return result
 
+
+    def verify_removed_saved_state(self):
+        """Retain both source-bound saved Project receipts from removal through final list."""
+        paths = [self.project / name for name in ("uap.toml", "uap.lock")]
+        try:
+            for path in paths:
+                if path not in self.protected_files:
+                    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                    try:
+                        info = os.fstat(fd)
+                        body = self.held_bytes(fd)
+                        kiro_require(info.st_nlink == 1)
+                    except BaseException:
+                        os.close(fd)
+                        raise
+                    self.protected_files[path] = (fd, info, body)
+                fd, expected, _ = self.protected_files[path]
+                kiro_require(path.lstat().st_ctime_ns == os.fstat(fd).st_ctime_ns == expected.st_ctime_ns)
+            self.guard()
+            if exact(self.saved_initial, {"dependencies": {}, "dev-dependencies": {}, "targets": {}, "packages": []}):
+                manifest = tomllib.loads(self.protected_files[paths[0]][2].decode("utf-8", errors="strict"))
+                lock = json.loads(self.protected_files[paths[1]][2], object_pairs_hook=kiro_unique_pairs,
+                                  parse_constant=kiro_nonfinite)
+                # Preserve the original closed empty agreement while the
+                # existing saved-authority comparison owns nonempty foreign graphs.
+                empty_intent = "sha256:" + hashlib.sha256(b'{"schema_version":1,"dependencies":null,"targets":null}').hexdigest()
+                kiro_require(exact(manifest.get("schema_version"), 1)
+                             and set(manifest) <= {"schema_version", "dependencies", "dev-dependencies", "targets"}
+                             and all(exact(manifest.get(key, {}), {}) for key in ("dependencies", "dev-dependencies", "targets"))
+                             and exact(lock, {"lock_version": 1, "manifest_digest": empty_intent, "packages": []}))
+            for path in paths:
+                fd, expected, _ = self.protected_files[path]
+                kiro_require(path.lstat().st_ctime_ns == os.fstat(fd).st_ctime_ns == expected.st_ctime_ns)
+        except (OSError, UnicodeError) as error:
+            raise ValueError("Kiro saved removal receipts are unavailable") from error
+
+
     def removed_saved_authorities(self):
+        if self.kind == "skill":
+            self.verify_removed_saved_state()
         remaining = self.saved_authorities()
         alias = self.skill_name if self.kind == "skill" else self.deliveries[0]["record"]["declared_name"]
         kiro_require(exact(remaining, self.saved_initial)

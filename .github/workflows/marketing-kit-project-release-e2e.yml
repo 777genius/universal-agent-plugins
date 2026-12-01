@@ -20,7 +20,9 @@ on:
       - 'scripts/codex_runtime_audit.py'
       - 'scripts/claude_cache_retirement_audit.py'
       - 'scripts/native_client_project_artifacts.py'
+      - 'scripts/marketing_kit_test_fixtures.py'
       - 'scripts/test_live_install_audit_env.py'
+      - 'scripts/live_install_audit_env_*.py'
       - 'scripts/live-install-audit.py'
       - 'scripts/native_client_research.py'
       - 'scripts/prepare-codex-linux-sandbox.sh'
@@ -50,7 +52,9 @@ on:
       - 'scripts/codex_runtime_audit.py'
       - 'scripts/claude_cache_retirement_audit.py'
       - 'scripts/native_client_project_artifacts.py'
+      - 'scripts/marketing_kit_test_fixtures.py'
       - 'scripts/test_live_install_audit_env.py'
+      - 'scripts/live_install_audit_env_*.py'
       - 'scripts/live-install-audit.py'
       - 'scripts/native_client_research.py'
       - 'scripts/prepare-codex-linux-sandbox.sh'
@@ -155,6 +159,20 @@ jobs:
             # its privileged SUID sandbox correctly makes GUI startup refuse.
             # Version was checked above from exact SHA-pinned Debian metadata;
             # runtime discovery, model auth and MCP tools/call are separate gates.
+          elif [[ "$TARGET" == codex ]]; then
+            [[ "$NATIVE_PACKAGE" == @openai/codex@0.153.4 ]]
+            codex_root="$RUNNER_TEMP/native-codex-0.153.4"
+            [[ ! -e "$codex_root" && ! -L "$codex_root" ]]
+            # Keep npm's integrity checks and exact version; create new owned
+            # bytes instead of repairing or admitting a shared global image.
+            (
+              umask 022
+              mkdir -m 0700 "$codex_root"
+              npm install --global --prefix "$codex_root/prefix" \
+                --cache "$codex_root/npm-cache" "$NATIVE_PACKAGE"
+            )
+            test -x "$codex_root/prefix/bin/codex"
+            printf '%s\n' "$codex_root/prefix/bin" >> "$GITHUB_PATH"
           elif [[ "$TARGET" == opencode ]]; then
             # The pinned npm entrypoint needs its own postinstall to select the native binary.
             [[ "$NATIVE_PACKAGE" == opencode-ai@1.18.34 ]]
@@ -271,7 +289,11 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_marketing_kit_policy_boundary.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
           python3 -m unittest discover -s scripts -p 'test_marketing_kit_copilot_refusal.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
           python3 -m unittest discover -s scripts -p 'test_marketing_kit_peer_initialization.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
-          python3 scripts/marketing-kit-project-release-e2e.py             --target "$TARGET" --cli "$(command -v agentplugins)" --cli-version 0.1.116             --report "$RUNNER_TEMP/marketing-kit-project/report.json"
+          (
+            # UAP's Claude children must create private native usage files too.
+            if [[ "$TARGET" == claude ]]; then umask 077; fi
+            python3 scripts/marketing-kit-project-release-e2e.py             --target "$TARGET" --cli "$(command -v agentplugins)" --cli-version 0.1.116             --report "$RUNNER_TEMP/marketing-kit-project/report.json"
+          )
       - name: Preserve factual outcomes including failures
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.0

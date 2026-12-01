@@ -133,10 +133,9 @@ func TestCursorApprovalRemainsHeldAcrossLaterChildren(t *testing.T) {
 					t.Fatal(err)
 				}
 			case "inode":
-				if err := os.Remove(path); err != nil {
-					t.Fatal(err)
-				}
+				before := projectNativeFixtureRetainInode(t, path)
 				projectNativeRuntimeWrite(t, path, body, 0644)
+				projectNativeFixtureRequireReplacement(t, before, path)
 			case "parent-mode":
 				if err := os.Chmod(filepath.Dir(path), 0700); err != nil {
 					t.Fatal(err)

@@ -1,4 +1,4 @@
-"""Guard the fast-draft / full-ready package-manager CI contract.
+"""Guard the fast-draft / explicit full-draft / full-ready package-manager CI contract.
 
 Structural checks only; they do not substitute for GitHub event evaluation.
 Dependency-free so drafts can run without setting up Go or accounts.
@@ -26,12 +26,56 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
     def setUpClass(cls):
         cls.body = WORKFLOW.read_text(encoding="utf-8")
 
+    def test_kimi_skill_pin_matches_strict_repeat_log_observer(self):
+        workflow = WORKFLOW.with_name("live-install-audit.yml").read_text(encoding="utf-8")
+        branch = workflow.split("            kimi)", 1)[1].split(";;", 1)[0]
+        pins = re.findall(r"npm install --global @moonshot-ai/kimi-code@([^\s;]+)", branch)
+        self.assertIn('if [[ "$KIND" == "skill" ]]; then', branch)
+        self.assertEqual(pins, ["2.5.2", "2.4.1"])
+        source = (WORKFLOW.parents[2] / "scripts/live-install-audit.py").read_text(encoding="utf-8")
+        # Evaluate only the real pure predicate, without importing the live
+        # harness or running any of its module-level setup.
+        import ast
+        tree = ast.parse(source)
+        predicate = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                         and node.name == "kimi_log_evidence_eligible")
+        self.assertEqual([arg.arg for arg in predicate.args.args], ["target", "kind", "platform", "version"])
+        self.assertIsInstance(predicate.body[-1], ast.Return)
+        expression = compile(ast.Expression(predicate.body[-1].value), "kimi_log_evidence_eligible", "eval")
+        builtins = {"isinstance": isinstance, "dict": dict, "type": type, "int": int}
+        def eligible(target, kind, platform, version):
+            return eval(expression, {"__builtins__": builtins},
+                        {"target": target, "kind": kind, "platform": platform, "version": version})
+
+        assignment = next(node for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                          and any(isinstance(target, ast.Name) and target.id == "kimi_log_case"
+                                  for target in node.targets))
+        self.assertEqual(ast.dump(assignment.value), ast.dump(ast.parse(
+            "kimi_log_evidence_eligible(target, kind, sys.platform, client_version)", mode="eval").body))
+        version = {"status": "reported", "value": pins[0], "exit_code": 0}
+        for value, expected in ((pins[0], True), ("2.3.2", True), (pins[1], False),
+                                ("2.3.1", False), ("2.5.3", False), (pins[0] + "\n", False), ("", False)):
+            with self.subTest(version=value):
+                self.assertIs(eligible("kimi", "skill", "linux", {**version, "value": value}), expected)
+        for target, kind, platform, changed in (
+                ("copilot", "skill", "linux", version), ("kimi", "plugin", "linux", version),
+                ("kimi", "skill", "darwin", version), ("kimi", "skill", "win32", version),
+                ("kimi", "skill", "linux", {**version, "status": "unreported"}),
+                ("kimi", "skill", "linux", {**version, "exit_code": 1}),
+                ("kimi", "skill", "linux", {**version, "exit_code": False}),
+                ("kimi", "skill", "linux", {**version, "exit_code": 0.0}),
+                ("kimi", "skill", "linux", None)):
+            with self.subTest(target=target, kind=kind, platform=platform, version=changed):
+                self.assertIs(eligible(target, kind, platform, changed), False)
+
     def test_ready_pr_and_main_are_always_full(self):
         self.assertRegex(self.body, r"(?m)^  pull_request:\s*$")
-        self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", self.body)
+        self.assertIn("types: [opened, synchronize, reopened, ready_for_review, labeled]", self.body)
         self.assertRegex(self.body, r"(?m)^  push:\n    branches: \[main\]")
         self.assertRegex(self.body, r"(?m)^  workflow_dispatch:\s*$")
-        self.assertIn("github.event_name != 'pull_request' || github.event.pull_request.draft == false", self.body)
+        self.assertIn("github.event.pull_request.draft == false", self.body)
+        self.assertIn("github.event.label.name == 'ci:full'", self.body)
+        self.assertIn("contains(github.event.pull_request.labels.*.name, 'ci:full')", self.body)
         # Ordinary PRs stay on the four already-qualified source-build OSs.
         # Weekly/manual deep E2E expands to both genuine ARM64 hosted runners.
         self.assertIn("os: ${{ fromJSON(", self.body)
@@ -39,6 +83,45 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
         self.assertIn('["ubuntu-24.04","ubuntu-24.04-arm","windows-2025","windows-11-arm","macos-15","macos-15-intel"]', self.body)
         self.assertIn("schedule:", self.body)
         self.assertIn("fail-fast: false", self.body)
+
+    def test_ci_full_label_opts_into_real_package_matrix_without_bypassing_draft_default(self):
+        job = re.search(r"(?ms)^  package-manager:\n(.*?)(?=^  [\w-]+:|\Z)", self.body)[1]
+        condition = re.search(r"(?m)^    if: (.+)$", job)[1]
+
+        def admitted(*, event="pull_request", action="synchronize", draft=False,
+                     label="", labels=()):
+            expression = condition.removeprefix("${" + "{").removesuffix("}}").strip()
+            values = {
+                "github.event_name": event,
+                "github.event.action": action,
+                "github.event.pull_request.draft": draft,
+                "github.event.label.name": label,
+                "github.event.pull_request.labels.*.name": list(labels),
+            }
+            for key in sorted(values, key=len, reverse=True):
+                expression = expression.replace(key, repr(values[key]))
+            expression = re.sub(r"\btrue\b", "True", expression)
+            expression = re.sub(r"\bfalse\b", "False", expression)
+            expression = expression.replace("&&", " and ").replace("||", " or ")
+            return eval(expression, {"__builtins__": {},
+                                     "contains": lambda items, value: value in items}, {})
+
+        cases = (
+            ({"draft": True}, False),
+            ({"draft": True, "labels": ("ci:full",)}, True),
+            ({"draft": True, "action": "labeled", "label": "ci:full",
+              "labels": ("ci:full",)}, True),
+            ({"draft": True, "action": "labeled", "label": "triage",
+              "labels": ("ci:full", "triage")}, False),
+            ({"draft": False}, True),
+            ({"draft": False, "action": "labeled", "label": "ci:full",
+              "labels": ("ci:full",)}, False),
+            ({"event": "push"}, True),
+            ({"event": "workflow_dispatch"}, True),
+        )
+        for context, expected in cases:
+            with self.subTest(context=context):
+                self.assertIs(admitted(**context), expected)
 
     def test_release_qualification_reuses_workflows_and_fail_closed_profiles(self):
         root = WORKFLOW.parent
@@ -199,7 +282,7 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
                             "Firebase source job must stay unconditional")
         events = body.split("  workflow_dispatch:", 1)[0]
         for path in ("scripts/firebase_runtime_failure.py",
-                     "scripts/test_firebase_runtime_failure.py"):
+                     "scripts/test_firebase_runtime_failure.py", "scripts/claude_windows_cache_custody.py"):
             self.assertIn("      - '" + path + "'", events)
         steps = dict(re.findall(r"(?ms)^      - name: ([^\n]+)\n(.*?)(?=^      - |\Z)", body))
         native = next(step for step in steps.values()
@@ -217,7 +300,17 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
         self.assertIn("assert cli_version == 'agentplugins " + source_version + "'", source)
         self.assertIn("if: ${{ !cancelled() && steps.source-build.outcome == 'success' }}", source)
         self.assertIn("AUDIT_VENDOR_OUTCOME: ${{ steps.native-bootstrap.outcome }}", source)
-        self.assertIn("assert actual_head == os.environ['GITHUB_SHA'] and clean_worktree", source)
+        # The source job explicitly checks out the PR head, not the synthetic
+        # merge commit in GITHUB_SHA. The post-build receipt must use that
+        # same immutable authority on PRs and the event SHA on manual runs.
+        expected = "${{ github.event.pull_request.head.sha || github.sha }}"
+        checkout = body.split("      - name: Verify exact source checkout", 1)[0]
+        self.assertIn("          ref: " + expected, checkout)
+        self.assertIn("EXPECTED_COMMIT: " + expected, steps["Verify exact source checkout"])
+        self.assertIn("EXPECTED_COMMIT: " + expected, source)
+        self.assertIn("assert actual_head == os.environ['EXPECTED_COMMIT']", source)
+        self.assertIn("assert clean_worktree,", source)
+        self.assertNotIn("assert actual_head == os.environ['GITHUB_SHA']", source)
         self.assertIn("'source_tree': actual_tree", source)
         self.assertIn("'source_cli_sha256': cli_sha256", source)
         self.assertIn("Current-source Windows Firebase native lifecycle unqualified", source)
@@ -312,11 +405,10 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
         # Replace superseded PR runs; preserve every non-PR run independently.
         concurrency = re.search(r"(?m)^concurrency:\n((?:  .+\n)+)", self.body)
         self.assertIsNotNone(concurrency)
-        self.assertEqual(concurrency[1],
-            "  group: package-manager-e2e-${{ github.event_name }}-${{ "
-            "github.event_name == 'pull_request' && (github.event.pull_request.number || github.ref) "
-            "|| github.run_id }}\n"
-            "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n")
+        self.assertIn("github.event.action != 'labeled'", concurrency[1])
+        self.assertIn("github.event.label.name == 'ci:full'", concurrency[1])
+        self.assertIn("github.event.pull_request.draft == true", concurrency[1])
+        self.assertIn("github.run_id", concurrency[1])
 
     def test_each_preflight_rejection_is_an_independent_fail_closed_step(self):
         # One native command per Actions step: Windows PowerShell must never
@@ -327,8 +419,11 @@ class PackageManagerCIPolicyTests(unittest.TestCase):
 
     def test_native_matrix_not_lost_when_draft_becomes_ready(self):
         native = NATIVE_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", native)
-        self.assertIn("github.event.pull_request.draft == false", native)
+        self.assertIn("types: [opened, synchronize, reopened, ready_for_review, labeled]", native)
+        self.assertIn("branches: [main, 'feat/project-*', feat/source-transports-e2e, 'fix/live-audit-*']", native)
+        self.assertEqual(native.count("github.event.pull_request.draft == false"), 2)
+        self.assertEqual(native.count("contains(github.event.pull_request.labels.*.name, 'ci:full')"), 2)
+        self.assertEqual(native.count("github.event.label.name == 'ci:full'"), 4)
         # The PR classifier may narrow a client's cells, but an unavailable
         # classification or a shared source change must still admit all three.
         self.assertIn(
@@ -463,6 +558,18 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             (["install/integrationctl/agentplugins/installer/types.go"], self.full_native, self.full_remaining, []),
             (["scripts/windows_owned_job.py"], [], [], self.full_live),
             (["scripts/test_live_install_audit_components.py"], [], [], self.full_live),
+            (["scripts/live_install_audit_env_support.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_gemini.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_copilot.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_pi.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_qoder.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_marketing_receipts.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_marketing_native_cleanup.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_source_evidence.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_native_ownership.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_claude_retirement.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_windows_custody.py"], [], self.full_remaining, self.full_live),
+            (["scripts/live_install_audit_env_codex_sqlite.py"], [], self.full_remaining, self.full_live),
             (["scripts/devin_project_auto_install_e2e.py"], [], ["windsurf"], []),
             (["scripts/prepare-codex-linux-sandbox.sh"], self.full_native, ["chatgpt"], ["codex"]),
             (["scripts/qoder_prepared_skill_audit.py"], [], [], ["qoder"]),
@@ -492,6 +599,52 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             with self.subTest(workflow=workflow):
                 events = body.split("\npermissions:", 1)[0]
                 self.assertIn("      - '.github/workflows/pr-changes.yml'\n", events)
+
+    def test_isolated_live_helpers_trigger_and_select_their_consumers(self):
+        events = self.workflows["live-install-audit.yml"].split("  workflow_dispatch:", 1)[0]
+        for path, remaining, live in (
+            ("scripts/qoder_skill_diagnostic.py", [], ["qoder"]),
+            ("scripts/grok_project_skill_audit.py", ["grok"], ["copilot"]),
+        ):
+            with self.subTest(path=path):
+                self.assertIn("      - '" + path + "'\n", events)
+                self.assertEqual(self.classify([path]), {
+                    "native_clients": [], "remaining_clients": remaining, "live_clients": live})
+
+    def test_kiro_boundary_watches_imported_python_dependencies(self):
+        body = (WORKFLOW.parent / "kiro-acp-boundary.yml").read_text()
+        events = body.split("  workflow_dispatch:", 1)[0]
+        for path in ("scripts/project_native_service.py", "scripts/project_native_kiro_auth.py",
+                     "scripts/native_client_draft.py"):
+            with self.subTest(path=path):
+                self.assertIn("      - '" + path + "'\n", events)
+        for path in ("install/integrationctl/adapters/process/**", "install/integrationctl/ports/**"):
+            self.assertIn("      - '" + path + "'\n", events)
+
+    def test_grok_contracts_provision_pinned_yaml_before_import(self):
+        body = self.job("live-install-remaining-clients.yml", "remaining-client-install")
+        setup = body.index("      - name: Set up Python for Grok audit contracts")
+        install = body.index("      - name: Install pinned Grok audit parser")
+        tests = body.index("      - name: Verify bounded pretrusted Grok diagnostic contracts")
+        self.assertLess(setup, install)
+        self.assertLess(install, tests)
+        self.assertIn("actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1", body[setup:install])
+        self.assertIn("python-version: '3.12'", body[setup:install])
+        self.assertIn("id: grok-audit-python", body[setup:install])
+        interpreter = "GROK_AUDIT_PYTHON: ${{ steps.grok-audit-python.outputs.python-path }}"
+        self.assertIn(interpreter, body[install:tests])
+        self.assertIn('"$GROK_AUDIT_PYTHON" -m pip install PyYAML==6.0.3', body[install:tests])
+        audit = body.split("      - name: Run real acquisitions and report every source and outcome", 1)[1]
+        audit = audit.split("      - name:", 1)[0]
+        self.assertIn(interpreter, audit)
+        binding = audit.index('audit_python="$GROK_AUDIT_PYTHON"')
+        self.assertGreater(binding, audit.rindex("export PATH="))
+        self.assertIn('audit_python=python3', audit[:binding])
+        self.assertIn('if [[ "$AUDIT_TARGET" == grok ]]; then', audit[:binding])
+        self.assertIn('import yaml; raise SystemExit(yaml.__version__ != "6.0.3")', audit[binding:])
+        self.assertIn('"$audit_python" scripts/live-install-audit.py', audit[binding:])
+        for step in (body[setup:install], body[install:tests]):
+            self.assertIn("if: ${{ matrix.target == 'grok' }}", step)
 
     def test_matrix_admission_skips_empty_but_failure_uses_full_even_with_partial_outputs(self):
         for workflow, job, full in (
@@ -540,6 +693,209 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             self.assertFalse(self.expression(condition, result="failure", **kwargs))
         self.assertTrue(self.expression(condition, result="failure", draft=True, action="labeled",
                                         label="ci:full", labels=("ci:full",)))
+
+    def test_current_source_cross_platform_native_lifecycle_is_tier_gated(self):
+        body = self.job("live-install-audit.yml", "cross-platform-native")
+        pilot = self.job("live-install-audit.yml", "native-pilot")
+        self.assertEqual(re.search(r"(?m)^    if: (.+)$", body)[1],
+                         re.search(r"(?m)^    if: (.+)$", pilot)[1])
+        self.assertIn("os: [macos-15, windows-2025]", body)
+        self.assertIn("target: [gemini, copilot, cline, qoder, kimi]", body)
+        self.assertIn("runs-on: ${{ matrix.os }}", body)
+        bootstrap = body.split("        id: native-install\n", 1)[1].split("\n      - name:", 1)[0]
+        pins = {"gemini": "@google/gemini-cli@0.66.0", "copilot": "@github/copilot@1.0.105",
+                "cline": "cline@3.0.74", "qoder": "@qoder-ai/qodercli@1.1.81"}
+        branches = re.findall(r"(?m)^            ([a-z]+)\) npm install --global ([^\s;]+) ;;$", bootstrap)
+        self.assertEqual(len(branches), len(pins))
+        self.assertEqual(dict(branches), pins)
+        self.assertIn('case "$TARGET" in', bootstrap)
+        self.assertIn("            *) exit 2 ;;", bootstrap)
+        self.assertIn("go build -trimpath -ldflags='-X main.version=0.1.115'", body)
+        self.assertIn('kinds = {"qoder": ("plugin",), "kimi": ("skill",)}.get(target, ("plugin", "skill"))', body)
+        self.assertIn('npm install --global @moonshot-ai/kimi-code@2.3.2', bootstrap)
+        self.assertIn('pathlib.Path(found).resolve() == expected', bootstrap)
+        provision = body.split("      - name: Provision SHA-pinned genuine Windows Kimi executable", 1)[1].split("      - name:", 1)[0]
+        self.assertIn("if: matrix.target == 'kimi' && runner.os == 'Windows'", provision)
+        self.assertIn('matrix["PINS"]["windows-amd64"]["kimi"]', provision)
+        self.assertIn('matrix["provision"](pin, directory, "kimi")', provision)
+        self.assertIn('GH_TOKEN:', provision)
+        self.assertNotIn('GH_TOKEN:', bootstrap)
+        events = self.workflows["live-install-audit.yml"].split("  workflow_dispatch:", 1)[0]
+        for path in ("scripts/run-native-client-matrix.py", "scripts/native_client_draft.py"):
+            self.assertIn("      - '" + path + "'\n", events)
+        self.assertIn('for kind in kinds:', body)
+        self.assertIn('report.get("passed") == 1', body)
+        self.assertIn('rows[0].get("status") == "passed"', body)
+        self.assertIn('("repeat_verified", "removal_verified", "sentinels_preserved")', body)
+        self.assertIn("AUDIT_VENDOR_OUTCOME: ${{ steps.native-install.outcome }}", body)
+        self.assertNotIn("continue-on-error:", body)
+        self.assertIn("if: always()", body)
+
+    def test_cross_platform_native_reports_are_independent_and_source_bound(self):
+        import hashlib
+        import platform
+        import sys
+
+        body = self.job("live-install-audit.yml", "cross-platform-native")
+        proof_step = body.split("      - name: Prove real plugin and Skill lifecycle independently on this host", 1)[1]
+        program = textwrap.dedent(proof_step.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0])
+        fixture = Path("tests/live-install/fixtures.json")
+        fixture_bytes = (WORKFLOW.parents[2] / fixture).read_bytes()
+        fixtures = json.loads(fixture_bytes)
+        fixture_digest = hashlib.sha256(fixture_bytes).hexdigest()
+        original_read_bytes = Path.read_bytes
+
+        def read_bytes(path):
+            return fixture_bytes if path == fixture else original_read_bytes(path)
+
+        for problem in (None, "cli-mutated", "missing", "malformed", "shape", "launch", "exit", "head", "run", "architecture",
+                        "source", "index", "count", "prepared", "sentinel", "qoder", "qoder-unregistered", "qoder-remnant",
+                        "kimi", "kimi-not-ready", "kimi-unpinned", "kimi-bytes", "kimi-wrong-pin", "kimi-ready-numeric",
+                        "kimi-windows", "kimi-windows-binary-mismatch", "kimi-windows-path-mismatch",
+                        "kimi-windows-mutated", "kimi-windows-report-path",
+                        "copilot", "copilot-wrong-pin", "copilot-extra-component", "copilot-prerelease"):
+            with self.subTest(problem=problem), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                windows = bool(problem and problem.startswith("kimi-windows"))
+                host = "win32" if windows else "darwin"
+                (root / ("agentplugins-source.exe" if windows else "agentplugins-source")).write_bytes(b"inert test binary")
+                target = next((client for client in ("qoder", "kimi", "copilot") if problem and problem.startswith(client)), "cline")
+                pin = {"qoder": "1.1.81", "cline": "3.0.74", "kimi": "2.3.2", "copilot": "1.0.105"}[target]
+                env = {"RUNNER_OS": "Windows" if windows else "macOS", "RUNNER_ENVIRONMENT": "github-hosted",
+                       "GITHUB_SHA": "a" * 40, "AUDIT_PR_HEAD_SHA": "b" * 40, "GITHUB_RUN_ID": "123",
+                       "TARGET": target, "RUNNER_TEMP": temporary, "AUDIT_VENDOR_OUTCOME": "success"}
+                architecture = platform.machine()
+                binary = root.resolve() / "verified-kimi/kimi.exe"
+                if windows:
+                    binary.parent.mkdir()
+                    binary.write_bytes(b"inert Kimi fixture")
+                    (binary.parent / "provenance.json").write_text(json.dumps({
+                        "version": "@moonshot-ai/kimi-code@2.3.2",
+                        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+                    }), encoding="utf-8")
+                    if problem == "kimi-windows-binary-mismatch":
+                        binary.write_bytes(b"replaced fixture")
+                attempts = []
+
+                def audit(argv, *, check):
+                    kind = argv[argv.index("--kind") + 1]
+                    attempts.append(kind)
+                    path = Path(argv[argv.index("--report-dir") + 1]) / f"{target}-{kind}.json"
+                    cases = fixtures["plugin_aliases"] if kind == "plugin" else fixtures["skills"]
+                    row = {"target": target, "kind": kind, "index": 0,
+                           "source": cases[0] if kind == "plugin" else cases[0]["source"], "status": "passed",
+                           "repeat_verified": True, "removal_verified": True, "sentinels_preserved": True}
+                    report = {"github_sha": env["GITHUB_SHA"], "pr_head_sha": env["AUDIT_PR_HEAD_SHA"],
+                              "github_run_id": env["GITHUB_RUN_ID"], "platform": host,
+                              "architecture": architecture, "fixture_sha256": fixture_digest,
+                              "target": target, "kind": kind, "fixture_count": len(cases),
+                              "cli_version": {"status": "reported", "value": "agentplugins 0.1.115", "exit_code": 0},
+                              "client_version": {"status": "reported", "value": pin, "exit_code": 0},
+                              "cases_attempted": 1, "passed": 1, "results": [row]}
+                    if target == "copilot":
+                        version = {"copilot-wrong-pin": "1.0.106", "copilot-extra-component": pin + ".1",
+                                   "copilot-prerelease": pin + "-dev"}.get(problem, pin)
+                        report["client_version"]["value"] = f"GitHub Copilot CLI {version}.\nRun 'copilot update' to check for updates."
+                    if target == "qoder":
+                        row["qoder_native_after_repeat"] = {"status": "unqualified-list" if problem == "qoder-unregistered" else "registered"}
+                        row["qoder_native_after_remove"] = {"status": "registered" if problem == "qoder-remnant" else "absent"}
+                    if target == "kimi":
+                        row["public_skill_ready"] = {"after-add": True, "repeat-add": problem != "kimi-not-ready"}
+                        row["lock_exact_source_pinned"] = problem != "kimi-unpinned"
+                        row["skill_bytes_match"] = problem != "kimi-bytes"
+                        if problem == "kimi-wrong-pin":
+                            report["client_version"]["value"] = "2.3.2-dev"
+                        if problem == "kimi-ready-numeric":
+                            row["public_skill_ready"]["repeat-add"] = 1
+                        if windows:
+                            report["client_binary"] = str(binary)
+                            if problem == "kimi-windows-report-path":
+                                report["client_binary"] = str(binary.with_name("other.exe"))
+                            if problem == "kimi-windows-mutated":
+                                binary.write_bytes(b"changed during audit")
+                    if kind == "plugin":
+                        if problem == "cli-mutated":
+                            Path(argv[argv.index("--cli") + 1]).write_bytes(b"replaced CLI")
+                        if problem == "launch":
+                            raise OSError("inert launch failure")
+                        if problem == "exit":
+                            return subprocess.CompletedProcess(argv, 1)
+                        if problem == "missing":
+                            return subprocess.CompletedProcess(argv, 0)
+                        if problem == "malformed":
+                            path.write_text("{", encoding="utf-8")
+                            return subprocess.CompletedProcess(argv, 0)
+                        if problem == "shape":
+                            report["results"] = [None]
+                        elif problem == "head":
+                            report["pr_head_sha"] = "c" * 40
+                        elif problem == "run":
+                            report["github_run_id"] = "456"
+                        elif problem == "architecture":
+                            report["architecture"] = "wrong"
+                        elif problem == "source":
+                            row["source"] = "foreign"
+                        elif problem == "index":
+                            row["index"] = 1
+                        elif problem == "count":
+                            report["passed"] = True
+                        elif problem == "prepared":
+                            row["status"] = "prepared-lifecycle-passed"
+                        elif problem == "sentinel":
+                            row["sentinels_preserved"] = False
+                    path.write_text(json.dumps(report), encoding="utf-8")
+                    return subprocess.CompletedProcess(argv, 0)
+
+                with (patch.dict(os.environ, env), patch.object(sys, "platform", host),
+                      patch("platform.machine", return_value=architecture),
+                      patch("shutil.which", return_value=str(binary.with_name("other.exe") if problem == "kimi-windows-path-mismatch" else binary)),
+                      patch.object(Path, "read_bytes", read_bytes),
+                      patch("subprocess.check_output", side_effect=["a" * 40, "c" * 40, ""]),
+                      patch("subprocess.run", side_effect=audit)):
+                    if problem in (None, "qoder", "kimi", "kimi-windows", "copilot"):
+                        exec(compile(program, "<native-audit-workflow>", "exec"), {})
+                    elif problem in ("kimi-windows-binary-mismatch", "kimi-windows-path-mismatch"):
+                        with self.assertRaisesRegex(SystemExit, "Kimi Windows binary provenance differs"):
+                            exec(compile(program, "<native-audit-workflow>", "exec"), {})
+                        self.assertEqual(attempts, [])
+                        refusal = json.loads((root / "cross-platform-proof/refusal.json").read_text(encoding="utf-8"))
+                        self.assertEqual(refusal["status"], "refused")
+                        self.assertEqual(refusal["check"], "kimi-windows-binary-provenance")
+                        self.assertIs(refusal["binary_verified"], False)
+                        self.assertEqual(refusal["github_sha"], env["GITHUB_SHA"])
+                        self.assertFalse((root / "cross-platform-proof/source.json").exists())
+                        continue
+                    else:
+                        with self.assertRaisesRegex(SystemExit, "skill:" if target == "kimi" else "plugin:"):
+                            exec(compile(program, "<native-audit-workflow>", "exec"), {})
+                self.assertEqual(attempts, ["plugin"] if problem == "cli-mutated" else
+                                 {"qoder": ["plugin"], "kimi": ["skill"]}.get(target, ["plugin", "skill"]))
+                self.assertEqual((root / "cross-platform-proof" / f"{target}-skill.json").is_file(),
+                                 target != "qoder" and problem != "cli-mutated")
+
+    def test_native_label_events_preserve_qualification(self):
+        workflow = self.workflows["agentplugins-native-clients.yml"]
+        concurrency = workflow.split("concurrency:\n", 1)[1].split("\njobs:", 1)[0]
+        real_event = "github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true))"
+        self.assertIn(real_event + " && github.event.pull_request.number", concurrency)
+        self.assertIn("(" + real_event + ") || github.event_name == 'push'", concurrency)
+        for job in ("native-client", "opencode-v2-project"):
+            condition = re.search(r"(?m)^    if: (.+)$", self.job("agentplugins-native-clients.yml", job))[1]
+            for draft, action, label, labels, admitted in (
+                (False, "labeled", "triage", ("triage",), False),
+                (False, "labeled", "ci:full", ("ci:full",), False),
+                (True, "labeled", "triage", ("ci:full", "triage"), False),
+                (True, "labeled", "ci:full", ("ci:full",), True),
+                (True, "synchronize", "", ("ci:full",), True),
+                (True, "synchronize", "", (), False),
+                (False, "ready_for_review", "", (), True),
+            ):
+                with self.subTest(job=job, draft=draft, action=action, label=label):
+                    self.assertEqual(self.expression(condition, selection='["opencode"]', draft=draft,
+                                                    action=action, label=label, labels=labels), admitted)
+                    event_replaces = action != "labeled" or (label == "ci:full" and draft)
+                    self.assertEqual(bool(self.expression(real_event, draft=draft, action=action,
+                                                          label=label, labels=labels)), event_replaces)
 
     def test_opencode_v2_admission_preserves_selection_and_failure_fallback(self):
         body = self.job("agentplugins-native-clients.yml", "opencode-v2-project")

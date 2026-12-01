@@ -230,7 +230,13 @@ func TestQoderLogRunObservationRefusesAliasLinkAndHeldInventoryDrift(t *testing.
 				}
 			}
 			observation := qoderObserveLogRun(context.Background(), root, cwd, argv, before, after)
-			if observation.Status != want || observation.Run != nil {
+			allowed := observation.Status == want
+			if kind == "hardlink" || kind == "symlink" {
+				// Directory ctime may trigger the stronger profile check first;
+				// otherwise the manifest reader must refuse the unsafe leaf.
+				allowed = observation.Status == "profile-refused" || observation.Status == "manifest-refused"
+			}
+			if !allowed || observation.Run != nil {
 				t.Fatal("unsafe observation gained projection or wrong refusal stage", kind, observation.Status)
 			}
 		})

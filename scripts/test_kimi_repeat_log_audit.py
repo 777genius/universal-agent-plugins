@@ -25,9 +25,13 @@ class KimiRepeatLogAuditTest(unittest.TestCase):
                 self.assertFalse(admits("kimi", "skill", "linux",
                     {"status": "reported", "value": version, "exit_code": 0}))
         valid = {"status": "reported", "value": "2.3.2", "exit_code": 0}
+        self.assertTrue(admits("kimi", "skill", "darwin", valid))
+        for version in ("2.3.1", "2.5.2", "2.5.3", None, False):
+            self.assertFalse(admits("kimi", "skill", "darwin", {**valid, "value": version}))
         for target, kind, platform in (
             ("claude", "skill", "linux"), ("kimi", "plugin", "linux"),
-            ("kimi", "skill", "darwin"), ("kimi", "skill", "win32")):
+            ("claude", "skill", "darwin"), ("kimi", "plugin", "darwin"),
+            ("kimi", "skill", "freebsd"), ("kimi", "skill", "win32")):
             with self.subTest(target=target, kind=kind, platform=platform):
                 self.assertFalse(admits(target, kind, platform, valid))
         for invalid in (None, [], {}, {"status": "reported", "value": "2.3.2"},
@@ -36,6 +40,7 @@ class KimiRepeatLogAuditTest(unittest.TestCase):
                         {"status": "reported", "value": "2.3.2", "exit_code": 1}):
             with self.subTest(invalid=invalid):
                 self.assertFalse(admits("kimi", "skill", "linux", invalid))
+                self.assertFalse(admits("kimi", "skill", "darwin", invalid))
 
     def fixture(self):
         temporary = TemporaryDirectory()
