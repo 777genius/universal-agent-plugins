@@ -53,7 +53,7 @@ func publicationProof(root string) (string, string, error) {
 			field(target)
 		case stat.Mode().IsRegular():
 			_ = binary.Write(h, binary.BigEndian, uint64(stat.Size()))
-			f, err := os.Open(path)
+			f, stat, err := openPublicationFile(path, stat)
 			if err != nil {
 				return err
 			}
@@ -89,8 +89,8 @@ func publicationProof(root string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	if !os.SameFile(info, after) {
-		return "", "", fmt.Errorf("publication root replaced while hashing")
+	if err := verifyPublicationRoot(root, info, after, identity); err != nil {
+		return "", "", err
 	}
 	return identity, hex.EncodeToString(h.Sum(nil)), nil
 }

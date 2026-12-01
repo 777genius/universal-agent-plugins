@@ -56,8 +56,9 @@ concurrency:
   cancel-in-progress: ${{ inputs.release_tag == '' }}
 
 jobs:
+  # PRIVATE DIAGNOSTIC BRANCH ONLY: vendor jobs retained but never executed.
   native-platform:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft != true }}
+    if: ${{ false && (github.event_name != 'pull_request' || github.event.pull_request.draft != true) }}
     name: pinned Hermes 0.23 + UAP lifecycle (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -167,7 +168,7 @@ jobs:
           retention-days: 14
 
   native-windows-x64:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft != true }}
+    if: ${{ false && (github.event_name != 'pull_request' || github.event.pull_request.draft != true) }}
     name: pinned Hermes 0.23 + UAP Windows native lifecycle
     runs-on: windows-2025
     timeout-minutes: 45
@@ -392,7 +393,7 @@ jobs:
 
   aggregate-release-native:
     name: Aggregate hermes release-native proofs
-    if: ${{ always() && inputs.release_tag != '' }}
+    if: ${{ false && (always() && inputs.release_tag != '') }}
     needs: [native-platform, native-windows-x64]
     runs-on: ubuntu-24.04
     steps:
@@ -424,3 +425,49 @@ jobs:
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
             --source "$GITHUB_WORKSPACE" --assets "$RUNNER_TEMP/released-native-assets" \
             --proofs "$RUNNER_TEMP/released-native-receipts"
+
+  publication-identity-diagnostic:
+    name: Private Windows publication identity diagnostic
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: windows-2025
+    timeout-minutes: 12
+    env:
+      GOTOOLCHAIN: local
+      CGO_ENABLED: '0'
+      GOCACHE: ${{ runner.temp }}/private-publication-go-build
+      GOMODCACHE: ${{ runner.temp }}/private-publication-go-mod
+      PUBLICATION_DIAGNOSTIC_REPORT: ${{ runner.temp }}/publication-identity-diagnostic.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - name: Assert exact source and disposable native Windows host
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw "Unexpected checkout" }
+          if ($env:RUNNER_OS -ne "Windows" -or $env:RUNNER_ENVIRONMENT -ne "github-hosted") {
+            throw "Requires actual disposable GitHub-hosted Windows"
+          }
+          go version
+          go env GOOS GOARCH GOVERSION
+      - name: Observe ordinary publication and real replacement negative control
+        shell: pwsh
+        run: |
+          go test -count=1 -timeout=5m -v ./install/integrationctl/adapters/dirswap -run '^(TestPublicationIdentityWindowsDiagnostic|TestPublicationProofWindows)' 2>&1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/publication-identity-diagnostic.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve private diagnostic observations including failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.0
+        with:
+          name: private-windows-publication-identity-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/publication-identity-diagnostic.json
+            ${{ runner.temp }}/publication-identity-diagnostic.log
+          if-no-files-found: error
+          retention-days: 7
