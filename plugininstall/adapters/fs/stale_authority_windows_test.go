@@ -150,6 +150,25 @@ func openStaleAuthorityHandle(token windows.Token, sid, path string, rights uint
 	return handle, nil
 }
 
+// Query only our own fixture handle, not the system handle table. A granted
+// mask is evidence of the fixture's retained rights, not a production guard.
+func requireRetainedAuthority(t *testing.T, handle windows.Handle, rights uint32) {
+	t.Helper()
+	// PUBLIC_OBJECT_BASIC_INFORMATION: 14 ULONGs on both native ABIs.
+	var info [14]uint32
+	var returned uint32
+	status, _, _ := windows.NewLazySystemDLL("ntdll.dll").NewProc("NtQueryObject").Call(
+		uintptr(handle), 0, uintptr(unsafe.Pointer(&info[0])),
+		unsafe.Sizeof(info), uintptr(unsafe.Pointer(&returned)))
+	if uint32(status) != 0 || returned != uint32(unsafe.Sizeof(info)) {
+		t.Fatalf("query retained handle access: NTSTATUS=0x%08x size=%d", uint32(status), returned)
+	}
+	if info[1]&rights != rights {
+		t.Fatalf("retained access mask 0x%08x lacks requested rights 0x%08x", info[1], rights)
+	}
+	t.Logf("retained access mask: 0x%08x", info[1])
+}
+
 func requireStaleAuthorityNTFS(t *testing.T, path string) {
 	t.Helper()
 	handle, err := openWindowsPublicationParent(path)
@@ -181,7 +200,8 @@ func TestWindowsA2RevokedPrincipalAuthority(t *testing.T) {
 		{"target-write-owner", "target", uint32(windows.WRITE_OWNER)},
 		{"parent-write-dacl", "parent", uint32(windows.WRITE_DAC)},
 		{"parent-write-owner", "parent", uint32(windows.WRITE_OWNER)},
-		{"parent-delete-child", "parent", deleteChild},
+		{"parent-retained-delete-child-mask", "parent", deleteChild},
+		{"parent-derived-target-delete", "parent", deleteChild},
 		{"ancestor-write-dacl", "ancestor", uint32(windows.WRITE_DAC)},
 		{"ancestor-write-owner", "ancestor", uint32(windows.WRITE_OWNER)},
 	} {
@@ -212,7 +232,14 @@ func TestWindowsA2RevokedPrincipalAuthority(t *testing.T) {
 			safe := "D:P(A;" + inherit + ";FA;;;" + owner + ")(A;" + inherit + ";FA;;;SY)(A;" + inherit + ";FA;;;BA)"
 			grant := safe + fmt.Sprintf("(A;;0x%08x;;;%s)", tc.rights, foreignSID)
 			setWindowsTestDACL(t, path, grant)
-			stale, err := openStaleAuthorityHandle(token, foreignSID, path, tc.rights)
+			handlePath, handleRights := path, tc.rights
+			derivedDelete := tc.name == "parent-derived-target-delete"
+			if derivedDelete {
+				// DELETE on the child is granted at open via the parent's
+				// FILE_DELETE_CHILD ACE, which does not inherit to the child.
+				handlePath, handleRights = target, uint32(windows.DELETE)
+			}
+			stale, err := openStaleAuthorityHandle(token, foreignSID, handlePath, handleRights)
 			if err != nil {
 				t.Fatalf("foreign principal could not acquire the explicitly granted authority: %v", err)
 			}
@@ -224,13 +251,14 @@ func TestWindowsA2RevokedPrincipalAuthority(t *testing.T) {
 				}
 			}()
 			setWindowsTestDACL(t, path, safe)
-			fresh, err := openStaleAuthorityHandle(token, foreignSID, path, tc.rights)
+			fresh, err := openStaleAuthorityHandle(token, foreignSID, handlePath, handleRights)
 			if fresh != 0 && fresh != windows.InvalidHandle {
 				_ = windows.CloseHandle(fresh)
 			}
 			if !errors.Is(err, windows.STATUS_ACCESS_DENIED) {
 				t.Fatalf("fixture must revoke new opens for the foreign principal: %v", err)
 			}
+			requireRetainedAuthority(t, stale, handleRights)
 			if tc.object == "ancestor" {
 				descriptor, err := windows.GetNamedSecurityInfo(dir, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)
 				if err != nil {
@@ -248,12 +276,15 @@ func TestWindowsA2RevokedPrincipalAuthority(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				acl, _, err := descriptor.DACL()
-				if err != nil || acl == nil {
-					t.Fatalf("fixture DACL: %v", err)
-				}
+				// Exercise the granted WRITE_DAC directly; SetSecurityInfo
+				// may perform extra access checks for ACL propagation.
 				err = withStaleAuthorityPrincipal(token, foreignSID, func() error {
-					return windows.SetSecurityInfo(stale, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION, nil, nil, acl, nil)
+					status, _, _ := windows.NewLazySystemDLL("ntdll.dll").NewProc("NtSetSecurityObject").Call(
+						uintptr(stale), uintptr(windows.DACL_SECURITY_INFORMATION), uintptr(unsafe.Pointer(descriptor)))
+					if uint32(status) != 0 {
+						return windows.NTStatus(uint32(status))
+					}
+					return nil
 				})
 				runtime.KeepAlive(descriptor)
 				if err != nil {
@@ -267,6 +298,16 @@ func TestWindowsA2RevokedPrincipalAuthority(t *testing.T) {
 			body, readErr := os.ReadFile(target)
 			if publishErr == nil || readErr != nil || string(body) != "old" {
 				t.Errorf("stale foreign %s was not refused with original bytes intact: publication=%v read=%v bytes=%q", tc.name, publishErr, readErr, body)
+			} else if derivedDelete {
+				if !errors.Is(publishErr, windows.STATUS_SHARING_VIOLATION) {
+					t.Errorf("derived child DELETE must be refused by the native sharing check: %v", publishErr)
+				}
+			} else {
+				// No production stale-authority refusal exists yet. Do not
+				// qualify any incidental error as a successful security check.
+				// Replace this deliberately inconclusive gate with a typed
+				// refusal assertion when the real mechanism is implemented.
+				t.Errorf("unclassified publication refusal; stale authority not qualified: %v", publishErr)
 			}
 			if err := windows.CloseHandle(stale); err != nil {
 				t.Fatal(err)
