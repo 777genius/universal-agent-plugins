@@ -391,7 +391,7 @@ func TestPublishFileAtomicWindowsForceReplacementRejectsUntrustedTargetGrant(t *
 	}
 }
 
-func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingParentWriter(t *testing.T) {
+func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingParentAuthority(t *testing.T) {
 	dir := t.TempDir()
 	protectWindowsPublicationDirectory(t, dir)
 	target := filepath.Join(dir, "plugin.exe")
@@ -402,10 +402,51 @@ func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingParentWriter(
 	if err != nil {
 		t.Fatal(err)
 	}
-	const fileAddFile = 0x00000002
-	writer, err := windows.CreateFile(name, uint32(fileAddFile|windows.FILE_READ_ATTRIBUTES),
+	const fileDeleteChild = 0x00000040
+	for _, tc := range []struct {
+		name   string
+		access uint32
+	}{
+		{name: "add-file", access: 0x00000002},
+		{name: "delete-child", access: fileDeleteChild},
+		{name: "write-DACL", access: uint32(windows.WRITE_DAC)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			writer, err := windows.CreateFile(name, tc.access|windows.FILE_READ_ATTRIBUTES,
+				windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
+				nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = (OS{}).PublishFileAtomic(context.Background(), dir, "plugin.exe", strings.NewReader("new"), 3, 0o755, true)
+			if closeErr := windows.CloseHandle(writer); closeErr != nil {
+				t.Fatal(closeErr)
+			}
+			if !errors.Is(err, windows.ERROR_SHARING_VIOLATION) && !errors.Is(err, windows.STATUS_SHARING_VIOLATION) {
+				t.Fatalf("pre-existing parent authority was not refused: %v", err)
+			}
+			body, err := os.ReadFile(target)
+			if err != nil || string(body) != "old" {
+				t.Fatalf("pre-existing parent authority refusal changed old bytes: %q %v", body, err)
+			}
+		})
+	}
+}
+
+func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingTargetACLHandle(t *testing.T) {
+	dir := t.TempDir()
+	protectWindowsPublicationDirectory(t, dir)
+	target := filepath.Join(dir, "plugin.exe")
+	if err := os.WriteFile(target, []byte("old"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	name, err := syscall.UTF16PtrFromString(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writer, err := windows.CreateFile(name, uint32(windows.WRITE_DAC|windows.FILE_READ_ATTRIBUTES),
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
-		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS, 0)
+		nil, windows.OPEN_EXISTING, windows.FILE_ATTRIBUTE_NORMAL, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -413,12 +454,12 @@ func TestPublishFileAtomicWindowsForceReplacementRejectsPreexistingParentWriter(
 	if closeErr := windows.CloseHandle(writer); closeErr != nil {
 		t.Fatal(closeErr)
 	}
-	if !errors.Is(err, windows.ERROR_SHARING_VIOLATION) && !errors.Is(err, windows.STATUS_SHARING_VIOLATION) {
-		t.Fatalf("pre-existing namespace writer was not refused: %v", err)
+	if !errors.Is(err, windows.STATUS_SHARING_VIOLATION) {
+		t.Fatalf("pre-existing target WRITE_DAC handle was not refused: %v", err)
 	}
 	body, err := os.ReadFile(target)
 	if err != nil || string(body) != "old" {
-		t.Fatalf("pre-existing namespace writer refusal changed old bytes: %q %v", body, err)
+		t.Fatalf("pre-existing target WRITE_DAC refusal changed old bytes: %q %v", body, err)
 	}
 }
 
