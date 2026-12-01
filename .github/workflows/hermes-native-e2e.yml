@@ -434,9 +434,6 @@ jobs:
     env:
       GOTOOLCHAIN: local
       CGO_ENABLED: '0'
-      GOCACHE: ${{ runner.temp }}/private-publication-go-build
-      GOMODCACHE: ${{ runner.temp }}/private-publication-go-mod
-      PUBLICATION_DIAGNOSTIC_REPORT: ${{ runner.temp }}/publication-identity-diagnostic.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -457,6 +454,10 @@ jobs:
           go env GOOS GOARCH GOVERSION
       - name: Observe ordinary publication and real replacement negative control
         shell: pwsh
+        env:
+          GOCACHE: ${{ runner.temp }}/private-publication-go-build
+          GOMODCACHE: ${{ runner.temp }}/private-publication-go-mod
+          PUBLICATION_DIAGNOSTIC_REPORT: ${{ runner.temp }}/publication-identity-diagnostic.json
         run: |
           go test -count=1 -timeout=5m -v ./install/integrationctl/adapters/dirswap -run '^(TestPublicationIdentityWindowsDiagnostic|TestPublicationProofWindows)' 2>&1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP/publication-identity-diagnostic.log"
