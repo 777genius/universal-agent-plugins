@@ -171,7 +171,8 @@ func windowsReplacementMode(parent windows.Handle, directory, name string, repla
 
 func openWindowsReplacementTarget(parent windows.Handle, name string, share uint32) (windows.Handle, windows.ByHandleFileInformation, error) {
 	var empty windows.ByHandleFileInformation
-	if name == "" || name == "." || name == ".." || filepath.Base(name) != name {
+	if name == "" || name == "." || name == ".." || filepath.Base(name) != name ||
+		strings.ContainsAny(name, "/\\:") || strings.IndexByte(name, 0) >= 0 {
 		return 0, empty, domain.NewError(domain.ExitFS, "installed file name must be a single path component")
 	}
 	leaf, err := windows.NewNTUnicodeString(name)
