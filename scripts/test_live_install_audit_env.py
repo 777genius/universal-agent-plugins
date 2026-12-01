@@ -172,6 +172,17 @@ class IsolatedClientEnvironmentTest(
             after = {**before, "home/.copilot/logs/process-123-456.log": empty}
             self.assertFalse(audit.copilot_skill_repeat_log_only(before, after, home, case))
 
+    def test_copilot_snapshot_comparison_refuses_stable_unreadable_entries(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            home = root / "home"
+            before = {"home/.copilot/config.json": "unreadable"}
+            log_key = "home/.copilot" + os.sep + "logs" + os.sep + "process-123-456.log"
+            after = {**before, log_key: hashlib.sha256(b"").hexdigest()}
+            with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
+                audit.check_copilot_snapshot_unchanged(home, root, before, after, "repeat", 2)
+
     def test_marketing_current_vscode_boundary_preserves_authenticated_managed_user_grants(self):
         runner = run_path(str(Path(__file__).resolve().parent /
                               "marketing-kit-project-release-e2e.py"))
