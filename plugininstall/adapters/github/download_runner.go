@@ -14,9 +14,6 @@ import (
 func (c *Client) downloadAsset(ctx context.Context, url string) ([]byte, string, error) {
 	max := c.downloadMaxBytes()
 	for attempt := 0; attempt <= httpconfig.MaxRetries429; attempt++ {
-		if err := waitForRetryWindow(ctx, attempt); err != nil {
-			return nil, "", err
-		}
 		data, contentType, retry, err := c.downloadAttempt(ctx, url, max, attempt)
 		if retry {
 			continue
@@ -29,7 +26,7 @@ func (c *Client) downloadAsset(ctx context.Context, url string) ([]byte, string,
 	return nil, "", domain.NewError(domain.ExitNetwork, "download failed")
 }
 
-func (c *Client) downloadAttempt(ctx context.Context, url string, max int64, attempt int) ([]byte, string, bool, error) {
+func (c *Client) downloadAttempt(ctx context.Context, url string, limit int64, attempt int) ([]byte, string, bool, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, "", false, domain.NewError(domain.ExitNetwork, "download request: "+err.Error())
@@ -42,14 +39,19 @@ func (c *Client) downloadAttempt(ctx context.Context, url string, max int64, att
 		return nil, "", false, domain.NewError(domain.ExitNetwork, "download: "+err.Error())
 	}
 	if resp.StatusCode == http.StatusTooManyRequests {
-		defer resp.Body.Close()
-		waitRetryAfter(resp.Header.Get("Retry-After"))
+		delay := retryAfterDelay(resp.Header.Get("Retry-After"), time.Now())
+		_ = resp.Body.Close()
 		if attempt == httpconfig.MaxRetries429 {
 			return nil, "", false, domain.NewError(domain.ExitNetwork, "github rate limited (429); set GITHUB_TOKEN or retry later")
 		}
+		// Honor the larger server/backoff delay once. Do not stack sleeps or
+		// ignore cancellation while waiting for the next request.
+		if err := waitForRetry(ctx, max(delay, backoff(attempt+1))); err != nil {
+			return nil, "", false, err
+		}
 		return nil, "", true, nil
 	}
-	return readDownloadResponse(resp, max)
+	return readDownloadResponse(resp, limit)
 }
 
 func readDownloadResponse(resp *http.Response, max int64) ([]byte, string, bool, error) {
@@ -74,16 +76,4 @@ func readDownloadResponse(resp *http.Response, max int64) ([]byte, string, bool,
 		return nil, "", false, domain.NewError(domain.ExitNetwork, fmt.Sprintf("download exceeds limit %d bytes", max))
 	}
 	return data, resp.Header.Get("Content-Type"), false, nil
-}
-
-func waitForRetryWindow(ctx context.Context, attempt int) error {
-	if attempt == 0 {
-		return nil
-	}
-	select {
-	case <-ctx.Done():
-		return domain.NewError(domain.ExitNetwork, ctx.Err().Error())
-	case <-time.After(backoff(attempt)):
-		return nil
-	}
 }

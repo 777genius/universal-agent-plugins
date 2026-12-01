@@ -24,11 +24,15 @@ const publicationObjectsPrefix = "objects-v1:"
 const publicationObjectsLimit = 8
 const publicationObjectsBytes int64 = 4096
 
-// PreparedPublication is a sealed, bounded proof of the caller's original
-// publication objects. It contains no live handles and has no persisted schema.
+// PreparedPublication is a sealed proof of the caller's original publication.
+// It is transient and never persisted. The bounded original-object profile
+// carries no handles; an ordinary prepared directory also carries live custody
+// handles until its directory has been activated or the operation is settled.
 type PreparedPublication struct {
-	identity string
-	digest   string
+	identity       string
+	digest         string
+	parentIdentity string // nonempty only for the ordinary sibling directory profile
+	custody        *preparedDirectoryCustody
 }
 
 func (proof PreparedPublication) IsZero() bool {
@@ -314,6 +318,16 @@ func validPublicationObjectsDigest(digest string) bool {
 }
 
 func validatePublicationInputRole(input Input) error {
+	if input.ExpectedPublication.parentIdentity != "" {
+		if !input.ExpectedPublication.hasDirectoryCustody() {
+			return fmt.Errorf("prepared directory publication custody unavailable")
+		}
+		if input.Remove || input.PublicationParentAuthority != nil || len(input.ProfileOwners) != 0 ||
+			filepath.Dir(filepath.Clean(input.StagingPath)) != filepath.Clean(input.OwnedBase) {
+			return fmt.Errorf("prepared directory proof requires an ordinary sibling swap")
+		}
+		return nil
+	}
 	if input.PublicationParentAuthority != nil && (!input.RequireAbsent || input.Remove) {
 		return fmt.Errorf("publication parent requires a fresh swap")
 	}
@@ -325,6 +339,15 @@ func validatePublicationInputRole(input Input) error {
 
 func publicationInputProof(input Input, stagingPath string) (string, string, error) {
 	proof := input.ExpectedPublication
+	if proof.parentIdentity != "" {
+		if err := proof.VerifyDirectoryParent(filepath.Dir(stagingPath)); err != nil {
+			return "", "", err
+		}
+		if err := matchesProof(stagingPath, proof.identity, proof.digest); err != nil {
+			return "", "", err
+		}
+		return proof.identity, proof.digest, nil
+	}
 	if proof.IsZero() {
 		if input.Remove {
 			return "", "", nil

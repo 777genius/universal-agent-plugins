@@ -20,7 +20,7 @@ from tempfile import TemporaryDirectory
 import tomllib
 from uuid import UUID
 
-from codex_plugin_retention_audit import HeldTree
+from codex_plugin_retention_audit import Budget, HeldTree
 
 from windsurf_global_skill_audit import (CASES as GLOBAL_SKILL_CASES, frame_changes,
     frame, member, read_file, strict_json, managed_digest, immutable_source_digest, content, compact, sha, facts)
@@ -56,6 +56,9 @@ FIREBASE_RUNTIME_CONFIG = {
     "package_lock_sha256": "sha256:2bcb58637dc986c4caf43571e4e509ab05048d1e5ef994061ec1b1935bc5e41d",
     "omit_optional": True}
 FIREBASE_FRAME_LIMIT = 16 << 20
+# Only the exact signed Firebase runtime gets more time for its measured
+# ~19k-member npm tree. Ordinary and unqualified captures keep the 5s default.
+FIREBASE_RUNTIME_CAPTURE_SECONDS = 30
 
 
 def firebase_runtime_profile(record, config):
@@ -570,13 +573,13 @@ class WindsurfInstallationAudit:
                 result.setdefault(link, set()).add(destination)
         return result
 
-    def data_frame(self, data_fd, roots, *, runtime_prefixes=(), bins=None):
+    def data_frame(self, data_fd, roots, *, runtime_prefixes=(), bins=None, budget=None):
         """Reuse held full-byte custody; only qualified npm .bin links may pass."""
         require(set(runtime_prefixes) <= roots)
         if not roots:
             return frame(data_fd)
         try:
-            tree = HeldTree(self.data, bin_links=True, runtime_prefixes=runtime_prefixes)
+            tree = HeldTree(self.data, bin_links=True, runtime_prefixes=runtime_prefixes, budget=budget)
         except ValueError as error:
             checkpoint = getattr(error, "retention_byte_checkpoint", None)
             if checkpoint is not None:
@@ -644,7 +647,10 @@ class WindsurfInstallationAudit:
                 require(type(state) is dict and type(state.get("schema_version")) is int
                         and state["schema_version"] == 5 and type(state.get("installations")) is list)
                 roots, runtime_prefixes, bins = self.runtime_roots(data_fd, state)
-                observed = self.data_frame(data_fd, roots, runtime_prefixes=runtime_prefixes, bins=bins)
+                runtime_budget = (Budget(seconds=FIREBASE_RUNTIME_CAPTURE_SECONDS)
+                                  if runtime_prefixes else None)
+                observed = self.data_frame(data_fd, roots, runtime_prefixes=runtime_prefixes,
+                                           bins=bins, budget=runtime_budget)
                 require(all(observed[name] == {"kind": "file", **fact}
                             for name, fact in authorities.items()))
                 for record in state["installations"]:
@@ -669,9 +675,11 @@ class WindsurfInstallationAudit:
                             sources[source_relative] = {"image": source_image,
                                 "digest": immutable_source_digest(source_fd, source_image)}
                 closing_roots, closing_prefixes, closing_bins = self.runtime_roots(data_fd, state)
+                closing_budget = (Budget(seconds=FIREBASE_RUNTIME_CAPTURE_SECONDS)
+                                  if closing_prefixes else None)
                 require((roots, runtime_prefixes, bins) == (closing_roots, closing_prefixes, closing_bins)
                         and observed == self.data_frame(data_fd, closing_roots,
-                            runtime_prefixes=closing_prefixes, bins=closing_bins))
+                            runtime_prefixes=closing_prefixes, bins=closing_bins, budget=closing_budget))
         except OSError as error:
             raise ValueError("Devin Global saved installation authority is unavailable") from error
         finally:

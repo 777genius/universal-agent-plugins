@@ -39,6 +39,7 @@ try:
     CLAUDE_RETIREMENT_AUDIT = run_path(str(ROOT / "scripts/claude_cache_retirement_audit.py"))
     GEMINI_RUNTIME_AUDIT = run_path(str(ROOT / "scripts/gemini_runtime_audit.py"))
     OPENCODE_BOOTSTRAP_AUDIT = run_path(str(ROOT / "scripts/opencode_bootstrap_audit.py"))
+    CLINE_CERTIFICATE_AUDIT = run_path(str(ROOT / "scripts/cline_certificate_audit.py"))
     NATIVE_ARTIFACTS = run_path(str(ROOT / "scripts/native_client_project_artifacts.py"))
     GROK_PROJECT_AUDIT = run_path(str(ROOT / "scripts/grok_project_skill_audit.py"))
     WINDSURF_GLOBAL_AUDIT = run_path(str(ROOT / "scripts/windsurf_global_skill_audit.py"))
@@ -3908,6 +3909,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     qoder_skill_diagnostic = None
     codex_runtime = None
     gemini_runtime = None
+    cline_certificate = None
     gemini_native_baseline = None
     gemini_settings = gemini_settings_identity = None
     gemini_settings_text = '{"context":{"includeDirectoryTree":false}}\n'
@@ -3961,6 +3963,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                 grok_runtime.guard()
             if codex_runtime is not None:
                 codex_runtime.guard()
+            if cline_certificate is not None:
+                cline_certificate.guard()
             if kiro_installation is not None:
                 kiro_installation.guard()
             if windsurf_runtime is not None:
@@ -4094,6 +4098,18 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             home, project, data, env, client_version, globals(), source=item, index=index)
         pi_catalog.checked("checkpoint", "before-add")
         assert_case_unchanged()
+    if ((target, kind, sys.platform) == ("cline", "skill", "win32")
+            and client_version == {"status": "reported", "value": "3.0.74", "exit_code": 0}):
+        # The pinned wrapper harvests the OS CA store even for --version. Bind
+        # this vendor bootstrap before UAP can add the selected source.
+        if env.get("NODE_EXTRA_CA_CERTS") or env.get("CLINE_DIR"):
+            raise ValueError("Cline bootstrap requires its isolated default profile")
+        native = AGENT_BINARIES.get("cline")
+        if not native or not Path(native).is_absolute():
+            raise ValueError("Cline bootstrap executable is unavailable")
+        cline_certificate = CLINE_CERTIFICATE_AUDIT["ClineCertificateAudit"](
+            case_root, home, (sentinel, user_sentinel, native_foreign, project_foreign),
+            lambda: audited_call([native, "--version"], env, project, 30, capture_full=True))
     native_snapshot = scoped_snapshot if historical_baseline and kind == "plugin" else snapshot
     before = native_snapshot(native_roots)
     claude_before = (scoped_snapshot(native_roots)
@@ -4854,6 +4870,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         claude_retirement_proof = claude_retirement.finish(native_residuals, cleanup_json)
         claude_retired_residuals_verified = (
             claude_retirement_proof["status"] == "verified-cache-retirement-at-checkpoint")
+    cline_certificate_verified = (cline_certificate.finish(native_residuals)
+                                  if cline_certificate is not None else False)
     removal_verified = bool(
         cleanup and cleanup["exit_code"] == 0 and post_list and post_list["exit_code"] == 0
         and post_list_schema_valid and old_ids.isdisjoint(remaining_ids)
@@ -4873,7 +4891,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                  and copilot_native_after_remove["status"] == "absent"))
         and not post_remove_identity_registered
         and (not native_residuals or copilot_disabled_setting_retained
-             or claude_retired_residuals_verified or codex_system_residuals_verified)
+             or claude_retired_residuals_verified or codex_system_residuals_verified
+             or cline_certificate_verified)
         and (kind != "skill" or (post_removal_skill is None
                                   and not post_removal_leftovers and not post_lock_pinned
                                   and not post_skill_tree_delta))
@@ -5104,6 +5123,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                if codex_system_skill_proof is not None else {}),
             **({"opencode_bootstrap_retention": opencode_bootstrap_proof}
                if opencode_bootstrap_proof else {}),
+            **({"cline_certificate_retention": cline_certificate.evidence}
+               if cline_certificate is not None else {}),
             "retained_passive_native_files": sorted(set(passive_retained)),
             "qoder_passive_log_link_verified": qoder_passive_log_link_verified,
             "qoder_native_after_repeat": qoder_native_before_remove,

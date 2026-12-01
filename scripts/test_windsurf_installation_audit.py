@@ -517,12 +517,25 @@ ulimit() {
                 for index in range(10001):
                     directory = padding / str(index // 5000); directory.mkdir(exist_ok=True)
                     (directory / str(index)).touch()
-                saved = observer.saved_image()
+                real_budget = installation.Budget
+                budget_seconds = []
+
+                def observed_budget(*, seconds):
+                    budget_seconds.append(seconds)
+                    return real_budget(seconds=seconds)
+
+                with patch.object(installation, "Budget", side_effect=observed_budget):
+                    saved = observer.saved_image()
                 self.assertEqual(saved["runtime_prefixes"], ((runtime / "node_modules").relative_to(observer.data).as_posix(),))
+                self.assertEqual(budget_seconds, [installation.FIREBASE_RUNTIME_CAPTURE_SECONDS] * 2)
                 record["source"]["resolved_revision"] = "b" * 40
                 (observer.data / "state-v2.json").write_text(json.dumps(state))
-                with self.assertRaisesRegex(ValueError, "member bound|tree exceeds bound"):
-                    observer.saved_image()
+                with patch.object(installation, "Budget", side_effect=observed_budget):
+                    with self.assertRaisesRegex(ValueError, "member bound|tree exceeds bound"):
+                        observer.saved_image()
+                # A source-pin mismatch removes the runtime qualification; it
+                # cannot inherit the longer Firebase capture window.
+                self.assertEqual(budget_seconds, [installation.FIREBASE_RUNTIME_CAPTURE_SECONDS] * 2)
 
     def test_only_source_qualified_saved_frames_get_the_streamed_16mib_digest(self):
         with TemporaryDirectory() as temporary:

@@ -4,7 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -32,10 +32,11 @@ const (
 	PhaseRollbackPending   = "rollback_pending"
 	PhaseRolledBack        = "rolled_back"
 
-	FaultBackupRenamed     = "backup_renamed"
-	FaultActivationApplied = "activation_applied"
-	FaultBackupRemoved     = "backup_removed"
-	FaultRollbackRemoved   = "rollback_active_removed"
+	FaultBackupRenamed       = "backup_renamed"
+	FaultPublicationVerified = "publication_verified"
+	FaultActivationApplied   = "activation_applied"
+	FaultBackupRemoved       = "backup_removed"
+	FaultRollbackRemoved     = "rollback_active_removed"
 )
 
 type ProfileOwner struct {
@@ -106,6 +107,9 @@ type Manager struct {
 	CheckOpen      bool
 	Namespace      string
 	JournalDir     string
+	// JournalRoot is an optional caller-owned receipt directory capability.
+	// It must name JournalDir and remain open through all manager operations.
+	JournalRoot *os.Root
 	// Fault is a test seam around durable phases and otherwise unreachable
 	// crash windows. Production callers leave it nil.
 	Fault func(phase string) error
@@ -113,7 +117,12 @@ type Manager struct {
 
 func (manager Manager) Apply(ctx context.Context, input Input) (result Receipt, resultErr error) {
 	input.PublicationParentAuthority = clonePublicationParent(input.PublicationParentAuthority)
-	defer func() { resultErr = manager.recoveryError(result, resultErr) }()
+	defer func() {
+		if resultErr != nil && input.ExpectedPublication.parentIdentity != "" {
+			resultErr = errors.Join(resultErr, input.ExpectedPublication.Close())
+		}
+		resultErr = manager.recoveryError(result, resultErr)
+	}()
 	if err := ctx.Err(); err != nil {
 		return Receipt{}, err
 	}
@@ -124,7 +133,7 @@ func (manager Manager) Apply(ctx context.Context, input Input) (result Receipt, 
 	if err != nil {
 		return Receipt{}, err
 	}
-	if _, err := os.Lstat(manager.journalPath(receipt.OperationID)); err == nil {
+	if _, err := manager.statJournal(receipt.OperationID); err == nil {
 		return Receipt{}, fmt.Errorf("directory swap operation %q already exists", receipt.OperationID)
 	} else if !os.IsNotExist(err) {
 		return Receipt{}, fmt.Errorf("inspect directory swap journal: %w", err)
@@ -167,33 +176,8 @@ func (manager Manager) Apply(ctx context.Context, input Input) (result Receipt, 
 	if err := manager.inject(PhaseActivationPending); err != nil {
 		return receipt, err
 	}
-	if err := manager.validateReceipt(receipt); err != nil {
+	if err := manager.activate(ctx, input, receipt); err != nil {
 		return receipt, err
-	}
-	if receipt.HadActive {
-		if err := matchesBackup(receipt, receipt.BackupPath); err != nil {
-			return receipt, err
-		}
-		if err := input.VerifyActive(ctx, receipt.BackupPath); err != nil {
-			return receipt, fmt.Errorf("verify moved backup: %w", err)
-		}
-		if err := matchesBackup(receipt, receipt.BackupPath); err != nil {
-			return receipt, err
-		}
-	}
-	if err := manager.validateReceipt(receipt); err != nil {
-		return receipt, err
-	}
-	if receipt.Operation == OperationSwap {
-		if err := matchesPublication(receipt, receipt.StagingPath); err != nil {
-			return receipt, err
-		}
-		if err := renameDirectoryExclusive(receipt.StagingPath, receipt.ActivePath); err != nil {
-			return receipt, fmt.Errorf("activate staged directory: %w", err)
-		}
-	}
-	if err := syncReceiptParents(receipt, receipt.Operation == OperationSwap); err != nil {
-		return receipt, fmt.Errorf("sync directory swap parents after activation rename: %w", err)
 	}
 	if err := manager.inject(FaultActivationApplied); err != nil {
 		return receipt, err
@@ -366,7 +350,7 @@ func (manager Manager) ListOpen() ([]Receipt, error) {
 	if strings.TrimSpace(manager.JournalDir) == "" {
 		return nil, fmt.Errorf("directory swap journal dir is required")
 	}
-	entries, err := os.ReadDir(manager.JournalDir)
+	entries, err := manager.readJournalDirectory()
 	if os.IsNotExist(err) {
 		return nil, nil
 	}
@@ -523,13 +507,13 @@ func (manager Manager) newReceipt(ctx context.Context, input Input) (Receipt, er
 	if err != nil {
 		return Receipt{}, fmt.Errorf("capture staged ownership: %w", err)
 	}
-	ownedBaseIdentity, err := physicalDirectoryIdentity(ownedBase)
+	ownedBaseIdentity, err := input.ExpectedPublication.directoryParentIdentity(ownedBase)
 	if err != nil {
 		return Receipt{}, err
 	}
 	stagingParentIdentity := ""
 	if operation == OperationSwap {
-		stagingParentIdentity, err = physicalDirectoryIdentity(filepath.Dir(stagingPath))
+		stagingParentIdentity, err = input.ExpectedPublication.directoryParentIdentity(filepath.Dir(stagingPath))
 		if err != nil {
 			return Receipt{}, err
 		}
@@ -686,39 +670,6 @@ func syncReceiptParents(receipt Receipt, includeStaging bool) error {
 		}
 	}
 	return nil
-}
-
-func (manager Manager) save(receipt Receipt) error {
-	if err := receipt.validatePublicationParent(); err != nil {
-		return err
-	}
-	if err := manager.validatePhysical(receipt); err != nil {
-		return err
-	}
-	if err := os.MkdirAll(manager.JournalDir, 0o700); err != nil {
-		return err
-	}
-	body, err := json.MarshalIndent(receipt, "", "  ")
-	if err != nil {
-		return err
-	}
-	body = append(body, '\n')
-	return atomicfile.Write(manager.journalPath(receipt.OperationID), body, 0o600)
-}
-
-func (manager Manager) removeJournal(receipt Receipt) error {
-	if err := receipt.validatePublicationParent(); err != nil {
-		return err
-	}
-	path := manager.journalPath(receipt.OperationID)
-	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
-		return err
-	}
-	return atomicfile.SyncDirectory(manager.JournalDir)
-}
-
-func (manager Manager) journalPath(operationID string) string {
-	return filepath.Join(manager.JournalDir, operationID+".json")
 }
 
 func (manager Manager) inject(phase string) error {

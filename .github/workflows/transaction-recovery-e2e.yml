@@ -2,7 +2,7 @@ name: Transaction recovery E2E
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - 'install/integrationctl/adapters/dirswap/**'
       - 'install/integrationctl/agentplugins/transaction/**'
@@ -19,12 +19,13 @@ permissions:
 
 # A focused Go-only regression gate, not a replacement for installer/native E2E.
 concurrency:
-  group: transaction-recovery-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: transaction-recovery-${{ github.event_name }}-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && github.event.pull_request.number || github.event_name != 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) }}
 
 jobs:
   transaction-recovery:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft != true }}
+    # Full draft qualification uses the existing explicit ci:full opt-in.
+    if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}
     name: recovery + race (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
