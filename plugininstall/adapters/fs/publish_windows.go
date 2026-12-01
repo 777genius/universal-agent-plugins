@@ -263,20 +263,25 @@ func verifyWindowsReplacementParent(parent windows.Handle, directory string, tru
 	if err != nil {
 		return errors.Join(domain.NewError(domain.ExitFS, "install directory has an incompatible open handle: "+err.Error()), err)
 	}
-	defer windows.CloseHandle(probe)
+	closeProbe := func(primary error) error {
+		if closeErr := windows.CloseHandle(probe); closeErr != nil {
+			return errors.Join(primary, domain.NewError(domain.ExitFS, "close install directory probe"), closeErr)
+		}
+		return primary
+	}
 	var current, held windows.ByHandleFileInformation
 	if err := windows.GetFileInformationByHandle(probe, &current); err != nil {
-		return domain.NewError(domain.ExitFS, "inspect install directory probe: "+err.Error())
+		return closeProbe(errors.Join(domain.NewError(domain.ExitFS, "inspect install directory probe: "+err.Error()), err))
 	}
 	if err := windows.GetFileInformationByHandle(parent, &held); err != nil {
-		return domain.NewError(domain.ExitFS, "inspect held install directory: "+err.Error())
+		return closeProbe(errors.Join(domain.NewError(domain.ExitFS, "inspect held install directory: "+err.Error()), err))
 	}
 	if current.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0 ||
 		current.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 ||
 		!sameWindowsReplacementIdentity(current, held) {
-		return domain.NewError(domain.ExitFS, "install directory identity changed during replacement preflight")
+		return closeProbe(domain.NewError(domain.ExitFS, "install directory identity changed during replacement preflight"))
 	}
-	return validateWindowsReplacementDACL(parent, true, trusted)
+	return closeProbe(validateWindowsReplacementDACL(parent, true, trusted))
 }
 
 func validateWindowsReplacementDACL(handle windows.Handle, directory bool, trusted []*windows.SID) error {
