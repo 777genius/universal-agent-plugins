@@ -302,7 +302,14 @@ func TestReleaseScannerRefreshesExpiredGitHubSignedRedirect(t *testing.T) {
 		if r.URL.Path != "/lintai.tar.gz" {
 			t.Errorf("retry must restart at the original release URL, got %q", r.URL.Path)
 		}
-		if originRequests.Add(1) == 1 {
+		attempt := originRequests.Add(1)
+		if attempt == 1 && r.Header.Get("Cache-Control") != "" {
+			t.Errorf("initial request unexpectedly bypassed caches: %q", r.Header.Get("Cache-Control"))
+		}
+		if attempt > 1 && r.Header.Get("Cache-Control") != "no-cache" {
+			t.Errorf("retry must revalidate the original release URL, Cache-Control=%q", r.Header.Get("Cache-Control"))
+		}
+		if attempt == 1 {
 			http.Redirect(w, r, assetServer.URL+"/asset?token=expired", http.StatusFound)
 			return
 		}

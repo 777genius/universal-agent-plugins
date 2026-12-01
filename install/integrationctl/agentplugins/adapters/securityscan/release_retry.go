@@ -36,6 +36,11 @@ func downloadReleaseArchive(ctx context.Context, client *http.Client, url string
 		if err != nil {
 			return nil, err
 		}
+		if attempt > 0 {
+			// Revalidate the original release URL instead of accepting a cached
+			// redirect that may still point at the expired signed asset URL.
+			request.Header.Set("Cache-Control", "no-cache")
+		}
 		response, err := client.Do(request)
 		if err != nil {
 			if ctx.Err() != nil {
