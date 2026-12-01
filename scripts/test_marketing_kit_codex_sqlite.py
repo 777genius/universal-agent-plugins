@@ -16,6 +16,10 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+if __package__:
+    from .marketing_kit_test_fixtures import private_codex_executable
+else:
+    from marketing_kit_test_fixtures import private_codex_executable
 
 
 class MarketingKitCodexSQLiteTests(unittest.TestCase):
@@ -26,6 +30,7 @@ class MarketingKitCodexSQLiteTests(unittest.TestCase):
         temporary = TemporaryDirectory(prefix="marketing-sqlite-inert-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
+        self.native_binary = private_codex_executable(self.root)
 
     def test_codex_workflow_provisions_native_sandbox_before_lifecycle(self):
         root = Path(__file__).resolve().parents[1]
@@ -96,7 +101,7 @@ class MarketingKitCodexSQLiteTests(unittest.TestCase):
 
         with (patch.object(sys, "argv", ["marketing-e2e", "--target", "codex",
                                          "--report", str(report), "--cli-version", "0.1.116"]),
-              patch.dict(self.audit["AGENT_BINARIES"], {"codex": str(Path(sys.executable).resolve())}),
+              patch.dict(self.audit["AGENT_BINARIES"], {"codex": self.native_binary}),
               patch.dict(self.globals, {"CodexProfile": refused, "invoke": lambda *_args, **_kwargs: {
                   "exit_code": 0, "timeout": False, "stdout_full": "codex-cli 0.153.4\n"}}),
               redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO())):

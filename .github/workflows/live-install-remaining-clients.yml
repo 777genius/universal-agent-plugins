@@ -20,6 +20,7 @@ on:
       - 'scripts/test_codex_plugin_retention_audit.py'
       - 'scripts/published_codex_baseline.py'
       - 'scripts/test_published_codex_baseline.py'
+      - 'scripts/marketing_kit_test_fixtures.py'
       - 'scripts/test_live_install_audit_env.py'
       - 'scripts/grok_project_skill_audit.py'
       - 'scripts/test_grok_project_skill_audit.py'

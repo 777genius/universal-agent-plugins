@@ -15,6 +15,10 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
+if __package__:
+    from .marketing_kit_test_fixtures import private_codex_executable
+else:
+    from marketing_kit_test_fixtures import private_codex_executable
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
@@ -2992,6 +2996,7 @@ class IsolatedClientEnvironmentTest(unittest.TestCase):
 
         with TemporaryDirectory() as output:
             report_path = Path(output) / "report.json"
+            native_binary = private_codex_executable(Path(output))
             with patch.dict(main.__globals__, {
                     "execute": execute, "verify_pinned_launcher": lambda *_: None,
                     "MarketingCodexSQLiteProfiles": lambda _: real_profiles if real_codex else sqlite_orchestration,
@@ -3020,7 +3025,7 @@ class IsolatedClientEnvironmentTest(unittest.TestCase):
                     "tempfile": SimpleNamespace(TemporaryDirectory=CheckedCleanup),
                     }), \
                     patch.dict(runner["audit"], {"copilot_native_roots_guard": make_guard}), \
-                    patch.dict(runner["audit"]["AGENT_BINARIES"], {"codex": str(Path(sys.executable).resolve())}), \
+                    patch.dict(runner["audit"]["AGENT_BINARIES"], {"codex": native_binary}), \
                     patch.dict(runner["audit"]["CODEX_RUNTIME_AUDIT"]["CodexPluginSQLiteAudit"].__init__.__globals__,
                                {"_exchange": native_exchange}), \
                     patch.object(Path, "open", checked_open), \
@@ -12909,7 +12914,7 @@ class MarketingKitCodexSQLiteTest(unittest.TestCase):
         self.home = Path(self.env['HOME'])
         self.database = self.home / '.local/state/codex-sqlite/state_5.sqlite'
         self.bootstrap_mutation = None
-        self.native_binary = str(Path(sys.executable).resolve())
+        self.native_binary = private_codex_executable(self.root)
 
     async def discover(self, binary, project, profile, environment, **kwargs):
         self.assertEqual(kwargs, {'sqlite_baseline': True})

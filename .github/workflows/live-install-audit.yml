@@ -26,6 +26,7 @@ on:
       - 'scripts/native_client_research.py'
       - 'scripts/published_codex_baseline.py'
       - 'scripts/test_published_codex_baseline.py'
+      - 'scripts/marketing_kit_test_fixtures.py'
       - 'scripts/test_live_install_audit_env.py'
       - 'scripts/test_live_install_audit_components.py'
       - 'scripts/test_live_install_audit_opencode_negative.py'
