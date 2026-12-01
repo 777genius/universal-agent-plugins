@@ -85,17 +85,11 @@ func createStagedFile(dir string) (*stagedFile, error) {
 			if err != nil || !info.Mode().IsRegular() {
 				return errors.Join(domain.NewError(domain.ExitFS, "staged file is not a regular file"), err)
 			}
-			if replace {
-				dest := filepath.Join(canonical, target)
-				current, err := os.Lstat(dest)
-				if err == nil && !current.Mode().IsRegular() {
-					return domain.NewError(domain.ExitFS, "install destination must be a regular file")
-				}
-				if err != nil && !os.IsNotExist(err) {
-					return domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error())
-				}
+			replaceExisting, err := windowsReplacementMode(filepath.Join(canonical, target), replace)
+			if err != nil {
+				return err
 			}
-			if err := renameStagedHandle(file, parent, target, replace); err != nil {
+			if err := renameStagedHandle(file, parent, target, replaceExisting); err != nil {
 				return fmt.Errorf("%w: %w", domain.NewError(domain.ExitFS, "publish staged file"), err)
 			}
 			return nil
@@ -116,6 +110,26 @@ func createStagedFile(dir string) (*stagedFile, error) {
 		return stage, nil
 	}
 	return nil, errors.Join(domain.NewError(domain.ExitFS, "could not allocate a unique staging file"), windows.CloseHandle(parent))
+}
+
+// Force permits replacing an inspected regular entry, not a newcomer after
+// an absent-destination check. Keep the native no-replace primitive in that
+// case, as on Unix.
+func windowsReplacementMode(dest string, replace bool) (bool, error) {
+	if !replace {
+		return false, nil
+	}
+	current, err := os.Lstat(dest)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, domain.NewError(domain.ExitFS, "inspect install destination: "+err.Error())
+	}
+	if !current.Mode().IsRegular() {
+		return false, domain.NewError(domain.ExitFS, "install destination must be a regular file")
+	}
+	return true, nil
 }
 
 func verifyWindowsPublishedDestination(file *os.File, directory, name string) error {

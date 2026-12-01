@@ -233,3 +233,40 @@ func TestPublishFileAtomicWindowsCommittedDestinationUsesHeldParent(t *testing.T
 		t.Fatal(err)
 	}
 }
+
+func TestPublishFileAtomicWindowsForceAbsentUsesExclusivePublication(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "plugin.exe")
+	replace, err := windowsReplacementMode(target, true)
+	if err != nil || replace {
+		t.Fatalf("absent force destination must select exclusive publication: %v %v", replace, err)
+	}
+	// Model a newcomer between the absent check and the native rename.
+	// Create it before acquiring the parent handle so the test does not
+	// depend on whether this filesystem permits sibling writes during custody.
+	if err := os.WriteFile(target, []byte("newcomer"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	stage, err := createStagedFile(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := stage.close(stage.committed); err != nil {
+			t.Error(err)
+		}
+	}()
+	if err := writeStagedFile(stage.file, strings.NewReader("payload"), 7, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := stage.publish("plugin.exe", replace); !errors.Is(err, windows.STATUS_OBJECT_NAME_COLLISION) {
+		t.Fatalf("exclusive publication must refuse the newcomer: %v", err)
+	}
+	if stage.committed {
+		t.Fatal("refused publication marked committed")
+	}
+	body, err := os.ReadFile(target)
+	if err != nil || string(body) != "newcomer" {
+		t.Fatalf("newcomer changed: %q %v", body, err)
+	}
+}
