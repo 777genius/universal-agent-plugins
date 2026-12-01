@@ -60,7 +60,14 @@ func TestPublishFileAtomicReportsCommittedCleanupFailure(t *testing.T) {
 }
 
 func TestPublishFileAtomicReportsCommittedDirectorySyncFailure(t *testing.T) {
-	dir := t.TempDir()
+	canonical, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(t.TempDir(), "alias")
+	if err := os.Symlink(canonical, dir); err != nil {
+		t.Fatal(err)
+	}
 	stage, err := createStagedFile(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -75,7 +82,7 @@ func TestPublishFileAtomicReportsCommittedDirectorySyncFailure(t *testing.T) {
 	err = publishStagedFile(context.Background(), stage, dir, "plugin",
 		strings.NewReader("new"), 3, 0o755, false)
 	var committed *domain.CommittedPublicationError
-	if !errors.As(err, &committed) || committed.Destination != filepath.Join(dir, "plugin") ||
+	if !errors.As(err, &committed) || committed.Destination != filepath.Join(canonical, "plugin") ||
 		committed.RequestedPath != filepath.Join(dir, "plugin") || !errors.Is(err, syncErr) {
 		t.Fatalf("expected committed outcome carrying directory sync failure, got %T %v", err, err)
 	}
