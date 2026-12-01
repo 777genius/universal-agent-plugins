@@ -111,22 +111,43 @@ func withStaleAuthorityPrincipal(token windows.Token, sid string, action func() 
 }
 
 func openStaleAuthorityHandle(token windows.Token, sid, path string, rights uint32) (windows.Handle, error) {
-	name, err := publicationPathUTF16(path)
+	// CreateFileW may request auxiliary access (including SYNCHRONIZE)
+	// beyond dwDesiredAccess. Use the native open so the narrowly granted
+	// authority is the actual requested access mask, without a synchronous
+	// open or backup intent. The access check still runs under the foreign
+	// thread token, against an absolute pathname on the local NTFS volume.
+	absolute, err := filepath.Abs(path)
 	if err != nil {
 		return 0, err
+	}
+	volume := filepath.VolumeName(absolute)
+	if len(volume) != 2 || volume[1] != ':' {
+		return 0, errors.New("qualification requires a local drive pathname")
+	}
+	name, err := windows.NewNTUnicodeString(`\??\` + absolute)
+	if err != nil {
+		return 0, err
+	}
+	attributes := windows.OBJECT_ATTRIBUTES{
+		Length:     uint32(unsafe.Sizeof(windows.OBJECT_ATTRIBUTES{})),
+		ObjectName: name,
+		Attributes: windows.OBJ_CASE_INSENSITIVE,
 	}
 	var handle windows.Handle
-	var openErr error
+	var status windows.IO_STATUS_BLOCK
 	err = withStaleAuthorityPrincipal(token, sid, func() error {
-		handle, openErr = windows.CreateFile(name, rights,
+		return windows.NtCreateFile(&handle, rights, &attributes, &status, nil, 0,
 			windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
-			nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
-		return nil
+			windows.FILE_OPEN, windows.FILE_OPEN_REPARSE_POINT, 0, 0)
 	})
+	runtime.KeepAlive(name)
 	if err != nil {
+		if handle != 0 && handle != windows.InvalidHandle {
+			return 0, errors.Join(err, windows.CloseHandle(handle))
+		}
 		return 0, err
 	}
-	return handle, openErr
+	return handle, nil
 }
 
 func requireStaleAuthorityNTFS(t *testing.T, path string) {
@@ -207,7 +228,7 @@ func TestWindowsA2RevokedPrincipalAuthority(t *testing.T) {
 			if fresh != 0 && fresh != windows.InvalidHandle {
 				_ = windows.CloseHandle(fresh)
 			}
-			if !errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+			if !errors.Is(err, windows.STATUS_ACCESS_DENIED) {
 				t.Fatalf("fixture must revoke new opens for the foreign principal: %v", err)
 			}
 			if tc.object == "ancestor" {
