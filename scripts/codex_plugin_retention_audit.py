@@ -2,7 +2,7 @@
 
 No catalog writer attribution, startup-sync completion or writer closure is
 claimed. Every raw finding remains evidence; uncertain custody refuses proof.
-The five-second filesystem budgets are cooperative, not syscall preemption.
+The default five-second filesystem budget is cooperative, not syscall preemption; narrowly qualified callers may request a longer bounded window.
 """
 import hashlib
 import json
@@ -24,13 +24,16 @@ RUNTIME_MEMBER_LIMIT = 24576
 DEPTH_LIMIT = 64
 FD_LIMIT = 2 * MEMBER_LIMIT + 3 * DEPTH_LIMIT + 1
 SECONDS_LIMIT = 5
+MAX_BUDGET_SECONDS = 60
 CHECKPOINT_SCOPE = {"atomic_snapshot_claimed": False, "writer_closure_claimed": False,
                     "semantics": "sequential-per-object-checkpoints"}
 
 
 class Budget:
-    def __init__(self):
-        self.deadline = time.monotonic() + SECONDS_LIMIT
+    def __init__(self, seconds=SECONDS_LIMIT):
+        if type(seconds) not in (int, float) or not 0 < seconds <= MAX_BUDGET_SECONDS:
+            raise ValueError("retention budget duration is outside the explicit bound")
+        self.deadline = time.monotonic() + seconds
 
     def check(self):
         if time.monotonic() >= self.deadline:
