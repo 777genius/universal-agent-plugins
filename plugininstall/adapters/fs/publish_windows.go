@@ -216,6 +216,9 @@ func sameWindowsReplacementIdentity(left, right windows.ByHandleFileInformation)
 		left.FileIndexHigh == right.FileIndexHigh && left.FileIndexLow == right.FileIndexLow
 }
 
+// The trust boundary is the current user, SYSTEM, and Administrators.
+// This is cross-principal protection, not isolation from same-user or elevated
+// administrator processes; those principals retain their existing authority.
 func windowsReplacementTrustedSIDs() ([]*windows.SID, error) {
 	user, err := windows.GetCurrentProcessToken().GetTokenUser()
 	if err != nil {
