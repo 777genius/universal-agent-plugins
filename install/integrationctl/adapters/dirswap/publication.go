@@ -63,6 +63,7 @@ func publicationProof(root string) (string, string, error) {
 				return err
 			}
 			if !os.SameFile(stat, opened) {
+				publicationIdentityDiagnostic(path, stat, opened, f)
 				f.Close()
 				return fmt.Errorf("publication file replaced while hashing")
 			}
