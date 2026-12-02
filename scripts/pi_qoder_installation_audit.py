@@ -906,15 +906,20 @@ class PiQoderInstallationAudit:
                 elif position < 4:
                     owners, owned, allowed = self._installed(self.components)
                     require(exact(owned, self.first_owned) and self._file(self.lock_root / "uap.lock")[0] == self.first_lock, "repeat changed owned bytes/identity or portable lock")
-                    self._require_unchanged_native_image()
+                    # A Ready repeat of the exact clean Pi cohort runs the same
+                    # finite catalog as the separately observed after-add RPC.
+                    # Validate the unchanged public receipt before considering
+                    # its previously witnessed, metadata-only lock roundtrip.
+                    if position == 2:
+                        self._public_operation(document, repeated=True)
+                    repeat_image = self._require_unchanged_native_image(
+                        repeat_catalog=self.clean_pi and position == 2)
                     for alias, owner in owners.items():
                         original = self.owners[alias]
                         require(all(exact(owner[k], original[k]) for k in ("uuid", "name", "physical", "active", "binding_id", "revision", "source_key", "skills", "mcp_servers", "managed_digest"))
                                 and exact(owner["record"]["source"], original["record"]["source"])
                                 and exact(owner["record"]["package"], original["record"]["package"]), "repeat changed source or owner receipt")
-                    if position == 2:
-                        self._public_operation(document, repeated=True)
-                    else:
+                    if position != 2:
                         self._public_list(document)
                 else:
                     if position == 4:
@@ -926,7 +931,19 @@ class PiQoderInstallationAudit:
                         allowed = None
                     owned = {}
                 if allowed is not None:
-                    self.current = self._transition(allowed)
+                    transitioned = self._transition(allowed)
+                    if self.clean_pi and position == 2:
+                        require(exact(transitioned, repeat_image), "native frame changed during read/repeat verification")
+                        if not exact(repeat_image, self.current):
+                            # Preserve the actual before/after evidence; do not
+                            # report a timestamp-changing command as byte-for-byte
+                            # frame equality or silently normalize the baseline.
+                            path = ".pi/agent"
+                            capture["repeat_catalog_directory"] = {
+                                "agent_before": frame_fact({path: self.current[str(self.home)][path]}),
+                                "agent_after": frame_fact({path: repeat_image[str(self.home)][path]}),
+                            }
+                    self.current = transitioned
                 self.current_owned = owned
                 if position in (0, 2, 4):
                     self._hold_saved()
@@ -944,15 +961,26 @@ class PiQoderInstallationAudit:
             self.errors.append(str(error)[:2000])
             raise PiQoderInstallationError(str(error)[:2000], self.evidence()) from error
 
-    def _require_unchanged_native_image(self):
+    def _require_unchanged_native_image(self, *, repeat_catalog=False):
         image = self._image()
         unchanged = exact(image, self.current)
+        if not unchanged and repeat_catalog and self.clean_pi and len(self.observations) == 2:
+            witness = self.native_catalog_frames.get("pi-after-add")
+            # The independent, successfully closed after-add native RPC must
+            # already have demonstrated this exact pinned-client side effect.
+            # No exception for a list, foreign Prepared route, unobserved
+            # catalog, changed store, residue, other directory, or replacement.
+            if (witness is not None
+                    and not exact(witness["agent_before"], witness["agent_after"])
+                    and clean_pi_catalog_frame(self.current, image, self.home)):
+                return image
         if not unchanged:
             try:
                 self.read_repeat_delta = native_frame_delta(self.current, image, self.home, self.native_root)
             except Exception:
                 self.read_repeat_delta = {"status": "diagnostic_unavailable"}
         require(unchanged, "read/repeat changed the native profile's bytes or identity")
+        return image
 
     def native_catalog_probe(self, probe, argv, cwd, env, output, label, **kwargs):
         """Bracket only the existing clean Pi offline get_commands RPC."""

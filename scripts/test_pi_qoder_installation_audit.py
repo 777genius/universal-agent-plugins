@@ -1211,7 +1211,9 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                     observer.close()
 
     def test_clean_pi_native_catalog_admits_only_transient_agent_lock_directory(self):
-        for fault in (None, "residue", "store-mode", "foreign", "other-directory", "wrong-phase", "failed-response"):
+        for fault in (None, "residue", "store-mode", "foreign", "other-directory", "wrong-phase", "failed-response",
+                      "repeat-residue", "repeat-store-mode", "repeat-foreign", "repeat-other-directory",
+                      "repeat-not-ready", "repeat-list"):
             with self.subTest(fault=fault), TemporaryDirectory() as temporary:
                 fixture = InertLifecycle(self.audit, self.fixtures, "pi", "skill", 0,
                                          acceptance="pi-clean-native-skills")
@@ -1223,11 +1225,19 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                     agent = fixture.home / ".pi/agent"
                     argv = ["/unit/pi", "--mode", "rpc", "--no-session", "--offline"]
                     env = {"PI_CODING_AGENT_DIR": str(agent), "PI_OFFLINE": "1"}
-                    def probe(command, cwd, native_env, output, label, **kwargs):
+                    def lock_roundtrip(*, leave=False):
+                        before = agent.stat()
                         lock = agent / "auth.json.lock"
                         lock.mkdir()
-                        if fault != "residue":
+                        if not leave:
                             lock.rmdir()
+                        # Coarse filesystem clocks must not turn the intended
+                        # timestamp-only synthetic fixture into an equal frame.
+                        after = agent.stat()
+                        if after.st_mtime_ns <= before.st_mtime_ns:
+                            os.utime(agent, ns=(after.st_atime_ns, before.st_mtime_ns + 1))
+                    def probe(command, cwd, native_env, output, label, **kwargs):
+                        lock_roundtrip(leave=fault == "residue")
                         if fault == "store-mode":
                             (agent / "auth.json").chmod(0o644)
                         elif fault == "foreign":
@@ -1245,18 +1255,55 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                                 probe, argv, fixture.project, env, fixture.case,
                                 "pi-repeat-add" if fault == "wrong-phase" else "pi-after-add",
                                 memory_only=True, input_complete=lambda _: True)
-                        if fault is None:
+                        if fault is None or fault.startswith("repeat-"):
                             run()
                             observer.guard()
                             self.assertEqual(set(observer.native_catalog_frames), {"pi-after-add"})
-                            fixture.step(observer, "repeat_add")
-                            fixture.step(observer, "repeat_list")
+                            def repeat_delta(fixture, outcome):
+                                lock_roundtrip(leave=fault == "repeat-residue")
+                                if fault == "repeat-store-mode":
+                                    (agent / "auth.json").chmod(0o644)
+                                elif fault == "repeat-foreign":
+                                    atomic(fixture.home / "foreign-untouched.txt", b"changed")
+                                elif fault == "repeat-other-directory":
+                                    extra = fixture.project / ".pi/extensions/temporary"
+                                    extra.mkdir()
+                                    extra.rmdir()
+                                elif fault == "repeat-not-ready":
+                                    document = json.loads(outcome["stdout_full"])
+                                    document["readiness"] = "needs_action"
+                                    outcome.update(fixture.outcome(document))
+                            if fault is None:
+                                fixture.step(observer, "repeat_add", repeat_delta)
+                                evidence = observer.observations[2]["repeat_catalog_directory"]
+                                self.assertNotEqual(evidence["agent_before"], evidence["agent_after"])
+                                fixture.step(observer, "repeat_list")
+                                self.assertNotIn("repeat_catalog_directory", observer.observations[3])
+                            else:
+                                if fault == "repeat-list":
+                                    fixture.step(observer, "repeat_add")
+                                with self.assertRaises(ValueError):
+                                    fixture.step(observer, "repeat_list" if fault == "repeat-list" else "repeat_add",
+                                                 repeat_delta)
                         else:
                             with self.assertRaises(ValueError):
                                 run()
                             self.assertFalse(observer.native_catalog_frames)
                 finally:
                     observer.close()
+
+    def test_clean_pi_repeat_cannot_admit_lock_roundtrip_without_independent_witness(self):
+        def delta(fixture, _outcome):
+            agent = fixture.home / ".pi/agent"
+            before = agent.stat()
+            lock = agent / "auth.json.lock"
+            lock.mkdir()
+            lock.rmdir()
+            after = agent.stat()
+            if after.st_mtime_ns <= before.st_mtime_ns:
+                os.utime(agent, ns=(after.st_atime_ns, before.st_mtime_ns + 1))
+        with self.assertRaisesRegex(ValueError, "read/repeat changed"):
+            self.exercise_main_project(installation.PI_CLEAN_ACCEPTANCE, phase="repeat_add", mutate=delta)
 
     def test_main_project_summaries_join_thirty_real_receipts_and_keep_native_verdict_separate(self):
         for acceptance, (target, kind) in installation.PROJECT_ACCEPTANCES.items():
