@@ -142,6 +142,33 @@ def unchanged_private_tmp_frame(before, after):
     return True
 
 
+def native_frame_delta(before, after, home, native_root):
+    """Failure-only metadata categories; never serialize names or field values."""
+    roots = {str(home): "home", str(native_root): "project-native"}
+    fields = {"kind", "device", "inode", "mode", "links", "bytes", "modified_ns",
+              "changed_ns", "uid", "gid", "sha256", "target"}
+    delta, total = [], 0
+    for root in sorted(set(before) | set(after), key=lambda key: (roots.get(key, "unknown-root"), key)):
+        left, right = before.get(root, {}), after.get(root, {})
+        for relative in sorted(set(left) | set(right)):
+            old, new = left.get(relative), right.get(relative)
+            if exact(old, new):
+                continue
+            total += 1
+            if len(delta) == 8:
+                continue
+            changed = {key if key in fields else "unknown_field"
+                       for key in set(old or {}) | set(new or {})
+                       if not exact((old or {}).get(key), (new or {}).get(key))}
+            row = {"root": roots.get(root, "unknown-root"), "path_sha256": sha(relative.encode()),
+                   "change": "created" if relative not in left else "removed" if relative not in right else "modified",
+                   "fields": sorted(changed)}
+            if root == str(home) and relative == ".pi/agent":
+                row["known_path"] = "pi-agent-directory"
+            delta.append(row)
+    return {"delta": delta, "total": total, "omitted": total - len(delta)}
+
+
 def clean_pi_catalog_frame(before, after, home):
     """Pi 1.5.0 uses proper-lockfile 4.1.2 beside its two empty stores.
 
@@ -879,7 +906,7 @@ class PiQoderInstallationAudit:
                 elif position < 4:
                     owners, owned, allowed = self._installed(self.components)
                     require(exact(owned, self.first_owned) and self._file(self.lock_root / "uap.lock")[0] == self.first_lock, "repeat changed owned bytes/identity or portable lock")
-                    require(exact(self._image(), self.current), "read/repeat changed the native profile's bytes or identity")
+                    self._require_unchanged_native_image()
                     for alias, owner in owners.items():
                         original = self.owners[alias]
                         require(all(exact(owner[k], original[k]) for k in ("uuid", "name", "physical", "active", "binding_id", "revision", "source_key", "skills", "mcp_servers", "managed_digest"))
@@ -916,6 +943,16 @@ class PiQoderInstallationAudit:
                 self.observations.append(capture)
             self.errors.append(str(error)[:2000])
             raise PiQoderInstallationError(str(error)[:2000], self.evidence()) from error
+
+    def _require_unchanged_native_image(self):
+        image = self._image()
+        unchanged = exact(image, self.current)
+        if not unchanged:
+            try:
+                self.read_repeat_delta = native_frame_delta(self.current, image, self.home, self.native_root)
+            except Exception:
+                self.read_repeat_delta = {"status": "diagnostic_unavailable"}
+        require(unchanged, "read/repeat changed the native profile's bytes or identity")
 
     def native_catalog_probe(self, probe, argv, cwd, env, output, label, **kwargs):
         """Bracket only the existing clean Pi offline get_commands RPC."""
@@ -1105,6 +1142,8 @@ class PiQoderInstallationAudit:
             "runtime_stores": {path: fact for path, (_, fact) in self.runtime_stores.items()},
             "source_metadata": copy.deepcopy(self.source_metadata),
             "native_catalog_frames": copy.deepcopy(self.native_catalog_frames),
+            **({"read_repeat_delta": copy.deepcopy(self.read_repeat_delta)}
+               if hasattr(self, "read_repeat_delta") else {}),
             "refusal_directories": copy.deepcopy(self.refusal_dirs),
             "owners": copy.deepcopy(self.owners), "selected": copy.deepcopy(self.selected),
             "observations": copy.deepcopy(self.observations), "deliveries": copy.deepcopy(self.deliveries), "errors": list(self.errors)}
