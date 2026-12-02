@@ -1,7 +1,7 @@
 # MCP and Skills: finish the existing installation E2E
 
 Status: #1161 merged; #1162 and final qualification pending. Execution evidence
-and remaining blockers are recorded in section 14. Full completion is not claimed.
+and remaining blockers are recorded in sections 14 and 15. Full completion is not claimed.
 Owner instruction: 1 December 2026 — implement end to end, write a detailed plan
 first, and stay within the existing scope.
 
@@ -533,3 +533,143 @@ assertion waiver, scope expansion or rerun-until-green policy.
 explicitly outside this public MCP/Skills scope. No new release, signing, tag,
 publication, model call or vendor authentication is authorized or qualified by
 this execution record.
+
+
+## 15. Current-source checkpoint and Pi Windows diagnosis — 2 December 2026
+
+### Actual main results after section 14
+
+At the owner's request, Chrome successfully dispatched
+[Authoring 46872379001](https://github.com/777genius/universal-agent-plugins/actions/runs/46872379001)
+on exact main `7925e52f80f4f425c46da0f3d9e908330a3f5dfb`, attempt 1, with
+`windows_diagnostics=false`. All five execution lanes and aggregate job
+143439977467 passed. The aggregate executed workflow-graph validation, 28
+negative-control tests and dependency-result validation. The previous browser
+access limitation is resolved.
+
+Four verified original native reports each prove 15/15 packages, native Go
+1.26.10 matching the selected architecture, and clean exact-source entrypoints.
+Both Windows originals have zero errors/skips, measured fixed NTFS primary and
+distinct owned NTFS VHD volumes, and verified detachment/removal of only the owned
+image. Each Linux report retains one optional-unproven Unix-socket subtest skip
+at a long temporary path. Native originals: 15600821618, 15600227646, 15598479623,
+15600480547; volume originals: 15599019230, 15598774441. All six passed API
+byte-size/SHA-256 comparison and full ZIP CRC checks before inspection.
+Packed ran both its producer and terminal checker successfully. Original
+15599186636 is 693,470,102 bytes, API SHA-256
+`538dfc0246af62518bfdfd03d0ece98e87ecee764a64b8fb09635cb44550883d`;
+it exceeds the 512 MiB connector limit. Independent packed ZIP/report inspection
+remains unavailable and is not inferred from successful execution.
+
+The previously queued postmerge checks on
+`736add3a3fd1897de2d251e5fcb752ef5647b3f2` now have actual results:
+
+- [Package Manager 46765650657](https://github.com/777genius/universal-agent-plugins/actions/runs/46765650657):
+  six platforms passed; each verified original contains all 140 required entries
+  and 23 passing phases. This is selected package-lifecycle proof, not arbitrary
+  vendor-native, authentication or model execution.
+- [Required 46765650765](https://github.com/777genius/universal-agent-plugins/actions/runs/46765650765):
+  all nine execution jobs passed. Each SDK platform executed 50 tests with no
+  failures/skips and its packed consumer. The main Node census is 1,237 tests,
+  1,231 passed, six skipped, zero failures; generated DTO checking is Linux-only.
+- [Pi 46765650354](https://github.com/777genius/universal-agent-plugins/actions/runs/46765650354):
+  five lanes passed; Pi 1.5 Windows failed before its first trust stage. All nine
+  originals were inspected. Pi 1.4 component reports retain actual Skills and
+  MCP initialize/list/call proof; Pi 1.5 remains trust-only. Failed job
+  143065501430, original 15553484292 (469 bytes, SHA-256
+  `bd992fbe92546aeb5e86de14358605e683eec80229ecdad3f8643ea2a18780c0`),
+  refused with `capture staged ownership: publication file replaced while hashing`.
+  Actual logs establish Go **1.26.11/windows-amd64**, not Authoring's Go 1.26.10.
+  The fixture filesystem and failed comparison operands were not retained.
+
+### Separate ongoing native-root audit
+
+[#1162](https://github.com/777genius/universal-agent-plugins/pull/1162) remains open.
+On input `30d9c081`, Live 46827439600 completed 30 jobs successfully and two
+unsuccessfully: Windows Kimi 2.3.2 retained Prepared/log/cache uncertainties;
+Pi 1.5 Linux clean-native Skills failed strict repeat-frame equality in all
+30 cases. Remaining 46827439579 passed 11 jobs; original reports distinguish
+native positives, Prepared installation acceptance and documented negatives.
+Exact-head Kimi Linux 46827439634 passed 30/30; Remotion Windows 46827439432
+passed both TEMP profiles. Neither closes the two Live failures.
+
+The previously published two-file diagnostic plan became
+[af6c4e2c](https://github.com/777genius/universal-agent-plugins/commit/af6c4e2cffbe90ec34960bc73c98d8c83d454e67):
+105 insertions, one deletion, 28 focused tests passing and two review rounds.
+It preserves the original exact refusal and one snapshot, adding at most eight
+redacted metadata deltas only on failure. Actual new-head Live 46877327048 and
+other applicable checks are pending. No timestamp allowance or product fix is
+inferred. Keep that existing PR separate from the following Pi Windows work.
+
+### Next Pi Windows step: ordinary fixture identity evidence only
+
+This follows section 6 and #943 after #1161 merged. Fresh open-PR inspection found
+no overlapping Pi implementation. Use a separate scoped PR based on main
+`7925e52`; #1163 and all HOLD boundaries remain excluded. Publish this plan before
+implementation.
+
+The failure is the public installer's existing legacy `publicationProof`
+comparison before hashing. Modern Authoring `directoryidentity.Capture` requires
+fixed NTFS; the failing legacy path has no equivalent filesystem-name gate.
+A successful Authoring fixture, drive letter or green retry therefore cannot
+establish this failure's cause or justify relocating Pi scratch.
+
+Root inspected exact Go 1.26.11 primary sources:
+[`os/types_windows.go`](https://github.com/golang/go/blob/go1.26.11/src/os/types_windows.go)
+and [`os/dir_windows.go`](https://github.com/golang/go/blob/go1.26.11/src/os/dir_windows.go). `SameFile` can refuse on identity-query error or unequal identities;
+directory enumeration can lack IDs when actual filesystem flags do not support
+that lookup. These remain hypotheses until the actual fixture is observed.
+
+1. Reuse `scripts/pi_project_native_e2e.py`, its existing
+   `scripts/test_pi_project_components_native_e2e.py` contracts, and the disposable
+   `clients/pi/testdata/project-driver` package. Add only cohesive private fixture
+   identity helpers, including Windows/non-Windows build counterparts. A small
+   ordinary ownership/cleanup test may run explicitly in the existing Pi workflow.
+   Do not modify production installer, client, identity, source or trust policy.
+2. One private test-driver operation accepts only the existing owned fixture root.
+   Require the existing hosted E2E environment, a canonical ordinary non-link direct
+   child of actual `RUNNER_TEMP`, and the existing `uap-pi-project-hosted-` prefix.
+   Never delete the supplied root; cleanup covers only the exclusive probe child.
+   Exclusively create an ordinary child and one inert regular file; register cleanup
+   immediately and close every handle before deleting owned objects. Record cleanup
+   separately from observation success. No caller-selected filename/access mode,
+   arbitrary target, VHD, ACL change, link fixture, elevated setup or adversarial
+   reproduction is introduced.
+3. Observe directory-entry `Info` versus opened-file `Stat` identity and pathname
+   `Lstat` versus opened-file identity, preserving the actual API results. Through
+   the ordinary file handle observe filesystem category, object-ID/open-by-ID
+   support flags, native query success, nonzero-identity/regular/single-link facts
+   and actual `runtime.Version()`. Emit only fixed enums, booleans, bounded
+   Go-version-shaped toolchain text and numeric error codes. No raw paths, volume/file IDs, bytes,
+   arbitrary errors, environment, credentials or process streams are retained.
+4. Use a closed JSON shape of at most 4 KiB. Unknown filesystem names become
+   `other`; unavailable facts remain unknown. Reject unexpected/duplicate keys,
+   invalid types/enums, nonfinite numbers, malformed/truncated and oversized output.
+   Use fixed failure-stage and cleanup classifications, with no exception text.
+5. Invoke once on Windows after driver build and before the unchanged first install.
+   Use disposable file-backed output capture, check the 4 KiB limit before parsing,
+   and remove capture files rather than publishing raw stdout/stderr. The separate
+   metadata-child lifetime is at most 10 seconds. Preserve all existing native timeouts and vendor/source
+   pins. Unexpected stderr, child failure or parse failure yields fixed unavailable
+   evidence. Non-Windows native execution does not invoke this operation.
+6. Diagnostic failure must still allow the original installation to run. Its
+   failure, exit behavior and trust stages stay authoritative; the existing report
+   `finally` path retains operation and diagnostic facts. No result grants Ready,
+   changes admission or replaces a refusal. Keep failed/unknown cleanup visible.
+   Do not move `RUNNER_TEMP`, skip a stage, alter trust or retry until green.
+7. Test non-Windows non-invocation, strict schema/size rejection and redaction,
+   ordinary probe ownership/handle cleanup, and original-operation/error preservation
+   after unavailable diagnostics. Review the actual diff twice, run focused Python
+   tests and applicable normal Go/native gates. This executor lacks the pinned Go
+   compiler; hosted execution is required and no local Go PASS is claimed.
+8. Inspect genuine Windows originals on the new source. The ordinary probe describes
+   its own file on that volume; it does not capture the failed staged entry, establish
+   supported-filesystem admission, qualify 14 trust stages or establish a product fix.
+   Propose a correction only if evidence justifies it; otherwise retain the precise
+   unresolved boundary. #943 remains open pending actual acceptance.
+
+Independent plan review confirmed the private test-driver seam and requested
+closed inputs/output, visible cleanup uncertainty and original-operation
+continuation. Root review retained file-backed bounded capture, actual Go 1.26.11
+provenance, separate PR ownership and the explicit ordinary-probe evidence limit.
+No production implementation or identity allowance is authorized by this plan.
