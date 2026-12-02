@@ -49,3 +49,9 @@ requires useful implementation, tests and design material to remain available;
 archival status is not permission to delete them. Add current guidance at the
 appropriate boundary instead of rewriting a historical result as a new pass.
 Local scratch notes belong outside this tracked tree.
+
+## Paradev implementation reference (2026-12-02; advisory)
+
+[Central source-pinned research dossier](https://github.com/agent-teams-ai/engineering-research/blob/bac02d07ee3bce3a0b4b2efd318ce0510c9597e7/docs/competitors/competitor-watchlist.md#paradev-targeted-source-audit-2026-12-02) (PD-03/08/13/14). Compare cross-provider CLI/ACP/SDK/MCP and skill interfaces, terminal continuity and per-provider conformance against existing UAP adapter contracts. Reference does not authorize new provider support, installer changes or credential handling.
+
+Reference only: inspected source and documented claims, no executed competitor benchmark or adoption. Reconcile current owner evidence, existing contracts and counterexamples before considering a change; no new implementation is authorized by this link.
