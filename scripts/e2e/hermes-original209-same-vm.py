@@ -46,12 +46,12 @@ def lane_environment(base, temp, label, binary, source_sha):
     home = temp / ("hermes-same-vm-" + label)
     require(not home.exists(), "refusing a reused lane profile")
     home.mkdir()
+    # Isolate mutable client state; retain the installer's pinned bootstrap/cache.
     env = dict(base, UAP_BIN=str(binary), HERMES_NATIVE_UAP_HEAD=source_sha)
     directories = {
         "HOME": home, "USERPROFILE": home, "HERMES_HOME": home / "selected-profile",
         "APPDATA": home / "AppData/Roaming", "LOCALAPPDATA": home / "AppData/Local",
         "XDG_CONFIG_HOME": home / "config", "XDG_CACHE_HOME": home / "cache",
-        "UV_CACHE_DIR": home / "cache/uv", "UV_PYTHON_INSTALL_DIR": home / "bootstrap-python",
         "TEMP": home / "tmp", "TMP": home / "tmp",
     }
     for key, directory in directories.items():
@@ -74,7 +74,11 @@ def compare_lane(proof, source, temp, output, base, label, binary, expected_vers
         metadata = run_output(["go", "version", "-m", str(binary)], env)
         (output / (label + "-go-buildinfo.txt")).write_text(metadata + "\n", encoding="utf-8")
         require(metadata.splitlines()[0].endswith("go1.26.11"), "binary compiler differs")
-        vendor = proof.settle_windows_hermes_launcher(env)
+        # Workflow preflight already settled the installed launcher. Settling
+        # after HERMES_HOME isolation cold-installs another Hermes runtime.
+        # Only the original lifecycle receives the isolated client environment;
+        # it invokes the installer's already pinned runtime argv.
+        vendor = proof.vendor_identity("hermes", base)
         row["vendor_before"] = vendor
         evidence_before = set(temp.glob("hermes-native-evidence-*"))
         command = [sys.executable, str(source / "scripts/e2e/hermes-native.py"), "run",
@@ -85,7 +89,7 @@ def compare_lane(proof, source, temp, output, base, label, binary, expected_vers
         row["exit_code"] = code
         row["new_evidence_directories"] = [
             str(path) for path in sorted(set(temp.glob("hermes-native-evidence-*")) - evidence_before)]
-        vendor_after = proof.vendor_identity("hermes", env)
+        vendor_after = proof.vendor_identity("hermes", base)
         row["vendor_after"] = vendor_after
         row["vendor_unchanged"] = (proof.vendor_comparison("hermes", vendor_after)
                                    == proof.vendor_comparison("hermes", vendor))
