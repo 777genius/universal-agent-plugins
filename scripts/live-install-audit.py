@@ -1567,7 +1567,7 @@ def _codex_system_skill_checkpoint(home, original):
 
 def native_identity_residuals(native_roots, identity, observed_paths, target,
                               component_names=(), *, client_version=None,
-                              bootstrap_proof=None):
+                              bootstrap_proof=None, bootstrap_refusals=None):
     """After remove, reject any remaining named native file/config entry.
 
     Codex may retain its downloaded source cache after its native plugin and
@@ -1621,12 +1621,15 @@ def native_identity_residuals(native_roots, identity, observed_paths, target,
             try:
                 mode = file.lstat().st_mode
                 if target == "opencode" and OPENCODE_BOOTSTRAP_AUDIT["candidate"](relative):
+                    refusal = {"path": relative, "reason": "path-or-empty-identity"}
                     proof = (OPENCODE_BOOTSTRAP_AUDIT["qualify"](
-                        root, relative, client_version, named_path, named_content)
+                        root, relative, client_version, named_path, named_content, refusal=refusal)
                         if all(name.strip() for name in identities) and not named_path(relative)
                         else None)
                     if proof is None:
                         leftover.append(observed + ": unverified-native-bootstrap")
+                        if bootstrap_refusals is not None and len(bootstrap_refusals) < 11:
+                            bootstrap_refusals.append(refusal)
                     elif bootstrap_proof is not None:
                         bootstrap_proof.append(proof)
                     continue
@@ -4823,12 +4826,14 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         assert_case_unchanged()
         codex_system_files = _codex_system_skill_checkpoint(home, codex_system_metadata)
     opencode_bootstrap_proof = []
+    opencode_bootstrap_refusals = []
     native_residuals = (
         native_identity_residuals(
             native_roots, identity,
             sorted(set(snapshot(native_roots)) | set(native_attribution) | set(unsafe_paths)),
             native_target, native_components, client_version=client_version,
-            bootstrap_proof=opencode_bootstrap_proof)
+            bootstrap_proof=opencode_bootstrap_proof,
+            bootstrap_refusals=opencode_bootstrap_refusals)
         if cleanup and cleanup["exit_code"] == 0 else []
     )
     codex_system_residuals_verified = False
@@ -5135,6 +5140,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                if codex_system_skill_proof is not None else {}),
             **({"opencode_bootstrap_retention": opencode_bootstrap_proof}
                if opencode_bootstrap_proof else {}),
+            **({"opencode_bootstrap_refusals": opencode_bootstrap_refusals}
+               if opencode_bootstrap_refusals else {}),
             **({"cline_certificate_retention": cline_certificate.evidence}
                if cline_certificate is not None else {}),
             "retained_passive_native_files": sorted(set(passive_retained)),

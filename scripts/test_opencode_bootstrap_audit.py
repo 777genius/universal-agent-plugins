@@ -68,13 +68,13 @@ class OpenCodeBootstrapAuditTest(unittest.TestCase):
     def pin(body):
         return len(body), hashlib.sha256(body).hexdigest()
 
-    def scan(self, identity="docker-hub", names=(), observed=None, version="default"):
+    def scan(self, identity="docker-hub", names=(), observed=None, version="default", refusals=None):
         proof = []
         residuals = self.audit.native_identity_residuals(
             [self.root], identity,
             observed if observed is not None else ["opencode/" + path for path in (self.link, self.bundle)],
             "opencode", names, client_version=self.version if version == "default" else version,
-            bootstrap_proof=proof)
+            bootstrap_proof=proof, bootstrap_refusals=refusals)
         return residuals, proof
 
     def test_exact_selected_bytes_are_read_and_bounded_proof_is_reported(self):
@@ -216,6 +216,43 @@ class OpenCodeBootstrapAuditTest(unittest.TestCase):
         links[self.link] = ("uuid", self.link_text, self.target, *self.pin(body))
         with mock.patch.dict(self.namespace, {"BIN_LINKS": links}):
             self.assertIn("opencode/" + self.link + ": unverified-native-bootstrap", self.scan()[0])
+
+    def test_refusal_evidence_distinguishes_size_bytes_and_identity(self):
+        path = self.root / self.bundle
+        observed = ["opencode/" + self.bundle]
+        original = self.bodies[self.bundle]
+        for body, reason in ((b"short", "file-kind-or-size"),
+                             (original[:-1] + b"!", "pinned-bytes-mismatch")):
+            with self.subTest(reason=reason):
+                path.write_bytes(body)
+                refusals = []
+                residuals, proof = self.scan(observed=observed, refusals=refusals)
+                self.assertEqual(residuals, [observed[0] + ": unverified-native-bootstrap"])
+                self.assertEqual(proof, [])
+                self.assertEqual(len(refusals), 1)
+                self.assertEqual(refusals[0]["reason"], reason)
+                entry = next(row for row in refusals[0]["files"] if row["path"] == self.bundle)
+                self.assertEqual(entry["size_bytes"], len(body))
+                if reason == "pinned-bytes-mismatch":
+                    self.assertEqual(entry["sha256"], self.pin(body)[1])
+                else:
+                    self.assertNotIn("sha256", entry)
+        body = b"docker-hub@agentplugins-0123456789ab"
+        path.write_bytes(body)
+        bundles = dict(self.namespace["BUNDLES"])
+        bundles[self.bundle] = ("effect", *self.pin(body))
+        with mock.patch.dict(self.namespace, {"BUNDLES": bundles}):
+            refusals = []
+            residuals, proof = self.scan(observed=observed, refusals=refusals)
+            self.assertEqual(residuals, [observed[0] + ": unverified-native-bootstrap"])
+            self.assertEqual(proof, [])
+            self.assertEqual(refusals[0]["reason"], "content-identity")
+            self.assertEqual(refusals[0]["identity_path"], self.bundle)
+            self.assertNotIn(body.decode(), json.dumps(refusals))
+        path.write_bytes(original)
+        refusals = []
+        self.assertEqual(self.scan(observed=observed, refusals=refusals)[0], [])
+        self.assertEqual(refusals, [])
 
     def test_unknown_objects_and_active_config_keep_original_failure_classes(self):
         extra = {
