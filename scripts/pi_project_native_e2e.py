@@ -29,6 +29,14 @@ PINS = {
 }
 REPO = "earendil-works/pi"
 VERSION = "v1.4.0"
+PINS_BY_VERSION = {
+    VERSION: PINS,
+    "v1.5.0": {
+        "linux-amd64": ("pi-linux-x64.tar.gz", "sha256:df870ba0e344cb7b3358d8d8f19397b8b8d225a8669784736ad68a5c2169d53b", "pi"),
+        "darwin-arm64": ("pi-darwin-arm64.tar.gz", "sha256:a9bf0d82d58d2a7d337f4ae4171b5fc9ebffe42509527a831364c4b65adf2cdf", "pi"),
+        "windows-amd64": ("pi-windows-x64.zip", "sha256:12d58a70e80b16ba9f764950b7a42bdeb07959495c0db68396cf2988c0b71af3", "pi.exe"),
+    },
+}
 
 
 def require_hosted(target):
@@ -54,18 +62,20 @@ def run(argv, cwd, env=None, input_bytes=None, timeout=80, max_output=1 << 20):
     return result.stdout
 
 
-def checked_release(root, target, acquire_env):
-    archive, digest, basename = PINS[target]
+def checked_release(root, target, acquire_env, version=VERSION):
+    if version not in PINS_BY_VERSION or target not in PINS_BY_VERSION[version]:
+        raise ValueError("unsupported pinned Pi version/platform")
+    archive, digest, basename = PINS_BY_VERSION[version][target]
     path = root / archive
     try:
-        run(["gh", "release", "download", VERSION, "--repo", REPO, "--pattern",
+        run(["gh", "release", "download", version, "--repo", REPO, "--pattern",
              archive, "--dir", str(root)], root, env=acquire_env, timeout=240)
     except RuntimeError:
         # A subset of Windows hosted runners cannot reach api.github.com even
         # when github.com release assets are available. Both routes are pinned
         # to the identical signed-off upstream tag and SHA-256 bytes.
         import urllib.request
-        official = f"https://github.com/{REPO}/releases/download/{VERSION}/{archive}"
+        official = f"https://github.com/{REPO}/releases/download/{version}/{archive}"
         request = urllib.request.Request(official, headers={"User-Agent": "uap-pi-native-e2e"})
         count = 0
         with urllib.request.urlopen(request, timeout=45) as response, path.open("wb") as output:
@@ -106,7 +116,7 @@ def checked_release(root, target, acquire_env):
     executable.write_bytes(binary)
     executable.chmod(0o700)
     path.unlink()
-    return executable, {"tag": VERSION, "archive": archive, "sha256": digest,
+    return executable, {"tag": version, "archive": archive, "sha256": digest,
                          "binary_sha256": hashlib.sha256(binary).hexdigest()}
 
 
@@ -267,8 +277,11 @@ def revoked_project_trust(driver, pi, user, project, package, active, output, ma
 
 
 def main():
-    if len(sys.argv) != 3 or sys.argv[1] not in PINS:
-        raise SystemExit("usage: pi_project_native_e2e.py TARGET OUTPUT")
+    if len(sys.argv) not in (3, 4):
+        raise SystemExit("usage: pi_project_native_e2e.py TARGET OUTPUT [PINNED_VERSION]")
+    version = sys.argv[3] if len(sys.argv) == 4 else VERSION
+    if version not in PINS_BY_VERSION or sys.argv[1] not in PINS_BY_VERSION[version]:
+        raise SystemExit("unsupported pinned Pi version/platform")
     target, output = sys.argv[1], Path(sys.argv[2]).resolve()
     require_hosted(target)
     source = Path(__file__).resolve().parents[1]
@@ -285,7 +298,7 @@ def main():
             root = Path(t).resolve()
             acquire_env = {key: value for key, value in os.environ.items() if key in
                            ("PATH", "GH_TOKEN", "GITHUB_TOKEN", "SystemRoot", "COMSPEC")}
-            pi, pin = checked_release(root, target, acquire_env)
+            pi, pin = checked_release(root, target, acquire_env, version)
             state["pi"] = pin
             driver = root / ("uap-pi-project-driver.exe" if target.startswith("windows") else "uap-pi-project-driver")
             run(["go", "build", "-trimpath", "-o", str(driver), "./clients/pi/testdata/project-driver"],
