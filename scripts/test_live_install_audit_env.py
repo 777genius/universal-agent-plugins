@@ -9947,7 +9947,7 @@ class LiveAuditImportBoundaryTests(unittest.TestCase):
             CopilotProjectSkillRegistrationTests: sys.platform != "linux",
             QoderSkillDiagnosticTests: not (sys.platform == "linux" and platform.machine() == "x86_64"),
             LiveAuditKiroNativeEvidenceTests: False,
-            ClaudeCacheRetirementAuditContracts: sys.platform != "linux",
+            ClaudeCacheRetirementAuditContracts: sys.platform not in ("linux", "darwin"),
             ClaudeWindowsCacheRetirementContracts: sys.platform != "win32",
             ClaudeRetirementDiagnosticContracts: False,
             ClaudeWindowsStreamParserContracts: False,

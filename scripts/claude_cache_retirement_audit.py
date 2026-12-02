@@ -34,12 +34,13 @@ def ordinary(path):
     return info
 
 
-def open_directory(path):
+def open_directory(path, *, metadata_checker=None):
+    check_metadata = metadata if metadata_checker is None else metadata_checker
     before = ordinary(path)
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         require(os.path.samestat(before, os.fstat(fd)))
-        metadata(fd)
+        check_metadata(fd)
         require(os.path.samestat(before, os.fstat(fd)))
         return fd
     except BaseException:
@@ -47,9 +48,10 @@ def open_directory(path):
         raise
 
 
-def named_directory(path, fd):
+def named_directory(path, fd, *, metadata_checker=None):
+    check_metadata = metadata if metadata_checker is None else metadata_checker
     require(os.path.samestat(ordinary(path), os.fstat(fd)))
-    metadata(fd)
+    check_metadata(fd)
     require(os.path.samestat(ordinary(path), os.fstat(fd)))
 
 
@@ -72,7 +74,7 @@ def file_digest(fd, expected, budget):
 
 
 def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authority is unresolved',
-         full_facts=False):
+         full_facts=False, metadata_checker=None):
     """Hash one descriptor-rooted tree under the caller's existing total deadline.
 
     Retirement compares the same cache across its authorized rename and marker
@@ -81,6 +83,7 @@ def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authori
     no such transition is allowed. Both callers retain the same bounded reads
     and descriptor identity checks.
     """
+    check_metadata = metadata if metadata_checker is None else metadata_checker
     result, files, total = {}, 0, 0
     if deadline is None:
         deadline = time.monotonic() + 5
@@ -107,7 +110,7 @@ def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authori
         budget()
         require(depth <= MAX_DEPTH and len(result) <= MAX_FILES)
         info = os.fstat(directory)
-        metadata(directory)
+        check_metadata(directory)
         result[relative] = ('dir', *directory_facts(info))
         before_names = names(directory)
         for name in before_names:
@@ -127,7 +130,7 @@ def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authori
             try:
                 held = os.fstat(child_fd)
                 require(_FILES['same_opened'](before, held))
-                metadata(child_fd)
+                check_metadata(child_fd)
                 if stat.S_ISDIR(before.st_mode):
                     visit(child_fd, child, depth + 1)
                 else:
@@ -142,13 +145,13 @@ def tree(fd, *, deadline=None, deadline_message='Claude cache retirement authori
                     if full_facts:
                         result[child] += (before.st_ctime_ns,)
                     result[child] += (digest,)
-                metadata(child_fd)
+                check_metadata(child_fd)
                 require(_FILES['identity'](before) == _FILES['identity'](
                     os.stat(name, dir_fd=directory, follow_symlinks=False)))
             finally:
                 os.close(child_fd)
         require(names(directory) == before_names)
-        metadata(directory)
+        check_metadata(directory)
         budget()
 
     visit(fd, '', 0)
@@ -325,7 +328,10 @@ class CacheRetirement:
     def __init__(self, case, home, project, public, added, source, read_document, snapshotter, before_native, residual_scanner):
         self.fds = []
         self.windows = None
+        self.darwin_metadata = None
         try:
+            self.darwin_metadata = _DARWIN['RetirementMetadata']() if _DARWIN is not None else None
+            self.metadata_check = self.darwin_metadata.check if self.darwin_metadata is not None else metadata
             self.case, self.profile, self.project = case, home / '.claude', project
             self.read_document, self.snapshotter, self.before_native = read_document, snapshotter, before_native
             require(callable(residual_scanner))
@@ -389,15 +395,15 @@ class CacheRetirement:
                     require(path == self.profile or path.is_relative_to(self.profile))
                     info = ordinary(path)
                     self.anchors[path] = (info.st_mode, info.st_dev, info.st_ino, info.st_uid, info.st_gid)
-                self.parent_fd = open_directory(self.parent); self.fds.append(self.parent_fd)
-                self.cache_fd = open_directory(self.cache); self.fds.append(self.cache_fd)
+                self.parent_fd = open_directory(self.parent, metadata_checker=self.metadata_check); self.fds.append(self.parent_fd)
+                self.cache_fd = open_directory(self.cache, metadata_checker=self.metadata_check); self.fds.append(self.cache_fd)
                 self.before_siblings = entries(self.parent_fd)
-                self.before, self.file_count, self.byte_count = tree(self.cache_fd)
+                self.before, self.file_count, self.byte_count = tree(self.cache_fd, metadata_checker=self.metadata_check)
                 require(self.file_count > 0)
                 require('.orphaned_at' not in self.before)
-                bundle_fd = open_directory(self.active / '.agentplugins-plugin')
+                bundle_fd = open_directory(self.active / '.agentplugins-plugin', metadata_checker=self.metadata_check)
                 try:
-                    bundle, _, _ = tree(bundle_fd)
+                    bundle, _, _ = tree(bundle_fd, metadata_checker=self.metadata_check)
                     require(content(bundle) == content(self.before))
                 finally:
                     os.close(bundle_fd)
@@ -422,6 +428,8 @@ class CacheRetirement:
             self.windows.close()
         while self.fds:
             os.close(self.fds.pop())
+        if self.darwin_metadata is not None:
+            self.darwin_metadata.close()
 
     def guard(self):
         if self.windows is not None:
@@ -430,7 +438,7 @@ class CacheRetirement:
         for path, original in self.anchors.items():
             info = ordinary(path)
             require((info.st_mode, info.st_dev, info.st_ino, info.st_uid, info.st_gid) == original)
-        named_directory(self.parent, self.parent_fd)
+        named_directory(self.parent, self.parent_fd, metadata_checker=self.metadata_check)
 
     def finish(self, residuals, cleanup):
         try:
@@ -453,13 +461,13 @@ class CacheRetirement:
                 require({k: v for k, v in self.before_siblings.items() if k != self.cache.name}
                         == {k: v for k, v in after_siblings.items() if k != nonce})
                 quarantine = self.parent / nonce
-                quarantine_fd = open_directory(quarantine); self.fds.append(quarantine_fd)
+                quarantine_fd = open_directory(quarantine, metadata_checker=self.metadata_check); self.fds.append(quarantine_fd)
                 info = os.fstat(quarantine_fd)
                 require(stat.S_IMODE(info.st_mode) == 0o700 and info.st_uid == os.geteuid()
                         and set(entries(quarantine_fd)) == {'retired'})
                 moved = quarantine / 'retired'
-                named_directory(moved, self.cache_fd)
-                after, _, _ = tree(self.cache_fd)
+                named_directory(moved, self.cache_fd, metadata_checker=self.metadata_check)
+                after, _, _ = tree(self.cache_fd, metadata_checker=self.metadata_check)
                 marker = after.pop('.orphaned_at', None)
                 if marker is not None:
                     require(marker[0] == 'file' and marker[5] == 13)
@@ -467,11 +475,11 @@ class CacheRetirement:
                                  dir_fd=self.cache_fd)
                     try:
                         held = os.fstat(fd)
-                        metadata(fd)
+                        self.metadata_check(fd)
                         require(stat.S_ISREG(held.st_mode) and held.st_nlink == 1
                                 and (held.st_dev, held.st_ino, held.st_size) == (marker[2], marker[3], 13))
                         body = os.read(fd, 14)
-                        metadata(fd)
+                        self.metadata_check(fd)
                         require(_FILES['identity'](held) == _FILES['identity'](os.fstat(fd))
                                 == _FILES['identity'](os.stat('.orphaned_at', dir_fd=self.cache_fd, follow_symlinks=False)))
                         require(re.fullmatch(rb'[1-9][0-9]{12}', body)
@@ -499,11 +507,11 @@ class CacheRetirement:
             if self.windows is not None:
                 self.windows.recheck(quarantine, moved, marker)
             else:
-                stable, _, _ = tree(self.cache_fd)
+                stable, _, _ = tree(self.cache_fd, metadata_checker=self.metadata_check)
                 if marker is not None:
                     require(stable.pop('.orphaned_at', None) == marker)
                 require(stable == self.before)
-                self.guard(); named_directory(quarantine, quarantine_fd); named_directory(moved, self.cache_fd)
+                self.guard(); named_directory(quarantine, quarantine_fd, metadata_checker=self.metadata_check); named_directory(moved, self.cache_fd, metadata_checker=self.metadata_check)
                 final = os.fstat(quarantine_fd)
                 require((final.st_mode, final.st_uid) == (info.st_mode, info.st_uid))
                 require(not self.cache.exists() and not self.cache.is_symlink())
@@ -515,6 +523,8 @@ class CacheRetirement:
                     **(self.windows.proof() if self.windows is not None else {
                         'cache_device': os.fstat(self.cache_fd).st_dev,
                         'cache_inode': os.fstat(self.cache_fd).st_ino}),
+                    **({'darwin_metadata': self.darwin_metadata.evidence()}
+                       if self.darwin_metadata is not None else {}),
                     'orphaned_marker_present': marker is not None, 'writer_closure_claimed': False,
                     'matched_residual_count': len(residuals)}
         except (OSError, ValueError, TypeError, KeyError) as error:

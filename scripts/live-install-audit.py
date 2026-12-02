@@ -4114,7 +4114,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     before = native_snapshot(native_roots)
     claude_before = (scoped_snapshot(native_roots)
                      if (target, kind) == ("claude", "skill")
-                     and sys.platform in ("linux", "win32") else None)
+                     and sys.platform in ("linux", "darwin", "win32") else None)
     if qoder_skill_case:
         native = next((AGENT_BINARIES[name] for name in EXECUTABLE["qoder"] if AGENT_BINARIES.get(name)), None)
         qoder_skill_diagnostic = QODER_SKILL_DIAGNOSTIC["QoderSkillDiagnostic"](

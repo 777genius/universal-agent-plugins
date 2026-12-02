@@ -17,7 +17,7 @@ else:
     from live_install_audit_env_support import ROOT, load_audit
 
 
-@unittest.skipUnless(sys.platform == "linux", "Linux cache retirement custody contract")
+@unittest.skipUnless(sys.platform in ("linux", "darwin"), "POSIX cache retirement custody contract")
 class ClaudeCacheRetirementAuditContracts(unittest.TestCase):
     def fixture(self, root, audit):
         import shutil
@@ -126,6 +126,111 @@ class ClaudeCacheRetirementAuditContracts(unittest.TestCase):
                 self.assertFalse(proof['writer_closure_claimed'])
                 self.assertEqual(subject.fds, [])
                 self.assertEqual(residuals, self.residuals(audit, f))
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'actual Darwin held-FD provenance')
+    def test_darwin_real_provenance_keeps_generic_guard_strict(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            f = self.fixture(Path(temporary).resolve(), audit)
+            with closing(self.capture(audit, f)) as subject:
+                fingerprint = subject.darwin_metadata.native.retirement_fingerprint(subject.cache_fd)
+                if fingerprint is None:
+                    self.skipTest('this filesystem has no native provenance counterfactual')
+                self.assertIs(type(fingerprint), bytes)
+                with self.assertRaises(ValueError):
+                    audit.CLAUDE_RETIREMENT_AUDIT['metadata'](subject.cache_fd)
+                self.retire(f)
+                residuals = self.residuals(audit, f)
+                proof = subject.finish(residuals, f['cleanup'])
+                self.assertEqual(proof['status'], 'verified-cache-retirement-at-checkpoint')
+                self.assertGreater(proof['darwin_metadata']['provenance_objects'], 0)
+                self.assertFalse(proof['writer_closure_claimed'])
+                self.assertEqual(residuals, self.residuals(audit, f))
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'Darwin tracker reader contract')
+    def test_darwin_provenance_add_remove_change_reader_contract(self):
+        audit = load_audit()
+        native = audit.CLAUDE_RETIREMENT_AUDIT['metadata'].__globals__['_DARWIN']
+        # macOS can silently ignore provenance writes. These are reader controls.
+        for before, after in ((None, b'added'), (b'removed', None),
+                              (b'baseline', b'modified'), (b'stable', b'stable')):
+            with self.subTest(before=before, after=after), TemporaryDirectory() as temporary:
+                path = Path(temporary) / 'file'; path.write_bytes(b'owned TEST bytes')
+                fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+                tracker = native['RetirementMetadata']()
+                try:
+                    with patch.object(tracker.native, 'retirement_fingerprint', side_effect=[before, after]):
+                        tracker.check(fd)
+                        if before == after:
+                            tracker.check(fd)
+                        else:
+                            with self.assertRaises(ValueError):
+                                tracker.check(fd)
+                finally:
+                    tracker.close(); os.close(fd)
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'Darwin bounded xattr reader contract')
+    def test_darwin_provenance_reader_bounds_and_midread_changes(self):
+        import ctypes
+        audit = load_audit()
+        native = audit.CLAUDE_RETIREMENT_AUDIT['metadata'].__globals__['_DARWIN']
+        names = native['PROVENANCE_NAME'] + b'\0'
+        for mutation in ('oversize', 'empty', 'unknown', 'midread', 'stable'):
+            with self.subTest(mutation=mutation):
+                subject = native['Metadata'](); reads = []
+                def listing(_fd, output, _size, _options):
+                    body = b'org.example.badattr' if mutation == 'unknown' else names
+                    if output is not None:
+                        ctypes.memmove(output, body, len(body))
+                    return len(body)
+                def getting(_fd, _name, output, _size, _position, _options):
+                    if output is None:
+                        return 65 if mutation == 'oversize' else 0 if mutation == 'empty' else 11
+                    reads.append(1)
+                    body = (b'b' if mutation == 'midread' and len(reads) == 2 else b'a') * 11
+                    ctypes.memmove(output, body, len(body))
+                    return len(body)
+                subject.list, subject.get = listing, getting
+                if mutation == 'stable':
+                    self.assertEqual(subject.provenance(123), b'a' * 11)
+                else:
+                    with self.assertRaises(ValueError):
+                        subject.provenance(123)
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'actual Darwin ACL and xattrs')
+    def test_darwin_foreign_metadata_stays_refused(self):
+        import ctypes
+        import pwd
+        import subprocess
+        lib = ctypes.CDLL('/usr/lib/libSystem.B.dylib', use_errno=True)
+        put = lib.fsetxattr
+        put.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_void_p,
+                        ctypes.c_size_t, ctypes.c_uint32, ctypes.c_int]
+        for mutation in ('unknown', 'quarantine', 'resource-fork', 'acl'):
+            with self.subTest(mutation=mutation), TemporaryDirectory() as temporary:
+                audit = load_audit(); f = self.fixture(Path(temporary).resolve(), audit)
+                with closing(self.capture(audit, f)) as subject:
+                    moved = self.retire(f)
+                    path = moved / '.agentplugins-runtime/skills/owned-test/SKILL.md'
+                    if mutation == 'acl':
+                        rule = 'user:' + pwd.getpwuid(os.geteuid()).pw_name + ' allow read'
+                        subprocess.run(['chmod', '+a', rule, str(path)], check=True,
+                                       capture_output=True)
+                    else:
+                        name = {'unknown': b'org.example.TEST-foreign',
+                                'quarantine': b'com.apple.quarantine',
+                                'resource-fork': b'com.apple.ResourceFork',
+                                }[mutation]
+                        body = b'x'
+                        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+                        try:
+                            self.assertEqual(put(fd, name, body, len(body), 0, 0), 0)
+                        finally:
+                            os.close(fd)
+                    residuals = self.residuals(audit, f)
+                    self.assertEqual(subject.finish(residuals, f['cleanup'])['status'],
+                                     'unresolved-cache-retirement')
+                    self.assertEqual(residuals, self.residuals(audit, f))
 
     def test_fresh_snapshot_rescans_late_identity_and_unsafe_paths(self):
         audit = load_audit()
