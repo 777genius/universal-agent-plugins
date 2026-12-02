@@ -1,4 +1,6 @@
 """Copilot managed Skill receipts and native registration contracts."""
+from contextlib import contextmanager, nullcontext
+import ctypes
 import hashlib
 import json
 import os
@@ -16,6 +18,27 @@ if __package__:
     from .live_install_audit_env_support import load_audit
 else:
     from live_install_audit_env_support import load_audit
+
+
+@contextmanager
+def synthetic_copilot_xattr_census(metadata):
+    """Composition fixture only: synthetic empty census, not native qualification.
+
+    Keep real held-FD stat/filesec/ACL/ResourceFork and all tree custody checks.
+    A genuine Darwin negative below exercises the unmodified census checker.
+    """
+    native = metadata.__globals__["_DARWIN"]
+    if native is None:
+        yield
+        return
+    subject = native["Metadata"]()
+    def empty_census(fd, buffer, size, options):
+        assert buffer is None and size == options == 0
+        os.fstat(fd)  # The synthetic reader still requires a live descriptor.
+        return 0
+    subject.list = empty_census
+    with patch.dict(native["check"].__globals__, {"_METADATA": subject}):
+        yield
 
 
 class CopilotManagedSkillReceiptTest(unittest.TestCase):
@@ -487,6 +510,28 @@ class CopilotWholeProjectSkillAuditContracts(unittest.TestCase):
                 if fault == "coherent-physical": physical = declared[:51] + "-" + "b" * 12
                 active = project / ".uap/managed/clients/copilot" / physical
                 active.mkdir(parents=True)
+                if fault == "darwin-real-xattr":
+                    fd = os.open(active, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                    try:
+                        native = audit.CLAUDE_RETIREMENT_AUDIT["metadata"].__globals__["_DARWIN"]
+                        observer = native["Metadata"]()
+                        setter = observer.lib.fsetxattr
+                        setter.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_void_p,
+                                           ctypes.c_size_t, ctypes.c_uint32, ctypes.c_int]
+                        setter.restype = ctypes.c_int
+                        attribute_body = ctypes.create_string_buffer(b"inert")
+                        self.assertEqual(setter(fd, b"com.example.uap-fixture", attribute_body, 5, 0, 0), 0)
+                        count = observer.list(fd, None, 0, 0)
+                        self.assertGreater(count, 0)
+                        self.assertLessEqual(count, 4096)
+                        names = ctypes.create_string_buffer(count)
+                        self.assertEqual(observer.list(fd, names, count, 0), count)
+                        self.assertIn(b"com.example.uap-fixture", names.raw.split(b"\0"))
+                        self.real_xattr_census_bytes = count
+                        with self.assertRaises(ValueError):
+                            audit.CLAUDE_RETIREMENT_AUDIT["metadata"](fd)
+                    finally:
+                        os.close(fd)
                 binding_id = "client_" + hashlib.sha256("\0".join((installation_id, "copilot", "project", str(active))).encode()).hexdigest()[:24]
                 if fault == "coherent-binding": binding_id = "client_" + "b" * 24
                 (active / "plugin.json").write_text(json.dumps({"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", "name": declared}))
@@ -638,9 +683,24 @@ class CopilotWholeProjectSkillAuditContracts(unittest.TestCase):
             # the same prerequisite the real audit checks, independent of host PATH.
             fake_git = root / "fixture-git"
             fake_git.write_bytes(b"inert Git call fixture")
-            with patch.object(audit, "GIT_EXECUTABLE", str(fake_git)), patch.object(audit, "call", side_effect=call), patch.object(audit, "COPILOT_CATALOG_PROBE", side_effect=probe, create=True), patch.dict(audit.AGENT_BINARIES, {"copilot": "/inert/copilot"}):
+            metadata = (nullcontext() if fault == "darwin-real-xattr" else
+                        synthetic_copilot_xattr_census(audit.CLAUDE_RETIREMENT_AUDIT["metadata"]))
+            with metadata, patch.object(audit, "GIT_EXECUTABLE", str(fake_git)), patch.object(audit, "call", side_effect=call), patch.object(audit, "COPILOT_CATALOG_PROBE", side_effect=probe, create=True), patch.dict(audit.AGENT_BINARIES, {"copilot": "/inert/copilot"}):
                 row = audit.do_case("/inert/uap", "copilot", "skill", item, 0, root, {})
             return row, calls, probes
+
+    @unittest.skipUnless(sys.platform == "darwin", "genuine Darwin metadata refusal")
+    def test_real_darwin_xattrs_refuse_before_whole_skill_native_actions(self):
+        row, calls, probes = self.exercise(fault="darwin-real-xattr")
+        self.assertGreater(self.real_xattr_census_bytes, 0)
+        self.assertEqual(row["status"], "incomplete-native-proof")
+        self.assertEqual(row["copilot_project_skill_proof"]["status"],
+                         "unqualified-whole-project-skill-owner")
+        self.assertEqual(calls, ["git-init", "add", "list"])
+        self.assertFalse(probes)
+        self.assertIsNone(row["repeat_add"])
+        self.assertIsNone(row["cleanup"])
+        self.assertTrue(row["sentinels_preserved"])
 
     def test_real_do_case_attributes_whole_skill_and_repeats_removes(self):
         row, calls, probes = self.exercise()
