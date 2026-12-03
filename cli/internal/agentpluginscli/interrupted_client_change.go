@@ -112,7 +112,7 @@ func interruptedClientBindings(app App, opts *options, state domain.StateFileV2,
 	for _, binding := range installation.Clients {
 		id := domain.ClientID(binding.ClientID)
 		if binding.Scope == string(app.scope()) && unresolved[binding.NativeActivationAttempt] &&
-			app.Lifecycle.InterruptedAttemptConfirmation(installation.InstallationID, binding) == usecase.AttemptConfirmable && (len(targets) == 0 || slices.Contains(targets, id)) {
+			app.Lifecycle.InterruptedAttemptConfirmation(installation.InstallationID, binding).Confirmable() && (len(targets) == 0 || slices.Contains(targets, id)) {
 			bindings = append(bindings, binding)
 		}
 	}

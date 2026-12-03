@@ -155,6 +155,27 @@ func (a profileActivator) PreflightActivation(r domain.ActivationRequest) error 
 	}
 	return nil
 }
+
+var _ ports.NativeObjectProber = profileActivator{}
+
+// RecoversFromAttemptPlan and ProbeNativeObject keep plan-based recovery for an
+// operation with an opted profile: without them its Gemini CLI or Cline
+// attempt would record no plan and a crash would need manual recovery.
+func (a profileActivator) RecoversFromAttemptPlan(id domain.ClientID, scope domain.InstallScope) bool {
+	inner, ok := a.ClientActivator.(ports.NativeObjectProber)
+	return ok && inner.RecoversFromAttemptPlan(id, scope)
+}
+func (a profileActivator) ProbeNativeObject(ctx context.Context, r domain.ActivationRequest, object domain.NativeObjectOwnership) (domain.NativeObjectPresence, error) {
+	if err := a.check(); err != nil {
+		return "", err
+	}
+	inner, ok := a.ClientActivator.(ports.NativeObjectProber)
+	if !ok {
+		return "", fmt.Errorf("native object prober is missing")
+	}
+	r.Client.ProfileAuthority = domain.CloneProfileAuthority(r.Client.ProfileAuthority)
+	return inner.ProbeNativeObject(ctx, r, object)
+}
 func (a profileActivator) VerifierAvailable(c domain.DetectedClient, p domain.DeliveryPlan, exe string) bool {
 	inner, ok := a.ClientActivator.(ports.ActivationVerifierClassifier)
 	if !ok || a.check() != nil {

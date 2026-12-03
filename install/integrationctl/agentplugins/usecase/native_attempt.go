@@ -119,13 +119,14 @@ func cloneClientBindings(source map[string]domain.ClientBinding) map[string]doma
 
 func (service Service) activateWithNativeAttempt(ctx context.Context, installationID, bindingID string, request domain.ActivationRequest) (domain.ActivationOutcome, error) {
 	var preparationOutcome domain.ActivationOutcome
-	var preparationErr error
-	request, preparationOutcome, preparationErr = service.prepareNativeActivation(ctx, installationID, bindingID, request)
+	var unsavedPlan, preparationErr error
+	request, preparationOutcome, unsavedPlan, preparationErr = service.prepareNativeActivation(ctx, installationID, bindingID, request)
 	if preparationErr != nil {
 		return preparationOutcome, preparationErr
 	}
 	if request.Plan.SelectedDelivery.IsZero() {
-		return service.activatePreparedClient(ctx, installationID, bindingID, request)
+		outcome, err := service.activatePreparedClient(ctx, installationID, bindingID, request)
+		return outcome, withUnsavedAttemptPlan(outcome, err, unsavedPlan)
 	}
 	before, err := service.activationBinding(installationID, bindingID)
 	if err != nil {
@@ -225,32 +226,34 @@ func (service Service) refusedPreparedActivation(installationID, bindingID strin
 
 // prepareNativeActivation owns the serial journal transition before any client
 // effect. Independent activation uses the same preparation as the serial path.
-func (service Service) prepareNativeActivation(ctx context.Context, installationID, bindingID string, request domain.ActivationRequest) (domain.ActivationRequest, domain.ActivationOutcome, error) {
+// unsavedPlan is a recovery plan that could not be recorded; it never stops
+// the activation, see withUnsavedAttemptPlan.
+func (service Service) prepareNativeActivation(ctx context.Context, installationID, bindingID string, request domain.ActivationRequest) (prepared domain.ActivationRequest, refused domain.ActivationOutcome, unsavedPlan, err error) {
 	if err := request.Plan.SelectedDelivery.ValidatePlan(request.Plan, selectedCanonicalDigest(request.Plan)); err != nil {
-		return request, domain.ActivationOutcome{}, err
+		return request, domain.ActivationOutcome{}, nil, err
 	}
 	if service.ClientPreparation != nil && !request.VerifyOnly {
 		if err := service.ClientPreparation.RevalidateClient(ctx, request.Client, request.Plan); err != nil {
 			outcome, refusal := service.refusedPreparedActivation(installationID, bindingID, err)
-			return request, outcome, refusal
+			return request, outcome, nil, refusal
 		}
 	}
 	if nativeLifecycleClient(request.Client.ClientID, request.Plan.SelectedDelivery, request.Plan.Scope) && !request.VerifyOnly {
 		if err := service.beginNativeAttemptWithObservation(installationID, bindingID, domain.NativeIntentRegister, request.Plan.SelectedDelivery, request.Plan.LocalEntryObservation.Clone()); err != nil {
-			return request, domain.ActivationOutcome{}, err
+			return request, domain.ActivationOutcome{}, nil, err
 		}
 		client, err := service.activationBinding(installationID, bindingID)
 		if err != nil {
-			return request, domain.ActivationOutcome{}, err
+			return request, domain.ActivationOutcome{}, nil, err
 		}
 		if client.NativeActivationAttempt == "" {
-			return request, domain.ActivationOutcome{}, fmt.Errorf("native attempt disappeared")
+			return request, domain.ActivationOutcome{}, nil, fmt.Errorf("native attempt disappeared")
 		}
 		request.NativeAttempt = domain.NativeAttemptIdentity{OperationID: client.NativeActivationAttempt, InstallationID: installationID, BindingID: bindingID, NativeRoot: request.Client.ConfigRoot}
 		if request.Plan.Scope == domain.ScopeProject {
 			request.NativeAttempt.NativeRoot = request.Plan.NativeRegistryRoot
 		}
-		service.recordAttemptPlan(ctx, request)
+		unsavedPlan = service.recordAttemptPlan(ctx, request)
 	}
-	return request, domain.ActivationOutcome{}, nil
+	return request, domain.ActivationOutcome{}, unsavedPlan, nil
 }

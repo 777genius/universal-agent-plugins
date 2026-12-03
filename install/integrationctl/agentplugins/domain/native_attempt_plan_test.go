@@ -15,7 +15,9 @@ func TestSettleInterruptedAttemptBranches(t *testing.T) {
 	mcp := NativeObjectOwnership{ObjectID: "mcp:guide", Kind: "mcp_server", LogicalName: "guide", ManagedDigest: "sha256:new-mcp"}
 	oldMCP := mcp
 	oldMCP.ManagedDigest = "sha256:old-mcp"
-	pkg := NativeObjectOwnership{ObjectID: "package:guide", Kind: managedPackageDirectoryKind, ManagedDigest: "sha256:package"}
+	movedMCP := oldMCP
+	movedMCP.Path = "/other/settings.json"
+	pkg := NativeObjectOwnership{ObjectID: "package:guide", Kind: ManagedPackageDirectoryKind, ManagedDigest: "sha256:package"}
 	plan := func(absent ...string) NativeAttemptPlan {
 		return NativeAttemptPlan{Version: NativeAttemptPlanVersion, AttemptID: "op-1", InstallationID: "i", BindingID: "b", ClientID: "gemini", Scope: "user", Planned: []NativeObjectOwnership{skill, mcp}, AbsentBefore: absent}
 	}
@@ -53,6 +55,8 @@ func TestSettleInterruptedAttemptBranches(t *testing.T) {
 			disk: map[string]NativeObjectPresence{mcp.ObjectID: NativeObjectExact}, want: []NativeObjectOwnership{mcp}},
 		{name: "recorded object edited outside agentplugins", plan: plan(skill.ObjectID), previous: []NativeObjectOwnership{pkg, oldMCP},
 			disk: map[string]NativeObjectPresence{mcp.ObjectID: NativeObjectDifferent}, refusal: "differs from both"},
+		{name: "recorded and planned objects with one id at different locations", plan: plan(skill.ObjectID, mcp.ObjectID), previous: []NativeObjectOwnership{pkg, movedMCP},
+			disk: map[string]NativeObjectPresence{mcp.ObjectID: NativeObjectExact}, refusal: "but planned as"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			owned, err := SettleInterruptedAttempt(tc.plan, tc.previous, disk(tc.disk))
@@ -79,7 +83,7 @@ func TestNativeAttemptPlanValidateAndMatch(t *testing.T) {
 	for name, mutate := range map[string]func(*NativeAttemptPlan, *ClientBinding){
 		"absence proof for an unplanned object": func(p *NativeAttemptPlan, _ *ClientBinding) { p.AbsentBefore = []string{"other"} },
 		"package directory in the plan": func(p *NativeAttemptPlan, _ *ClientBinding) {
-			p.Planned = []NativeObjectOwnership{{ObjectID: "pkg", Kind: managedPackageDirectoryKind, ManagedDigest: "sha256:p"}}
+			p.Planned = []NativeObjectOwnership{{ObjectID: "pkg", Kind: ManagedPackageDirectoryKind, ManagedDigest: "sha256:p"}}
 			p.AbsentBefore = nil
 		},
 		"unknown version":       func(p *NativeAttemptPlan, _ *ClientBinding) { p.Version = 2 },

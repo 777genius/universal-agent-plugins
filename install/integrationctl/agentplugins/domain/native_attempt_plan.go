@@ -24,6 +24,12 @@ const NativeAttemptPlanVersion = 1
 // plan or client probe ever covers it.
 const ManagedPackageDirectoryKind = "managed_package_directory"
 
+// NativeAttemptPlanMissingCauses completes "the attempt is ..." for an open
+// attempt of a plan-recovered client that has no usable plan. Only an install,
+// update or repair records one, before its first client write, and a failed
+// save does not stop that run.
+const NativeAttemptPlanMissingCauses = "an interrupted removal, a run started by an older agentplugins, or a run whose plan was not saved (killed before saving it, or the save failed, for example on a full disk)"
+
 // SharesNativeLocation reports whether two ownership records name the same
 // object in the client: the same kind, path and logical name. Which binding
 // records it, its id and its digests do not matter.
@@ -99,29 +105,24 @@ func (plan NativeAttemptPlan) Matches(installationID string, binding ClientBindi
 // that needs no guess: exactly its planned content (adopted only when it was
 // owned or proven absent before the attempt), exactly its recorded content,
 // or absent. Anything else returns an error naming each object, and nothing
-// is adopted. The result is the owned non-package objects, in ObjectID order.
+// is adopted. A recorded and a planned object with one ObjectID must name the
+// same client object. The result is the owned non-package objects, in
+// ObjectID order.
 func SettleInterruptedAttempt(plan NativeAttemptPlan, previous []NativeObjectOwnership, probe func(NativeObjectOwnership) (NativeObjectPresence, error)) ([]NativeObjectOwnership, error) {
 	if err := plan.Validate(); err != nil {
 		return nil, err
 	}
-	planned, recorded, absent := map[string]NativeObjectOwnership{}, map[string]NativeObjectOwnership{}, map[string]bool{}
+	planned, absent := map[string]NativeObjectOwnership{}, map[string]bool{}
 	var ids []string
 	for _, object := range plan.Planned {
 		planned[object.ObjectID] = object
 		ids = append(ids, object.ObjectID)
 	}
-	for _, object := range previous {
-		if object.Kind == managedPackageDirectoryKind {
-			continue
-		}
-		if _, seen := recorded[object.ObjectID]; seen {
-			return nil, fmt.Errorf("recorded native ownership has a duplicate object %q", object.ObjectID)
-		}
-		recorded[object.ObjectID] = object
-		if _, both := planned[object.ObjectID]; !both {
-			ids = append(ids, object.ObjectID)
-		}
+	recorded, unplanned, err := recordedClientObjects(planned, previous)
+	if err != nil {
+		return nil, err
 	}
+	ids = append(ids, unplanned...)
 	for _, id := range plan.AbsentBefore {
 		absent[id] = true
 	}
@@ -134,7 +135,7 @@ func SettleInterruptedAttempt(plan NativeAttemptPlan, previous []NativeObjectOwn
 			return nil, err
 		}
 		if reason != "" {
-			problems = append(problems, fmt.Sprintf("%s %q %s", object.Kind, object.LogicalName, reason))
+			problems = append(problems, fmt.Sprintf("%s %q at %s %s", object.Kind, object.LogicalName, object.Path, reason))
 			continue
 		}
 		if object.ObjectID != "" {
@@ -142,9 +143,34 @@ func SettleInterruptedAttempt(plan NativeAttemptPlan, previous []NativeObjectOwn
 		}
 	}
 	if len(problems) != 0 {
-		return nil, fmt.Errorf("the interrupted attempt left native objects that cannot be settled without a guess: %v", problems)
+		return nil, fmt.Errorf("the interrupted attempt left native objects that cannot be settled without a guess: %v; agentplugins cannot tell whether they are yours, so check each one, move it aside or delete it (keep anything you need), then retry: the retry writes agentplugins' own copy", problems)
 	}
 	return owned, nil
+}
+
+// recordedClientObjects indexes the recorded client objects by ObjectID and
+// lists the ones the plan does not cover. A recorded object that shares an
+// ObjectID with a planned one at another kind, path or name is refused: the
+// plan and the state would describe two objects as one.
+func recordedClientObjects(planned map[string]NativeObjectOwnership, previous []NativeObjectOwnership) (map[string]NativeObjectOwnership, []string, error) {
+	recorded := map[string]NativeObjectOwnership{}
+	var unplanned []string
+	for _, object := range ClientNativeObjects(previous) {
+		if _, seen := recorded[object.ObjectID]; seen {
+			return nil, nil, fmt.Errorf("recorded native ownership has a duplicate object %q", object.ObjectID)
+		}
+		recorded[object.ObjectID] = object
+		want, both := planned[object.ObjectID]
+		if !both {
+			unplanned = append(unplanned, object.ObjectID)
+			continue
+		}
+		if !want.SharesNativeLocation(object) {
+			return nil, nil, fmt.Errorf("native object %q is recorded as %s %q at %s but planned as %s %q at %s; agentplugins does not settle it by guessing, so it needs manual recovery",
+				object.ObjectID, object.Kind, object.LogicalName, object.Path, want.Kind, want.LogicalName, want.Path)
+		}
+	}
+	return recorded, unplanned, nil
 }
 
 // settleNativeObject returns the object still owned (zero when none), or a
