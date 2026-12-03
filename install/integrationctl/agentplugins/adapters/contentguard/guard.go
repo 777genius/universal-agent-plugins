@@ -49,11 +49,14 @@ var binaryFormats = map[string][][]byte{
 	".wasm": {[]byte("\x00asm")}, ".so": {[]byte("\x7fELF")},
 }
 
-// codeExtensions are source and script files, where a bidirectional isolate
-// reorders displayed code (Trojan Source) and is refused even when balanced.
-var codeExtensions = map[string]struct{}{
-	".sh": {}, ".bash": {}, ".zsh": {}, ".fish": {}, ".ps1": {}, ".psm1": {}, ".bat": {}, ".cmd": {},
-	".py": {}, ".js": {}, ".mjs": {}, ".cjs": {}, ".ts": {}, ".tsx": {}, ".jsx": {}, ".rb": {}, ".go": {}, ".rs": {}, ".lua": {}, ".pl": {}, ".php": {},
+// proseExtensions are the only files where a balanced bidirectional isolate is
+// accepted, as UAX #9 recommends for right-to-left text. Everywhere else (source
+// code, scripts, extensionless files, data) an isolate is refused, because
+// reordering a displayed line is the Trojan Source attack and a file cannot be
+// reliably told apart from code by name or content.
+var proseExtensions = map[string]struct{}{
+	".md": {}, ".markdown": {}, ".mdx": {}, ".mdc": {}, ".txt": {}, ".rst": {}, ".html": {}, ".htm": {},
+	".ftl": {}, ".po": {}, ".prompt": {}, ".instructions": {}, ".rules": {},
 }
 
 // isKnownText also covers files without an extension and dotfiles such as
@@ -67,9 +70,9 @@ func isKnownText(path string) bool {
 	return text
 }
 
-func isCode(path string) bool {
-	_, code := codeExtensions[strings.ToLower(filepath.Ext(path))]
-	return code
+func isProse(path string) bool {
+	_, prose := proseExtensions[strings.ToLower(filepath.Ext(path))]
+	return prose && !strings.HasPrefix(filepath.Base(path), ".")
 }
 
 func isKnownBinary(path string, prefix []byte) bool {
@@ -162,7 +165,7 @@ func scanFile(path string) ([]domain.HiddenUnicodeHit, error) {
 			return nil, err
 		}
 	}
-	options := domain.HiddenUnicodeOptions{RefuseIsolates: isCode(path)}
+	options := domain.HiddenUnicodeOptions{RefuseIsolates: !isProse(path)}
 	// Every scanned file is read as UTF-8, where invalid bytes carry no code
 	// point. A file that announces UTF-16 (for example a Windows PowerShell
 	// script) is read a second time as UTF-16, because a consumer may pick either.

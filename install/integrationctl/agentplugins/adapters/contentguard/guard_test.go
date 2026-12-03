@@ -124,7 +124,7 @@ func TestCheckScansEverythingExceptPositivelyIdentifiedBinaries(t *testing.T) {
 	}
 }
 
-func TestCheckRefusesIsolatesOnlyInSourceCodeAndScansDotfiles(t *testing.T) {
+func TestCheckRefusesIsolatesOutsideProseAndScansDotfiles(t *testing.T) {
 	t.Parallel()
 	prose := t.TempDir()
 	write(t, prose, "docs/ar.md", "مرحبا ⁧مرحبا⁩ text")
@@ -135,6 +135,13 @@ func TestCheckRefusesIsolatesOnlyInSourceCodeAndScansDotfiles(t *testing.T) {
 	write(t, code, "run.py", "x = 1 # ⁧مرحبا⁩")
 	if !errors.Is(Check(code), ErrHiddenUnicode) {
 		t.Error("balanced isolates in a script were accepted")
+	}
+	for _, name := range []string{"Makefile", "tool", "App.java", "data.json", "run.sh"} {
+		other := t.TempDir()
+		write(t, other, name, "x \u2067\u0645\u2069")
+		if !errors.Is(Check(other), ErrHiddenUnicode) {
+			t.Errorf("balanced isolates in %s were accepted, only prose may carry them", name)
+		}
 	}
 	dot := t.TempDir()
 	write(t, dot, ".cursorrules", "\xff invalid byte first ‮")

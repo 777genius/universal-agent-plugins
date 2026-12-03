@@ -68,8 +68,8 @@ const (
 // HiddenUnicodeOptions tunes the scan to the kind of file.
 type HiddenUnicodeOptions struct {
 	// RefuseIsolates refuses bidirectional isolates even when balanced. Set it
-	// for source code and scripts, where reordering a line is the Trojan Source
-	// attack; prose and data keep balanced isolates, which UAX #9 recommends for
+	// for everything but prose, where reordering a displayed line is the Trojan
+	// Source attack; prose keeps balanced isolates, which UAX #9 recommends for
 	// right-to-left text.
 	RefuseIsolates bool
 }
