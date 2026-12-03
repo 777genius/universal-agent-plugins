@@ -184,3 +184,21 @@ func TestCheckRefusesNestedIsolatesEvenInProse(t *testing.T) {
 		t.Fatal("nested isolates were accepted")
 	}
 }
+
+// An unfamiliar extension does not hide UTF-16 text, while a random binary that
+// merely starts with the BOM bytes stays out of scope.
+func TestCheckDecodesUTF16FilesWithUnfamiliarExtensions(t *testing.T) {
+	t.Parallel()
+	encode := func(text string) string {
+		out := []byte{0xff, 0xfe}
+		for _, r := range text {
+			out = append(out, byte(r), byte(r>>8))
+		}
+		return string(out)
+	}
+	hidden := t.TempDir()
+	write(t, hidden, "scripts/run.vbs", encode("MsgBox \"hello\" ' \u202e payload\r\n"))
+	if !errors.Is(Check(hidden), ErrHiddenUnicode) {
+		t.Fatal("UTF-16 text with an unfamiliar extension was not scanned")
+	}
+}

@@ -155,13 +155,19 @@ func scanFile(path string) ([]domain.HiddenUnicodeHit, error) {
 	}
 	prefix = prefix[:n]
 	known := isKnownText(path)
-	// Only a text file can be UTF-16; a binary may begin with the same two bytes.
-	utf16 := known && hasUTF16BOM(prefix)
+	utf16 := hasUTF16BOM(prefix)
 	if !known {
 		if isKnownBinary(path, prefix) {
 			return nil, nil
 		}
-		text, err := looksLikeText(file)
+		// A binary may begin with the same two bytes as a UTF-16 BOM, so an
+		// unfamiliar file that does is judged by what it decodes to.
+		var text bool
+		if utf16 {
+			text, err = looksLikeUTF16Text(file)
+		} else {
+			text, err = looksLikeText(file)
+		}
 		if err != nil || !text {
 			return nil, err
 		}
@@ -209,6 +215,32 @@ func looksLikeText(file *os.File) (bool, error) {
 		total += int64(size)
 		if r == utf8.RuneError && size == 1 {
 			invalid++
+		}
+	}
+}
+
+// minASCIIPercent is the share of ASCII among the decoded code points of a UTF-16
+// file below which it is treated as binary. Random 16-bit data is about 0.4%
+// ASCII; UTF-16 source, markup and prose are far above this.
+const minASCIIPercent = 30
+
+func looksLikeUTF16Text(file *os.File) (bool, error) {
+	if _, err := file.Seek(0, io.SeekStart); err != nil {
+		return false, err
+	}
+	reader := bufio.NewReaderSize(transform.NewReader(bufio.NewReaderSize(file, 64<<10), unicode.BOMOverride(unicode.UTF8.NewDecoder())), 64<<10)
+	var total, ascii int64
+	for {
+		r, _, err := reader.ReadRune()
+		if errors.Is(err, io.EOF) {
+			return total > 0 && ascii*100 >= total*minASCIIPercent, nil
+		}
+		if err != nil {
+			return false, err
+		}
+		total++
+		if r < utf8.RuneSelf {
+			ascii++
 		}
 	}
 }
