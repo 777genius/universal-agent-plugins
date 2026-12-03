@@ -10,7 +10,7 @@ import (
 )
 
 func lockNativeConfig(path string) (func() error, error) {
-	fd, err := syscall.Open(path, syscall.O_CREAT|syscall.O_RDWR|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0o600)
+	fd, err := syscall.Open(path, syscall.O_CREAT|syscall.O_RDWR|syscall.O_NOFOLLOW|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0o600)
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +31,17 @@ func lockNativeConfigFile(file *os.File) (func() error, error) {
 	if !info.Mode().IsRegular() {
 		return closeOnError(fmt.Errorf("native config lock must be a regular file"))
 	}
-	if err := syscall.Flock(fd, syscall.LOCK_EX); err != nil {
+	err = acquireLockWithin(file.Name(), nativeConfigLockAcquireTimeout, nativeConfigLockPollInterval, func() (bool, error) {
+		switch err := syscall.Flock(fd, syscall.LOCK_EX|syscall.LOCK_NB); err {
+		case nil:
+			return true, nil
+		case syscall.EWOULDBLOCK, syscall.EINTR:
+			return false, nil
+		default:
+			return false, err
+		}
+	})
+	if err != nil {
 		return closeOnError(err)
 	}
 	return func() error {

@@ -52,7 +52,18 @@ func lockNativeConfigFile(file *os.File) (func() error, error) {
 		return closeOnError(err)
 	}
 	overlapped := new(windows.Overlapped)
-	if err := windows.LockFileEx(handle, windows.LOCKFILE_EXCLUSIVE_LOCK, 0, 1, 0, overlapped); err != nil {
+	err = acquireLockWithin(file.Name(), nativeConfigLockAcquireTimeout, nativeConfigLockPollInterval, func() (bool, error) {
+		err := windows.LockFileEx(handle, windows.LOCKFILE_EXCLUSIVE_LOCK|windows.LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, overlapped)
+		switch err {
+		case nil:
+			return true, nil
+		case windows.ERROR_LOCK_VIOLATION, windows.ERROR_IO_PENDING:
+			return false, nil
+		default:
+			return false, err
+		}
+	})
+	if err != nil {
 		return closeOnError(err)
 	}
 	return func() error {
