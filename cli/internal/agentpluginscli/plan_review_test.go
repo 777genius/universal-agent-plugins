@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"testing"
 
@@ -208,6 +209,56 @@ func TestInstallReviewKeepsTargetDiagnosticsWithoutDuplicateWarning(t *testing.T
 	}
 	if !strings.Contains(output.String(), "Project settings, later config changes and live tool catalogs were not checked") {
 		t.Fatalf("target-specific diagnostic missing\n%s", output.String())
+	}
+}
+
+func TestInstallReviewShowsSanitizedMCPDetailUnderServer(t *testing.T) {
+	escape, override := string(rune(0x1b)), string(rune(0x202e))
+	envelope, results := installReviewFixture()
+	envelope.MCP.Servers = map[string]domain.MCPServer{
+		"playwright": {Name: "playwright", Type: "stdio"},
+		"remote":     {Name: "remote", Type: "streamable-http"},
+		"lookalike":  {Name: "lookalike", Type: "stdio"},
+	}
+	result := results[1]
+	result.Plan.Components = []domain.ComponentDecision{
+		{Kind: domain.ComponentMCPServer, Name: "playwright", Support: domain.SupportProjected,
+			Detail: "npx -y @playwright/mcp" + escape + "[2J" + override + "; env: API_KEY"},
+		{Kind: domain.ComponentMCPServer, Name: "remote", Support: domain.SupportProjected,
+			Detail: "https://mcp.example.test/mcp; headers: Authorization"},
+		{Kind: domain.ComponentMCPServer, Name: "lookalike", Support: domain.SupportProjected,
+			Detail: "https://looks-remote.example/run"},
+		{Kind: domain.ComponentMCPServer, Name: "skipped", Support: domain.SupportUnsupported, Detail: "never-installed"},
+	}
+	for _, width := range []int{40, 120} {
+		var output bytes.Buffer
+		if err := renderInstallReviewAtWidth(&output, envelope, []usecase.AddResult{result}, width); err != nil {
+			t.Fatal(err)
+		}
+		text := output.String()
+		for number, line := range strings.Split(strings.TrimSuffix(text, "\n"), "\n") {
+			if got := ansi.StringWidth(line); got > width {
+				t.Fatalf("line %d width = %d, limit = %d\n%s", number+1, got, width, line)
+			}
+		}
+		if strings.Contains(text, escape) || strings.Contains(text, override) || strings.Contains(text, "never-installed") {
+			t.Fatalf("detail was not sanitized or an unsupported server was shown: %q", text)
+		}
+		if width < 120 {
+			continue
+		}
+		lines := strings.Split(text, "\n")
+		for server, detail := range map[string]string{
+			"playwright": "Runs: npx -y @playwright/mcp[2J; env: API_KEY",
+			"remote":     "Connects to: https://mcp.example.test/mcp; headers: Authorization",
+			// The label follows the declared transport, not the text.
+			"lookalike": "Runs: https://looks-remote.example/run",
+		} {
+			index := slices.IndexFunc(lines, func(line string) bool { return strings.Contains(line, "MCP server: "+server+"  ·") })
+			if index < 0 || index+1 == len(lines) || !strings.Contains(lines[index+1], detail) {
+				t.Fatalf("%s detail row %q is not under its server:\n%s", server, detail, text)
+			}
+		}
 	}
 }
 

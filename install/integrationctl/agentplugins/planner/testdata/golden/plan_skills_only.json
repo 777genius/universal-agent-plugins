@@ -8,6 +8,7 @@
       "ClientID": "antigravity",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -60,6 +61,7 @@
       "ClientID": "chatgpt",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -112,6 +114,7 @@
       "ClientID": "claude",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -164,6 +167,7 @@
       "ClientID": "cline",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -216,6 +220,7 @@
       "ClientID": "codex",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -268,6 +273,7 @@
       "ClientID": "copilot",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -320,6 +326,7 @@
       "ClientID": "cursor",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -373,6 +380,7 @@
       "ClientID": "gemini",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -425,6 +433,7 @@
       "ClientID": "grok",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -477,6 +486,7 @@
       "ClientID": "hermes",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -530,6 +540,7 @@
       "ClientID": "kimi",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -582,6 +593,7 @@
       "ClientID": "kiro",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -634,6 +646,7 @@
       "ClientID": "opencode",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -686,6 +699,7 @@
       "ClientID": "pi",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -738,6 +752,7 @@
       "ClientID": "qoder",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -790,6 +805,7 @@
       "ClientID": "vscode",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -842,6 +858,7 @@
       "ClientID": "windsurf",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",

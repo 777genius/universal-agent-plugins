@@ -15,6 +15,13 @@ Changes after `v1.2.4` land here.
 
 ### Added
 
+- The install review shows what each MCP server runs or connects to: a
+  `Runs` row with the stdio command and arguments, or a `Connects to` row with
+  the remote URL, plus the names of the environment variables or headers it
+  sets. Values are never shown, and the URL loses user information, query and
+  fragment. Plan JSON carries the same text in an optional, display-only
+  `detail` field on MCP server components, capped at 200 characters.
+
 - Every package snapshot, fresh or taken from the dependency store, is scanned
   offline before it is parsed or assessed. Installation is refused for Unicode
   that can hide instructions from a reviewer: tag characters, supplementary
