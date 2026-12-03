@@ -68,6 +68,10 @@ type Request struct {
 	// ClientSurfaces preserves actual host observations, including unavailable
 	// or incompatible surfaces. It grants no authority inferred from paths.
 	ClientSurfaces []domain.ClientSurface `json:"-"`
+	// ClientManagedPolicy carries the administrator policy the host read for
+	// this client during detection, so the plan can withhold what the client
+	// would ignore. It is never read from or written to state.
+	ClientManagedPolicy []domain.ManagedPolicyFinding `json:"-"`
 	// ClientNativeConfigRoot preserves an independently observed User profile
 	// for a single target opting into UserNativeRegistryLayout, including read-only
 	// User-policy observation during Project delivery. It never selects a User
@@ -114,7 +118,8 @@ func (req Request) acquiredCompatibility() domain.CompatibilityHints {
 // Group removal retains the published Claude/Codex boundary.
 type ClientTarget struct {
 	ClientID, ClientConfigRoot, ClientExecutable string
-	ClientSurfaces                               []domain.ClientSurface `json:"-"`
+	ClientSurfaces                               []domain.ClientSurface        `json:"-"`
+	ClientManagedPolicy                          []domain.ManagedPolicyFinding `json:"-"`
 	PackageRoot                                  string
 	// Per-target facts override the common request for mixed-revision repairs.
 	GitPinned, ArchivePinned *bool `json:"-"`
