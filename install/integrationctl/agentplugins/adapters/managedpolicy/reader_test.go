@@ -1,6 +1,7 @@
 package managedpolicy
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -66,6 +67,15 @@ func TestReaderReportsUnreadablePolicyWithoutBlocking(t *testing.T) {
 			writePolicy(t, root, policyPath, `{"locked":true}`)
 			writePolicy(t, root, "/etc/example/settings.d/20-broken.json", `{"locked":`)
 		}, "20-broken.json is not a valid JSON object"},
+		"drop-in directory full of other files": {clients.ManagedPolicyJSON, func(t *testing.T, root string) {
+			writePolicy(t, root, policyPath, `{"locked":true}`)
+			for index := 0; index <= maxDropInEntries; index++ {
+				writePolicy(t, root, fmt.Sprintf("/etc/example/settings.d/%03d.bak", index), "")
+			}
+		}, fmt.Sprintf("holds more than %d entries", maxDropInEntries)},
+		"object where a list is documented": {clients.ManagedPolicyJSON, func(t *testing.T, root string) {
+			writePolicy(t, root, policyPath, `{"mcp":{"allowed":{"docs":true}}}`)
+		}, "format agentplugins does not recognize"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -134,11 +144,13 @@ func TestReaderTreatsAbsentPolicyAsNoPolicy(t *testing.T) {
 // an empty one disables the whole component kind.
 func TestReaderListEmptyBlocksOnlyWhenEmpty(t *testing.T) {
 	document := clients.ManagedPolicyDocument{Path: "/etc/example/requirements.toml", Format: clients.ManagedPolicyTOML, Rules: []clients.ManagedPolicyRule{
-		{Setting: "mcp_servers", When: clients.PolicyListEmpty, Effect: domain.ManagedPolicyBlocks, Component: domain.ComponentMCPServer},
+		{Setting: "mcp_servers", When: clients.PolicyListEmpty, Table: true, Effect: domain.ManagedPolicyBlocks, Component: domain.ComponentMCPServer},
 	}}
 	for body, want := range map[string]domain.ManagedPolicyEffect{
 		"[mcp_servers]\n": domain.ManagedPolicyBlocks,
 		"[mcp_servers.docs.identity]\ncommand = \"docs\"\n": domain.ManagedPolicyNotEvaluated,
+		// A list where a table is documented is not guessed at.
+		"mcp_servers = []\n": domain.ManagedPolicyNotEvaluated,
 	} {
 		root := t.TempDir()
 		writePolicy(t, root, document.Path, body)

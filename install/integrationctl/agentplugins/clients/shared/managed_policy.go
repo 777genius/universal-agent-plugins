@@ -1,6 +1,8 @@
 package shared
 
 import (
+	"strings"
+
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
@@ -28,21 +30,50 @@ func SystemPolicyPath(host clients.Host, darwin, linux, windows string) (string,
 	return path, path != ""
 }
 
-// GeminiFamilySystemSettingsRules are the system settings.json keys that
-// Gemini CLI and its fork Qwen Code both document. System settings override
-// user and project settings, so a server the allowlist omits, the denylist
-// names or the system file redefines under the same name does not run as
-// installed, and a skill named in skills.disabled is hidden.
+// MDMPolicyDocuments are the locations where an MDM profile or Group Policy
+// delivers a client's policy outside its files: forced macOS managed
+// preferences for the domain, device-wide and for the user, and the HKLM
+// policy key on Windows. They are not parsed. Their presence is reported as not
+// evaluated, because such a policy can restrict the client and can take
+// precedence over the files that are read.
+func MDMPolicyDocuments(host clients.Host, domainName, registryKey, product string) []clients.ManagedPolicyDocument {
+	rule := []clients.ManagedPolicyRule{{
+		When: clients.PolicyDocumentPresent, Effect: domain.ManagedPolicyNotEvaluated,
+		Message: "an MDM or Group Policy profile delivers " + product + " policy, which agentplugins does not read; it can restrict what this client loads and take precedence over the policy files",
+	}}
+	switch host.GOOS() {
+	case "darwin":
+		documents := []clients.ManagedPolicyDocument{{Path: "/Library/Managed Preferences/" + domainName + ".plist", Format: clients.ManagedPolicyOpaque, Rules: rule}}
+		// A per-user profile lives under the user's short name, which is the
+		// last element of a standard macOS home directory.
+		if user, ok := strings.CutPrefix(strings.TrimRight(host.HomeDir(), "/"), "/Users/"); ok && user != "" && !strings.Contains(user, "/") {
+			documents = append(documents, clients.ManagedPolicyDocument{
+				Path: "/Library/Managed Preferences/" + user + "/" + domainName + ".plist", Format: clients.ManagedPolicyOpaque, Rules: rule,
+			})
+		}
+		return documents
+	case "windows":
+		return []clients.ManagedPolicyDocument{{Path: `HKLM\` + registryKey, Format: clients.ManagedPolicyRegistry, Rules: rule}}
+	}
+	return nil
+}
+
+// GeminiFamilySystemSettingsRules are the system settings.json rules whose
+// effect Gemini CLI and its fork Qwen Code share. Both merge the system file
+// over user and project settings and combine these lists across every layer,
+// so a server the system denylist names or the system file redefines under
+// the same name does not run as installed, and a skill named in
+// skills.disabled (compared without regard to case) is hidden. mcp.allowed
+// differs between the two and is described by each client.
 func GeminiFamilySystemSettingsRules(product string) []clients.ManagedPolicyRule {
 	mcp, skill := domain.ComponentMCPServer, domain.ComponentSkill
 	return []clients.ManagedPolicyRule{
-		{Setting: "mcp.allowed", When: clients.PolicyListOmits, Effect: domain.ManagedPolicyBlocks, Component: mcp,
-			Message: "the " + product + " system settings allow only the MCP servers named in mcp.allowed"},
 		{Setting: "mcp.excluded", When: clients.PolicyListNames, Effect: domain.ManagedPolicyBlocks, Component: mcp,
 			Message: "the " + product + " system settings exclude this MCP server in mcp.excluded"},
-		{Setting: "mcpServers", When: clients.PolicyListNames, Effect: domain.ManagedPolicyBlocks, Component: mcp,
-			Message: "the " + product + " system settings define an MCP server with the same name, which replaces this one"},
-		{Setting: "skills.disabled", When: clients.PolicyListNames, Effect: domain.ManagedPolicyBlocks, Component: skill,
+		{Setting: "mcpServers", When: clients.PolicyListNames, Table: true, Effect: domain.ManagedPolicyBlocks, Component: mcp,
+			Message: "the " + product + " system settings define an MCP server with the same name, which " + product + " runs instead of this one",
+			Action:  "use the MCP server of the same name that the administrator defines in the " + product + " system settings, or install for another client"},
+		{Setting: "skills.disabled", When: clients.PolicyListNames, FoldCase: true, Effect: domain.ManagedPolicyBlocks, Component: skill,
 			Message: "the " + product + " system settings disable this skill in skills.disabled"},
 	}
 }
