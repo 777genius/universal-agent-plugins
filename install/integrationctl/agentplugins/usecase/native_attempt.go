@@ -250,6 +250,7 @@ func (service Service) prepareNativeActivation(ctx context.Context, installation
 		if request.Plan.Scope == domain.ScopeProject {
 			request.NativeAttempt.NativeRoot = request.Plan.NativeRegistryRoot
 		}
+		service.recordAttemptPlan(ctx, request)
 	}
 	return request, domain.ActivationOutcome{}, nil
 }

@@ -58,7 +58,7 @@ func confirmInterruptedClientChanges(cmd *cobra.Command, app App, opts *options,
 			return true, fmt.Errorf("cannot confirm the interrupted %s change (native attempt %s): %w", target, binding.NativeActivationAttempt, err)
 		}
 		if !opts.dryRun {
-			writeProgress(app, opts.format, fmt.Sprintf("Confirmed the interrupted %s change (native attempt %s) from the client's own plugin state.", target, binding.NativeActivationAttempt))
+			writeProgress(app, opts.format, fmt.Sprintf("Confirmed the interrupted %s change (native attempt %s) from the client's current state.", target, binding.NativeActivationAttempt))
 			continue
 		}
 		preview.Targets = append(preview.Targets, interruptedClientChange{Target: target, NativeAttempt: binding.NativeActivationAttempt, Status: "confirmable",
@@ -112,7 +112,7 @@ func interruptedClientBindings(app App, opts *options, state domain.StateFileV2,
 	for _, binding := range installation.Clients {
 		id := domain.ClientID(binding.ClientID)
 		if binding.Scope == string(app.scope()) && unresolved[binding.NativeActivationAttempt] &&
-			app.Lifecycle.ConfirmsInterruptedAttempt(id, app.scope()) && (len(targets) == 0 || slices.Contains(targets, id)) {
+			app.Lifecycle.InterruptedAttemptConfirmation(installation.InstallationID, binding) == usecase.AttemptConfirmable && (len(targets) == 0 || slices.Contains(targets, id)) {
 			bindings = append(bindings, binding)
 		}
 	}
@@ -127,7 +127,7 @@ func renderInterruptedClientChangePreview(cmd *cobra.Command, opts *options, com
 	var text strings.Builder
 	fmt.Fprintf(&text, "Dry run: %s has an interrupted client change to confirm before %s.\n", preview.Plugin, command)
 	for _, target := range preview.Targets {
-		fmt.Fprintf(&text, "  %s: native attempt %s can be confirmed: no client command of that run is running and the client's own plugin state matches the recorded ownership.\n", target.Target, target.NativeAttempt)
+		fmt.Fprintf(&text, "  %s: native attempt %s can be confirmed: no client command of that run is running and the client's current state matches the recorded ownership or the attempt's recorded plan.\n", target.Target, target.NativeAttempt)
 		fmt.Fprintf(&text, "    Next: %s\n", target.NextAction)
 	}
 	_, err := fmt.Fprint(cmd.OutOrStdout(), text.String())

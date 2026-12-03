@@ -189,6 +189,9 @@ type ActivationRequest struct {
 	// update, repair, dependency sync and verification never re-grant trust a
 	// user revoked. It is transient request data, never persisted.
 	ProjectTrustConsent bool `json:"-"`
+	// InterruptedPlan is the recorded plan of a killed bare attempt, supplied
+	// only to the read-only confirmation of that attempt. Never persisted here.
+	InterruptedPlan *NativeAttemptPlan `json:"-"`
 }
 
 type ActivationOutcome struct {

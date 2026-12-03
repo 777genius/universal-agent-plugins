@@ -46,7 +46,10 @@ type Service struct {
 	NativeObserver     NativeIdentityObserver
 	NamespacePreflight MCPNamespacePreflight
 	PluginData         PluginDataManager
-	Now                func() time.Time
+	// AttemptPlans is optional. Without it no bare attempt records a plan,
+	// so a killed one keeps the manual recovery it always had.
+	AttemptPlans ports.NativeAttemptPlans
+	Now          func() time.Time
 }
 
 // ClientPreparation freezes explicit host authority before a desired native

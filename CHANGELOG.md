@@ -184,6 +184,22 @@ The following `agentplugins` changes are breaking. They ship in the next minor
   where a local `url.insteadOf` could rewrite the source. Rewriting Claude
   settings and Cursor CLI permissions keeps `&&`, `<` and `>` unescaped.
 
+- A Gemini CLI or Cline install, update or repair in user scope that was
+  killed mid-write (SIGKILL, power loss) no longer needs a hand edit of
+  `state-v2.json`. Before its first client write, agentplugins records which
+  skill folders and MCP entries it will write and which of them did not exist
+  yet, in `native-attempt-plans/` next to the state file. `doctor` then points
+  to `repair <installation> --target <client> --yes`, which reads the client
+  files and finishes the install. An object is adopted only when its content
+  matches the plan exactly and it did not exist before the run; a copy that
+  was already there, or one edited after the crash, is left alone and repair
+  refuses, naming the object. Interrupted removals, runs started by an older
+  agentplugins and runs killed before their plan was saved keep manual
+  recovery, and `doctor` says so. Other clients and project scopes keep their
+  existing recovery (Claude Code project confirmation, OpenCode and Grok
+  journals) or stay manual. The state file format is unchanged, so older
+  binaries still read it.
+
 - `agentplugins doctor` no longer reports `native_projection_not_checked` for
   healthy OpenCode, Cursor, Codex project and Kiro project installations whose
   owned files verify intact. Native discovery that is still unobserved keeps

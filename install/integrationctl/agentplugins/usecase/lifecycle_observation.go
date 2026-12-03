@@ -124,7 +124,9 @@ func (service Service) updateLifecycleAndNativeObjectsWithAttempt(installationID
 		if materializationChanged {
 			client.Materialization = domain.MaterializationMaterialized
 		}
+		closedAttempt := ""
 		if clearAttempt {
+			closedAttempt = client.NativeActivationAttempt
 			client.NativeActivationAttempt = ""
 			client.PendingNativeIntent = nil
 		}
@@ -134,6 +136,7 @@ func (service Service) updateLifecycleAndNativeObjectsWithAttempt(installationID
 		if err := service.persistLifecycleState(state); err != nil {
 			return false, err
 		}
+		service.forgetAttemptPlan(closedAttempt)
 		return true, nil
 	}
 	return false, fmt.Errorf("installation disappeared during activation")
@@ -148,9 +151,14 @@ func (service Service) closeBareNativeAttempt(state domain.StateFileV2, installa
 	if !clearAttempt || client.NativeActivationAttempt == "" {
 		return nil
 	}
+	closedAttempt := client.NativeActivationAttempt
 	client.NativeActivationAttempt = ""
 	state.Installations[installationIndex].Clients[clientBindingID] = client
-	return service.persistLifecycleState(state)
+	if err := service.persistLifecycleState(state); err != nil {
+		return err
+	}
+	service.forgetAttemptPlan(closedAttempt)
+	return nil
 }
 
 func reconcilePreservedNativeObjects(client domain.ClientBinding, nativeObjects *[]domain.NativeObjectOwnership, preserveCommittedPackage bool) (*[]domain.NativeObjectOwnership, error) {
