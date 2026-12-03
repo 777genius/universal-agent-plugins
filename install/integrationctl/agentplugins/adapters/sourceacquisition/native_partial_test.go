@@ -178,3 +178,72 @@ func TestNativeRootAcquisitionKeepsCompleteSingleFetch(t *testing.T) {
 		}
 	}
 }
+
+type ignoreCaseNativeRunner struct {
+	partialNativeRunner
+	injected atomic.Bool
+}
+
+func (r *ignoreCaseNativeRunner) Run(ctx context.Context, command Command) ([]byte, error) {
+	out, err := r.partialNativeRunner.Run(ctx, command)
+	if err == nil && len(command.Args) == 3 && command.Args[0] == "init" && command.Args[1] == "--quiet" {
+		// Emulate Git's case-insensitive-volume default before production
+		// configures its new isolated repository, on every test platform.
+		_, err = (OSRunner{}).Run(ctx, Command{
+			Dir: command.Dir, Args: []string{"-C", command.Args[2], "config", "core.ignoreCase", "true"},
+		})
+		r.injected.Store(err == nil)
+	}
+	return out, err
+}
+
+func TestNativePartialCheckoutKeepsConePathsCaseSensitive(t *testing.T) {
+	root, work, _ := nativeFixtureRepository(t)
+	variant := filepath.Join(root, "case-variant")
+	if err := os.WriteFile(variant, []byte("unselected case-variant resource\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	object := nativeFixtureGit(t, work, "hash-object", "-w", variant)
+	// Build the exact Git tree without requiring two differently cased
+	// worktree directories to coexist on the test host's filesystem.
+	nativeFixtureGit(t, work, "update-index", "--add", "--cacheinfo", "100644", object, "Skills/extra.txt")
+	nativeFixtureGit(t, work, "-c", "user.name=Source Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "case variant")
+	commit := nativeFixtureGit(t, work, "rev-parse", "HEAD")
+	names := nativeFixtureGit(t, work, "ls-tree", "-r", "--name-only", commit)
+	if !strings.Contains(names, "Skills/extra.txt\n") || !strings.Contains(names, "skills/demo/SKILL.md") {
+		t.Fatal("fixture lost its distinct Git path spellings")
+	}
+	bare := filepath.Join(root, "repo.git")
+	nativeFixtureGit(t, bare, "fetch", "--quiet", work, "HEAD")
+	nativeFixtureGit(t, bare, "update-ref", "refs/heads/main", commit)
+	nativeFixtureGit(t, bare, "config", "uploadpack.allowFilter", "true")
+	server := nativeHTTPSFixture(t, root, true)
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", home)
+	configureNativeFixtureCredentials(t, home, server.URL, true)
+	runner := &ignoreCaseNativeRunner{}
+	acquirer := Acquirer{TempRoot: t.TempDir(), Runner: runner}
+	snapshot, err := acquirer.AcquireGitSkill(t.Context(),
+		sourcespec.Git{URL: server.URL + "/repo.git", Path: "skills/demo"}, commit, "")
+	if err != nil {
+		t.Fatalf("case-sensitive acquisition: checkout=%t native=%t reads=%d: %v", runner.checkoutSeen.Load(), runner.checkoutNative.Load(), runner.nativeReads.Load(), err)
+	}
+	defer func() { _ = packagedigest.Remove(snapshot) }()
+	wanted, err := os.ReadFile(filepath.Join(work, "skills", "demo", "SKILL.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := os.ReadFile(filepath.Join(snapshot.Root, "SKILL.md"))
+	if err != nil || string(body) != string(wanted) || snapshot.Source.ResolvedRevision != commit {
+		t.Fatalf("case-sensitive selection lost its immutable payload: %q %v", body, err)
+	}
+	if !runner.injected.Load() || runner.filteredFetches.Load() != 1 || runner.nativeReads.Load() == 0 || !runner.checkoutSeen.Load() || runner.checkoutNative.Load() {
+		t.Fatal("case default, authenticated hydration or isolated checkout boundary lost")
+	}
+	for _, marker := range []string{"filter-ran", "hook-ran"} {
+		if _, err := os.Stat(filepath.Join(home, marker)); !os.IsNotExist(err) {
+			t.Fatalf("source checkout executed user %s", marker)
+		}
+	}
+}

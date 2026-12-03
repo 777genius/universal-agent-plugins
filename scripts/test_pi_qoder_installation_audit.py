@@ -1212,10 +1212,15 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                 fixture.step(observer, "install")
                 fixture.step(observer, "list")
                 fixture.metadata(observer)
+                observer.guard()
+                argv = fixture.argv("repeat_add")
+                outcome = fixture.outcome(fixture.document("repeat_add"))
                 backward = copy.deepcopy(observer.current)
                 backward[str(fixture.home)][".pi/agent"]["modified_ns"] -= 1
+                # Inject only the post-command image; the normal pre-call guard
+                # must not satisfy the rejection assertion before observe runs.
                 with patch.object(observer, "_image", return_value=backward), self.assertRaises(ValueError):
-                    fixture.step(observer, "repeat_add")
+                    observer.observe(argv, outcome)
                 self.assertIsNone(observer.public_repeat_catalog_frame)
             finally:
                 observer.close()
