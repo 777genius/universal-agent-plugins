@@ -2812,11 +2812,21 @@ class IsolatedClientEnvironmentTest(
 
     @unittest.skipUnless(os.name == "posix", "published Ubuntu cold-cache descriptor custody")
     def test_marketing_kit_cold_copilot_cache_allowance_is_exact_and_source_bound(self):
+        if __package__:
+            from .live_install_audit_env_copilot import synthetic_copilot_xattr_census
+        else:
+            from live_install_audit_env_copilot import synthetic_copilot_xattr_census
         mutations = (None, "source-bytes", "metadata", "executables", "state-in-entry", "unknown-entry",
                      "nonempty-staging", "lock", "source-mode", "hardlink", "symlink", "fifo",
                      "existing-addition", "existing-rewrite")
         for mutation in mutations:
-            with self.subTest(mutation=mutation), self._cold_copilot_data_case() as (runner, env, project, data):
+            with (
+                self.subTest(mutation=mutation),
+                self._cold_copilot_data_case() as (runner, env, project, data),
+                synthetic_copilot_xattr_census(runner["audit"]["CLAUDE_RETIREMENT_AUDIT"]["metadata"]),
+                synthetic_copilot_xattr_census(
+                    runner["audit"]["WINDSURF_GLOBAL_AUDIT"]["frame"].__globals__["custody"].metadata),
+            ):
                 verify = runner["verify_copilot_cold_project_refusal"]
                 helpers = runner["audit"]["WINDSURF_GLOBAL_AUDIT"]
                 custody = runner["audit"]["CLAUDE_RETIREMENT_AUDIT"]
@@ -10032,7 +10042,7 @@ class LiveAuditImportBoundaryTests(unittest.TestCase):
             CopilotProjectSkillRegistrationTests: sys.platform != "linux",
             QoderSkillDiagnosticTests: not (sys.platform == "linux" and platform.machine() == "x86_64"),
             LiveAuditKiroNativeEvidenceTests: False,
-            ClaudeCacheRetirementAuditContracts: sys.platform != "linux",
+            ClaudeCacheRetirementAuditContracts: sys.platform not in ("linux", "darwin"),
             ClaudeWindowsCacheRetirementContracts: sys.platform != "win32",
             ClaudeRetirementDiagnosticContracts: False,
             ClaudeWindowsStreamParserContracts: False,
