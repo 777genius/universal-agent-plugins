@@ -17,6 +17,7 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/copilot"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/cursor"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/gemini"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/goose"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/grok"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/hermes"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/kimi"
@@ -73,6 +74,7 @@ func buildRegistry(project bool) *clients.Registry {
 		kimi.New(),
 		qoder.New(),
 		qwen.New(),
+		goose.New(),
 	)
 	if err != nil {
 		panic(fmt.Sprintf("build the default client registry: %v", err))

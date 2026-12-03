@@ -142,6 +142,19 @@
       "UserActions": null
     }
   },
+  "goose": {
+    "Commands": [],
+    "Error": "goose config directory must be canonical and absolute",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
+    }
+  },
   "grok": {
     "Commands": [
       [

@@ -32,6 +32,7 @@ const (
 	ClientAntigravity ClientID = "antigravity"
 	ClientHermes      ClientID = "hermes"
 	ClientQwen        ClientID = "qwen"
+	ClientGoose       ClientID = "goose"
 
 	DetectionNotDetected DetectionStatus = "not_detected"
 	DetectionDetected    DetectionStatus = "detected"
@@ -223,6 +224,16 @@ var clientDefinitions = []ClientDefinition{
 		LifecycleKind:          LifecycleNativeConfig,
 		BindsNativeProfileRoot: true,
 	}), LifecycleNativeConfig),
+	// Goose 1.61 reads User extensions from config.yaml and Skills from its
+	// config directory; it has no project MCP file and no longer loads SSE.
+	clientDefinition(ClientGoose, "Goose", "goose", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		BindsNativeProfileRoot:   true,
+		TracksNativeEffects:      true,
+		SupportsPreparedRecovery: true,
+		RefusesMCPEnvReferences:  true,
+	}),
 }
 
 func withActivation(definition ClientDefinition, activation ActivationMode) ClientDefinition {

@@ -228,6 +228,27 @@
     "Version": ""
   },
   {
+    "ClientID": "goose",
+    "ConfigRoot": "\u003chome\u003e/AppData/Roaming/Block/goose/config",
+    "DetectionError": null,
+    "DisplayName": "Goose",
+    "ExecutablePath": "",
+    "NativeConfigRoot": "",
+    "NotDetectedHint": "",
+    "OpenCodeHost": null,
+    "ProfileAuthority": null,
+    "ProfileNamespace": "",
+    "Status": "not_detected",
+    "Surfaces": [
+      {
+        "Detected": false,
+        "Evidence": "",
+        "ID": "goose_config"
+      }
+    ],
+    "Version": ""
+  },
+  {
     "ClientID": "grok",
     "ConfigRoot": "\u003chome\u003e/.grok",
     "DetectionError": null,

@@ -13,12 +13,12 @@ import (
 )
 
 type document struct {
-	ast            hujson.Value
-	root           *hujson.Object
-	jsonc          bool
-	commentsOnly   bool
-	codexDocument  CodexDocument
-	hermesDocument CodexDocument
+	ast           hujson.Value
+	root          *hujson.Object
+	jsonc         bool
+	commentsOnly  bool
+	codexDocument CodexDocument
+	yaml          *yamlDocument
 }
 
 func parseDocument(body []byte, jsonc bool) (*document, error) {
@@ -40,7 +40,7 @@ func parseDocument(body []byte, jsonc bool) (*document, error) {
 }
 
 func (kernel Kernel) newDocument(jsonc bool, codec Codec) (*document, error) {
-	if codec == CodecCodex {
+	if _, yamlConfig := yamlCodec(codec); codec == CodecCodex || yamlConfig {
 		return kernel.parseDocument(nil, jsonc, codec)
 	}
 	return kernel.parseDocument([]byte("{}\n"), jsonc, codec)
@@ -192,7 +192,7 @@ func removeCreatedEmptyCollection(parent *hujson.Object, key string) {
 }
 
 func (doc *document) render() ([]byte, error) {
-	if doc.codexDocument != nil || doc.hermesDocument != nil {
+	if doc.codexDocument != nil || doc.yaml != nil {
 		return doc.renderCodexDocument()
 	}
 	if doc.commentsOnly {

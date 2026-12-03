@@ -32,8 +32,8 @@ func (kernel Kernel) requireDocumentParser(codec Codec) error {
 }
 
 func (kernel Kernel) parseDocument(body []byte, jsonc bool, codec Codec) (*document, error) {
-	if codec == CodecHermes {
-		return parseHermesDocument(body, jsonc)
+	if _, ok := yamlCodec(codec); ok {
+		return parseYAMLDocument(body, jsonc, codec)
 	}
 	if codec != CodecCodex {
 		return parseCodecDocument(body, jsonc, codec)
@@ -88,8 +88,14 @@ func cloneCodexEntries(entries map[string]json.RawMessage) map[string]json.RawMe
 	return result
 }
 
+// codexEntries reads the neutral entries a retained concrete document renders:
+// Codex TOML and the YAML dialects each keep their own collection key.
 func (doc *document) codexEntries() (map[string]json.RawMessage, error) {
-	entries, err := codecCollection(doc, CodecCodex, false)
+	key := codecCollectionKey(CodecCodex)
+	if doc.yaml != nil {
+		key = doc.yaml.profile.collection
+	}
+	entries, err := collection(doc, key, false)
 	if err != nil || entries == nil {
 		return nil, err
 	}
@@ -111,8 +117,8 @@ func (doc *document) renderCodexDocument() ([]byte, error) {
 		return nil, err
 	}
 	native := doc.codexDocument
-	if doc.hermesDocument != nil {
-		native = doc.hermesDocument
+	if doc.yaml != nil {
+		native = doc.yaml
 	}
 	body, err := native.RenderMCPEntries(cloneCodexEntries(entries))
 	return bytes.Clone(body), err

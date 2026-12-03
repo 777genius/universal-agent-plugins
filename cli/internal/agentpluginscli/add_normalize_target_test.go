@@ -32,6 +32,7 @@ func TestNormalizeTargetContract(t *testing.T) {
 		"antigravity": domain.ClientAntigravity,
 		"pi":          domain.ClientPi,
 		"qwen":        domain.ClientQwen,
+		"goose":       domain.ClientGoose,
 	}
 	if len(canonical) != len(domain.SupportedClientIDs()) {
 		t.Fatalf("the table covers %d clients, the registry has %d", len(canonical), len(domain.SupportedClientIDs()))

@@ -33,6 +33,9 @@ const (
 	// CodecQwen is Qwen Code settings.json. Qwen Code reads the Gemini CLI
 	// settings dialect; its own codec keeps its receipts independent.
 	CodecQwen Codec = "qwen-mcpServers"
+	// CodecGoose writes Goose extensions in config.yaml (stdio or
+	// streamable_http ExtensionEntry, Goose 1.61).
+	CodecGoose Codec = "goose-extensions-yaml"
 )
 
 type Action string
@@ -199,8 +202,8 @@ func NewWithLockAcquirer(acquireLocks func(Paths, Codec) (func() error, error)) 
 // Keep dialect-specific config path admission separate from generic
 // request validation. These checks run before any native file access.
 func validateCodecPath(req Request) error {
-	if req.Codec == CodecHermes && (req.Paths.JSONC != "" || filepath.Base(req.Paths.JSON) != "config.yaml") {
-		return fmt.Errorf("hermes YAML requires one selected config.yaml path")
+	if profile, ok := yamlCodec(req.Codec); ok && (req.Paths.JSONC != "" || filepath.Base(req.Paths.JSON) != "config.yaml") {
+		return fmt.Errorf("%s YAML requires one selected config.yaml path", profile.client)
 	}
 	if req.Codec == CodecCodex && req.Paths.JSONC != "" {
 		return fmt.Errorf("codex requires one TOML config path")
@@ -226,8 +229,8 @@ func validateRequest(req Request) error {
 	if req.Paths.JSONC != "" && filepath.Clean(req.Paths.JSON) == filepath.Clean(req.Paths.JSONC) {
 		return fmt.Errorf("JSON and JSONC native config paths must differ")
 	}
-	if strings.TrimSpace(req.Name) == "" {
-		return fmt.Errorf("MCP entry name is required")
+	if err := validateEntryName(req.Codec, req.Name); err != nil {
+		return err
 	}
 	if !supportedCodec(req.Codec) {
 		return fmt.Errorf("unsupported native config codec %q", req.Codec)
@@ -245,12 +248,30 @@ func validateRequest(req Request) error {
 }
 
 func supportedCodec(codec Codec) bool {
-	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen
+	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose
+}
+
+// validateEntryName applies a dialect's key rule before any file access. Goose
+// looks extensions up by name_to_key(name) (lowercase ASCII letters, digits,
+// '-' and '_'), so any other key would be found under a second, different key.
+func validateEntryName(codec Codec, name string) error {
+	if strings.TrimSpace(name) == "" {
+		return fmt.Errorf("MCP entry name is required")
+	}
+	if codec != CodecGoose {
+		return nil
+	}
+	for _, r := range name {
+		if (r < 'a' || r > 'z') && (r < '0' || r > '9') && r != '-' && r != '_' {
+			return fmt.Errorf("goose extension key %q must use only lowercase letters, digits, '-' and '_'", name)
+		}
+	}
+	return nil
 }
 
 func codecCollectionKey(codec Codec) string {
-	if codec == CodecHermes {
-		return "mcp_servers"
+	if profile, ok := yamlCodec(codec); ok {
+		return profile.collection
 	}
 	if codec == CodecVSCode {
 		return "servers"

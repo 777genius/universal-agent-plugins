@@ -181,6 +181,14 @@ const publishedClientSupportRows: ClientSupport[] = [
     setup: 'Automatic',
     nextStep: 'Restart Qwen Code or run /mcp; approve project MCP servers with qwen mcp approve.',
   },
+  {
+    id: 'goose',
+    name: 'Goose',
+    user: 'Skills, MCP',
+    project: 'Not supported',
+    setup: 'Automatic',
+    nextStep: 'Start a new Goose session to load the installed extensions and Skills.',
+  },
 ];
 
 assertClientCoverage(clientIds, publishedClientSupportRows, 'Agent support table');
