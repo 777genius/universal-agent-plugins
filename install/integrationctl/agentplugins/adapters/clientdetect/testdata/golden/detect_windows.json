@@ -577,5 +577,26 @@
       }
     ],
     "Version": ""
+  },
+  {
+    "ClientID": "zed",
+    "ConfigRoot": "\u003chome\u003e/AppData/Roaming/Zed",
+    "DetectionError": null,
+    "DisplayName": "Zed",
+    "ExecutablePath": "",
+    "NativeConfigRoot": "",
+    "NotDetectedHint": "",
+    "OpenCodeHost": null,
+    "ProfileAuthority": null,
+    "ProfileNamespace": "",
+    "Status": "not_detected",
+    "Surfaces": [
+      {
+        "Detected": false,
+        "Evidence": "",
+        "ID": "zed_config"
+      }
+    ],
+    "Version": ""
   }
 ]

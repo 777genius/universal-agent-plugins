@@ -28,6 +28,7 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/qwen"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/vscode"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/windsurf"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/zed"
 )
 
 // Default reports the registry of every in-tree client adapter. The registry is
@@ -75,6 +76,7 @@ func buildRegistry(project bool) *clients.Registry {
 		qoder.New(),
 		qwen.New(),
 		goose.New(),
+		zed.New(),
 	)
 	if err != nil {
 		panic(fmt.Sprintf("build the default client registry: %v", err))

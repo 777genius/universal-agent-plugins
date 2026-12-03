@@ -14,8 +14,8 @@ export interface ClientLandingPage extends ClientTarget {
 /** Public presentation only: keep technical compatibility and previously installed profiles intact.
  * Public activation must pass the published-capability guard against the qualified CLI release.
  */
-// Qwen Code and Goose stay hidden until a qualified CLI release carries their adapters.
-export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>(['vscode', 'qwen', 'goose']);
+// Qwen Code, Goose and Zed stay hidden until a qualified CLI release carries their adapters.
+export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>(['vscode', 'qwen', 'goose', 'zed']);
 
 const allClientLandingPages: ClientLandingPage[] = [
   {
@@ -289,6 +289,21 @@ const allClientLandingPages: ClientLandingPage[] = [
     activation:
       'Start a new Goose session; extensions and Skills load when a session starts. Provider setup and authentication stay in Goose.',
     vendorDocsUrl: 'https://goose-docs.ai/',
+  },
+  {
+    id: 'zed',
+    slug: 'zed',
+    name: 'Zed',
+    icon: 'terminal.svg',
+    note: 'User MCP servers',
+    status: 'Supported',
+    intro:
+      'Install portable Agent Plugins 1.0 stdio or Streamable HTTP MCP servers for the Zed editor in user scope. Skills are not installed for Zed.',
+    delivery:
+      'UAP writes owned context_servers entries into Zed settings.json and keeps every other setting, comment and trailing comma.',
+    activation:
+      'Zed reloads settings.json while running; check Agent settings, MCP Servers for a green dot. Model provider setup stays in Zed.',
+    vendorDocsUrl: 'https://zed.dev/docs/ai/mcp',
   },
 ];
 

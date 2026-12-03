@@ -29,11 +29,15 @@ func TestStagerGoldenTreesAcrossClients(t *testing.T) {
 			plan := stagingPlan(t, definition.ID, domain.PackageProjection)
 			// The legacy snapshot selects an unsupported extension. New native
 			// adapters must receive only explicitly qualified Skills and MCP.
-			if definition.ID == domain.ClientHermes || definition.ID == domain.ClientAntigravity || definition.ID == domain.ClientGoose {
+			if definition.ID == domain.ClientHermes || definition.ID == domain.ClientAntigravity || definition.ID == domain.ClientGoose || definition.ID == domain.ClientZed {
 				plan.PackageMode = domain.PackageNative
 				plan.Components = plan.Components[:2]
 				for i := range plan.Components {
 					plan.Components[i].Support = domain.SupportNative
+				}
+				// Zed takes no Skills: the planner marks them unsupported.
+				if definition.ID == domain.ClientZed {
+					plan.Components[0].Support = domain.SupportUnsupported
 				}
 				if definition.ID == domain.ClientAntigravity {
 					plan.NativeRegistryRoot = filepath.Join(t.TempDir(), ".gemini", "config")

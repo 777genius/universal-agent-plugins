@@ -67,6 +67,9 @@ func projectServer(codec Codec, server Server, placeholders Placeholders) (map[s
 	if codec == CodecGoose {
 		return projectGooseServer(server, placeholders)
 	}
+	if codec == CodecZed {
+		return projectZedServer(server, placeholders)
+	}
 	return projectBaseServer(codec, server, placeholders)
 }
 

@@ -233,6 +233,7 @@
         "desktopLocalPluginsWebConnectedApps": "إضافات محلية لسطح المكتب؛ تطبيقات متصلة على الويب",
         "personalAppSetup": "إعداد تطبيق شخصي",
         "skillsOnly": "مهارات فقط",
+        "mcpOnly": "MCP فقط",
         "skillsMcpPrepared": "مهارات، MCP (مُجهّزة)",
         "pluginsSkillsMcpPrepared": "إضافات، مهارات، MCP (مُجهّزة)",
         "notSupported": "غير مدعوم"

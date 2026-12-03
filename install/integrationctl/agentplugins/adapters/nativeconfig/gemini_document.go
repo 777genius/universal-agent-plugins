@@ -18,6 +18,11 @@ func parseCodecDocument(body []byte, jsonc bool, codec Codec) (*document, error)
 	if codec == CodecVSCode {
 		return parseDocument(body, true)
 	}
+	// Zed 1.31 parses settings.json with serde_json_lenient, and the initial
+	// file Zed writes itself has both comments and trailing commas. Same rule.
+	if codec == CodecZed {
+		return parseDocument(body, true)
+	}
 	if (!geminiSettingsDialect(codec) && codec != CodecDevin) || jsonc {
 		return parseDocument(body, jsonc)
 	}

@@ -36,6 +36,10 @@ const (
 	// CodecGoose writes Goose extensions in config.yaml (stdio or
 	// streamable_http ExtensionEntry, Goose 1.61).
 	CodecGoose Codec = "goose-extensions-yaml"
+	// CodecZed writes context_servers in Zed's settings.json, which Zed reads
+	// as JSON with comments and trailing commas (Zed 1.31): stdio
+	// command/args/env and Streamable HTTP url/headers.
+	CodecZed Codec = "zed-context-servers"
 )
 
 type Action string
@@ -211,6 +215,9 @@ func validateCodecPath(req Request) error {
 	if req.Codec == CodecVSCode && req.Paths.JSONC != "" {
 		return fmt.Errorf("VS Code requires one mcp.json config path with native JSONC syntax")
 	}
+	if req.Codec == CodecZed && (req.Paths.JSONC != "" || filepath.Base(req.Paths.JSON) != "settings.json") {
+		return fmt.Errorf("zed requires one settings.json path with native JSONC syntax")
+	}
 	return nil
 }
 
@@ -248,7 +255,7 @@ func validateRequest(req Request) error {
 }
 
 func supportedCodec(codec Codec) bool {
-	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose
+	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose || codec == CodecZed
 }
 
 // validateEntryName applies a dialect's key rule before any file access. Goose
@@ -281,6 +288,9 @@ func codecCollectionKey(codec Codec) string {
 	}
 	if codec == CodecOpenCode || codec == CodecOpenCodeV2 {
 		return "mcp"
+	}
+	if codec == CodecZed {
+		return "context_servers"
 	}
 	return "mcpServers"
 }

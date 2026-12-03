@@ -370,6 +370,7 @@
         "desktopLocalPluginsWebConnectedApps": "Plugins locaux sur ordinateur ; applications Web connectées",
         "personalAppSetup": "Configuration d’application personnelle",
         "skillsOnly": "Compétences uniquement",
+        "mcpOnly": "MCP uniquement",
         "skillsMcpPrepared": "Compétences, MCP (préparés)",
         "pluginsSkillsMcpPrepared": "Plugins, compétences, MCP (préparés)",
         "notSupported": "Non pris en charge"
