@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"sort"
-	"strings"
 )
 
 // Candidate is metadata only; immutable source bytes are acquired lazily.
@@ -41,6 +40,9 @@ type GraphResolver interface {
 type graphDemand struct {
 	requirement Requirement
 	parent      string
+	// parentKey is the consumer's source key, empty for a root declaration.
+	// The alias names lock edges; the key locates the consumer in the graph.
+	parentKey string
 }
 type graphNode struct {
 	requirement               Requirement
@@ -172,9 +174,9 @@ func (solver *graphSolver) search(ctx context.Context, choices map[string]Resolv
 		node := nodes[key]
 		if selected, ok := choices[key]; ok {
 			if !solver.active.accepts(key, selected.Package) {
-				return nil, nil, conflictFor(key, node)
+				return nil, nil, solver.conflictFor(key, node, choices)
 			}
-			if err := solver.checkTargets(ctx, node, selected.Package); err != nil {
+			if err := solver.checkTargets(ctx, node, selected.Package, choices); err != nil {
 				return nil, nil, err
 			}
 			continue
@@ -200,7 +202,7 @@ func (solver *graphSolver) choose(ctx context.Context, key string, node graphNod
 	if len(solver.update) > 0 && !solver.update[key] {
 		if _, root := solver.roots[key]; root {
 			if old, ok := solver.pins[key]; ok && !nodeAccepts(node, old) {
-				return nil, nil, conflictFor(key, node)
+				return nil, nil, solver.conflictFor(key, node, choices)
 			}
 		}
 	}
@@ -267,7 +269,7 @@ func (solver *graphSolver) chooseCandidates(ctx context.Context, key string, nod
 	if last != nil {
 		return nil, nil, last
 	}
-	return nil, nil, conflictFor(key, node)
+	return nil, nil, solver.conflictFor(key, node, choices)
 }
 
 func (solver *graphSolver) candidates(ctx context.Context, node graphNode) ([]Candidate, error) {
@@ -375,17 +377,4 @@ func candidateAccepts(node graphNode, candidate Candidate) bool {
 		}
 	}
 	return true
-}
-func conflictFor(key string, node graphNode) error {
-	parts := make([]string, 0, len(node.demands))
-	for _, demand := range node.demands {
-		name := demand.parent
-		if name == "" {
-			name = demand.requirement.Alias
-		}
-		selector := requirementSelector(demand.requirement)
-		parts = append(parts, name+" "+string(selector.Kind)+" "+selector.Value)
-	}
-	sort.Strings(parts)
-	return graphConflict{message: fmt.Sprintf("dependency conflict for %s: %s", key, strings.Join(parts, ", "))}
 }

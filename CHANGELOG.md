@@ -15,6 +15,16 @@ Changes after `v1.2.4` land here.
 
 ### Added
 
+- A dependency conflict names the path from `uap.toml` to each side, for
+  example `uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> shared commit b2535d4...;
+  uap.toml -> app@1.0.0 -> pkg-b@2.0.0 -> shared commit b3383f6...`, instead of
+  only the direct consumers (`pkg-a commit ..., pkg-b commit ...`). Each
+  consumer shows its selected version. At most eight paths are listed in a
+  stable order with an `and N more` count; paths longer than eight steps keep
+  the root dependency and the nearest consumers. Names and versions from
+  package manifests are stripped of control and formatting characters. The
+  refusal is still the typed dependency conflict; only its text changes.
+
 - The install review shows what each MCP server runs or connects to: a
   `Runs` row with the stdio command and arguments, or a `Connects to` row with
   the remote URL, plus the names of the environment variables or headers it
