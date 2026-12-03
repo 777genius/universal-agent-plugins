@@ -182,6 +182,7 @@ func newAgentpluginsLifecycle(home, dataRoot string, v2Store statev2.Store, path
 		NativeObserver:     providers.NativeIdentityObserver{ProjectRoots: projectRoots, Stager: stager, Runner: runner, Registry: clientRegistry, NativeConfig: &nativeKernel},
 		NamespacePreflight: providers.OpenCodeNamespacePreflight{Kernel: nativeKernel},
 		PluginData:         providers.PluginDataManager{Base: filepath.Join(dataRoot, "plugin-data")},
+		AttemptPlans:       statev2.AttemptPlansIn(dataRoot),
 	}
 }
 

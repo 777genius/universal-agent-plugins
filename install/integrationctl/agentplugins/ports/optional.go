@@ -37,6 +37,25 @@ type InterruptedAttemptConfirmer interface {
 	ConfirmInterruptedAttempt(context.Context, domain.ActivationRequest) (domain.ActivationOutcome, error)
 }
 
+// NativeObjectProber is the read-only half of plan-based recovery. A client
+// whose interrupted attempts RecoversFromAttemptPlan is settled by the shared
+// confirmer from a recorded NativeAttemptPlan, never from identical bytes
+// alone. ProbeNativeObject reports what exists at one object's location and
+// fails for a kind the client cannot probe exactly.
+type NativeObjectProber interface {
+	RecoversFromAttemptPlan(domain.ClientID, domain.InstallScope) bool
+	ProbeNativeObject(context.Context, domain.ActivationRequest, domain.NativeObjectOwnership) (domain.NativeObjectPresence, error)
+}
+
+// NativeAttemptPlans keeps the plan of a bare native attempt next to the state
+// file rather than inside it, so a binary that predates plans still reads the
+// state. A missing plan is reported as not found, never as an empty plan.
+type NativeAttemptPlans interface {
+	SaveAttemptPlan(domain.NativeAttemptPlan) error
+	LoadAttemptPlan(attemptID string) (domain.NativeAttemptPlan, bool, error)
+	DeleteAttemptPlan(attemptID string) error
+}
+
 // AutomaticActivationClassifier reports that activation completes without a
 // user step, so no manual follow-up action is recorded.
 type AutomaticActivationClassifier interface {

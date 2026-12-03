@@ -29,18 +29,12 @@ type InterruptedAttemptResult struct {
 	Recorded  bool
 }
 
-// ConfirmsInterruptedAttempt reports whether the client can confirm such an
-// attempt in scope.
-func (service Service) ConfirmsInterruptedAttempt(id domain.ClientID, scope domain.InstallScope) bool {
-	confirmer, ok := service.Activator.(ports.InterruptedAttemptConfirmer)
-	return ok && confirmer.ConfirmsInterruptedAttempt(id, scope)
-}
-
 // ConfirmInterruptedNativeAttempt settles a native attempt that a killed
 // agentplugins process left open. Under the mutation lock it verifies the
 // binding and its installed package, lets the client adapter prove that no
-// client command of that run is alive and read the client state once, and
-// records only a certain effect: the attempt is closed, the confirmed
+// client command of that run is alive and read the client state once (or
+// settle it from the attempt's recorded plan), and records only a certain
+// effect: the attempt is closed, the confirmed
 // ownership kept and the binding marked failed, so the ordinary repair or
 // removal decides the rest. A dry run performs the same checks and writes
 // nothing.
@@ -141,5 +135,5 @@ func (service Service) loadInterruptedAttempt(ctx context.Context, input Interru
 		Delivery:              domain.StagedDelivery{ClientID: input.Client.ClientID, OwnedBase: target.TargetRoot, ActivePath: target.ActivePath, ArtifactDigest: managedDigest(binding)},
 		PreviousNativeObjects: append([]domain.NativeObjectOwnership(nil), binding.NativeObjects...), Replacing: true, VerifyOnly: true,
 	}
-	return attempt, nil
+	return attempt, service.requireAttemptPlan(installation.InstallationID, binding, &attempt.request)
 }
