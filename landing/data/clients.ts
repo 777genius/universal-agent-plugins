@@ -14,7 +14,8 @@ export interface ClientLandingPage extends ClientTarget {
 /** Public presentation only: keep technical compatibility and previously installed profiles intact.
  * Public activation must pass the published-capability guard against the qualified CLI release.
  */
-export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>(['vscode']);
+// Goose stays hidden until a published CLI release carries its adapter.
+export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>(['vscode', 'goose']);
 
 const allClientLandingPages: ClientLandingPage[] = [
   {
@@ -258,6 +259,21 @@ const allClientLandingPages: ClientLandingPage[] = [
     activation:
       'Reload resources or restart Pi; trust the project and review MCP permissions if prompted.',
     vendorDocsUrl: 'https://pi.dev/docs/latest',
+  },
+  {
+    id: 'goose',
+    slug: 'goose',
+    name: 'Goose',
+    icon: 'terminal.svg',
+    note: 'User Skills and MCP extensions',
+    status: 'Supported',
+    intro:
+      'Install portable Agent Plugins 1.0 Skills and stdio or Streamable HTTP MCP servers for Goose in user scope.',
+    delivery:
+      'UAP writes owned extensions into Goose config.yaml without touching other settings, and Skills into the Goose config directory.',
+    activation:
+      'Start a new Goose session; extensions and Skills load when a session starts. Provider setup and authentication stay in Goose.',
+    vendorDocsUrl: 'https://goose-docs.ai/',
   },
 ];
 

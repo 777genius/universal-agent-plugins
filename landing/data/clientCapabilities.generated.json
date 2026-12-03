@@ -397,5 +397,20 @@
       },
       "extension_support": "native"
     }
+  },
+  {
+    "id": "goose",
+    "display_name": "Goose",
+    "package_mode": "native",
+    "skill_support": "native",
+    "mcp_transports": {
+      "sse": "unsupported",
+      "stdio": "native",
+      "streamable-http": "native"
+    },
+    "app_support": "unsupported",
+    "extension_support": "unsupported",
+    "saved_dependency": true,
+    "excluded_reason": ""
   }
 ]
