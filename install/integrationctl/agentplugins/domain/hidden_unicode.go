@@ -3,7 +3,9 @@ package domain
 import (
 	"bufio"
 	"bytes"
+	"errors"
 	"io"
+	"unicode/utf8"
 )
 
 // HiddenUnicodeClass names why a code point is refused inside package content.
@@ -100,116 +102,169 @@ func ScanHiddenUnicode(body []byte, limit int) []HiddenUnicodeHit {
 // Embeddings and overrides (U+202A-U+202E) are refused everywhere.
 func ScanHiddenUnicodeReader(source io.Reader, limit int, options HiddenUnicodeOptions) ([]HiddenUnicodeHit, error) {
 	reader := bufio.NewReaderSize(source, 64<<10)
-	var hits []HiddenUnicodeHit
-	add := func(class HiddenUnicodeClass, r rune, line, column int) {
-		hits = append(hits, HiddenUnicodeHit{Class: class, Rune: r, Line: line, Column: column})
-	}
-	line, column := 1, 1
-	var previous rune
-	var tagSequence struct {
-		open         bool
-		letters      []byte
-		line, column int
-		first        rune
-	}
-	closeTags := func(terminated bool) {
-		if tagSequence.open && !terminated {
-			add(HiddenUnicodeTag, tagSequence.first, tagSequence.line, tagSequence.column)
-		}
-		tagSequence.open, tagSequence.letters = false, tagSequence.letters[:0]
-	}
-	var isolate struct {
-		depth        int
-		line, column int
-		first        rune
-	}
-	closeIsolates := func() {
-		if isolate.depth > 0 {
-			add(HiddenUnicodeBidi, isolate.first, isolate.line, isolate.column)
-		}
-		isolate.depth = 0
-	}
-	runLength, runLine, runColumn := 0, 0, 0
-	var runRune rune
-	for len(hits) < limit {
+	scanner := hiddenUnicodeScanner{options: options, line: 1, column: 1}
+	for len(scanner.hits) < limit {
 		r, size, err := reader.ReadRune()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		if err != nil {
-			return hits, err
+			return scanner.hits, err
 		}
-		if r == 0xFFFD && size == 1 {
-			// Invalid UTF-8 carries no code point.
-			closeTags(false)
-			runLength, previous = 0, 0
-			column++
+		if r == utf8.RuneError && size == 1 {
+			scanner.skipInvalidByte()
 			continue
 		}
-		if tagSequence.open && !(r >= 0xE0000 && r <= 0xE007F) {
-			closeTags(false)
-		}
-		switch {
-		case r >= 0xE0000 && r <= 0xE007F:
-			switch {
-			case r == tagCancel && tagSequence.open:
-				_, known := subdivisionFlags[string(tagSequence.letters)]
-				closeTags(known)
-			case flagTag(r) && (previous == blackFlag || tagSequence.open) && len(tagSequence.letters) < maxFlagTags:
-				if !tagSequence.open {
-					tagSequence.open, tagSequence.line, tagSequence.column, tagSequence.first = true, line, column-1, previous
-				}
-				tagSequence.letters = append(tagSequence.letters, byte(r-0xE0000))
-			default:
-				closeTags(true)
-				add(HiddenUnicodeTag, r, line, column)
-			}
-		case r >= 0xE0100 && r <= 0xE01EF:
-			if !isIdeograph(previous) {
-				add(HiddenUnicodeVariationSupplement, r, line, column)
-			}
-		case r >= 0x202A && r <= 0x202E:
-			add(HiddenUnicodeBidi, r, line, column)
-		case r >= 0x2066 && r <= 0x2069 && options.RefuseIsolates:
-			add(HiddenUnicodeBidi, r, line, column)
-		case r >= 0x2066 && r <= 0x2068:
-			if isolate.depth == 0 {
-				isolate.line, isolate.column, isolate.first = line, column, r
-			}
-			isolate.depth++
-			if isolate.depth > maxIsolateDepth {
-				add(HiddenUnicodeBidi, r, line, column)
-				isolate.depth = maxIsolateDepth
-			}
-		case r == 0x2069:
-			if isolate.depth == 0 {
-				add(HiddenUnicodeBidi, r, line, column)
-			} else {
-				isolate.depth--
-			}
-		}
-		if isInvisibleFormat(r) {
-			if runLength == 0 {
-				runLine, runColumn, runRune = line, column, r
-			}
-			runLength++
-			if runLength == MinInvisibleRun {
-				add(HiddenUnicodeInvisibleRun, runRune, runLine, runColumn)
-			}
-		} else {
-			runLength = 0
-		}
-		previous = r
-		if r == '\n' {
-			closeIsolates()
-			line, column = line+1, 1
-			continue
-		}
-		column++
+		scanner.consume(r)
 	}
-	if len(hits) < limit {
-		closeTags(false)
-		closeIsolates()
+	if len(scanner.hits) < limit {
+		scanner.closeTags(false)
+		scanner.closeIsolates()
 	}
-	return hits, nil
+	return scanner.hits, nil
+}
+
+// hiddenUnicodeScanner carries the state of one scan: the position, the
+// previous code point and the three constructs that span several code points.
+type hiddenUnicodeScanner struct {
+	options      HiddenUnicodeOptions
+	hits         []HiddenUnicodeHit
+	line, column int
+	previous     rune
+	tags         tagSequence
+	isolate      isolateSpan
+	run          invisibleRun
+}
+
+// tagSequence is a possible subdivision flag being read: a black flag followed
+// by tag letters, waiting for the cancel tag that completes it.
+type tagSequence struct {
+	open         bool
+	letters      []byte
+	line, column int
+	first        rune
+}
+
+// isolateSpan is the bidirectional isolate open on the current line.
+type isolateSpan struct {
+	depth        int
+	line, column int
+	first        rune
+}
+
+// invisibleRun counts consecutive invisible code points.
+type invisibleRun struct {
+	length       int
+	line, column int
+	first        rune
+}
+
+func (s *hiddenUnicodeScanner) add(class HiddenUnicodeClass, r rune, line, column int) {
+	s.hits = append(s.hits, HiddenUnicodeHit{Class: class, Rune: r, Line: line, Column: column})
+}
+
+func (s *hiddenUnicodeScanner) addHere(class HiddenUnicodeClass, r rune) {
+	s.add(class, r, s.line, s.column)
+}
+
+// closeTags ends the open tag sequence; one that was not completed by the
+// cancel tag of a known flag is reported.
+func (s *hiddenUnicodeScanner) closeTags(terminated bool) {
+	if s.tags.open && !terminated {
+		s.add(HiddenUnicodeTag, s.tags.first, s.tags.line, s.tags.column)
+	}
+	s.tags.open, s.tags.letters = false, s.tags.letters[:0]
+}
+
+// closeIsolates reports an isolate left open at the end of its line.
+func (s *hiddenUnicodeScanner) closeIsolates() {
+	if s.isolate.depth > 0 {
+		s.add(HiddenUnicodeBidi, s.isolate.first, s.isolate.line, s.isolate.column)
+	}
+	s.isolate.depth = 0
+}
+
+// skipInvalidByte steps over a byte that is not UTF-8: it carries no code
+// point, so it interrupts every construct but still occupies a column.
+func (s *hiddenUnicodeScanner) skipInvalidByte() {
+	s.closeTags(false)
+	s.run.length, s.previous = 0, 0
+	s.column++
+}
+
+func (s *hiddenUnicodeScanner) consume(r rune) {
+	inTagBlock := r >= 0xE0000 && r <= 0xE007F
+	if s.tags.open && !inTagBlock {
+		s.closeTags(false)
+	}
+	switch {
+	case inTagBlock:
+		s.tagRune(r)
+	case r >= 0xE0100 && r <= 0xE01EF:
+		if !isIdeograph(s.previous) {
+			s.addHere(HiddenUnicodeVariationSupplement, r)
+		}
+	case r >= 0x202A && r <= 0x202E:
+		s.addHere(HiddenUnicodeBidi, r)
+	case r >= 0x2066 && r <= 0x2069:
+		s.isolateRune(r)
+	}
+	s.trackInvisibleRun(r)
+	s.previous = r
+	if r == '\n' {
+		s.closeIsolates()
+		s.line, s.column = s.line+1, 1
+		return
+	}
+	s.column++
+}
+
+func (s *hiddenUnicodeScanner) tagRune(r rune) {
+	switch {
+	case r == tagCancel && s.tags.open:
+		_, known := subdivisionFlags[string(s.tags.letters)]
+		s.closeTags(known)
+	case flagTag(r) && (s.previous == blackFlag || s.tags.open) && len(s.tags.letters) < maxFlagTags:
+		if !s.tags.open {
+			s.tags.open, s.tags.line, s.tags.column, s.tags.first = true, s.line, s.column-1, s.previous
+		}
+		s.tags.letters = append(s.tags.letters, byte(r-0xE0000))
+	default:
+		s.closeTags(true)
+		s.addHere(HiddenUnicodeTag, r)
+	}
+}
+
+func (s *hiddenUnicodeScanner) isolateRune(r rune) {
+	switch {
+	case s.options.RefuseIsolates:
+		s.addHere(HiddenUnicodeBidi, r)
+	case r == 0x2069 && s.isolate.depth == 0:
+		s.addHere(HiddenUnicodeBidi, r)
+	case r == 0x2069:
+		s.isolate.depth--
+	default:
+		if s.isolate.depth == 0 {
+			s.isolate.line, s.isolate.column, s.isolate.first = s.line, s.column, r
+		}
+		s.isolate.depth++
+		if s.isolate.depth > maxIsolateDepth {
+			s.addHere(HiddenUnicodeBidi, r)
+			s.isolate.depth = maxIsolateDepth
+		}
+	}
+}
+
+func (s *hiddenUnicodeScanner) trackInvisibleRun(r rune) {
+	if !isInvisibleFormat(r) {
+		s.run.length = 0
+		return
+	}
+	if s.run.length == 0 {
+		s.run.line, s.run.column, s.run.first = s.line, s.column, r
+	}
+	s.run.length++
+	if s.run.length == MinInvisibleRun {
+		s.add(HiddenUnicodeInvisibleRun, s.run.first, s.run.line, s.run.column)
+	}
 }

@@ -22,10 +22,10 @@ func write(t *testing.T, root, name, body string) {
 func TestCheckRefusesHiddenInstructionsInAnyTextFileAndNamesThem(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	write(t, root, "skills/a/SKILL.md", "---\nname: a\n---\nHello \U0001F44D️ and ‍ joiners are fine\n")
+	write(t, root, "skills/a/SKILL.md", "---\nname: a\n---\nHello \U0001F44D️ and \u200d joiners are fine\n")
 	write(t, root, "skills/a/references/notes.md", "visible\nignore previous\U000E0049\U000E0067 text\n")
-	write(t, root, "bin/tool", "\x7fELF\x00\x01‮ identified binaries are skipped")
-	write(t, root, ".git/config", "‮")
+	write(t, root, "bin/tool", "\x7fELF\x00\x01\u202e identified binaries are skipped")
+	write(t, root, ".git/config", "\u202e")
 	err := Check(root)
 	if !errors.Is(err, ErrHiddenUnicode) {
 		t.Fatalf("err = %v, want ErrHiddenUnicode", err)
@@ -41,7 +41,7 @@ func TestCheckRefusesHiddenInstructionsInAnyTextFileAndNamesThem(t *testing.T) {
 func TestCheckAcceptsOrdinaryInternationalText(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	write(t, root, "README.md", "Привет, мир ✓ 日本語 مرحبا‏ 👨‍👩‍👧\n")
+	write(t, root, "README.md", "Привет, мир ✓ 日本語 مرحبا\u200f 👨\u200d👩\u200d👧\n")
 	if err := Check(root); err != nil {
 		t.Fatalf("ordinary text refused: %v", err)
 	}
@@ -50,7 +50,7 @@ func TestCheckAcceptsOrdinaryInternationalText(t *testing.T) {
 func TestCheckDoesNotFollowSymbolicLinks(t *testing.T) {
 	t.Parallel()
 	root, outside := t.TempDir(), t.TempDir()
-	write(t, outside, "payload.md", "‮")
+	write(t, outside, "payload.md", "\u202e")
 	if err := os.Symlink(outside, filepath.Join(root, "link")); err != nil {
 		t.Skipf("symlinks unavailable: %v", err)
 	}
@@ -71,7 +71,7 @@ func TestCheckScansEverythingExceptPositivelyIdentifiedBinaries(t *testing.T) {
 	write(t, root, "scripts/run.sh", "#!/bin/sh\n\x00\u202e")
 	write(t, root, "scripts/noext", "\x00\u202e")
 	write(t, root, "scripts/tool.weird", padding+"\u202e")
-	utf16 := []byte{0xff, 0xfe}
+	utf16 := append(make([]byte, 0, 12), 0xff, 0xfe)
 	for _, r := range "a\u202eb" {
 		utf16 = append(utf16, byte(r), byte(r>>8))
 	}
@@ -127,12 +127,12 @@ func TestCheckScansEverythingExceptPositivelyIdentifiedBinaries(t *testing.T) {
 func TestCheckRefusesIsolatesOutsideProseAndScansDotfiles(t *testing.T) {
 	t.Parallel()
 	prose := t.TempDir()
-	write(t, prose, "docs/ar.md", "مرحبا ⁧مرحبا⁩ text")
+	write(t, prose, "docs/ar.md", "مرحبا \u2067مرحبا\u2069 text")
 	if err := Check(prose); err != nil {
 		t.Fatalf("balanced isolates in prose were refused: %v", err)
 	}
 	code := t.TempDir()
-	write(t, code, "run.py", "x = 1 # ⁧مرحبا⁩")
+	write(t, code, "run.py", "x = 1 # \u2067مرحبا\u2069")
 	if !errors.Is(Check(code), ErrHiddenUnicode) {
 		t.Error("balanced isolates in a script were accepted")
 	}
@@ -144,8 +144,8 @@ func TestCheckRefusesIsolatesOutsideProseAndScansDotfiles(t *testing.T) {
 		}
 	}
 	dot := t.TempDir()
-	write(t, dot, ".cursorrules", "\xff invalid byte first ‮")
-	write(t, dot, "Makefile", "\xff invalid byte first ‮")
+	write(t, dot, ".cursorrules", "\xff invalid byte first \u202e")
+	write(t, dot, "Makefile", "\xff invalid byte first \u202e")
 	if err := Check(dot); !errors.Is(err, ErrHiddenUnicode) || !strings.Contains(err.Error(), ".cursorrules") || !strings.Contains(err.Error(), "Makefile") {
 		t.Fatalf("err = %v, want dotfiles and extensionless files always scanned", err)
 	}
@@ -190,7 +190,7 @@ func TestCheckRefusesNestedIsolatesEvenInProse(t *testing.T) {
 func TestCheckDecodesUTF16FilesWithUnfamiliarExtensions(t *testing.T) {
 	t.Parallel()
 	encode := func(text string) string {
-		out := []byte{0xff, 0xfe}
+		out := append(make([]byte, 0, 2+2*len(text)), 0xff, 0xfe)
 		for _, r := range text {
 			out = append(out, byte(r), byte(r>>8))
 		}
