@@ -37,7 +37,7 @@ func TestBareAttemptPlanPrecedesNativeWritesAndIsForgotten(t *testing.T) {
 		var atLocks [][]string
 		kernel := nativeconfig.NewWithLockAcquirer(func(nativeconfig.Paths, nativeconfig.Codec) (func() error, error) {
 			entries, _ := os.ReadDir(plans.Dir)
-			names := []string{}
+			names := make([]string, 0, len(entries))
 			for _, entry := range entries {
 				names = append(names, entry.Name())
 			}
