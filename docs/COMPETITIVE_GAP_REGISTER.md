@@ -1,0 +1,30 @@
+# Competitive gap register (2026-12-03)
+
+Result of comparing UAP's installer with [Microsoft APM](COMPARISON_MICROSOFT_APM.md)
+and [ToolHive](COMPARISON_TOOLHIVE.md) by reading both projects' source and
+auditing this repository's code. Statuses describe this repository at the
+commit that introduced the file. Nothing here is a release claim.
+
+## Closed in this change
+
+| Gap | Source of the idea | Change |
+| --- | --- | --- |
+| Hidden-instruction Unicode in package content was not checked by UAP itself (the pinned lintai 0.1.3 reported nothing for tag characters, bidi controls or variation selectors) | APM content scan | `adapters/contentguard`, wired in `loadSnapshotMode`; offline, all sources |
+| A FIFO at a client config path hung the installer while holding the path lock; `flock` waited forever | ToolHive atomic-write and lock notes; APM FIFO fix | `O_NONBLOCK` open, bounded lock polling, errors that name the file |
+| Conflicted or newer `uap.lock` produced a raw JSON error | APM lockfile versioning | Named merge-marker line and version hint; file never rewritten |
+| MCP server name was only checked for emptiness before becoming a config key | ToolHive name validation | `domain.ValidateMCPServerName`, applied by the loader |
+| `git ls-remote` ran in the user's project directory at project scope | APM "never runs git from the project folder" | Throwaway working directory |
+| Rewriting Claude/Cursor settings escaped `&&`, `<`, `>` in user commands | ToolHive/APM care for user-owned files | `shared.MarshalIndentJSON` |
+
+## Open, with the reason they were not done here
+
+| Gap | Why not now | Decision needed |
+| --- | --- | --- |
+| `install --yes` repairs a user-edited managed package (`projection_mismatch`) instead of refusing; APM refuses and keeps user edits | Documented, tested behavior of the converge verb (`docs/UAP_DEPENDENCIES.md`, `install_e2e_test.go`); changing it is a product decision | Owner: refuse with the exact `repair` command, or keep |
+| Native `.codex-plugin` packages are installed without a security assessment | Needs a synthesized scan view; touches ChatGPT/Codex flows | Owner: fail closed or synthesize |
+| Review screen shows only "1 MCP server", not command, args and env keys; no content-pinned re-approval when they change | Needs the commands carried on the plan and UI goldens updated | Owner |
+| `${VAR}` in an MCP entry is written verbatim to Cursor, OpenCode and Codex, which use other syntaxes | Deferred in `MCP_PORTABLE_STANDARD.md`; planner change | Owner |
+| Interrupted native install after SIGKILL needs manual `state-v2.json` recovery for most clients | Larger shared confirmer, about 150-250 lines | Owner |
+| Clients present in ToolHive or APM and absent here (Zed, Goose, Continue, Qwen Code, OpenClaw, Amp, Trae, LM Studio, Mistral Vibe, Factory) | A client needs an adapter, golden files, a native E2E and a landing/README row (about 1,200-2,500 lines); `.agents/skills` is owned by Codex at project scope, so clients that read only that folder need a shared-ownership design | Owner: which client first (research favours Qwen Code, then Goose) |
+| Managed or MDM policies that silently neutralize a client config are only detected for some clients | Policy paths must be re-verified against current client documentation | Owner |
+| Conflict messages for transitive dependencies name direct consumers, not the path from the root | Message format is asserted by tests | Low priority |

@@ -15,6 +15,14 @@ Changes after `v1.2.4` land here.
 
 ### Added
 
+- Unreleased: every package snapshot is scanned offline before it is parsed or
+  assessed, and installation is refused when a text file contains Unicode tag
+  characters, supplementary variation selectors or bidirectional embedding,
+  override and isolate controls. These can hide instructions from a reviewer.
+  The refusal names the first findings. Emoji joiners, emoji variation
+  selectors and directional marks remain allowed. The check does not depend on
+  the lintai scanner, the signed index or the network.
+
 - Interactive saved installation shows unavailable agents below the choices,
   explains preparation-only Kiro installs, and reports discovery progress.
   Existing unsaved installations identify their agents without promising that
@@ -151,6 +159,17 @@ The following `agentplugins` changes are breaking. They ship in the next minor
   `root non-directory .uap-integrations.lock`.
 
 ### Fixed
+
+- Unreleased: an unreadable `uap.lock` now names a merge conflict marker line or
+  a newer `lock_version` and never rewrites the file. MCP server names that
+  cannot safely be a native config key (control or invisible characters,
+  padding, over 128 bytes) are skipped with a diagnostic. A FIFO at a client
+  config path no longer hangs the installer, waiting for a config lock held by
+  another process ends with an error naming the lock file after 60 seconds, and
+  symlinked or special config files are explained by path. Commit resolution at
+  project scope no longer runs `git ls-remote` inside the user's repository,
+  where a local `url.insteadOf` could rewrite the source. Rewriting Claude
+  settings and Cursor CLI permissions keeps `&&`, `<` and `>` unescaped.
 
 - `agentplugins doctor` no longer reports `native_projection_not_checked` for
   healthy OpenCode, Cursor, Codex project and Kiro project installations whose
