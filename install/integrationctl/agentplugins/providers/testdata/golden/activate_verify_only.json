@@ -195,6 +195,27 @@
       "Verification": "installation_verified"
     }
   },
+  "goose": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "prepared",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "Start a new Goose session to load the installed extensions and Skills"
+      ],
+      "Verification": "installation_verified"
+    }
+  },
   "grok": {
     "Commands": [
       [
