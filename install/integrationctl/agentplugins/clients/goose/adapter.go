@@ -104,7 +104,7 @@ func (adapter *Adapter) ValidateBindingProfile(root string, binding domain.Clien
 		return fmt.Errorf("goose binding has no exact native profile proof")
 	}
 	for _, item := range binding.NativeObjects {
-		expected := ""
+		var expected string
 		switch item.Kind {
 		case "managed_package_directory":
 			continue

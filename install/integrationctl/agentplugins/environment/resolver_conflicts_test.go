@@ -164,7 +164,7 @@ func TestGraphConflictPathsAreBoundedAndSanitized(t *testing.T) {
 		packages[fmt.Sprintf("acme/d%d", depth)] = []ResolvedPackage{conflictPackage(fmt.Sprintf("d%d", depth), "1.0.0", uint64(10+depth), next)}
 	}
 	// A transitive manifest name is only validated once the graph is complete.
-	packages["acme/d9"][0].Package.Alias = "d9\x1b[2J‮"
+	packages["acme/d9"][0].Package.Alias = "d9\x1b[2J\u202e"
 	roots := map[string]string{"d0": "1.0.0"}
 	for consumer := 1; consumer <= 9; consumer++ {
 		alias := fmt.Sprintf("f%d", consumer)
