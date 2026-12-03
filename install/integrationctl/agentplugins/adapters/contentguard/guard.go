@@ -162,14 +162,18 @@ func scanFile(path string) ([]domain.HiddenUnicodeHit, error) {
 		}
 		// A binary may begin with the same two bytes as a UTF-16 BOM, so an
 		// unfamiliar file that does is judged by what it decodes to.
-		var text bool
-		if utf16 {
-			text, err = looksLikeUTF16Text(file)
-		} else {
-			text, err = looksLikeText(file)
-		}
-		if err != nil || !text {
+		text, err := looksLikeText(file)
+		if err != nil {
 			return nil, err
+		}
+		if !text && utf16 {
+			text, err = looksLikeUTF16Text(file)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if !text {
+			return nil, nil
 		}
 	}
 	options := domain.HiddenUnicodeOptions{RefuseIsolates: !isProse(path)}

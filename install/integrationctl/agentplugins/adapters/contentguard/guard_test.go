@@ -202,3 +202,13 @@ func TestCheckDecodesUTF16FilesWithUnfamiliarExtensions(t *testing.T) {
 		t.Fatal("UTF-16 text with an unfamiliar extension was not scanned")
 	}
 }
+
+// UTF-8 text behind a fake UTF-16 BOM is still UTF-8 text.
+func TestCheckScansUTF8TextBehindAFakeBOM(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	write(t, root, "notes.weird", "\xff\xfe"+strings.Repeat("plain ascii line\n", 20)+"\u202e")
+	if !errors.Is(Check(root), ErrHiddenUnicode) {
+		t.Fatal("UTF-8 text behind a UTF-16 BOM was not scanned")
+	}
+}
