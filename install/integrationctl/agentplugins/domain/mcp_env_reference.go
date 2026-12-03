@@ -12,9 +12,10 @@ var mcpEnvReferenceFields = [...]string{"command", "args", "env", "url", "header
 // HasMCPEnvReference reports whether an MCP server entry asks its client to
 // expand an environment variable: a ${NAME} or ${NAME:-default} reference in
 // command, args, an env value, url or a header value, where NAME is an
-// environment variable name. The installer writes such a reference verbatim,
-// so only a client with ClientTraits.ExpandsMCPEnvReferences gives it the
-// meaning its author intended; any other client reads it as literal text.
+// environment variable name. The installer writes such a reference verbatim
+// and never translates it, so a client that does not expand it reads it as
+// literal text; ClientTraits.RefusesMCPEnvReferences withholds the server
+// from those clients instead.
 //
 // ${PLUGIN_ROOT} and ${PLUGIN_DATA} do not count, because the installer
 // resolves them itself. Neither do tokens that are not variable names, such as

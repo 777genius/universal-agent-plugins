@@ -369,6 +369,55 @@ Recommended env guidance for `v1`:
 - use target-native env interpolation through `overrides.<target>` or `passthrough.<target>` when needed
 - standardize env-token syntax only in a later version if the cross-target evidence becomes strong enough
 
+### What the agentplugins installer does with `${NAME}` today (2026-12-03)
+
+Agent Plugins 1.0 section 9.2 is unchanged: the installer expands only
+`${PLUGIN_ROOT}` and `${PLUGIN_DATA}` and writes every other token as it was
+authored. It never translates a value into another client's syntax.
+
+Many packages still write `${NAME}` meaning "this environment variable", the
+Claude Code convention. A client that does not expand that syntax would hand the
+text `${API_KEY}` to the server, which then fails without a clear error. So the
+installer does not deliver such a server to those clients. The planner marks the
+MCP component unsupported with the reason
+`env_interpolation_not_supported_by_client`, and `compat` reports the same
+limitation. Skills and other servers in the package still install; if nothing
+supported is left, the plan is rejected with `no_supported_components`.
+
+What counts as a reference (`domain.HasMCPEnvReference`): `${NAME}` or
+`${NAME:-default}`, where `NAME` is an environment variable name, in `command`,
+`args`, an `env` value, `url` or a header value. These do not count:
+`${PLUGIN_ROOT}` and `${PLUGIN_DATA}`, tokens that are not variable names
+(`${package.root}`, `${env:NAME}`, `${UNKNOWN.TOKEN}`), `$NAME` without braces,
+environment variable names, and `cwd`. Such tokens stay literal as section 9.2
+says, for every client.
+
+The per-client decision is `ClientTraits.RefusesMCPEnvReferences` in
+`domain/clients_catalog.go`. Every client is pinned by
+`TestMCPEnvReferencePolicyIsDeclaredForEveryClient`, so a new client has to be
+classified before its tests pass.
+
+| Client | `${NAME}` server delivered | Native syntax and source |
+| --- | --- | --- |
+| Claude Code | Yes | `${VAR}` and `${VAR:-default}` in command, args, env, url and headers, plugin `.mcp.json` included ([docs](https://code.claude.com/docs/en/mcp)) |
+| GitHub Copilot CLI | Yes | "use `${NAME}` to reference a host environment variable" (changelog 1.0.108, [changelog.md](https://raw.githubusercontent.com/github/copilot-cli/main/changelog.md)) |
+| Gemini CLI | Yes | `settings.json` string values resolve `$VAR`, `${VAR}` and `${VAR:-DEFAULT}` on load ([configuration](https://geminicli.com/docs/reference/configuration/)); the installer writes MCP servers to `settings.json` |
+| Kiro | Yes | `${VARIABLE_NAME}` in env and headers, only for names the user approved ([docs](https://kiro.dev/docs/mcp/configuration/)) |
+| Hermes Agent | Yes | The pinned version interpolates every `${...}` in its configuration (note in `clients/hermes/native.go`); its Project projection still refuses such values |
+| Visual Studio Code | Yes, unchanged | Frozen since 2026-10-16; it keeps the previous delivery. VS Code's own syntax is `${env:NAME}`, so this is not a claim that it expands `${NAME}` |
+| OpenAI Codex | No | No interpolation; `env_vars`, `bearer_token_env_var` and `env_http_headers` instead ([docs](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)) |
+| Cursor | No | `${env:NAME}` ([docs](https://docs.grok.com/build/agents-window/mcp), where `cursor.com/docs/context/mcp` redirects) |
+| OpenCode | No | `{env:NAME}` ([docs](https://opencode.ai/docs/config/)) |
+| Windsurf / Devin | No | `${env:NAME}` (per the [APM compatibility table](https://microsoft.github.io/apm/reference/mcp-variable-compatibility/)) |
+| Google Antigravity | No | No interpolation documented (same APM table) |
+| ChatGPT, Cline, Grok Build, Kimi Code, Qoder, Pi | No | Not verified, so withheld until someone shows the client expands `${NAME}` |
+
+How a package author or user moves: keep `${NAME}` for the clients that expand it;
+for the others, add the server in that client's own settings with its syntax
+(`${env:NAME}` in Cursor and Windsurf, `{env:NAME}` in OpenCode, `env_vars` in
+Codex). Native end-to-end fixtures use `${UNKNOWN.TOKEN}` to keep proving that an
+opaque token reaches the server literally.
+
 Recommended variable design:
 
 1. package-standard path variables with renderer translation, while deferring env-token standardization. `Увер. 10/10`, `Надёж. 9/10`

@@ -38,13 +38,23 @@ func TestHasMCPEnvReference(t *testing.T) {
 }
 
 // The per-client declaration is a reviewed data table: a change to it changes
-// which packages a client refuses, so it is pinned here. See the definition rows
-// for the evidence behind each client.
-func TestMCPEnvReferenceExpansionIsDeclaredPerClient(t *testing.T) {
-	expanding := []ClientID{ClientCopilot, ClientVSCode, ClientKiro, ClientClaude, ClientGemini, ClientHermes}
+// which packages a client refuses, so every client is pinned here. A new
+// client fails this test until it is put in one of the two lists; the zero
+// value must never be reached by omission. Evidence for the refusing clients
+// is on their definition rows. The others expand ${NAME} themselves (Claude
+// Code docs, Copilot CLI changelog 1.0.108, Gemini CLI settings.json, Kiro
+// docs, the pinned Hermes source note in clients/hermes/native.go), except
+// Visual Studio Code, which is frozen and keeps its delivery as it was.
+func TestMCPEnvReferencePolicyIsDeclaredForEveryClient(t *testing.T) {
+	refusing := []ClientID{ClientCodex, ClientChatGPT, ClientCursor, ClientOpenCode, ClientCline, ClientWindsurf, ClientGrok, ClientKimi, ClientQoder, ClientAntigravity, ClientPi}
+	writingVerbatim := []ClientID{ClientClaude, ClientCopilot, ClientGemini, ClientKiro, ClientHermes, ClientVSCode}
 	for _, definition := range ClientDefinitions() {
-		if want := slices.Contains(expanding, definition.ID); definition.Traits.ExpandsMCPEnvReferences != want {
-			t.Errorf("%s ExpandsMCPEnvReferences = %v, want %v", definition.ID, definition.Traits.ExpandsMCPEnvReferences, want)
+		refuses, verbatim := slices.Contains(refusing, definition.ID), slices.Contains(writingVerbatim, definition.ID)
+		if refuses == verbatim {
+			t.Errorf("%s must be in exactly one MCP env reference list", definition.ID)
+		}
+		if definition.Traits.RefusesMCPEnvReferences != refuses {
+			t.Errorf("%s RefusesMCPEnvReferences = %v, want %v", definition.ID, definition.Traits.RefusesMCPEnvReferences, refuses)
 		}
 	}
 }
@@ -55,8 +65,8 @@ func TestBackendSiblingsAgreeOnMCPEnvReferences(t *testing.T) {
 	for _, definition := range ClientDefinitions() {
 		for _, id := range BackendSiblings(definition.ID) {
 			sibling, _ := ClientDefinitionFor(id)
-			if sibling.Traits.ExpandsMCPEnvReferences != definition.Traits.ExpandsMCPEnvReferences {
-				t.Errorf("%s and its backend sibling %s disagree on ExpandsMCPEnvReferences", definition.ID, id)
+			if sibling.Traits.RefusesMCPEnvReferences != definition.Traits.RefusesMCPEnvReferences {
+				t.Errorf("%s and its backend sibling %s disagree on RefusesMCPEnvReferences", definition.ID, id)
 			}
 		}
 	}

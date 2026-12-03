@@ -106,17 +106,23 @@ var clientDefinitions = []ClientDefinition{
 		SupportsPreparedRecovery:      true,
 		BindsNativeProfileRoot:        true,
 		ProtectsModifiedUserRawSkill:  true,
+		// Codex has no interpolation; it forwards names through env_vars.
+		RefusesMCPEnvReferences: true,
 	}), LifecycleNativeConfig),
 	withoutHostPresence(withDirectoryPreparation(
 		clientDefinition(ClientChatGPT, "ChatGPT", "chatgpt", "manual_activation", "projected", false, PackageProjection, SupportProjected, SupportUnsupported, SupportUnsupported, SupportProjected, SupportUnsupported, ClientTraits{
 			InstallIntents:                    []InstallIntent{InstallIntentAutomatic, InstallIntentPrepare},
 			LifecycleKind:                     LifecycleManual,
 			RequiresPersonalMappingForPrepare: true,
+			// Not known to expand ${NAME}, so withheld until verified.
+			RefusesMCPEnvReferences: true,
 		}),
 		DirectoryResolveContext7ChatGPTPreparation)),
 	withProjectScope(clientDefinition(ClientCursor, "Cursor", "cursor", "managed", "native", true, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportNative, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:  LifecycleCLIRegistry,
+		// Cursor's own syntax is ${env:NAME}.
+		RefusesMCPEnvReferences: true,
 	}), LifecycleNativeConfig),
 	withProjectScope(withoutCommands(clientDefinition(ClientCopilot, "GitHub Copilot CLI", "github-copilot", "managed", "native", true, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportNative, ClientTraits{
 		DirectoryOwnGrant:          true,
@@ -124,23 +130,16 @@ var clientDefinitions = []ClientDefinition{
 		LifecycleKind:              LifecycleCLIRegistry,
 		RecordsUserProfileOnCreate: true,
 		SavedProjectRepairOnAdd:    true,
-		// Copilot CLI changelog 1.0.108: use ${NAME} for a host variable.
-		ExpandsMCPEnvReferences: true,
 	})), LifecycleNativeConfig),
 	withProjectScope(withoutCommands(clientDefinition(ClientVSCode, "Visual Studio Code", "github-copilot", "prepared", "prepared", true, PackagePrepared, SupportPrepared, SupportPrepared, SupportPrepared, SupportUnsupported, SupportPrepared, ClientTraits{
 		SavedDependenciesDeferred: true,
 		InstallIntents:            []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:             LifecycleCLIRegistry,
-		// Matches its backend sibling Copilot CLI, so the frozen client's MCP
-		// delivery stays as it was. Not a claim that VS Code expands ${NAME}.
-		ExpandsMCPEnvReferences: true,
 	})), LifecycleNativeConfig),
 	withProjectScope(clientDefinition(ClientKiro, "Kiro", "kiro", "managed", "native", true, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportNative, ClientTraits{
 		InstallIntents:      []InstallIntent{InstallIntentAutomatic, InstallIntentPrepare},
 		LifecycleKind:       LifecycleCLIRegistry,
 		TracksNativeEffects: true,
-		// Documented for env and headers; Kiro expands only approved names.
-		ExpandsMCPEnvReferences: true,
 	}), LifecycleNativeConfig),
 	withProjectManagedStdio(withProjectComponents(withProjectScope(withActivation(clientDefinition(ClientClaude, "Claude Code", "claude", "managed", "projected", false, PackageProjection, SupportProjected, SupportProjected, SupportProjected, SupportUnsupported, SupportUnsupported, ClientTraits{
 		QualifiedLocalInstallerFacade: true,
@@ -148,38 +147,44 @@ var clientDefinitions = []ClientDefinition{
 		LifecycleKind:                 LifecycleCLIRegistry,
 		UsesManagedStdioLauncher:      true,
 		ProtectsModifiedUserRawSkill:  true,
-		// Documented for command, args, env, url and headers, plugins included.
-		ExpandsMCPEnvReferences: true,
 	}), ActivationAutomatic), LifecycleCLIRegistry), SupportProjected, SupportProjected)),
 	withProjectScope(clientDefinition(ClientGemini, "Gemini CLI", "gemini", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents:         []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:          LifecycleNativeConfig,
 		BindsNativeProfileRoot: true,
-		// settings.json string values resolve $NAME and ${NAME} on load.
-		ExpandsMCPEnvReferences: true,
 	}), LifecycleNativeConfig),
 	withProjectScope(withActivation(clientDefinition(ClientOpenCode, "OpenCode", "opencode", "managed", "prepared", false, PackagePrepared, SupportPrepared, SupportPrepared, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents:                   []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:                    LifecycleNativeConfig,
 		ReportsMCPToolNamespaceCollision: true,
+		// OpenCode's own syntax is {env:NAME}.
+		RefusesMCPEnvReferences: true,
 	}), ActivationAutomatic), LifecycleNativeConfig),
 	withProjectScope(withActivation(clientDefinition(ClientCline, "Cline", "cline", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:  LifecycleNativeConfig,
+		// Not known to expand ${NAME}, so withheld until verified.
+		RefusesMCPEnvReferences: true,
 	}), ActivationAutomatic), LifecycleNativeConfig),
 	withProjectScope(clientDefinition(ClientWindsurf, "Windsurf / Devin", "windsurf", "prepared", "prepared", false, PackagePrepared, SupportPrepared, SupportPrepared, SupportPrepared, SupportUnsupported, SupportPrepared, ClientTraits{
 		InstallIntents:                    []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:                     LifecycleNativeConfig,
 		UsesManagedStdioLauncher:          true,
 		RecordsSelectedNativeRootOnCreate: true,
+		// Windsurf's own syntax is ${env:NAME}.
+		RefusesMCPEnvReferences: true,
 	}), LifecycleNativeConfig),
 	withProjectComponents(withProjectManagedStdio(withProjectScope(clientDefinition(ClientGrok, "Grok Build", "grok", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:  LifecycleCLIRegistry,
+		// Not known to expand ${NAME}, so withheld until verified.
+		RefusesMCPEnvReferences: true,
 	}), LifecyclePrepared)), SupportNative, SupportNative),
 	withProjectScope(clientDefinition(ClientKimi, "Kimi Code", "kimi", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:  LifecycleNativeConfig,
+		// Not known to expand ${NAME}, so withheld until verified.
+		RefusesMCPEnvReferences: true,
 	}), LifecycleNativeConfig),
 	withProjectComponents(withProjectScope(clientDefinition(ClientQoder, "Qoder", "qoder", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents:                      []InstallIntent{InstallIntentAutomatic},
@@ -188,6 +193,8 @@ var clientDefinitions = []ClientDefinition{
 		DiscoversNativeHooks:                true,
 		HonorsOpenAIMCPAuthHints:            true,
 		LegacyPreparedProjectPackageReceipt: true,
+		// Not known to expand ${NAME}, so withheld until verified.
+		RefusesMCPEnvReferences: true,
 	}), LifecycleNativeConfig), SupportNative, SupportNative),
 	withProjectManagedStdio(withProjectComponents(withProjectScope(clientDefinition(ClientHermes, "Hermes Agent", "hermes", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
@@ -196,17 +203,19 @@ var clientDefinitions = []ClientDefinition{
 		TracksNativeEffects:      true,
 		SupportsPreparedRecovery: true,
 		SavedProjectRepairOnAdd:  true,
-		// Pinned Hermes interpolates every ${...} (see clients/hermes/native.go).
-		ExpandsMCPEnvReferences: true,
 	}), LifecycleNativeConfig), SupportNative, SupportPrepared)),
 	withProjectScope(clientDefinition(ClientAntigravity, "Google Antigravity", "antigravity", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:  LifecyclePrepared,
+		// No interpolation is documented for its MCP config.
+		RefusesMCPEnvReferences: true,
 	}), LifecyclePrepared),
 	withProjectComponents(withProjectScope(withActivation(withoutCommands(clientDefinition(ClientPi, "Pi", "pi", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportNative, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic}, LifecycleKind: LifecyclePrepared,
 		BindsNativeProfileRoot: true, RequiresPluginData: true, VerifiesNativeDirectory: true, ProtectsModifiedPackage: true,
 		RequiresActiveNativeProjection: true,
+		// Not known to expand ${NAME}, so withheld until verified.
+		RefusesMCPEnvReferences: true,
 	})), ActivationAutomatic), LifecyclePrepared), SupportNative, SupportNative),
 }
 

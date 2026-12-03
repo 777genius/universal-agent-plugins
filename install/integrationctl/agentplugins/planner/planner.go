@@ -512,12 +512,7 @@ func mcpDecision(envelope domain.PackageEnvelope, capabilities domain.ClientCapa
 	if reason := unsupportedTransportReason(capabilities, server.Type, support); reason != "" {
 		value.Reason = reason
 	}
-	// The entry is written verbatim, a bound one included, so a ${NAME}
-	// reference the client does not expand would reach it as literal text.
-	if value.Support != domain.SupportUnsupported && !traits.ExpandsMCPEnvReferences && domain.HasMCPEnvReference(server.Decoded) {
-		value.Support, value.Reason = domain.SupportUnsupported, envInterpolationNotSupported
-	}
-	return value
+	return withholdEnvReference(value, traits, server)
 }
 
 // unsupportedTransportReason names the transport when a client that does take

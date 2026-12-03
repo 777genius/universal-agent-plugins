@@ -99,6 +99,21 @@ Changes after `v1.2.4` land here.
 The following `agentplugins` changes are breaking. They ship in the next minor
 0.x release without a compatibility layer; each item says how to move.
 
+- **MCP servers with `${NAME}` references are skipped for agents that would
+  read them literally.** When a server's command, arguments, environment
+  values, URL or header values contain `${NAME}` or `${NAME:-default}` (other
+  than `${PLUGIN_ROOT}` and `${PLUGIN_DATA}`), it is no longer installed for
+  OpenAI Codex, ChatGPT, Cursor, OpenCode, Cline, Windsurf / Devin, Grok Build,
+  Kimi Code, Qoder, Google Antigravity or Pi. The plan and `compat` give the
+  reason `env_interpolation_not_supported_by_client`, and the rest of the
+  package still installs. Before, the entry was written as is and the server
+  received the text `${NAME}` instead of the value. Claude Code, GitHub Copilot
+  CLI, Gemini CLI, Kiro, Hermes Agent and Visual Studio Code still receive it
+  unchanged. Values are never rewritten into another syntax. To move, add the
+  server in that agent's own settings with its syntax (`${env:NAME}` in Cursor
+  and Windsurf, `{env:NAME}` in OpenCode, `env_vars` in Codex). The per-agent
+  table is in `docs/MCP_PORTABLE_STANDARD.md`.
+
 - **One agent that cannot be prepared no longer stops the others.** In
   `agentplugins add <plugin> --target a,b,c`, an agent whose own preflight or
   package preparation fails for a cause that concerns only it (permission
