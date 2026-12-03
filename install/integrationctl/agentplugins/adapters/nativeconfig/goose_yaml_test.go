@@ -35,8 +35,9 @@ func TestGooseYAMLOwnedExtensionLifecyclePreservesUserConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	added, err := os.ReadFile(path)
-	want := "  owned:\n    name: owned\n    args:\n      - /managed/pkg/server.mjs\n    cmd: node\n" +
-		"    cwd: /managed/pkg\n    enabled: true\n    envs:\n      DATA: /managed/data\n    timeout: 300\n    type: stdio\n"
+	want := "  owned:\n    name: owned\n    args:\n      - /managed/pkg/server.mjs\n    bundled: null\n    cmd: node\n" +
+		"    cwd: /managed/pkg\n    description: \"\"\n    enabled: true\n    env_keys: []\n    envs:\n      DATA: /managed/data\n" +
+		"    timeout: 300\n    type: stdio\n"
 	if err != nil || !strings.HasPrefix(string(added), strings.TrimSuffix(gooseUserConfig, "GOOSE_MODEL: qwen3 # keep\n")) ||
 		!strings.Contains(string(added), want) || !strings.HasSuffix(string(added), "GOOSE_MODEL: qwen3 # keep\n") {
 		t.Fatalf("Goose extension block differs or foreign config changed:\n%s %v", added, err)
@@ -56,7 +57,8 @@ func TestGooseYAMLOwnedExtensionLifecyclePreservesUserConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	remote, _ := os.ReadFile(path)
-	if !strings.Contains(string(remote), "  owned:\n    name: owned\n    enabled: true\n    headers:\n      X-Team: core\n    timeout: 300\n    type: streamable_http\n    uri: https://mcp.example.test/mcp\n") {
+	if !strings.Contains(string(remote), "  owned:\n    name: owned\n    bundled: null\n    description: \"\"\n    enabled: true\n    env_keys: []\n    envs: {}\n"+
+		"    headers:\n      X-Team: core\n    socket: null\n    timeout: 300\n    type: streamable_http\n    uri: https://mcp.example.test/mcp\n") {
 		t.Fatalf("streamable_http extension differs:\n%s", remote)
 	}
 	req.Action, req.Owned = ActionRemove, &updated
@@ -79,12 +81,22 @@ func TestGooseYAMLCreatesBlockConfigAndRefusesRenamedEntry(t *testing.T) {
 		t.Fatal(err)
 	}
 	created, err := os.ReadFile(path)
-	if err != nil || string(created) != "extensions:\n  owned:\n    name: owned\n    args: []\n    cmd: uvx\n    enabled: true\n    timeout: 300\n    type: stdio\n" {
+	if err != nil || string(created) != "extensions:\n  owned:\n    name: owned\n    args: []\n    bundled: null\n    cmd: uvx\n    cwd: null\n"+
+		"    description: \"\"\n    enabled: true\n    env_keys: []\n    envs: {}\n    timeout: 300\n    type: stdio\n" {
 		t.Fatalf("new Goose config is not plain block YAML: %q %v", created, err)
 	}
-	// Goose's own writer may re-serialize an entry with another display name;
-	// that is a foreign edit, not the owned entry.
-	renamed := strings.Replace(string(created), "name: owned", "name: Owned Server", 1)
+	// Goose 1.61 rewrites an entry in its own typed order when the user
+	// toggles it off and on again; the values are unchanged, so it stays owned.
+	toggled := "extensions:\n  owned:\n    enabled: true\n    type: stdio\n    name: owned\n    description: ''\n    cmd: uvx\n" +
+		"    args: []\n    envs: {}\n    env_keys: []\n    timeout: 300\n    cwd: null\n    bundled: null\n"
+	if err := os.WriteFile(path, []byte(toggled), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if present, owned, err := kernel.Inspect(req.Paths, req.Codec, req.Name, &receipt); err != nil || !present || !owned {
+		t.Fatalf("entry rewritten by Goose lost ownership: %t %t %v", present, owned, err)
+	}
+	// A different display name is a foreign edit, not the owned entry.
+	renamed := strings.Replace(toggled, "name: owned", "name: Owned Server", 1)
 	if err := os.WriteFile(path, []byte(renamed), 0o600); err != nil {
 		t.Fatal(err)
 	}

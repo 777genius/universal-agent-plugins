@@ -42,7 +42,7 @@
       },
       "Kind": "goose_user_mcp",
       "LogicalName": "notion",
-      "ManagedDigest": "sha256:5d0bb6e6d006dc9868f9cfa0105adffdb356934d061d49b469865d3a0e744062",
+      "ManagedDigest": "sha256:28f4ae871f15672ca67f10b6ae7541d60e89045ee4492eab797a54cef73ec97d",
       "ObjectID": "goose_user_mcp:notion",
       "Path": "${CONFIG}/config.yaml",
       "ProtectionClass": "managed",

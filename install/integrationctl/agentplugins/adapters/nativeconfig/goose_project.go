@@ -22,9 +22,11 @@ var gooseDroppedEnv = []string{
 	"USERPROFILE", "HOMEDRIVE", "HOMEPATH",
 }
 
-// projectGooseServer renders one Goose ExtensionEntry. stdio uses
-// cmd/args/envs/cwd, remote uses streamable_http uri/headers. Goose requires
-// enabled and, for stdio, args; it no longer loads SSE extensions. The entry
+// projectGooseServer renders one Goose ExtensionEntry exactly as Goose's own
+// typed serializer writes it, defaults included. Goose rewrites an entry in
+// that shape whenever it toggles it, so an owned entry the user disables and
+// re-enables in Goose stays owned. stdio uses cmd/args/envs/cwd, remote uses
+// streamable_http uri/headers; Goose no longer loads SSE extensions. The entry
 // name is the config key, which the YAML codec writes separately.
 func projectGooseServer(server Server, placeholders Placeholders) (map[string]any, error) {
 	remote := strings.EqualFold(strings.TrimSpace(server.Type), "remote")
@@ -38,28 +40,34 @@ func projectGooseServer(server Server, placeholders Placeholders) (map[string]an
 	if err != nil {
 		return nil, err
 	}
-	entry := map[string]any{"enabled": true, "timeout": gooseExtensionTimeout}
+	envs, _ := base["env"].(map[string]string)
+	if err := rejectGooseDroppedEnv(envs); err != nil {
+		return nil, err
+	}
+	if envs == nil {
+		envs = map[string]string{}
+	}
+	entry := map[string]any{
+		"enabled": true, "description": "", "envs": envs, "env_keys": []string{},
+		"timeout": gooseExtensionTimeout, "bundled": nil,
+	}
 	if remote {
-		entry["type"], entry["uri"] = "streamable_http", base["url"]
-		if headers, ok := base["headers"]; ok {
-			entry["headers"] = headers
+		headers, _ := base["headers"].(map[string]string)
+		if headers == nil {
+			headers = map[string]string{}
 		}
+		entry["type"], entry["uri"], entry["headers"], entry["socket"] = "streamable_http", base["url"], headers, nil
 		return entry, nil
 	}
 	args, ok := base["args"]
 	if !ok {
 		args = []string{}
 	}
-	entry["type"], entry["cmd"], entry["args"] = "stdio", base["command"], args
-	if env, ok := base["env"].(map[string]string); ok {
-		if err := rejectGooseDroppedEnv(env); err != nil {
-			return nil, err
-		}
-		entry["envs"] = env
+	cwd, ok := base["cwd"]
+	if !ok {
+		cwd = nil
 	}
-	if cwd, ok := base["cwd"]; ok {
-		entry["cwd"] = cwd
-	}
+	entry["type"], entry["cmd"], entry["args"], entry["cwd"] = "stdio", base["command"], args, cwd
 	return entry, nil
 }
 
