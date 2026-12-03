@@ -30,6 +30,9 @@ const (
 	CodecDevin      Codec = "devin-mcpServers"
 	CodecCline      Codec = "cline-mcpServers"
 	CodecHermes     Codec = "hermes-mcp-servers-yaml"
+	// CodecQwen is Qwen Code settings.json. Qwen Code reads the Gemini CLI
+	// settings dialect; its own codec keeps its receipts independent.
+	CodecQwen Codec = "qwen-mcpServers"
 )
 
 type Action string
@@ -242,7 +245,7 @@ func validateRequest(req Request) error {
 }
 
 func supportedCodec(codec Codec) bool {
-	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes
+	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen
 }
 
 func codecCollectionKey(codec Codec) string {

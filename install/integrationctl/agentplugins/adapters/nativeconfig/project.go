@@ -200,14 +200,14 @@ func projectBaseServer(codec Codec, server Server, placeholders Placeholders) (m
 		}
 	}
 	urlKey := "url"
-	if codec == CodecGemini {
+	if geminiSettingsDialect(codec) {
 		switch server.RemoteTransport {
 		case "streamable-http":
 			urlKey = "httpUrl"
 		case "sse":
 			urlKey = "url"
 		default:
-			return nil, fmt.Errorf("Gemini remote MCP server requires streamable-http or sse transport")
+			return nil, fmt.Errorf("%s remote MCP server requires streamable-http or sse transport", codec)
 		}
 	} else if codec == CodecWindsurf {
 		switch server.RemoteTransport {

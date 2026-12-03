@@ -108,6 +108,7 @@ test('discovery preserves native profile locators while filtering credentials an
     hermes: join(directory, 'selected-hermes-profile'),
     pi: join(directory, 'selected-pi-profile'),
     qoder: join(directory, 'selected-qoder-profile'),
+    qwen: join(directory, 'selected-qwen-profile'),
   };
   const result = await discoverTargets({
     ...input,
@@ -117,6 +118,7 @@ test('discovery preserves native profile locators while filtering credentials an
       HERMES_DATA_DIR_SUFFIX: '-fixture',
       PI_CODING_AGENT_DIR: profiles.pi,
       QODER_CONFIG_DIR: profiles.qoder,
+      QWEN_HOME: profiles.qwen,
       OPENAI_API_KEY: 'fixture-secret',
       HERMES_API_KEY: 'fixture-secret',
       ANTHROPIC_AUTH_TOKEN: 'fixture-secret',

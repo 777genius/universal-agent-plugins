@@ -435,6 +435,32 @@
     "Version": ""
   },
   {
+    "ClientID": "qwen",
+    "ConfigRoot": "\u003chome\u003e/.qwen",
+    "DetectionError": null,
+    "DisplayName": "Qwen Code",
+    "ExecutablePath": "",
+    "NativeConfigRoot": "",
+    "NotDetectedHint": "",
+    "OpenCodeHost": null,
+    "ProfileAuthority": null,
+    "ProfileNamespace": "",
+    "Status": "not_detected",
+    "Surfaces": [
+      {
+        "Detected": false,
+        "Evidence": "",
+        "ID": "qwen_cli"
+      },
+      {
+        "Detected": false,
+        "Evidence": "",
+        "ID": "qwen_config"
+      }
+    ],
+    "Version": ""
+  },
+  {
     "ClientID": "vscode",
     "ConfigRoot": "\u003chome\u003e/.config/Code/User",
     "DetectionError": null,

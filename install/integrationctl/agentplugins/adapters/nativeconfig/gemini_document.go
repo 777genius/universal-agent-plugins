@@ -18,14 +18,24 @@ func parseCodecDocument(body []byte, jsonc bool, codec Codec) (*document, error)
 	if codec == CodecVSCode {
 		return parseDocument(body, true)
 	}
-	if (codec != CodecGemini && codec != CodecDevin) || jsonc {
+	if (!geminiSettingsDialect(codec) && codec != CodecDevin) || jsonc {
 		return parseDocument(body, jsonc)
 	}
 	label := "Gemini"
-	if codec == CodecDevin {
+	switch codec {
+	case CodecDevin:
 		label = "Devin"
+	case CodecQwen:
+		label = "Qwen Code"
 	}
 	return parseCommentsOnlyDocument(body, label)
+}
+
+// geminiSettingsDialect reports the settings.json MCP dialect of Gemini CLI,
+// which Qwen Code 0.29.3 also reads: JSON with comments and no trailing commas,
+// httpUrl for Streamable HTTP and url for SSE.
+func geminiSettingsDialect(codec Codec) bool {
+	return codec == CodecGemini || codec == CodecQwen
 }
 
 func parseCommentsOnlyDocument(body []byte, label string) (*document, error) {

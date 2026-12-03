@@ -214,6 +214,21 @@
       ]
     }
   },
+  "qwen": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": [
+        "agentplugins will remove only its own Qwen Code Skills and MCP entries"
+      ]
+    }
+  },
   "vscode": {
     "Commands": [],
     "Error": "",
