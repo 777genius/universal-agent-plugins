@@ -206,7 +206,7 @@ func (adapter *dependencyInstaller) recordDependencyReview(action dependencyActi
 	}
 	components := make([]domain.ComponentDecision, 0, len(plan.Delivery.Components))
 	for _, component := range plan.Delivery.Components {
-		components = append(components, domain.ComponentDecision{Kind: domain.ComponentKind(component.Kind), Name: component.Name, Support: domain.SupportLevel(component.Support), Reason: component.Reason, Source: component.Source, SourceName: component.SourceName})
+		components = append(components, domain.ComponentDecision{Kind: domain.ComponentKind(component.Kind), Name: component.Name, Support: domain.SupportLevel(component.Support), Reason: component.Reason, Source: component.Source, SourceName: component.SourceName, Detail: component.Detail})
 	}
 	opts.dependencyComponents[action.Alias+"\x00"+action.ClientID] = components
 }

@@ -62,6 +62,21 @@ func reviewComponentKind(kind domain.ComponentKind) string {
 	}
 }
 
+// reviewDetailLabel names a component's detail row from the package's declared
+// transport, never from the detail text: a bundled stdio command can be made
+// to look like a URL.
+func reviewDetailLabel(component domain.ComponentDecision, servers map[string]domain.MCPServer) string {
+	if component.Kind == domain.ComponentMCPServer {
+		switch servers[component.Name].Type {
+		case "stdio":
+			return "Runs"
+		case "streamable-http", "sse":
+			return "Connects to"
+		}
+	}
+	return "Details"
+}
+
 func reviewComponentSummary(components []domain.ComponentDecision) string {
 	if len(components) == 0 {
 		return ""

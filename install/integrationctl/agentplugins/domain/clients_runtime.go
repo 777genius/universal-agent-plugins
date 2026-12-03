@@ -60,6 +60,13 @@ type ComponentDecision struct {
 	// renders, such as ComponentSourceCommand and the command's name.
 	Source     string `json:"source,omitempty"`
 	SourceName string `json:"source_name,omitempty"`
+	// Detail is a bounded, display-only summary for review: an MCP server's
+	// command and arguments or its URL, plus the names (never the values) of
+	// the environment variables or headers it sets. It is not an install
+	// input and may be truncated; renderers must still sanitize it. It is kept
+	// out of JSON on purpose: machine-readable plan output is a public contract
+	// that consumers compare exactly, and review is the only reader.
+	Detail string `json:"-"`
 }
 
 type DeliveryPlan struct {

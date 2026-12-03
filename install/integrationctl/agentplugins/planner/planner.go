@@ -508,6 +508,7 @@ func mcpDecision(envelope domain.PackageEnvelope, capabilities domain.ClientCapa
 		}
 	}
 	value := decision(domain.ComponentMCPServer, name, support)
+	value.Detail = mcpServerDetail(server)
 	if reason := unsupportedTransportReason(capabilities, server.Type, support); reason != "" {
 		value.Reason = reason
 	}

@@ -15,15 +15,15 @@ commit that introduced the file. Nothing here is a release claim.
 | MCP server name was only checked for emptiness before becoming a config key | ToolHive name validation | `domain.ValidateMCPServerName`, applied by the loader |
 | `git ls-remote` ran in the user's project directory at project scope | APM "never runs git from the project folder" | Throwaway working directory |
 | Rewriting Claude/Cursor settings escaped `&&`, `<`, `>` in user commands | ToolHive/APM care for user-owned files | `shared.MarshalIndentJSON` |
+| The review card showed only "1 MCP server", not what it runs | APM shows the command before install | `ComponentDecision.Detail`, built once in the planner: stdio command and args plus env names, or the remote URL without user info, query and fragment plus header names; never values; capped at 200 characters; shown as a `Runs` or `Connects to` row |
 
 ## Open, with the reason they were not done here
 
 | Gap | Why not now | Decision needed |
 | --- | --- | --- |
 | `install --yes` repairs a user-edited managed package (`projection_mismatch`) instead of refusing; APM refuses and keeps user edits | Documented, tested behavior of the converge verb (`docs/UAP_DEPENDENCIES.md`, `install_e2e_test.go`); changing it is a product decision | Owner: refuse with the exact `repair` command, or keep |
-| Native `.codex-plugin` packages are installed without a security assessment | Needs a synthesized scan view; touches ChatGPT/Codex flows | Owner: fail closed or synthesize |
-| Review screen shows only "1 MCP server", not command, args and env keys; no content-pinned re-approval when they change | Needs the commands carried on the plan and UI goldens updated | Owner |
-| `${VAR}` in an MCP entry is written verbatim to Cursor, OpenCode and Codex, which use other syntaxes | Deferred in `MCP_PORTABLE_STANDARD.md`; planner change | Owner |
+| Native `.codex-plugin` packages are installed without a security assessment (checked: the evaluator is never called for them; the hidden-Unicode gate above does run) | lintai fails on a root without `plugin.json`, so the package has to be scanned through a synthesized view; it would not cover `.app.json` or `.codex-plugin/plugin.json`, would make lintai mandatory for these installs and would block existing packages with blocking findings | Owner: synthesize a view (about 100-150 lines) or refuse native packages when the scanner is on |
+| `${VAR}` in an MCP entry is written verbatim to Cursor, OpenCode and Codex, which use other syntaxes | Deferred in `MCP_PORTABLE_STANDARD.md`. A refusal per client was prototyped (local branch `feat/mcp-env-syntax-refusal`), but Agent Plugins 1.0 section 9.2 says such tokens are literal and shared fixtures and E2E rely on that | Owner: amend the standard, then take the prototype |
 | Interrupted native install after SIGKILL needs manual `state-v2.json` recovery for most clients | Larger shared confirmer, about 150-250 lines | Owner |
 | Clients present in ToolHive or APM and absent here (Zed, Goose, Continue, Qwen Code, OpenClaw, Amp, Trae, LM Studio, Mistral Vibe, Factory) | A client needs an adapter, golden files, a native E2E and a landing/README row (about 1,200-2,500 lines); `.agents/skills` is owned by Codex at project scope, so clients that read only that folder need a shared-ownership design | Owner: which client first (research favours Qwen Code, then Goose) |
 | Managed or MDM policies that silently neutralize a client config are only detected for some clients | Policy paths must be re-verified against current client documentation | Owner |

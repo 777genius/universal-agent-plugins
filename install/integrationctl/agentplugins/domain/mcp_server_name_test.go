@@ -12,11 +12,12 @@ func TestValidateMCPServerName(t *testing.T) {
 			t.Errorf("%q rejected: %v", name, err)
 		}
 	}
-	for name, label := range map[string]string{
-		"": "empty", " x": "leading space", "x\t": "trailing tab", "a\x00b": "NUL",
-		"a‮b": "bidi override", "a​b": "zero width space", "a\xffb": "invalid UTF-8",
-		strings.Repeat("a", MaxMCPServerNameBytes+1): "too long",
+	for _, rejected := range []struct{ name, label string }{
+		{"", "empty"}, {" x", "leading space"}, {"x\t", "trailing tab"}, {"a\x00b", "NUL"},
+		{"a\u202eb", "bidi override"}, {"a\u200bb", "zero width space"}, {"a\xffb", "invalid UTF-8"},
+		{strings.Repeat("a", MaxMCPServerNameBytes+1), "too long"},
 	} {
+		name, label := rejected.name, rejected.label
 		if err := ValidateMCPServerName(name); err == nil {
 			t.Errorf("%s accepted", label)
 		}
