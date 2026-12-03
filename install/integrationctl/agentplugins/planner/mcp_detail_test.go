@@ -42,6 +42,9 @@ func TestPlannerMCPDetailShowsWhatRunsWithoutSecretValues(t *testing.T) {
 		if component.Kind != domain.ComponentMCPServer {
 			continue
 		}
+		if strings.Contains(component.Detail, secret) {
+			t.Fatalf("%s detail leaked a secret value: %q", component.Name, component.Detail)
+		}
 		if component.Detail != want[component.Name] {
 			t.Fatalf("%s detail = %q, want %q", component.Name, component.Detail, want[component.Name])
 		}
@@ -57,8 +60,10 @@ func TestPlannerMCPDetailShowsWhatRunsWithoutSecretValues(t *testing.T) {
 	if strings.Contains(string(encoded), secret) {
 		t.Fatalf("plan JSON leaked a secret value: %s", encoded)
 	}
-	if !strings.Contains(string(encoded), `"detail":"npx -y`) {
-		t.Fatalf("plan JSON does not publish the detail: %s", encoded)
+	// Review is the only reader; machine-readable output is a public contract
+	// that consumers compare exactly, so the field stays out of it.
+	if strings.Contains(string(encoded), `"detail"`) {
+		t.Fatalf("plan JSON publishes the display-only detail: %s", encoded)
 	}
 }
 

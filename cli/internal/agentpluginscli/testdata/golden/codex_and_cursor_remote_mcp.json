@@ -46,8 +46,7 @@
                 {
                   "kind": "mcp_server",
                   "name": "demo",
-                  "support": "projected",
-                  "detail": "https://example.test/mcp"
+                  "support": "projected"
                 }
               ],
               "user_actions": [
@@ -100,8 +99,7 @@
                 {
                   "kind": "mcp_server",
                   "name": "demo",
-                  "support": "prepared",
-                  "detail": "https://example.test/mcp"
+                  "support": "prepared"
                 }
               ],
               "user_actions": [

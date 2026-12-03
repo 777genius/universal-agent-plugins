@@ -46,8 +46,7 @@
                 {
                   "kind": "mcp_server",
                   "name": "demo",
-                  "support": "projected",
-                  "detail": "https://example.test/mcp"
+                  "support": "projected"
                 },
                 {
                   "kind": "app",
