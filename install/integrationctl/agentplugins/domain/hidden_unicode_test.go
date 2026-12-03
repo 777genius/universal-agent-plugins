@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 )
@@ -66,6 +67,7 @@ func TestScanHiddenUnicodeStillRefusesAbusesOfThoseSameCharacters(t *testing.T) 
 		"tag text without a flag":       "x\U000E0069\U000E0067\U000E006E\U000E006F\U000E0072\U000E0065",
 		"flag tags without the cancel":  "\U0001F3F4\U000E0067\U000E0062 and more",
 		"uppercase tag after the flag":  "\U0001F3F4\U000E0047\U000E007F",
+		"flag letters that spell text":  "\U0001F3F4\U000E0069\U000E0067\U000E006E\U000E007F",
 		"too many flag tags":            "\U0001F3F4" + strings.Repeat("\U000E0061", 9) + "\U000E007F",
 		"variation selector after text": "abc\U000E0100",
 		"unbalanced isolate":            "start ⁦ hidden\nnext line",
@@ -76,5 +78,17 @@ func TestScanHiddenUnicodeStillRefusesAbusesOfThoseSameCharacters(t *testing.T) 
 		if hits := ScanHiddenUnicode([]byte(text), 10); len(hits) == 0 {
 			t.Errorf("%s accepted", name)
 		}
+	}
+}
+
+func TestScanHiddenUnicodeCanRefuseIsolatesInSourceCode(t *testing.T) {
+	t.Parallel()
+	text := []byte("a \u2067\u0645\u2069 b")
+	if hits := ScanHiddenUnicode(text, 5); len(hits) != 0 {
+		t.Fatalf("prose refused: %+v", hits)
+	}
+	hits, err := ScanHiddenUnicodeReader(bytes.NewReader(text), 5, HiddenUnicodeOptions{RefuseIsolates: true})
+	if err != nil || len(hits) != 2 {
+		t.Fatalf("source code accepted isolates: %+v err=%v", hits, err)
 	}
 }

@@ -65,24 +65,39 @@ const (
 	maxIsolateDepth = 3
 )
 
+// HiddenUnicodeOptions tunes the scan to the kind of file.
+type HiddenUnicodeOptions struct {
+	// RefuseIsolates refuses bidirectional isolates even when balanced. Set it
+	// for source code and scripts, where reordering a line is the Trojan Source
+	// attack; prose and data keep balanced isolates, which UAX #9 recommends for
+	// right-to-left text.
+	RefuseIsolates bool
+}
+
+// subdivisionFlags are the only tag sequences accepted: the three
+// recommended-for-general-interchange subdivision flags (England, Scotland,
+// Wales). Any other tag text is an instruction smuggled in invisible letters.
+var subdivisionFlags = map[string]struct{}{"gbeng": {}, "gbsct": {}, "gbwls": {}}
+
 // ScanHiddenUnicode returns up to limit refused code points or runs in body, in
-// order. Invalid UTF-8 bytes are skipped rather than reported.
+// order, for prose. Invalid UTF-8 bytes are skipped rather than reported.
 func ScanHiddenUnicode(body []byte, limit int) []HiddenUnicodeHit {
-	hits, _ := ScanHiddenUnicodeReader(bytes.NewReader(body), limit)
+	hits, _ := ScanHiddenUnicodeReader(bytes.NewReader(body), limit, HiddenUnicodeOptions{})
 	return hits
 }
 
 // ScanHiddenUnicodeReader is ScanHiddenUnicode over a stream of any length.
 //
 // Three legitimate uses are accepted, each only in its own context:
-//   - a tag sequence that is a subdivision flag: U+1F3F4, one to eight lower-case
-//     letter or digit tags, then U+E007F;
+//   - a tag sequence that is a subdivision flag: U+1F3F4, the tags of gbeng,
+//     gbsct or gbwls, then U+E007F;
 //   - one supplementary variation selector directly after an ideograph (an
 //     ideographic variation sequence in Japanese names);
-//   - bidirectional isolates (U+2066-U+2069) that are balanced within their line.
+//   - bidirectional isolates (U+2066-U+2069) that are balanced within their line,
+//     unless options.RefuseIsolates.
 //
 // Embeddings and overrides (U+202A-U+202E) are refused everywhere.
-func ScanHiddenUnicodeReader(source io.Reader, limit int) ([]HiddenUnicodeHit, error) {
+func ScanHiddenUnicodeReader(source io.Reader, limit int, options HiddenUnicodeOptions) ([]HiddenUnicodeHit, error) {
 	reader := bufio.NewReaderSize(source, 64<<10)
 	var hits []HiddenUnicodeHit
 	add := func(class HiddenUnicodeClass, r rune, line, column int) {
@@ -92,7 +107,7 @@ func ScanHiddenUnicodeReader(source io.Reader, limit int) ([]HiddenUnicodeHit, e
 	var previous rune
 	var tagSequence struct {
 		open         bool
-		count        int
+		letters      []byte
 		line, column int
 		first        rune
 	}
@@ -100,7 +115,7 @@ func ScanHiddenUnicodeReader(source io.Reader, limit int) ([]HiddenUnicodeHit, e
 		if tagSequence.open && !terminated {
 			add(HiddenUnicodeTag, tagSequence.first, tagSequence.line, tagSequence.column)
 		}
-		tagSequence.open, tagSequence.count = false, 0
+		tagSequence.open, tagSequence.letters = false, tagSequence.letters[:0]
 	}
 	var isolate struct {
 		depth        int
@@ -136,13 +151,14 @@ func ScanHiddenUnicodeReader(source io.Reader, limit int) ([]HiddenUnicodeHit, e
 		switch {
 		case r >= 0xE0000 && r <= 0xE007F:
 			switch {
-			case r == tagCancel && tagSequence.open && tagSequence.count > 0:
-				closeTags(true)
-			case flagTag(r) && (previous == blackFlag || tagSequence.open) && tagSequence.count < maxFlagTags:
+			case r == tagCancel && tagSequence.open:
+				_, known := subdivisionFlags[string(tagSequence.letters)]
+				closeTags(known)
+			case flagTag(r) && (previous == blackFlag || tagSequence.open) && len(tagSequence.letters) < maxFlagTags:
 				if !tagSequence.open {
 					tagSequence.open, tagSequence.line, tagSequence.column, tagSequence.first = true, line, column-1, previous
 				}
-				tagSequence.count++
+				tagSequence.letters = append(tagSequence.letters, byte(r-0xE0000))
 			default:
 				closeTags(true)
 				add(HiddenUnicodeTag, r, line, column)
@@ -152,6 +168,8 @@ func ScanHiddenUnicodeReader(source io.Reader, limit int) ([]HiddenUnicodeHit, e
 				add(HiddenUnicodeVariationSupplement, r, line, column)
 			}
 		case r >= 0x202A && r <= 0x202E:
+			add(HiddenUnicodeBidi, r, line, column)
+		case r >= 0x2066 && r <= 0x2069 && options.RefuseIsolates:
 			add(HiddenUnicodeBidi, r, line, column)
 		case r >= 0x2066 && r <= 0x2068:
 			if isolate.depth == 0 {

@@ -19,11 +19,13 @@ Changes after `v1.2.4` land here.
   offline before it is parsed or assessed. Installation is refused for Unicode
   that can hide instructions from a reviewer: tag characters, supplementary
   variation selectors and bidirectional embeddings or overrides used outside
-  their legitimate forms, unbalanced bidirectional isolates, and runs of eight
-  or more invisible characters. Subdivision flags, ideographic variation
-  sequences after an ideograph, balanced isolates, emoji joiners and emoji
-  variation selectors stay allowed. Known text and script files are scanned in
-  full whatever their size; opaque binary files are skipped. The refusal names
+  their legitimate forms, unbalanced bidirectional isolates (and any isolate in
+  source code or scripts), and runs of eight or more invisible characters. The
+  England, Scotland and Wales flags, ideographic variation sequences after an
+  ideograph, balanced isolates in prose, emoji joiners and emoji variation
+  selectors stay allowed. Text, script, extensionless and dot files are scanned
+  in full whatever their size; files with another extension are scanned when
+  they are valid UTF-8, so opaque binaries are skipped. The refusal names
   the first findings and has no override. The check does not depend on the
   lintai scanner, the signed index or the network.
 

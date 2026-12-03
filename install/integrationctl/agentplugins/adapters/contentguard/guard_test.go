@@ -123,3 +123,23 @@ func TestCheckScansEverythingExceptPositivelyIdentifiedBinaries(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckRefusesIsolatesOnlyInSourceCodeAndScansDotfiles(t *testing.T) {
+	t.Parallel()
+	prose := t.TempDir()
+	write(t, prose, "docs/ar.md", "مرحبا ⁧مرحبا⁩ text")
+	if err := Check(prose); err != nil {
+		t.Fatalf("balanced isolates in prose were refused: %v", err)
+	}
+	code := t.TempDir()
+	write(t, code, "run.py", "x = 1 # ⁧مرحبا⁩")
+	if !errors.Is(Check(code), ErrHiddenUnicode) {
+		t.Error("balanced isolates in a script were accepted")
+	}
+	dot := t.TempDir()
+	write(t, dot, ".cursorrules", "\xff invalid byte first ‮")
+	write(t, dot, "Makefile", "\xff invalid byte first ‮")
+	if err := Check(dot); !errors.Is(err, ErrHiddenUnicode) || !strings.Contains(err.Error(), ".cursorrules") || !strings.Contains(err.Error(), "Makefile") {
+		t.Fatalf("err = %v, want dotfiles and extensionless files always scanned", err)
+	}
+}
