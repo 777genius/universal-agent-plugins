@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -17,14 +18,29 @@ import (
 )
 
 const (
-	// maxFileBytes bounds one scanned file. Larger files are not text an agent
-	// reads as instructions and would only make the scan expensive.
-	maxFileBytes = 8 << 20
-	// binarySniffBytes is the prefix checked for NUL to skip binary files.
+	// maxOpaqueFileBytes bounds a file that is not known text. Larger opaque
+	// files are binaries; text is always scanned, whatever its size.
+	maxOpaqueFileBytes = 8 << 20
+	// binarySniffBytes is the prefix checked for NUL to skip opaque binaries.
 	binarySniffBytes = 8 << 10
 	// maxReportedHits bounds the findings named in the refusal.
 	maxReportedHits = 5
 )
+
+// textExtensions are files an agent or its tooling reads as text. They are
+// scanned in full even when padded, oversized or containing NUL bytes, so none
+// of those can be used to skip the scan.
+var textExtensions = map[string]struct{}{
+	".md": {}, ".markdown": {}, ".mdx": {}, ".mdc": {}, ".txt": {}, ".rules": {},
+	".json": {}, ".jsonc": {}, ".json5": {}, ".yaml": {}, ".yml": {}, ".toml": {},
+	".xml": {}, ".html": {}, ".htm": {}, ".csv": {}, ".ini": {}, ".cfg": {}, ".conf": {},
+	".prompt": {}, ".instructions": {},
+}
+
+func isKnownText(path string) bool {
+	_, text := textExtensions[strings.ToLower(filepath.Ext(path))]
+	return text
+}
 
 // ErrHiddenUnicode marks a refusal caused by invisible or reordering code
 // points. It is not overridable: a legitimate package has no use for them.
@@ -83,15 +99,30 @@ func scanFile(path string) ([]domain.HiddenUnicodeHit, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !info.Mode().IsRegular() || info.Size() > maxFileBytes {
+	if !info.Mode().IsRegular() {
 		return nil, nil
 	}
-	body, err := os.ReadFile(path)
+	text := isKnownText(path)
+	if !text && info.Size() > maxOpaqueFileBytes {
+		return nil, nil
+	}
+	file, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
-	if bytes.IndexByte(body[:min(len(body), binarySniffBytes)], 0) >= 0 {
-		return nil, nil
+	defer func() { _ = file.Close() }()
+	if !text {
+		prefix := make([]byte, binarySniffBytes)
+		n, err := io.ReadFull(file, prefix)
+		if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+			return nil, err
+		}
+		if bytes.IndexByte(prefix[:n], 0) >= 0 {
+			return nil, nil
+		}
+		if _, err := file.Seek(0, io.SeekStart); err != nil {
+			return nil, err
+		}
 	}
-	return domain.ScanHiddenUnicode(body, maxReportedHits), nil
+	return domain.ScanHiddenUnicodeReader(file, maxReportedHits)
 }

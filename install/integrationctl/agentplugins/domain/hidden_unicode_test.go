@@ -30,3 +30,17 @@ func TestScanHiddenUnicodeHonorsLimitAndSkipsInvalidUTF8(t *testing.T) {
 		t.Fatalf("hits = %+v on clean text", hits)
 	}
 }
+
+func TestScanHiddenUnicodeRefusesRunsOfInvisibleCharactersOnly(t *testing.T) {
+	t.Parallel()
+	zeroWidth := "​‌‍​‌‍​‌"
+	hits := ScanHiddenUnicode([]byte("a "+zeroWidth+" b"), 10)
+	if len(hits) != 1 || hits[0].Class != HiddenUnicodeInvisibleRun || hits[0].Line != 1 || hits[0].Column != 3 {
+		t.Fatalf("hits = %+v, want one invisible run at column 3", hits)
+	}
+	// Emoji sequences, a lone zero-width space and separated characters are text.
+	benign := "\U0001F468‍\U0001F469‍\U0001F467‍\U0001F466 ❤️ x​y​z​ ️"
+	if hits := ScanHiddenUnicode([]byte(benign), 10); len(hits) != 0 {
+		t.Fatalf("benign text refused: %+v", hits)
+	}
+}

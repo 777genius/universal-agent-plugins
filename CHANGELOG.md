@@ -18,10 +18,11 @@ Changes after `v1.2.4` land here.
 - Unreleased: every package snapshot is scanned offline before it is parsed or
   assessed, and installation is refused when a text file contains Unicode tag
   characters, supplementary variation selectors or bidirectional embedding,
-  override and isolate controls. These can hide instructions from a reviewer.
-  The refusal names the first findings. Emoji joiners, emoji variation
-  selectors and directional marks remain allowed. The check does not depend on
-  the lintai scanner, the signed index or the network.
+  override and isolate controls, or a run of eight or more invisible characters.
+  These can hide instructions from a reviewer. Text files are scanned in full
+  whatever their size. The refusal names the first findings. Single emoji
+  joiners, emoji variation selectors and directional marks remain allowed. The
+  check does not depend on the lintai scanner, the signed index or the network.
 
 - Interactive saved installation shows unavailable agents below the choices,
   explains preparation-only Kiro installs, and reports discovery progress.

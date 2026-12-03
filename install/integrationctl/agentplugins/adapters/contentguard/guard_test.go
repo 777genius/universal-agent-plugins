@@ -58,3 +58,23 @@ func TestCheckDoesNotFollowSymbolicLinks(t *testing.T) {
 		t.Fatalf("a linked directory outside the package was scanned: %v", err)
 	}
 }
+
+// A text file cannot dodge the scan by padding past a size cap or by embedding
+// a NUL byte, while an opaque binary stays out of scope.
+func TestCheckScansTextInFullDespitePaddingAndNUL(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	padding := strings.Repeat("x", maxOpaqueFileBytes+1)
+	write(t, root, "docs/padded.md", padding+"‮")
+	write(t, root, "docs/nul.md", "\x00 header‮")
+	err := Check(root)
+	if !errors.Is(err, ErrHiddenUnicode) || !strings.Contains(err.Error(), "docs/padded.md") || !strings.Contains(err.Error(), "docs/nul.md") {
+		t.Fatalf("err = %v, want both padded.md and nul.md refused", err)
+	}
+	opaque := t.TempDir()
+	write(t, opaque, "blob.bin", "\x00‮")
+	write(t, opaque, "big.dat", padding+"‮")
+	if err := Check(opaque); err != nil {
+		t.Fatalf("opaque binary content was scanned: %v", err)
+	}
+}
