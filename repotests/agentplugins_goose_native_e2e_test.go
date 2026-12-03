@@ -244,7 +244,7 @@ func gooseThrowawayKeychain(t *testing.T, home string) {
 		{"create-keychain", "-p", "", keychain}, {"default-keychain", "-d", "user", "-s", keychain},
 		{"list-keychains", "-d", "user", "-s", keychain}, {"set-keychain-settings", keychain}, {"unlock-keychain", "-p", "", keychain},
 	} {
-		cmd := exec.Command("/usr/bin/security", args...)
+		cmd := exec.CommandContext(t.Context(), "/usr/bin/security", args...)
 		cmd.Env = []string{"HOME=" + home, "PATH=/usr/bin:/bin"}
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("throwaway keychain %v: %v\n%s", args, err, out)
