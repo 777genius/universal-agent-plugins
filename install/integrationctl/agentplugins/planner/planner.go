@@ -124,7 +124,7 @@ func (planner Planner) plan(ctx context.Context, request domain.PlanRequest) (do
 	}
 	plan.TargetAnchor, plan.TargetRoot, plan.ActivePath = target.TargetAnchor, target.TargetRoot, target.ActivePath
 	capabilities := definition.ScopedCapabilities(request.Scope)
-	plan.Components = componentDecisions(request.Envelope, capabilities)
+	plan.Components = componentDecisions(request.Envelope, capabilities, definition.Traits)
 	interpreter, _ := clients.As[clients.ExtensionInterpreter](planner.Registry, plan.ClientID)
 	interpretExtensionDecisions(request.Envelope, plan.Components, interpreter)
 	commandsWithheld := applyCommandDecisions(&plan, request.Envelope, definition)
@@ -476,13 +476,13 @@ func (planner Planner) clientTargetRoot(client domain.DetectedClient, mode domai
 	return shared.ManagedTargetRoot(client, mode, planner.ManagedRoot)
 }
 
-func componentDecisions(envelope domain.PackageEnvelope, capabilities domain.ClientCapabilities) []domain.ComponentDecision {
+func componentDecisions(envelope domain.PackageEnvelope, capabilities domain.ClientCapabilities, traits domain.ClientTraits) []domain.ComponentDecision {
 	decisions := make([]domain.ComponentDecision, 0, len(envelope.Skills)+len(envelope.MCP.Servers)+len(envelope.App.Bindings)+len(envelope.Manifest.Extensions))
 	for _, name := range sortedKeys(envelope.Skills) {
 		decisions = append(decisions, decision(domain.ComponentSkill, name, capabilities.SkillSupport))
 	}
 	for _, name := range sortedKeys(envelope.MCP.Servers) {
-		decisions = append(decisions, mcpDecision(envelope, capabilities, name))
+		decisions = append(decisions, mcpDecision(envelope, capabilities, traits, name))
 	}
 	for _, name := range sortedKeys(envelope.App.Bindings) {
 		decisions = append(decisions, decision(domain.ComponentApp, name, capabilities.AppSupport))
@@ -493,7 +493,7 @@ func componentDecisions(envelope domain.PackageEnvelope, capabilities domain.Cli
 	return decisions
 }
 
-func mcpDecision(envelope domain.PackageEnvelope, capabilities domain.ClientCapabilities, name string) domain.ComponentDecision {
+func mcpDecision(envelope domain.PackageEnvelope, capabilities domain.ClientCapabilities, traits domain.ClientTraits, name string) domain.ComponentDecision {
 	server := envelope.MCP.Servers[name]
 	support, ok := capabilities.MCPTransports[server.Type]
 	if !ok {
@@ -510,6 +510,11 @@ func mcpDecision(envelope domain.PackageEnvelope, capabilities domain.ClientCapa
 	value := decision(domain.ComponentMCPServer, name, support)
 	if reason := unsupportedTransportReason(capabilities, server.Type, support); reason != "" {
 		value.Reason = reason
+	}
+	// The entry is written verbatim, a bound one included, so a ${NAME}
+	// reference the client does not expand would reach it as literal text.
+	if value.Support != domain.SupportUnsupported && !traits.ExpandsMCPEnvReferences && domain.HasMCPEnvReference(server.Decoded) {
+		value.Support, value.Reason = domain.SupportUnsupported, envInterpolationNotSupported
 	}
 	return value
 }

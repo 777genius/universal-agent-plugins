@@ -74,6 +74,14 @@ type ClientTraits struct {
 	// discovers them there by convention (Qoder plugin layout) instead of
 	// through the portable hooks contract other clients cannot consume.
 	DiscoversNativeHooks bool
+	// ExpandsMCPEnvReferences means the client itself expands the ${NAME}
+	// references HasMCPEnvReference finds, so an MCP server that carries one
+	// can be written verbatim. The planner does not deliver such a server to
+	// any other client, where the reference would stay literal text (an API key
+	// that reads "${API_KEY}"); it never rewrites the value into another
+	// syntax. The zero value is the conservative answer for a client whose
+	// behavior is unknown. Backend siblings install one package and must agree.
+	ExpandsMCPEnvReferences bool
 }
 
 // ClientTraitsFor returns the declared traits for a known client. Unknown ids
