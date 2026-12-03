@@ -20,31 +20,9 @@ func (loader Loader) loadMCP(filename, pluginSchema string) (domain.MCPComponent
 	if err != nil {
 		return domain.MCPComponent{Present: true, Raw: append(json.RawMessage(nil), body...), Servers: map[string]domain.MCPServer{}, InvalidServer: map[string]domain.Diagnostic{}}, []domain.Diagnostic{mcpDiagnostic("mcp_read_failed", "read root mcp.json", err)}
 	}
-	component, diagnostics := (conformance.InstallerDecoder{Registry: loader.Registry}).MCP(body, pluginSchema, func(config map[string]any) (*domain.StdioRequirement, error) {
+	return rejectUnusableServerNames((conformance.InstallerDecoder{Registry: loader.Registry}).MCP(body, pluginSchema, func(config map[string]any) (*domain.StdioRequirement, error) {
 		return validateStdioServer(filepath.Dir(filename), config)
-	})
-	return rejectUnusableServerNames(component, diagnostics)
-}
-
-// rejectUnusableServerNames moves servers whose name cannot safely become a key
-// in a native client config to the invalid set. The Agent Plugins standard
-// accepts any name, so this is the installer's own admission rule, applied after
-// decoding and shared by every MCP source.
-func rejectUnusableServerNames(component domain.MCPComponent, diagnostics []domain.Diagnostic) (domain.MCPComponent, []domain.Diagnostic) {
-	names := make([]string, 0, len(component.Servers))
-	for name := range component.Servers {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		if err := domain.ValidateMCPServerName(name); err != nil {
-			diagnostic := invalidOfficialMCP(name, err.Error())
-			delete(component.Servers, name)
-			component.InvalidServer[name] = diagnostic
-			diagnostics = append(diagnostics, diagnostic)
-		}
-	}
-	return component, diagnostics
+	}))
 }
 
 func validateStdioServer(root string, config map[string]any) (*domain.StdioRequirement, error) {
