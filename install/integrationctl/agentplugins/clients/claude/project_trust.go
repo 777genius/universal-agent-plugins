@@ -93,7 +93,7 @@ func renderClaudeProjectTrust(body []byte, project string) ([]byte, error) {
 		return nil, err
 	}
 	doc["projects"] = raw
-	next, err := json.MarshalIndent(doc, "", "  ")
+	next, err := shared.MarshalIndentJSON(doc)
 	if err != nil {
 		return nil, err
 	}

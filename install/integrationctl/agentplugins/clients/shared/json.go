@@ -1,6 +1,7 @@
 package shared
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -196,4 +197,21 @@ func WriteJSON(path string, value any) error {
 	}
 	body = append(body, '\n')
 	return atomicfile.Write(path, body, 0o644)
+}
+
+// MarshalIndentJSON indents like json.MarshalIndent with two spaces but does not
+// escape <, > and & as <, > and &. Client settings files are
+// edited by their owners, and `a && b` in a hook command must not turn into an
+// unreadable escape (or a noisy diff) merely because the installer touched
+// another key of the same file.
+func MarshalIndentJSON(value any) ([]byte, error) {
+	var buffer bytes.Buffer
+	encoder := json.NewEncoder(&buffer)
+	encoder.SetEscapeHTML(false)
+	encoder.SetIndent("", "  ")
+	if err := encoder.Encode(value); err != nil {
+		return nil, err
+	}
+	// Encode appends a newline; callers add their own terminator.
+	return bytes.TrimSuffix(buffer.Bytes(), []byte("\n")), nil
 }

@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/contentguard"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/packagedigest"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
@@ -46,6 +47,11 @@ func (app App) loadSnapshotMode(ctx context.Context, snapshot domain.PackageSnap
 			err = errors.Join(err, fmt.Errorf("%w: %w", errDependencySnapshotCleanup, cleanupErr))
 		}
 		return loadedPackage{}, err
+	}
+	// Hidden-instruction content is refused before the package is parsed, for
+	// every source and independently of the security assessment path.
+	if err := contentguard.Check(snapshot.Root); err != nil {
+		return fail(err)
 	}
 	load := app.loadAcquiredSnapshot
 	if standardOnly {
