@@ -53,24 +53,14 @@ func newCommandView(pluginName string, commands map[string]domain.Command) (*com
 // cacheKey binds a cached verdict to the rendered view as well as to the
 // package and scanner, so new rendering rules are never answered from cache.
 func (view *commandView) cacheKey(base string) string {
-	digest := sha256.Sum256([]byte(base + "\x00" + view.digest))
-	return hex.EncodeToString(digest[:])
+	return viewCacheKey(base, view.digest)
 }
 
 // materialize copies the snapshot into a private directory and adds the
 // rendered skills. A skills entry that is not a real directory is left out,
 // as delivery removes it too. The caller removes the returned directory.
 func (view *commandView) materialize(snapshotRoot string) (string, string, error) {
-	scratch, err := os.MkdirTemp("", "agentplugins-command-view-*")
-	if err != nil {
-		return "", "", fmt.Errorf("create command scan view: %w", err)
-	}
-	root := filepath.Join(scratch, "package")
-	if err := view.write(snapshotRoot, root); err != nil {
-		_ = os.RemoveAll(scratch)
-		return "", "", fmt.Errorf("create command scan view: %w", err)
-	}
-	return scratch, root, nil
+	return materializeView(snapshotRoot, "agentplugins-command-view-*", "command scan view", view.write)
 }
 
 func (view *commandView) write(snapshotRoot, root string) error {
