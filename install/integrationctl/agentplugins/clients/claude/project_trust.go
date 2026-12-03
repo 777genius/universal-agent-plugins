@@ -83,12 +83,12 @@ func renderClaudeProjectTrust(body []byte, project string) ([]byte, error) {
 		}
 	}
 	entry["hasTrustDialogAccepted"] = json.RawMessage("true")
-	raw, err := json.Marshal(entry)
+	raw, err := shared.MarshalJSONUnescaped(entry)
 	if err != nil {
 		return nil, err
 	}
 	projects[project] = raw
-	raw, err = json.Marshal(projects)
+	raw, err = shared.MarshalJSONUnescaped(projects)
 	if err != nil {
 		return nil, err
 	}

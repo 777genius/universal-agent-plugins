@@ -1,6 +1,9 @@
 package domain
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestScanHiddenUnicodeRefusesInvisiblePayloadCarriersOnly(t *testing.T) {
 	t.Parallel()
@@ -42,5 +45,36 @@ func TestScanHiddenUnicodeRefusesRunsOfInvisibleCharactersOnly(t *testing.T) {
 	benign := "\U0001F468‍\U0001F469‍\U0001F467‍\U0001F466 ❤️ x​y​z​ ️"
 	if hits := ScanHiddenUnicode([]byte(benign), 10); len(hits) != 0 {
 		t.Fatalf("benign text refused: %+v", hits)
+	}
+}
+
+func TestScanHiddenUnicodeAcceptsLegitimateTagBidiAndIdeographicUses(t *testing.T) {
+	t.Parallel()
+	england := "\U0001F3F4\U000E0067\U000E0062\U000E0065\U000E006E\U000E0067\U000E007F"
+	ivs := "葛\U000E0100"
+	isolates := "⁧مرحبا⁩ text ⁨x⁩"
+	for name, text := range map[string]string{"england flag": "hi " + england + "!", "ivs": ivs, "balanced isolates": isolates} {
+		if hits := ScanHiddenUnicode([]byte(text), 10); len(hits) != 0 {
+			t.Errorf("%s refused: %+v", name, hits)
+		}
+	}
+}
+
+func TestScanHiddenUnicodeStillRefusesAbusesOfThoseSameCharacters(t *testing.T) {
+	t.Parallel()
+	for name, text := range map[string]string{
+		"tag text without a flag":       "x\U000E0069\U000E0067\U000E006E\U000E006F\U000E0072\U000E0065",
+		"flag tags without the cancel":  "\U0001F3F4\U000E0067\U000E0062 and more",
+		"uppercase tag after the flag":  "\U0001F3F4\U000E0047\U000E007F",
+		"too many flag tags":            "\U0001F3F4" + strings.Repeat("\U000E0061", 9) + "\U000E007F",
+		"variation selector after text": "abc\U000E0100",
+		"unbalanced isolate":            "start ⁦ hidden\nnext line",
+		"stray isolate close":           "a ⁩ b",
+		"override":                      "a ‮ b",
+		"isolate nested too deep":       "⁦⁦⁦⁦x⁩⁩⁩⁩",
+	} {
+		if hits := ScanHiddenUnicode([]byte(text), 10); len(hits) == 0 {
+			t.Errorf("%s accepted", name)
+		}
 	}
 }

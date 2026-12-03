@@ -199,8 +199,22 @@ func WriteJSON(path string, value any) error {
 	return atomicfile.Write(path, body, 0o644)
 }
 
+// MarshalJSONUnescaped is json.Marshal without escaping <, > and & as \u003c,
+// \u003e and \u0026. Use it for every nested value of a document that will be
+// written back with MarshalIndentJSON: a json.RawMessage keeps whatever escaping
+// it was marshaled with.
+func MarshalJSONUnescaped(value any) ([]byte, error) {
+	var buffer bytes.Buffer
+	encoder := json.NewEncoder(&buffer)
+	encoder.SetEscapeHTML(false)
+	if err := encoder.Encode(value); err != nil {
+		return nil, err
+	}
+	return bytes.TrimSuffix(buffer.Bytes(), []byte("\n")), nil
+}
+
 // MarshalIndentJSON indents like json.MarshalIndent with two spaces but does not
-// escape <, > and & as <, > and &. Client settings files are
+// escape <, > and & as \u003c, \u003e and \u0026. Client settings files are
 // edited by their owners, and `a && b` in a hook command must not turn into an
 // unreadable escape (or a noisy diff) merely because the installer touched
 // another key of the same file.

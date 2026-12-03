@@ -100,6 +100,19 @@ func TestCheckScansEverythingExceptPositivelyIdentifiedBinaries(t *testing.T) {
 	if err := Check(binaries); err != nil {
 		t.Fatalf("a file whose extension and magic both say binary was scanned: %v", err)
 	}
+	// Opaque media and native add-ons are not valid UTF-8 and must not be
+	// refused for code points that occur in their bytes by chance.
+	opaque := t.TempDir()
+	write(t, opaque, "assets/demo.mp4", "\x00\x00\x00\x18ftypmp42\xff\xd8\u202e\U000E0049")
+	write(t, opaque, "build/addon.node", "\xcf\xfa\xed\xfe\x07\x00\u202e")
+	if err := Check(opaque); err != nil {
+		t.Fatalf("opaque non-text content was refused: %v", err)
+	}
+	invalidText := t.TempDir()
+	write(t, invalidText, "notes.md", "\xff broken byte then \u202e")
+	if !errors.Is(Check(invalidText), ErrHiddenUnicode) {
+		t.Error("a known text file with an invalid byte hid its payload")
+	}
 	// A lone extension or a lone printable prefix must not hide text.
 	disguised := map[string]string{"notes.md": "BZh\u202e", "x.png": "plain text\u202e", "README": "MZ\u202e", "a.txt": "%PDF-1.4\u202e"}
 	for name, body := range disguised {

@@ -9,7 +9,9 @@ import (
 	"testing"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/contentguard"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/environmentstore"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 )
 
 // A package carrying an invisible instruction must be refused before it is
@@ -40,5 +42,25 @@ func TestSnapshotLoadRefusesHiddenUnicodeBeforeAssessment(t *testing.T) {
 	}
 	if len(evaluator.inputs) != 0 {
 		t.Fatalf("security evaluator ran %d times for a refused package", len(evaluator.inputs))
+	}
+}
+
+// A snapshot already in the dependency store (written before the guard existed)
+// is checked on a cache hit too, not only when freshly acquired.
+func TestStoredDependencyLoadRefusesHiddenUnicode(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "plugin.json"), []byte(`{"$schema":"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json","name":"demo"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "skills", "demo"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "skills", "demo", "SKILL.md"), []byte("---\nname: demo\ndescription: d\n---\nbody‮\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := loadStoredDependency(context.Background(), formatSelectionApp(t), environmentstore.Package{Root: root}, environment.LockedPackage{}, nil)
+	if !errors.Is(err, contentguard.ErrHiddenUnicode) {
+		t.Fatalf("err = %v, want a hidden Unicode refusal on a stored snapshot", err)
 	}
 }

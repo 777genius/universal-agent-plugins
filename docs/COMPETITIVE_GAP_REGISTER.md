@@ -9,7 +9,7 @@ commit that introduced the file. Nothing here is a release claim.
 
 | Gap | Source of the idea | Change |
 | --- | --- | --- |
-| Hidden-instruction Unicode in package content was not checked by UAP itself (the pinned lintai 0.1.3 reported nothing for tag characters, bidi controls or variation selectors) | APM content scan | `adapters/contentguard`, wired in `loadSnapshotMode`; offline, all sources |
+| Hidden-instruction Unicode in package content was not checked by UAP itself (the pinned lintai 0.1.3 reported nothing for tag characters, bidi controls or variation selectors) | APM content scan | `adapters/contentguard`, wired in `loadSnapshotMode` and in the stored-snapshot loader; offline, all sources. Text and script files are scanned in full, opaque binaries are skipped, legitimate flag, ideographic and balanced-isolate uses are accepted |
 | A FIFO at a client config path hung the installer while holding the path lock; `flock` waited forever | ToolHive atomic-write and lock notes; APM FIFO fix | `O_NONBLOCK` open, bounded lock polling, errors that name the file |
 | Conflicted or newer `uap.lock` produced a raw JSON error | APM lockfile versioning | Named merge-marker line and version hint; file never rewritten |
 | MCP server name was only checked for emptiness before becoming a config key | ToolHive name validation | `domain.ValidateMCPServerName`, applied by the loader |

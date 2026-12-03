@@ -50,21 +50,20 @@ type HiddenUnicodeHit struct {
 	Column int
 }
 
-// ClassifyHiddenUnicode reports the class of a code point refused on its own.
-// Zero-width joiners, emoji variation selectors and directional marks are
-// deliberately not refused singly: they occur in ordinary emoji and
-// right-to-left text. See HiddenUnicodeInvisibleRun for runs of them.
-func ClassifyHiddenUnicode(r rune) (HiddenUnicodeClass, bool) {
-	switch {
-	case r >= 0xE0000 && r <= 0xE007F:
-		return HiddenUnicodeTag, true
-	case r >= 0xE0100 && r <= 0xE01EF:
-		return HiddenUnicodeVariationSupplement, true
-	case r >= 0x202A && r <= 0x202E, r >= 0x2066 && r <= 0x2069:
-		return HiddenUnicodeBidi, true
-	}
-	return "", false
+func isIdeograph(r rune) bool {
+	return r >= 0x3400 && r <= 0x4DBF || r >= 0x4E00 && r <= 0x9FFF || r >= 0xF900 && r <= 0xFAFF || r >= 0x20000 && r <= 0x3FFFF
 }
+
+// flagTag reports whether r is a tag character that may spell a subdivision
+// flag such as England: lower-case ASCII letters and digits only.
+func flagTag(r rune) bool { return r >= 0xE0061 && r <= 0xE007A || r >= 0xE0030 && r <= 0xE0039 }
+
+const (
+	tagCancel       = 0xE007F
+	blackFlag       = 0x1F3F4
+	maxFlagTags     = 8
+	maxIsolateDepth = 3
+)
 
 // ScanHiddenUnicode returns up to limit refused code points or runs in body, in
 // order. Invalid UTF-8 bytes are skipped rather than reported.
@@ -74,10 +73,46 @@ func ScanHiddenUnicode(body []byte, limit int) []HiddenUnicodeHit {
 }
 
 // ScanHiddenUnicodeReader is ScanHiddenUnicode over a stream of any length.
+//
+// Three legitimate uses are accepted, each only in its own context:
+//   - a tag sequence that is a subdivision flag: U+1F3F4, one to eight lower-case
+//     letter or digit tags, then U+E007F;
+//   - one supplementary variation selector directly after an ideograph (an
+//     ideographic variation sequence in Japanese names);
+//   - bidirectional isolates (U+2066-U+2069) that are balanced within their line.
+//
+// Embeddings and overrides (U+202A-U+202E) are refused everywhere.
 func ScanHiddenUnicodeReader(source io.Reader, limit int) ([]HiddenUnicodeHit, error) {
 	reader := bufio.NewReaderSize(source, 64<<10)
 	var hits []HiddenUnicodeHit
+	add := func(class HiddenUnicodeClass, r rune, line, column int) {
+		hits = append(hits, HiddenUnicodeHit{Class: class, Rune: r, Line: line, Column: column})
+	}
 	line, column := 1, 1
+	var previous rune
+	var tagSequence struct {
+		open         bool
+		count        int
+		line, column int
+		first        rune
+	}
+	closeTags := func(terminated bool) {
+		if tagSequence.open && !terminated {
+			add(HiddenUnicodeTag, tagSequence.first, tagSequence.line, tagSequence.column)
+		}
+		tagSequence.open, tagSequence.count = false, 0
+	}
+	var isolate struct {
+		depth        int
+		line, column int
+		first        rune
+	}
+	closeIsolates := func() {
+		if isolate.depth > 0 {
+			add(HiddenUnicodeBidi, isolate.first, isolate.line, isolate.column)
+		}
+		isolate.depth = 0
+	}
 	runLength, runLine, runColumn := 0, 0, 0
 	var runRune rune
 	for len(hits) < limit {
@@ -90,12 +125,49 @@ func ScanHiddenUnicodeReader(source io.Reader, limit int) ([]HiddenUnicodeHit, e
 		}
 		if r == 0xFFFD && size == 1 {
 			// Invalid UTF-8 carries no code point.
-			runLength = 0
+			closeTags(false)
+			runLength, previous = 0, 0
 			column++
 			continue
 		}
-		if class, refused := ClassifyHiddenUnicode(r); refused {
-			hits = append(hits, HiddenUnicodeHit{Class: class, Rune: r, Line: line, Column: column})
+		if tagSequence.open && !(r >= 0xE0000 && r <= 0xE007F) {
+			closeTags(false)
+		}
+		switch {
+		case r >= 0xE0000 && r <= 0xE007F:
+			switch {
+			case r == tagCancel && tagSequence.open && tagSequence.count > 0:
+				closeTags(true)
+			case flagTag(r) && (previous == blackFlag || tagSequence.open) && tagSequence.count < maxFlagTags:
+				if !tagSequence.open {
+					tagSequence.open, tagSequence.line, tagSequence.column, tagSequence.first = true, line, column-1, previous
+				}
+				tagSequence.count++
+			default:
+				closeTags(true)
+				add(HiddenUnicodeTag, r, line, column)
+			}
+		case r >= 0xE0100 && r <= 0xE01EF:
+			if !isIdeograph(previous) {
+				add(HiddenUnicodeVariationSupplement, r, line, column)
+			}
+		case r >= 0x202A && r <= 0x202E:
+			add(HiddenUnicodeBidi, r, line, column)
+		case r >= 0x2066 && r <= 0x2068:
+			if isolate.depth == 0 {
+				isolate.line, isolate.column, isolate.first = line, column, r
+			}
+			isolate.depth++
+			if isolate.depth > maxIsolateDepth {
+				add(HiddenUnicodeBidi, r, line, column)
+				isolate.depth = maxIsolateDepth
+			}
+		case r == 0x2069:
+			if isolate.depth == 0 {
+				add(HiddenUnicodeBidi, r, line, column)
+			} else {
+				isolate.depth--
+			}
 		}
 		if isInvisibleFormat(r) {
 			if runLength == 0 {
@@ -103,16 +175,22 @@ func ScanHiddenUnicodeReader(source io.Reader, limit int) ([]HiddenUnicodeHit, e
 			}
 			runLength++
 			if runLength == MinInvisibleRun {
-				hits = append(hits, HiddenUnicodeHit{Class: HiddenUnicodeInvisibleRun, Rune: runRune, Line: runLine, Column: runColumn})
+				add(HiddenUnicodeInvisibleRun, runRune, runLine, runColumn)
 			}
 		} else {
 			runLength = 0
 		}
+		previous = r
 		if r == '\n' {
+			closeIsolates()
 			line, column = line+1, 1
 			continue
 		}
 		column++
+	}
+	if len(hits) < limit {
+		closeTags(false)
+		closeIsolates()
 	}
 	return hits, nil
 }

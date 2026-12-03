@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 
 	"golang.org/x/text/encoding/unicode"
 	"golang.org/x/text/transform"
@@ -24,26 +25,36 @@ import (
 // maxReportedHits bounds the findings named in the refusal.
 const maxReportedHits = 5
 
-// binaryFormats lists, per extension, the magic numbers of formats that are
-// not text. A file is skipped only when its extension AND its first bytes both
-// say binary, so a text payload cannot hide behind a lone file name or a lone
-// printable prefix such as "BZh". Everything else is scanned in full, whatever
-// its size, name or NUL content. Files that carry real binary data but are not
-// listed are scanned too; the scanner ignores invalid UTF-8, so this costs time,
-// not correctness.
-var binaryFormats = map[string][][]byte{
-	".png": {[]byte("\x89PNG")}, ".jpg": {[]byte("\xff\xd8\xff")}, ".jpeg": {[]byte("\xff\xd8\xff")},
-	".gif": {[]byte("GIF8")}, ".webp": {[]byte("RIFF")}, ".wav": {[]byte("RIFF")}, ".ico": {[]byte("\x00\x00\x01\x00")},
-	".pdf": {[]byte("%PDF")}, ".zip": {[]byte("PK\x03\x04")}, ".jar": {[]byte("PK\x03\x04")},
-	".gz": {[]byte("\x1f\x8b")}, ".tgz": {[]byte("\x1f\x8b")}, ".bz2": {[]byte("BZh")}, ".xz": {[]byte("\xfd7zXZ")},
-	".zst": {[]byte("(\xb5/\xfd")}, ".7z": {[]byte("7z\xbc\xaf")}, ".wasm": {[]byte("\x00asm")},
-	".so": {[]byte("\x7fELF")}, ".dylib": {[]byte("\xcf\xfa\xed\xfe"), []byte("\xca\xfe\xba\xbe")},
-	".dll": {[]byte("MZ")}, ".exe": {[]byte("MZ")}, ".woff": {[]byte("wOFF")}, ".woff2": {[]byte("wOF2")},
-	".ttf": {[]byte("\x00\x01\x00\x00")}, ".otf": {[]byte("OTTO")}, ".ogg": {[]byte("OggS")},
-	".sqlite": {[]byte("SQLite format 3\x00")}, ".db": {[]byte("SQLite format 3\x00")},
+// textExtensions are files an agent or its tooling reads as text or runs as a
+// script. They are scanned in full whatever their size, NUL content or magic
+// number, so none of those can be used to skip the scan.
+var textExtensions = map[string]struct{}{
+	".md": {}, ".markdown": {}, ".mdx": {}, ".mdc": {}, ".txt": {}, ".rst": {}, ".rules": {}, ".prompt": {}, ".instructions": {},
+	".json": {}, ".jsonc": {}, ".json5": {}, ".yaml": {}, ".yml": {}, ".toml": {}, ".xml": {}, ".html": {}, ".htm": {},
+	".csv": {}, ".ini": {}, ".cfg": {}, ".conf": {}, ".env": {},
+	".sh": {}, ".bash": {}, ".zsh": {}, ".fish": {}, ".ps1": {}, ".psm1": {}, ".bat": {}, ".cmd": {},
+	".py": {}, ".js": {}, ".mjs": {}, ".cjs": {}, ".ts": {}, ".tsx": {}, ".jsx": {}, ".rb": {}, ".go": {}, ".rs": {}, ".lua": {}, ".pl": {}, ".php": {},
 }
 
-func isBinary(path string, prefix []byte) bool {
+// binaryFormats lists, per extension, the magic numbers of well-known binary
+// formats. A file with an extension that is not known text is scanned only when
+// it is not one of these AND is valid UTF-8 (or announces UTF-16): real binary
+// data is almost never valid UTF-8, and scanning it would reject packages for
+// code points that occur in compressed bytes by chance (about one in two
+// million positions).
+var binaryFormats = map[string][][]byte{
+	".png": {[]byte("\x89PNG")}, ".jpg": {[]byte("\xff\xd8\xff")}, ".jpeg": {[]byte("\xff\xd8\xff")},
+	".gif": {[]byte("GIF8")}, ".webp": {[]byte("RIFF")}, ".wav": {[]byte("RIFF")}, ".pdf": {[]byte("%PDF")},
+	".zip": {[]byte("PK\x03\x04")}, ".jar": {[]byte("PK\x03\x04")}, ".gz": {[]byte("\x1f\x8b")}, ".tgz": {[]byte("\x1f\x8b")},
+	".wasm": {[]byte("\x00asm")}, ".so": {[]byte("\x7fELF")},
+}
+
+func isKnownText(path string) bool {
+	_, text := textExtensions[strings.ToLower(filepath.Ext(path))]
+	return text
+}
+
+func isKnownBinary(path string, prefix []byte) bool {
 	for _, magic := range binaryFormats[strings.ToLower(filepath.Ext(path))] {
 		if bytes.HasPrefix(prefix, magic) {
 			return true
@@ -123,17 +134,24 @@ func scanFile(path string) ([]domain.HiddenUnicodeHit, error) {
 		return nil, err
 	}
 	prefix = prefix[:n]
-	if isBinary(path, prefix) {
-		return nil, nil
+	utf16 := hasUTF16BOM(prefix)
+	if !isKnownText(path) && !utf16 {
+		if isKnownBinary(path, prefix) {
+			return nil, nil
+		}
+		valid, err := validUTF8(file)
+		if err != nil || !valid {
+			return nil, err
+		}
 	}
-	// Every file is read as UTF-8, where invalid bytes carry no code point. A file
-	// that announces UTF-16 (for example a Windows PowerShell script) is read a
-	// second time as UTF-16, because a consumer may pick either encoding.
+	// Every scanned file is read as UTF-8, where invalid bytes carry no code
+	// point. A file that announces UTF-16 (for example a Windows PowerShell
+	// script) is read a second time as UTF-16, because a consumer may pick either.
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
 		return nil, err
 	}
 	hits, err := domain.ScanHiddenUnicodeReader(bufio.NewReaderSize(file, 64<<10), maxReportedHits)
-	if err != nil || len(hits) > 0 || !hasUTF16BOM(prefix) {
+	if err != nil || len(hits) > 0 || !utf16 {
 		return hits, err
 	}
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
@@ -141,6 +159,27 @@ func scanFile(path string) ([]domain.HiddenUnicodeHit, error) {
 	}
 	decoded := transform.NewReader(bufio.NewReaderSize(file, 64<<10), unicode.BOMOverride(unicode.UTF8.NewDecoder()))
 	return domain.ScanHiddenUnicodeReader(decoded, maxReportedHits)
+}
+
+// validUTF8 reports whether the rest of file is entirely valid UTF-8, stopping at
+// the first invalid byte.
+func validUTF8(file *os.File) (bool, error) {
+	if _, err := file.Seek(0, io.SeekStart); err != nil {
+		return false, err
+	}
+	reader := bufio.NewReaderSize(file, 64<<10)
+	for {
+		r, size, err := reader.ReadRune()
+		if errors.Is(err, io.EOF) {
+			return true, nil
+		}
+		if err != nil {
+			return false, err
+		}
+		if r == utf8.RuneError && size == 1 {
+			return false, nil
+		}
+	}
 }
 
 func hasUTF16BOM(prefix []byte) bool {
