@@ -140,7 +140,7 @@ type hiddenUnicodeScanner struct {
 // by tag letters, waiting for the cancel tag that completes it.
 type tagSequence struct {
 	open         bool
-	letters      []byte
+	letters      []rune
 	line, column int
 	first        rune
 }
@@ -228,7 +228,7 @@ func (s *hiddenUnicodeScanner) tagRune(r rune) {
 		if !s.tags.open {
 			s.tags.open, s.tags.line, s.tags.column, s.tags.first = true, s.line, s.column-1, s.previous
 		}
-		s.tags.letters = append(s.tags.letters, byte(r-0xE0000))
+		s.tags.letters = append(s.tags.letters, r-0xE0000)
 	default:
 		s.closeTags(true)
 		s.addHere(HiddenUnicodeTag, r)
