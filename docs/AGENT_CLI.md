@@ -148,6 +148,9 @@ parent directories. Machine output explains the effective selection as
 
 - `--yes` is **not** authorization to add `--accept-security-risk` or
   `--purge-data`. These have distinct risk and ownership boundaries.
+- `--yes` does not discard hand edits. `install` refuses edited managed files
+  with `MANAGED_FILES_EDITED` and a `repair_edited_files` next action for the
+  `user`; run that repair only when the user chose to lose the edits.
 - Do not invoke `--activation-complete` or `--auth-complete` to make a
   status green unless the corresponding **external** phase has genuinely
   occurred and the specific adapter supports attestation.
