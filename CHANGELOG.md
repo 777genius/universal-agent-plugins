@@ -15,6 +15,22 @@ Changes after `v1.2.4` land here.
 
 ### Added
 
+- Client detection now reads, without changing them, the machine-wide
+  administrator policy files that Claude Code, Codex, Gemini CLI, Qwen Code,
+  GitHub Copilot CLI, OpenCode, Kiro and Grok Build document. A new
+  installation no longer writes a component the client would silently ignore:
+  the plan marks it unsupported with the reason
+  `managed_policy_blocks_component`, names the policy file, and refuses a
+  package left with nothing to deliver. Examples: Claude Code
+  `managed-mcp.json` withholds MCP servers, a Gemini CLI or Qwen Code system
+  `mcp.allowed` list withholds servers it does not name, Codex
+  `requirements.toml` with an empty `mcp_servers` table or
+  `features.plugins = false` withholds MCP servers or user plugins. A policy
+  file that cannot be read or parsed, or whose rules match by patterns,
+  commands or URLs, is reported as `managed_policy_not_evaluated` and never
+  blocks anything. Updates and repairs of an existing installation only warn,
+  and `agentplugins doctor` lists every policy found. macOS MDM profiles, the
+  Windows registry and server-managed settings are not read.
 - A dependency conflict names the path from `uap.toml` to each side, for
   example `uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> shared commit b2535d4...;
   uap.toml -> app@1.0.0 -> pkg-b@2.0.0 -> shared commit b3383f6...`, instead of

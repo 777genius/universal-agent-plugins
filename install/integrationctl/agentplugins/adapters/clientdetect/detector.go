@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/managedpolicy"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
@@ -41,6 +42,10 @@ type Detector struct {
 	// to "every client": that would link every adapter into any binary that
 	// merely detects clients.
 	Registry *clients.Registry
+	// ManagedPolicy reads the administrator policy files a detected client
+	// documents. Nil leaves policy unobserved, which keeps hand-built
+	// detectors in tests away from the real system locations.
+	ManagedPolicy clients.ManagedPolicyReader
 }
 
 // NewOS builds the detector for the machine it runs on. The registry stays
@@ -69,6 +74,7 @@ func NewOS(homeDir string) Detector {
 			userApplications,
 			"/usr/local/share/applications", "/usr/share/applications",
 		),
+		ManagedPolicy:               managedpolicy.Reader{},
 		LookPath:                    exec.LookPath,
 		Lstat:                       os.Lstat,
 		ReadDir:                     os.ReadDir,
@@ -176,6 +182,9 @@ func (detector Detector) detectClient(ctx context.Context, host clients.Host, ad
 	if client.Status != domain.DetectionDetected {
 		client.NotDetectedHint = detection.NotDetectedHint
 	}
+	if source, ok := clients.As[clients.ManagedPolicySource](detector.Registry, adapter.ID()); ok && detector.ManagedPolicy != nil && client.Status == domain.DetectionDetected {
+		client.ManagedPolicy = detector.ManagedPolicy.ReadManagedPolicy(source.ManagedPolicyDocuments(host))
+	}
 	if probeVersion && client.Status == domain.DetectionDetected && client.ExecutablePath != "" && (detector.ProbeVersion != nil || detector.ProbeVersionWithEnvironment != nil) {
 		timeout := detector.VersionTimeout
 		if timeout <= 0 {
@@ -244,7 +253,7 @@ func environmentSnapshot() map[string]string {
 		"XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME",
 		"CODEX_HOME", "CLAUDE_CONFIG_DIR", "GEMINI_CLI_HOME", "QODER_CONFIG_DIR", "CLINE_DATA_DIR", "CLINE_MCP_SETTINGS_PATH", "PI_CODING_AGENT_DIR",
 		"HERMES_HOME", "HERMES_DATA_DIR_SUFFIX", "COPILOT_HOME",
-		"QWEN_HOME",
+		"QWEN_HOME", "ProgramData", "GEMINI_CLI_SYSTEM_SETTINGS_PATH", "QWEN_CODE_SYSTEM_SETTINGS_PATH",
 		"HERMES_HOME", "HERMES_DATA_DIR_SUFFIX", "COPILOT_HOME", "GOOSE_PATH_ROOT",
 	} {
 		if value, ok := os.LookupEnv(name); ok {
