@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Live, non-mocked UAP install/remove evidence. Runs only on disposable profiles."""
+"""Live UAP install/remove evidence on disposable profiles.
+
+macOS operator audits require Python 3.13+ for unreaped os.waitid/WNOWAIT
+custody; this harness requirement does not change client CLI/runtime support.
+"""
 import argparse
 import base64
 from contextlib import ExitStack

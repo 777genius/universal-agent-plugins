@@ -357,7 +357,19 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.0.0
         with:
-          python-version: '3.12'
+          python-version: ${{ runner.os == 'macOS' && '3.13' || '3.12' }}
+      - name: Verify macOS held-leader audit capabilities
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          required = ("waitid", "WNOWAIT", "P_PID", "WEXITED", "WNOHANG", "getsid", "getpgid", "killpg")
+          missing = [name for name in required if not hasattr(os, name)]
+          if sys.platform != "darwin" or sys.version_info < (3, 13) or missing:
+              raise SystemExit("macOS live audit requires Python 3.13+ and held-leader APIs; missing=" + repr(missing))
+          print("macOS held-leader audit capabilities available on Python " + sys.version.split()[0])
+          PY
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: '1.26.11'
