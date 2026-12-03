@@ -14,8 +14,8 @@ func DesiredReceipt(resolvedPath string, codec Codec, name string, server Server
 	if err := validateExactPath(resolvedPath, "resolved native config path"); err != nil {
 		return Receipt{}, err
 	}
-	if strings.TrimSpace(name) == "" {
-		return Receipt{}, fmt.Errorf("MCP entry name is required")
+	if err := validateEntryName(codec, name); err != nil {
+		return Receipt{}, err
 	}
 	if !supportedCodec(codec) {
 		return Receipt{}, fmt.Errorf("unsupported native config codec %q", codec)
@@ -63,6 +63,9 @@ func projectServer(codec Codec, server Server, placeholders Placeholders) (map[s
 	}
 	if codec == CodecVSCode {
 		return projectVSCodeServer(server, placeholders)
+	}
+	if codec == CodecGoose {
+		return projectGooseServer(server, placeholders)
 	}
 	return projectBaseServer(codec, server, placeholders)
 }
