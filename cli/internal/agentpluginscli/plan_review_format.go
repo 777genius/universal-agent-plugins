@@ -38,6 +38,8 @@ func reviewWarningText(code string) string {
 		"personal_registration_requires_account_install":               "Personal registration must be completed in the target account.",
 		"chatgpt_app_binding_required":                                 "A registered ChatGPT app connection is required.",
 		"windsurf_skills_prepared_only":                                "Windsurf skills are prepared for manual activation only.",
+		"managed_policy_blocks_component":                              "An administrator policy on this machine keeps some components from loading in this client.",
+		"managed_policy_not_evaluated":                                 "An administrator policy on this machine may restrict this client; agentplugins could not evaluate it.",
 	}[code]; ok {
 		return message
 	}

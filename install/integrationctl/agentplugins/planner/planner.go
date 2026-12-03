@@ -128,6 +128,7 @@ func (planner Planner) plan(ctx context.Context, request domain.PlanRequest) (do
 	interpreter, _ := clients.As[clients.ExtensionInterpreter](planner.Registry, plan.ClientID)
 	interpretExtensionDecisions(request.Envelope, plan.Components, interpreter)
 	commandsWithheld := applyCommandDecisions(&plan, request.Envelope, definition)
+	applyManagedPolicy(&plan, request.Client.ManagedPolicy, !request.PreviousBindingRecorded)
 	if err := planner.qualify(input, capabilities, commandsWithheld, &plan); err != nil {
 		return plan, err
 	}

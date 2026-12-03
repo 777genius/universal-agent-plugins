@@ -38,6 +38,10 @@ type DetectedClient struct {
 	// NotDetectedHint is the client's own advice for a client that is present
 	// in another form but not selectable in this scope. It is empty otherwise.
 	NotDetectedHint string `json:"-"`
+	// ManagedPolicy is what the client's administrator policy files say about
+	// installs, read during detection. Doctor reports it and the planner
+	// withholds the components it blocks; it is never persisted.
+	ManagedPolicy []ManagedPolicyFinding `json:"-"`
 }
 
 type ClientCapabilities struct {
