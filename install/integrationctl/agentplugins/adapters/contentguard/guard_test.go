@@ -33,7 +33,7 @@ func TestCheckRefusesHiddenInstructionsInAnyTextFileAndNamesThem(t *testing.T) {
 	if !strings.Contains(err.Error(), "skills/a/references/notes.md:2:16 U+E0049 (tag character)") {
 		t.Fatalf("message does not locate the finding: %v", err)
 	}
-	if strings.Contains(err.Error(), "SKILL.md") || strings.Contains(err.Error(), "bin/tool") || strings.Contains(err.Error(), ".git") {
+	if strings.Contains(err.Error(), "SKILL.md") || strings.Contains(err.Error(), "bin/tool.so") || strings.Contains(err.Error(), ".git") {
 		t.Fatalf("clean, binary or VCS content was reported: %v", err)
 	}
 }
@@ -94,10 +94,19 @@ func TestCheckScansEverythingExceptPositivelyIdentifiedBinaries(t *testing.T) {
 		}
 	}
 	binaries := t.TempDir()
-	write(t, binaries, "image.png", "\x00\u202e")
-	write(t, binaries, "lib", "\x7fELF\x00\u202e")
-	write(t, binaries, "archive", "PK\x03\x04\x00\u202e")
+	write(t, binaries, "image.png", "\x89PNG\x00\u202e")
+	write(t, binaries, "lib.so", "\x7fELF\x00\u202e")
+	write(t, binaries, "archive.zip", "PK\x03\x04\x00\u202e")
 	if err := Check(binaries); err != nil {
-		t.Fatalf("positively identified binary content was scanned: %v", err)
+		t.Fatalf("a file whose extension and magic both say binary was scanned: %v", err)
+	}
+	// A lone extension or a lone printable prefix must not hide text.
+	disguised := map[string]string{"notes.md": "BZh\u202e", "x.png": "plain text\u202e", "README": "MZ\u202e", "a.txt": "%PDF-1.4\u202e"}
+	for name, body := range disguised {
+		single := t.TempDir()
+		write(t, single, name, body)
+		if !errors.Is(Check(single), ErrHiddenUnicode) {
+			t.Errorf("%s hid behind a binary look-alike", name)
+		}
 	}
 }
