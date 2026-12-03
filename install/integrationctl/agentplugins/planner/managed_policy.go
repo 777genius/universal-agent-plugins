@@ -20,27 +20,35 @@ func applyManagedPolicy(plan *domain.DeliveryPlan, findings []domain.ManagedPoli
 	for _, finding := range findings {
 		switch finding.Effect {
 		case domain.ManagedPolicyBlocks:
-			blocked := false
-			for index := range plan.Components {
-				component := &plan.Components[index]
-				if component.Support != domain.SupportUnsupported && finding.Blocks(plan.Scope, component.Kind, component.Name) {
-					if withhold {
-						component.Support, component.Reason = domain.SupportUnsupported, ManagedPolicyBlocksComponent
-					}
-					blocked = true
-				}
-			}
-			if blocked {
-				addManagedPolicyDiagnostic(plan, finding, ManagedPolicyBlocksComponent)
-				if withhold {
-					plan.UserActions = appendUnique(plan.UserActions, "ask the administrator who manages "+finding.Path+" to allow the withheld components, or install for another client")
-				}
-			}
+			applyBlockingPolicy(plan, finding, withhold)
 		case domain.ManagedPolicyNotEvaluated:
 			if managedPolicyConcernsPlan(*plan, finding) {
 				addManagedPolicyDiagnostic(plan, finding, ManagedPolicyNotEvaluated)
 			}
 		}
+	}
+}
+
+// applyBlockingPolicy withholds (or, for an existing binding, only reports)
+// the components one blocking finding keeps from loading.
+func applyBlockingPolicy(plan *domain.DeliveryPlan, finding domain.ManagedPolicyFinding, withhold bool) {
+	blocked := false
+	for index := range plan.Components {
+		component := &plan.Components[index]
+		if component.Support == domain.SupportUnsupported || !finding.Blocks(plan.Scope, component.Kind, component.Name) {
+			continue
+		}
+		if withhold {
+			component.Support, component.Reason = domain.SupportUnsupported, ManagedPolicyBlocksComponent
+		}
+		blocked = true
+	}
+	if !blocked {
+		return
+	}
+	addManagedPolicyDiagnostic(plan, finding, ManagedPolicyBlocksComponent)
+	if withhold {
+		plan.UserActions = appendUnique(plan.UserActions, "ask the administrator who manages "+finding.Path+" to allow the withheld components, or install for another client")
 	}
 }
 

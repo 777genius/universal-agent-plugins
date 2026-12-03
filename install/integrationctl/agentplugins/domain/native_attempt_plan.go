@@ -19,7 +19,31 @@ const (
 // NativeAttemptPlanVersion is the only plan format this binary writes or reads.
 const NativeAttemptPlanVersion = 1
 
-const managedPackageDirectoryKind = "managed_package_directory"
+// ManagedPackageDirectoryKind is the ownership record of the installed package
+// directory itself. It lives in the managed root, not in the client, so no
+// plan or client probe ever covers it.
+const ManagedPackageDirectoryKind = "managed_package_directory"
+
+// SharesNativeLocation reports whether two ownership records name the same
+// object in the client: the same kind, path and logical name. Which binding
+// records it, its id and its digests do not matter.
+func (object NativeObjectOwnership) SharesNativeLocation(other NativeObjectOwnership) bool {
+	return object.Kind == other.Kind && object.Path == other.Path && object.LogicalName == other.LogicalName
+}
+
+// ClientNativeObjects returns the objects written into the client, without
+// the managed package directory, in ObjectID order. It does not change its
+// argument.
+func ClientNativeObjects(objects []NativeObjectOwnership) []NativeObjectOwnership {
+	var result []NativeObjectOwnership
+	for _, object := range objects {
+		if object.Kind != ManagedPackageDirectoryKind {
+			result = append(result, object)
+		}
+	}
+	sort.SliceStable(result, func(i, j int) bool { return result[i].ObjectID < result[j].ObjectID })
+	return result
+}
 
 // NativeAttemptPlan is recorded after a bare native attempt is persisted and
 // before its first native write. Planned is the exact projection the
@@ -45,7 +69,7 @@ func (plan NativeAttemptPlan) Validate() error {
 	}
 	planned := map[string]bool{}
 	for _, object := range plan.Planned {
-		if object.ObjectID == "" || object.Kind == "" || object.Kind == managedPackageDirectoryKind || object.ManagedDigest == "" || planned[object.ObjectID] {
+		if object.ObjectID == "" || object.Kind == "" || object.Kind == ManagedPackageDirectoryKind || object.ManagedDigest == "" || planned[object.ObjectID] {
 			return fmt.Errorf("native attempt plan has an incomplete or duplicate object %q", object.ObjectID)
 		}
 		planned[object.ObjectID] = true

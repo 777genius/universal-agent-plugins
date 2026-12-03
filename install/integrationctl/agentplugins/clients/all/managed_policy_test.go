@@ -1,4 +1,4 @@
-package clients_test
+package all_test
 
 import (
 	"slices"
