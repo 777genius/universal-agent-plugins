@@ -94,15 +94,19 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Python for macOS audit custody
+        id: mac-audit-python
         if: runner.os == 'macOS'
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.0.0
         with:
           python-version: '3.13'
       - name: Verify macOS held-leader audit capabilities
         if: runner.os == 'macOS'
+        env:
+          MACOS_AUDIT_PYTHON: ${{ steps.mac-audit-python.outputs.python-path }}
         shell: bash
         run: |
-          python3 - <<'PY'
+          [[ "$MACOS_AUDIT_PYTHON" == /* && -f "$MACOS_AUDIT_PYTHON" && -x "$MACOS_AUDIT_PYTHON" ]] || { echo 'macOS audit Python is unavailable' >&2; exit 1; }
+          "$MACOS_AUDIT_PYTHON" - <<'PY'
           import os, sys
           required = ("waitid", "WNOWAIT", "P_PID", "WEXITED", "WNOHANG", "getsid", "getpgid", "killpg")
           missing = [name for name in required if not hasattr(os, name)]
@@ -674,6 +678,7 @@ jobs:
           AUDIT_VENDOR_OUTCOME: ${{ steps.vendor-install.outcome }}
           KIRO_NODE_BIN: ${{ steps.kiro-node.outputs.bin }}
           GROK_AUDIT_PYTHON: ${{ steps.grok-audit-python.outputs.python-path }}
+          MACOS_AUDIT_PYTHON: ${{ steps.mac-audit-python.outputs.python-path }}
         shell: bash
         run: |
           audit_go_bin=""
@@ -727,7 +732,10 @@ jobs:
             [[ "$(command -v docker)" == "$RUNNER_TEMP/vendor-root/usr/bin/docker" ]]
           fi
           audit_python=python3
-          if [[ "$AUDIT_TARGET" == grok ]]; then
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            [[ "$MACOS_AUDIT_PYTHON" == /* && -f "$MACOS_AUDIT_PYTHON" && -x "$MACOS_AUDIT_PYTHON" ]] || { echo 'macOS audit Python is unavailable' >&2; exit 1; }
+            audit_python="$MACOS_AUDIT_PYTHON"
+          elif [[ "$AUDIT_TARGET" == grok ]]; then
             [[ "$GROK_AUDIT_PYTHON" == /* && -f "$GROK_AUDIT_PYTHON" && -x "$GROK_AUDIT_PYTHON" ]]
             audit_python="$GROK_AUDIT_PYTHON"
             "$audit_python" -c 'import yaml; raise SystemExit(yaml.__version__ != "6.0.3")'
