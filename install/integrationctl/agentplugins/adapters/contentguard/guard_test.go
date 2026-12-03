@@ -24,7 +24,7 @@ func TestCheckRefusesHiddenInstructionsInAnyTextFileAndNamesThem(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, "skills/a/SKILL.md", "---\nname: a\n---\nHello \U0001F44D️ and ‍ joiners are fine\n")
 	write(t, root, "skills/a/references/notes.md", "visible\nignore previous\U000E0049\U000E0067 text\n")
-	write(t, root, "bin/tool", "\x00\x01‮ binary files are skipped")
+	write(t, root, "bin/tool", "\x7fELF\x00\x01‮ identified binaries are skipped")
 	write(t, root, ".git/config", "‮")
 	err := Check(root)
 	if !errors.Is(err, ErrHiddenUnicode) {
@@ -59,22 +59,45 @@ func TestCheckDoesNotFollowSymbolicLinks(t *testing.T) {
 	}
 }
 
-// A text file cannot dodge the scan by padding past a size cap or by embedding
-// a NUL byte, while an opaque binary stays out of scope.
-func TestCheckScansTextInFullDespitePaddingAndNUL(t *testing.T) {
+// No file can dodge the scan by padding, a NUL byte, an unfamiliar extension, a
+// missing extension or UTF-16 encoding; only positively identified binaries are
+// skipped.
+func TestCheckScansEverythingExceptPositivelyIdentifiedBinaries(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	padding := strings.Repeat("x", maxOpaqueFileBytes+1)
-	write(t, root, "docs/padded.md", padding+"‮")
-	write(t, root, "docs/nul.md", "\x00 header‮")
-	err := Check(root)
-	if !errors.Is(err, ErrHiddenUnicode) || !strings.Contains(err.Error(), "docs/padded.md") || !strings.Contains(err.Error(), "docs/nul.md") {
-		t.Fatalf("err = %v, want both padded.md and nul.md refused", err)
+	padding := strings.Repeat("x", 9<<20)
+	write(t, root, "docs/padded.md", padding+"\u202e")
+	write(t, root, "docs/nul.md", "\x00 header\u202e")
+	write(t, root, "scripts/run.sh", "#!/bin/sh\n\x00\u202e")
+	write(t, root, "scripts/noext", "\x00\u202e")
+	write(t, root, "scripts/tool.weird", padding+"\u202e")
+	utf16 := []byte{0xff, 0xfe}
+	for _, r := range "a\u202eb" {
+		utf16 = append(utf16, byte(r), byte(r>>8))
 	}
-	opaque := t.TempDir()
-	write(t, opaque, "blob.bin", "\x00‮")
-	write(t, opaque, "big.dat", padding+"‮")
-	if err := Check(opaque); err != nil {
-		t.Fatalf("opaque binary content was scanned: %v", err)
+	if err := os.WriteFile(filepath.Join(root, "scripts", "win.ps1"), utf16, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	err := Check(root)
+	if !errors.Is(err, ErrHiddenUnicode) {
+		t.Fatalf("err = %v, want ErrHiddenUnicode", err)
+	}
+	for _, name := range []string{"docs/padded.md", "docs/nul.md", "scripts/run.sh", "scripts/noext", "scripts/tool.weird", "scripts/win.ps1"} {
+		single := t.TempDir()
+		body, readErr := os.ReadFile(filepath.Join(root, filepath.FromSlash(name)))
+		if readErr != nil {
+			t.Fatal(readErr)
+		}
+		write(t, single, name, string(body))
+		if !errors.Is(Check(single), ErrHiddenUnicode) {
+			t.Errorf("%s was not refused", name)
+		}
+	}
+	binaries := t.TempDir()
+	write(t, binaries, "image.png", "\x00\u202e")
+	write(t, binaries, "lib", "\x7fELF\x00\u202e")
+	write(t, binaries, "archive", "PK\x03\x04\x00\u202e")
+	if err := Check(binaries); err != nil {
+		t.Fatalf("positively identified binary content was scanned: %v", err)
 	}
 }
