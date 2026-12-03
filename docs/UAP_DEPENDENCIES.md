@@ -114,7 +114,11 @@ keeps the recorded sequence and bytes. An exact `release` selects that publicati
 and does not enter version ranking. Unchanged locked install/sync never selects
 new content, even after a newer version is published. A corrupt or revoked pin
 fails rather than being silently replaced. Exhausted graph conflicts report the
-package, consumers and selectors without applying a partial graph.
+package and, for each requested selector, the path from `uap.toml` through the
+consumers' selected versions, for example
+`uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> shared range ^1.0`, without applying a
+partial graph. Up to eight paths are shown, in a stable order; longer paths keep
+the root dependency and the nearest consumers.
 
 Package-local targets are structurally checked and then ignored by consumers;
 they are neither a compatibility allowlist nor permission to install into the

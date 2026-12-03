@@ -122,10 +122,10 @@ func (solver *graphSolver) expandContractionPin(ctx context.Context, work *pinne
 		return true, nil
 	}
 	work.propagated[key] = slices.Clone(node.targets)
-	return solver.mergeContractionDependencies(ctx, work, node, work.declarations[key])
+	return solver.mergeContractionDependencies(ctx, work, key, node, work.declarations[key])
 }
 
-func (solver *graphSolver) mergeContractionDependencies(ctx context.Context, work *pinnedClosure, parent graphNode, declarations []Requirement) (bool, error) {
+func (solver *graphSolver) mergeContractionDependencies(ctx context.Context, work *pinnedClosure, parentKey string, parent graphNode, declarations []Requirement) (bool, error) {
 	for _, req := range declarations {
 		if err := ctx.Err(); err != nil {
 			return false, err
@@ -136,7 +136,7 @@ func (solver *graphSolver) mergeContractionDependencies(ctx context.Context, wor
 			return false, nil
 		}
 		_, reached := work.nodes[key]
-		if mergeGraphDemand(work.nodes, parent, req) {
+		if mergeGraphDemand(work.nodes, parentKey, parent, req) {
 			work.enqueue(key, reached)
 		}
 	}
