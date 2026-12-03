@@ -55,7 +55,7 @@ var binaryFormats = map[string][][]byte{
 // reordering a displayed line is the Trojan Source attack and a file cannot be
 // reliably told apart from code by name or content.
 var proseExtensions = map[string]struct{}{
-	".md": {}, ".markdown": {}, ".mdx": {}, ".mdc": {}, ".txt": {}, ".rst": {}, ".html": {}, ".htm": {},
+	".md": {}, ".markdown": {}, ".mdx": {}, ".mdc": {}, ".txt": {}, ".rst": {},
 	".ftl": {}, ".po": {}, ".prompt": {}, ".instructions": {}, ".rules": {},
 }
 
