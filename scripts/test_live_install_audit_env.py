@@ -10359,6 +10359,47 @@ class KiroDirectPreparedLifecycleTests(unittest.TestCase):
 
 class PrivateLiveHarnessRegressionTests(unittest.TestCase):
 
+    def test_retained_directory_cleans_readonly_closed_work_and_keeps_unclosed_tree(self):
+        import gc
+        import shutil
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        for unclosed in (False, True):
+            with self.subTest(unclosed=unclosed):
+                root = None
+                try:
+                    try:
+                        with helper["retained_directory"](prefix="uap-readonly-fixture-") as state:
+                            root = Path(state["path"])
+                            nested = root / "owned" / "snapshot"
+                            nested.mkdir(parents=True)
+                            leaf = nested / "source"
+                            leaf.write_text("owned immutable source")
+                            leaf.chmod(0o444)
+                            nested.chmod(0o555)
+                            nested.parent.chmod(0o555)
+                            if unclosed:
+                                raise helper["AuditCustodyError"]("fixture still owned")
+                    except helper["AuditCustodyError"]:
+                        self.assertTrue(unclosed)
+                    gc.collect()
+                    if unclosed:
+                        self.assertEqual(leaf.read_text(), "owned immutable source")
+                        if os.name == "posix":
+                            self.assertEqual(leaf.stat().st_mode & 0o777, 0o444)
+                            self.assertEqual(nested.stat().st_mode & 0o777, 0o555)
+                    else:
+                        self.assertFalse(root.exists(), "closed readonly work must clean normally")
+                finally:
+                    if root is not None and root.exists():
+                        for path in (root, root / "owned", root / "owned" / "snapshot"):
+                            if path.exists():
+                                path.chmod(0o700)
+                        if (root / "owned/snapshot/source").exists():
+                            (root / "owned/snapshot/source").chmod(0o600)
+                        shutil.rmtree(root)
+
+
     def test_unclosed_version_probe_retains_its_root_and_never_starts_cases(self):
         from io import StringIO
         import shutil

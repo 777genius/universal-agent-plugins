@@ -3,7 +3,6 @@ import os
 import signal
 import subprocess
 import time
-import shutil
 import tempfile
 from contextlib import contextmanager
 
@@ -17,15 +16,24 @@ class AuditCustodyError(RuntimeError):
 @contextmanager
 def retained_directory(*, prefix, dir=None):
     """Keep only an unclosed audit's private files for its still-owned work."""
-    state = {"path": tempfile.mkdtemp(prefix=prefix, dir=dir), "retain": False}
+    owner = tempfile.TemporaryDirectory(prefix=prefix, dir=dir)
+    # Python 3.10 lacks the public delete=False option. Retention therefore
+    # requires its existing cleanup finalizer; ordinary cleanup stays stdlib's.
+    detach = getattr(getattr(owner, "_finalizer", None), "detach", None)
+    if not callable(detach):
+        owner.cleanup()
+        raise OSError("audit directory retention unavailable")
+    state = {"path": owner.name, "retain": False}
     try:
         yield state
     except AuditCustodyError:
         state["retain"] = True
         raise
     finally:
-        if not state["retain"]:
-            shutil.rmtree(state["path"])
+        if state["retain"]:
+            detach()
+        else:
+            owner.cleanup()
 
 
 def _exited(child):
