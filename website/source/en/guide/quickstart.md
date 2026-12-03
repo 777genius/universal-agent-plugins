@@ -109,14 +109,13 @@ npx universal-agent-plugins add ./my-plugin --target codex --dry-run
 
 These examples assume `./my-plugin` already contains a complete package.
 The [Build guide](../build/) walks through a small manual Skill package and the
-source-build scaffolding tools.
+`agentplugins author` scaffolding tools.
 
-**Authoring availability:** the current npm and native installer release does
-not include `agentplugins author`. Current source implements scaffolding,
-static checks, explicit MCP runtime tests, development cycles, dependency
-bootstrap and JSON maintenance. Use the [source-build setup](../build/#build-from-source)
-for those commands. Older authoring release evidence remains tied to its own
-version; it is not a promise about the current installer download.
+**Authoring availability:** `agentplugins author` is included in the stable
+CLI since 0.1.114 and in the npm package. It provides scaffolding, static checks,
+explicit MCP runtime tests, development cycles, dependency bootstrap and JSON
+maintenance; see [availability](../build/#availability). Package-manager channels
+can lag, so check `agentplugins version`.
 
 Static validation does not establish runtime, OAuth or activation. MCP transport
 support also varies by client; for example, Codex does not support declared MCP

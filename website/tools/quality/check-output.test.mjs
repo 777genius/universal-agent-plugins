@@ -7,8 +7,8 @@ import { currentSourceBody, currentSourceErrors, documentContent, homeErrors, qu
 
 const highlight = (command) => `<pre><code><span class="line">${command.split(/(?= )/).map((token) => `<span>${token}</span>`).join("")}</span></code></pre>`;
 const command = "npx universal-agent-plugins add context7";
-const sourceBoundary = "The current npm and native installer release does not include <code>agentplugins author</code>. Current source implements scaffolding and explicit MCP runtime checks.";
-const setupLink = '<a href="../build/#build-from-source">source-build setup</a>';
+const sourceBoundary = "<code>agentplugins author</code> is included in the stable CLI since 0.1.114 and in the npm package. It provides scaffolding and explicit MCP runtime checks.";
+const setupLink = '<a href="../build/#availability">availability</a>';
 const currentRelease = "https://github.com/777genius/universal-agent-plugins/releases/latest";
 const latestLink = `<a href="${currentRelease}">CLI</a>`;
 const releaseMarkdownLink = /\]\(https:\/\/github\.com\/777genius\/universal-agent-plugins\/releases\/latest\)/u;
@@ -34,11 +34,11 @@ test("release href must be exact, never a substring of another URL", () => {
 test("parsed document text preserves entities and highlighted code without treating attributes as content", () => {
   const html = '<main><p title="<code>attribute command</code>">Use <strong>plugins</strong> &amp; &lt;script&gt;</p>' +
     '<pre><code><span>agentplugins install</span> --locked --scope user</code></pre>' +
-    '<a href="../build/&#35;build-from-source">Build</a></main>';
+    '<a href="../build/&#35;availability">Build</a></main>';
   assert.deepEqual(documentContent(html), {
     text: "Use plugins & <script> agentplugins install --locked --scope user Build",
     commands: ["agentplugins install --locked --scope user"],
-    links: ["../build/#build-from-source"],
+    links: ["../build/#availability"],
     parseErrors: []
   });
 });
@@ -69,21 +69,21 @@ test("missing claims and split or incomplete commands fail", () => {
   }
 });
 
-test("current installer exclusion and linked source setup cannot be replaced by old release claims", () => {
+test("stable CLI authoring statement and linked availability section cannot be replaced by old release claims", () => {
   const valid = page(highlight(command));
-  assert.ok(quickstartErrors(valid.replace("does not include", "includes")).some((error) => error.includes("excludes agentplugins author")));
-  assert.ok(quickstartErrors(valid.replace("../build/#build-from-source", "../build/")).some((error) => error.includes("source-build setup")));
+  assert.ok(quickstartErrors(valid.replace("since 0.1.114", "soon")).some((error) => error.includes("includes agentplugins author since 0.1.114")));
+  assert.ok(quickstartErrors(valid.replace("../build/#availability", "../build/")).some((error) => error.includes("authoring availability section")));
   for (const stale of ["Agent Plugins authoring is available", "public-channel E2E are verified"]) {
     assert.ok(quickstartErrors(valid.replace("</main>", `<p>${stale}</p></main>`)).some((error) => error.includes("public-channel authoring availability")));
     assert.deepEqual(quickstartErrors(valid.replace("</main>", `<!-- ${stale} --></main>`)), []);
   }
   const hiddenBoundary = valid.replace(`<p>${sourceBoundary}</p>`, `<!-- ${sourceBoundary} -->`);
-  assert.ok(quickstartErrors(hiddenBoundary).some((error) => error.includes("excludes agentplugins author")));
+  assert.ok(quickstartErrors(hiddenBoundary).some((error) => error.includes("includes agentplugins author since 0.1.114")));
   const hiddenInstall = valid.replace(highlight(command), `<!-- ${highlight(command)} -->`);
   assert.ok(quickstartErrors(hiddenInstall).some((error) => error.includes("released installer command")));
 });
 
-test("actual rendered home and quickstart preserve the released installer and source-build boundary", async () => {
+test("actual rendered home and quickstart preserve the released installer and authoring availability", async () => {
   const website = new URL("../../", import.meta.url);
   const require = createRequire(new URL("package.json", website));
   const { createMarkdownRenderer } = await import(pathToFileURL(process.env.VITEPRESS_TEST_MODULE || require.resolve("vitepress")).href);
@@ -99,7 +99,7 @@ test("actual rendered home and quickstart preserve the released installer and so
     .some((error) => error.includes("latest stable installer release")));
   assert.ok(quickstartErrors(quickstart.replaceAll(currentRelease, staleUrl))
     .some((error) => error.includes("latest stable installer release")));
-  assert.ok(homeErrors(home.replace("does not include", "includes")).some((error) => error.includes("excludes agentplugins author")));
+  assert.ok(homeErrors(home.replace("since 0.1.114", "soon")).some((error) => error.includes("includes agentplugins author since 0.1.114")));
   assert.ok(homeErrors(home.replace("npx", "not-a-command")).some((error) => error.includes("released installer command")));
 });
 

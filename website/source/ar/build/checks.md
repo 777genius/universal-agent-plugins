@@ -1,6 +1,6 @@
 ---
 title: "فحص الحزمة وأدلتها"
-description: "ميّز بين الفحوص الساكنة وتنفيذ MCP الصريح من المصدر وأدلة تفعيل العميل."
+description: "ميّز بين الفحوص الساكنة وتنفيذ MCP الصريح وأدلة تفعيل العميل."
 canonicalId: "page:build:checks"
 section: "build"
 locale: "ar"
@@ -11,7 +11,7 @@ translationRequired: true
 
 # فحص الحزمة وأدلتها {#check-a-package-and-its-evidence}
 
-**التأليف من المصدر:** تتطلب أوامر `agentplugins author` هذه [بناءً من المصدر يدعم التأليف](./#build-from-source). لا يتضمنها إصدار المثبّت الحالي. شغّل الأمثلة ذات المسارات النسبية من المجلد الأب للحزمة، واستخدم الجذر الدقيق نفسه طوال العملية.
+**واجهة CLI للتأليف:** أوامر `agentplugins author` هذه مضمّنة في CLI المستقر منذ 0.1.114 وفي حزمة npm (راجع [التوفر](./#availability)). شغّل الأمثلة ذات المسارات النسبية من المجلد الأب للحزمة، واستخدم الجذر الدقيق نفسه طوال العملية.
 
 ## شغّل دورة التأليف غير المتصلة {#run-the-offline-authoring-loop}
 
@@ -57,7 +57,7 @@ agentplugins author capabilities
 agentplugins author test ./local-tools --runtime mcp --server local-tools
 ```
 
-ينفّذ هذا الأمر من المصدر عملية MCP المختارة ويفحص التهيئة واكتشاف الأدوات. لاستدعاء أداة، قدّم `--tool` و`--fixture` معًا. ملف الاختبار هو كائن JSON بمسار نسبي إلى الحزمة يحتوي على وسائط الأداة. لأداة `hello` في القالب، أنشئ `fixtures/hello.json` بمحتوى `{}`:
+ينفّذ هذا الأمر عملية MCP المختارة ويفحص التهيئة واكتشاف الأدوات. لاستدعاء أداة، قدّم `--tool` و`--fixture` معًا. ملف الاختبار هو كائن JSON بمسار نسبي إلى الحزمة يحتوي على وسائط الأداة. لأداة `hello` في القالب، أنشئ `fixtures/hello.json` بمحتوى `{}`:
 
 ```bash
 agentplugins author test ./local-tools --runtime mcp --server local-tools \
@@ -73,7 +73,7 @@ agentplugins author test ./docs-service --runtime mcp --server docs-service \
 
 استخدم هوية الخادم الحقيقية من حزمتك. المهلة الافتراضية عشر ثوانٍ، ويمكن ضبط `--deadline` على مدة موجبة لا تتجاوز دقيقة. افحص أدلة التهيئة والأدوات واستدعاء الأداة الاختياري والتنظيف كلًا على حدة. النجاح هنا ليس تنفيذًا عبر وكيل مثبّت، ولا يثبت OAuth أو أدوات أخرى أو نشرًا عامًا.
 
-## كرر التطوير عبر دورة المصدر {#iterate-with-the-source-development-loop}
+## كرّر العمل عبر دورة التطوير {#iterate-with-the-source-development-loop}
 
 ```bash
 agentplugins author dev ./local-tools --server local-tools
@@ -92,7 +92,7 @@ agentplugins author inspect ./review-helper --format json
 
 ## نفّذ صيانة JSON عن قصد {#maintain-json-deliberately}
 
-يمكن للمصدر الحالي تخطيط تطبيع حتمي لملف معياري واحد مختار، ثم الكتابة إليه فقط مع `--write` الصريح:
+يمكن للأمر `author normalize` تخطيط تطبيع حتمي لملف معياري واحد مختار، ثم الكتابة إليه فقط مع `--write` الصريح:
 
 ```bash
 agentplugins author normalize ./review-helper --document plugin.json
@@ -111,4 +111,4 @@ agentplugins author import native ./claude.json --from claude \
 
 ## اختر حد الأوامر المناسب {#choose-the-right-command-boundary}
 
-يقرأ `agentplugins validate ./review-helper` الخاص بالمثبّت حزمة بغرض التثبيت؛ ويشخّص `agentplugins doctor` الحالة المُدارة. وهما منفصلان عن عمليات التأليف من المصدر. لا تصبح أعلام النطاق والأمان الخاصة بالمثبّت أعلام تأليف. ينشئ init ملفات فعلية؛ ويتطلب التطبيع والاستيراد `--write` لتطبيق خطتيهما. تابع إلى [تسليم الحزمة](./handoff).
+يقرأ `agentplugins validate ./review-helper` الخاص بالمثبّت حزمة بغرض التثبيت؛ ويشخّص `agentplugins doctor` الحالة المُدارة. وهما منفصلان عن عمليات `author`. لا تصبح أعلام النطاق والأمان الخاصة بالمثبّت أعلام تأليف. ينشئ init ملفات فعلية؛ ويتطلب التطبيع والاستيراد `--write` لتطبيق خطتيهما. تابع إلى [تسليم الحزمة](./handoff).

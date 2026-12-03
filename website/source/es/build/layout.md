@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Entender la raíz del paquete
 
-**Creación desde el código fuente:** estos comandos requieren la [compilación con creación habilitada](./#build-from-source). El instalador actual no incluye `agentplugins author`.
+**CLI de creación:** los comandos de esta página usan `agentplugins author`, incluido en el CLI estable desde 0.1.114 y en el paquete npm (consulta [la disponibilidad](./#availability)).
 
 El directorio seleccionado es la raíz del paquete. Las herramientas de creación leen su `plugin.json` y los componentes estándar. No buscan un proyecto en carpetas superiores ni recurren al manifiesto oculto de un cliente nativo.
 

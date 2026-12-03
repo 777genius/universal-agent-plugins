@@ -10,9 +10,8 @@ translationRequired: true
 
 # Understand the package root
 
-**Source-build authoring:** commands on this page require the
-[authoring-enabled source build](./#build-from-source). The current installer
-release does not include `agentplugins author`.
+**Authoring CLI:** commands on this page use `agentplugins author`, included in
+the stable CLI since 0.1.114 and in the npm package (see [availability](./#availability)).
 
 The selected directory is the package root. Authoring reads root
 `plugin.json` and its standard components. It does not search parents for a

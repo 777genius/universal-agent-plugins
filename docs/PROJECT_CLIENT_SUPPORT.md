@@ -30,7 +30,7 @@ installation ownership.
 
 ## Hermes and Antigravity: released installer support {#hermes-antigravity-source}
 
-Published [native CLI 0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) (source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`) includes Hermes and Antigravity. UAP configures supported components automatically; follow the client-specific remaining actions. Signed Directory package eligibility remains separate. Installation does not prove native runtime activation or vendor authentication.
+Published native CLI [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) (source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`) and later (current stable: [0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)) include Hermes and Antigravity. UAP configures supported components automatically; follow the client-specific remaining actions. Signed Directory package eligibility remains separate. Installation does not prove native runtime activation or vendor authentication.
 
 | Client | Component delivery and scope | Native evidence and remaining boundary |
 | --- | --- | --- |

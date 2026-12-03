@@ -10,9 +10,8 @@ translationRequired: true
 
 # Build a remote MCP package
 
-**Source-build authoring:** commands on this page require the
-[authoring-enabled source build](./#build-from-source). The current installer
-release does not include `agentplugins author`.
+**Authoring CLI:** commands on this page use `agentplugins author`, included in
+the stable CLI since 0.1.114 and in the npm package (see [availability](./#availability)).
 
 Choose remote MCP when the server already exists and the package should describe
 how an agent connects to it. Authoring records the URL without contacting it.
@@ -26,7 +25,7 @@ Replace it with your service's real MCP endpoint when preparing your own package
 The authoring command accepts the URL as configuration; it does not verify that
 the address serves MCP or that your account can use it.
 
-With the authoring-enabled source build:
+With `agentplugins author`:
 
 ```bash
 agentplugins author init ./docs-service \

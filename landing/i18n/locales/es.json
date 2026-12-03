@@ -288,7 +288,7 @@
       "quickstartTitle": "Abrir inicio rápido",
       "quickstartBody": "La ruta admitida más corta desde la instalación hasta un repositorio validado.",
       "buildTitle": "Abrir la guía Crear",
-      "buildBody": "Escribe paquetes plugin.json a mano o usa las herramientas compiladas desde el código fuente; después valídalos e instálalos con el gestor publicado.",
+      "buildBody": "Escribe paquetes plugin.json a mano o genera su estructura inicial y compruébalos con agentplugins author; después valídalos e instálalos con el gestor publicado.",
       "useTitle": "Abrir la guía Usar",
       "useBody": "Busca, previsualiza, instala y mantén plugins con agentplugins."
     }
@@ -340,8 +340,8 @@
     "compatibilityLink": "Compatibilidad de clientes (en inglés)",
     "limitations": "La compatibilidad depende del paquete. Validar el esquema no demuestra ejecución, OAuth ni activación. Codex no admite MCP SSE declarado; stdio y Streamable HTTP conservan el soporte de sus adaptadores actuales.",
     "versions": "Último instalador nativo estable: GitHub Releases; paquete npm: universal-agent-plugins; etiquetas de GitHub: agentplugins-v*.",
-    "availability": "Paquetes manuales y herramientas desde el código fuente",
-    "releaseScope": "GitHub Releases ofrece la CLI estable más reciente, con API local de gestión y extensiones nativas de Pi compatibles; no incluye agentplugins author. Las versiones de npm y Homebrew pueden retrasarse: comprueba agentplugins version. Los comandos author de la guía requieren una compilación del código fuente con esa función habilitada. La referencia API generada conserva su procedencia histórica de 0.1.65 y no describe el instalador actual.",
+    "availability": "Paquetes manuales y la CLI author",
+    "releaseScope": "GitHub Releases ofrece la CLI estable más reciente, con API local de gestión, extensiones nativas de Pi compatibles y agentplugins author (desde 0.1.114). Las versiones de npm y Homebrew pueden retrasarse: comprueba agentplugins version. La referencia API generada conserva su procedencia histórica de 0.1.65 y no describe el instalador actual.",
     "buildGuideLink": "Abrir la guía de creación"
   },
   "shell": {
@@ -359,7 +359,7 @@
         "nextStep": "Después de instalar"
       },
       "scrollHint": "Desplázate horizontalmente para ver todas las columnas.",
-      "note": "Automática: UAP instala los componentes compatibles. Guiada: sigue las indicaciones del agente. Preparada: activa los archivos preparados. Manual: termina la configuración en la aplicación. Tras la confirmación, UAP completa la configuración nativa compatible e indica los pasos de confianza, inicio de sesión o recarga pendientes. La disponibilidad depende del complemento y de la versión del agente. Referencia: CLI nativo 0.1.115. La publicación en npm es independiente y puede demorarse. Admitir un agente no garantiza una versión firmada del catálogo compatible con cada plugin y ámbito.",
+      "note": "Automática: UAP instala los componentes compatibles. Guiada: sigue las indicaciones del agente. Preparada: activa los archivos preparados. Manual: termina la configuración en la aplicación. Tras la confirmación, UAP completa la configuración nativa compatible e indica los pasos de confianza, inicio de sesión o recarga pendientes. La disponibilidad depende del complemento y de la versión del agente. Referencia: CLI nativo 0.1.117. La publicación en npm es independiente y puede demorarse. Admitir un agente no garantiza una versión firmada del catálogo compatible con cada plugin y ámbito.",
       "details": "Ver detalles de compatibilidad",
       "capabilities": {
         "pluginsSkillsMcp": "Complementos, habilidades, MCP",
@@ -1181,9 +1181,9 @@
       "cta": "Abrir la guía Usar"
     },
     "build": {
-      "badge": "A mano o desde el código fuente",
+      "badge": "CLI estable",
       "title": "Crear plugins",
-      "description": "Escribe un paquete estándar con plugin.json en la raíz y skills/ y mcp.json opcionales. El instalador publicado lo valida e instala. Las plantillas y las comprobaciones de creación requieren la compilación del código fuente descrita en la guía. Las comprobaciones estáticas no demuestran ejecución ni activación.",
+      "description": "Escribe un paquete estándar con plugin.json en la raíz y skills/ y mcp.json opcionales. El instalador publicado lo valida e instala. Genera su estructura inicial y compruébalo con agentplugins author (CLI estable 0.1.114 o posterior). Las comprobaciones estáticas no demuestran ejecución ni activación.",
       "cta": "Abrir la guía de creación"
     }
   }

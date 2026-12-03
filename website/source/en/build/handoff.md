@@ -12,7 +12,7 @@ translationRequired: true
 
 The useful handoff is a standard package directory plus a clear account of what
 was checked. The receiving installer makes its own plan for selected agents and
-scope. Source-build authoring tools can supply evidence, but are not required on
+scope. `agentplugins author` can supply evidence, but are not required on
 the receiving machine.
 
 ## Prepare the package and evidence
@@ -30,10 +30,10 @@ parent repository. Include:
 Package version and CLI version describe different things. Keep them separate.
 Avoid credentials and unnecessary absolute paths in shared diagnostics.
 
-## Finish source authoring checks when available
+## Finish the authoring checks {#finish-the-authoring-checks}
 
-These optional commands require the [authoring-enabled source build](./#build-from-source),
-which is separate from the current installer release:
+These optional commands use `agentplugins author`
+(see [availability](./#availability)):
 
 ```bash
 agentplugins author validate ./review-helper
@@ -75,7 +75,7 @@ source. See [installation sources](../use/install) for syntax and availability.
 Use an immutable revision or durable versioned archive where you need exact
 restoration. A local directory needs a separate deliberate transfer.
 
-The source authoring CLI does not expose a package publication, bundle export
+The `author` command does not expose a package publication, bundle export
 or Directory-submission command. Hosting your source is a separate step from
 validating it. Dependency declarations in `uap.toml` are a UAP manager contract;
 root `plugin.json` remains the portable package's identity authority.

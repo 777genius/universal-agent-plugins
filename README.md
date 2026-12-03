@@ -44,7 +44,7 @@ setup on another computer or with your team.
 - [Contributing](#contributing)
 - [License](#license)
 
-**Build plugins:** [authoring guide](website/source/en/build/index.md) · [package layout](website/source/en/build/layout.md) · [validate package](website/source/en/build/checks.md). Source-built `agentplugins author` supports scaffolding and diagnostics, but **native CLI 0.1.110 does not ship it yet**. Standard-first bundle export and marketplace publication are not part of the current `author` command.
+**Build plugins:** [authoring guide](website/source/en/build/index.md) · [package layout](website/source/en/build/layout.md) · [validate package](website/source/en/build/checks.md). `agentplugins author` (scaffolding, validation, inspection, static and MCP tests) ships in the stable CLI since 0.1.114 and in the npm package. Standard-first bundle export and marketplace publication are not part of the `author` command yet.
 
 ## Use plugins
 
@@ -122,7 +122,7 @@ Code in `main` may not be released yet.
 
 ## More capabilities
 
-For AI-agent / headless installation, see the [agent-first CLI guide](docs/AGENT_CLI.md): explicit targets and scope, read-only Skills discovery, JSON results, and lifecycle verification. New source-only commands are labelled separately from released CLI behavior.
+For AI-agent / headless installation, see the [agent-first CLI guide](docs/AGENT_CLI.md): explicit targets and scope, read-only Skills discovery, JSON results, and lifecycle verification. Features added after a release are labelled with the CLI version that includes them.
 
 | Need | How UAP helps |
 | --- | --- |
@@ -130,8 +130,8 @@ For AI-agent / headless installation, see the [agent-first CLI guide](docs/AGENT
 | Standalone Skills | `skills add` with a browser picker or explicit `--skill` selections; see [Skills installation](https://universal-agent-plugins.com/docs/en/use/install.html#install-agent-skills). |
 | Sources outside the registry | Reviewed local package directories, Git/SSH sources and complete ZIP/TAR archives; see [source formats](docs/DIRECT_PACKAGE_SOURCES.md). |
 | Team/project reproducibility | Commit `uap.toml` and `uap.lock`, then run `install --locked --scope project`; see [dependency environments](docs/UAP_DEPENDENCIES.md). |
-| Package creation and checks | [Authoring guide](website/source/en/build/index.md) for source-build templates, validation and compatibility checks (not in 0.1.110 native CLI). |
-| Development-only roots | `[dev-dependencies]` in `uap.toml` with explicit targets, omitted from consumers; requires a release containing this feature. |
+| Package creation and checks | `agentplugins author` (CLI 0.1.114+): [authoring guide](website/source/en/build/index.md) for templates, validation, inspection and compatibility checks. |
+| Development-only roots | `[dev-dependencies]` in `uap.toml` with explicit targets, omitted from consumers (CLI 0.1.114+). |
 | Moving a user setup | `deps export` and `deps import --install`; no credentials or live data are exported. |
 | Maintenance | `doctor`, `outdated`, `update --dry-run`, `repair --dry-run`, explicit remove and scope flags. |
 | Application integration | [Go Installer](https://universal-agent-plugins.com/docs/en/sdk/go-installer.html) or [TypeScript Management SDK](https://universal-agent-plugins.com/docs/en/sdk/typescript-management.html). |
@@ -236,8 +236,8 @@ Use `agentplugins policy init` to create a commented template, `policy validate`
 to check it and `policy status` to see which rules apply. The
 [installation policy guide](docs/ENTERPRISE_POLICY.md) covers deployment,
 read-only checks, CI and compatibility with existing `--policy` files. These
-commands describe the current source; check `agentplugins policy --help` for
-availability in your installed release.
+commands are included in CLI 0.1.117 and later; check `agentplugins policy --help`
+for availability in your installed release.
 
 <a id="any-agent-plugins-10-package"></a>
 
@@ -259,7 +259,8 @@ tools. Both work across supported clients; hooks depend on the client.
 See [source formats and credentials](docs/DIRECT_PACKAGE_SOURCES.md).
 
 Standalone `SKILL.md` files use `agentplugins skills add`, not `agentplugins add`.
-It accepts GitHub repositories and HTTPS publishers with a Skills index.
+It accepts GitHub repositories, private HTTPS/SSH Git sources and local Skill folders
+(CLI 0.1.117+), and HTTPS publishers with a Skills index.
 Publisher installs need an exact `--skill` name; see the
 [Skills guide](docs/AGENT_SKILLS_INSTALLER.md).
 
@@ -301,7 +302,7 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 client prompts; Prepared = files are ready but need activation; Manual = complete
 setup in the app. After confirmation, UAP completes supported native setup and
 reports remaining trust, sign-in or reload steps. This matrix
-describes the released installer capabilities of [native CLI 0.1.115](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.115)
+describes the released installer capabilities of [native CLI 0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)
 for every agent above; signed Directory packages still need an eligible target. Installation does not prove native runtime activation or vendor authentication.
 
 See the [compatibility reference](https://universal-agent-plugins.com/docs/en/reference/client-compatibility.html)
@@ -454,10 +455,10 @@ Skills and MCP packages; start with the
 [Use / Build quickstart](https://universal-agent-plugins.com/docs/en/guide/quickstart.html).
 
 <details>
-<summary>Authoring commands (qualified authoring or source build required)</summary>
+<summary>Authoring commands (CLI 0.1.114 or later)</summary>
 
-The current npm and native installer releases do not include `agentplugins author`.
-In qualified authoring builds, `agentplugins author` is the public authoring entrypoint.
+`agentplugins author` is the public authoring entrypoint in the stable native CLI
+and the npm package. Homebrew can lag; check `agentplugins version`.
 For example:
 
 ```bash
@@ -467,14 +468,16 @@ agentplugins author inspect ./my-plugin
 agentplugins author test ./my-plugin
 ```
 
-In qualified/source builds, MCP execution is available through `author test` and `author dev`.
+Other commands: `bootstrap`, `compat`, `dev`, `doctor`, `normalize`, `import native`,
+`skills init`, `skills validate` and `capabilities`.
+MCP execution is available through `author test` and `author dev`.
 Dependency bootstrap apply currently requires Linux; dry-run planning can be used on other platforms.
 Local stdio development requires Linux, successful process-containment and bubblewrap preflights, and a supported system Node path.
 See the [stdio guide](https://universal-agent-plugins.com/docs/en/build/mcp-stdio.html).
-Client projection, export/bundle, and publication are not exposed by the current authoring CLI.
+Client projection, export/bundle, and publication are not exposed by the authoring CLI.
 
 Native installer [releases](https://github.com/777genius/universal-agent-plugins/releases)
-use `agentplugins-v*` tags; they do not include these authoring commands.
+use `agentplugins-v*` tags.
 
 </details>
 

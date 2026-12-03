@@ -11,7 +11,7 @@ translationRequired: true
 
 # إضافة Skills أخرى {#add-extra-skills}
 
-**التأليف من المصدر:** تتطلب أوامر هذه الصفحة [بناءً من المصدر يدعم التأليف](./#build-from-source). لا يتضمن إصدار المثبّت الحالي `agentplugins author`.
+**واجهة CLI للتأليف:** تستخدم أوامر هذه الصفحة `agentplugins author`، المضمّن في CLI المستقر منذ 0.1.114 وفي حزمة npm (راجع [التوفر](./#availability)).
 
 استخدم `skills init` لإضافة Skill واحدة إلى حزمة معيارية موجودة. يعمل ذلك مع حزم Skill أو MCP أو الحزم الهجينة. اختر جذر الحزمة الذي يحتوي على `plugin.json`، وليس مجلد `skills/` أو ملف `SKILL.md` منفردًا.
 
@@ -19,7 +19,7 @@ translationRequired: true
 
 لنفترض أن `./review-helper` هي الحزمة من [مسار Skill المستقلة](./skill)، وأن `skills/release-notes/` غير موجود.
 
-باستخدام بناء المصدر الداعم للتأليف:
+باستخدام `agentplugins author`:
 
 ```bash
 agentplugins author skills init release-notes ./review-helper \

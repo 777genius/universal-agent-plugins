@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Comprobar un paquete y sus pruebas
 
-**Creación desde el código fuente:** estos comandos `agentplugins author` requieren la [compilación con creación habilitada](./#build-from-source). El instalador actual no los incluye. Ejecuta los ejemplos relativos desde el directorio padre del paquete y selecciona siempre la misma raíz exacta.
+**CLI de creación:** estos comandos `agentplugins author` están incluidos en el CLI estable desde 0.1.114 y en el paquete npm (consulta [la disponibilidad](./#availability)). Ejecuta los ejemplos relativos desde el directorio padre del paquete y selecciona siempre la misma raíz exacta.
 
 ## Ejecuta el ciclo de creación sin conexión
 
@@ -57,7 +57,7 @@ agentplugins author test ./local-tools --runtime mcp --server local-tools
 
 El modo stdio requiere Linux con contención de procesos disponible mediante cgroup v2 delegado, bubblewrap (`bwrap`) del sistema y una comprobación correcta de sus espacios de nombres. Node debe estar en los directorios de ejecución del sistema (`/usr`, `/bin`, `/lib` o `/lib64`). Si no se puede demostrar la contención, `test` y `dev` rechazan el arranque. Este requisito del proceso stdio no se aplica al transporte Streamable HTTP.
 
-Este comando del código fuente ejecuta el proceso MCP elegido y comprueba inicialización y detección de herramientas. Para llamar a una herramienta, indica tanto `--tool` como `--fixture`. El archivo de prueba contiene un objeto JSON con los argumentos y su ruta es relativa al paquete. Para `hello`, crea `fixtures/hello.json` con `{}`:
+Este comando ejecuta el proceso MCP elegido y comprueba inicialización y detección de herramientas. Para llamar a una herramienta, indica tanto `--tool` como `--fixture`. El archivo de prueba contiene un objeto JSON con los argumentos y su ruta es relativa al paquete. Para `hello`, crea `fixtures/hello.json` con `{}`:
 
 ```bash
 agentplugins author test ./local-tools --runtime mcp --server local-tools \
@@ -73,7 +73,7 @@ agentplugins author test ./docs-service --runtime mcp --server docs-service \
 
 Usa la identidad real del servidor del paquete. El plazo predeterminado es de diez segundos; `--deadline` acepta una duración positiva de hasta un minuto. Examina por separado la inicialización, las herramientas, la llamada opcional y la limpieza. Una prueba correcta aquí no es una ejecución a través de un agente instalado y no demuestra OAuth, otras herramientas ni un despliegue público.
 
-## Itera con el ciclo de desarrollo del código fuente
+## Itera con el ciclo de desarrollo
 
 ```bash
 agentplugins author dev ./local-tools --server local-tools
@@ -92,7 +92,7 @@ Usa `--format human` para la salida legible y `--no-color` cuando convenga. `--i
 
 ## Mantén JSON de forma deliberada
 
-El código fuente actual puede planificar una normalización determinista de un archivo estándar seleccionado y escribirla solo con `--write` explícito:
+El CLI puede planificar una normalización determinista de un archivo estándar seleccionado y escribirla solo con `--write` explícito:
 
 ```bash
 agentplugins author normalize ./review-helper --document plugin.json
@@ -113,4 +113,4 @@ Revisa los servidores seguros u omitidos y los campos no admitidos. Añade `--wr
 
 ## Elige el comando adecuado
 
-`agentplugins validate ./review-helper` lee un paquete para instalarlo; `agentplugins doctor` diagnostica el estado gestionado. Son distintos de la creación desde el código fuente. Las opciones de ámbito y seguridad del instalador no se convierten en opciones de creación. `init` crea archivos reales; normalización e importación requieren `--write` para aplicar sus planes. Continúa con [la entrega del paquete](./handoff).
+`agentplugins validate ./review-helper` lee un paquete para instalarlo; `agentplugins doctor` diagnostica el estado gestionado. Son distintos de las operaciones de `author`. Las opciones de ámbito y seguridad del instalador no se convierten en opciones de creación. `init` crea archivos reales; normalización e importación requieren `--write` para aplicar sus planes. Continúa con [la entrega del paquete](./handoff).
