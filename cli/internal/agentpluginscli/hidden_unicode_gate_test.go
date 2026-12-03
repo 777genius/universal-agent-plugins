@@ -56,7 +56,7 @@ func TestStoredDependencyLoadRefusesHiddenUnicode(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "skills", "demo"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "skills", "demo", "SKILL.md"), []byte("---\nname: demo\ndescription: d\n---\nbody‮\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "skills", "demo", "SKILL.md"), []byte("---\nname: demo\ndescription: d\n---\nbody\u202e\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	_, err := loadStoredDependency(context.Background(), formatSelectionApp(t), environmentstore.Package{Root: root}, environment.LockedPackage{}, nil)
