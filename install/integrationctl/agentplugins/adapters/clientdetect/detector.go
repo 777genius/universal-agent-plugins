@@ -244,6 +244,7 @@ func environmentSnapshot() map[string]string {
 		"XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME",
 		"CODEX_HOME", "CLAUDE_CONFIG_DIR", "GEMINI_CLI_HOME", "QODER_CONFIG_DIR", "CLINE_DATA_DIR", "CLINE_MCP_SETTINGS_PATH", "PI_CODING_AGENT_DIR",
 		"HERMES_HOME", "HERMES_DATA_DIR_SUFFIX", "COPILOT_HOME",
+		"QWEN_HOME",
 	} {
 		if value, ok := os.LookupEnv(name); ok {
 			values[name] = value
