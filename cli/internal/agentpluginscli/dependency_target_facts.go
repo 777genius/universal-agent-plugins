@@ -53,7 +53,7 @@ func (adapter *dependencyInstaller) populateDependencyTargets(view installer.Ins
 			if !ok {
 				return fmt.Errorf("installed sibling %s is not detected", binding.ClientID)
 			}
-			request.KnownTargets = append(request.KnownTargets, installer.TargetFacts{ClientID: binding.ClientID, BindingID: binding.BindingID, ConfigRoot: sibling.ConfigRoot, NativeConfigRoot: dependencyNativeConfigRoot(adapter.app, sibling), Executable: backendExecutable(sibling, adapter.detected, adapter.app.scope()), Version: sibling.Version, Surfaces: slices.Clone(sibling.Surfaces)})
+			request.KnownTargets = append(request.KnownTargets, installer.TargetFacts{ClientID: binding.ClientID, BindingID: binding.BindingID, ConfigRoot: sibling.ConfigRoot, NativeConfigRoot: dependencyNativeConfigRoot(adapter.app, sibling), Executable: backendExecutable(sibling, adapter.detected, adapter.app.scope()), Version: sibling.Version, Surfaces: slices.Clone(sibling.Surfaces), ManagedPolicy: slices.Clone(sibling.ManagedPolicy)})
 		}
 	}
 	return nil
