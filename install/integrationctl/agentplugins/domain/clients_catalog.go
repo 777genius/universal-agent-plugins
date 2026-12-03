@@ -31,6 +31,7 @@ const (
 	ClientPi          ClientID = "pi"
 	ClientAntigravity ClientID = "antigravity"
 	ClientHermes      ClientID = "hermes"
+	ClientQwen        ClientID = "qwen"
 
 	DetectionNotDetected DetectionStatus = "not_detected"
 	DetectionDetected    DetectionStatus = "detected"
@@ -195,6 +196,11 @@ var clientDefinitions = []ClientDefinition{
 		BindsNativeProfileRoot: true, RequiresPluginData: true, VerifiesNativeDirectory: true, ProtectsModifiedPackage: true,
 		RequiresActiveNativeProjection: true,
 	})), ActivationAutomatic), LifecyclePrepared), SupportNative, SupportNative),
+	withProjectScope(clientDefinition(ClientQwen, "Qwen Code", "qwen", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:         []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:          LifecycleNativeConfig,
+		BindsNativeProfileRoot: true,
+	}), LifecycleNativeConfig),
 }
 
 func withActivation(definition ClientDefinition, activation ActivationMode) ClientDefinition {
@@ -285,6 +291,7 @@ var clientAliases = map[string]ClientID{
 	"kimi-code":       ClientKimi,
 	"qoder-cli":       ClientQoder,
 	"qoder-desktop":   ClientQoder,
+	"qwen-code":       ClientQwen,
 	"chatgpt-desktop": ClientCodex,
 	"chatgpt-web":     ClientChatGPT,
 	"chatgptweb":      ClientChatGPT,

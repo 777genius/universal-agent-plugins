@@ -414,6 +414,27 @@
       "Verification": "installation_verified"
     }
   },
+  "qwen": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "active",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "committed",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "restart Qwen Code, or run /mcp in a running session, to load the installed Skills and MCP servers"
+      ],
+      "Verification": "installation_verified"
+    }
+  },
   "vscode": {
     "Commands": [
       [

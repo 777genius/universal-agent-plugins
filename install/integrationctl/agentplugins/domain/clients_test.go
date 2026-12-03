@@ -13,6 +13,7 @@ func TestParseClientIDAliasesAndLenientPassThrough(t *testing.T) {
 		"cline": ClientCline, "windsurf": ClientWindsurf,
 		"grok": ClientGrok, "kimi": ClientKimi,
 		"qoder": ClientQoder, "antigravity": ClientAntigravity,
+		"qwen": ClientQwen,
 	}
 	for input, want := range canonical {
 		got, ok := ParseClientID(input)
@@ -26,6 +27,7 @@ func TestParseClientIDAliasesAndLenientPassThrough(t *testing.T) {
 		"  CURSOR  ": ClientCursor, "Claude-Code": ClientClaude,
 		"grok-build": ClientGrok, "kimi-code": ClientKimi,
 		"qoder-cli": ClientQoder, "qoder-desktop": ClientQoder,
+		"qwen-code":       ClientQwen,
 		"chatgptweb":      ClientChatGPT,
 		"chatgpt-desktop": ClientCodex, "chatgpt-web": ClientChatGPT,
 	}
@@ -63,7 +65,7 @@ func TestPublicTargetFlagNamesKeepCanonicalWebIdentity(t *testing.T) {
 func TestClientRegistryHasStableOrderAndSharedCopilotBackend(t *testing.T) {
 	want := []ClientID{
 		ClientCodex, ClientChatGPT, ClientCursor, ClientCopilot, ClientVSCode, ClientKiro,
-		ClientClaude, ClientGemini, ClientOpenCode, ClientCline, ClientWindsurf, ClientGrok, ClientKimi, ClientQoder, ClientHermes, ClientAntigravity, ClientPi,
+		ClientClaude, ClientGemini, ClientOpenCode, ClientCline, ClientWindsurf, ClientGrok, ClientKimi, ClientQoder, ClientHermes, ClientAntigravity, ClientPi, ClientQwen,
 	}
 	if got := SupportedClientIDs(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("supported clients = %v, want %v", got, want)
