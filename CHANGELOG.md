@@ -184,6 +184,20 @@ The following `agentplugins` changes are breaking. They ship in the next minor
   where a local `url.insteadOf` could rewrite the source. Rewriting Claude
   settings and Cursor CLI permissions keeps `&&`, `<` and `>` unescaped.
 
+- Native `.codex-plugin` packages (local path, exact Git source or Directory,
+  including the ChatGPT Desktop and Codex flows) were installed without the
+  automated security review. They now go through the same pinned lintai scan
+  and blocking policy as standard packages: a blocking finding stops the
+  install unless `--accept-security-risk` is given, and a scanner that cannot
+  run stops it too. lintai only reads packages with a root `plugin.json`, so
+  the scan runs on a private copy with a synthesized one; the package itself is
+  not changed. Coverage is the package's skills, `.mcp.json` and instruction
+  files such as `AGENTS.md`; lintai does not assess `.app.json` or
+  `.codex-plugin/plugin.json`. The signed Security Index covers standard
+  packages only, so these packages are always scanned locally, which needs the
+  scanner download or an existing scanner cache. Existing native packages with a
+  blocking finding are now stopped on install and update.
+
 - `agentplugins doctor` no longer reports `native_projection_not_checked` for
   healthy OpenCode, Cursor, Codex project and Kiro project installations whose
   owned files verify intact. Native discovery that is still unobserved keeps
