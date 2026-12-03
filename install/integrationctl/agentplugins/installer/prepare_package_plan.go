@@ -105,6 +105,7 @@ func clonePrepareRequest(req Request) Request {
 	copied.KnownTargets = append([]TargetFacts(nil), req.KnownTargets...)
 	for j := range copied.KnownTargets {
 		copied.KnownTargets[j].Surfaces = slices.Clone(copied.KnownTargets[j].Surfaces)
+		copied.KnownTargets[j].ManagedPolicy = slices.Clone(copied.KnownTargets[j].ManagedPolicy)
 	}
 	if req.Assessment != nil {
 		assessment := *req.Assessment

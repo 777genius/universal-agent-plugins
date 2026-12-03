@@ -86,6 +86,7 @@ func (fact TargetFacts) clientRequest(operation Operation) Request {
 		Operation: operation, ClientID: fact.ClientID,
 		ClientConfigRoot: fact.ConfigRoot, ClientNativeConfigRoot: fact.NativeConfigRoot,
 		ClientExecutable: fact.Executable, ClientVersion: fact.Version, ClientSurfaces: fact.Surfaces,
+		ClientManagedPolicy: fact.ManagedPolicy,
 	}
 }
 

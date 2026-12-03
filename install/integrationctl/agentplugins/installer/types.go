@@ -139,6 +139,9 @@ type TargetFacts struct {
 	// authority for an unselected sibling. Neither is read from owned state.
 	NativeConfigRoot string `json:"-"`
 	Version          string `json:"-"`
+	// ManagedPolicy is the sibling's administrator policy read during
+	// detection, so its compatibility plan withholds what its own plan does.
+	ManagedPolicy []domain.ManagedPolicyFinding `json:"-"`
 }
 
 // Decision is host UI confirmation, outside mutation locks.

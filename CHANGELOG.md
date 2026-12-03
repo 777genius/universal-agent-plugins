@@ -21,16 +21,27 @@ Changes after `v1.2.4` land here.
   installation no longer writes a component the client would silently ignore:
   the plan marks it unsupported with the reason
   `managed_policy_blocks_component`, names the policy file, and refuses a
-  package left with nothing to deliver. Examples: Claude Code
-  `managed-mcp.json` withholds MCP servers, a Gemini CLI or Qwen Code system
-  `mcp.allowed` list withholds servers it does not name, Codex
-  `requirements.toml` with an empty `mcp_servers` table or
-  `features.plugins = false` withholds MCP servers or user plugins. A policy
-  file that cannot be read or parsed, or whose rules match by patterns,
-  commands or URLs, is reported as `managed_policy_not_evaluated` and never
-  blocks anything. Updates and repairs of an existing installation only warn,
-  and `agentplugins doctor` lists every policy found. macOS MDM profiles, the
-  Windows registry and server-managed settings are not read.
+  package left with nothing to deliver. A component is withheld only when the
+  client's documented behavior makes the outcome certain from the files read.
+  Examples: Claude Code `managed-mcp.json` withholds MCP servers, a Gemini CLI
+  or Qwen Code system `mcp.excluded` entry or a system `mcpServers` entry with
+  the same name withholds that server, `skills.disabled` withholds the skill
+  whatever its letter case, and a GitHub Copilot CLI empty `allowedMcpServers`
+  list withholds MCP servers. Rules that a source agentplugins cannot read may
+  override are reported as `managed_policy_not_evaluated` and never block:
+  Gemini CLI and Qwen Code `mcp.allowed` (combined with the user and workspace
+  lists), Claude Code marketplace and customization locks in
+  `managed-settings.json` (server-managed settings or an MDM profile win),
+  Codex `requirements.toml` (cloud and MDM requirements merge over it) and
+  Copilot `strictKnownMarketplaces`. The same goes for a policy file that
+  cannot be read or parsed, rules that match by patterns, commands or URLs, a
+  relative `GEMINI_CLI_SYSTEM_SETTINGS_PATH` or
+  `QWEN_CODE_SYSTEM_SETTINGS_PATH`, and the presence of a Claude Code, Codex or
+  Copilot macOS MDM profile or HKLM policy key, which are not parsed. An update
+  or repair never removes an installed component; it withholds only a blocked
+  component the new revision adds, when the installation records components by
+  name. `agentplugins doctor` lists every policy found. Server-managed settings
+  are not read.
 - A dependency conflict names the path from `uap.toml` to each side, for
   example `uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> shared commit b2535d4...;
   uap.toml -> app@1.0.0 -> pkg-b@2.0.0 -> shared commit b3383f6...`, instead of

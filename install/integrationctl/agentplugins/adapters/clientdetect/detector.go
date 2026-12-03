@@ -13,7 +13,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/managedpolicy"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
@@ -43,14 +42,16 @@ type Detector struct {
 	// merely detects clients.
 	Registry *clients.Registry
 	// ManagedPolicy reads the administrator policy files a detected client
-	// documents. Nil leaves policy unobserved, which keeps hand-built
-	// detectors in tests away from the real system locations.
+	// documents. Nil leaves policy unobserved. Like Registry it is assigned by
+	// the composition root, so a detector built by NewOS in a test never reads
+	// the policy of the machine running the test.
 	ManagedPolicy clients.ManagedPolicyReader
 }
 
-// NewOS builds the detector for the machine it runs on. The registry stays
-// unset on purpose - only the composition root decides which clients a binary
-// knows about, so it assigns Registry before the detector is used.
+// NewOS builds the detector for the machine it runs on. The registry and the
+// managed policy reader stay unset on purpose - only the composition root
+// decides which clients a binary knows about and whether it reads machine
+// policy, so it assigns both before the detector is used.
 func NewOS(homeDir string) Detector {
 	environment := environmentSnapshot()
 	workingDir, _ := os.Getwd()
@@ -74,7 +75,6 @@ func NewOS(homeDir string) Detector {
 			userApplications,
 			"/usr/local/share/applications", "/usr/share/applications",
 		),
-		ManagedPolicy:               managedpolicy.Reader{},
 		LookPath:                    exec.LookPath,
 		Lstat:                       os.Lstat,
 		ReadDir:                     os.ReadDir,
