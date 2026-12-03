@@ -16,12 +16,12 @@ commit that introduced the file. Nothing here is a release claim.
 | `git ls-remote` ran in the user's project directory at project scope | APM "never runs git from the project folder" | Throwaway working directory |
 | Rewriting Claude/Cursor settings escaped `&&`, `<`, `>` in user commands | ToolHive/APM care for user-owned files | `shared.MarshalIndentJSON` |
 | The review card showed only "1 MCP server", not what it runs | APM shows the command before install | `ComponentDecision.Detail`, built once in the planner: stdio command and args plus env names, or the remote URL without user info, query and fragment plus header names; never values; capped at 200 characters; shown as a `Runs` or `Connects to` row |
+| `install --yes` replaced a user-edited managed package (`projection_mismatch`) instead of refusing | APM keeps user edits unless told otherwise | `install` refuses before any change with `--yes`, `--dry-run`, JSON or without a terminal, keeps the edits and names the exact `agentplugins repair` command (JSON code `MANAGED_FILES_EDITED`); an interactive terminal run asks first. Missing managed files are still restored. No new flag: the repair command is the explicit intent |
 
 ## Open, with the reason they were not done here
 
 | Gap | Why not now | Decision needed |
 | --- | --- | --- |
-| `install --yes` repairs a user-edited managed package (`projection_mismatch`) instead of refusing; APM refuses and keeps user edits | Documented, tested behavior of the converge verb (`docs/UAP_DEPENDENCIES.md`, `install_e2e_test.go`); changing it is a product decision | Owner: refuse with the exact `repair` command, or keep |
 | Native `.codex-plugin` packages are installed without a security assessment (checked: the evaluator is never called for them; the hidden-Unicode gate above does run) | lintai fails on a root without `plugin.json`, so the package has to be scanned through a synthesized view; it would not cover `.app.json` or `.codex-plugin/plugin.json`, would make lintai mandatory for these installs and would block existing packages with blocking findings | Owner: synthesize a view (about 100-150 lines) or refuse native packages when the scanner is on |
 | `${VAR}` in an MCP entry is written verbatim to Cursor, OpenCode and Codex, which use other syntaxes | Deferred in `MCP_PORTABLE_STANDARD.md`. A refusal per client was prototyped (local branch `feat/mcp-env-syntax-refusal`), but Agent Plugins 1.0 section 9.2 says such tokens are literal and shared fixtures and E2E rely on that | Owner: amend the standard, then take the prototype |
 | Interrupted native install after SIGKILL needs manual `state-v2.json` recovery for most clients | Larger shared confirmer, about 150-250 lines | Owner |

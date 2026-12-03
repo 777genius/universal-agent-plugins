@@ -113,6 +113,20 @@ The following `agentplugins` changes are breaking. They ship in the next minor
   agent was not prepared and nothing was applied for it; `external_failed` now
   also has this meaning. Retry it with the same command and `--target <agent>`;
   the retry is pinned to the package already installed for its peers.
+- **`agentplugins install` keeps managed files you edited.** Before, the
+  argumentless install, `--yes` included, replaced an environment-owned
+  package whose files had been edited (`projection_mismatch`) with the locked
+  version without a warning. Now it stops before any change, keeps the edits,
+  exits with status 1 and names the exact
+  `agentplugins repair <installation-id> --target <agent>` command (plus
+  `--scope project --project-root <root>` for a project). JSON output uses the
+  failure code `MANAGED_FILES_EDITED` with a `repair_edited_files` next action
+  per edited binding. In an interactive terminal without `--yes`, install lists
+  the edited paths and asks first. Missing managed files are still restored
+  automatically, and `deps sync` already refused both. How to move: when you
+  really want to throw the edits away, run the named `agentplugins repair`
+  command and then `agentplugins install` again; scripts that relied on
+  `install --yes` to reset hand edits must call repair first.
 - **`io.github.777genius.agentplugins/commands/` is now read.** Every entry in
   it except dotfiles must be a valid command; an invalid one is reported and
   not delivered. Move unrelated files elsewhere, and add the CI check from
