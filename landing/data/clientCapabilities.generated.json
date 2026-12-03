@@ -397,5 +397,29 @@
       },
       "extension_support": "native"
     }
+  },
+  {
+    "id": "qwen",
+    "display_name": "Qwen Code",
+    "package_mode": "native",
+    "skill_support": "native",
+    "mcp_transports": {
+      "sse": "native",
+      "stdio": "native",
+      "streamable-http": "native"
+    },
+    "app_support": "unsupported",
+    "extension_support": "unsupported",
+    "saved_dependency": true,
+    "excluded_reason": "",
+    "project": {
+      "skill_support": "native",
+      "mcp_transports": {
+        "sse": "native",
+        "stdio": "native",
+        "streamable-http": "native"
+      },
+      "extension_support": "unsupported"
+    }
   }
 ]
