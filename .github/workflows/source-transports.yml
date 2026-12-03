@@ -109,10 +109,10 @@ jobs:
         run: |
           set -euo pipefail
           go test -count=1 -timeout=3m -json ./adapters/sourceacquisition \
-            -run '^(TestNativeSkillTreeFetchesCompleteAuthenticatedCommit|TestNativeRawSkillRejectsRootAndSelectedSubmodules)$' | tee raw-skill-transport.json
+            -run '^(TestNativeSkillTreeFetchesAuthenticatedFilteredCommit|TestNativePartialObjectsPreserveAuthenticationAndIsolatedCheckout|TestNativeRootAcquisitionKeepsCompleteSingleFetch|TestNativeRawSkillRejectsRootAndSelectedSubmodules)$' | tee raw-skill-transport.json
           jq -s -e '
             . as $events
-            | all(["TestNativeSkillTreeFetchesCompleteAuthenticatedCommit", "TestNativeRawSkillRejectsRootAndSelectedSubmodules"][];
+            | all(["TestNativeSkillTreeFetchesAuthenticatedFilteredCommit", "TestNativePartialObjectsPreserveAuthenticationAndIsolatedCheckout", "TestNativeRootAcquisitionKeepsCompleteSingleFetch", "TestNativeRawSkillRejectsRootAndSelectedSubmodules"][];
                 . as $name
                 | any($events[]; .Action == "run" and .Test == $name)
                 and any($events[]; .Action == "pass" and .Test == $name))
