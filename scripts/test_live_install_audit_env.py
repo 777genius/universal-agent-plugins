@@ -10357,6 +10357,178 @@ class KiroDirectPreparedLifecycleTests(unittest.TestCase):
                     self.assertFalse(result[gate], (mode, gate))
 
 
+
+
+@unittest.skipUnless(os.name == "posix", "POSIX census contracts")
+class PosixCensusFailureContracts(unittest.TestCase):
+    class Child:
+        def __init__(self, pid):
+            self.pid, self.returncode, self.waits = pid, None, 0
+        def wait(self, timeout=0):
+            self.waits += 1
+            self.returncode = 0
+            return 0
+
+    def census_factory(self, bodies, children):
+        values = iter(bodies)
+        def popen(argv, **kwargs):
+            self.assertEqual(argv, ["/bin/ps", "-axo", "uid=,pid=,stat="])
+            child = self.Child(424243 + len(children))
+            kwargs["stdout"].write(next(values).encode())
+            kwargs["stdout"].flush()
+            children.append(child)
+            return child
+        return popen
+
+    def test_ps_failures_retain_captures_root_and_halt_main(self):
+        from io import StringIO
+        import shutil
+        for fault in (OSError("mock ps launch failure"),
+                      subprocess.TimeoutExpired(["/bin/ps"], 2)):
+            with self.subTest(fault=type(fault).__name__), TemporaryDirectory() as temporary:
+                audit = load_audit()
+                helper = audit.POSIX_COMMAND_AUDIT
+                captures, roots = [], []
+                def popen(argv, **kwargs):
+                    if argv[0] == "/bin/ps":
+                        if isinstance(fault, OSError):
+                            raise fault
+                        return self.Child(424243)
+                    captures.append(Path(kwargs["stdout"].name).parent)
+                    kwargs["stdout"].write(b'{"result":"success"}\n')
+                    kwargs["stdout"].flush()
+                    kwargs["stderr"].write(b"mock capture retained\n")
+                    kwargs["stderr"].flush()
+                    return self.Child(424242)
+                def case(*args, **kwargs):
+                    root = args[5]
+                    roots.append(root)
+                    (root / "TEST-retain").write_text("owned fixture")
+                    scratch = root / ("mock-" + str(len(roots)))
+                    scratch.mkdir(mode=0o700)
+                    recovered = audit.call(["NEVER-EXECUTED"], {"TEMP": str(scratch)},
+                                           scratch, capture_full=True)
+                    return {"kind": "plugin", "target": "opencode", "status": "harness-error",
+                            "unexpected_recovery": recovered}
+                argv = ["live-install-audit.py", "--cli", sys.executable, "--target", "opencode",
+                        "--kind", "plugin", "--limit", "2", "--report-dir", temporary]
+                version = {"status": "reported", "exit_code": 0, "value": "mock"}
+                await_exit = lambda child, *_: child.pid != 424243 or not isinstance(fault, subprocess.TimeoutExpired)
+                try:
+                    with (patch.object(sys, "argv", argv), patch.object(sys, "stdout", StringIO()),
+                          patch.dict(audit.AGENT_BINARIES, {"opencode": sys.executable}, clear=True),
+                          patch.object(audit, "vendor_bootstrap_attested", return_value=True),
+                          patch.object(audit, "version_evidence", return_value=version),
+                          patch.object(audit, "do_case", side_effect=case) as cases,
+                          patch.dict(helper["run_file"].__globals__,
+                                     {"_await_exit": await_exit, "_exited": lambda *_: True}),
+                          patch.object(helper["subprocess"], "Popen", side_effect=popen),
+                          patch.object(helper["subprocess"], "run", side_effect=fault),
+                          patch.object(helper["os"], "kill", side_effect=AssertionError("no real signal")),
+                          patch.object(helper["os"], "killpg", side_effect=AssertionError("no real signal"))):
+                        self.assertEqual(audit.main(), 1)
+                    self.assertEqual(cases.call_count, 1, "unknown custody must prevent case two")
+                    report = json.loads((Path(temporary) / "opencode-plugin.json").read_text())
+                    row = report["results"][0]
+                    self.assertTrue(row["custody_unclosed"])
+                    self.assertEqual(row["status"], "harness-error")
+                    self.assertEqual((roots[0] / "TEST-retain").read_text(), "owned fixture")
+                    evidence = row["retained_capture"]
+                    self.assertEqual(Path(evidence["root"]), captures[0])
+                    self.assertEqual(Path(evidence["stdout"]).read_text(), '{"result":"success"}\n')
+                    self.assertEqual(Path(evidence["stderr"]).read_text(), "mock capture retained\n")
+                    for key in ("stdout", "stderr"):
+                        self.assertEqual(Path(evidence[key]).stat().st_mode & 0o777, 0o600)
+                finally:
+                    for root in {*captures, *roots}:
+                        if root.exists():
+                            shutil.rmtree(root)
+
+    def test_owned_census_pid_is_held_until_identity_queries_finish(self):
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        children = []
+        def session(pid):
+            self.assertEqual(pid, 101, "only the exact held census PID may be excluded")
+            self.assertIsNone(children[0].returncode, "do not reap before identity queries")
+            return 99
+        with (patch.object(helper["subprocess"], "Popen",
+                           side_effect=self.census_factory(["7 424243 S\n7 101 S\n"], children)),
+              patch.object(helper["subprocess"], "run", side_effect=AssertionError("no reaping run")),
+              patch.dict(helper["run_file"].__globals__,
+                         {"_await_exit": lambda *_: True, "_exited": lambda *_: True}),
+              patch.object(helper["os"], "getuid", return_value=7),
+              patch.object(helper["os"], "getsid", side_effect=session),
+              patch.object(helper["os"], "getpgid", return_value=88)):
+            self.assertEqual(helper["_session_members"](99), ((101, 88),))
+        self.assertEqual(children[0].waits, 1)
+        self.assertEqual(children[0].returncode, 0)
+
+    def test_census_startup_does_not_extend_shared_deadline(self):
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        children, observed = [], []
+        with (patch.object(helper["subprocess"], "Popen",
+                           side_effect=self.census_factory(["7 424243 S\n"], children)),
+              patch.dict(helper["run_file"].__globals__,
+                         {"_await_exit": lambda child, deadline: observed.append(deadline) or True,
+                          "_exited": lambda *_: True}),
+              patch.object(helper["os"], "getuid", return_value=7),
+              patch.object(helper["time"], "monotonic", side_effect=[0, 4, 4, 4])):
+            self.assertEqual(helper["_session_members"](99, deadline=5), ())
+        self.assertEqual(observed, [5], "startup latency must not extend the shared deadline")
+        self.assertEqual(children[0].waits, 1)
+
+    def test_dirty_scan_discards_partial_members_and_rescans(self):
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        children = []
+        with (patch.object(helper["subprocess"], "Popen",
+                           side_effect=self.census_factory(["7 100 S\n7 101 S\n", "7 102 S\n"], children)),
+              patch.object(helper["subprocess"], "run", side_effect=AssertionError("no reaping run")),
+              patch.dict(helper["run_file"].__globals__,
+                         {"_await_exit": lambda *_: True, "_exited": lambda *_: True}),
+              patch.object(helper["os"], "getuid", return_value=7),
+              patch.object(helper["os"], "getsid", side_effect=[99, ProcessLookupError(), 12]),
+              patch.object(helper["os"], "getpgid", return_value=77),
+              patch.object(helper["time"], "monotonic", return_value=0),
+              patch.object(helper["time"], "sleep")):
+            self.assertEqual(helper["_session_members"](99, deadline=5), ())
+        self.assertEqual(len(children), 2, "a dirty snapshot cannot prove empty")
+        self.assertTrue(all(c.waits == 1 for c in children))
+
+    def test_dirty_scan_at_deadline_is_fatal(self):
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        children = []
+        with (patch.object(helper["subprocess"], "Popen",
+                           side_effect=self.census_factory(["7 101 S\n"], children)),
+              patch.dict(helper["run_file"].__globals__,
+                         {"_await_exit": lambda *_: True, "_exited": lambda *_: True}),
+              patch.object(helper["os"], "getuid", return_value=7),
+              patch.object(helper["os"], "getsid", side_effect=ProcessLookupError()),
+              patch.object(helper["time"], "monotonic", side_effect=[0, 0, 0, 2]),
+              patch.object(helper["time"], "sleep")):
+            with self.assertRaises(helper["AuditCustodyError"]):
+                helper["_session_members"](99, deadline=1)
+        self.assertEqual(children[0].waits, 1)
+
+    def test_dirty_scan_without_retry_budget_never_claims_empty(self):
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        children = []
+        snapshot = subprocess.CompletedProcess([], 0, "7 101 S\n", "")
+        with (patch.object(helper["subprocess"], "Popen",
+                           side_effect=self.census_factory(["7 101 S\n"], children)),
+              patch.object(helper["subprocess"], "run", return_value=snapshot),
+              patch.dict(helper["run_file"].__globals__,
+                         {"_await_exit": lambda *_: True, "_exited": lambda *_: True}),
+              patch.object(helper["os"], "getuid", return_value=7),
+              patch.object(helper["os"], "getsid", side_effect=ProcessLookupError())):
+            with self.assertRaises(helper["AuditCustodyError"]):
+                helper["_session_members"](99)
+        self.assertEqual(children[0].waits, 1)
+
 class PrivateLiveHarnessRegressionTests(unittest.TestCase):
 
     def test_retained_directory_cleans_readonly_closed_work_and_keeps_unclosed_tree(self):
@@ -10515,7 +10687,7 @@ class PrivateLiveHarnessRegressionTests(unittest.TestCase):
         capture = None
         try:
             with TemporaryDirectory() as temporary, patch.dict(helper["run_file"].__globals__, {
-                    "_session_members": lambda leader: ((leader + 1, leader + 1),),
+                    "_session_members": lambda leader, **_: ((leader + 1, leader + 1),),
                     "CLEANUP_SECONDS": 0}):
                 with self.assertRaises(helper["AuditCustodyError"]) as observed:
                     audit.call([sys.executable, "-c", "print('success')"],
