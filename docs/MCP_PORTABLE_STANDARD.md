@@ -402,6 +402,7 @@ classified before its tests pass.
 | Claude Code | Yes | `${VAR}` and `${VAR:-default}` in command, args, env, url and headers, plugin `.mcp.json` included ([docs](https://code.claude.com/docs/en/mcp)) |
 | GitHub Copilot CLI | Yes | "use `${NAME}` to reference a host environment variable" (changelog 1.0.108, [changelog.md](https://raw.githubusercontent.com/github/copilot-cli/main/changelog.md)) |
 | Gemini CLI | Yes | `settings.json` string values resolve `$VAR`, `${VAR}` and `${VAR:-DEFAULT}` on load ([configuration](https://geminicli.com/docs/reference/configuration/)); the installer writes MCP servers to `settings.json` |
+| Qwen Code | Yes | `settings.json` string values resolve environment variables when settings are loaded ([settings reference](https://github.com/QwenLM/qwen-code/blob/main/docs/users/configuration/settings.md)); the page does not name the `mcpServers` fields, and Qwen Code is a Gemini CLI fork, so this is inferred, not proven per field |
 | Kiro | Yes | `${VARIABLE_NAME}` in env and headers, only for names the user approved ([docs](https://kiro.dev/docs/mcp/configuration/)) |
 | Hermes Agent | Yes | The pinned version interpolates every `${...}` in its configuration (note in `clients/hermes/native.go`); its Project projection still refuses such values |
 | Visual Studio Code | Yes, unchanged | Frozen since 2026-10-16; it keeps the previous delivery. VS Code's own syntax is `${env:NAME}`, so this is not a claim that it expands `${NAME}` |
