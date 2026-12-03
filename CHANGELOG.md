@@ -22,12 +22,70 @@ Changes after `v1.2.4` land here.
   their legitimate forms, unbalanced bidirectional isolates (and any isolate
   outside prose files), and runs of eight or more invisible characters. The
   England, Scotland and Wales flags, ideographic variation sequences after an
-  ideograph, balanced isolates in prose files, emoji joiners and emoji variation
+  ideograph, single balanced isolates in prose files, emoji joiners and emoji variation
   selectors stay allowed. Text, script, extensionless and dot files are scanned
   in full whatever their size; files with another extension are scanned when
   they are valid UTF-8, so opaque binaries are skipped. The refusal names
   the first findings and has no override. The check does not depend on the
   lintai scanner, the signed index or the network.
+
+- Interactive saved installation shows unavailable agents below the choices,
+  explains preparation-only Kiro installs, and reports discovery progress.
+  Existing unsaved installations identify their agents without promising that
+  disconnecting them migrates ownership into the dependency list.
+
+- Unreleased source commands `agentplugins deps export` and `deps import`
+  transfer the exact validated `uap.toml` / `uap.lock` pair through the current
+  folder (or an optional directory), with a preview and confirmation for every
+  copy. `deps import --install` restores through the strict locked installer;
+  installation failures after saving retain the imported desired state.
+
+- Dependency environments now accept stable exact/caret registry versions and
+  transitive `plugin.json` dependencies, choosing one compatible minimum version
+  per source in the existing `uap.lock`. Compatible pins replay unchanged;
+  shared packages remain while required. Offline `deps tree` shows the graph,
+  and `deps update <alias>` refreshes registry ranges without changing intent.
+  Locked replay verifies pinned declarations and rejects incomplete graphs
+  before installation or repair. This remains an unreleased source workflow.
+
+- Locked install/sync fetches each missing immutable pin once per command,
+  stages verified bytes through preflight and publishes the store after
+  confirmation. Exact copied-lock restore permits superseded, non-revoked
+  registry releases without changing versions or claiming installed history;
+  publication identity, revocation, suspension and compatibility checks remain
+  enforced. Ordinary fresh registry selection still requires an active release.
+
+- `agentplugins install` is the everyday environment converge verb, matching
+  how package managers are used: a first run installs everything declared in
+  `uap.toml` and `uap.lock`, a repeat run is a successful nothing-to-do, and
+  missing or drifted environment-owned projections are repaired from their
+  recorded lock pin before converging to the locked state. It accepts
+  `--locked`, `--yes` and `--external-uninstalled` with the same fail-closed
+  meaning as `deps sync`. `install <name-or-source>` keeps the historical
+  `add` alias contract, so the bare `install` command replaces the old alias;
+  `agentplugins add` remains the canonical single-package verb.
+- The `agentplugins` lifecycle commands now accept ordered, comma-separated
+  targets such as `--target codex,cursor`, with versioned batch JSON output and
+  explicit partial-failure reporting that preserves successful client changes.
+- `agentplugins info <name> --target copilot --format json` now reports
+  receipt reconciliation, exact native discovery, the observed client version,
+  and path-free command evidence without changing its additive schema-version 1
+  envelope or mutating installation state.
+- Portable commands for Agent Plugins packages. A Markdown file in
+  `io.github.777genius.agentplugins/commands/` becomes the skill
+  `<slug>-<name>` in every client that takes skills. A command marked
+  `disable-model-invocation: true` is explicit-only: it reaches a client only
+  when that client is confirmed to keep it out of automatic invocation, and is
+  otherwise withheld with the `explicit_invocation_not_enforceable` warning. No
+  client is confirmed yet, so explicit-only commands are withheld everywhere in
+  this release. GitHub Copilot CLI and Visual Studio Code receive no commands
+  at all while Visual Studio Code is frozen: they share one installed package,
+  so each command is withheld from both with the
+  `command_not_supported_by_client` warning. See [docs/UAP_COMMANDS.md](docs/UAP_COMMANDS.md) and
+  [ADR 0008](docs/adr/0008-portable-commands.md).
+- `agentplugins validate` counts `commands` and `invalid_commands`, plans of
+  `add`, `update` and `info` mark rendered skills with `source` and
+  `source_name`, and command problems are diagnostics with `boundary: command`.
 
 ### Changed
 

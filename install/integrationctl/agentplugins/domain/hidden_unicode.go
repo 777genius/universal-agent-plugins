@@ -14,9 +14,10 @@ const (
 	// as nothing yet can spell out a complete instruction for a model.
 	HiddenUnicodeTag HiddenUnicodeClass = "tag character"
 	// HiddenUnicodeVariationSupplement is a variation selector from the
-	// supplement block (U+E0100-U+E01EF). Unlike the emoji selectors
-	// U+FE00-U+FE0F it has no presentation use in agent instructions and is the
-	// carrier of the invisible-payload technique known as Glassworm.
+	// supplement block (U+E0100-U+E01EF). Its only presentation use is an
+	// ideographic variation sequence right after an ideograph, which is accepted;
+	// anywhere else it is the carrier of the invisible-payload technique known as
+	// Glassworm.
 	HiddenUnicodeVariationSupplement HiddenUnicodeClass = "variation selector"
 	// HiddenUnicodeBidi is a bidirectional embedding, override or isolate
 	// control (U+202A-U+202E, U+2066-U+2069) that reorders displayed text so a
@@ -62,7 +63,7 @@ const (
 	tagCancel       = 0xE007F
 	blackFlag       = 0x1F3F4
 	maxFlagTags     = 8
-	maxIsolateDepth = 3
+	maxIsolateDepth = 1
 )
 
 // HiddenUnicodeOptions tunes the scan to the kind of file.
@@ -93,8 +94,8 @@ func ScanHiddenUnicode(body []byte, limit int) []HiddenUnicodeHit {
 //     gbsct or gbwls, then U+E007F;
 //   - one supplementary variation selector directly after an ideograph (an
 //     ideographic variation sequence in Japanese names);
-//   - bidirectional isolates (U+2066-U+2069) that are balanced within their line,
-//     unless options.RefuseIsolates.
+//   - one bidirectional isolate (U+2066-U+2069), not nested, that is balanced
+//     within its line, unless options.RefuseIsolates.
 //
 // Embeddings and overrides (U+202A-U+202E) are refused everywhere.
 func ScanHiddenUnicodeReader(source io.Reader, limit int, options HiddenUnicodeOptions) ([]HiddenUnicodeHit, error) {

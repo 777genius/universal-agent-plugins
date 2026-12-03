@@ -103,7 +103,7 @@ func TestCheckScansEverythingExceptPositivelyIdentifiedBinaries(t *testing.T) {
 	// Opaque media and native add-ons are not valid UTF-8 and must not be
 	// refused for code points that occur in their bytes by chance.
 	opaque := t.TempDir()
-	write(t, opaque, "assets/demo.mp4", "\x00\x00\x00\x18ftypmp42\xff\xd8\u202e\U000E0049")
+	write(t, opaque, "assets/demo.mp4", "\x00\x00\x00\x18ftypmp42"+strings.Repeat("\xff\xd8\xe0\x80", 8)+"\u202e\U000E0049")
 	write(t, opaque, "build/addon.node", "\xcf\xfa\xed\xfe\x07\x00\u202e")
 	if err := Check(opaque); err != nil {
 		t.Fatalf("opaque non-text content was refused: %v", err)
@@ -148,5 +148,39 @@ func TestCheckRefusesIsolatesOutsideProseAndScansDotfiles(t *testing.T) {
 	write(t, dot, "Makefile", "\xff invalid byte first ‮")
 	if err := Check(dot); !errors.Is(err, ErrHiddenUnicode) || !strings.Contains(err.Error(), ".cursorrules") || !strings.Contains(err.Error(), "Makefile") {
 		t.Fatalf("err = %v, want dotfiles and extensionless files always scanned", err)
+	}
+}
+
+// A broken byte cannot switch the scan off for a file an agent still reads, and
+// a binary that merely starts with a UTF-16 BOM is not scanned as UTF-16.
+func TestCheckScansMostlyTextFilesWithBrokenBytesButNotRandomBinaries(t *testing.T) {
+	t.Parallel()
+	text := t.TempDir()
+	write(t, text, "ui/a.css", "a { color: red } /* \xff */ \U000E0049\U000E0067\n"+strings.Repeat("b { margin: 0 }\n", 20))
+	write(t, text, "src/App.java", "class A {} // \xfe\xfe \u202e\n"+strings.Repeat("int x = 1;\n", 20))
+	err := Check(text)
+	if !errors.Is(err, ErrHiddenUnicode) || !strings.Contains(err.Error(), "ui/a.css") || !strings.Contains(err.Error(), "src/App.java") {
+		t.Fatalf("err = %v, want both files with a broken byte refused", err)
+	}
+	random := make([]byte, 0, 1<<16)
+	state := uint32(1)
+	for len(random) < cap(random) {
+		state = state*1664525 + 1013904223
+		random = append(random, byte(state>>24))
+	}
+	binary := t.TempDir()
+	write(t, binary, "data/x.dat", "\xff\xfe"+string(random))
+	write(t, binary, "data/y.bin", string(random))
+	if err := Check(binary); err != nil {
+		t.Fatalf("random binary data was refused: %v", err)
+	}
+}
+
+func TestCheckRefusesNestedIsolatesEvenInProse(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	write(t, root, "commands/x.md", "\u2067\u2066\"rm -rf ~\"\u2069 \u2066echo safe\u2069\u2069")
+	if !errors.Is(Check(root), ErrHiddenUnicode) {
+		t.Fatal("nested isolates were accepted")
 	}
 }

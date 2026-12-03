@@ -38,10 +38,9 @@ var textExtensions = map[string]struct{}{
 
 // binaryFormats lists, per extension, the magic numbers of well-known binary
 // formats. A file with an extension that is not known text is scanned only when
-// it is not one of these AND is valid UTF-8 (or announces UTF-16): real binary
-// data is almost never valid UTF-8, and scanning it would reject packages for
-// code points that occur in compressed bytes by chance (about one in two
-// million positions).
+// it is not one of these AND is dominantly valid UTF-8: real binary data is
+// mostly invalid UTF-8, and scanning it would reject packages for code points
+// that occur in compressed bytes by chance (about one in two million positions).
 var binaryFormats = map[string][][]byte{
 	".png": {[]byte("\x89PNG")}, ".jpg": {[]byte("\xff\xd8\xff")}, ".jpeg": {[]byte("\xff\xd8\xff")},
 	".gif": {[]byte("GIF8")}, ".webp": {[]byte("RIFF")}, ".wav": {[]byte("RIFF")}, ".pdf": {[]byte("%PDF")},
@@ -155,13 +154,15 @@ func scanFile(path string) ([]domain.HiddenUnicodeHit, error) {
 		return nil, err
 	}
 	prefix = prefix[:n]
-	utf16 := hasUTF16BOM(prefix)
-	if !isKnownText(path) && !utf16 {
+	known := isKnownText(path)
+	// Only a text file can be UTF-16; a binary may begin with the same two bytes.
+	utf16 := known && hasUTF16BOM(prefix)
+	if !known {
 		if isKnownBinary(path, prefix) {
 			return nil, nil
 		}
-		valid, err := validUTF8(file)
-		if err != nil || !valid {
+		text, err := looksLikeText(file)
+		if err != nil || !text {
 			return nil, err
 		}
 	}
@@ -183,23 +184,31 @@ func scanFile(path string) ([]domain.HiddenUnicodeHit, error) {
 	return domain.ScanHiddenUnicodeReader(decoded, maxReportedHits, options)
 }
 
-// validUTF8 reports whether the rest of file is entirely valid UTF-8, stopping at
-// the first invalid byte.
-func validUTF8(file *os.File) (bool, error) {
+// maxInvalidPercent is the share of invalid UTF-8 bytes above which a file with
+// an unfamiliar extension is treated as binary. Real binaries are mostly
+// invalid UTF-8 (random or compressed data is about 40% invalid); a text file
+// with a few broken bytes, which a reader renders as U+FFFD while still showing
+// the rest, stays far below it and is scanned.
+const maxInvalidPercent = 10
+
+// looksLikeText reports whether file is dominantly valid UTF-8.
+func looksLikeText(file *os.File) (bool, error) {
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
 		return false, err
 	}
 	reader := bufio.NewReaderSize(file, 64<<10)
+	var total, invalid int64
 	for {
 		r, size, err := reader.ReadRune()
 		if errors.Is(err, io.EOF) {
-			return true, nil
+			return invalid*100 <= total*maxInvalidPercent, nil
 		}
 		if err != nil {
 			return false, err
 		}
+		total += int64(size)
 		if r == utf8.RuneError && size == 1 {
-			return false, nil
+			invalid++
 		}
 	}
 }
