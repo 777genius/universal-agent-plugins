@@ -48,6 +48,7 @@ function discoveryEnvironment(source: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
     'CLINE_MCP_SETTINGS_PATH',
     'QWEN_HOME',
     'GOOSE_PATH_ROOT',
+    'AMP_SETTINGS_FILE',
     'AGENTPLUGINS_HOME',
     'LANG',
     'LC_ALL',

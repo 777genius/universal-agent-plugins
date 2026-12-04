@@ -36,6 +36,9 @@ const (
 	// CodecGoose writes Goose extensions in config.yaml (stdio or
 	// streamable_http ExtensionEntry, Goose 1.61).
 	CodecGoose Codec = "goose-extensions-yaml"
+	// CodecAmp writes the flat "amp.mcpServers" key of Amp settings.json or
+	// settings.jsonc (amp_settings.go).
+	CodecAmp Codec = "amp-mcpServers"
 )
 
 type Action string
@@ -248,7 +251,7 @@ func validateRequest(req Request) error {
 }
 
 func supportedCodec(codec Codec) bool {
-	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose
+	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose || codec == CodecAmp
 }
 
 // validateEntryName applies a dialect's key rule before any file access. Goose
@@ -281,6 +284,9 @@ func codecCollectionKey(codec Codec) string {
 	}
 	if codec == CodecOpenCode || codec == CodecOpenCodeV2 {
 		return "mcp"
+	}
+	if codec == CodecAmp {
+		return ampCollectionKey
 	}
 	return "mcpServers"
 }

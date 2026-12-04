@@ -14,8 +14,8 @@ export interface ClientLandingPage extends ClientTarget {
 /** Public presentation only: keep technical compatibility and previously installed profiles intact.
  * Public activation must pass the published-capability guard against the qualified CLI release.
  */
-// Qwen Code and Goose stay hidden until a qualified CLI release carries their adapters.
-export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>(['vscode', 'qwen', 'goose']);
+// Qwen Code, Goose and Amp stay hidden until a qualified CLI release carries their adapters.
+export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>(['vscode', 'qwen', 'goose', 'amp']);
 
 const allClientLandingPages: ClientLandingPage[] = [
   {
@@ -289,6 +289,21 @@ const allClientLandingPages: ClientLandingPage[] = [
     activation:
       'Start a new Goose session; extensions and Skills load when a session starts. Provider setup and authentication stay in Goose.',
     vendorDocsUrl: 'https://goose-docs.ai/',
+  },
+  {
+    id: 'amp',
+    slug: 'amp',
+    name: 'Amp',
+    icon: 'terminal.svg',
+    note: 'User Skills/MCP; prepared project MCP',
+    status: 'Supported',
+    intro:
+      'Install portable Skills and MCP servers for the Amp CLI in your user settings, or MCP servers in a selected project.',
+    delivery:
+      'The CLI writes owned Skill directories to ~/.config/amp/skills and exact amp.mcpServers entries to settings.json in ~/.config/amp or the project .amp folder, preserving unrelated settings and comments. Stdio servers start through the agentplugins launcher.',
+    activation:
+      'Start a new Amp thread. Project MCP servers wait for your approval: run amp mcp approve <name> in the project or accept them when Amp asks.',
+    vendorDocsUrl: 'https://ampcode.com/docs/cli',
   },
 ];
 

@@ -1,5 +1,32 @@
 [
   {
+    "ClientID": "amp",
+    "ConfigRoot": "\u003chome\u003e/.config/amp",
+    "DetectionError": null,
+    "DisplayName": "Amp",
+    "ExecutablePath": "",
+    "ManagedPolicy": null,
+    "NativeConfigRoot": "",
+    "NotDetectedHint": "",
+    "OpenCodeHost": null,
+    "ProfileAuthority": null,
+    "ProfileNamespace": "",
+    "Status": "not_detected",
+    "Surfaces": [
+      {
+        "Detected": false,
+        "Evidence": "",
+        "ID": "amp_cli"
+      },
+      {
+        "Detected": false,
+        "Evidence": "",
+        "ID": "amp_config"
+      }
+    ],
+    "Version": ""
+  },
+  {
     "ClientID": "antigravity",
     "ConfigRoot": "\u003chome\u003e/.gemini/config",
     "DetectionError": null,

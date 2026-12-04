@@ -35,6 +35,7 @@ func TestLocalClientSupportAndExecutableAuthority(t *testing.T) {
 		{"antigravity", false},
 		{"qwen", false},
 		{"goose", false},
+		{"amp", false},
 	}
 	for _, test := range tests {
 		t.Run(test.id, func(t *testing.T) {

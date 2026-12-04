@@ -1,4 +1,57 @@
 {
+  "amp": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/amp/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "amp",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/amp",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/amp",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/amp"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/amp",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "start a new Amp thread, or reload MCP and Skills in a running one, to load the installed Skills and MCP servers"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
+      ]
+    }
+  },
   "antigravity": {
     "Error": "",
     "Plan": {

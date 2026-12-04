@@ -100,6 +100,9 @@ type ManagedPolicyRule struct {
 	// absent from the document.
 	Setting string
 	Alias   string
+	// FlatKey means Setting and Alias are each one top-level key that
+	// contains dots, as in Amp's "amp.mcpServers", not a path.
+	FlatKey bool
 	When    ManagedPolicyCondition
 	// Values replaces component names in a list condition with fixed entries,
 	// such as a marketplace source kind. Field reads the entries from that

@@ -15,6 +15,24 @@ Changes after `v1.2.4` land here.
 
 ### Added
 
+- Amp (Sourcegraph's Amp CLI) is a new target, `--target amp`. User scope
+  installs Skills into `~/.config/amp/skills` and MCP servers into the flat
+  `amp.mcpServers` key of `~/.config/amp/settings.json` (or `settings.jsonc`
+  when only that file exists), keeping comments, trailing commas, foreign
+  settings and foreign servers. Project scope writes MCP servers into
+  `.amp/settings.json`; they stay prepared until the user runs
+  `amp mcp approve <name>`. Project Skills are not delivered, because Amp
+  reads them only from `.agents/skills` and `.claude/skills`, which other
+  clients own here. Amp ignores a stdio `cwd`, so stdio servers start through
+  the agentplugins launcher, which enters the package or data directory;
+  `${NAME}` references are delivered and expanded by Amp (`${NAME:-default}`
+  is not supported by Amp and reaches the server literally). Detection refuses
+  `AMP_SETTINGS_FILE` and an `XDG_CONFIG_HOME` other than `~/.config`, because
+  Amp would then read settings from one directory and Skills from another.
+  Amp's `managed-settings.json` is read: a same-name `amp.mcpServers` entry
+  withholds that server, and `amp.mcpPermissions` is reported as not
+  evaluated. The landing keeps Amp hidden until a qualified CLI release
+  carries the adapter.
 - Client detection now reads, without changing them, the machine-wide
   administrator policy files that Claude Code, Codex, Gemini CLI, Qwen Code,
   GitHub Copilot CLI, OpenCode, Kiro and Grok Build document. A new
