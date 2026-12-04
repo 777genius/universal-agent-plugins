@@ -6,7 +6,7 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
 
-// TestNormalizeTargetContract pins the exact --target vocabulary: twenty
+// TestNormalizeTargetContract pins the exact --target vocabulary: twenty-one
 // canonical ids, documented aliases, case and whitespace folding, and the lenient
 // pass-through that turns an unknown name into a lowercased ClientID instead of
 // an error. Part 10 replaces this function with domain.ParseClientID, which has
@@ -33,6 +33,7 @@ func TestNormalizeTargetContract(t *testing.T) {
 		"pi":          domain.ClientPi,
 		"qwen":        domain.ClientQwen,
 		"goose":       domain.ClientGoose,
+		"continue":    domain.ClientContinue,
 		"zed":         domain.ClientZed,
 	}
 	if len(canonical) != len(domain.SupportedClientIDs()) {

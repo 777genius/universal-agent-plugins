@@ -6,11 +6,12 @@ import "github.com/tailscale/hujson"
 // projectServer consults them after the shared Codex and OpenCode V2 option
 // checks; frozen VS Code keeps its own branch there.
 var dialectServerProjectors = map[Codec]func(Server, Placeholders) (map[string]any, error){
-	CodecKimi:    projectKimiServer,
-	CodecDevin:   projectDevinServer,
-	CodecCopilot: projectCopilotServer,
-	CodecGoose:   projectGooseServer,
-	CodecZed:     projectZedServer,
+	CodecKimi:     projectKimiServer,
+	CodecDevin:    projectDevinServer,
+	CodecCopilot:  projectCopilotServer,
+	CodecGoose:    projectGooseServer,
+	CodecContinue: projectContinueServer,
+	CodecZed:      projectZedServer,
 }
 
 // addCodecEntry and removeCodecEntry change one owned entry of a collection.

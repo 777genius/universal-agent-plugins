@@ -150,6 +150,28 @@
     "Version": ""
   },
   {
+    "ClientID": "continue",
+    "ConfigRoot": "\u003chome\u003e/.continue",
+    "DetectionError": null,
+    "DisplayName": "Continue",
+    "ExecutablePath": "",
+    "ManagedPolicy": null,
+    "NativeConfigRoot": "",
+    "NotDetectedHint": "",
+    "OpenCodeHost": null,
+    "ProfileAuthority": null,
+    "ProfileNamespace": "",
+    "Status": "not_detected",
+    "Surfaces": [
+      {
+        "Detected": false,
+        "Evidence": "",
+        "ID": "continue_config"
+      }
+    ],
+    "Version": ""
+  },
+  {
     "ClientID": "copilot",
     "ConfigRoot": "\u003chome\u003e/.copilot",
     "DetectionError": null,

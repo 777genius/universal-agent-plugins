@@ -33,6 +33,7 @@ const (
 	ClientHermes      ClientID = "hermes"
 	ClientQwen        ClientID = "qwen"
 	ClientGoose       ClientID = "goose"
+	ClientContinue    ClientID = "continue"
 	ClientZed         ClientID = "zed"
 
 	DetectionNotDetected DetectionStatus = "not_detected"
@@ -228,6 +229,17 @@ var clientDefinitions = []ClientDefinition{
 	// Goose 1.61 reads User extensions from config.yaml and Skills from its
 	// config directory; it has no project MCP file and no longer loads SSE.
 	clientDefinition(ClientGoose, "Goose", "goose", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		BindsNativeProfileRoot:   true,
+		TracksNativeEffects:      true,
+		SupportsPreparedRecovery: true,
+		RefusesMCPEnvReferences:  true,
+	}),
+	// Continue (the cn CLI 1.5.47 and the IDE extensions) reads User MCP
+	// servers from the mcpServers list of its config.yaml and Skills from its
+	// skills directory; it fills only ${{ ... }} templates, never ${NAME}.
+	clientDefinition(ClientContinue, "Continue", "continue", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:            LifecycleNativeConfig,
 		BindsNativeProfileRoot:   true,

@@ -411,6 +411,7 @@ classified before its tests pass.
 | OpenCode | No | `{env:NAME}` ([docs](https://opencode.ai/docs/config/)) |
 | Windsurf / Devin | No | `${env:NAME}` (per the [APM compatibility table](https://microsoft.github.io/apm/reference/mcp-variable-compatibility/)) |
 | Google Antigravity | No | No interpolation documented (same APM table) |
+| Continue | No | Continue fills only `${{ secrets.NAME }}` and `${{ inputs.NAME }}` in `config.yaml` (`TEMPLATE_VAR_REGEX` in [`packages/config-yaml/src/load/unroll.ts`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/packages/config-yaml/src/load/unroll.ts#L83)); `${NAME}` reaches the server as text. The installer also refuses any package value containing `${{`, because Continue would fill it from the user's environment, `.env` files and secrets |
 | Zed | No | No interpolation: Zed 1.31 passes `command`, `args`, `env` values, `url` and `headers` on as written (`crates/project/src/context_server_store.rs`), and runs a stdio command through the user's shell with quoted, literal arguments (`ShellBuilder::literal_args` in `crates/context_server/src/transport/stdio_transport.rs`) |
 | ChatGPT, Cline, Grok Build, Kimi Code, Qoder, Pi | No | Not verified, so withheld until someone shows the client expands `${NAME}` |
 

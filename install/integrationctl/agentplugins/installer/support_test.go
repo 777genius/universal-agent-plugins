@@ -35,6 +35,7 @@ func TestLocalClientSupportAndExecutableAuthority(t *testing.T) {
 		{"antigravity", false},
 		{"qwen", false},
 		{"goose", false},
+		{"continue", false},
 		{"zed", false},
 	}
 	for _, test := range tests {
@@ -90,7 +91,7 @@ func TestLocalClientSupportAndExecutableAuthority(t *testing.T) {
 		t.Fatal("nil registry broadened")
 	}
 	metadata := engine.Discover()
-	if len(metadata) != 20 {
+	if len(metadata) != 21 {
 		t.Fatalf("Discover clients=%d", len(metadata))
 	}
 	for _, meta := range metadata {

@@ -36,6 +36,9 @@ const (
 	// CodecGoose writes Goose extensions in config.yaml (stdio or
 	// streamable_http ExtensionEntry, Goose 1.61).
 	CodecGoose Codec = "goose-extensions-yaml"
+	// CodecContinue writes Continue mcpServers in config.yaml: a list of
+	// entries identified by their name member (config-yaml schema, cn 1.5.47).
+	CodecContinue Codec = "continue-mcpServers-yaml"
 	// CodecZed writes context_servers in Zed's settings.json, which Zed reads
 	// as JSON with comments and trailing commas (Zed 1.31): stdio
 	// command/args/env and Streamable HTTP url/headers.
@@ -255,15 +258,19 @@ func validateRequest(req Request) error {
 }
 
 func supportedCodec(codec Codec) bool {
-	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose || codec == CodecZed
+	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose || codec == CodecContinue || codec == CodecZed
 }
 
 // validateEntryName applies a dialect's key rule before any file access. Goose
 // looks extensions up by name_to_key(name) (lowercase ASCII letters, digits,
 // '-' and '_'), so any other key would be found under a second, different key.
+// Continue fills ${{ ... }} templates anywhere in config.yaml, names included.
 func validateEntryName(codec Codec, name string) error {
 	if strings.TrimSpace(name) == "" {
 		return fmt.Errorf("MCP entry name is required")
+	}
+	if codec == CodecContinue {
+		return rejectContinueTemplate(name)
 	}
 	if codec != CodecGoose {
 		return nil

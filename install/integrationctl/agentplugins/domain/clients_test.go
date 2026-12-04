@@ -13,9 +13,10 @@ func TestParseClientIDAliasesAndLenientPassThrough(t *testing.T) {
 		"cline": ClientCline, "windsurf": ClientWindsurf,
 		"grok": ClientGrok, "kimi": ClientKimi,
 		"qoder": ClientQoder, "antigravity": ClientAntigravity,
-		"qwen":  ClientQwen,
-		"goose": ClientGoose,
-		"zed":   ClientZed,
+		"qwen":     ClientQwen,
+		"goose":    ClientGoose,
+		"continue": ClientContinue,
+		"zed":      ClientZed,
 	}
 	for input, want := range canonical {
 		got, ok := ParseClientID(input)
@@ -68,7 +69,7 @@ func TestClientRegistryHasStableOrderAndSharedCopilotBackend(t *testing.T) {
 	want := []ClientID{
 		ClientCodex, ClientChatGPT, ClientCursor, ClientCopilot, ClientVSCode, ClientKiro,
 		ClientClaude, ClientGemini, ClientOpenCode, ClientCline, ClientWindsurf, ClientGrok, ClientKimi, ClientQoder, ClientHermes, ClientAntigravity, ClientPi, ClientQwen,
-		ClientGoose, ClientZed,
+		ClientGoose, ClientContinue, ClientZed,
 	}
 	if got := SupportedClientIDs(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("supported clients = %v, want %v", got, want)
