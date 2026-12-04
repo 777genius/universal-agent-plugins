@@ -64,8 +64,9 @@ Changes after `v1.2.4` land here.
   servers for Continue (the `cn` CLI and the editor extensions) in user scope.
   MCP servers become owned items of the `mcpServers` list in
   `~/.continue/config.yaml` (or `$CONTINUE_GLOBAL_DIR/config.yaml`); other
-  items, Hub `uses:` blocks, comments and order are kept, and removal restores
-  the file. Skills go to `~/.continue/skills/<name>`. The installer never
+  items, Hub `uses:` blocks, comments and order are kept, and removal drops only
+  the installed items (a file that had no `mcpServers` list keeps an empty one).
+  Skills go to `~/.continue/skills/<name>`. The installer never
   creates `config.yaml`: until Continue has written it, a package with MCP
   servers is refused before anything changes. A package is also refused for
   Continue when a server uses `${NAME}` references, because Continue fills only
