@@ -58,8 +58,8 @@ var proseExtensions = map[string]struct{}{
 	".ftl": {}, ".po": {}, ".prompt": {}, ".instructions": {}, ".rules": {},
 }
 
-// isKnownText also covers files without an extension and dotfiles such as
-// .cursorrules, which carry instructions or scripts under no recognizable type.
+// isKnownText also covers extensionless files and dotfiles that may carry
+// instructions or scripts under no recognizable type.
 func isKnownText(path string) bool {
 	extension := strings.ToLower(filepath.Ext(path))
 	if extension == "" || strings.HasPrefix(filepath.Base(path), ".") {
