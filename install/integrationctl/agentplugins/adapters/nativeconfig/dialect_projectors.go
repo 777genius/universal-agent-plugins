@@ -11,6 +11,8 @@ var dialectServerProjectors = map[Codec]func(Server, Placeholders) (map[string]a
 	CodecCopilot:  projectCopilotServer,
 	CodecGoose:    projectGooseServer,
 	CodecContinue: projectContinueServer,
+	CodecAmp:      projectAmpServer,
+	CodecOpenClaw: projectOpenClawServer,
 	CodecZed:      projectZedServer,
 }
 

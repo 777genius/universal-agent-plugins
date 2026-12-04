@@ -1,4 +1,25 @@
 {
+  "amp": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "active",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "start a new Amp thread, or reload MCP and Skills in a running one, to load the installed Skills and MCP servers"
+      ],
+      "Verification": "installation_verified"
+    }
+  },
   "antigravity": {
     "Commands": [],
     "Error": "antigravity plugin must live beneath the exact selected native root",
@@ -342,6 +363,27 @@
       "NativeObjects": null,
       "Policy": "allowed",
       "UserActions": null,
+      "Verification": "installation_verified"
+    }
+  },
+  "openclaw": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "prepared",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "Start a new OpenClaw session to load the installed MCP servers and Skills"
+      ],
       "Verification": "installation_verified"
     }
   },

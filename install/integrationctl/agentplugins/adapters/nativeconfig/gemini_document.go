@@ -15,13 +15,14 @@ func parseCodecDocument(body []byte, jsonc bool, codec Codec) (*document, error)
 	}
 	// VS Code's actual mcp.json accepts comments and trailing commas. It has
 	// no alternative JSONC filename; preserve its native AST in that one file.
-	if codec == CodecVSCode {
+	// Amp reads settings.json with the same grammar as settings.jsonc, and
+	// Zed 1.31 parses settings.json with serde_json_lenient; the initial file
+	// Zed writes itself has both comments and trailing commas.
+	if codec == CodecVSCode || codec == CodecAmp || codec == CodecZed {
 		return parseDocument(body, true)
 	}
-	// Zed 1.31 parses settings.json with serde_json_lenient, and the initial
-	// file Zed writes itself has both comments and trailing commas. Same rule.
-	if codec == CodecZed {
-		return parseDocument(body, true)
+	if codec == CodecOpenClaw {
+		return parseOpenClawDocument(body)
 	}
 	if (!geminiSettingsDialect(codec) && codec != CodecDevin) || jsonc {
 		return parseDocument(body, jsonc)

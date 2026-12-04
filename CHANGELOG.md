@@ -15,6 +15,49 @@ Changes after `v1.2.4` land here.
 
 ### Added
 
+- OpenClaw (the `openclaw` personal assistant CLI, formerly Clawdbot and
+  Moltbot) is a new target, `--target openclaw`, in user scope. MCP servers
+  become owned entries of `mcp.servers` in `~/.openclaw/openclaw.json`: stdio
+  servers keep their `cwd`, Streamable HTTP and SSE servers get an explicit
+  `transport`. Skills go to the managed Skills folder beside it,
+  `~/.openclaw/skills/<name>`. Comments, other settings and the user's own
+  servers are never touched, and removal takes out only the installed
+  entries plus the `mcp` and `servers` objects the install created, so a file
+  OpenClaw wrote itself, or one that already had `mcp.servers`, comes back
+  byte for byte. A trailing comma after the last member of the object the
+  servers went into is dropped, an empty `"servers": {}` is kept as an empty
+  object over two lines, and a missing `openclaw.json` is left as an empty
+  `{}` object. The directory
+  follows `OPENCLAW_STATE_DIR`, `OPENCLAW_PROFILE` and `OPENCLAW_HOME` as
+  OpenClaw does; an `OPENCLAW_CONFIG_PATH` naming any other file, relative
+  paths and an immutable config (`OPENCLAW_CONFIG_READONLY=1`,
+  `OPENCLAW_NIX_MODE=1`) are refused. A config that uses other JSON5 syntax,
+  such as unquoted keys or single-quoted strings, or that takes its MCP
+  servers from `$include`, is refused before anything changes. `${NAME}`
+  references are delivered; OpenClaw expands them for uppercase names.
+  Project scope is not offered, and the landing keeps OpenClaw hidden until a
+  qualified CLI release carries the adapter.
+- Amp (Sourcegraph's Amp CLI) is a new target, `--target amp`. User scope
+  installs Skills into `~/.config/amp/skills` and MCP servers into the flat
+  `amp.mcpServers` key of `~/.config/amp/settings.json` (or `settings.jsonc`
+  when only that file exists). Comments, other settings and the user's own
+  servers are never touched, and removal takes out only the installed
+  entries; a file that had no `amp.mcpServers` key keeps an empty
+  `"amp.mcpServers": {}` object, and a trailing comma at its root may be
+  dropped. Project scope writes MCP servers into
+  `.amp/settings.json`; they stay prepared until the user runs
+  `amp mcp approve <name>`. Project Skills are not delivered, because Amp
+  reads them only from `.agents/skills` and `.claude/skills`, which other
+  clients own here. Amp ignores a stdio `cwd`, so stdio servers start through
+  the agentplugins launcher, which enters the package or data directory;
+  `${NAME}` references are delivered and expanded by Amp (`${NAME:-default}`
+  is not supported by Amp and reaches the server literally). Detection refuses
+  `AMP_SETTINGS_FILE` and an `XDG_CONFIG_HOME` other than `~/.config`, because
+  Amp would then read settings from one directory and Skills from another.
+  Amp's `managed-settings.json` is read: a same-name `amp.mcpServers` entry
+  withholds that server, and `amp.mcpPermissions` is reported as not
+  evaluated. The landing keeps Amp hidden until a qualified CLI release
+  carries the adapter.
 - A Zed client (`--target zed`) installs MCP servers into the Zed editor's
   User `settings.json` (`~/.config/zed` on macOS, `$XDG_CONFIG_HOME/zed` on
   Linux, `%APPDATA%\Zed` on Windows) as owned `context_servers` entries. Every
@@ -56,8 +99,9 @@ Changes after `v1.2.4` land here.
   servers for Continue (the `cn` CLI and the editor extensions) in user scope.
   MCP servers become owned items of the `mcpServers` list in
   `~/.continue/config.yaml` (or `$CONTINUE_GLOBAL_DIR/config.yaml`); other
-  items, Hub `uses:` blocks, comments and order are kept, and removal restores
-  the file. Skills go to `~/.continue/skills/<name>`. The installer never
+  items, Hub `uses:` blocks, comments and order are kept, and removal drops only
+  the installed items (a file that had no `mcpServers` list keeps an empty one).
+  Skills go to `~/.continue/skills/<name>`. The installer never
   creates `config.yaml`: until Continue has written it, a package with MCP
   servers is refused before anything changes. A package is also refused for
   Continue when a server uses `${NAME}` references, because Continue fills only

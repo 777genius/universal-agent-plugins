@@ -48,11 +48,15 @@ func TestHasMCPEnvReference(t *testing.T) {
 // Code docs, Copilot CLI changelog 1.0.108, Gemini CLI settings.json, Kiro
 // docs, the pinned Hermes source note in clients/hermes/native.go, the Qwen Code
 // settings reference: string values in settings.json resolve environment
-// variables when settings are loaded), except
+// variables when settings are loaded, Amp CLI 0.0.1796371240, observed
+// expanding ${NAME} in command, args, env, url and headers while leaving an
+// unset name and ${NAME:-default} literal; OpenClaw 2026.12.2, whose config
+// loader fills ${NAME} and ${NAME:-default} for uppercase names in every
+// string, observed through openclaw mcp list), except
 // Visual Studio Code, which is frozen and keeps its delivery as it was.
 func TestMCPEnvReferencePolicyIsDeclaredForEveryClient(t *testing.T) {
 	refusing := []ClientID{ClientCodex, ClientChatGPT, ClientCursor, ClientOpenCode, ClientCline, ClientWindsurf, ClientGrok, ClientKimi, ClientQoder, ClientAntigravity, ClientPi, ClientGoose, ClientContinue, ClientZed}
-	writingVerbatim := []ClientID{ClientClaude, ClientCopilot, ClientGemini, ClientKiro, ClientHermes, ClientQwen, ClientVSCode}
+	writingVerbatim := []ClientID{ClientClaude, ClientCopilot, ClientGemini, ClientKiro, ClientHermes, ClientQwen, ClientAmp, ClientOpenClaw, ClientVSCode}
 	for _, definition := range ClientDefinitions() {
 		refuses, verbatim := slices.Contains(refusing, definition.ID), slices.Contains(writingVerbatim, definition.ID)
 		if refuses == verbatim {

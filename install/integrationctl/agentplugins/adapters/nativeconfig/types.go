@@ -39,6 +39,12 @@ const (
 	// CodecContinue writes Continue mcpServers in config.yaml: a list of
 	// entries identified by their name member (config-yaml schema, cn 1.5.47).
 	CodecContinue Codec = "continue-mcpServers-yaml"
+	// CodecAmp writes the flat "amp.mcpServers" key of Amp settings.json or
+	// settings.jsonc (amp_settings.go).
+	CodecAmp Codec = "amp-mcpServers"
+	// CodecOpenClaw writes the nested mcp.servers object of OpenClaw's
+	// openclaw.json (openclaw_config.go).
+	CodecOpenClaw Codec = "openclaw-mcp-servers"
 	// CodecZed writes context_servers in Zed's settings.json, which Zed reads
 	// as JSON with comments and trailing commas (Zed 1.31): stdio
 	// command/args/env and Streamable HTTP url/headers.
@@ -258,7 +264,7 @@ func validateRequest(req Request) error {
 }
 
 func supportedCodec(codec Codec) bool {
-	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose || codec == CodecContinue || codec == CodecZed
+	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose || codec == CodecContinue || codec == CodecAmp || codec == CodecOpenClaw || codec == CodecZed
 }
 
 // validateEntryName applies a dialect's key rule before any file access. Goose
@@ -293,8 +299,11 @@ func codecCollectionKey(codec Codec) string {
 	if codec == CodecCodex {
 		return "mcp_servers"
 	}
-	if codec == CodecOpenCode || codec == CodecOpenCodeV2 {
+	if codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecOpenClaw {
 		return "mcp"
+	}
+	if codec == CodecAmp {
+		return ampCollectionKey
 	}
 	if codec == CodecZed {
 		return "context_servers"

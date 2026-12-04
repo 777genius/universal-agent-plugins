@@ -34,6 +34,8 @@ const (
 	ClientQwen        ClientID = "qwen"
 	ClientGoose       ClientID = "goose"
 	ClientContinue    ClientID = "continue"
+	ClientAmp         ClientID = "amp"
+	ClientOpenClaw    ClientID = "openclaw"
 	ClientZed         ClientID = "zed"
 
 	DetectionNotDetected DetectionStatus = "not_detected"
@@ -246,6 +248,27 @@ var clientDefinitions = []ClientDefinition{
 		TracksNativeEffects:      true,
 		SupportsPreparedRecovery: true,
 		RefusesMCPEnvReferences:  true,
+	}),
+	// Amp reads User settings and Skills from ~/.config/amp and workspace MCP
+	// servers from .amp/settings.json. It ignores a stdio cwd, so stdio
+	// servers start through the managed launcher. Its Project Skills live in
+	// .agents/skills and .claude/skills, which other clients own here.
+	withProjectComponentSupport(withProjectScope(clientDefinition(ClientAmp, "Amp", "amp", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		BindsNativeProfileRoot:   true,
+		UsesManagedStdioLauncher: true,
+	}), LifecycleNativeConfig), SupportUnsupported, SupportNative),
+	// OpenClaw 2026.12.2 reads User MCP servers from mcp.servers in
+	// openclaw.json and managed Skills from the skills directory beside it.
+	// It expands ${NAME} (uppercase names) and ${NAME:-default} in every
+	// config string; it has no project MCP file.
+	clientDefinition(ClientOpenClaw, "OpenClaw", "openclaw", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		BindsNativeProfileRoot:   true,
+		TracksNativeEffects:      true,
+		SupportsPreparedRecovery: true,
 	}),
 	// Zed 1.31 reads User context_servers from its settings.json and reloads
 	// the file while running; it speaks stdio and Streamable HTTP, not SSE.

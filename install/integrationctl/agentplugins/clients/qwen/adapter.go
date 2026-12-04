@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/shared"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
 
@@ -27,11 +28,12 @@ const (
 	executableName = "qwen"
 )
 
-// Adapter implements the client contract for Qwen Code.
-type Adapter struct{}
+// Adapter implements the client contract for Qwen Code. Planning,
+// inspection and the lifecycle come from the embedded shared settings body.
+type Adapter struct{ shared.SettingsClient }
 
 // New builds the adapter. The composition root registers it in clients/all.
-func New() *Adapter { return &Adapter{} }
+func New() *Adapter { return &Adapter{SettingsClient: settings} }
 
 var (
 	_ clients.Adapter               = (*Adapter)(nil)

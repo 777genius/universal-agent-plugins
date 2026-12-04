@@ -199,6 +199,22 @@ const publishedClientSupportRows: ClientSupport[] = [
     nextStep: 'Start a new cn session or reload Continue in your editor.',
   },
   {
+    id: 'amp',
+    name: 'Amp',
+    user: 'Skills, MCP',
+    project: 'MCP (prepared)',
+    setup: 'Automatic',
+    nextStep: 'Start a new Amp thread; approve project MCP servers with amp mcp approve.',
+  },
+  {
+    id: 'openclaw',
+    name: 'OpenClaw',
+    user: 'Skills, MCP',
+    project: 'Not supported',
+    setup: 'Automatic',
+    nextStep: 'Start a new OpenClaw session.',
+  },
+  {
     id: 'zed',
     name: 'Zed',
     user: 'MCP only',

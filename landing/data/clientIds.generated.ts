@@ -20,6 +20,8 @@ export const clientIds = [
   'qwen',
   'goose',
   'continue',
+  'amp',
+  'openclaw',
   'zed',
 ] as const;
 
