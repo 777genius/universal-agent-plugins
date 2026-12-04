@@ -16,6 +16,19 @@ import (
 // its authored spelling, because the launcher resolves it against the package
 // root; the projected arguments become plain launcher arguments.
 func BindManagedLauncher(entry, authored map[string]any, packageRoot, dataRoot string) error {
+	return bindManagedLauncher(entry, authored, packageRoot, dataRoot, managedstdio.Arguments)
+}
+
+// BindEncodedManagedLauncher is BindManagedLauncher for clients that start the
+// entry through the user's shell: the child command and arguments travel
+// base64-encoded, so no shell quoting rule can change them.
+func BindEncodedManagedLauncher(entry, authored map[string]any, packageRoot, dataRoot string) error {
+	return bindManagedLauncher(entry, authored, packageRoot, dataRoot, managedstdio.EncodedArguments)
+}
+
+type launcherArguments func(plugin, data, cwd string, anchor pathcontract.Anchor, command string, args []string) []string
+
+func bindManagedLauncher(entry, authored map[string]any, packageRoot, dataRoot string, arguments launcherArguments) error {
 	if !filepath.IsAbs(packageRoot) || !filepath.IsAbs(dataRoot) {
 		return fmt.Errorf("stdio requires absolute package/data roots")
 	}
@@ -37,7 +50,7 @@ func BindManagedLauncher(entry, authored map[string]any, packageRoot, dataRoot s
 		command = "./" + strings.TrimPrefix(command, "${package.root}/")
 	}
 	entry["command"] = filepath.Join(packageRoot, filepath.FromSlash(managedstdio.RelativeDirectory), managedstdio.ExecutableName)
-	entry["args"] = managedstdio.Arguments(packageRoot, dataRoot, absoluteCWD, cwd.Anchor, command, args)
+	entry["args"] = arguments(packageRoot, dataRoot, absoluteCWD, cwd.Anchor, command, args)
 	delete(entry, "cwd")
 	return nil
 }

@@ -3,16 +3,14 @@ package zed
 import (
 	"context"
 	"fmt"
-	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/nativeconfig"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/shared"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
-	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/managedstdio"
-	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/pathcontract"
 )
 
 const (
@@ -107,45 +105,28 @@ func (*Adapter) Project(ctx context.Context, in clients.ProjectionInput) ([]doma
 // root, so the launcher sets the package's cwd. The child command and arguments
 // travel base64-encoded, so no shell's quoting rules can change them.
 func bindStdioLauncher(in clients.ProjectionInput) error {
-	path := filepath.Join(in.StagingPath, stagedSelectionFile)
-	var document map[string]any
-	for _, name := range shared.SupportedMCPNames(in.Plan) {
+	names := shared.SupportedMCPNames(in.Plan)
+	if !slices.ContainsFunc(names, func(name string) bool { return in.Envelope.MCP.Servers[name].Type == "stdio" }) {
+		return nil
+	}
+	document, entries, err := shared.ProjectedSelection(in.StagingPath)
+	if err != nil {
+		return err
+	}
+	for _, name := range names {
 		source := in.Envelope.MCP.Servers[name]
 		if source.Type != "stdio" {
 			continue
 		}
-		if document == nil {
-			body, err := os.ReadFile(path)
-			if err != nil {
-				return fmt.Errorf("read staged Zed MCP selection: %w", err)
-			}
-			if document, err = shared.DecodeStrictJSONObject(body); err != nil {
-				return err
-			}
+		entry, ok := entries[name].(map[string]any)
+		if !ok {
+			return fmt.Errorf("projected Zed MCP server %q is missing", name)
 		}
-		server, err := shared.StagedSelectionServer(in.StagingPath, name)
-		if err != nil {
-			return err
+		if err := shared.BindEncodedManagedLauncher(entry, source.Decoded, in.Plan.ActivePath, in.PluginDataPath); err != nil {
+			return fmt.Errorf("zed stdio MCP server %s: %w", name, err)
 		}
-		rawCWD, _ := source.Decoded["cwd"].(string)
-		cwd, err := pathcontract.ExpandCWD(rawCWD, in.Plan.ActivePath, in.PluginDataPath)
-		if err != nil {
-			return err
-		}
-		command, _ := source.Decoded["command"].(string)
-		servers, _ := document["mcpServers"].(map[string]any)
-		entry, ok := servers[name].(map[string]any)
-		if command == "" || !ok || server.CWD == "" {
-			return fmt.Errorf("zed selected stdio projection is incomplete")
-		}
-		entry["command"] = filepath.Join(in.Plan.ActivePath, filepath.FromSlash(managedstdio.RelativeDirectory), managedstdio.ExecutableName)
-		entry["args"] = managedstdio.EncodedArguments(in.Plan.ActivePath, in.PluginDataPath, server.CWD, cwd.Anchor, command, server.Args)
-		delete(entry, "cwd")
 	}
-	if document == nil {
-		return nil
-	}
-	return shared.WriteJSON(path, document)
+	return shared.WriteJSON(filepath.Join(in.StagingPath, stagedSelectionFile), document)
 }
 
 func (*Adapter) ProjectActiveNative(ctx context.Context, root string, envelope domain.PackageEnvelope, plan domain.DeliveryPlan, _ string) ([]domain.NativeObjectOwnership, error) {
