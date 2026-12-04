@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/shared"
@@ -58,37 +59,29 @@ var (
 func (*Adapter) ID() domain.ClientID { return domain.ClientAmp }
 
 // DetectSurfaces probes the amp executable and the Amp settings directory.
-// Nothing here runs the executable.
+// Nothing here runs the executable. A relocated settings file refuses only an
+// Amp that is present; without Amp the variables concern other programs.
 func (*Adapter) DetectSurfaces(host clients.Host) clients.Detection {
 	root, err := userRoot(host)
 	if err != nil {
 		return clients.Detection{Err: err}
 	}
 	executable := host.LookPath(executableName)
-	return clients.Detection{
-		ConfigRoot:     root,
-		ExecutablePath: executable,
-		Surfaces: []domain.ClientSurface{
-			host.ResolvedBinarySurface("amp_cli", executable),
-			host.DirectorySurface("amp_config", root),
-		},
+	surfaces := []domain.ClientSurface{
+		host.ResolvedBinarySurface("amp_cli", executable),
+		host.DirectorySurface("amp_config", root),
 	}
+	present := slices.ContainsFunc(surfaces, func(surface domain.ClientSurface) bool { return surface.Detected })
+	if err := relocatedSettings(host); err != nil && present {
+		return clients.Detection{Err: err}
+	}
+	return clients.Detection{ConfigRoot: root, ExecutablePath: executable, Surfaces: surfaces}
 }
 
 // userRoot is ~/.config/amp, where Amp keeps both its User settings and its
-// own Skills directory. Amp reads settings from $XDG_CONFIG_HOME/amp or from
-// AMP_SETTINGS_FILE but keeps reading Skills from ~/.config/amp/skills, so a
-// relocated settings file would split one installation over two roots; that
-// is refused instead of half-installed.
+// own Skills directory.
 func userRoot(host clients.Host) (string, error) {
-	home := filepath.Join(host.HomeDir(), ".config")
-	if value := host.Env(settingsFileEnv); value != "" {
-		return "", fmt.Errorf("%s moves the Amp settings away from its Skills in %s; unset it to install for Amp", settingsFileEnv, filepath.Join(home, "amp"))
-	}
-	if value := host.Env("XDG_CONFIG_HOME"); value != "" && filepath.Clean(value) != home {
-		return "", fmt.Errorf("XDG_CONFIG_HOME moves the Amp settings away from its Skills in %s; unset it or set it to %s to install for Amp", filepath.Join(home, "amp"), home)
-	}
-	root := filepath.Join(home, "amp")
+	root := filepath.Join(host.HomeDir(), ".config", "amp")
 	if err := rootSpelling(root); err != nil {
 		return "", err
 	}
@@ -97,6 +90,21 @@ func userRoot(host clients.Host) (string, error) {
 		return "", err
 	}
 	return canonical, rootSpelling(canonical)
+}
+
+// relocatedSettings refuses the variables that move Amp's User settings. Amp
+// then reads them from $XDG_CONFIG_HOME/amp or AMP_SETTINGS_FILE but keeps
+// reading Skills from ~/.config/amp/skills, so an install would split over two
+// roots; it is refused instead of half-installed.
+func relocatedSettings(host clients.Host) error {
+	home := filepath.Join(host.HomeDir(), ".config")
+	if value := host.Env(settingsFileEnv); value != "" {
+		return fmt.Errorf("%s moves the Amp settings away from its Skills in %s; unset it to install for Amp", settingsFileEnv, filepath.Join(home, "amp"))
+	}
+	if value := host.Env("XDG_CONFIG_HOME"); value != "" && filepath.Clean(value) != home {
+		return fmt.Errorf("XDG_CONFIG_HOME moves the Amp settings away from its Skills in %s; unset it or set it to %s to install for Amp", filepath.Join(home, "amp"), home)
+	}
+	return nil
 }
 
 // rootSpelling refuses an ambiguous settings directory with the rule shared
