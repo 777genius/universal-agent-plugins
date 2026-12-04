@@ -212,7 +212,8 @@ func (doc *document) render() ([]byte, error) {
 	if doc.commentsOnly {
 		_, err = parseCodecDocument(body, false, CodecGemini)
 	} else {
-		_, err = parseDocument(body, doc.jsonc)
+		// Only openclaw.json keeps a leading byte order mark (openclaw_config.go).
+		_, err = parseDocument(bytes.TrimPrefix(body, utf8BOM), doc.jsonc)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("validate rendered native config: %w", err)
