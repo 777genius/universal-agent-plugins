@@ -182,9 +182,7 @@ func (detector Detector) detectClient(ctx context.Context, host clients.Host, ad
 	if client.Status != domain.DetectionDetected {
 		client.NotDetectedHint = detection.NotDetectedHint
 	}
-	if source, ok := clients.As[clients.ManagedPolicySource](detector.Registry, adapter.ID()); ok && detector.ManagedPolicy != nil && client.Status == domain.DetectionDetected {
-		client.ManagedPolicy = detector.ManagedPolicy.ReadManagedPolicy(source.ManagedPolicyDocuments(host))
-	}
+	detector.attachManagedPolicy(host, &client)
 	if probeVersion && client.Status == domain.DetectionDetected && client.ExecutablePath != "" && (detector.ProbeVersion != nil || detector.ProbeVersionWithEnvironment != nil) {
 		timeout := detector.VersionTimeout
 		if timeout <= 0 {
@@ -225,6 +223,17 @@ func (detector Detector) detectClient(ctx context.Context, host clients.Host, ad
 		}
 	}
 	return client, nil
+}
+
+// attachManagedPolicy reads the administrator policy of a detected client that
+// documents one. It is read-only and never changes the detection status.
+func (detector Detector) attachManagedPolicy(host clients.Host, client *domain.DetectedClient) {
+	if detector.ManagedPolicy == nil || client.Status != domain.DetectionDetected {
+		return
+	}
+	if source, ok := clients.As[clients.ManagedPolicySource](detector.Registry, client.ClientID); ok {
+		client.ManagedPolicy = detector.ManagedPolicy.ReadManagedPolicy(source.ManagedPolicyDocuments(host))
+	}
 }
 
 // detectionStatus separates read-only discovery evidence from the surfaces that

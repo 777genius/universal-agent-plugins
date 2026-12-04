@@ -140,10 +140,8 @@ func (planner Planner) plan(ctx context.Context, request domain.PlanRequest) (do
 	if !ok {
 		return plan, nil
 	}
-	if err := refiner.RefinePlan(ctx, input, &plan); err != nil {
-		return plan, err
-	}
-	return plan, nil
+	err = refiner.RefinePlan(ctx, input, &plan)
+	return plan, err
 }
 
 // startPlan builds the plan every client starts from: the declarative
