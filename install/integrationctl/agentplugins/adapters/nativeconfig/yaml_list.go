@@ -63,7 +63,7 @@ func (doc *yamlDocument) replaceListItems(
 	for name, value := range desired {
 		remaining[name] = value
 	}
-	items := make([]*yaml.Node, 0, len(original)+len(desired))
+	items := make([]*yaml.Node, 0)
 	for _, item := range original {
 		name, named, err := doc.listItemName(item)
 		if err != nil {

@@ -152,7 +152,7 @@ func TestCheckRefusesIsolatesOutsideProseAndScansDotfiles(t *testing.T) {
 }
 
 // A broken byte cannot switch the scan off for a file an agent still reads, and
-// a binary that merely starts with a UTF-16 BOM is not scanned as UTF-16.
+// opaque binary data without an encoding declaration stays out of scope.
 func TestCheckScansMostlyTextFilesWithBrokenBytesButNotRandomBinaries(t *testing.T) {
 	t.Parallel()
 	text := t.TempDir()
@@ -169,7 +169,7 @@ func TestCheckScansMostlyTextFilesWithBrokenBytesButNotRandomBinaries(t *testing
 		random = append(random, byte(state>>24))
 	}
 	binary := t.TempDir()
-	write(t, binary, "data/x.dat", "\xff\xfe"+string(random))
+	write(t, binary, "data/x.dat", string(random))
 	write(t, binary, "data/y.bin", string(random))
 	if err := Check(binary); err != nil {
 		t.Fatalf("random binary data was refused: %v", err)
@@ -185,8 +185,7 @@ func TestCheckRefusesNestedIsolatesEvenInProse(t *testing.T) {
 	}
 }
 
-// An unfamiliar extension does not hide UTF-16 text, while a random binary that
-// merely starts with the BOM bytes stays out of scope.
+// An unfamiliar extension does not hide text with an explicit UTF-16 BOM.
 func TestCheckDecodesUTF16FilesWithUnfamiliarExtensions(t *testing.T) {
 	t.Parallel()
 	encode := func(text string) string {
@@ -210,5 +209,38 @@ func TestCheckScansUTF8TextBehindAFakeBOM(t *testing.T) {
 	write(t, root, "notes.weird", "\xff\xfe"+strings.Repeat("plain ascii line\n", 20)+"\u202e")
 	if !errors.Is(Check(root), ErrHiddenUnicode) {
 		t.Fatal("UTF-8 text behind a UTF-16 BOM was not scanned")
+	}
+}
+
+// Ordinary UTF-16 text stays valid regardless of its language or byte order.
+func TestCheckAcceptsNonASCIIUTF16Text(t *testing.T) {
+	t.Parallel()
+	for _, littleEndian := range []bool{true, false} {
+		root := t.TempDir()
+		body := []byte{0xfe, 0xff}
+		if littleEndian {
+			body = []byte{0xff, 0xfe}
+		}
+		for _, r := range strings.Repeat("文", 100) + "\n" {
+			lo, hi := byte(r), byte(r>>8)
+			if littleEndian {
+				body = append(body, lo, hi)
+			} else {
+				body = append(body, hi, lo)
+			}
+		}
+		write(t, root, "notes.unfamiliar", string(body))
+		file, err := os.Open(filepath.Join(root, "notes.unfamiliar"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		text, err := looksLikeText(file)
+		_ = file.Close()
+		if err != nil || !text {
+			t.Fatalf("declared UTF-16 must be classified as text: text=%v err=%v", text, err)
+		}
+		if err := Check(root); err != nil {
+			t.Fatalf("ordinary UTF-16 text refused (little endian %v): %v", littleEndian, err)
+		}
 	}
 }
