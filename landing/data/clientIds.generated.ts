@@ -19,6 +19,7 @@ export const clientIds = [
   'pi',
   'qwen',
   'goose',
+  'continue',
   'amp',
 ] as const;
 

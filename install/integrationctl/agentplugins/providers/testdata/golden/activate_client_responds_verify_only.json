@@ -155,6 +155,25 @@
       "Verification": "package_validated"
     }
   },
+  "continue": {
+    "Commands": [],
+    "Error": "continue has not created \u003croot\u003e/continue/config/config.yaml yet; start cn or open Continue in your editor once, then retry",
+    "Outcome": {
+      "Activation": "",
+      "ActivationAttested": false,
+      "Authentication": "",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "",
+      "NativeObjects": null,
+      "Policy": "",
+      "UserActions": null,
+      "Verification": ""
+    }
+  },
   "copilot": {
     "Commands": [
       [

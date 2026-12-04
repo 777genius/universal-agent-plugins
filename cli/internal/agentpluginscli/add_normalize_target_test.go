@@ -33,6 +33,7 @@ func TestNormalizeTargetContract(t *testing.T) {
 		"pi":          domain.ClientPi,
 		"qwen":        domain.ClientQwen,
 		"goose":       domain.ClientGoose,
+		"continue":    domain.ClientContinue,
 		"amp":         domain.ClientAmp,
 	}
 	if len(canonical) != len(domain.SupportedClientIDs()) {

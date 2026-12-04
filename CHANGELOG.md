@@ -60,6 +60,18 @@ Changes after `v1.2.4` land here.
   component the new revision adds, when the installation records components by
   name. `agentplugins doctor` lists every policy found. Server-managed settings
   are not read.
+- `--target continue` installs Skills and stdio, Streamable HTTP and SSE MCP
+  servers for Continue (the `cn` CLI and the editor extensions) in user scope.
+  MCP servers become owned items of the `mcpServers` list in
+  `~/.continue/config.yaml` (or `$CONTINUE_GLOBAL_DIR/config.yaml`); other
+  items, Hub `uses:` blocks, comments and order are kept, and removal restores
+  the file. Skills go to `~/.continue/skills/<name>`. The installer never
+  creates `config.yaml`: until Continue has written it, a package with MCP
+  servers is refused before anything changes. A package is also refused for
+  Continue when a server uses `${NAME}` references, because Continue fills only
+  `${{ ... }}` templates, or when any value contains `${{`, because Continue
+  would fill it with the user's secrets. Project scope is not offered. Continue is
+  not listed on the public site until a qualified release carries the adapter.
 - A dependency conflict names the path from `uap.toml` to each side, for
   example `uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> shared commit b2535d4...;
   uap.toml -> app@1.0.0 -> pkg-b@2.0.0 -> shared commit b3383f6...`, instead of

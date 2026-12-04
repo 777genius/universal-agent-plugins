@@ -5,23 +5,43 @@
 package goose
 
 import (
-	"context"
 	"fmt"
-	"os"
 	"path/filepath"
-	"strings"
-	"unicode"
-	"unicode/utf8"
 
-	"github.com/777genius/plugin-kit-ai/install/integrationctl/adapters/pathpolicy"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/nativeconfig"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/shared"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
 
-type Adapter struct{}
+const (
+	skillKind  = "goose_user_skill"
+	mcpKind    = "goose_user_mcp"
+	configFile = "config.yaml"
+)
 
-func New() *Adapter                  { return &Adapter{} }
+// Adapter is the shared User config directory contract plus Goose detection.
+type Adapter struct{ shared.UserConfigDirectory }
+
+func New() *Adapter {
+	return &Adapter{UserConfigDirectory: shared.UserConfigDirectory{
+		Client: domain.ClientGoose, SkillKind: skillKind, MCPKind: mcpKind,
+		ConfigFile: configFile, Codec: nativeconfig.CodecGoose,
+		Text: shared.UserConfigDirectoryText{
+			Name: "Goose",
+			// SSE servers arrive unsupported because Goose no longer loads them.
+			Unsupported:       "Goose takes User Skills and stdio or streamable HTTP MCP extensions; other package components cannot be redirected or discarded",
+			PlanAction:        "Start a new Goose session to load the installed extensions and Skills; running sessions keep what they started with",
+			UnavailableAction: "Select automatic installation for owned Goose extensions and Skills",
+			RepairAction:      "Repair UAP-managed Goose extensions and Skills",
+			RetryAction:       "Retry the Goose installation after restoring ownership",
+			CompletedAction:   "Start a new Goose session to load the installed extensions and Skills",
+			RemovalNotice:     "Only exact-owned Goose extensions and Skills will be removed; foreign config.yaml settings remain unchanged",
+			RemovedAction:     "Start a new Goose session to stop using the removed extensions and Skills",
+		},
+	}}
+}
+
 func (*Adapter) ID() domain.ClientID { return domain.ClientGoose }
 
 var (
@@ -31,6 +51,13 @@ var (
 	_ clients.ProfileBindingValidator = (*Adapter)(nil)
 	_ clients.PlanQualifier           = (*Adapter)(nil)
 	_ clients.PlanRefiner             = (*Adapter)(nil)
+	_ clients.Projector               = (*Adapter)(nil)
+	_ clients.ActiveNativeProjector   = (*Adapter)(nil)
+	_ clients.ReadOnlyVerifier        = (*Adapter)(nil)
+	_ clients.Lifecycle               = (*Adapter)(nil)
+	_ clients.AutomaticActivator      = (*Adapter)(nil)
+	_ clients.ActivationPreflighter   = (*Adapter)(nil)
+	_ clients.RegistryInspector       = (*Adapter)(nil)
 )
 
 // DetectSurfaces selects Goose by the config directory its CLI and Desktop
@@ -38,7 +65,7 @@ var (
 // an unrelated database migration tool, and nothing here runs it.
 func (*Adapter) DetectSurfaces(host clients.Host) clients.Detection {
 	root := configRoot(host)
-	if !cleanRoot(root) {
+	if !shared.CleanUserConfigRoot(root) {
 		return clients.Detection{Err: fmt.Errorf("goose config directory must be a clean absolute path")}
 	}
 	canonical, err := host.CanonicalDirectory(root)
@@ -68,93 +95,4 @@ func configRoot(host clients.Host) string {
 		return filepath.Join(root, "goose")
 	}
 	return filepath.Join(host.HomeDir(), ".config", "goose")
-}
-
-func cleanRoot(path string) bool {
-	return path != "" && filepath.IsAbs(path) && filepath.Clean(path) == path &&
-		filepath.Dir(path) != path && strings.TrimSpace(path) == path &&
-		utf8.ValidString(path) && strings.IndexFunc(path, unicode.IsControl) < 0
-}
-
-func (*Adapter) ResolveProfileRoot(root string) (string, error) {
-	if !cleanRoot(root) {
-		return "", fmt.Errorf("goose profile root is not a clean absolute directory")
-	}
-	canonical, err := clients.CanonicalDirectory(root, os.Lstat, filepath.EvalSymlinks)
-	if err != nil {
-		return "", err
-	}
-	if !cleanRoot(canonical) {
-		return "", fmt.Errorf("goose canonical profile root is invalid")
-	}
-	return canonical, nil
-}
-
-// ValidateBindingProfile refuses a recorded binding that names another client,
-// another config directory, a Project scope or a path Goose would not read.
-func (adapter *Adapter) ValidateBindingProfile(root string, binding domain.ClientBinding) error {
-	if binding.ClientID != string(domain.ClientGoose) || domain.InstallScope(binding.Scope) != domain.ScopeUser {
-		return fmt.Errorf("goose binding has a different client or scope")
-	}
-	selected, err := adapter.ResolveProfileRoot(root)
-	if err != nil {
-		return err
-	}
-	if selected != root || binding.NativeProfileRoot != root {
-		return fmt.Errorf("goose binding has no exact native profile proof")
-	}
-	for _, item := range binding.NativeObjects {
-		var expected string
-		switch item.Kind {
-		case "managed_package_directory":
-			continue
-		case skillKind:
-			if err := pathpolicy.ValidateLeafID(item.LogicalName); err != nil {
-				return err
-			}
-			expected = filepath.Join(root, "skills", item.LogicalName)
-		case mcpKind:
-			expected = filepath.Join(root, configFile)
-		default:
-			return fmt.Errorf("goose binding contains foreign native ownership")
-		}
-		if item.Path != expected {
-			return fmt.Errorf("goose binding owns a path outside the selected config directory")
-		}
-	}
-	return nil
-}
-
-// QualifyPlan refuses a package whose other components would silently be
-// dropped; SSE servers arrive here unsupported because Goose no longer loads
-// them.
-func (*Adapter) QualifyPlan(_ clients.PlanInput, plan *domain.DeliveryPlan) error {
-	if plan.Status == domain.PlanUnsupported {
-		return nil
-	}
-	for _, component := range plan.Components {
-		native := component.Kind == domain.ComponentSkill || component.Kind == domain.ComponentMCPServer
-		if !native || component.Support == domain.SupportUnsupported {
-			plan.Status = domain.PlanUnsupported
-			plan.Warnings = shared.AppendUnique(plan.Warnings, "Goose takes User Skills and stdio or streamable HTTP MCP extensions; other package components cannot be redirected or discarded")
-			return nil
-		}
-	}
-	return nil
-}
-
-func (*Adapter) RefinePlan(ctx context.Context, _ clients.PlanInput, plan *domain.DeliveryPlan) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	if plan.Status == domain.PlanUnsupported {
-		return nil
-	}
-	if !cleanRoot(plan.NativeRegistryRoot) {
-		return fmt.Errorf("goose config directory is unavailable")
-	}
-	shared.PromoteNativeReady(plan, plan.NativeRegistryRoot, shared.OnlyNativeComponents(plan.Components))
-	plan.Activation = domain.ActivationPrepared
-	plan.UserActions = shared.AppendUnique(plan.UserActions, "Start a new Goose session to load the installed extensions and Skills; running sessions keep what they started with")
-	return nil
 }
