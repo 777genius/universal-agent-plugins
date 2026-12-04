@@ -58,7 +58,7 @@ CLI 0.1.94 से, स्रोत आर्ग्युमेंट के ब�
 
 ## Hermes और Antigravity: जारी CLI में समर्थन {#hermes-antigravity-source}
 
-नेटिव CLI **0.1.110 और बाद के संस्करणों** (वर्तमान स्थिर: [0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)) में Hermes और Antigravity शामिल हैं। UAP समर्थित घटकों को स्वचालित रूप से कॉन्फ़िगर करता है; अपने क्लाइंट के परिणाम में बताई गई बाकी कार्रवाइयाँ पूरी करें। हस्ताक्षरित Directory में पैकेज की पात्रता अलग से जाँची जाती है। स्थापना प्रदाता प्रमाणीकरण या रनटाइम सक्रियण सिद्ध नहीं करती।
+नेटिव CLI **0.1.110 और बाद के संस्करणों** (वर्तमान स्थिर: [0.1.118](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.118)) में Hermes और Antigravity शामिल हैं। UAP समर्थित घटकों को स्वचालित रूप से कॉन्फ़िगर करता है; अपने क्लाइंट के परिणाम में बताई गई बाकी कार्रवाइयाँ पूरी करें। हस्ताक्षरित Directory में पैकेज की पात्रता अलग से जाँची जाती है। स्थापना प्रदाता प्रमाणीकरण या रनटाइम सक्रियण सिद्ध नहीं करती।
 
 पहली बार [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) में जारी · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 

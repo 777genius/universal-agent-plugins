@@ -34,8 +34,11 @@ Changes after `v1.2.4` land here.
 - Amp (Sourcegraph's Amp CLI) is a new target, `--target amp`. User scope
   installs Skills into `~/.config/amp/skills` and MCP servers into the flat
   `amp.mcpServers` key of `~/.config/amp/settings.json` (or `settings.jsonc`
-  when only that file exists), keeping comments, trailing commas, foreign
-  settings and foreign servers. Project scope writes MCP servers into
+  when only that file exists). Comments, other settings and the user's own
+  servers are never touched, and removal takes out only the installed
+  entries; a file that had no `amp.mcpServers` key keeps an empty
+  `"amp.mcpServers": {}` object, and a trailing comma at its root may be
+  dropped. Project scope writes MCP servers into
   `.amp/settings.json`; they stay prepared until the user runs
   `amp mcp approve <name>`. Project Skills are not delivered, because Amp
   reads them only from `.agents/skills` and `.claude/skills`, which other
@@ -80,8 +83,9 @@ Changes after `v1.2.4` land here.
   servers for Continue (the `cn` CLI and the editor extensions) in user scope.
   MCP servers become owned items of the `mcpServers` list in
   `~/.continue/config.yaml` (or `$CONTINUE_GLOBAL_DIR/config.yaml`); other
-  items, Hub `uses:` blocks, comments and order are kept, and removal restores
-  the file. Skills go to `~/.continue/skills/<name>`. The installer never
+  items, Hub `uses:` blocks, comments and order are kept, and removal drops only
+  the installed items (a file that had no `mcpServers` list keeps an empty one).
+  Skills go to `~/.continue/skills/<name>`. The installer never
   creates `config.yaml`: until Continue has written it, a package with MCP
   servers is refused before anything changes. A package is also refused for
   Continue when a server uses `${NAME}` references, because Continue fills only

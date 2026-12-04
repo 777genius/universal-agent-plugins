@@ -85,7 +85,7 @@ nem uma afirmação de prontidão universal para produção.
 
 ## Hermes e Antigravity: suporte na CLI publicada {#hermes-antigravity-source}
 
-As versões **0.1.110 e posteriores** do CLI nativo (versão estável atual: [0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)) incluem Hermes e Antigravity. O UAP configura automaticamente os componentes compatíveis; conclua as ações restantes indicadas para seu cliente. A elegibilidade dos pacotes no Directory assinado continua independente. A instalação não comprova autenticação do provedor nem ativação em execução.
+As versões **0.1.110 e posteriores** do CLI nativo (versão estável atual: [0.1.118](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.118)) incluem Hermes e Antigravity. O UAP configura automaticamente os componentes compatíveis; conclua as ações restantes indicadas para seu cliente. A elegibilidade dos pacotes no Directory assinado continua independente. A instalação não comprova autenticação do provedor nem ativação em execução.
 
 Suporte lançado pela primeira vez na [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 

@@ -60,7 +60,7 @@ UAP 是独立社区工具；这些是维护者进行的有限观察，不是厂�
 
 ## Hermes 与 Antigravity：已发布的 CLI 支持 {#hermes-antigravity-source}
 
-原生 CLI **0.1.110 及更高版本**（当前稳定版：[0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)）包含 Hermes 和 Antigravity。UAP 会自动配置受支持的组件；请完成客户端安装结果中列出的后续操作。签名 Directory 中各包的目标资格仍须单独核实。安装不代表供应商身份验证已通过或运行时已激活。
+原生 CLI **0.1.110 及更高版本**（当前稳定版：[0.1.118](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.118)）包含 Hermes 和 Antigravity。UAP 会自动配置受支持的组件；请完成客户端安装结果中列出的后续操作。签名 Directory 中各包的目标资格仍须单独核实。安装不代表供应商身份验证已通过或运行时已激活。
 
 首次发布于 [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 

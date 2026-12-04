@@ -12,9 +12,6 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
 
-// managedPackageKind belongs to the generic stager, which verifies it itself.
-const managedPackageKind = "managed_package_directory"
-
 // ProjectActiveNative rebuilds the ownership Project recorded from a
 // committed package.
 func (c SettingsClient) ProjectActiveNative(ctx context.Context, root string, envelope domain.PackageEnvelope, plan domain.DeliveryPlan, _ string) ([]domain.NativeObjectOwnership, error) {
@@ -164,7 +161,7 @@ func componentNames(objects []domain.NativeObjectOwnership, kind string) []strin
 func ownedComponents(objects []domain.NativeObjectOwnership) []domain.NativeObjectOwnership {
 	owned := make([]domain.NativeObjectOwnership, 0, len(objects))
 	for _, object := range objects {
-		if object.Kind != managedPackageKind {
+		if object.Kind != domain.ManagedPackageDirectoryKind {
 			owned = append(owned, object)
 		}
 	}

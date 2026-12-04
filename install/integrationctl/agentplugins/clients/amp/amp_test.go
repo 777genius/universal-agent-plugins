@@ -287,7 +287,8 @@ func TestProjectScopeWritesWorkspaceMCPAndAwaitsApproval(t *testing.T) {
 
 // Amp keeps its Skills in ~/.config/amp/skills whatever XDG_CONFIG_HOME or
 // AMP_SETTINGS_FILE says about its settings, so a relocated settings file is
-// refused rather than splitting one installation over two directories.
+// refused for a present Amp rather than splitting one installation over two
+// directories. A machine without Amp is not refused for those variables.
 func TestDetectionRefusesRelocatedSettings(t *testing.T) {
 	root, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
@@ -299,12 +300,22 @@ func TestDetectionRefusesRelocatedSettings(t *testing.T) {
 			Lstat: os.Lstat, EvalSymlinks: filepath.EvalSymlinks, LookPath: func(string) (string, error) { return "", os.ErrNotExist }}))
 	}
 	want := filepath.Join(home, ".config", "amp")
+	relocated := []map[string]string{{"XDG_CONFIG_HOME": filepath.Join(root, "xdg")}, {settingsFileEnv: filepath.Join(root, "amp.json")}}
+	// Without Amp the variables belong to other programs: nothing is refused.
+	for _, env := range relocated {
+		if got := detect(env); got.Err != nil {
+			t.Fatalf("%v: absent Amp reported %v", env, got.Err)
+		}
+	}
+	if err := os.MkdirAll(want, 0o700); err != nil {
+		t.Fatal(err)
+	}
 	for _, env := range []map[string]string{nil, {"XDG_CONFIG_HOME": filepath.Join(home, ".config")}, {"XDG_CONFIG_HOME": filepath.Join(home, ".config") + "/"}} {
 		if got := detect(env); got.Err != nil || got.ConfigRoot != want {
 			t.Fatalf("%v: config root %q, %v; want %q", env, got.ConfigRoot, got.Err, want)
 		}
 	}
-	for _, env := range []map[string]string{{"XDG_CONFIG_HOME": filepath.Join(root, "xdg")}, {settingsFileEnv: filepath.Join(root, "amp.json")}} {
+	for _, env := range relocated {
 		if got := detect(env); got.Err == nil {
 			t.Fatalf("%v: relocated settings accepted as %q", env, got.ConfigRoot)
 		}
