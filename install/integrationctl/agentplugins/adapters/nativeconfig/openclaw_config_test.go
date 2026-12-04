@@ -15,7 +15,7 @@ import (
 // plain JSON OpenClaw writes itself, where the created objects are pruned.
 func TestOpenClawConfigKeepsForeignBytesAndNestsServers(t *testing.T) {
 	for name, original := range map[string]string{
-		"hand-written": "{\n  // keep this comment\n  \"gateway\": {\"mode\": \"local\"},\n  \"mcp\": {\n    \"servers\": {\n      \"foreign\": {\"command\": \"keep\", \"args\": [\"x\",],}\n    }\n  },\n}\n",
+		"hand-written":     "{\n  // keep this comment\n  \"gateway\": {\"mode\": \"local\"},\n  \"mcp\": {\n    \"servers\": {\n      \"foreign\": {\"command\": \"keep\", \"args\": [\"x\",],}\n    }\n  },\n}\n",
 		"openclaw-written": "{\n  \"meta\": {\n    \"lastTouchedVersion\": \"2026.12.2\"\n  }\n}\n",
 	} {
 		t.Run(name, func(t *testing.T) {
