@@ -54,6 +54,30 @@ func TestAmpSettingsKeepForeignJSONCAndUseTheFlatKey(t *testing.T) {
 	}
 }
 
+// A settings file that had no "amp.mcpServers" key does not come back byte
+// for byte: removal keeps the collection it added as an empty object, and the
+// root trailing comma becomes the separator before it. Comments and the
+// user's own settings stay as they were.
+func TestAmpRemovalFromAFileWithoutServersKeepsAnEmptyCollection(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	original := "{\n  // mine\n  \"amp.url\": \"http://127.0.0.1:9\",\n}\n"
+	if err := os.WriteFile(path, []byte(original), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	kernel := New()
+	receipt, err := kernel.Apply(Request{Paths: Paths{JSON: path}, Codec: CodecAmp, Action: ActionAdd, Name: "docs", Server: Server{Type: "remote", URL: "https://example.test/mcp"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := kernel.Apply(Request{Paths: Paths{JSON: path}, Codec: CodecAmp, Action: ActionRemove, Name: "docs", Owned: &receipt}); err != nil {
+		t.Fatal(err)
+	}
+	want := "{\n  // mine\n  \"amp.url\": \"http://127.0.0.1:9\",\n  \"amp.mcpServers\":{\n}\n}\n"
+	if got := readAmpSettings(t, path); got != want {
+		t.Fatalf("removal left:\n%q\nwant:\n%q", got, want)
+	}
+}
+
 // Amp itself rewrites settings.json, for example when it records a workspace
 // approval. The receipt covers the entry's value, not its bytes, so ownership
 // survives that reformatting.
