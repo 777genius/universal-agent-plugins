@@ -77,3 +77,37 @@ func TestBackendSiblingsAgreeOnMCPEnvReferences(t *testing.T) {
 		}
 	}
 }
+
+func TestHasMCPEnvDefaultReference(t *testing.T) {
+	for _, field := range mcpEnvReferenceFields {
+		for _, tc := range []struct {
+			value any
+			want  bool
+		}{
+			{"${PORT}", false},
+			{"${PORT:-8080}", true},
+			{[]string{"${PORT}", "${PORT:-8080}"}, true},
+			{[]any{"${PORT}", map[string]any{"value": "${PORT:-8080}"}}, true},
+			{map[string]string{"value": "${PORT:-8080}"}, true},
+			{"${PLUGIN_ROOT}/${PORT:-8080}", true},
+			{"${PLUGIN_DATA:-cache}", true},
+			{"${PLUGIN_ROOT}/${PLUGIN_DATA}", false},
+			{"${env:PORT}", false},
+		} {
+			if got := HasMCPEnvDefaultReference(map[string]any{field: tc.value}); got != tc.want {
+				t.Errorf("%s: value=%v got=%v want=%v", field, tc.value, got, tc.want)
+			}
+		}
+	}
+	if HasMCPEnvDefaultReference(map[string]any{"cwd": "${PORT:-8080}"}) {
+		t.Fatal("cwd is outside the client-expanded fields")
+	}
+}
+
+func TestOnlyAmpRefusesMCPEnvDefaultsSeparately(t *testing.T) {
+	for _, definition := range ClientDefinitions() {
+		if got, want := definition.Traits.RefusesMCPEnvDefaultReferences, definition.ID == ClientAmp; got != want {
+			t.Errorf("%s default-reference refusal=%v want=%v", definition.ID, got, want)
+		}
+	}
+}
