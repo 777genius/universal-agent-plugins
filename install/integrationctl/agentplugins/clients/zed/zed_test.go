@@ -180,8 +180,10 @@ func TestLifecyclePreservesZedSettings(t *testing.T) {
 
 // Zed's initial settings.json has no context_servers and ends with a trailing
 // comma. The install creates context_servers and removal takes it out again,
-// so a file without one returns to its bytes. Only an empty object comes back
-// reformatted, and a settings.json the install created stays as one.
+// so a file without one returns to its bytes. An object whose closing brace
+// shares a line with its last member, or an empty one, comes back with that
+// brace on its own line: the root {} or {"a":1}, and an existing empty
+// context_servers. A settings.json the install created stays as {}.
 func TestRemovalLeavesFreshSettingsAsTheyWere(t *testing.T) {
 	initial := "// Zed settings\n{\n  \"ui_font_size\": 16,\n  \"theme\": {\n    \"mode\": \"system\",\n" +
 		"    \"light\": \"One Light\",\n    \"dark\": \"One Dark\",\n  },\n}\n"
@@ -192,6 +194,8 @@ func TestRemovalLeavesFreshSettingsAsTheyWere(t *testing.T) {
 		{name: "Zed's initial file", before: initial, after: initial},
 		{name: "no trailing comma", before: "{\n  \"vim_mode\": true\n}\n", after: "{\n  \"vim_mode\": true\n}\n"},
 		{name: "empty object", before: "{}\n", after: "{\n}\n"},
+		{name: "one-line object", before: "{\"a\":1}\n", after: "{\"a\":1\n}\n"},
+		{name: "empty context_servers", before: "{\n  \"context_servers\": {}\n}\n", after: "{\n  \"context_servers\": {\n}\n}\n"},
 		{name: "no settings.json", missing: true, after: "{\n}\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -204,8 +208,8 @@ func TestRemovalLeavesFreshSettingsAsTheyWere(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(read(t, settings), `"context_servers":{`) {
-				t.Fatalf("install did not create context_servers:\n%s", read(t, settings))
+			if !strings.Contains(read(t, settings), `"local":{`) {
+				t.Fatalf("install did not add the server to context_servers:\n%s", read(t, settings))
 			}
 			if err := f.remove(objects); err != nil {
 				t.Fatal(err)
