@@ -10,9 +10,8 @@ translationRequired: true
 
 # Add extra Skills
 
-**Source-build authoring:** commands on this page require the
-[authoring-enabled source build](./#build-from-source). The current installer
-release does not include `agentplugins author`.
+**Authoring CLI:** commands on this page use `agentplugins author`, included in
+the stable CLI since 0.1.114 and in the npm package (see [availability](./#availability)).
 
 Use the `skills init` job to add one Skill to an existing standard package.
 It works for Skill, MCP, or hybrid packages. Select the package root containing
@@ -23,7 +22,7 @@ It works for Skill, MCP, or hybrid packages. Select the package root containing
 Assume `./review-helper` is the package from the [standalone Skill journey](./skill)
 and `skills/release-notes/` does not exist.
 
-With the authoring-enabled source build:
+With `agentplugins author`:
 
 ```bash
 agentplugins author skills init release-notes ./review-helper \

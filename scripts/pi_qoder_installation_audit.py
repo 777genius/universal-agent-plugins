@@ -231,6 +231,7 @@ class PiQoderInstallationAudit:
         self.current_files, self.current_owned, self.first_owned = {}, {}, None
         self.owners, self.selected, self.coordination, self.refusal_dirs = {}, {}, {}, {}
         self.runtime_stores, self.source_metadata = {}, None
+        self.public_repeat_catalog_frame = None
         self.native_catalog_frames = {}
         self.proof = None
         try:
@@ -943,6 +944,12 @@ class PiQoderInstallationAudit:
                                 "agent_before": frame_fact({path: self.current[str(self.home)][path]}),
                                 "agent_after": frame_fact({path: repeat_image[str(self.home)][path]}),
                             }
+                            self.public_repeat_catalog_frame = {
+                                "phase": "repeat_add", "allowed_fields": ["modified_ns", "changed_ns"],
+                                "agent_before": copy.deepcopy(self.current[str(self.home)][path]),
+                                "agent_after": copy.deepcopy(repeat_image[str(self.home)][path]),
+                                "other_native_facts_exact": True,
+                            }
                     self.current = transitioned
                 self.current_owned = owned
                 if position in (0, 2, 4):
@@ -1172,6 +1179,7 @@ class PiQoderInstallationAudit:
             "native_catalog_frames": copy.deepcopy(self.native_catalog_frames),
             **({"read_repeat_delta": copy.deepcopy(self.read_repeat_delta)}
                if hasattr(self, "read_repeat_delta") else {}),
+            "public_repeat_catalog_frame": copy.deepcopy(self.public_repeat_catalog_frame),
             "refusal_directories": copy.deepcopy(self.refusal_dirs),
             "owners": copy.deepcopy(self.owners), "selected": copy.deepcopy(self.selected),
             "observations": copy.deepcopy(self.observations), "deliveries": copy.deepcopy(self.deliveries), "errors": list(self.errors)}

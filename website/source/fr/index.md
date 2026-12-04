@@ -24,7 +24,7 @@ localeDisposition: "current-translation"
   </a>
   <a class="docs-card" href="./build/">
     <h2>Créer des plugins</h2>
-    <p>Préparez un paquet standard avec plugin.json, des Skills et une configuration MCP. Découvrez les outils de création disponibles dans le code source.</p>
+    <p>Préparez un paquet standard avec plugin.json, des Skills et une configuration MCP. Générez sa structure et vérifiez-le avec `agentplugins author`.</p>
   </a>
   <a class="docs-card" href="./sdk/">
     <h2>Intégrer UAP</h2>
@@ -56,7 +56,7 @@ Il conserve la portée projet explicite et la restauration avec verrouillage. La
 
 Les versions peuvent varier selon le canal. Vérifiez `agentplugins version` ; utilisez [l’installateur natif](https://github.com/777genius/universal-agent-plugins/blob/main/docs/NATIVE_INSTALL.md) pour obtenir la version stable publiée. La sélection automatique de projet nécessite 0.1.94 ou une version ultérieure ; la portée projet explicite est disponible depuis 0.1.93.
 
-L’installateur actuel n’inclut pas `agentplugins author`. Le [guide de création](./build/) explique comment écrire un paquet à la main et utiliser les commandes de création implémentées dans le code source actuel. Les preuves des anciennes versions des outils de création conservent leur portée d’origine ; elles ne décrivent pas l’installateur téléchargé aujourd’hui.
+`agentplugins author` est inclus dans la CLI stable depuis 0.1.114 ainsi que dans le paquet npm. Le [guide de création](./build/) explique comment écrire un paquet à la main et utiliser les commandes de création. Les canaux des gestionnaires de paquets peuvent être en retard ; vérifiez `agentplugins version`.
 
 ## Interprétez le résultat
 

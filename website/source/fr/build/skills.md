@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Ajouter des Skills
 
-**Création depuis le code source :** ces commandes nécessitent la [compilation où la création est activée](./#build-from-source). Elles ne figurent pas dans l’installateur actuel.
+**CLI de création :** les commandes de cette page utilisent `agentplugins author`, inclus dans la CLI stable depuis 0.1.114 et dans le paquet npm (voir [la disponibilité](./#availability)).
 
 `skills init` ajoute un Skill à un paquet standard existant : Skill, MCP ou hybride. Sélectionnez la racine contenant `plugin.json`, et non le dossier `skills/` ou un fichier `SKILL.md` isolé.
 

@@ -14,9 +14,8 @@ translationRequired: true
 
 Uma entrega útil consiste no diretório de um pacote padrão acompanhado de uma
 descrição clara do que foi verificado. O instalador de quem recebe cria seu
-próprio plano para os agentes e o escopo selecionados. Ferramentas de criação
-compiladas do código-fonte podem fornecer evidências, mas não são necessárias
-na máquina de destino.
+próprio plano para os agentes e o escopo selecionados. O `agentplugins author`
+pode fornecer evidências, mas não é necessário na máquina de destino.
 
 ## Prepare o pacote e as evidências {#prepare-the-package-and-evidence}
 
@@ -34,10 +33,10 @@ A versão do pacote e a versão da CLI descrevem coisas diferentes. Registre-as
 separadamente. Evite credenciais e caminhos absolutos desnecessários em
 relatórios compartilhados.
 
-## Conclua as verificações de criação quando disponíveis {#finish-source-authoring-checks-when-available}
+## Conclua as verificações de criação {#finish-the-authoring-checks}
 
-Estes comandos opcionais exigem a [compilação do código-fonte com criação habilitada](./#build-from-source),
-separada da versão atual do instalador:
+Estes comandos opcionais usam `agentplugins author`
+(consulte a [disponibilidade](./#availability)):
 
 ```bash
 agentplugins author validate ./review-helper
@@ -83,7 +82,7 @@ para sintaxe e disponibilidade. Use uma revisão imutável ou um arquivo version
 durável quando precisar de restauração exata. Um diretório local exige uma
 transferência separada e deliberada.
 
-A CLI de criação do código-fonte não expõe comandos de publicação de pacotes,
+O comando `author` não oferece subcomandos de publicação de pacotes,
 exportação de bundles ou envio ao Directory. Hospedar a origem é uma etapa
 separada de validá-la. Declarações de dependência em `uap.toml` são um contrato
 do gerenciador UAP; o `plugin.json` da raiz continua sendo a autoridade sobre a

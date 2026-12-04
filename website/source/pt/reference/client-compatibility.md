@@ -57,9 +57,9 @@ o projeto quando a pasta atual exata contém um arquivo regular `uap.toml`.
 O escopo explícito prevalece; pastas superiores não são pesquisadas. Locks
 existentes são verificados estritamente mesmo sem `--locked`. A entrega explícita
 em projetos foi introduzida na 0.1.93. Essas evidências da versão do instalador
-não qualificam a execução em todos os agentes nativos nem o executável padrão
-de criação. O instalador npm/nativo atual não inclui `agentplugins author`;
-consulte o [guia de criação](../build/) para as ferramentas do código-fonte.
+não qualificam a execução em todos os agentes nativos. `agentplugins author`
+está incluído na CLI estável desde a versão 0.1.114; consulte o
+[guia de criação](../build/) para conhecer sua disponibilidade e seus limites.
 
 Interprete a compatibilidade como várias perguntas separadas:
 
@@ -85,9 +85,9 @@ nem uma afirmação de prontidão universal para produção.
 
 ## Hermes e Antigravity: suporte na CLI publicada {#hermes-antigravity-source}
 
-O CLI nativo **0.1.110** inclui Hermes e Antigravity. O UAP configura automaticamente os componentes compatíveis; conclua as ações restantes indicadas para seu cliente. A elegibilidade dos pacotes no Directory assinado continua independente. A instalação não comprova autenticação do provedor nem ativação em execução.
+As versões **0.1.110 e posteriores** do CLI nativo (versão estável atual: [0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)) incluem Hermes e Antigravity. O UAP configura automaticamente os componentes compatíveis; conclua as ações restantes indicadas para seu cliente. A elegibilidade dos pacotes no Directory assinado continua independente. A instalação não comprova autenticação do provedor nem ativação em execução.
 
-[0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
+Suporte lançado pela primeira vez na [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
 Project MCP do Hermes fica **Prepared** apenas com uma distribuição independente do próprio Hermes cujo manifesto de pacote o UAP verifica, seguida de uma sessão de projeto UAP explicitamente confirmada. A inicialização comum do Hermes não seleciona essa configuração MCP. O Hermes instalado a partir de seu código-fonte não pode usar Project MCP; use User MCP ou apenas Project Skills. Esse requisito do host não restringe a instalação de plugins do Git. Project Skills ainda exige confiança e uma nova sessão. As observações datadas abaixo mantêm seu alcance histórico.
 

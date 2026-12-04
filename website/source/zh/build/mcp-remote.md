@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # 构建远程 MCP 包
 
-**源码创作：** 以下命令要求[启用创作功能的源码构建](./#build-from-source)。当前安装器版本不包含 `agentplugins author`。
+**创作 CLI：** 本页命令使用 `agentplugins author`，自 0.1.114 起包含在稳定版 CLI 中，npm 包中也包含（参见[可用性](./#availability)）。
 
 已有服务器且包只需描述连接方法时，选择远程 MCP。创作过程记录 URL，不联系端点。
 向用户交付前，作者应了解服务的传输协议和认证要求。

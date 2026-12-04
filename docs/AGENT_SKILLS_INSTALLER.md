@@ -1,17 +1,12 @@
 # Installing Agent Skills
 
-The released `agentplugins` CLI includes `skills add` for public GitHub sources
-and compatible HTTPS publishers. This guide is verified against
-[CLI 0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110).
+The released `agentplugins` CLI includes `skills add` for GitHub repositories,
+HTTPS/SSH Git sources, local Skill directories and compatible HTTPS publishers.
+Private Git sources and local directories require
+[CLI 0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)
+or later; public GitHub and publisher sources work in earlier releases.
 Check `agentplugins version` before following release-specific guidance. The
 historical `plugin-kit-ai` Skills commands remain documented in [SKILLS.md](./SKILLS.md).
-
-**Development-source availability:** builds containing the generic Git and local
-snapshot changes also accept private GitHub repositories, other HTTPS/SSH Git
-sources and local Skill directories. These additions are not included in the
-verified CLI 0.1.110 release. The examples labelled source build below apply to
-such builds, including `main` after these changes merge; check release notes
-before expecting them in a downloaded CLI.
 
 A Skill can be installed from a public GitHub repository, a folder URL, or a
 `SKILL.md` URL. The installer keeps its original document, scripts and resources,
@@ -44,18 +39,18 @@ agentplugins skills add https://github.com/owner/repository/blob/main/skills/rev
 agentplugins skills add owner/repository --path skills/review --target codex --no-ui --yes --format json
 agentplugins skills add owner/repository --skill review --skill pdf --target codex,claude --no-ui --yes
 
-# Source build: a private GitHub repository uses your native Git credentials.
+# CLI 0.1.117+: a private GitHub repository uses your native Git credentials.
 agentplugins skills add owner/private-repository --path skills/review --target codex --yes
 
-# Source build: explicit HTTPS or SSH clone URL, ref and Skill directory.
+# CLI 0.1.117+: explicit HTTPS or SSH clone URL, ref and Skill directory.
 agentplugins skills add 'https://git.example/team/skills.git#refs/heads/main//skills/review' --target codex --yes
 agentplugins skills add 'ssh://git@git.example/team/skills.git#refs/heads/main//skills/review' --target claude --yes
 
-# Source build: one local directory with a matching root SKILL.md.
+# CLI 0.1.117+: one local directory with a matching root SKILL.md.
 agentplugins skills add ./skills/review --target codex --yes
 ```
 
-Git sources in these source builds use the user's existing native Git credential
+Git sources use the user's existing native Git credential
 helper or SSH agent/configuration. Configure repository access in Git first;
 the installer does not collect or save a separate repository password. Source
 URLs must not contain access tokens, passwords or query-string credentials.
@@ -139,7 +134,7 @@ not prove the repository contains no other matches.
 
 Preview lists resources without executing their contents. A resource size may
 be unknown until full acquisition for review/install; an unknown size is not an
-empty file. Source builds using native Git fetch the complete repository commit
+empty file. Native Git discovery fetches the complete repository commit
 for authenticated discovery, so resource content may already be downloaded
 before selection. Resource files and scripts are not executed by preview or install.
 
@@ -197,7 +192,7 @@ version. Existing protections for foreign files, drift and pending recovery appl
 Native clients may require their normal uninstall/recovery steps; follow the
 command's instructions rather than deleting agent configuration manually.
 
-For local Skills in a source build, the selected directory must contain a regular
+For local Skills, the selected directory must contain a regular
 root `SKILL.md` whose name matches the directory, for example `review`. The
 installer snapshots its accepted document, scripts and resources, then delivers
 the same normalized immutable package used by remote Skills. It does not create

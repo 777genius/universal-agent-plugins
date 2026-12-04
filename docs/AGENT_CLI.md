@@ -79,10 +79,10 @@ Review [Project installation](PROJECT_INSTALLATION.md) for source eligibility
 and client activation limits. The standalone Skills Project flow has been
 available since CLI 0.1.93.
 
-## Source-only addition: local collections and complete selection
+## Local collections and complete selection (CLI 0.1.117+)
 
-The following commands require a build containing the local collection changes;
-they are not part of the CLI 0.1.110 release baseline above.
+The following commands require CLI 0.1.117 or later; they are not part of the
+CLI 0.1.110 baseline above.
 
 ```sh
 agentplugins skills list ./skills --format json
@@ -156,7 +156,7 @@ parent directories. Machine output explains the effective selection as
 - A partly successful multi-client operation is not atomic across every
   external system. Inspect each target, repair only owned projections and
   preserve unrelated files.
-- Source-only changes cannot be assumed to exist in the last published npm,
+- Changes that exist only in `main` cannot be assumed to exist in the last published npm,
   Homebrew or native binary. Verify the actual version and release notes.
 
 ## Useful commands

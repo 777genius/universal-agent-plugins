@@ -24,7 +24,7 @@ localeDisposition: "current-translation"
   </a>
   <a class="docs-card" href="./build/">
     <h2>Crear plugins</h2>
-    <p>Prepara un paquete estándar con plugin.json, Skills y configuración MCP. Conoce las herramientas de creación disponibles en el código fuente.</p>
+    <p>Prepara un paquete estándar con plugin.json, Skills y configuración MCP. Genera su estructura inicial y compruébalo con `agentplugins author`.</p>
   </a>
   <a class="docs-card" href="./sdk/">
     <h2>Integrar UAP</h2>
@@ -54,7 +54,7 @@ El CLI pregunta qué agentes compatibles quieres usar. Revisa el plan y completa
 
 El instalador ofrece selección explícita del ámbito de proyecto y restauración con archivo de bloqueo. La mayoría de los comandos usa por defecto el entorno de usuario. `agentplugins install` sin argumento de origen selecciona el proyecto si existe un `uap.toml` regular en el directorio actual exacto; un ámbito explícito tiene prioridad. Para las operaciones de mantenimiento, selecciona el ámbito de proyecto explícitamente. Comprueba `agentplugins version`: la selección automática requiere 0.1.94. Los canales de los gestores de paquetes pueden actualizarse más tarde; el instalador nativo ofrece la versión actual verificada. Los parámetros explícitos de proyecto están disponibles desde 0.1.93. Consulta [instalación](./use/install) y [mantenimiento](./use/manage).
 
-El instalador actual no incluye `agentplugins author`. La [guía de creación](./build/) explica cómo preparar paquetes a mano y usar los comandos de creación implementados en el código fuente actual. Las pruebas de versiones anteriores de las herramientas de creación conservan su alcance original; no describen el instalador que se descarga hoy.
+`agentplugins author` está incluido en el CLI estable desde 0.1.114 y en el paquete npm. La [guía de creación](./build/) explica cómo preparar paquetes a mano y usar los comandos de creación. Los canales de los gestores de paquetes pueden actualizarse más tarde; comprueba `agentplugins version`.
 
 ## Interpreta el resultado
 

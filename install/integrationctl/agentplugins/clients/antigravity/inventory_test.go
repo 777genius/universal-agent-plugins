@@ -897,3 +897,35 @@ func TestInventoryParentAcquisitionRejectsReplacedFIFOWithoutBlocking(t *testing
 		t.Fatal("parent acquisition blocked before its incarnation check", err, ctx.Err(), string(output))
 	}
 }
+
+func TestInventoryMeasuredMac1518KeepsExactVersionScopeAndPrepared(t *testing.T) {
+	for _, version := range []string{"1.5.3\n", "1.5.18\n", "1.5.19\n", "1.5.18", "1.5.18\r\n"} {
+		t.Run(fmt.Sprintf("%q", version), func(t *testing.T) {
+			req, env, runner := inventoryFixture(t)
+			req.PackageUnchanged = true
+			home := filepath.Dir(filepath.Dir(req.Client.ConfigRoot))
+			before := inventoryFixtureBytes(t, home)
+			runner.reply = func(_ context.Context, command legacyports.Command) (legacyports.CommandResult, error) {
+				body := []byte(version)
+				if len(command.Argv) == 4 {
+					body = inventoryBody(t, req.Plan, true)
+				}
+				return legacyports.CommandResult{CleanupComplete: true, Stdout: body}, nil
+			}
+			outcome, err := New().Activate(t.Context(), env, req)
+			allowed := version == "1.5.3\n" || runtime.GOOS == "darwin" && version == "1.5.18\n"
+			calls := 1
+			if allowed {
+				calls = 2
+			}
+			if (err == nil) != allowed || len(runner.calls) != calls || outcome.Activation != domain.ActivationPrepared ||
+				outcome.Verification != domain.VerificationInstalled || outcome.ActivationAttested || outcome.AuthenticationAttested ||
+				len(outcome.NativeObjects) != 0 {
+				t.Fatalf("exact platform/version gate or Prepared boundary changed: allowed=%v outcome=%+v err=%v calls=%d", allowed, outcome, err, len(runner.calls))
+			}
+			if !reflect.DeepEqual(before, inventoryFixtureBytes(t, home)) {
+				t.Fatal("version observation changed original profile or payload")
+			}
+		})
+	}
+}

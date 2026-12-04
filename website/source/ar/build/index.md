@@ -15,9 +15,9 @@ translationRequired: true
 
 ## التوفر {#availability}
 
-يستطيع إصدار المثبّت الأصلي الحالي، [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest)، التحقق من الحزم المعيارية وتثبيتها. قد تتأخر قنوات مديري الحزم؛ افحص `agentplugins version` لمعرفة الإصدار المثبّت. لا يتضمن إصدار المثبّت الحالي `agentplugins author`. تصف أوامر التأليف في هذا المسار **البناء من المصدر الحالي مع تمكين التأليف**. تبقى أدلة إصدار التأليف التاريخي 0.1.65 خاصة بذلك الإصدار، ولا تصف المثبّت الحالي.
+يتضمن CLI الأصلي المستقر الأمر `agentplugins author` منذ الإصدار [0.1.114](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.114)، بما في ذلك [الإصدار](https://github.com/777genius/universal-agent-plugins/releases/latest) الحالي، كما تتضمنه حزمة npm `universal-agent-plugins`. قد تتأخر Homebrew وقنوات مديري الحزم الأخرى؛ افحص `agentplugins version` و`agentplugins author --help` لمعرفة ما يتضمنه CLI المثبّت لديك. على macOS بمعالجات Intel، يتطلب التأليف الإصدار 0.1.117 أو أحدث؛ إذ ترفض الإصدارات الأقدم التشغيل هناك بشكل آمن.
 
-يمكنك كتابة الملفات يدويًا واستخدام المثبّت المنشور، أو بناء أدوات المصدر أدناه لتوليد الهياكل والفحوص الساكنة ودورة تشغيل MCP صريحة. لا يثبت نجاح الفحص الساكن تفعيل العميل الأصلي أو سلامة الاتصال بالخدمة.
+يمكنك كتابة الملفات يدويًا، أو استخدام `author` لتوليد الهياكل والفحوص الساكنة ودورة تشغيل MCP صريحة. لا يثبت نجاح الفحص الساكن تفعيل العميل الأصلي أو سلامة الاتصال بالخدمة.
 
 ## أنشئ حزمة صغيرة يدويًا {#make-a-small-package-by-hand}
 
@@ -67,23 +67,16 @@ agentplugins add ./review-helper --target codex --dry-run
 
 راجع الخطة واتبع [استخدام الإضافات](../use/install) عندما تصبح جاهزًا لتطبيقها. راجع [بنية الحزمة](./layout) لمعرفة مسؤولية كل ملف.
 
-## ابنِ من المصدر {#build-from-source}
+## أنشئ الهيكل باستخدام CLI {#scaffold-with-the-cli}
 
-تبني الأوامر التالية واجهة CLI الحالية من المصدر مع تمكين أدوات التأليف. ويتطلب Git وسلسلة أدوات Go المعلنة في المستودع، وهي حاليًا Go 1.26.11. سجّل الالتزام الذي سحبت نسخته عند مشاركة النتائج.
+باستخدام CLI المثبّت، أنشئ حزمة في وجهة غير موجودة:
 
 ```bash
-git clone https://github.com/777genius/universal-agent-plugins.git
-cd universal-agent-plugins/cli
-mkdir -p ../bin
-authoring_module=$(go list -f '{{.Module.Path}}' ./cmd/agentplugins)
-authoring_revision=$(git rev-parse HEAD)
-go build -ldflags "-X ${authoring_module}/internal/authoring/commands.Enabled=release-cli-contract-v1 -X ${authoring_module}/internal/authoring/commands.Revision=${authoring_revision}" \
-  -o ../bin/agentplugins ./cmd/agentplugins
-export PATH="$(cd ../bin && pwd):$PATH"
 agentplugins author --help
+agentplugins author init ./review-helper --template skill --name review-helper
 ```
 
-استخدم مجلد عمل منفصلًا لحزم الدروس. هذا الملف التنفيذي المبني من المصدر هو بناء تطويري؛ ولا يعني وجوده أن إصدار تأليف عام قد اجتاز التأهيل. افحص مسار الملف التنفيذي إذا كان المدير المثبّت لا يزال يبلغ عن أن `author` أمر غير معروف.
+استخدم مجلد عمل منفصلًا لحزم الدروس. تعرض الأقسام التالية مدخلات القالب لكل نوع من الحزم.
 
 ## اختر هيكل الحزمة المراد توليده {#choose-a-package-to-scaffold}
 
@@ -101,7 +94,7 @@ agentplugins author --help
 1. أنشئ الحزمة في وجهة غير موجودة، ثم عدّل الملفات المولّدة.
 2. شغّل [validate وinspect والاختبار الساكن](./checks) على جذر الحزمة الدقيق.
 3. افحص العملاء المقصودين باستخدام `compat` وراجع أدلة `doctor`.
-4. بالنسبة إلى MCP، قيّم التشغيل على نحو منفصل عبر تنفيذ صريح من بناء المصدر.
+4. بالنسبة إلى MCP، قيّم التشغيل على نحو منفصل عبر تنفيذ صريح باستخدام `author test` أو `author dev`.
 5. شارك الحزمة وأدلتها عبر [التسليم إلى المثبّت](./handoff).
 
-يوفر المصدر الحالي أيضًا `bootstrap` المعتمد على ملف القفل، و`dev` المستمر، و`normalize` لـ JSON، و`import native` الصريح لـ Claude MCP. راجع [الفحوص](./checks) و[MCP عبر stdio](./mcp-stdio). تقع إسقاطات إعدادات العملاء وتصدير الحزم المجمعة ونشر الحزم خارج واجهة أوامر التأليف الحالية. وتبقى الخطافات الخاصة بكل عميل منفصلة عن مكونات Skill وMCP القابلة للنقل.
+يوفر CLI أيضًا `bootstrap` المعتمد على ملف القفل، و`dev` المستمر، و`normalize` لـ JSON، و`import native` الصريح لـ Claude MCP. راجع [الفحوص](./checks) و[MCP عبر stdio](./mcp-stdio). تقع إسقاطات إعدادات العملاء وتصدير الحزم المجمعة ونشر الحزم خارج واجهة أوامر التأليف الحالية. وتبقى الخطافات الخاصة بكل عميل منفصلة عن مكونات Skill وMCP القابلة للنقل.
