@@ -29,7 +29,7 @@ func TestStagerGoldenTreesAcrossClients(t *testing.T) {
 			plan := stagingPlan(t, definition.ID, domain.PackageProjection)
 			// The legacy snapshot selects an unsupported extension. New native
 			// adapters must receive only explicitly qualified Skills and MCP.
-			if definition.ID == domain.ClientHermes || definition.ID == domain.ClientAntigravity || definition.ID == domain.ClientGoose {
+			if definition.ID == domain.ClientHermes || definition.ID == domain.ClientAntigravity || definition.ID == domain.ClientGoose || definition.ID == domain.ClientContinue {
 				plan.PackageMode = domain.PackageNative
 				plan.Components = plan.Components[:2]
 				for i := range plan.Components {

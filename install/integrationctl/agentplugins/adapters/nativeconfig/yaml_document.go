@@ -13,17 +13,23 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// yamlProfile names the single top-level mapping a YAML codec may change.
+// yamlProfile names the single top-level collection a YAML codec may change.
 // namedEntries marks a dialect whose entries repeat their own key as "name"
 // (Goose ExtensionEntry); the receipt digest excludes that redundant member.
+// listEntries marks a collection that is a sequence of named mappings rather
+// than a mapping (Continue mcpServers); see yaml_list.go. requiresExisting
+// refuses to add entries to a missing or blank file the client must create.
 type yamlProfile struct {
 	client, collection string
 	namedEntries       bool
+	listEntries        bool
+	requiresExisting   bool
 }
 
 var yamlProfiles = map[Codec]yamlProfile{
-	CodecHermes: {client: "Hermes", collection: "mcp_servers"},
-	CodecGoose:  {client: "Goose", collection: "extensions", namedEntries: true},
+	CodecHermes:   {client: "Hermes", collection: "mcp_servers"},
+	CodecGoose:    {client: "Goose", collection: "extensions", namedEntries: true},
+	CodecContinue: {client: "Continue", collection: "mcpServers", namedEntries: true, listEntries: true, requiresExisting: true},
 }
 
 func yamlCodec(codec Codec) (yamlProfile, bool) {
@@ -145,17 +151,21 @@ func yamlMappingValue(mapping *yaml.Node, key string) (*yaml.Node, int) {
 
 func (doc *yamlDocument) collection(create bool) (*yaml.Node, error) {
 	parent := doc.root.Content[0]
+	kind, tag, shape := yaml.MappingNode, "!!map", "mapping"
+	if doc.profile.listEntries {
+		kind, tag, shape = yaml.SequenceNode, "!!seq", "list"
+	}
 	collection, _ := yamlMappingValue(parent, doc.profile.collection)
 	if collection == nil {
 		if !create {
 			return nil, nil
 		}
 		key := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: doc.profile.collection}
-		collection = &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
+		collection = &yaml.Node{Kind: kind, Tag: tag}
 		parent.Content = append(parent.Content, key, collection)
 	}
-	if collection.Kind != yaml.MappingNode {
-		return nil, fmt.Errorf("%w: %s %s must be a mapping", ErrMalformed, doc.profile.client, doc.profile.collection)
+	if collection.Kind != kind {
+		return nil, fmt.Errorf("%w: %s %s must be a %s", ErrMalformed, doc.profile.client, doc.profile.collection, shape)
 	}
 	return collection, nil
 }
@@ -165,6 +175,9 @@ func (doc *yamlDocument) MCPEntries() (map[string]json.RawMessage, error) {
 	list, err := doc.collection(false)
 	if err != nil || list == nil {
 		return result, err
+	}
+	if doc.profile.listEntries {
+		return doc.listEntries(list)
 	}
 	for i := 0; i+1 < len(list.Content); i += 2 {
 		key, value := list.Content[i], list.Content[i+1]
@@ -195,11 +208,19 @@ func (doc *yamlDocument) RenderMCPEntries(desired map[string]json.RawMessage) ([
 	if equalYAMLEntries(previous, desired) {
 		return bytes.Clone(doc.original), nil
 	}
+	if doc.profile.requiresExisting && len(bytes.TrimSpace(doc.original)) == 0 {
+		return nil, fmt.Errorf("%s has not created its config.yaml yet; start %s once, then retry",
+			doc.profile.client, doc.profile.client)
+	}
 	list, err := doc.collection(true)
 	if err != nil {
 		return nil, err
 	}
-	list.Content, err = doc.replaceEntryNodes(list.Content, previous, desired)
+	if doc.profile.listEntries {
+		list.Content, err = doc.replaceListItems(list.Content, previous, desired)
+	} else {
+		list.Content, err = doc.replaceEntryNodes(list.Content, previous, desired)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -330,7 +351,9 @@ func (doc *yamlDocument) spliceCollection() ([]byte, error) {
 			return nil, fmt.Errorf("%s %s is not a column-1 key", doc.profile.client, doc.profile.collection)
 		}
 		start, end = key.Line-1, key.Line
-		for end < len(lines) && (len(bytes.TrimSpace(lines[end])) == 0 || lines[end][0] == ' ') {
+		// A list may also be written indentless, with "- " in column 1.
+		for end < len(lines) && (len(bytes.TrimSpace(lines[end])) == 0 || lines[end][0] == ' ' ||
+			(doc.profile.listEntries && lines[end][0] == '-')) {
 			end++
 		}
 		for end > key.Line && len(bytes.TrimSpace(lines[end-1])) == 0 {

@@ -176,11 +176,22 @@ func budgetAllowListed(rel string) bool {
 		return true
 	}
 	for _, id := range domain.SupportedClientIDs() {
-		if leaf == string(id) {
+		if leaf == adapterPackageName(id) {
 			return true
 		}
 	}
 	return false
+}
+
+// adapterPackageNames lists the clients whose adapter package cannot carry the
+// client identity as its name: "continue" is a Go keyword.
+var adapterPackageNames = map[string]string{"continue": "continuedev"}
+
+func adapterPackageName(id domain.ClientID) string {
+	if name, ok := adapterPackageNames[string(id)]; ok {
+		return name
+	}
+	return string(id)
 }
 
 func countClientSelectors(file *ast.File, identities map[string]struct{}) int {

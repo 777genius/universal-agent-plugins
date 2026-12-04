@@ -14,8 +14,13 @@ export interface ClientLandingPage extends ClientTarget {
 /** Public presentation only: keep technical compatibility and previously installed profiles intact.
  * Public activation must pass the published-capability guard against the qualified CLI release.
  */
-// Qwen Code and Goose stay hidden until a qualified CLI release carries their adapters.
-export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>(['vscode', 'qwen', 'goose']);
+// Qwen Code, Goose and Continue stay hidden until a qualified CLI release carries their adapters.
+export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>([
+  'vscode',
+  'qwen',
+  'goose',
+  'continue',
+]);
 
 const allClientLandingPages: ClientLandingPage[] = [
   {
@@ -289,6 +294,21 @@ const allClientLandingPages: ClientLandingPage[] = [
     activation:
       'Start a new Goose session; extensions and Skills load when a session starts. Provider setup and authentication stay in Goose.',
     vendorDocsUrl: 'https://goose-docs.ai/',
+  },
+  {
+    id: 'continue',
+    slug: 'continue',
+    name: 'Continue',
+    icon: 'terminal.svg',
+    note: 'User Skills and MCP servers',
+    status: 'Supported',
+    intro:
+      'Install portable Agent Plugins 1.0 Skills and stdio, Streamable HTTP or SSE MCP servers for Continue (the cn CLI and the editor extensions) in user scope.',
+    delivery:
+      'UAP adds owned entries to the mcpServers list of ~/.continue/config.yaml (or $CONTINUE_GLOBAL_DIR) without touching other settings, and Skills to its skills folder. Continue must have created config.yaml first.',
+    activation:
+      'Start a new cn session or reload Continue in your editor. Model and provider setup stay in Continue.',
+    vendorDocsUrl: 'https://docs.continue.dev/',
   },
 ];
 

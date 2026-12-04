@@ -189,6 +189,14 @@ const publishedClientSupportRows: ClientSupport[] = [
     setup: 'Automatic',
     nextStep: 'Start a new Goose session to load the installed extensions and Skills.',
   },
+  {
+    id: 'continue',
+    name: 'Continue',
+    user: 'Skills, MCP',
+    project: 'Not supported',
+    setup: 'Automatic',
+    nextStep: 'Start a new cn session or reload Continue in your editor.',
+  },
 ];
 
 assertClientCoverage(clientIds, publishedClientSupportRows, 'Agent support table');
