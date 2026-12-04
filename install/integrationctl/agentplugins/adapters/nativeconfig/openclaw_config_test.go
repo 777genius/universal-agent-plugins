@@ -83,6 +83,33 @@ func TestOpenClawConfigRefusesWhatItCannotEditSafely(t *testing.T) {
 	}
 }
 
+// What removal gives back when the file did not already hold mcp.servers
+// with entries. An absent original means openclaw.json did not exist.
+func TestOpenClawRemovalLeavesTheseBytes(t *testing.T) {
+	for name, tc := range map[string]struct{ original, want string }{
+		"mcp without servers":  {"{\n  \"mcp\": {\n    \"sessionIdleTtlMs\": 1000\n  }\n}\n", "{\n  \"mcp\": {\n    \"sessionIdleTtlMs\": 1000\n  }\n}\n"},
+		"root trailing comma":  {"{\n  // mine\n  \"gateway\": {},\n}\n", "{\n  // mine\n  \"gateway\": {}\n}\n"},
+		"empty servers object": {"{\n  \"mcp\": {\n    \"servers\": {}\n  }\n}\n", "{\n  \"mcp\": {\n    \"servers\": {\n}\n  }\n}\n"},
+		"missing file":         {"", "{\n}\n"},
+	} {
+		path := filepath.Join(t.TempDir(), "openclaw.json")
+		if tc.original != "" {
+			writeOpenClawConfig(t, path, tc.original)
+		}
+		kernel := New()
+		receipt, err := kernel.Apply(Request{Paths: Paths{JSON: path}, Codec: CodecOpenClaw, Action: ActionAdd, Name: "docs", Server: Server{Type: "remote", URL: "https://example.test/mcp", RemoteTransport: "sse"}})
+		if err != nil {
+			t.Fatalf("%s: add: %v", name, err)
+		}
+		if _, err := kernel.Apply(Request{Paths: Paths{JSON: path}, Codec: CodecOpenClaw, Action: ActionRemove, Name: "docs", Owned: &receipt}); err != nil {
+			t.Fatalf("%s: remove: %v", name, err)
+		}
+		if got := readOpenClawConfig(t, path); got != tc.want {
+			t.Fatalf("%s: removal left %q, want %q", name, got, tc.want)
+		}
+	}
+}
+
 func writeOpenClawConfig(t *testing.T, path, body string) {
 	t.Helper()
 	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {

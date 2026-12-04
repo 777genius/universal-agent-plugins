@@ -20,8 +20,14 @@ Changes after `v1.2.4` land here.
   become owned entries of `mcp.servers` in `~/.openclaw/openclaw.json`: stdio
   servers keep their `cwd`, Streamable HTTP and SSE servers get an explicit
   `transport`. Skills go to the managed Skills folder beside it,
-  `~/.openclaw/skills/<name>`. Comments, trailing commas, foreign settings and
-  foreign servers are kept, and removal restores the file. The directory
+  `~/.openclaw/skills/<name>`. Comments, other settings and the user's own
+  servers are never touched, and removal takes out only the installed
+  entries plus the `mcp` and `servers` objects the install created, so a file
+  OpenClaw wrote itself, or one that already had `mcp.servers`, comes back
+  byte for byte. A trailing comma after the last member of the object the
+  servers went into is dropped, an empty `"servers": {}` is kept as an empty
+  object over two lines, and a missing `openclaw.json` is left as an empty
+  `{}` object. The directory
   follows `OPENCLAW_STATE_DIR`, `OPENCLAW_PROFILE` and `OPENCLAW_HOME` as
   OpenClaw does; an `OPENCLAW_CONFIG_PATH` naming any other file, relative
   paths and an immutable config (`OPENCLAW_CONFIG_READONLY=1`,
