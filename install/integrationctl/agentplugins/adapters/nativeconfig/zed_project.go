@@ -61,6 +61,29 @@ func removeZedEntry(obj *hujson.Object, name string) {
 	}
 }
 
+// zedCollection creates a missing context_servers the way addZedEntry adds an
+// entry: it takes over the root's trailing comma, which pruneZedCollection
+// hands back once the last owned server is removed.
+func zedCollection(root *hujson.Object, create bool) (*hujson.Object, error) {
+	comma, before := trailingComma(root), len(root.Members)
+	entries, err := objectCollection(root, codecCollectionKey(CodecZed), create)
+	if err == nil && comma && len(root.Members) > before {
+		root.Members[len(root.Members)-1].Value.AfterExtra = hujson.Extra{}
+	}
+	return entries, err
+}
+
+// pruneZedCollection removes a context_servers that zedCollection created and
+// a removal left empty, so the user's settings return to their bytes before
+// the first add.
+func pruneZedCollection(root *hujson.Object) {
+	comma, before := trailingComma(root), len(root.Members)
+	removeCreatedEmptyCollection(root, codecCollectionKey(CodecZed))
+	if count := len(root.Members); comma && count > 0 && count < before && root.Members[count-1].Value.AfterExtra == nil {
+		root.Members[count-1].Value.AfterExtra = hujson.Extra{}
+	}
+}
+
 func trailingComma(obj *hujson.Object) bool {
 	return len(obj.Members) > 0 && obj.Members[len(obj.Members)-1].Value.AfterExtra != nil
 }

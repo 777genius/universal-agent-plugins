@@ -29,6 +29,7 @@ const foreignSettings = `// Zed settings
   },
   "theme": {
     "mode": "system",
+    "light": "One Light",
     "dark": "One Dark",
   },
 }
@@ -174,6 +175,45 @@ func TestLifecyclePreservesZedSettings(t *testing.T) {
 	}
 	if got := read(t, settings); got != foreignSettings {
 		t.Fatalf("removal changed foreign settings:\n%s", got)
+	}
+}
+
+// Zed's initial settings.json has no context_servers and ends with a trailing
+// comma. The install creates context_servers and removal takes it out again,
+// so a file without one returns to its bytes. Only an empty object comes back
+// reformatted, and a settings.json the install created stays as one.
+func TestRemovalLeavesFreshSettingsAsTheyWere(t *testing.T) {
+	initial := "// Zed settings\n{\n  \"ui_font_size\": 16,\n  \"theme\": {\n    \"mode\": \"system\",\n" +
+		"    \"light\": \"One Light\",\n    \"dark\": \"One Dark\",\n  },\n}\n"
+	for _, tc := range []struct {
+		name, before, after string
+		missing             bool
+	}{
+		{name: "Zed's initial file", before: initial, after: initial},
+		{name: "no trailing comma", before: "{\n  \"vim_mode\": true\n}\n", after: "{\n  \"vim_mode\": true\n}\n"},
+		{name: "empty object", before: "{}\n", after: "{\n}\n"},
+		{name: "no settings.json", missing: true, after: "{\n}\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFixture(t)
+			settings := filepath.Join(f.config, settingsFile)
+			if !tc.missing {
+				write(t, settings, tc.before)
+			}
+			objects, err := f.install(t)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(read(t, settings), `"context_servers":{`) {
+				t.Fatalf("install did not create context_servers:\n%s", read(t, settings))
+			}
+			if err := f.remove(objects); err != nil {
+				t.Fatal(err)
+			}
+			if got := read(t, settings); got != tc.after {
+				t.Fatalf("after removal = %q, want %q", got, tc.after)
+			}
+		})
 	}
 }
 
