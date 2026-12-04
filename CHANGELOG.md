@@ -15,6 +15,22 @@ Changes after `v1.2.4` land here.
 
 ### Added
 
+- OpenClaw (the `openclaw` personal assistant CLI, formerly Clawdbot and
+  Moltbot) is a new target, `--target openclaw`, in user scope. MCP servers
+  become owned entries of `mcp.servers` in `~/.openclaw/openclaw.json`: stdio
+  servers keep their `cwd`, Streamable HTTP and SSE servers get an explicit
+  `transport`. Skills go to the managed Skills folder beside it,
+  `~/.openclaw/skills/<name>`. Comments, trailing commas, foreign settings and
+  foreign servers are kept, and removal restores the file. The directory
+  follows `OPENCLAW_STATE_DIR`, `OPENCLAW_PROFILE` and `OPENCLAW_HOME` as
+  OpenClaw does; an `OPENCLAW_CONFIG_PATH` naming any other file, relative
+  paths and an immutable config (`OPENCLAW_CONFIG_READONLY=1`,
+  `OPENCLAW_NIX_MODE=1`) are refused. A config that uses other JSON5 syntax,
+  such as unquoted keys or single-quoted strings, or that takes its MCP
+  servers from `$include`, is refused before anything changes. `${NAME}`
+  references are delivered; OpenClaw expands them for uppercase names.
+  Project scope is not offered, and the landing keeps OpenClaw hidden until a
+  qualified CLI release carries the adapter.
 - Amp (Sourcegraph's Amp CLI) is a new target, `--target amp`. User scope
   installs Skills into `~/.config/amp/skills` and MCP servers into the flat
   `amp.mcpServers` key of `~/.config/amp/settings.json` (or `settings.jsonc`

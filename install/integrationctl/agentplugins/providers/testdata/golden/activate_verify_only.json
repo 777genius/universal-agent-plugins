@@ -360,6 +360,27 @@
       "Verification": "failed"
     }
   },
+  "openclaw": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "prepared",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "Start a new OpenClaw session to load the installed MCP servers and Skills"
+      ],
+      "Verification": "installation_verified"
+    }
+  },
   "opencode": {
     "Commands": [],
     "Error": "",

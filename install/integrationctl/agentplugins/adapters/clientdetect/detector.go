@@ -277,6 +277,7 @@ func environmentSnapshot() map[string]string {
 		"HERMES_HOME", "HERMES_DATA_DIR_SUFFIX", "COPILOT_HOME", "GOOSE_PATH_ROOT",
 		"CONTINUE_GLOBAL_DIR",
 		"AMP_SETTINGS_FILE",
+		"OPENCLAW_HOME", "OPENCLAW_STATE_DIR", "OPENCLAW_CONFIG_PATH", "OPENCLAW_PROFILE", "OPENCLAW_CONFIG_READONLY", "OPENCLAW_NIX_MODE",
 	} {
 		if value, ok := os.LookupEnv(name); ok {
 			values[name] = value

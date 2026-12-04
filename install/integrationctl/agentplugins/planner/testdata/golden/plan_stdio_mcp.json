@@ -931,6 +931,68 @@
       ]
     }
   },
+  "openclaw": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/openclaw/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "openclaw",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "demo-server",
+          "Kind": "mcp_server",
+          "Name": "local",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/openclaw",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/openclaw",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/openclaw"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/openclaw",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "Start a new OpenClaw session to load the installed MCP servers and Skills; running sessions keep the Skills they started with"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
+      ]
+    }
+  },
   "opencode": {
     "Error": "",
     "Plan": {

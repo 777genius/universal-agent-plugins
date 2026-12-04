@@ -39,5 +39,8 @@ func projectServer(codec Codec, server Server, placeholders Placeholders) (map[s
 	if codec == CodecAmp {
 		return projectAmpServer(server, placeholders)
 	}
+	if codec == CodecOpenClaw {
+		return projectOpenClawServer(server, placeholders)
+	}
 	return projectBaseServer(codec, server, placeholders)
 }
