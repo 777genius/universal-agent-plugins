@@ -7,7 +7,8 @@ import "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/d
 // verbatim, a bound one included, so every server the client would otherwise
 // receive is checked. The value itself is never rewritten.
 func withholdEnvReference(value domain.ComponentDecision, traits domain.ClientTraits, server domain.MCPServer) domain.ComponentDecision {
-	if value.Support != domain.SupportUnsupported && traits.RefusesMCPEnvReferences && domain.HasMCPEnvReference(server.Decoded) {
+	if value.Support != domain.SupportUnsupported && ((traits.RefusesMCPEnvReferences && domain.HasMCPEnvReference(server.Decoded)) ||
+		(traits.RefusesMCPEnvDefaultReferences && domain.HasMCPEnvDefaultReference(server.Decoded))) {
 		value.Support, value.Reason = domain.SupportUnsupported, envInterpolationNotSupported
 	}
 	return value

@@ -21,31 +21,41 @@ var mcpEnvReferenceFields = [...]string{"command", "args", "env", "url", "header
 // resolves them itself. Neither do tokens that are not variable names, such as
 // ${package.root} or ${env:NAME}: they are not this syntax.
 func HasMCPEnvReference(config map[string]any) bool {
+	return hasMCPEnvReference(config, false)
+}
+
+// HasMCPEnvDefaultReference finds only the ${NAME:-default} form, for clients
+// that expand plain references but do not support defaults.
+func HasMCPEnvDefaultReference(config map[string]any) bool {
+	return hasMCPEnvReference(config, true)
+}
+
+func hasMCPEnvReference(config map[string]any, defaultsOnly bool) bool {
 	for _, field := range mcpEnvReferenceFields {
-		if valueHasEnvReference(config[field]) {
+		if valueHasEnvReference(config[field], defaultsOnly) {
 			return true
 		}
 	}
 	return false
 }
 
-func valueHasEnvReference(value any) bool {
+func valueHasEnvReference(value any, defaultsOnly bool) bool {
 	switch typed := value.(type) {
 	case string:
-		return textHasEnvReference(typed)
+		return textHasEnvReference(typed, defaultsOnly)
 	case []string:
-		return slices.ContainsFunc(typed, textHasEnvReference)
+		return slices.ContainsFunc(typed, func(text string) bool { return textHasEnvReference(text, defaultsOnly) })
 	case []any:
-		return slices.ContainsFunc(typed, valueHasEnvReference)
+		return slices.ContainsFunc(typed, func(value any) bool { return valueHasEnvReference(value, defaultsOnly) })
 	case map[string]string:
 		for _, item := range typed {
-			if textHasEnvReference(item) {
+			if textHasEnvReference(item, defaultsOnly) {
 				return true
 			}
 		}
 	case map[string]any:
 		for _, item := range typed {
-			if valueHasEnvReference(item) {
+			if valueHasEnvReference(item, defaultsOnly) {
 				return true
 			}
 		}
@@ -53,7 +63,7 @@ func valueHasEnvReference(value any) bool {
 	return false
 }
 
-func textHasEnvReference(text string) bool {
+func textHasEnvReference(text string, defaultsOnly bool) bool {
 	for {
 		start := strings.Index(text, "${")
 		if start < 0 {
@@ -65,7 +75,7 @@ func textHasEnvReference(text string) bool {
 			continue
 		}
 		name, rest := text[:length], text[length:]
-		if strings.HasPrefix(rest, ":-") || (strings.HasPrefix(rest, "}") && !slices.Contains(reservedPluginVariables[:], name)) {
+		if strings.HasPrefix(rest, ":-") || (!defaultsOnly && strings.HasPrefix(rest, "}") && !slices.Contains(reservedPluginVariables[:], name)) {
 			return true
 		}
 	}
