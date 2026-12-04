@@ -14,14 +14,16 @@ import (
 // field or ignore it. The launcher enters the authored cwd (package or data
 // root) itself, so the entry loses its cwd. A package-relative command keeps
 // its authored spelling, because the launcher resolves it against the package
-// root; the projected arguments become plain launcher arguments.
+// root; the projected arguments become plain launcher arguments. Amp and Kiro
+// use this plain form.
 func BindManagedLauncher(entry, authored map[string]any, packageRoot, dataRoot string) error {
 	return bindManagedLauncher(entry, authored, packageRoot, dataRoot, managedstdio.Arguments)
 }
 
-// BindEncodedManagedLauncher is BindManagedLauncher for clients that start the
-// entry through the user's shell: the child command and arguments travel
-// base64-encoded, so no shell quoting rule can change them.
+// BindEncodedManagedLauncher is BindManagedLauncher with the child command and
+// arguments base64-encoded, for clients that may rewrite or reinterpret MCP
+// arguments. Cursor and Zed use it. The launcher path and its package, data
+// and cwd arguments stay plain absolute paths.
 func BindEncodedManagedLauncher(entry, authored map[string]any, packageRoot, dataRoot string) error {
 	return bindManagedLauncher(entry, authored, packageRoot, dataRoot, managedstdio.EncodedArguments)
 }

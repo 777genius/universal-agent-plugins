@@ -101,9 +101,12 @@ func (*Adapter) Project(ctx context.Context, in clients.ProjectionInput) ([]doma
 
 // bindStdioLauncher points every selected stdio server of the staged selection
 // at the managed launcher. Zed's context_servers entry has no working
-// directory, and Zed runs the command through the user's shell from the project
-// root, so the launcher sets the package's cwd. The child command and arguments
-// travel base64-encoded, so no shell's quoting rules can change them.
+// directory, so the launcher sets the package's cwd. Zed 1.31.0 runs the
+// command through the user's shell, quoting the command and each argument for
+// that shell's kind without variable substitution (ShellBuilder literal_args).
+// The launcher path and its plain root arguments rely on that quoting; the
+// child command and arguments travel base64-encoded, so no difference between
+// the quoting rules of sh, fish, nu, PowerShell or cmd can change them.
 func bindStdioLauncher(in clients.ProjectionInput) error {
 	names := shared.SupportedMCPNames(in.Plan)
 	if !slices.ContainsFunc(names, func(name string) bool { return in.Envelope.MCP.Servers[name].Type == "stdio" }) {
