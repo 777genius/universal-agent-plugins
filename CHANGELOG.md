@@ -20,21 +20,29 @@ Changes after `v1.2.4` land here.
   become owned entries of `mcp.servers` in `~/.openclaw/openclaw.json`: stdio
   servers keep their `cwd`, Streamable HTTP and SSE servers get an explicit
   `transport`. Skills go to the managed Skills folder beside it,
-  `~/.openclaw/skills/<name>`. Comments, other settings and the user's own
-  servers are never touched, and removal takes out only the installed
-  entries plus the `mcp` and `servers` objects the install created, so a file
-  OpenClaw wrote itself, or one that already had `mcp.servers`, comes back
-  byte for byte. A trailing comma after the last member of the object the
-  servers went into is dropped, an empty `"servers": {}` is kept as an empty
-  object over two lines, and a missing `openclaw.json` is left as an empty
-  `{}` object. The directory
-  follows `OPENCLAW_STATE_DIR`, `OPENCLAW_PROFILE` and `OPENCLAW_HOME` as
-  OpenClaw does; an `OPENCLAW_CONFIG_PATH` naming any other file, relative
-  paths and an immutable config (`OPENCLAW_CONFIG_READONLY=1`,
-  `OPENCLAW_NIX_MODE=1`) are refused. A config that uses other JSON5 syntax,
-  such as unquoted keys or single-quoted strings, or that takes its MCP
-  servers from `$include`, is refused before anything changes. `${NAME}`
-  references are delivered; OpenClaw expands them for uppercase names.
+  `~/.openclaw/skills/<name>`. Comments, a leading byte order mark, other
+  settings and the user's own servers are never touched, and removal takes
+  out only the installed entries plus the `mcp` and `servers` objects the
+  install created. A file with no `mcp`, with `mcp` but no `servers`, or
+  with entries in `mcp.servers` comes back byte for byte, with two
+  exceptions: a trailing comma after the last member of the object the
+  servers went into (the root, `mcp` or `mcp.servers`) is dropped, and if
+  OpenClaw rewrote the file between the install and the removal, the created
+  `mcp` and `servers` stay as empty objects. An empty `"servers": {}` comes
+  back as an empty object over two lines, and a missing `openclaw.json` is
+  left as an empty `{}` object. The directory follows `OPENCLAW_STATE_DIR`,
+  `OPENCLAW_PROFILE` and `OPENCLAW_HOME` as OpenClaw does; an
+  `OPENCLAW_CONFIG_PATH` naming any other file, relative paths and an
+  immutable config (`OPENCLAW_CONFIG_READONLY=1`, `OPENCLAW_NIX_MODE=1`) are
+  refused. A config that uses other JSON5 syntax, such as unquoted keys or
+  single-quoted strings, or that takes its MCP servers from `$include`, is
+  refused before anything changes, and so is a server that would make
+  OpenClaw reject the whole file: one named `__proto__`, or a url OpenClaw's
+  parser refuses although the package check admits it, such as a port above
+  65535 or `<` in the host. `${NAME}` references are delivered and OpenClaw
+  expands them for uppercase names; a remote url with one in its scheme,
+  host or port is already skipped by the package check, so in a url they
+  only reach the path and query.
   Project scope is not offered, and the landing keeps OpenClaw hidden until a
   qualified CLI release carries the adapter.
 - Amp (Sourcegraph's Amp CLI) is a new target, `--target amp`. User scope
