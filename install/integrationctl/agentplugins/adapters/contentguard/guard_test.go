@@ -144,9 +144,9 @@ func TestCheckRefusesIsolatesOutsideProseAndScansDotfiles(t *testing.T) {
 		}
 	}
 	dot := t.TempDir()
-	write(t, dot, ".cursorrules", "\xff invalid byte first \u202e")
+	write(t, dot, ".hidden-instructions", "\xff invalid byte first \u202e")
 	write(t, dot, "Makefile", "\xff invalid byte first \u202e")
-	if err := Check(dot); !errors.Is(err, ErrHiddenUnicode) || !strings.Contains(err.Error(), ".cursorrules") || !strings.Contains(err.Error(), "Makefile") {
+	if err := Check(dot); !errors.Is(err, ErrHiddenUnicode) || !strings.Contains(err.Error(), ".hidden-instructions") || !strings.Contains(err.Error(), "Makefile") {
 		t.Fatalf("err = %v, want dotfiles and extensionless files always scanned", err)
 	}
 }
