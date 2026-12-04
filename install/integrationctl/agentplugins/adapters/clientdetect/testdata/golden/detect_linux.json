@@ -608,6 +608,7 @@
     "DetectionError": null,
     "DisplayName": "Zed",
     "ExecutablePath": "",
+    "ManagedPolicy": null,
     "NativeConfigRoot": "",
     "NotDetectedHint": "",
     "OpenCodeHost": null,
