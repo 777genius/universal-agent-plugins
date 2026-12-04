@@ -17,6 +17,7 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/copilot"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/cursor"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/gemini"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/goose"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/grok"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/hermes"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/kimi"
@@ -24,6 +25,7 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/opencode"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/pi"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/qoder"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/qwen"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/vscode"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/windsurf"
 )
@@ -71,6 +73,8 @@ func buildRegistry(project bool) *clients.Registry {
 		antigravity.New(),
 		kimi.New(),
 		qoder.New(),
+		qwen.New(),
+		goose.New(),
 	)
 	if err != nil {
 		panic(fmt.Sprintf("build the default client registry: %v", err))

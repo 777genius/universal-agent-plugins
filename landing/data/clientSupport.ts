@@ -173,6 +173,22 @@ const publishedClientSupportRows: ClientSupport[] = [
     setup: 'Guided',
     nextStep: 'Desktop: local install via Codex CLI; Web: connect or install in ChatGPT.',
   },
+  {
+    id: 'qwen',
+    name: 'Qwen Code',
+    user: 'Skills, MCP',
+    project: 'Skills, MCP (prepared)',
+    setup: 'Automatic',
+    nextStep: 'Restart Qwen Code or run /mcp; approve project MCP servers with qwen mcp approve.',
+  },
+  {
+    id: 'goose',
+    name: 'Goose',
+    user: 'Skills, MCP',
+    project: 'Not supported',
+    setup: 'Automatic',
+    nextStep: 'Start a new Goose session to load the installed extensions and Skills.',
+  },
 ];
 
 assertClientCoverage(clientIds, publishedClientSupportRows, 'Agent support table');

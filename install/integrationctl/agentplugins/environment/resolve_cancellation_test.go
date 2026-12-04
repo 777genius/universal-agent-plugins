@@ -88,7 +88,7 @@ func TestIncrementalCancellationDuringPreparationAndTargetPropagation(t *testing
 	}
 	root := requirements.Dependencies["node0000"]
 	parent := graphNode{requirement: Requirement{Alias: "late-parent"}, targets: []string{"claude"}}
-	if err := work.merge(parent, "directory:acme/node0000", root, solver.budget.limits); err != nil {
+	if err := work.merge("directory:acme/late-parent", parent, "directory:acme/node0000", root, solver.budget.limits); err != nil {
 		t.Fatal(err)
 	}
 	ctx := &expansionCancellation{Context: context.Background(), remaining: 5}

@@ -15,6 +15,64 @@ Changes after `v1.2.4` land here.
 
 ### Added
 
+- Client detection now reads, without changing them, the machine-wide
+  administrator policy files that Claude Code, Codex, Gemini CLI, Qwen Code,
+  GitHub Copilot CLI, OpenCode, Kiro and Grok Build document. A new
+  installation no longer writes a component the client would silently ignore:
+  the plan marks it unsupported with the reason
+  `managed_policy_blocks_component`, names the policy file, and refuses a
+  package left with nothing to deliver. A component is withheld only when the
+  client's documented behavior makes the outcome certain from the files read.
+  Examples: Claude Code `managed-mcp.json` withholds MCP servers, a Gemini CLI
+  or Qwen Code system `mcp.excluded` entry or a system `mcpServers` entry with
+  the same name withholds that server, `skills.disabled` withholds the skill
+  whatever its letter case, and a GitHub Copilot CLI empty `allowedMcpServers`
+  list withholds MCP servers. Rules that a source agentplugins cannot read may
+  override are reported as `managed_policy_not_evaluated` and never block:
+  Gemini CLI and Qwen Code `mcp.allowed` (combined with the user and workspace
+  lists), Claude Code marketplace and customization locks in
+  `managed-settings.json` (server-managed settings or an MDM profile win),
+  Codex `requirements.toml` (cloud and MDM requirements merge over it) and
+  Copilot `strictKnownMarketplaces`. The same goes for a policy file that
+  cannot be read or parsed, rules that match by patterns, commands or URLs, a
+  relative `GEMINI_CLI_SYSTEM_SETTINGS_PATH` or
+  `QWEN_CODE_SYSTEM_SETTINGS_PATH`, and the presence of a Claude Code, Codex or
+  Copilot macOS MDM profile or HKLM policy key, which are not parsed. An update
+  or repair never removes an installed component; it withholds only a blocked
+  component the new revision adds, when the installation records components by
+  name. `agentplugins doctor` lists every policy found. Server-managed settings
+  are not read.
+- A dependency conflict names the path from `uap.toml` to each side, for
+  example `uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> shared commit b2535d4...;
+  uap.toml -> app@1.0.0 -> pkg-b@2.0.0 -> shared commit b3383f6...`, instead of
+  only the direct consumers (`pkg-a commit ..., pkg-b commit ...`). Each
+  consumer shows its selected version. At most eight paths are listed in a
+  stable order with an `and N more` count; paths longer than eight steps keep
+  the root dependency and the nearest consumers. Names and versions from
+  package manifests are stripped of control and formatting characters. The
+  refusal is still the typed dependency conflict; only its text changes.
+
+- The install review shows what each MCP server runs or connects to: a
+  `Runs` row with the stdio command and arguments, or a `Connects to` row with
+  the remote URL, plus the names of the environment variables or headers it
+  sets. Values are never shown, and the URL loses user information, query and
+  fragment. The text is capped at 200 characters and is not part of the
+  machine-readable plan output.
+
+- Every package snapshot, fresh or taken from the dependency store, is scanned
+  offline before it is parsed or assessed. Installation is refused for Unicode
+  that can hide instructions from a reviewer: tag characters, supplementary
+  variation selectors and bidirectional embeddings or overrides used outside
+  their legitimate forms, unbalanced bidirectional isolates (and any isolate
+  outside prose files), and runs of eight or more invisible characters. The
+  England, Scotland and Wales flags, ideographic variation sequences after an
+  ideograph, single balanced isolates in prose files, emoji joiners and emoji variation
+  selectors stay allowed. Text, script, extensionless and dot files are scanned
+  in full whatever their size; files with another extension are scanned when
+  they are valid UTF-8, so opaque binaries are skipped. The refusal names
+  the first findings and has no override. The check does not depend on the
+  lintai scanner, the signed index or the network.
+
 - Interactive saved installation shows unavailable agents below the choices,
   explains preparation-only Kiro installs, and reports discovery progress.
   Existing unsaved installations identify their agents without promising that
@@ -78,6 +136,21 @@ Changes after `v1.2.4` land here.
 The following `agentplugins` changes are breaking. They ship in the next minor
 0.x release without a compatibility layer; each item says how to move.
 
+- **MCP servers with `${NAME}` references are skipped for agents that would
+  read them literally.** When a server's command, arguments, environment
+  values, URL or header values contain `${NAME}` or `${NAME:-default}` (other
+  than `${PLUGIN_ROOT}` and `${PLUGIN_DATA}`), it is no longer installed for
+  OpenAI Codex, ChatGPT, Cursor, OpenCode, Cline, Windsurf / Devin, Grok Build,
+  Kimi Code, Qoder, Google Antigravity or Pi. The plan and `compat` give the
+  reason `env_interpolation_not_supported_by_client`, and the rest of the
+  package still installs. Before, the entry was written as is and the server
+  received the text `${NAME}` instead of the value. Claude Code, GitHub Copilot
+  CLI, Gemini CLI, Kiro, Hermes Agent and Visual Studio Code still receive it
+  unchanged. Values are never rewritten into another syntax. To move, add the
+  server in that agent's own settings with its syntax (`${env:NAME}` in Cursor
+  and Windsurf, `{env:NAME}` in OpenCode, `env_vars` in Codex). The per-agent
+  table is in `docs/MCP_PORTABLE_STANDARD.md`.
+
 - **One agent that cannot be prepared no longer stops the others.** In
   `agentplugins add <plugin> --target a,b,c`, an agent whose own preflight or
   package preparation fails for a cause that concerns only it (permission
@@ -92,6 +165,20 @@ The following `agentplugins` changes are breaking. They ship in the next minor
   agent was not prepared and nothing was applied for it; `external_failed` now
   also has this meaning. Retry it with the same command and `--target <agent>`;
   the retry is pinned to the package already installed for its peers.
+- **`agentplugins install` keeps managed files you edited.** Before, the
+  argumentless install, `--yes` included, replaced an environment-owned
+  package whose files had been edited (`projection_mismatch`) with the locked
+  version without a warning. Now it stops before any change, keeps the edits,
+  exits with status 1 and names the exact
+  `agentplugins repair <installation-id> --target <agent>` command (plus
+  `--scope project --project-root <root>` for a project). JSON output uses the
+  failure code `MANAGED_FILES_EDITED` with a `repair_edited_files` next action
+  per edited binding. In an interactive terminal without `--yes`, install lists
+  the edited paths and asks first. Missing managed files are still restored
+  automatically, and `deps sync` already refused both. How to move: when you
+  really want to throw the edits away, run the named `agentplugins repair`
+  command and then `agentplugins install` again; scripts that relied on
+  `install --yes` to reset hand edits must call repair first.
 - **`io.github.777genius.agentplugins/commands/` is now read.** Every entry in
   it except dotfiles must be a valid command; an invalid one is reported and
   not delivered. Move unrelated files elsewhere, and add the CI check from
@@ -151,6 +238,52 @@ The following `agentplugins` changes are breaking. They ship in the next minor
   `root non-directory .uap-integrations.lock`.
 
 ### Fixed
+
+- An unreadable `uap.lock` now names a merge conflict marker line or
+  a newer `lock_version` and never rewrites the file. MCP server names that
+  cannot safely be a native config key (control or invisible characters,
+  padding, over 128 bytes) are skipped with a diagnostic. A FIFO at a client
+  config path no longer hangs the installer, waiting for a config lock held by
+  another process ends with an error naming the lock file after 60 seconds, and
+  symlinked or special config files are explained by path. Commit resolution at
+  project scope no longer runs `git ls-remote` inside the user's repository,
+  where a local `url.insteadOf` could rewrite the source. Rewriting Claude
+  settings and Cursor CLI permissions keeps `&&`, `<` and `>` unescaped.
+
+- Native `.codex-plugin` packages (local path, exact Git source or Directory,
+  including the ChatGPT Desktop and Codex flows) were installed without the
+  automated security review. They now go through the same pinned lintai scan
+  and blocking policy as standard packages: a blocking finding stops the
+  install unless `--accept-security-risk` is given, and a scanner that cannot
+  run stops it too. lintai only reads packages with a root `plugin.json`, so
+  the scan runs on a private copy with a synthesized one; the package itself is
+  not changed. Coverage is the package's skills, `.mcp.json` and instruction
+  files such as `AGENTS.md`; lintai does not assess `.app.json` or
+  `.codex-plugin/plugin.json`. The signed Security Index covers standard
+  packages only, so these packages are always scanned locally, which needs the
+  scanner download or an existing scanner cache. Existing native packages with a
+  blocking finding are now stopped on install and update.
+
+- A Gemini CLI or Cline install, update or repair in user scope that was
+  killed mid-write (SIGKILL, power loss) no longer needs a hand edit of
+  `state-v2.json`. Before its first client write, agentplugins records which
+  skill folders and MCP entries it will write and which of them did not exist
+  yet, in `native-attempt-plans/` next to the state file. `doctor` then points
+  to `repair <installation> --target <client> --yes`, which reads the client
+  files and finishes the install. An object is adopted only when its content
+  matches the plan exactly, it did not exist before the run and no other
+  installation owns it. A copy that was already there, one edited after the
+  crash or one another installation owns is not adopted: repair refuses,
+  names the object and says what to do next. A copy with exactly the planned
+  content that you created yourself after the crash cannot be told apart from
+  the run's own write, so it is adopted and later removed with the
+  installation. Interrupted removals, runs started by an older agentplugins
+  and runs whose plan was not saved (killed first, or the save failed, which
+  the run reports when it ends uncertain) keep manual recovery, and `doctor`
+  says so. Other clients and project scopes keep their existing recovery
+  (Claude Code project confirmation, OpenCode and Grok journals) or stay
+  manual. The state file format is unchanged, so older binaries still read
+  it.
 
 - `agentplugins doctor` no longer reports `native_projection_not_checked` for
   healthy OpenCode, Cursor, Codex project and Kiro project installations whose

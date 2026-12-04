@@ -195,6 +195,27 @@
       "Verification": "installation_verified"
     }
   },
+  "goose": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "prepared",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "Start a new Goose session to load the installed extensions and Skills"
+      ],
+      "Verification": "installation_verified"
+    }
+  },
   "grok": {
     "Commands": [
       [
@@ -392,6 +413,27 @@
         "verify that the managed plugin is installed in Qoder, then run /plugins reload or restart Qoder"
       ],
       "Verification": "package_validated"
+    }
+  },
+  "qwen": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "active",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "restart Qwen Code, or run /mcp in a running session, to load the installed Skills and MCP servers"
+      ],
+      "Verification": "installation_verified"
     }
   },
   "vscode": {

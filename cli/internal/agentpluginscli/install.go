@@ -16,15 +16,17 @@ import (
 // newInstallCommand is the everyday converge verb. It installs or repairs the
 // declared environment from uap.toml and uap.lock through the exact deps sync
 // machinery: first runs install everything declared, intact items are left
-// alone, and missing or drifted environment-owned projections are restored
-// from their recorded pin before the machine is converged to the locked state.
-// With a positional source it retains the historical add alias contract.
+// alone, and missing environment-owned projections are restored from their
+// recorded pin before the machine is converged to the locked state. Edited
+// managed files are kept unless the person confirms their replacement in an
+// interactive terminal. With a positional source it retains the historical add
+// alias contract.
 func newInstallCommand(app App, opts *options) *cobra.Command {
 	var locked, yes, activationComplete, authComplete bool
 	command := &cobra.Command{
 		Use:   "install [name-or-source]",
 		Short: "Install or repair the declared dependency environment",
-		Long:  "Install/repair the declared environment from uap.toml and uap.lock: install everything declared on a first run, leave already-matching items alone, and converge missing or drifted state to the exact locked pins. With no source, a uap.toml in the current directory selects project scope (no parent search); explicit --scope wins. An existing uap.lock is validated strictly; only a missing lock is resolved and created. Use update to change pins. The preview shows the selected scope and manifest/lock paths. With a source argument, install behaves as agentplugins add for that one package.",
+		Long:  "Install/repair the declared environment from uap.toml and uap.lock: install everything declared on a first run, leave already-matching items alone, and converge missing state to the exact locked pins. Managed files edited outside agentplugins are never replaced without a decision: install stops before any change and names the agentplugins repair command, or asks in an interactive terminal without --yes. With no source, a uap.toml in the current directory selects project scope (no parent search); explicit --scope wins. An existing uap.lock is validated strictly; only a missing lock is resolved and created. Use update to change pins. The preview shows the selected scope and manifest/lock paths. With a source argument, install behaves as agentplugins add for that one package.",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			opts.yes = yes
@@ -82,18 +84,25 @@ func newInstallCommand(app App, opts *options) *cobra.Command {
 
 // repairDeclaredEnvironmentDrift restores environment-owned projections that
 // are missing or drifted from their recorded per-binding pin, reusing the exact
-// repair machinery of the repair command. Foreign bindings and pending
-// transactions keep the fail-closed sync behavior untouched. It reports whether
-// the caller should continue with the sync convergence.
+// repair machinery of the repair command. Managed files edited outside
+// agentplugins are replaced only after an interactive confirmation; any other
+// run, --yes included, refuses before the first change and names the repair
+// command. Foreign bindings and pending transactions keep the fail-closed sync
+// behavior untouched. It reports whether the caller should continue with the
+// sync convergence.
 func repairDeclaredEnvironmentDrift(cmd *cobra.Command, app App, opts *options, yes bool, recheck func() error) (bool, error) {
-	if opts.dryRun {
-		// Dry runs never mutate; sync's own fail-closed drift refusal is the
-		// truthful no-changes plan for a damaged projection.
-		return true, nil
-	}
 	view, err := app.Installer.Inspect(cmd.Context())
 	if err != nil {
 		return false, err
+	}
+	edits := editedEnvironmentProjections(app, view)
+	if len(edits) > 0 && !editedReplacementConfirmable(app, opts, yes) {
+		return false, &editedProjectionsError{edits: edits}
+	}
+	if opts.dryRun {
+		// Dry runs never mutate; sync's own fail-closed drift refusal is the
+		// truthful no-changes plan for a missing projection.
+		return true, nil
 	}
 	drifted := driftedEnvironmentBindings(view)
 	if len(drifted) == 0 {
@@ -109,7 +118,7 @@ func repairDeclaredEnvironmentDrift(cmd *cobra.Command, app App, opts *options, 
 	if len(actions) == 0 {
 		return true, nil
 	}
-	return true, applyDeclaredEnvironmentRepairs(cmd, app, opts, actions, yes, recheck)
+	return true, applyDeclaredEnvironmentRepairs(cmd, app, opts, actions, yes, recheck, edits)
 }
 
 // driftedEnvironmentBindings maps each installation ID to the clients whose
@@ -147,7 +156,7 @@ func buildDeclaredEnvironmentRepairs(cmd *cobra.Command, app App, drifted map[st
 	return actions, nil
 }
 
-func applyDeclaredEnvironmentRepairs(cmd *cobra.Command, app App, opts *options, actions []dependencyAction, yes bool, recheck func() error) error {
+func applyDeclaredEnvironmentRepairs(cmd *cobra.Command, app App, opts *options, actions []dependencyAction, yes bool, recheck func() error, edits []editedProjection) error {
 	detected, err := detectDependencyClients(cmd.Context(), app)
 	if err != nil {
 		return err
@@ -163,10 +172,20 @@ func applyDeclaredEnvironmentRepairs(cmd *cobra.Command, app App, opts *options,
 		if err := renderDependencySync(cmd, opts, prepared, false); err != nil {
 			return err
 		}
+		if err := warnEditedProjections(cmd.OutOrStdout(), edits); err != nil {
+			return err
+		}
 	}
 	confirmed, err := confirmDependencySync(cmd, app, opts, yes)
-	if err != nil || !confirmed {
+	if err != nil {
 		return err
+	}
+	if !confirmed {
+		// Declining keeps the edits; the refusal still names the repair command.
+		if len(edits) > 0 {
+			return &editedProjectionsError{edits: edits, declined: true}
+		}
+		return nil
 	}
 	adapter := &dependencyInstaller{app: app, opts: opts, cmd: cmd, detected: detected, consent: consent,
 		beforeApply: func() error {

@@ -21,6 +21,9 @@ const CommandNotSupportedByClient = "command_not_supported_by_client"
 const (
 	componentNotSupported = "component_not_supported_by_client"
 	invalidComponent      = "invalid_component"
+	// envInterpolationNotSupported refuses an MCP server with a ${NAME}
+	// reference for a client that would read it as literal text.
+	envInterpolationNotSupported = "env_interpolation_not_supported_by_client"
 )
 
 // commandDecisions turns the package's valid commands into the skills this

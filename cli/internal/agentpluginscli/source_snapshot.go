@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/contentguard"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/packagedigest"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
@@ -47,6 +48,11 @@ func (app App) loadSnapshotMode(ctx context.Context, snapshot domain.PackageSnap
 		}
 		return loadedPackage{}, err
 	}
+	// Hidden-instruction content is refused before the package is parsed, for
+	// every source and independently of the security assessment path.
+	if err := contentguard.Check(snapshot.Root); err != nil {
+		return fail(err)
+	}
 	load := app.loadAcquiredSnapshot
 	if standardOnly {
 		load = app.loadStandardEnvelope
@@ -63,20 +69,23 @@ func (app App) loadSnapshotMode(ctx context.Context, snapshot domain.PackageSnap
 	if envelope.TreeDigest != snapshot.TreeDigest {
 		return fail(fmt.Errorf("loader changed the acquired immutable package digest"))
 	}
+	// Every format is assessed, a native .codex-plugin package included; the
+	// evaluator refuses a format it cannot scan.
 	var assessment *domain.SecurityAssessment
-	if app.SecurityEvaluator != nil && envelope.FormatID == domain.FormatIDAgentPluginsV1 {
+	if app.SecurityEvaluator != nil {
 		var trusted *domain.SecurityAssessment
-		if app.SecurityIndex != nil {
+		if app.SecurityIndex != nil && envelope.FormatID == domain.FormatIDAgentPluginsV1 {
 			// The signed index is an optimization, not an availability dependency.
 			// Any fetch, signature, expiry, version, or subject mismatch falls back
-			// to the pinned local scanner before mutation.
+			// to the pinned local scanner before mutation. It describes standard
+			// packages only, so a native package is always scanned locally.
 			trusted, _ = app.SecurityIndex.Lookup(ctx, domain.SecuritySubject{
 				TreeDigest: envelope.TreeDigest, ManifestDigest: envelope.ManifestDigest,
 			})
 		}
 		result, securityErr := app.SecurityEvaluator.Evaluate(ctx, domain.SecurityEvaluationInput{
 			SnapshotRoot: snapshot.Root, TreeDigest: envelope.TreeDigest, ManifestDigest: envelope.ManifestDigest, Trusted: trusted,
-			Commands: envelope.Commands, PluginName: envelope.Manifest.Name,
+			Commands: envelope.Commands, PluginName: envelope.Manifest.Name, FormatID: envelope.FormatID,
 		})
 		if securityErr != nil {
 			return fail(fmt.Errorf("security assessment failed before installation: %w", securityErr))

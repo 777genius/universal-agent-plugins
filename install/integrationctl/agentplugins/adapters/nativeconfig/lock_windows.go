@@ -6,11 +6,16 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"time"
 
 	"golang.org/x/sys/windows"
 )
 
 func lockNativeConfig(path string) (func() error, error) {
+	return lockNativeConfigWithin(path, nativeConfigLockAcquireTimeout)
+}
+
+func lockNativeConfigWithin(path string, timeout time.Duration) (func() error, error) {
 	name, err := windows.UTF16PtrFromString(path)
 	if err != nil {
 		return nil, err
@@ -28,10 +33,14 @@ func lockNativeConfig(path string) (func() error, error) {
 		return nil, err
 	}
 	file := os.NewFile(uintptr(handle), path)
-	return lockNativeConfigFile(file)
+	return lockNativeConfigFileWithin(file, timeout)
 }
 
 func lockNativeConfigFile(file *os.File) (func() error, error) {
+	return lockNativeConfigFileWithin(file, nativeConfigLockAcquireTimeout)
+}
+
+func lockNativeConfigFileWithin(file *os.File, timeout time.Duration) (func() error, error) {
 	handle := windows.Handle(file.Fd())
 	closeOnError := func(err error) (func() error, error) {
 		_ = file.Close()
@@ -52,7 +61,18 @@ func lockNativeConfigFile(file *os.File) (func() error, error) {
 		return closeOnError(err)
 	}
 	overlapped := new(windows.Overlapped)
-	if err := windows.LockFileEx(handle, windows.LOCKFILE_EXCLUSIVE_LOCK, 0, 1, 0, overlapped); err != nil {
+	err = acquireLockWithin(file.Name(), timeout, nativeConfigLockPollInterval, func() (bool, error) {
+		err := windows.LockFileEx(handle, windows.LOCKFILE_EXCLUSIVE_LOCK|windows.LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, overlapped)
+		switch err {
+		case nil:
+			return true, nil
+		case windows.ERROR_LOCK_VIOLATION, windows.ERROR_IO_PENDING:
+			return false, nil
+		default:
+			return false, err
+		}
+	})
+	if err != nil {
 		return closeOnError(err)
 	}
 	return func() error {

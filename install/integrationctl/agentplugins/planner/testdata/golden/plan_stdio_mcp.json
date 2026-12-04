@@ -8,6 +8,7 @@
       "ClientID": "antigravity",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -16,6 +17,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -68,6 +70,7 @@
       "ClientID": "chatgpt",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -76,6 +79,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "component_not_supported_by_client",
@@ -128,6 +132,7 @@
       "ClientID": "claude",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -136,6 +141,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -189,6 +195,7 @@
       "ClientID": "cline",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -197,6 +204,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -249,6 +257,7 @@
       "ClientID": "codex",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -257,6 +266,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -309,6 +319,7 @@
       "ClientID": "copilot",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -317,6 +328,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -369,6 +381,7 @@
       "ClientID": "cursor",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -377,6 +390,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -430,6 +444,7 @@
       "ClientID": "gemini",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -438,6 +453,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -481,6 +497,68 @@
       ]
     }
   },
+  "goose": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/goose/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "goose",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "demo-server",
+          "Kind": "mcp_server",
+          "Name": "local",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/goose",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/goose",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/goose"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/goose",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "Start a new Goose session to load the installed extensions and Skills; running sessions keep what they started with"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
+      ]
+    }
+  },
   "grok": {
     "Error": "",
     "Plan": {
@@ -490,6 +568,7 @@
       "ClientID": "grok",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -498,6 +577,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -550,6 +630,7 @@
       "ClientID": "hermes",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -558,6 +639,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -610,6 +692,7 @@
       "ClientID": "kimi",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -618,6 +701,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -670,6 +754,7 @@
       "ClientID": "kiro",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -678,6 +763,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -730,6 +816,7 @@
       "ClientID": "opencode",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -738,6 +825,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -791,6 +879,7 @@
       "ClientID": "pi",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -799,6 +888,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -851,6 +941,7 @@
       "ClientID": "qoder",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -859,6 +950,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -902,6 +994,68 @@
       ]
     }
   },
+  "qwen": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/qwen/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "qwen",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "demo-server",
+          "Kind": "mcp_server",
+          "Name": "local",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/qwen",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/qwen",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/qwen"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/qwen",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "restart Qwen Code, or run /mcp in a running session, to load the installed Skills and MCP servers"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
+      ]
+    }
+  },
   "vscode": {
     "Error": "",
     "Plan": {
@@ -911,6 +1065,7 @@
       "ClientID": "vscode",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -919,6 +1074,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -971,6 +1127,7 @@
       "ClientID": "windsurf",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -979,6 +1136,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",

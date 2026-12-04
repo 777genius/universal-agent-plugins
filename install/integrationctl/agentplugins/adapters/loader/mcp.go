@@ -20,9 +20,9 @@ func (loader Loader) loadMCP(filename, pluginSchema string) (domain.MCPComponent
 	if err != nil {
 		return domain.MCPComponent{Present: true, Raw: append(json.RawMessage(nil), body...), Servers: map[string]domain.MCPServer{}, InvalidServer: map[string]domain.Diagnostic{}}, []domain.Diagnostic{mcpDiagnostic("mcp_read_failed", "read root mcp.json", err)}
 	}
-	return (conformance.InstallerDecoder{Registry: loader.Registry}).MCP(body, pluginSchema, func(config map[string]any) (*domain.StdioRequirement, error) {
+	return rejectUnusableServerNames((conformance.InstallerDecoder{Registry: loader.Registry}).MCP(body, pluginSchema, func(config map[string]any) (*domain.StdioRequirement, error) {
 		return validateStdioServer(filepath.Dir(filename), config)
-	})
+	}))
 }
 
 func validateStdioServer(root string, config map[string]any) (*domain.StdioRequirement, error) {
@@ -117,7 +117,7 @@ func (loader Loader) loadOpenAIMCP(path string, declared bool) (domain.MCPCompon
 		}
 		component.Servers[name] = domain.MCPServer{Name: name, Type: typeName, Raw: append(json.RawMessage(nil), raw...), Decoded: config}
 	}
-	return component, diagnostics
+	return rejectUnusableServerNames(component, diagnostics)
 }
 
 func openAIMCPDiagnostic(code, message string, cause error) domain.Diagnostic {

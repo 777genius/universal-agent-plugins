@@ -94,15 +94,18 @@ func clonePrepareRequest(req Request) Request {
 	copied.RequiredComponents = append([]string(nil), req.RequiredComponents...)
 	copied.ExecutableFiles = slices.Clone(req.ExecutableFiles)
 	copied.ClientSurfaces = slices.Clone(req.ClientSurfaces)
+	copied.ClientManagedPolicy = slices.Clone(req.ClientManagedPolicy)
 	copied.Targets = append([]ClientTarget(nil), req.Targets...)
 	for j := range copied.Targets {
 		copied.Targets[j].ClientSurfaces = slices.Clone(copied.Targets[j].ClientSurfaces)
+		copied.Targets[j].ClientManagedPolicy = slices.Clone(copied.Targets[j].ClientManagedPolicy)
 		copied.Targets[j].GitPinned = clonePolicyPin(copied.Targets[j].GitPinned)
 		copied.Targets[j].ArchivePinned = clonePolicyPin(copied.Targets[j].ArchivePinned)
 	}
 	copied.KnownTargets = append([]TargetFacts(nil), req.KnownTargets...)
 	for j := range copied.KnownTargets {
 		copied.KnownTargets[j].Surfaces = slices.Clone(copied.KnownTargets[j].Surfaces)
+		copied.KnownTargets[j].ManagedPolicy = slices.Clone(copied.KnownTargets[j].ManagedPolicy)
 	}
 	if req.Assessment != nil {
 		assessment := *req.Assessment
@@ -129,7 +132,7 @@ func validatePrepareInput(ctx context.Context, req Request) error {
 	if req.AcquiredSnapshot != nil && len(req.Targets) > 1 {
 		return fmt.Errorf("%w: acquired provenance requires a single target", ErrInvalidRequest)
 	}
-	if len(req.ClientSurfaces) != 0 && len(req.Targets) > 0 {
+	if (len(req.ClientSurfaces) != 0 || len(req.ClientManagedPolicy) != 0) && len(req.Targets) > 0 {
 		return fmt.Errorf("%w: group surface observations must be per target", ErrInvalidRequest)
 	}
 	if req.ConfirmPluginEnable && !allowsPluginEnableConfirmation(req) {

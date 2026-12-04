@@ -74,6 +74,17 @@ type ClientTraits struct {
 	// discovers them there by convention (Qoder plugin layout) instead of
 	// through the portable hooks contract other clients cannot consume.
 	DiscoversNativeHooks bool
+	// RefusesMCPEnvReferences withholds an MCP server that carries one of the
+	// ${NAME} references HasMCPEnvReference finds. Set it for a client that is
+	// documented not to expand that syntax, where the reference would reach
+	// the server as literal text (an API key that reads "${API_KEY}"), and for
+	// a client whose behavior nobody has verified. The planner never rewrites
+	// a value into another syntax. The zero value keeps writing the entry
+	// verbatim, which is right for a client that expands the reference itself
+	// and keeps frozen Visual Studio Code unchanged. Every client is listed in
+	// TestMCPEnvReferencePolicyIsDeclaredForEveryClient, so a new one cannot
+	// get the zero value by omission. Backend siblings must agree.
+	RefusesMCPEnvReferences bool
 }
 
 // ClientTraitsFor returns the declared traits for a known client. Unknown ids

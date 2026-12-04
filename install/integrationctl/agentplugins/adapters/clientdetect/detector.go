@@ -41,11 +41,17 @@ type Detector struct {
 	// to "every client": that would link every adapter into any binary that
 	// merely detects clients.
 	Registry *clients.Registry
+	// ManagedPolicy reads the administrator policy files a detected client
+	// documents. Nil leaves policy unobserved. Like Registry it is assigned by
+	// the composition root, so a detector built by NewOS in a test never reads
+	// the policy of the machine running the test.
+	ManagedPolicy clients.ManagedPolicyReader
 }
 
-// NewOS builds the detector for the machine it runs on. The registry stays
-// unset on purpose - only the composition root decides which clients a binary
-// knows about, so it assigns Registry before the detector is used.
+// NewOS builds the detector for the machine it runs on. The registry and the
+// managed policy reader stay unset on purpose - only the composition root
+// decides which clients a binary knows about and whether it reads machine
+// policy, so it assigns both before the detector is used.
 func NewOS(homeDir string) Detector {
 	environment := environmentSnapshot()
 	workingDir, _ := os.Getwd()
@@ -176,46 +182,69 @@ func (detector Detector) detectClient(ctx context.Context, host clients.Host, ad
 	if client.Status != domain.DetectionDetected {
 		client.NotDetectedHint = detection.NotDetectedHint
 	}
+	detector.attachManagedPolicy(host, &client)
 	if probeVersion && client.Status == domain.DetectionDetected && client.ExecutablePath != "" && (detector.ProbeVersion != nil || detector.ProbeVersionWithEnvironment != nil) {
-		timeout := detector.VersionTimeout
-		if timeout <= 0 {
-			timeout = 2 * time.Second
-		}
-		ctx, cancel := context.WithTimeout(ctx, timeout)
-		defer cancel()
-		var (
-			environment []string
-			version     string
-			err         error
-		)
-		switch profile := adapter.(type) {
-		case clients.VersionProbeEnvironment:
-			var cleanup func()
-			environment, cleanup, err = versionProbeEnvironment(adapter, profile, client.ConfigRoot)
-			if err != nil {
-				return client, err
-			}
-			defer cleanup()
-		case clients.HostVersionProbeEnvironment:
-			environment, err = profile.VersionProbeEnvironmentForHost(host, client)
-			if err != nil {
-				return client, err
-			}
-		}
-		if detector.ProbeVersion != nil {
-			if len(environment) == 0 {
-				version, err = detector.ProbeVersion(ctx, client.ExecutablePath)
-			}
-		} else if detector.ProbeVersionWithEnvironment != nil {
-			version, err = detector.ProbeVersionWithEnvironment(ctx, client.ExecutablePath, environment)
-		}
-		// A legacy probe cannot carry profile authority. Leave the version unknown
-		// rather than invoking a native client against a different or ambient profile.
-		if err == nil {
-			client.Version = normalizeVersion(version)
+		if err := detector.probeClientVersion(ctx, host, adapter, &client); err != nil {
+			return client, err
 		}
 	}
 	return client, nil
+}
+
+// probeClientVersion reads the version of a detected client with the profile
+// environment its adapter declares. A legacy probe cannot carry profile
+// authority, so the version stays unknown rather than invoking a native client
+// against a different or ambient profile.
+func (detector Detector) probeClientVersion(ctx context.Context, host clients.Host, adapter clients.Adapter, client *domain.DetectedClient) error {
+	timeout := detector.VersionTimeout
+	if timeout <= 0 {
+		timeout = 2 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	var (
+		environment []string
+		version     string
+		err         error
+	)
+	switch profile := adapter.(type) {
+	case clients.VersionProbeEnvironment:
+		var cleanup func()
+		environment, cleanup, err = versionProbeEnvironment(adapter, profile, client.ConfigRoot)
+		if err != nil {
+			return err
+		}
+		defer cleanup()
+	case clients.HostVersionProbeEnvironment:
+		environment, err = profile.VersionProbeEnvironmentForHost(host, *client)
+		if err != nil {
+			return err
+		}
+	}
+	if detector.ProbeVersion != nil {
+		if len(environment) == 0 {
+			version, err = detector.ProbeVersion(ctx, client.ExecutablePath)
+		}
+	} else if detector.ProbeVersionWithEnvironment != nil {
+		version, err = detector.ProbeVersionWithEnvironment(ctx, client.ExecutablePath, environment)
+	}
+	// A legacy probe cannot carry profile authority. Leave the version unknown
+	// rather than invoking a native client against a different or ambient profile.
+	if err == nil {
+		client.Version = normalizeVersion(version)
+	}
+	return nil
+}
+
+// attachManagedPolicy reads the administrator policy of a detected client that
+// documents one. It is read-only and never changes the detection status.
+func (detector Detector) attachManagedPolicy(host clients.Host, client *domain.DetectedClient) {
+	if detector.ManagedPolicy == nil || client.Status != domain.DetectionDetected {
+		return
+	}
+	if source, ok := clients.As[clients.ManagedPolicySource](detector.Registry, client.ClientID); ok {
+		client.ManagedPolicy = detector.ManagedPolicy.ReadManagedPolicy(source.ManagedPolicyDocuments(host))
+	}
 }
 
 // detectionStatus separates read-only discovery evidence from the surfaces that
@@ -244,6 +273,8 @@ func environmentSnapshot() map[string]string {
 		"XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME",
 		"CODEX_HOME", "CLAUDE_CONFIG_DIR", "GEMINI_CLI_HOME", "QODER_CONFIG_DIR", "CLINE_DATA_DIR", "CLINE_MCP_SETTINGS_PATH", "PI_CODING_AGENT_DIR",
 		"HERMES_HOME", "HERMES_DATA_DIR_SUFFIX", "COPILOT_HOME",
+		"QWEN_HOME", "ProgramData", "GEMINI_CLI_SYSTEM_SETTINGS_PATH", "QWEN_CODE_SYSTEM_SETTINGS_PATH",
+		"HERMES_HOME", "HERMES_DATA_DIR_SUFFIX", "COPILOT_HOME", "GOOSE_PATH_ROOT",
 	} {
 		if value, ok := os.LookupEnv(name); ok {
 			values[name] = value

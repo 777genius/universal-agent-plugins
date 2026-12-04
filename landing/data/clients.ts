@@ -14,7 +14,8 @@ export interface ClientLandingPage extends ClientTarget {
 /** Public presentation only: keep technical compatibility and previously installed profiles intact.
  * Public activation must pass the published-capability guard against the qualified CLI release.
  */
-export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>(['vscode']);
+// Qwen Code and Goose stay hidden until a qualified CLI release carries their adapters.
+export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>(['vscode', 'qwen', 'goose']);
 
 const allClientLandingPages: ClientLandingPage[] = [
   {
@@ -258,6 +259,36 @@ const allClientLandingPages: ClientLandingPage[] = [
     activation:
       'Reload resources or restart Pi; trust the project and review MCP permissions if prompted.',
     vendorDocsUrl: 'https://pi.dev/docs/latest',
+  },
+  {
+    id: 'qwen',
+    slug: 'qwen-code',
+    name: 'Qwen Code',
+    icon: 'terminal.svg',
+    note: 'User Skills/MCP; Project Skills and prepared MCP',
+    status: 'Supported',
+    intro:
+      'Install portable Skills and MCP servers for Qwen Code in its user home or a selected project.',
+    delivery:
+      'The CLI writes owned Skill directories and exact MCP entries to settings.json in ~/.qwen (or $QWEN_HOME) or the project .qwen folder, preserving unrelated settings and comments.',
+    activation:
+      'Restart Qwen Code or run /mcp. Project MCP servers stay pending until you approve them with qwen mcp approve; workspace settings need a trusted folder when folder trust is enabled.',
+    vendorDocsUrl: 'https://github.com/QwenLM/qwen-code',
+  },
+  {
+    id: 'goose',
+    slug: 'goose',
+    name: 'Goose',
+    icon: 'terminal.svg',
+    note: 'User Skills and MCP extensions',
+    status: 'Supported',
+    intro:
+      'Install portable Agent Plugins 1.0 Skills and stdio or Streamable HTTP MCP servers for Goose in user scope.',
+    delivery:
+      'UAP writes owned extensions into Goose config.yaml without touching other settings, and Skills into the Goose config directory.',
+    activation:
+      'Start a new Goose session; extensions and Skills load when a session starts. Provider setup and authentication stay in Goose.',
+    vendorDocsUrl: 'https://goose-docs.ai/',
   },
 ];
 

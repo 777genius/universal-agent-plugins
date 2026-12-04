@@ -8,6 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/contentguard"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/environmentstore"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/packagedigest"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
@@ -30,6 +31,11 @@ func loadStoredDependencySnapshot(ctx context.Context, app App, snapshot domain.
 }
 
 func loadStoredDependency(ctx context.Context, app App, pkg environmentstore.Package, locked environment.LockedPackage, recorded *domain.RecordedDirectoryRelease, operation ...domain.DirectoryOperation) (loadedPackage, error) {
+	// A stored snapshot may predate the content guard, so a cache hit is checked
+	// like a fresh acquisition. Removal never reaches this loader.
+	if err := contentguard.Check(pkg.Root); err != nil {
+		return loadedPackage{}, err
+	}
 	pkg.Metadata.Source = identityFromLocked(locked)
 	input := domain.LoadInput{SnapshotRoot: pkg.Root, TreeDigest: pkg.Metadata.TreeDigest,
 		ExecutableFiles: append([]string{}, pkg.Metadata.ExecutableFiles...), Source: pkg.Metadata.Source}
@@ -47,7 +53,7 @@ func loadStoredDependency(ctx context.Context, app App, pkg environmentstore.Pac
 	if app.SecurityEvaluator != nil {
 		result, securityErr := app.SecurityEvaluator.Evaluate(ctx, domain.SecurityEvaluationInput{
 			SnapshotRoot: pkg.Root, TreeDigest: envelope.TreeDigest, ManifestDigest: envelope.ManifestDigest,
-			Commands: envelope.Commands, PluginName: envelope.Manifest.Name,
+			Commands: envelope.Commands, PluginName: envelope.Manifest.Name, FormatID: envelope.FormatID,
 		})
 		if securityErr != nil {
 			return loadedPackage{}, fmt.Errorf("security assessment failed before dependency sync: %w", securityErr)
@@ -200,7 +206,7 @@ func (adapter *dependencyInstaller) recordDependencyReview(action dependencyActi
 	}
 	components := make([]domain.ComponentDecision, 0, len(plan.Delivery.Components))
 	for _, component := range plan.Delivery.Components {
-		components = append(components, domain.ComponentDecision{Kind: domain.ComponentKind(component.Kind), Name: component.Name, Support: domain.SupportLevel(component.Support), Reason: component.Reason, Source: component.Source, SourceName: component.SourceName})
+		components = append(components, domain.ComponentDecision{Kind: domain.ComponentKind(component.Kind), Name: component.Name, Support: domain.SupportLevel(component.Support), Reason: component.Reason, Source: component.Source, SourceName: component.SourceName, Detail: component.Detail})
 	}
 	opts.dependencyComponents[action.Alias+"\x00"+action.ClientID] = components
 }
@@ -274,6 +280,7 @@ func (adapter *dependencyInstaller) Prepare(ctx context.Context, action environm
 	}
 	adapter.currentAction = action
 	request := installer.Request{Scope: adapter.app.scope(), ProjectRoot: adapter.app.ProjectRoot, OperationID: operationID, Operation: installer.Operation(action.Action), ClientID: action.ClientID, ClientConfigRoot: client.ConfigRoot, ClientSurfaces: slices.Clone(client.Surfaces),
+		ClientManagedPolicy:    slices.Clone(client.ManagedPolicy),
 		ConfirmPluginEnable:    adapter.opts.confirmPluginEnable && action.Action == "repair",
 		ClientNativeConfigRoot: dependencyNativeConfigRoot(adapter.app, client),
 		ClientExecutable:       backendExecutable(client, adapter.detected, adapter.app.scope()), ClientVersion: client.Version, InstallationID: action.InstallationID,

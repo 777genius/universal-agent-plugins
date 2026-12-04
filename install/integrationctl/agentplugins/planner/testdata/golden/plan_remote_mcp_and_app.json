@@ -8,6 +8,7 @@
       "ClientID": "antigravity",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -16,6 +17,7 @@
           "Support": "native"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -24,6 +26,7 @@
           "Support": "native"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -32,6 +35,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -82,6 +86,7 @@
       "ClientID": "chatgpt",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -90,6 +95,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -98,6 +104,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "",
@@ -106,6 +113,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -158,6 +166,7 @@
       "ClientID": "claude",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -166,6 +175,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -174,6 +184,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -182,6 +193,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -235,6 +247,7 @@
       "ClientID": "cline",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -243,6 +256,7 @@
           "Support": "native"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -251,6 +265,7 @@
           "Support": "native"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -259,6 +274,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -311,6 +327,7 @@
       "ClientID": "codex",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -319,6 +336,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -327,6 +345,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -335,6 +354,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -387,6 +407,7 @@
       "ClientID": "copilot",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -395,6 +416,7 @@
           "Support": "native"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -403,6 +425,7 @@
           "Support": "native"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -411,6 +434,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "",
@@ -463,6 +487,7 @@
       "ClientID": "cursor",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -471,6 +496,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -479,6 +505,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -487,6 +514,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "extension_semantics_not_established",
@@ -540,6 +568,7 @@
       "ClientID": "gemini",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -548,6 +577,7 @@
           "Support": "native"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -556,6 +586,7 @@
           "Support": "native"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -564,6 +595,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -607,6 +639,84 @@
       ]
     }
   },
+  "goose": {
+    "Error": "",
+    "Plan": {
+      "Activation": "manual_activation_required",
+      "ActivePath": "\u003croot\u003e/managed/clients/goose/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "goose",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "https://example.test/mcp",
+          "Kind": "mcp_server",
+          "Name": "remote",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "",
+          "Kind": "app",
+          "Name": "remote",
+          "Reason": "component_not_supported_by_client",
+          "Source": "",
+          "SourceName": "",
+          "Support": "unsupported"
+        },
+        {
+          "Detail": "",
+          "Kind": "extension",
+          "Name": "cursor",
+          "Reason": "component_not_supported_by_client",
+          "Source": "",
+          "SourceName": "",
+          "Support": "unsupported"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/goose",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/goose",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "unsupported",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/goose"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/goose",
+      "UserActions": null,
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified",
+        "Goose takes User Skills and stdio or streamable HTTP MCP extensions; other package components cannot be redirected or discarded"
+      ]
+    }
+  },
   "grok": {
     "Error": "",
     "Plan": {
@@ -616,6 +726,7 @@
       "ClientID": "grok",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -624,6 +735,7 @@
           "Support": "native"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -632,6 +744,7 @@
           "Support": "native"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -640,6 +753,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -692,6 +806,7 @@
       "ClientID": "hermes",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -700,6 +815,7 @@
           "Support": "native"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -708,6 +824,7 @@
           "Support": "native"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -716,6 +833,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -766,6 +884,7 @@
       "ClientID": "kimi",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -774,6 +893,7 @@
           "Support": "native"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -782,6 +902,7 @@
           "Support": "native"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -790,6 +911,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -842,6 +964,7 @@
       "ClientID": "kiro",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -850,6 +973,7 @@
           "Support": "native"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -858,6 +982,7 @@
           "Support": "native"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -866,6 +991,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "extension_semantics_not_established",
@@ -918,6 +1044,7 @@
       "ClientID": "opencode",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -926,6 +1053,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -934,6 +1062,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -942,6 +1071,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -995,6 +1125,7 @@
       "ClientID": "pi",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -1003,6 +1134,7 @@
           "Support": "native"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -1011,6 +1143,7 @@
           "Support": "native"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -1019,6 +1152,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "extension_semantics_not_established",
@@ -1071,6 +1205,7 @@
       "ClientID": "qoder",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -1079,6 +1214,7 @@
           "Support": "native"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -1087,6 +1223,7 @@
           "Support": "native"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -1095,6 +1232,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "component_not_supported_by_client",
@@ -1138,6 +1276,86 @@
       ]
     }
   },
+  "qwen": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/qwen/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "qwen",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "https://example.test/mcp",
+          "Kind": "mcp_server",
+          "Name": "remote",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "",
+          "Kind": "app",
+          "Name": "remote",
+          "Reason": "component_not_supported_by_client",
+          "Source": "",
+          "SourceName": "",
+          "Support": "unsupported"
+        },
+        {
+          "Detail": "",
+          "Kind": "extension",
+          "Name": "cursor",
+          "Reason": "component_not_supported_by_client",
+          "Source": "",
+          "SourceName": "",
+          "Support": "unsupported"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/qwen",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/qwen",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/qwen"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/qwen",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "restart Qwen Code, or run /mcp in a running session, to load the installed Skills and MCP servers"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
+      ]
+    }
+  },
   "vscode": {
     "Error": "",
     "Plan": {
@@ -1147,6 +1365,7 @@
       "ClientID": "vscode",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -1155,6 +1374,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -1163,6 +1383,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -1171,6 +1392,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "",
@@ -1223,6 +1445,7 @@
       "ClientID": "windsurf",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -1231,6 +1454,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "https://example.test/mcp",
           "Kind": "mcp_server",
           "Name": "remote",
           "Reason": "",
@@ -1239,6 +1463,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "",
           "Kind": "app",
           "Name": "remote",
           "Reason": "component_not_supported_by_client",
@@ -1247,6 +1472,7 @@
           "Support": "unsupported"
         },
         {
+          "Detail": "",
           "Kind": "extension",
           "Name": "cursor",
           "Reason": "",

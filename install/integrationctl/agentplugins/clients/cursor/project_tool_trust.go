@@ -2,7 +2,6 @@ package cursor
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -140,7 +139,7 @@ func cursorMergeToolPermissions(body []byte, approved cursorToolApprovals) ([]by
 	}
 	parsed.policy["allow"] = parsed.allow
 	parsed.document["permissions"] = parsed.policy
-	next, err := json.MarshalIndent(parsed.document, "", "  ")
+	next, err := shared.MarshalIndentJSON(parsed.document)
 	if err != nil {
 		return nil, err
 	}

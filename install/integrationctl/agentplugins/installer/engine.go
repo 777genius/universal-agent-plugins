@@ -163,6 +163,7 @@ func (e *Engine) lifecycle(helper *managedstdio.Source, facts BindingFacts, dete
 		PhysicalAuthority: plan, PhysicalProfiles: profileClients(detected),
 		NativeObserver:     observer,
 		NamespacePreflight: providers.OpenCodeNamespacePreflight{Kernel: nativeKernel},
+		AttemptPlans:       statev2.AttemptPlansIn(e.cfg.StateRoot),
 	}
 }
 

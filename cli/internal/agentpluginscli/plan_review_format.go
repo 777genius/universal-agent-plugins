@@ -38,6 +38,8 @@ func reviewWarningText(code string) string {
 		"personal_registration_requires_account_install":               "Personal registration must be completed in the target account.",
 		"chatgpt_app_binding_required":                                 "A registered ChatGPT app connection is required.",
 		"windsurf_skills_prepared_only":                                "Windsurf skills are prepared for manual activation only.",
+		"managed_policy_blocks_component":                              "An administrator policy on this machine keeps some components from loading in this client.",
+		"managed_policy_not_evaluated":                                 "An administrator policy on this machine may restrict this client; agentplugins could not evaluate it.",
 	}[code]; ok {
 		return message
 	}
@@ -60,6 +62,21 @@ func reviewComponentKind(kind domain.ComponentKind) string {
 	default:
 		return reviewStateName(string(kind))
 	}
+}
+
+// reviewDetailLabel names a component's detail row from the package's declared
+// transport, never from the detail text: a bundled stdio command can be made
+// to look like a URL.
+func reviewDetailLabel(component domain.ComponentDecision, servers map[string]domain.MCPServer) string {
+	if component.Kind == domain.ComponentMCPServer {
+		switch servers[component.Name].Type {
+		case "stdio":
+			return "Runs"
+		case "streamable-http", "sse":
+			return "Connects to"
+		}
+	}
+	return "Details"
 }
 
 func reviewComponentSummary(components []domain.ComponentDecision) string {
