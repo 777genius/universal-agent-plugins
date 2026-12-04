@@ -19,6 +19,7 @@ export const clientIds = [
   'pi',
   'qwen',
   'goose',
+  'continue',
 ] as const;
 
 export type ClientID = (typeof clientIds)[number];

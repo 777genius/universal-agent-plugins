@@ -436,5 +436,20 @@
     "extension_support": "unsupported",
     "saved_dependency": true,
     "excluded_reason": ""
+  },
+  {
+    "id": "continue",
+    "display_name": "Continue",
+    "package_mode": "native",
+    "skill_support": "native",
+    "mcp_transports": {
+      "sse": "native",
+      "stdio": "native",
+      "streamable-http": "native"
+    },
+    "app_support": "unsupported",
+    "extension_support": "unsupported",
+    "saved_dependency": true,
+    "excluded_reason": ""
   }
 ]
