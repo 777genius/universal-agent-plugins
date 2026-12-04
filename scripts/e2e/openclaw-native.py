@@ -216,7 +216,9 @@ def lifecycle(run):
             f"OpenClaw did not start the managed server at every stage: {methods}")
     rewritten_by_openclaw(run)
     json5_refused(run)
-    proof.update(stages=["add", "update", "repair", "remove", "remove after an OpenClaw rewrite", "JSON5 refusal"],
+    rejected_entries(run)
+    proof.update(stages=["add", "update", "repair", "remove", "remove after an OpenClaw rewrite", "JSON5 refusal",
+                         "entries OpenClaw rejects"],
                  starts=starts, probe_methods=methods, config_restored_byte_for_byte=True,
                  model_turn=False, login=False, gateway=False, tools_call=False,
                  network_controls="closed loopback MCP URLs; OPENCLAW_NO_AUTO_UPDATE, OPENCLAW_OFFLINE, DO_NOT_TRACK")
@@ -247,6 +249,57 @@ def json5_refused(run):
     require("double quotes" in run.last_stderr, f"the refusal does not explain the JSON5 limit: {run.last_stderr[:2000]}")
     require(run.config.read_bytes() == before and not (run.state / "skills" / PACKAGE).exists(),
             "a refused JSON5 install changed the config or wrote the Skill")
+
+
+def rejected_entries(run):
+    """Entries that make OpenClaw reject the whole openclaw.json. For each,
+    the real CLI first rejects the entry shape; then agentplugins either
+    refuses the package before any change (a port above 65535, the server
+    name __proto__) or, for a port that is an unset ${NAME} reference, the
+    package standard already skips the server and the config stays as it was."""
+    remote = {"type": "streamable-http"}
+    cases = (
+        ("port-range", {"remote": {**remote, "url": "http://127.0.0.1:65536/mcp"}}, "http or https URL"),
+        ("reserved-name", {"__proto__": {"type": "stdio", "command": "sh"}}, "reserved by OpenClaw"),
+        ("unset-port", {"remote": {**remote, "url": "http://127.0.0.1:${UAP_E2E_UNSET_PORT}/mcp"}}, None),
+    )
+    require("UAP_E2E_UNSET_PORT" not in run.env, "the url reference must stay unset")
+    for label, servers, refusal in cases:
+        shape = {name: {key: value for key, value in entry.items() if key != "type"} for name, entry in servers.items()}
+        for entry in shape.values():
+            if "url" in entry:
+                entry["transport"] = "streamable-http"
+        run.config.write_text(json.dumps({"mcp": {"servers": shape}}, indent=2) + "\n")
+        verdict = json.loads(run.exec(label + "-shape-validate", [str(run.openclaw), "config", "validate", "--json"], succeed=False))
+        require(verdict.get("valid") is False, f"OpenClaw accepted the {label} entry: {verdict}")
+        run.config.write_text(FOREIGN_CONFIG)
+        before = run.config.read_bytes()
+        package, name = write_fixture(run, label, servers)
+        add = [str(run.installer), "add", str(package), "--target", "openclaw", "--yes", "--format", "json"]
+        output = run.exec(label + "-add", add, succeed=refusal is None)
+        if refusal:
+            require(refusal in run.last_stderr, f"the {label} refusal is unclear: {run.last_stderr[:2000]}")
+            require(run.config.read_bytes() == before and not (run.state / "skills" / name).exists(),
+                    f"the refused {label} package changed the config or wrote the Skill")
+            continue
+        require("mcp_server_invalid" in output, f"the {label} server was not reported as skipped")
+        require(run.config.read_bytes() == before, f"the skipped {label} server changed the config")
+        run.observe(label + "-installed", False)
+        run.agentplugins(label + "-remove", "remove", name, "--target", "openclaw", "--yes")
+
+
+def write_fixture(run, label, servers):
+    name = label + "-proof"
+    package = run.root / (label + "-package")
+    skill = package / "skills" / name / "SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text(f"---\nname: {name}\ndescription: OpenClaw rejection fixture\n---\n\n{label}\n")
+    (package / "plugin.json").write_text(json.dumps({
+        "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+        "name": name, "version": "1.0.0", "description": "OpenClaw rejection fixture"}))
+    (package / "mcp.json").write_text(json.dumps({
+        "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json", "mcpServers": servers}))
+    return package, name
 
 
 def main():
