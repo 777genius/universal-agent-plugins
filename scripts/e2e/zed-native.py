@@ -6,12 +6,18 @@ project with a disposable HOME, reads the owned context_servers entries from
 its User settings.json and starts the managed stdio server through the
 managed launcher and the user's shell; the native probe records each MCP
 initialize it receives, and ps shows it got its authored argv unexpanded.
+The installer state sits in the macOS default ~/Library/Application
+Support/agentplugins and the project path has a space too, so the launcher
+path and its package, data and cwd arguments pass the shell with spaces; lsof
+shows the server runs in the package directory under that state.
 Zed's own log shows it tried the Streamable HTTP server and accepted every
 settings.json agentplugins wrote. Zed reloads settings.json while it runs, so
 the update and the removal are observed in the same Zed process: the update
-restarts the server with the new revision, the removal stops it. No login,
-model turn or Zed account is used, and the remote server points at a closed
-loopback port.
+restarts the server with the new revision, the removal stops it. A second add
+and removal start from Zed's own initial settings.json, which has no
+context_servers: the install creates it and the removal takes it out again,
+so the file returns to its bytes. No login, model turn or Zed account is used,
+and the remote server points at a closed loopback port.
 
     UAP_ZED_NATIVE_E2E=1 \\
     AGENTPLUGINS_INSTALLER_BIN=/abs/agentplugins \\
@@ -59,6 +65,29 @@ FOREIGN_SETTINGS = """// Zed settings
   },
 }
 """
+# Zed 1.31.0's assets/settings/initial_user_settings.json with the same three
+# offline settings put first: no context_servers, trailing commas in place.
+INITIAL_SETTINGS = """// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "auto_update": false,
+  "telemetry": {"diagnostics": false, "metrics": false},
+  "auto_install_extensions": {"html": false},
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "theme": {
+    "mode": "system",
+    "light": "One Light",
+    "dark": "One Dark",
+  },
+}
+"""
 OBSERVE_SECONDS = 120
 # The first add downloads and runs the pinned lintai scanner.
 COMMAND_SECONDS = 300
@@ -79,9 +108,12 @@ def binary(key):
 class Run:
     def __init__(self, root, installer, zed, probe):
         self.root, self.installer, self.zed = root, installer, zed
-        self.home, self.project = root / "home", root / "project"
+        self.home, self.project = root / "home", root / "my project"
         self.package, self.logs = root / "package", root / "evidence"
         self.settings = self.home / ".config" / "zed" / "settings.json"
+        # The macOS default state directory, named explicitly: its space reaches
+        # the launcher path and every plain launcher argument.
+        self.state = self.home / "Library" / "Application Support" / "agentplugins"
         self.events = root / "events.jsonl"
         self.nonce, self.step, self.process = secrets.token_hex(16), 0, None
         for path in (self.home, self.project, self.logs, root / "bin", root / "tmp"):
@@ -97,7 +129,7 @@ class Run:
         # nor able to swallow this launch with "zed is already running".
         self.env = {
             "HOME": str(self.home), "TMPDIR": str(root / "tmp"), "LANG": "en_US.UTF-8", "SHELL": "/bin/sh",
-            "ZED_STATELESS": "1", "AGENTPLUGINS_HOME": str(root / "installer-state"),
+            "ZED_STATELESS": "1", "AGENTPLUGINS_HOME": str(self.state),
             "PATH": os.pathsep.join([str(root / "bin"), "/usr/bin", "/bin"]),
         }
         self.throwaway_keychain()
@@ -162,11 +194,12 @@ class Run:
         events = [json.loads(line) for line in lines]
         return [event for event in events if event.get("nonce") == f"{self.nonce}-{revision}"]
 
-    def wait_initialize(self, revision):
+    def wait_initialize(self, revision, seen=()):
         deadline = time.monotonic() + OBSERVE_SECONDS
         while time.monotonic() < deadline:
             require(self.process.poll() is None, f"Zed exited {self.process.returncode}")
-            started = [event for event in self.probe_events(revision) if event["method"] == "initialize"]
+            started = [event for event in self.probe_events(revision)
+                       if event["method"] == "initialize" and event["pid"] not in seen]
             if started:
                 return started[-1]["pid"]
             time.sleep(1)
@@ -180,6 +213,15 @@ class Run:
                                  text=True, timeout=30).stdout.strip()
         require(command.endswith("/native-probe && $HOME <x>"), f"the managed server got another argv: {command}")
         return command
+
+    def server_cwd(self, pid):
+        # The launcher enters the package directory under the state directory,
+        # a path with a space it got as a plain argument through the shell.
+        fields = subprocess.run(["/usr/sbin/lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"], env=self.env,
+                                capture_output=True, text=True, timeout=30).stdout.splitlines()
+        cwd = next((field[1:] for field in fields if field.startswith("n")), "")
+        require(cwd.startswith(str(self.state.resolve()) + os.sep), f"the managed server runs outside the state: {cwd!r}")
+        return cwd
 
     def wait_stopped(self, pid):
         deadline = time.monotonic() + OBSERVE_SECONDS
@@ -237,8 +279,10 @@ def lifecycle(run):
     require('"remote":{"url":"' + CLOSED_URL + '/mcp"}' in body, "the Streamable HTTP server is not in context_servers")
     require('"events"' not in body and '"cwd"' not in body, "an SSE server or a cwd field reached Zed settings")
     require(not shared_skills.exists(), "a Skill was written although Zed takes none")
+    require('"command":"' + str(run.state) + "/" in body, "the launcher is not under the state directory with a space")
     first = run.wait_initialize(revision)
     argv = run.literal_argv(first)
+    cwd = run.server_cwd(first)
 
     revision = run.write_package("B", "1.1.0")
     run.agentplugins("user-update", "update", PACKAGE, "--yes")
@@ -249,6 +293,7 @@ def lifecycle(run):
     run.agentplugins("user-remove", "remove", PACKAGE, "--target", "zed", "--yes")
     run.wait_stopped(second)
     require(run.settings.read_bytes() == before, "removal did not restore the foreign settings byte-for-byte")
+    fresh = fresh_settings_lifecycle(run, revision)
     require(run.process.poll() is None, "Zed exited during the run")
     # Zed names the server in its log when it tries the closed remote URL, so
     # the log shows it read the url entry as a Streamable HTTP server, and it
@@ -258,12 +303,35 @@ def lifecycle(run):
             "Zed did not try the Streamable HTTP server")
     require("Failed to load user settings" not in log, "Zed could not load the settings agentplugins wrote")
     proof["user"] = {"stages": ["add", "update", "remove"], "initialize_pids": {"A": first, "B": second}, "argv": argv,
+                     "server_cwd": cwd, "state_directory": str(run.state),
                      "add_plan": added.get("data", {}).get("plan", added.get("data")),
                      "probe_events": len(run.probe_events("A")) + len(run.probe_events("B"))}
+    proof["fresh_settings"] = fresh
     proof.update(model_turn=False, login=False,
                  network_controls="closed loopback remote server; auto-update, telemetry and extension auto-install off")
     (run.logs / "summary.json").write_text(json.dumps(proof, indent=2, default=str) + "\n")
     return proof
+
+
+def fresh_settings_lifecycle(run, revision):
+    # Zed's initial settings.json has no context_servers. The install creates
+    # it inside the trailing comma layout, and the removal takes it out again.
+    # The user record keeps the removed package's bytes, and add accepts only
+    # those, so the same revision comes back and a new server pid proves the
+    # restart.
+    run.settings.write_text(INITIAL_SETTINGS)
+    before = run.settings.read_bytes()
+    seen = {event["pid"] for event in run.probe_events(revision)}
+    run.agentplugins("fresh-add", "add", str(run.package), "--target", "zed", "--yes")
+    body = run.settings.read_text()
+    require('"context_servers":{' in body and '"dark": "One Dark",' in body,
+            "the install did not add context_servers or lost Zed's trailing comma")
+    pid = run.wait_initialize(revision, seen)
+    argv = run.literal_argv(pid)
+    run.agentplugins("fresh-remove", "remove", PACKAGE, "--target", "zed", "--yes")
+    run.wait_stopped(pid)
+    require(run.settings.read_bytes() == before, "removal did not restore Zed's initial settings byte-for-byte")
+    return {"stages": ["add", "remove"], "initialize_pid": pid, "argv": argv, "restored_bytes": len(before)}
 
 
 def main():
