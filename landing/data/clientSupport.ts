@@ -63,7 +63,7 @@ const publishedClientSupportRows: ClientSupport[] = [
     name: 'Cursor',
     user: 'Plugins, Skills, MCP',
     project: 'Skills, MCP',
-    setup: 'Prepared',
+    setup: 'Automatic',
     nextStep: 'Reload Cursor; enable plugins or MCP servers if requested.',
   },
   {
@@ -127,7 +127,7 @@ const publishedClientSupportRows: ClientSupport[] = [
     name: 'Kiro',
     user: 'Skills, MCP',
     project: 'Skills, MCP',
-    setup: 'Guided',
+    setup: 'Automatic',
     nextStep:
       'The CLI configures supported Skills and MCP automatically; sign in, approve access, and restart if prompted.',
   },

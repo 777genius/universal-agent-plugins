@@ -67,9 +67,8 @@ func runInstallerFacadeLocalAdd(ctx context.Context, cmd *cobra.Command, app App
 		OnlinePreview:   !opts.dryRun,
 		SourceRoot:      loaded.envelope.Source.CanonicalSource,
 		ExecutableFiles: append([]string{}, loaded.envelope.ExecutableFiles...),
-		ClientID:        string(selected.ClientID), ClientConfigRoot: selected.ConfigRoot, ClientSurfaces: slices.Clone(selected.Surfaces),
-		ClientManagedPolicy: slices.Clone(selected.ManagedPolicy),
-		ClientExecutable:    backendExecutable(selected, detected, app.scope()), ClientVersion: selected.Version, OperationID: operationID,
+		ClientID:        string(selected.ClientID), ClientConfigRoot: selected.ConfigRoot, ClientSurfaces: slices.Clone(selected.Surfaces), ClientManagedPolicy: slices.Clone(selected.ManagedPolicy),
+		ClientExecutable: backendExecutable(selected, detected, app.scope()), ClientVersion: selected.Version, OperationID: operationID,
 		RequiredComponents: requiredFacadeComponents(loaded.envelope), Assessment: &assessment,
 	}
 	// A dry-run stages in disposable roots, never in the project's .uap namespace.

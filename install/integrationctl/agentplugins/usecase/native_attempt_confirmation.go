@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+	"slices"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/ports"
@@ -65,6 +66,9 @@ func (service Service) ConfirmInterruptedNativeAttempt(ctx context.Context, inpu
 	if outcome.NativeEffect != domain.NativeEffectCommitted && outcome.NativeEffect != domain.NativeEffectUnchanged {
 		return result, fmt.Errorf("the client effect of native attempt %s is not certain", result.AttemptID)
 	}
+	if err := attempt.requireUnsharedAdoption(outcome.NativeObjects); err != nil {
+		return result, err
+	}
 	if input.DryRun {
 		return result, nil
 	}
@@ -87,11 +91,38 @@ func (service Service) ConfirmInterruptedNativeAttempt(ctx context.Context, inpu
 }
 
 // interruptedAttempt is the selected binding and the exact installed delivery,
-// with its recorded ownership, that the client adapter confirms.
+// with its recorded ownership, that the client adapter confirms, and the
+// state it was read from under the mutation lock.
 type interruptedAttempt struct {
 	installationID, bindingID string
 	binding                   domain.ClientBinding
 	request                   domain.ActivationRequest
+	state                     domain.StateFileV2
+}
+
+// requireUnsharedAdoption refuses to take a client object the binding did not
+// record before when any other binding, of this or another installation,
+// already records the same object: with two owners, removing either would
+// delete the other's copy. A copy another installation wrote after the crash
+// can match the plan exactly, so its recorded ownership is the only evidence
+// that the attempt did not write it.
+func (attempt interruptedAttempt) requireUnsharedAdoption(confirmed []domain.NativeObjectOwnership) error {
+	for _, object := range domain.ClientNativeObjects(confirmed) {
+		if slices.ContainsFunc(attempt.binding.NativeObjects, object.SharesNativeLocation) {
+			continue
+		}
+		for _, installation := range attempt.state.Installations {
+			for key, other := range installation.Clients {
+				self := installation.InstallationID == attempt.installationID && key == attempt.bindingID
+				if self || !slices.ContainsFunc(other.NativeObjects, object.SharesNativeLocation) {
+					continue
+				}
+				return fmt.Errorf("native attempt %s does not adopt %s %q at %s: installation %s (%s) already owns it for %s in %s scope, and with two owners removing either would delete the other's copy; remove that installation first and retry, or keep state-v2.json for manual recovery",
+					attempt.binding.NativeActivationAttempt, object.Kind, object.LogicalName, object.Path, installation.DeclaredName, installation.InstallationID, other.ClientID, other.Scope)
+			}
+		}
+	}
+	return nil
 }
 
 // loadInterruptedAttempt selects the binding, requires a journal-free attempt
@@ -106,7 +137,7 @@ func (service Service) loadInterruptedAttempt(ctx context.Context, input Interru
 		return interruptedAttempt{}, err
 	}
 	key, binding, err := findClientBinding(installation, input.Client.ClientID, input.Scope)
-	attempt := interruptedAttempt{installationID: installation.InstallationID, bindingID: key, binding: binding}
+	attempt := interruptedAttempt{installationID: installation.InstallationID, bindingID: key, binding: binding, state: state}
 	if err != nil {
 		return attempt, err
 	}

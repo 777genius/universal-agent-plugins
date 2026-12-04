@@ -25,7 +25,7 @@ translationRequired: true
   </a>
   <a class="docs-card" href="./build/">
     <h2>Criar plugins</h2>
-    <p>Escreva um pacote padrão com plugin.json, Skills e configuração MCP. Explore as ferramentas de criação disponíveis em compilações do código-fonte.</p>
+    <p>Escreva um pacote padrão com plugin.json, Skills e configuração MCP. Gere a estrutura e verifique-o com `agentplugins author`.</p>
   </a>
   <a class="docs-card" href="./sdk/">
     <h2>Integrar UAP</h2>
@@ -70,11 +70,10 @@ nativo fornece a versão atual verificada. As opções explícitas de projeto es
 disponíveis desde a 0.1.93. Consulte [instalação](./use/install) e
 [manutenção](./use/manage).
 
-O instalador atual não inclui `agentplugins author`. O [guia de criação](./build/)
-explica como escrever pacotes manualmente e apresenta os comandos de criação
-implementados no código-fonte atual. As evidências de versões anteriores das
-ferramentas de criação mantêm sua versão original e não descrevem o instalador
-atualmente disponível para download.
+`agentplugins author` está incluído na CLI estável desde a versão 0.1.114 e no
+pacote npm. O [guia de criação](./build/) explica como escrever pacotes
+manualmente e apresenta os comandos de criação. Canais de gerenciadores de
+pacotes podem estar desatualizados; confira `agentplugins version`.
 
 ## Entenda o resultado {#understand-the-result}
 

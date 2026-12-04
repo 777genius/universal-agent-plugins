@@ -93,7 +93,7 @@ test('landing FAQ translated copy avoids retired public docs', () => {
   }
 });
 
-test('quickstarts use released installer commands and link source authoring separately', () => {
+test('quickstarts use released installer commands and link authoring availability separately', () => {
   for (const locale of locales) {
     const text = read(`website/source/${locale}/guide/quickstart.md`);
     const preservation = text.indexOf('<!-- locale-historical-source:start');
@@ -103,7 +103,7 @@ test('quickstarts use released installer commands and link source authoring sepa
     assert.doesNotMatch(publishedText, /^description: .*plugin-kit-ai.*$/m);
     for (const fact of ['universal-agent-plugins', 'releases/latest', '0.1.94', 'agentplugins author'])
       assert.ok(publishedText.includes(fact), `${locale}:${fact}`);
-    assert.ok(publishedText.includes('../build/#build-from-source'), locale);
+    assert.ok(publishedText.includes('../build/#availability'), locale);
     assert.doesNotMatch(publishedText, /plugin-kit-ai|PyPI|pipx|historical-v1/i);
     const commands = [...publishedText.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]);
     for (const command of [

@@ -204,6 +204,7 @@ class PiQoderInstallationAudit:
         self.current_files, self.current_owned, self.first_owned = {}, {}, None
         self.owners, self.selected, self.coordination, self.refusal_dirs = {}, {}, {}, {}
         self.runtime_stores, self.source_metadata = {}, None
+        self.public_repeat_catalog_frame = None
         self.native_catalog_frames = {}
         self.proof = None
         try:
@@ -879,7 +880,21 @@ class PiQoderInstallationAudit:
                 elif position < 4:
                     owners, owned, allowed = self._installed(self.components)
                     require(exact(owned, self.first_owned) and self._file(self.lock_root / "uap.lock")[0] == self.first_lock, "repeat changed owned bytes/identity or portable lock")
-                    require(exact(self._image(), self.current), "read/repeat changed the native profile's bytes or identity")
+                    current = self._image()
+                    if self.clean_pi and position == 2:
+                        # UAP repeat verification itself runs Pi's offline catalog.
+                        # Completed store locks may advance only this held parent;
+                        # all names, file facts and directory identities stay exact.
+                        require(clean_pi_catalog_frame(self.current, current, self.home),
+                                "repeat catalog changed more than agent directory timestamps")
+                        self.public_repeat_catalog_frame = {
+                            "phase": "repeat_add", "allowed_fields": ["modified_ns", "changed_ns"],
+                            "agent_before": copy.deepcopy(self.current[str(self.home)][".pi/agent"]),
+                            "agent_after": copy.deepcopy(current[str(self.home)][".pi/agent"]),
+                            "other_native_facts_exact": True,
+                        }
+                    else:
+                        require(exact(current, self.current), "read/repeat changed the native profile's bytes or identity")
                     for alias, owner in owners.items():
                         original = self.owners[alias]
                         require(all(exact(owner[k], original[k]) for k in ("uuid", "name", "physical", "active", "binding_id", "revision", "source_key", "skills", "mcp_servers", "managed_digest"))
@@ -1105,6 +1120,7 @@ class PiQoderInstallationAudit:
             "runtime_stores": {path: fact for path, (_, fact) in self.runtime_stores.items()},
             "source_metadata": copy.deepcopy(self.source_metadata),
             "native_catalog_frames": copy.deepcopy(self.native_catalog_frames),
+            "public_repeat_catalog_frame": copy.deepcopy(self.public_repeat_catalog_frame),
             "refusal_directories": copy.deepcopy(self.refusal_dirs),
             "owners": copy.deepcopy(self.owners), "selected": copy.deepcopy(self.selected),
             "observations": copy.deepcopy(self.observations), "deliveries": copy.deepcopy(self.deliveries), "errors": list(self.errors)}

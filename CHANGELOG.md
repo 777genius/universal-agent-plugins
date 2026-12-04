@@ -31,16 +31,27 @@ Changes after `v1.2.4` land here.
   installation no longer writes a component the client would silently ignore:
   the plan marks it unsupported with the reason
   `managed_policy_blocks_component`, names the policy file, and refuses a
-  package left with nothing to deliver. Examples: Claude Code
-  `managed-mcp.json` withholds MCP servers, a Gemini CLI or Qwen Code system
-  `mcp.allowed` list withholds servers it does not name, Codex
-  `requirements.toml` with an empty `mcp_servers` table or
-  `features.plugins = false` withholds MCP servers or user plugins. A policy
-  file that cannot be read or parsed, or whose rules match by patterns,
-  commands or URLs, is reported as `managed_policy_not_evaluated` and never
-  blocks anything. Updates and repairs of an existing installation only warn,
-  and `agentplugins doctor` lists every policy found. macOS MDM profiles, the
-  Windows registry and server-managed settings are not read.
+  package left with nothing to deliver. A component is withheld only when the
+  client's documented behavior makes the outcome certain from the files read.
+  Examples: Claude Code `managed-mcp.json` withholds MCP servers, a Gemini CLI
+  or Qwen Code system `mcp.excluded` entry or a system `mcpServers` entry with
+  the same name withholds that server, `skills.disabled` withholds the skill
+  whatever its letter case, and a GitHub Copilot CLI empty `allowedMcpServers`
+  list withholds MCP servers. Rules that a source agentplugins cannot read may
+  override are reported as `managed_policy_not_evaluated` and never block:
+  Gemini CLI and Qwen Code `mcp.allowed` (combined with the user and workspace
+  lists), Claude Code marketplace and customization locks in
+  `managed-settings.json` (server-managed settings or an MDM profile win),
+  Codex `requirements.toml` (cloud and MDM requirements merge over it) and
+  Copilot `strictKnownMarketplaces`. The same goes for a policy file that
+  cannot be read or parsed, rules that match by patterns, commands or URLs, a
+  relative `GEMINI_CLI_SYSTEM_SETTINGS_PATH` or
+  `QWEN_CODE_SYSTEM_SETTINGS_PATH`, and the presence of a Claude Code, Codex or
+  Copilot macOS MDM profile or HKLM policy key, which are not parsed. An update
+  or repair never removes an installed component; it withholds only a blocked
+  component the new revision adds, when the installation records components by
+  name. `agentplugins doctor` lists every policy found. Server-managed settings
+  are not read.
 - A dependency conflict names the path from `uap.toml` to each side, for
   example `uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> shared commit b2535d4...;
   uap.toml -> app@1.0.0 -> pkg-b@2.0.0 -> shared commit b3383f6...`, instead of
@@ -262,6 +273,7 @@ The following `agentplugins` changes are breaking. They ship in the next minor
   packages only, so these packages are always scanned locally, which needs the
   scanner download or an existing scanner cache. Existing native packages with a
   blocking finding are now stopped on install and update.
+
 - A Gemini CLI or Cline install, update or repair in user scope that was
   killed mid-write (SIGKILL, power loss) no longer needs a hand edit of
   `state-v2.json`. Before its first client write, agentplugins records which
@@ -269,14 +281,19 @@ The following `agentplugins` changes are breaking. They ship in the next minor
   yet, in `native-attempt-plans/` next to the state file. `doctor` then points
   to `repair <installation> --target <client> --yes`, which reads the client
   files and finishes the install. An object is adopted only when its content
-  matches the plan exactly and it did not exist before the run; a copy that
-  was already there, or one edited after the crash, is left alone and repair
-  refuses, naming the object. Interrupted removals, runs started by an older
-  agentplugins and runs killed before their plan was saved keep manual
-  recovery, and `doctor` says so. Other clients and project scopes keep their
-  existing recovery (Claude Code project confirmation, OpenCode and Grok
-  journals) or stay manual. The state file format is unchanged, so older
-  binaries still read it.
+  matches the plan exactly, it did not exist before the run and no other
+  installation owns it. A copy that was already there, one edited after the
+  crash or one another installation owns is not adopted: repair refuses,
+  names the object and says what to do next. A copy with exactly the planned
+  content that you created yourself after the crash cannot be told apart from
+  the run's own write, so it is adopted and later removed with the
+  installation. Interrupted removals, runs started by an older agentplugins
+  and runs whose plan was not saved (killed first, or the save failed, which
+  the run reports when it ends uncertain) keep manual recovery, and `doctor`
+  says so. Other clients and project scopes keep their existing recovery
+  (Claude Code project confirmation, OpenCode and Grok journals) or stay
+  manual. The state file format is unchanged, so older binaries still read
+  it.
 
 - `agentplugins doctor` no longer reports `native_projection_not_checked` for
   healthy OpenCode, Cursor, Codex project and Kiro project installations whose

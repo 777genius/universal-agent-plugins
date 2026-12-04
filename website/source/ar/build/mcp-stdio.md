@@ -11,7 +11,7 @@ translationRequired: true
 
 # بناء حزمة MCP عبر stdio {#build-a-stdio-mcp-package}
 
-**التأليف من المصدر:** تتطلب الأوامر التالية [بناءً من المصدر يدعم التأليف](./#build-from-source). وهي غير مضمّنة في إصدار المثبّت الحالي.
+**واجهة CLI للتأليف:** تستخدم الأوامر التالية `agentplugins author`، المضمّن في CLI المستقر منذ 0.1.114 وفي حزمة npm (راجع [التوفر](./#availability)).
 
 اختر stdio عندما توفر الحزمة عملية محلية تتواصل عبر الإدخال والإخراج القياسيين. يدعم الهيكل Node.js 22 أو أحدث ويستخدم SDK الرسمي لـ MCP. ولا يؤدي إنشاؤه إلى تثبيت الاعتماديات أو بدء خادم.
 
@@ -61,7 +61,7 @@ agentplugins author doctor ./local-tools
 
 ## هيّئ القالب الذي يتعرف عليه النظام {#bootstrap-the-recognized-template}
 
-لبنية Node المولّدة مع ملف القفل المطابق، يمكن للمصدر الحالي معاينة الاعتماديات وتثبيتها:
+لبنية Node المولّدة مع ملف القفل المطابق، يمكن للأمر `author bootstrap` معاينة الاعتماديات وتثبيتها:
 
 ```bash
 agentplugins author bootstrap ./local-tools --dry-run

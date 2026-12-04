@@ -1,6 +1,6 @@
 ---
 title: "Verificar um pacote e suas evidências"
-description: "Diferencie verificações estáticas, execução MCP explícita pela compilação do código-fonte e evidências de ativação."
+description: "Diferencie verificações estáticas, execução MCP explícita e evidências de ativação."
 canonicalId: "page:build:checks"
 section: "build"
 locale: "pt"
@@ -12,9 +12,9 @@ translationRequired: true
 
 # Verificar um pacote e suas evidências {#check-a-package-and-its-evidence}
 
-**Criação a partir do código-fonte:** estes comandos `agentplugins author`
-exigem a [compilação do código-fonte com criação habilitada](./#build-from-source).
-A versão atual do instalador não os inclui. Execute os exemplos com caminhos
+**CLI de criação:** estes comandos `agentplugins author` estão incluídos na CLI
+estável desde a versão 0.1.114 e no pacote npm (consulte a
+[disponibilidade](./#availability)). Execute os exemplos com caminhos
 relativos a partir da pasta superior do pacote e use sempre a mesma raiz exata.
 
 ## Execute o ciclo de criação sem rede {#run-the-offline-authoring-loop}
@@ -79,7 +79,7 @@ em `mcp.json`:
 agentplugins author test ./local-tools --runtime mcp --server local-tools
 ```
 
-Esse comando do código-fonte executa o processo MCP selecionado e verifica a
+Esse comando executa o processo MCP selecionado e verifica a
 inicialização e a descoberta de ferramentas. Para chamar uma ferramenta, forneça
 `--tool` e `--fixture`. A fixture é um objeto JSON relativo ao pacote que contém
 os argumentos dessa ferramenta. Para `hello` do modelo, crie
@@ -104,7 +104,7 @@ opcional de ferramenta e limpeza. Uma aprovação aqui não é execução por um
 agente instalado e não comprova OAuth, outras ferramentas nem uma implantação
 pública.
 
-## Itere com o ciclo de desenvolvimento do código-fonte {#iterate-with-the-source-development-loop}
+## Itere com o ciclo de desenvolvimento {#iterate-with-the-source-development-loop}
 
 ```bash
 agentplugins author dev ./local-tools --server local-tools
@@ -130,7 +130,7 @@ publicação. Os subcomandos de Skills têm menos opções; confira a ajuda dele
 
 ## Faça a manutenção de JSON de forma deliberada {#maintain-json-deliberately}
 
-O código-fonte atual pode planejar a normalização determinística de um arquivo
+`author normalize` pode planejar a normalização determinística de um arquivo
 padrão selecionado e gravá-lo apenas com `--write` explícito:
 
 ```bash
@@ -161,7 +161,7 @@ importação de cliente nativo é exposta aqui.
 
 O `agentplugins validate ./review-helper` do instalador lê um pacote para
 instalação; `agentplugins doctor` diagnostica o estado gerenciado. Eles são
-separados das operações de criação compiladas do código-fonte. Opções de escopo
+separados das operações de `author`. Opções de escopo
 e segurança do instalador não se tornam opções de criação. Init cria arquivos
 reais; normalização e importação exigem `--write` para aplicar seus planos.
 Continue com a [entrega do pacote](./handoff).

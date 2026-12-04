@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"reflect"
-	"sort"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/shared"
@@ -73,7 +72,7 @@ func (activator Activator) confirmPlannedAttempt(ctx context.Context, request do
 		return outcome, err
 	}
 	if request.InterruptedPlan == nil {
-		return outcome, fmt.Errorf("this attempt has no recorded plan (an interrupted removal, a run started by an older agentplugins, or a run killed before its plan was saved), so it needs manual recovery")
+		return outcome, fmt.Errorf("this attempt has no recorded plan: it is %s; it needs manual recovery", domain.NativeAttemptPlanMissingCauses)
 	}
 	owned, err := domain.SettleInterruptedAttempt(*request.InterruptedPlan, request.PreviousNativeObjects, func(object domain.NativeObjectOwnership) (domain.NativeObjectPresence, error) {
 		return activator.ProbeNativeObject(ctx, request, object)
@@ -82,24 +81,11 @@ func (activator Activator) confirmPlannedAttempt(ctx context.Context, request do
 		return outcome, err
 	}
 	outcome.NativeEffect = domain.NativeEffectCommitted
-	if reflect.DeepEqual(owned, ownedNativeObjects(request.PreviousNativeObjects)) {
+	if reflect.DeepEqual(owned, domain.ClientNativeObjects(request.PreviousNativeObjects)) {
 		outcome.NativeEffect = domain.NativeEffectUnchanged
 	}
 	outcome.NativeObjects = owned
 	return outcome, nil
-}
-
-// ownedNativeObjects is the recorded ownership without the package directory,
-// in the order SettleInterruptedAttempt returns it.
-func ownedNativeObjects(objects []domain.NativeObjectOwnership) []domain.NativeObjectOwnership {
-	var result []domain.NativeObjectOwnership
-	for _, object := range objects {
-		if object.Kind != "managed_package_directory" {
-			result = append(result, object)
-		}
-	}
-	sort.Slice(result, func(i, j int) bool { return result[i].ObjectID < result[j].ObjectID })
-	return result
 }
 
 func (activator Activator) interruptedAttemptConfirmer(id domain.ClientID, scope domain.InstallScope) (clients.InterruptedAttemptConfirmer, bool) {

@@ -19,7 +19,7 @@ func (*Adapter) ManagedPolicyDocuments(host clients.Host) []clients.ManagedPolic
 	}
 	rule := func(capability string, component domain.ComponentKind, noun string) clients.ManagedPolicyRule {
 		return clients.ManagedPolicyRule{
-			Setting: "rules", When: clients.PolicyListNames, Field: "capability", Value: capability,
+			Setting: "rules", When: clients.PolicyListNames, Field: "capability", Values: []string{capability},
 			Effect: domain.ManagedPolicyNotEvaluated, Component: component,
 			Message: "the Kiro permission policy has " + capability + " rules that can deny or prompt for " + noun + "; agentplugins does not match their patterns",
 		}

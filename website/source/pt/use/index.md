@@ -80,13 +80,13 @@ para conhecer as evidências das observações nativas em versões específicas.
 
 Comece por [Criar plugins](../build/). O material entregue é um diretório com
 `plugin.json` na raiz e seus componentes. Quem instala não precisa executar
-ferramentas de criação compiladas do código-fonte.
+`agentplugins author`.
 
 | Comando | Finalidade |
 | --- | --- |
 | `agentplugins validate ./my-plugin` | Ler e validar um pacote local para instalação. |
 | `agentplugins doctor` | Diagnosticar o estado gerenciado pelo instalador. |
-| `agentplugins author validate ./my-plugin` | Verificar conformidade e prontidão em uma compilação do código-fonte com criação habilitada. |
-| `agentplugins author doctor ./my-plugin` | Inspecionar evidências do projeto e das ferramentas nessa compilação. |
+| `agentplugins author validate ./my-plugin` | Verificar conformidade e prontidão (CLI 0.1.114+). |
+| `agentplugins author doctor ./my-plugin` | Inspecionar evidências do projeto e das ferramentas (CLI 0.1.114+). |
 
-A versão atual do instalador npm e nativo não inclui `agentplugins author`.
+`agentplugins author` está incluído na CLI nativa estável desde a versão 0.1.114 e no pacote npm; canais de gerenciadores de pacotes podem estar desatualizados, então confira `agentplugins version`.

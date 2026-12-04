@@ -8,9 +8,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/pelletier/go-toml/v2"
@@ -26,6 +30,9 @@ const (
 	// larger file is reported instead of read.
 	MaxDocumentBytes = 1 << 20
 	maxDropIns       = 64
+	// maxDropInEntries bounds how much of a drop-in directory is listed, so a
+	// directory full of other files cannot stall detection.
+	maxDropInEntries = 4 * maxDropIns
 )
 
 // Reader reads documented policy locations. Root re-roots every location: it
@@ -33,16 +40,32 @@ const (
 // read or write the real /etc, /Library or ProgramData.
 type Reader struct {
 	Root string
+	// AdminUID is the owner an AdminOwned document must have. Zero, root, is
+	// what clients require; tests that write fixtures as themselves set their
+	// own user.
+	AdminUID uint32
+	// RegistryKey reports whether a Windows registry key exists. Nil reads
+	// the registry of this machine when Root is empty and finds no key when
+	// it is set, so a re-rooted reader never reads the real registry.
+	RegistryKey func(key string) (bool, error)
 }
 
 var _ clients.ManagedPolicyReader = Reader{}
 
 // ReadManagedPolicy evaluates every document. An absent document is no
-// policy; one that exists but cannot be read or parsed is reported as not
-// evaluated, and none of its rules are applied.
+// policy; one that exists but cannot be read or parsed, or whose location
+// cannot be resolved, is reported as not evaluated, and none of its rules are
+// applied.
 func (reader Reader) ReadManagedPolicy(documents []clients.ManagedPolicyDocument) []domain.ManagedPolicyFinding {
 	var findings []domain.ManagedPolicyFinding
 	for _, document := range documents {
+		if document.Unresolved != "" {
+			findings = append(findings, domain.ManagedPolicyFinding{
+				Path: document.Path, Effect: domain.ManagedPolicyNotEvaluated,
+				Message: "the administrator policy file is not read: " + document.Unresolved,
+			})
+			continue
+		}
 		doc, present, problem := reader.load(document)
 		if !present {
 			continue
@@ -66,8 +89,24 @@ func (reader Reader) ReadManagedPolicy(documents []clients.ManagedPolicyDocument
 
 // load returns the document merged with its drop-ins in the client's order.
 // Any part that cannot be read makes the whole document unevaluated: a rule
-// applied to a partial merge could claim a block the full policy lifts.
+// applied to a partial merge could claim a block the full policy lifts. An
+// opaque document or registry key is only checked for presence.
 func (reader Reader) load(document clients.ManagedPolicyDocument) (map[string]any, bool, string) {
+	switch document.Format {
+	case clients.ManagedPolicyRegistry:
+		present, err := reader.registryKey(document.Path)
+		if err != nil {
+			return nil, true, "it cannot be read by this user"
+		}
+		return map[string]any{}, present, ""
+	case clients.ManagedPolicyOpaque:
+		if _, err := os.Lstat(reader.locate(document.Path)); errors.Is(err, fs.ErrNotExist) {
+			return nil, false, ""
+		} else if err != nil {
+			return nil, true, "it cannot be inspected by this user"
+		}
+		return map[string]any{}, true, ""
+	}
 	// The finding already names document.Path, so a problem names only the
 	// drop-in that caused it.
 	files := []string{document.Path}
@@ -82,13 +121,13 @@ func (reader Reader) load(document clients.ManagedPolicyDocument) (map[string]an
 		}
 		for _, name := range names {
 			files = append(files, joinDocumented(document.DropIns, name))
-			labels = append(labels, "its drop-in "+name)
+			labels = append(labels, "its drop-in "+displayName(name))
 			formats = append(formats, clients.ManagedPolicyJSON)
 		}
 	}
 	merged := map[string]any{}
 	for index, path := range files {
-		value, found, problem := reader.decode(path, labels[index], formats[index])
+		value, found, problem := reader.decode(path, labels[index], formats[index], document.AdminOwned)
 		if !found {
 			continue
 		}
@@ -101,33 +140,69 @@ func (reader Reader) load(document clients.ManagedPolicyDocument) (map[string]an
 	return merged, present, ""
 }
 
+// dropIns lists the *.json files of a drop-in directory in name order. It
+// lists a bounded number of entries and never opens anything but a directory.
 func (reader Reader) dropIns(documented string) ([]string, bool, error) {
-	entries, err := os.ReadDir(reader.locate(documented))
+	located := reader.locate(documented)
+	info, err := os.Stat(located)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, false, nil
 	}
+	if err != nil || !info.IsDir() {
+		return nil, true, fmt.Errorf("its drop-in directory %s cannot be listed", documented)
+	}
+	directory, err := os.Open(located)
 	if err != nil {
 		return nil, true, fmt.Errorf("its drop-in directory %s cannot be listed", documented)
 	}
+	defer func() { _ = directory.Close() }()
 	var names []string
-	for _, entry := range entries {
-		name := entry.Name()
-		if strings.HasPrefix(name, ".") || !strings.HasSuffix(name, ".json") || entry.IsDir() {
-			continue
+	listed := 0
+	for {
+		entries, err := directory.ReadDir(maxDropIns)
+		for _, entry := range entries {
+			listed++
+			if listed > maxDropInEntries {
+				return nil, true, fmt.Errorf("its drop-in directory %s holds more than %d entries", documented, maxDropInEntries)
+			}
+			name := entry.Name()
+			if strings.HasPrefix(name, ".") || !strings.HasSuffix(name, ".json") || entry.IsDir() {
+				continue
+			}
+			if names = append(names, name); len(names) > maxDropIns {
+				return nil, true, fmt.Errorf("its drop-in directory %s holds more than %d files", documented, maxDropIns)
+			}
 		}
-		names = append(names, name)
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return nil, true, fmt.Errorf("its drop-in directory %s cannot be listed", documented)
+		}
 	}
-	if len(names) > maxDropIns {
-		return nil, true, fmt.Errorf("its drop-in directory %s holds more than %d files", documented, maxDropIns)
-	}
+	slices.Sort(names)
 	return names, true, nil
 }
 
 // decode reads one file. A leaf link is followed, because clients document
-// links as a supported deployment; the target must be a bounded regular file
-// and is opened without blocking, so a FIFO cannot hang detection.
-func (reader Reader) decode(documented, label string, format clients.ManagedPolicyFormat) (map[string]any, bool, string) {
-	resolved, err := filepath.EvalSymlinks(reader.locate(documented))
+// links as a supported deployment, unless the client rejects them; the target
+// must be a bounded regular file and is opened without blocking, so a FIFO
+// cannot hang detection.
+func (reader Reader) decode(documented, label string, format clients.ManagedPolicyFormat, adminOwned bool) (map[string]any, bool, string) {
+	located := reader.locate(documented)
+	if adminOwned {
+		info, err := os.Lstat(located)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, false, ""
+		}
+		if err != nil {
+			return nil, true, label + " cannot be inspected by this user"
+		}
+		if problem := reader.adminOwnership(info); problem != "" {
+			return nil, true, label + " " + problem + ", and the client rejects such a file"
+		}
+	}
+	resolved, err := filepath.EvalSymlinks(located)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, false, ""
 	}
@@ -167,12 +242,50 @@ func (reader Reader) decode(documented, label string, format clients.ManagedPoli
 	return doc, true, ""
 }
 
+// adminOwnership names why a client that requires an administrator-owned
+// policy file would reject this one. The requirement is documented for macOS
+// and Linux, where file ownership and mode bits mean what they say.
+func (reader Reader) adminOwnership(info fs.FileInfo) string {
+	if runtime.GOOS == "windows" {
+		return ""
+	}
+	if info.Mode()&fs.ModeSymlink != 0 {
+		return "is a link"
+	}
+	if owner, ok := fileOwner(info); ok && owner != reader.AdminUID {
+		return "is not owned by root"
+	}
+	if info.Mode().Perm()&0o022 != 0 {
+		return "can be written by group or other users"
+	}
+	return ""
+}
+
+func (reader Reader) registryKey(key string) (bool, error) {
+	if reader.RegistryKey != nil {
+		return reader.RegistryKey(key)
+	}
+	if reader.Root != "" {
+		return false, nil
+	}
+	return machineRegistryKey(key)
+}
+
 // locate maps a documented absolute path into Root.
 func (reader Reader) locate(documented string) string {
 	if reader.Root == "" {
 		return documented
 	}
 	return filepath.Join(reader.Root, strings.TrimPrefix(documented, filepath.VolumeName(documented)))
+}
+
+// displayName quotes a file name that is not plain printable text, so a name
+// read from disk cannot inject control sequences into the output.
+func displayName(name string) string {
+	if quoted := strconv.Quote(name); quoted[1:len(quoted)-1] != name {
+		return quoted
+	}
+	return name
 }
 
 // joinDocumented appends a file name with the separator the documented

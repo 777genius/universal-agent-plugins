@@ -20,6 +20,7 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/discoveryv1"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/legacylock"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/loader"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/managedpolicy"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/nativeconfig"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/processlock"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/securityscan"
@@ -196,9 +197,14 @@ func newScopedSourceAcquirer(dataRoot, cacheRoot string) lazySourceAcquirer {
 	return lazySourceAcquirer{dataRoot: cacheRoot, acquirer: sourceacquisition.Acquirer{TempRoot: sourceTempRoot}}
 }
 
+// machineManagedPolicy reads the administrator policy files of the machine
+// during client detection. The tests of this package unset it in TestMain, so
+// no journey reads the policy of the machine that runs it.
+var machineManagedPolicy clients.ManagedPolicyReader = managedpolicy.Reader{}
+
 func assembleAgentpluginsApp(home, dataRoot, cacheRoot string, v2Store statev2.Store, mutationLock processlock.Lock, lifecycle usecase.Service, directoryClient *directoryv1.Client, discoveryClient *discoveryv1.Client, securityClient *securityv1.Client, packageLoader loader.Loader, clientRegistry *clients.Registry, planner clientplanner.Planner) agentpluginscli.App {
 	detector := clientdetect.NewOS(home)
-	detector.Registry = clientRegistry
+	detector.Registry, detector.ManagedPolicy = clientRegistry, machineManagedPolicy
 	legacyStatePath := filepath.Join(home, ".plugin-kit-ai", "state.json")
 	migrator := statemigration.Migrator{
 		LegacyPath: legacyStatePath,

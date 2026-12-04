@@ -1,6 +1,7 @@
 package clients
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
@@ -11,6 +12,12 @@ import (
 // or ignores what users and projects configure. The adapter only describes
 // where the documents live and which settings matter. One shared reader
 // (adapters/managedpolicy) reads and evaluates them, strictly read-only.
+//
+// A wrong block is worse than a missed one: a rule blocks only when the
+// client's documented behavior makes the outcome certain from what the reader
+// sees. When a source the reader cannot see (server-managed settings, an MDM
+// profile, a lower settings layer that widens a list) can change the outcome,
+// the rule is ManagedPolicyNotEvaluated.
 type ManagedPolicySource interface {
 	ManagedPolicyDocuments(host Host) []ManagedPolicyDocument
 }
@@ -27,6 +34,13 @@ type ManagedPolicyFormat string
 const (
 	ManagedPolicyJSON ManagedPolicyFormat = "json"
 	ManagedPolicyTOML ManagedPolicyFormat = "toml"
+	// ManagedPolicyOpaque is a file that is never parsed, such as an MDM
+	// property list. Only PolicyDocumentPresent rules apply to it.
+	ManagedPolicyOpaque ManagedPolicyFormat = "opaque"
+	// ManagedPolicyRegistry is a Windows registry key, such as
+	// HKLM\SOFTWARE\Policies\Vendor. It is present when the key exists and is
+	// never parsed, so only PolicyDocumentPresent rules apply to it.
+	ManagedPolicyRegistry ManagedPolicyFormat = "registry"
 )
 
 // ManagedPolicyDocument is one documented policy location for the host's OS.
@@ -38,7 +52,17 @@ type ManagedPolicyDocument struct {
 	// over Path in name order: objects merge by key, lists combine, and later
 	// scalar values win. Hidden files are ignored.
 	DropIns string
-	Rules   []ManagedPolicyRule
+	// Unresolved says why the location the client would read cannot be
+	// resolved here, for example a relative path in an environment variable
+	// that the client resolves from whatever directory it starts in. Path
+	// then names the variable; nothing is read and the document is reported
+	// as not evaluated.
+	Unresolved string
+	// AdminOwned means the client rejects the file unless it is a regular
+	// file owned by root that group and other users cannot write, and not a
+	// link. A file that fails this is reported as not evaluated.
+	AdminOwned bool
+	Rules      []ManagedPolicyRule
 }
 
 // ManagedPolicyCondition says which value of a setting restricts the client.
@@ -56,31 +80,51 @@ const (
 	// PolicyListEmpty: an empty list or table. A non-empty one is reported
 	// as not evaluated, because its entries match on more than a name.
 	PolicyListEmpty ManagedPolicyCondition = "list_empty"
-	// PolicyListOmits: a list or table that does not name the component
-	// (or the rule's Value) is a restriction.
+	// PolicyListOmits: a list that does not name the component (or none of
+	// the rule's Values) is a restriction.
 	PolicyListOmits ManagedPolicyCondition = "list_omits"
-	// PolicyListNames: a list or table that names the component (or the
-	// rule's Value) is a restriction. A table is read by its keys.
+	// PolicyListNames: a list that names the component (or one of the rule's
+	// Values) is a restriction.
 	PolicyListNames ManagedPolicyCondition = "list_names"
+	// PolicyLockList: true, or a list naming one of the rule's Values, is a
+	// restriction; false and a list naming none of them are not. A list that
+	// names only entries outside Values is not evaluated, because a newer
+	// client may know them.
+	PolicyLockList ManagedPolicyCondition = "lock_list"
 )
 
 // ManagedPolicyRule maps one setting to what it does to installed packages.
 type ManagedPolicyRule struct {
 	// Setting is a dotted key path. It is empty for PolicyDocumentPresent.
+	// Alias is an alternative spelling the client reads only when Setting is
+	// absent from the document.
 	Setting string
+	Alias   string
 	When    ManagedPolicyCondition
-	// Value replaces component names in a list condition with one fixed
-	// entry, such as a marketplace source kind. Field reads that entry from
-	// object members of the list instead of from plain strings.
-	Value  string
+	// Values replaces component names in a list condition with fixed entries,
+	// such as a marketplace source kind. Field reads the entries from that
+	// member of object entries instead of from plain strings.
+	Values []string
 	Field  string
-	Effect domain.ManagedPolicyEffect
+	// Table means the client documents the setting as a table or object
+	// keyed by name, which list conditions read by its keys. Without it a
+	// table where a list is documented is not evaluated.
+	Table bool
+	// EmptyUnrestricted means an empty list restricts nothing, as if the
+	// setting were absent.
+	EmptyUnrestricted bool
+	// FoldCase compares component names without regard to letter case.
+	FoldCase bool
+	Effect   domain.ManagedPolicyEffect
 	// Component and Scopes narrow what the restriction applies to; empty
 	// means every component kind and every scope.
 	Component domain.ComponentKind
 	Scopes    []domain.InstallScope
 	// Message is what the setting does, in the client's own terms.
 	Message string
+	// Action replaces asking the administrator as the advice for a blocked
+	// component, when that is not what helps.
+	Action string
 }
 
 // ManagedPolicyPath joins a documented location with the separator of the
@@ -103,14 +147,23 @@ func ManagedPolicyWindowsDir(host Host, variable, documented string) string {
 	return documented
 }
 
-// ManagedPolicyEnvPath returns the policy path a client reads from an
-// environment variable it documents, or the default when it is unset or not
-// absolute.
-func ManagedPolicyEnvPath(host Host, variable, fallback string) string {
-	if value := strings.TrimSpace(host.Env(variable)); managedPolicyAbsolute(host.GOOS(), value) {
-		return value
+// ManagedPolicyEnvDocument points document at the file named by an
+// environment variable the client documents, when it is set. The client reads
+// a set value as is, so a value that is not an absolute local path (relative,
+// drive-relative or a network share) leaves the document unresolved instead
+// of falling back to the default the client would not read.
+func ManagedPolicyEnvDocument(host Host, variable string, document ManagedPolicyDocument) ManagedPolicyDocument {
+	value := host.Env(variable)
+	switch {
+	case value == "":
+	case managedPolicyAbsolute(host.GOOS(), value):
+		document.Path = value
+	default:
+		document.Path, document.DropIns = variable, ""
+		document.Unresolved = variable + " is set to " + strconv.Quote(value) +
+			", which is not an absolute local path, so which file the client reads depends on the directory it starts in"
 	}
-	return fallback
+	return document
 }
 
 func managedPolicyAbsolute(goos, value string) bool {

@@ -79,9 +79,9 @@ npx universal-agent-plugins validate ./my-plugin
 npx universal-agent-plugins add ./my-plugin --target codex --dry-run
 ```
 
-Ces exemples supposent que `./my-plugin` contient déjà un paquet complet. Le [guide de création](../build/) décrit un paquet Skill manuel et les outils source de génération d’une structure initiale.
+Ces exemples supposent que `./my-plugin` contient déjà un paquet complet. Le [guide de création](../build/) décrit un paquet Skill manuel et les outils `agentplugins author` de génération d’une structure initiale.
 
-**Disponibilité de la création :** l’installateur actuel npm ou natif n’inclut pas `agentplugins author`. Le code source actuel implémente la génération initiale, les vérifications statiques, les tests MCP explicites, les cycles de développement, l’installation des dépendances et la maintenance JSON. Utilisez [la préparation depuis le code source](../build/#build-from-source) pour ces commandes. Les preuves d’anciennes publications restent liées à leurs versions ; elles ne promettent pas les mêmes fonctions dans l’installateur actuel.
+**Disponibilité de la création :** `agentplugins author` est inclus dans la CLI stable depuis 0.1.114 ainsi que dans le paquet npm. Il fournit la génération initiale, les vérifications statiques, les tests MCP explicites, les cycles de développement, l’installation des dépendances et la maintenance JSON ; consultez [la disponibilité](../build/#availability). Les canaux des gestionnaires de paquets peuvent être en retard : vérifiez donc `agentplugins version`.
 
 La validation statique ne prouve ni l’exécution, ni OAuth, ni l’activation. Les transports MCP pris en charge varient aussi par client : par exemple, Codex ne prend pas en charge MCP SSE déclaré. Indiquez les prérequis du paquet et les vérifications restantes dans son README.
 

@@ -1145,6 +1145,106 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                 finally:
                     observer.close()
 
+
+    def test_clean_pi_public_repeat_records_only_native_store_lock_parent_timestamps(self):
+        def transient_store_locks(fixture, _outcome):
+            agent = fixture.home / ".pi/agent"
+            original = agent.stat()
+            # A bounded real filesystem-tick precondition, never a sleep or
+            # timestamp rewrite: the accepted operation is Pi's lock lifecycle.
+            for _ in range(4096):
+                for name in ("auth.json.lock", "models-store.json.lock"):
+                    lock = agent / name
+                    lock.mkdir()
+                    lock.rmdir()
+                if agent.stat().st_mtime_ns != original.st_mtime_ns:
+                    return
+            self.fail("filesystem did not expose the real transient-lock timestamp change")
+        row, _ = self.exercise_main_project(
+            "pi-clean-native-skills", phase="repeat_add", mutate=transient_store_locks)
+        proof = row["pi_qoder_installation_audit"]["public_repeat_catalog_frame"]
+        self.assertEqual(proof["phase"], "repeat_add")
+        self.assertEqual(proof["allowed_fields"], ["modified_ns", "changed_ns"])
+        self.assertTrue(proof["other_native_facts_exact"])
+        before, after = proof["agent_before"], proof["agent_after"]
+        self.assertNotEqual(before["modified_ns"], after["modified_ns"])
+        for key in before:
+            if key in proof["allowed_fields"]:
+                self.assertGreaterEqual(after[key], before[key])
+            else:
+                self.assertEqual(after[key], before[key])
+
+    def test_clean_pi_public_repeat_rejects_more_than_store_lock_parent_timestamps(self):
+        for fault in ("bytes", "mode", "inode", "agent-mode", "agent-replaced", "residue", "other-directory"):
+            def mutate(fixture, _outcome, fault=fault):
+                agent = fixture.home / ".pi/agent"
+                store = agent / "auth.json"
+                if fault == "bytes":
+                    write(store, b'{"inert":true}')
+                elif fault == "mode":
+                    store.chmod(0o644)
+                elif fault == "inode":
+                    previous = store.stat().st_ino
+                    atomic(store, b"{}")
+                    self.assertNotEqual(store.stat().st_ino, previous)
+                elif fault == "agent-mode":
+                    agent.chmod(0o755)
+                elif fault == "agent-replaced":
+                    retained = fixture.case / "retained-original-agent"
+                    agent.rename(retained)
+                    shutil.copytree(retained, agent)
+                    self.assertNotEqual(agent.stat().st_ino, retained.stat().st_ino)
+                elif fault == "residue":
+                    (agent / "auth.json.lock").mkdir()
+                else:
+                    lock = fixture.project / ".pi/extensions/temporary"
+                    lock.mkdir()
+                    lock.rmdir()
+            with self.subTest(fault=fault), self.assertRaises((ValueError, OSError)):
+                self.exercise_main_project("pi-clean-native-skills", phase="repeat_add", mutate=mutate)
+
+    def test_clean_pi_public_repeat_rejects_agent_clock_regression(self):
+        with TemporaryDirectory() as temporary:
+            fixture = InertLifecycle(self.audit, self.fixtures, "pi", "skill", 0,
+                                     acceptance="pi-clean-native-skills")
+            observer = fixture.prepare(Path(temporary).resolve())
+            try:
+                fixture.step(observer, "install")
+                fixture.step(observer, "list")
+                fixture.metadata(observer)
+                observer.guard()
+                argv = fixture.argv("repeat_add")
+                outcome = fixture.outcome(fixture.document("repeat_add"))
+                backward = copy.deepcopy(observer.current)
+                backward[str(fixture.home)][".pi/agent"]["modified_ns"] -= 1
+                # Inject only the post-command image; the normal pre-call guard
+                # must not satisfy the rejection assertion before observe runs.
+                with patch.object(observer, "_image", return_value=backward), self.assertRaises(ValueError):
+                    observer.observe(argv, outcome)
+                self.assertIsNone(observer.public_repeat_catalog_frame)
+            finally:
+                observer.close()
+
+    def test_store_lock_timestamp_exception_never_applies_to_lists_or_other_routes(self):
+        def touch(parent):
+            original = parent.stat().st_mtime_ns
+            for _ in range(4096):
+                child = parent / "auth.json.lock"
+                child.mkdir()
+                child.rmdir()
+                if parent.stat().st_mtime_ns != original:
+                    return
+            self.fail("filesystem timestamp precondition not observable")
+        for acceptance, phase in (("pi-clean-native-skills", "list"),
+                                  ("pi-clean-native-skills", "repeat_list"),
+                                  ("pi-foreign-prepared-skills-installation", "repeat_add")):
+            with self.subTest(acceptance=acceptance, phase=phase), self.assertRaises(ValueError):
+                self.exercise_main_project(acceptance, phase=phase,
+                    mutate=lambda fixture, _outcome: touch(fixture.home / ".pi/agent"))
+        with self.assertRaises(ValueError):
+            self.exercise("qoder", "skill", 0, phase="repeat_add",
+                          mutate=lambda fixture, _outcome: touch(fixture.profile))
+
     def test_clean_pi_native_catalog_admits_only_transient_agent_lock_directory(self):
         for fault in (None, "residue", "store-mode", "foreign", "other-directory", "wrong-phase", "failed-response"):
             with self.subTest(fault=fault), TemporaryDirectory() as temporary:

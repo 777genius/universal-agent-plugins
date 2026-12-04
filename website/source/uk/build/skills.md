@@ -12,9 +12,9 @@ translationRequired: true
 
 # Додавання Skills {#add-extra-skills}
 
-**Розробка у збірці з вихідного коду:** команди на цій сторінці потребують
-[збірки з увімкненими інструментами розробки](./#build-from-source).
-Поточний випуск інсталятора не містить `agentplugins author`.
+**CLI розробки:** команди на цій сторінці використовують `agentplugins author`,
+що входить до стабільного CLI з версії 0.1.114 та до npm-пакета
+(див. [доступність](./#availability)).
 
 Операція `skills init` додає один Skill до наявного стандартного пакета.
 Вона працює з пакетами Skill, MCP і гібридними пакетами. Обирайте корінь пакета,
@@ -25,7 +25,7 @@ translationRequired: true
 Припустімо, `./review-helper` — пакет із [посібника з окремого Skill](./skill),
 а `skills/release-notes/` ще не існує.
 
-У збірці з увімкненими інструментами розробки:
+За допомогою `agentplugins author`:
 
 ```bash
 agentplugins author skills init release-notes ./review-helper \

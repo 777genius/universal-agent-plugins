@@ -280,9 +280,9 @@
       "cta": "Open Use guide"
     },
     "build": {
-      "badge": "Manual or source build",
+      "badge": "Stable CLI",
       "title": "Build plugins",
-      "description": "Write a standard package with root plugin.json and optional skills/ and mcp.json. The released installer validates and installs it. Scaffolding and authoring checks require the source build described in the Build guide; static checks do not prove runtime or activation.",
+      "description": "Write a standard package with root plugin.json and optional skills/ and mcp.json. The released installer validates and installs it. Scaffold and check it with agentplugins author (stable CLI 0.1.114 or later); static checks do not prove runtime or activation.",
       "cta": "Open the Build guide"
     }
   },
@@ -305,7 +305,7 @@
       "quickstartTitle": "Open quickstart",
       "quickstartBody": "The shortest supported path from install to a validated repo.",
       "buildTitle": "Open Build guide",
-      "buildBody": "Write plugin.json packages by hand or use source-build authoring tools, then validate and install them with the released manager.",
+      "buildBody": "Write plugin.json packages by hand or scaffold and check them with agentplugins author, then validate and install them with the released manager.",
       "useTitle": "Open Use guide",
       "useBody": "Find, preview, install, and maintain plugins with agentplugins."
     }
@@ -357,8 +357,8 @@
     "compatibilityLink": "Client compatibility (English)",
     "limitations": "Compatibility is package-specific. Schema validation does not prove runtime, OAuth or activation. Codex does not support declared MCP SSE; stdio and Streamable HTTP keep their existing adapter support.",
     "versions": "Latest stable native installer: GitHub Releases; npm package: universal-agent-plugins; GitHub release tags: agentplugins-v*.",
-    "availability": "Manual packages and source-build authoring",
-    "releaseScope": "GitHub Releases provides the latest stable CLI with a local management API and supported Pi native extensions; it does not include agentplugins author. npm and Homebrew can lag; check agentplugins version for your installed CLI. Author commands in the Build guide require an authoring-enabled source build. The generated API reference retains its historical 0.1.65 provenance and does not describe the current installer download.",
+    "availability": "Manual packages and the author CLI",
+    "releaseScope": "GitHub Releases provides the latest stable CLI with a local management API, supported Pi native extensions and agentplugins author (since 0.1.114). npm and Homebrew can lag; check agentplugins version for your installed CLI. The generated API reference retains its historical 0.1.65 provenance and does not describe the current installer download.",
     "buildGuideLink": "Open the Build guide"
   },
   "shell": {
@@ -376,7 +376,7 @@
         "nextStep": "What you do after installing"
       },
       "scrollHint": "Scroll sideways to see every column.",
-      "note": "Automatic = UAP installs the supported components; Guided = follow client prompts; Prepared = files are ready but need activation; Manual = complete setup in the app. After confirmation, UAP completes supported native setup and reports remaining trust, sign-in or reload steps. Availability depends on the plugin and client version. Baseline: native CLI 0.1.115. npm publication is separate and may lag. Agent support does not guarantee a compatible signed catalog release for every plugin and scope.",
+      "note": "Automatic = UAP installs the supported components; Guided = follow client prompts; Prepared = files are ready but need activation; Manual = complete setup in the app. After confirmation, UAP completes supported native setup and reports remaining trust, sign-in or reload steps. Availability depends on the plugin and client version. Baseline: native CLI 0.1.117. npm publication is separate and may lag. Agent support does not guarantee a compatible signed catalog release for every plugin and scope.",
       "details": "Check compatibility details",
       "capabilities": {
         "pluginsSkillsMcp": "Plugins, Skills, MCP",
@@ -964,7 +964,7 @@
       },
       "cursor": {
         "note": "Native Agent Plugin package",
-        "status": "Prepared by CLI",
+        "status": "Supported",
         "intro": "Install Agent Plugins 1.0 into Cursor projects without translating each plugin by hand. The CLI plans the native package before changing files.",
         "delivery": "The CLI prepares supported Cursor plugin, skill and MCP components for the selected scope. The add command defaults to user scope; select project scope explicitly for add.",
         "activation": "Reload Cursor when requested, then verify that the plugin is discovered."

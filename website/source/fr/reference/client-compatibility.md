@@ -40,7 +40,7 @@ La prise en charge des portées utilisateur et projet, la configuration et les �
 
 [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest) ajoute une API de gestion locale dont l’hôte gère le cycle de vie, la découverte en lecture seule des clients et profils, ainsi que les extensions Pi, Skills et MCP stdio/Streamable HTTP en portée utilisateur et projet admissible. Consultez [la gestion locale](../use/manage#local-management-api). Les versions des gestionnaires de paquets peuvent être antérieures ; vérifiez `agentplugins version`.
 
-Depuis CLI 0.1.94, `install` sans argument de source sélectionne le projet si le dossier courant exact contient un fichier `uap.toml` ordinaire. Une portée explicite reste prioritaire et les dossiers parents ne sont pas parcourus. Les verrouillages existants sont strictement validés, même sans `--locked`. La portée projet explicite est disponible depuis 0.1.93. Les preuves de publication de l’installateur ne qualifient ni l’exécution de tous les clients natifs ni l’exécutable standard de création. L’installateur actuel npm ou natif n’inclut pas `agentplugins author` ; consultez [Créer des plugins](../build/) pour les outils source.
+Depuis CLI 0.1.94, `install` sans argument de source sélectionne le projet si le dossier courant exact contient un fichier `uap.toml` ordinaire. Une portée explicite reste prioritaire et les dossiers parents ne sont pas parcourus. Les verrouillages existants sont strictement validés, même sans `--locked`. La portée projet explicite est disponible depuis 0.1.93. Les preuves de publication de l’installateur ne qualifient pas l’exécution de tous les clients natifs. `agentplugins author` est inclus dans la CLI stable depuis 0.1.114 ; consultez [Créer des plugins](../build/) pour sa disponibilité et ses limites.
 
 Interprétez la compatibilité comme des vérifications distinctes :
 
@@ -56,9 +56,9 @@ La livraison de projet reste souvent **Prepared** tant que confiance, rechargeme
 
 ## Hermes et Antigravity : prise en charge dans la CLI publiée {#hermes-antigravity-source}
 
-Le CLI natif **0.1.110** inclut Hermes et Antigravity. UAP configure automatiquement les composants compatibles ; effectuez les actions restantes indiquées pour votre client. L’admissibilité des paquets du Directory signé reste indépendante. L’installation ne démontre ni authentification du fournisseur ni activation à l’exécution.
+Le CLI natif **0.1.110 et les versions ultérieures** (version stable actuelle : [0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)) incluent Hermes et Antigravity. UAP configure automatiquement les composants compatibles ; effectuez les actions restantes indiquées pour votre client. L’admissibilité des paquets du Directory signé reste indépendante. L’installation ne démontre ni authentification du fournisseur ni activation à l’exécution.
 
-[0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
+Première publication : [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
 Project MCP de Hermes reste **Prepared** uniquement avec une distribution autonome de l’hôte Hermes dont UAP vérifie le manifeste, puis une session de projet UAP explicitement confirmée. Le démarrage ordinaire de Hermes ne sélectionne pas cette configuration MCP. Un hôte Hermes installé depuis son code source ne peut pas utiliser Project MCP ; utilisez User MCP ou seulement Project Skills. Cette exigence concernant l’hôte ne limite pas l’installation de plugins depuis Git. Project Skills nécessite toujours la confiance et une nouvelle session. Les observations datées ci-dessous conservent leur portée historique.
 

@@ -11,6 +11,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -319,6 +320,12 @@ func verifyInventoryNamespace(ctx context.Context, req domain.ActivationRequest)
 	return ctx.Err()
 }
 
+// The additional inventory version is measured on macOS only.
+func inventoryVersionSupported(body []byte) bool {
+	return bytes.Equal(body, []byte("1.5.3\n")) ||
+		runtime.GOOS == "darwin" && bytes.Equal(body, []byte("1.5.18\n"))
+}
+
 func observeUserInventory(ctx context.Context, env clients.Env, req domain.ActivationRequest) (enabled, present, attempted bool, resultErr error) {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
@@ -364,7 +371,7 @@ func observeUserInventory(ctx context.Context, env clients.Env, req domain.Activ
 			return false, false, true, errInventoryUnavailable
 		}
 		if index == 0 {
-			if !bytes.Equal(body, []byte("1.5.3\n")) {
+			if !inventoryVersionSupported(body) {
 				return false, false, true, errInventoryUnavailable
 			}
 		} else {

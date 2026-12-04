@@ -128,7 +128,7 @@ func (planner Planner) plan(ctx context.Context, request domain.PlanRequest) (do
 	interpreter, _ := clients.As[clients.ExtensionInterpreter](planner.Registry, plan.ClientID)
 	interpretExtensionDecisions(request.Envelope, plan.Components, interpreter)
 	commandsWithheld := applyCommandDecisions(&plan, request.Envelope, definition)
-	applyManagedPolicy(&plan, request.Client.ManagedPolicy, !request.PreviousBindingRecorded)
+	applyManagedPolicy(&plan, request.Client.ManagedPolicy, installedBefore(request, plan))
 	if err := planner.qualify(input, capabilities, commandsWithheld, &plan); err != nil {
 		return plan, err
 	}
@@ -140,10 +140,8 @@ func (planner Planner) plan(ctx context.Context, request domain.PlanRequest) (do
 	if !ok {
 		return plan, nil
 	}
-	if err := refiner.RefinePlan(ctx, input, &plan); err != nil {
-		return plan, err
-	}
-	return plan, nil
+	err = refiner.RefinePlan(ctx, input, &plan)
+	return plan, err
 }
 
 // startPlan builds the plan every client starts from: the declarative

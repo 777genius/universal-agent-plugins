@@ -52,7 +52,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     name: 'Cursor',
     icon: 'cursor.svg',
     note: 'Native Agent Plugin package',
-    status: 'Prepared by CLI',
+    status: 'Supported',
     intro:
       'Install Agent Plugins 1.0 into Cursor projects without translating each plugin by hand. The CLI plans the native package before changing files.',
     delivery:

@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Créer un paquet MCP stdio
 
-**Création depuis le code source :** ces commandes nécessitent la [compilation où la création est activée](./#build-from-source). Elles ne figurent pas dans l’installateur actuel.
+**CLI de création :** les commandes ci-dessous utilisent `agentplugins author`, inclus dans la CLI stable depuis 0.1.114 et dans le paquet npm (voir [la disponibilité](./#availability)).
 
 Choisissez stdio si le paquet fournit un processus local communiquant par l’entrée et la sortie standard. La structure initiale prend en charge Node.js 22 ou une version ultérieure et utilise le SDK MCP officiel. Sa création n’installe pas les dépendances et ne démarre pas de serveur.
 
@@ -61,7 +61,7 @@ Ces vérifications sont statiques. `doctor` examine des métadonnées délimité
 
 ## Installez les dépendances du modèle reconnu
 
-Pour la structure Node générée et son verrouillage correspondant, le code source actuel permet de prévisualiser et d’installer les dépendances :
+Pour la structure Node générée et son verrouillage correspondant, la CLI permet de prévisualiser et d’installer les dépendances :
 
 ```bash
 agentplugins author bootstrap ./local-tools --dry-run

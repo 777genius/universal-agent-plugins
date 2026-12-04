@@ -26,6 +26,9 @@ var _ ports.NativeAttemptPlans = AttemptPlans{}
 // sibling of the state file. The state schema does not change: a binary that
 // predates plans decodes state-v2.json strictly and never opens this
 // directory, so it keeps reading the state and keeps such attempts manual.
+// The plan of a settled attempt is deleted. One left behind by a crash between
+// the state write and that delete is inert, because a plan is only read for
+// the open attempt with its random id, and it may be deleted by hand.
 type AttemptPlans struct {
 	Dir string
 }
@@ -46,7 +49,11 @@ func (plans AttemptPlans) path(attemptID string) (string, error) {
 	return filepath.Join(plans.Dir, attemptID+".json"), nil
 }
 
-// SaveAttemptPlan durably replaces the plan of its attempt.
+// SaveAttemptPlan durably replaces the plan of its attempt. A plan directory
+// it creates is synced into the state root, so the plan does not vanish with
+// its directory entry after a power loss. Saves run under the state mutation
+// lock, so any atomic-write temp file already in Dir was left by a killed
+// save and is removed first.
 func (plans AttemptPlans) SaveAttemptPlan(plan domain.NativeAttemptPlan) error {
 	if err := plan.Validate(); err != nil {
 		return err
@@ -59,10 +66,28 @@ func (plans AttemptPlans) SaveAttemptPlan(plan domain.NativeAttemptPlan) error {
 	if err != nil {
 		return err
 	}
+	if err := plans.ensureDir(); err != nil {
+		return err
+	}
+	if stale, err := filepath.Glob(filepath.Join(plans.Dir, "*.json.tmp-*")); err == nil {
+		for _, temp := range stale {
+			_ = os.Remove(temp)
+		}
+	}
+	return atomicfile.Write(path, append(body, '\n'), 0o600)
+}
+
+func (plans AttemptPlans) ensureDir() error {
+	if _, err := os.Lstat(plans.Dir); err == nil || !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
 	if err := os.MkdirAll(plans.Dir, 0o700); err != nil {
 		return fmt.Errorf("create native attempt plan directory: %w", err)
 	}
-	return atomicfile.Write(path, append(body, '\n'), 0o600)
+	if err := atomicfile.SyncDirectory(filepath.Dir(plans.Dir)); err != nil {
+		return fmt.Errorf("sync native attempt plan directory: %w", err)
+	}
+	return nil
 }
 
 // LoadAttemptPlan reads the plan of one attempt. An absent file is not found;

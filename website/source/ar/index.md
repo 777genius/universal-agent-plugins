@@ -24,7 +24,7 @@ translationRequired: true
   </a>
   <a class="docs-card" href="./build/">
     <h2>بناء الإضافات</h2>
-    <p>اكتب حزمة معيارية تضم plugin.json وSkills وإعدادات MCP. تعرّف على أدوات التأليف المبنية من المصدر.</p>
+    <p>اكتب حزمة معيارية تضم plugin.json وSkills وإعدادات MCP. أنشئ هيكلها وافحصها باستخدام `agentplugins author`.</p>
   </a>
   <a class="docs-card" href="./sdk/">
     <h2>دمج UAP</h2>
@@ -56,7 +56,7 @@ npx universal-agent-plugins add context7
 
 قد تختلف الإصدارات بين قنوات التوزيع. تحقّق من `agentplugins version`؛ واستخدم [المثبّت الأصلي](https://github.com/777genius/universal-agent-plugins/blob/main/docs/NATIVE_INSTALL.md) للحصول على أحدث إصدار مستقر منشور. يتطلب الاختيار التلقائي للمشروع 0.1.94 أو أحدث، ويتوفر نطاق المشروع الصريح منذ 0.1.93.
 
-لا يتضمن المثبّت الحالي `agentplugins author`. يشرح [دليل البناء](./build/) إنشاء الحزم يدويًا وأوامر التأليف المنفذة في المصدر الحالي. تبقى أدلة إصدارات التأليف الأقدم مرتبطة بإصداراتها الأصلية، ولا تصف تنزيل المثبّت الحالي.
+يتضمن CLI المستقر الأمر `agentplugins author` منذ 0.1.114، كما تتضمنه حزمة npm. يشرح [دليل البناء](./build/) إنشاء الحزم يدويًا وأوامر التأليف. قد تتأخر قنوات مديري الحزم؛ تحقّق من `agentplugins version`.
 
 ## افهم النتيجة {#understand-the-result}
 
