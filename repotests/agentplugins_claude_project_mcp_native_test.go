@@ -371,6 +371,18 @@ func TestAgentpluginsClaudeNativeTrustedProjectMCPCall(t *testing.T) {
 	t.Run("uap-managed-user-mcp", claudeUserManagedMCPCall)
 }
 
+// claudeManagedMCPResponderName gives the compiled fixture an explicit binary
+// suffix on Unix while retaining the native .exe suffix on Windows. The
+// content guard deliberately scans extensionless instruction files as text;
+// these lifecycle tests exercise a packaged executable, not that text policy.
+func claudeManagedMCPResponderName(executable string) string {
+	name := filepath.Base(executable)
+	if filepath.Ext(name) == "" {
+		return name + ".bin"
+	}
+	return name
+}
+
 func claudeProjectManagedMCPCall(t *testing.T) {
 	t.Helper()
 	f := newClaudeProjectNativeFixture(t)
@@ -404,7 +416,7 @@ func claudeProjectManagedMCPCall(t *testing.T) {
 	// Portable stdio commands must be package-relative; an absolute host test
 	// binary is invalid at the MCP server boundary and would be silently
 	// excluded from the delivery plan. Bundle the genuine test responder.
-	bundled := filepath.Join(f.base.PackageRoot, "bin", filepath.Base(executable))
+	bundled := filepath.Join(f.base.PackageRoot, "bin", claudeManagedMCPResponderName(executable))
 	if err := os.MkdirAll(filepath.Dir(bundled), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -414,7 +426,7 @@ func claudeProjectManagedMCPCall(t *testing.T) {
 	if err := os.Chmod(bundled, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	portableCommand := "./" + filepath.ToSlash(filepath.Join("bin", filepath.Base(executable)))
+	portableCommand := "./" + filepath.ToSlash(filepath.Join("bin", filepath.Base(bundled)))
 	// The canonical portable mcp.json is part of the UAP-installed source.
 	// No project .mcp.json or pre-registered foreign server is authored.
 	nativeJSON(t, filepath.Join(f.base.PackageRoot, "mcp.json"), map[string]any{
@@ -575,7 +587,7 @@ func claudeUserManagedMCPCall(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bundled := filepath.Join(f.base.PackageRoot, "bin", filepath.Base(executable))
+	bundled := filepath.Join(f.base.PackageRoot, "bin", claudeManagedMCPResponderName(executable))
 	if err := os.MkdirAll(filepath.Dir(bundled), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -589,7 +601,7 @@ func claudeUserManagedMCPCall(t *testing.T) {
 	nativeJSON(t, filepath.Join(f.base.PackageRoot, "mcp.json"), map[string]any{
 		"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
 		"mcpServers": map[string]any{"uap_project_fixture": map[string]any{
-			"type": "stdio", "command": "./" + filepath.ToSlash(filepath.Join("bin", filepath.Base(executable))),
+			"type": "stdio", "command": "./" + filepath.ToSlash(filepath.Join("bin", filepath.Base(bundled))),
 			"args": []string{"-test.run=^TestOpenCodeV2MCPStdioResponder$"},
 			"env": map[string]string{
 				"UAP_OPENCODE_V2_MCP_HELPER": "1",
