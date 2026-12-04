@@ -57,8 +57,9 @@ func (*Adapter) DetectSurfaces(host clients.Host) clients.Detection {
 
 // configRoot mirrors paths::config_dir in Zed 1.31: %APPDATA%\Zed on Windows,
 // $XDG_CONFIG_HOME/zed (default ~/.config/zed) on Linux, and always
-// ~/.config/zed on macOS. A --user-data-dir run keeps its settings elsewhere;
-// that directory is selected as an explicit profile root.
+// ~/.config/zed on macOS. Flatpak Zed reads FLATPAK_XDG_CONFIG_HOME first;
+// that is not handled here. A --user-data-dir run keeps its settings
+// elsewhere; that directory is selected as an explicit profile root.
 func configRoot(host clients.Host) string {
 	switch host.GOOS() {
 	case "windows":
