@@ -10,9 +10,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/shared"
@@ -102,9 +99,10 @@ func userRoot(host clients.Host) (string, error) {
 	return canonical, rootSpelling(canonical)
 }
 
+// rootSpelling refuses an ambiguous settings directory with the rule shared
+// by the user configuration directories.
 func rootSpelling(root string) error {
-	if root == "" || strings.TrimSpace(root) != root || strings.IndexFunc(root, unicode.IsControl) >= 0 ||
-		!utf8.ValidString(root) || !filepath.IsAbs(root) || filepath.Clean(root) != root || filepath.Dir(root) == root {
+	if !shared.CleanUserConfigRoot(root) {
 		return fmt.Errorf("amp settings directory must be an explicit clean absolute directory")
 	}
 	return nil
