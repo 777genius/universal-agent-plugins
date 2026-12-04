@@ -15,6 +15,16 @@ Changes after `v1.2.4` land here.
 
 ### Added
 
+- A Zed client (`--target zed`) installs MCP servers into the Zed editor's
+  User `settings.json` (`~/.config/zed` on macOS, `$XDG_CONFIG_HOME/zed` on
+  Linux, `%APPDATA%\Zed` on Windows) as owned `context_servers` entries. Every
+  other setting, comment and trailing comma is kept, and removal restores the
+  file byte for byte. stdio servers start through the managed launcher,
+  because Zed has no working directory field; Streamable HTTP servers are
+  written as `url` and `headers`. SSE servers, Skills and servers that use
+  `${NAME}` are withheld: Zed has no SSE transport, reads Skills only from the
+  shared `~/.agents/skills`, and does not expand variables. User scope only.
+  Zed stays hidden on the public site until a qualified release carries it.
 - Client detection now reads, without changing them, the machine-wide
   administrator policy files that Claude Code, Codex, Gemini CLI, Qwen Code,
   GitHub Copilot CLI, OpenCode, Kiro and Grok Build document. A new

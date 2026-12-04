@@ -411,6 +411,7 @@ classified before its tests pass.
 | OpenCode | No | `{env:NAME}` ([docs](https://opencode.ai/docs/config/)) |
 | Windsurf / Devin | No | `${env:NAME}` (per the [APM compatibility table](https://microsoft.github.io/apm/reference/mcp-variable-compatibility/)) |
 | Google Antigravity | No | No interpolation documented (same APM table) |
+| Zed | No | No interpolation: Zed 1.31 passes `command`, `args`, `env` values, `url` and `headers` on as written (`crates/project/src/context_server_store.rs`), and runs a stdio command through the user's shell with quoted, literal arguments (`ShellBuilder::literal_args` in `crates/context_server/src/transport/stdio_transport.rs`) |
 | ChatGPT, Cline, Grok Build, Kimi Code, Qoder, Pi | No | Not verified, so withheld until someone shows the client expands `${NAME}` |
 
 How a package author or user moves: keep `${NAME}` for the clients that expand it;

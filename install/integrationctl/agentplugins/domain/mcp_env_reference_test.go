@@ -43,7 +43,7 @@ func TestHasMCPEnvReference(t *testing.T) {
 // value must never be reached by omission. Evidence for the refusing clients
 // is on their definition rows (Goose passes ${NAME} through unexpanded, which
 // the real Goose 1.61.1 end-to-end run showed; Zed 1.31 hands env values, args
-// and headers to the server as written, per its source and the real Zed run). The others expand ${NAME} themselves (Claude
+// and headers to the server as written, per its source). The others expand ${NAME} themselves (Claude
 // Code docs, Copilot CLI changelog 1.0.108, Gemini CLI settings.json, Kiro
 // docs, the pinned Hermes source note in clients/hermes/native.go, the Qwen Code
 // settings reference: string values in settings.json resolve environment
