@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Créer un paquet MCP distant
 
-**Création depuis le code source :** ces commandes nécessitent la [compilation où la création est activée](./#build-from-source). Elles ne figurent pas dans l’installateur actuel.
+**CLI de création :** les commandes de cette page utilisent `agentplugins author`, inclus dans la CLI stable depuis 0.1.114 et dans le paquet npm (voir [la disponibilité](./#availability)).
 
 Choisissez MCP distant si le serveur existe déjà et si le paquet doit décrire la connexion de l’agent. La création enregistre l’URL sans la contacter. Avant de transmettre le paquet, vous devez connaître le transport et les exigences d’authentification du service.
 
@@ -53,7 +53,7 @@ agentplugins author compat ./docs-service --target codex,claude
 agentplugins author doctor ./docs-service
 ```
 
-`inspect` affiche les composants et les exigences non résolues. `compat` évalue la prise en charge statique des adaptateurs des clients choisis. Ces commandes n’exigent pas leur installation. `doctor` ne contacte pas le service. Pour une connexion MCP explicite depuis le code source, consultez [les vérifications d’exécution](./checks#evaluate-mcp-runtime-explicitly) ; un serveur distant nécessite `--allow-network`.
+`inspect` affiche les composants et les exigences non résolues. `compat` évalue la prise en charge statique des adaptateurs des clients choisis. Ces commandes n’exigent pas leur installation. `doctor` ne contacte pas le service. Pour une connexion MCP explicite avec `author test`, consultez [les vérifications d’exécution](./checks#evaluate-mcp-runtime-explicitly) ; un serveur distant nécessite `--allow-network`.
 
 ## Indiquez le travail restant
 

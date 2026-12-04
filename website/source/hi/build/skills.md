@@ -11,7 +11,7 @@ translationRequired: true
 
 # अतिरिक्त Skills जोड़ें {#add-extra-skills}
 
-**सोर्स बिल्ड में पैकेज निर्माण:** इस पेज की कमांड के लिए [पैकेज निर्माण की सुविधा वाले सोर्स बिल्ड](./#build-from-source) चाहिए। वर्तमान इंस्टॉलर रिलीज़ में `agentplugins author` शामिल नहीं है।
+**पैकेज निर्माण CLI:** इस पेज की कमांड `agentplugins author` इस्तेमाल करती हैं, जो स्थिर CLI में 0.1.114 से और npm पैकेज में शामिल है ([उपलब्धता](./#availability) देखें)।
 
 मौजूदा मानक पैकेज में एक Skill जोड़ने के लिए `skills init` इस्तेमाल करें। यह Skill, MCP और हाइब्रिड पैकेजों पर काम करता है। `plugin.json` वाला पैकेज रूट चुनें, `skills/` डायरेक्टरी या किसी एक `SKILL.md` फ़ाइल को नहीं।
 
@@ -19,7 +19,7 @@ translationRequired: true
 
 मान लें `./review-helper` [स्वतंत्र Skill मार्गदर्शिका](./skill) वाला पैकेज है और `skills/release-notes/` मौजूद नहीं है।
 
-पैकेज निर्माण की सुविधा वाले सोर्स बिल्ड के साथ:
+`agentplugins author` के साथ:
 
 ```bash
 agentplugins author skills init release-notes ./review-helper \

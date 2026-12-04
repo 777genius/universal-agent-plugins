@@ -24,7 +24,7 @@ localeDisposition: "current-translation"
   </a>
   <a class="docs-card" href="./build/">
     <h2>构建插件</h2>
-    <p>使用 plugin.json、技能和 MCP 配置编写标准包，并了解源码构建中的创作工具。</p>
+    <p>使用 plugin.json、技能和 MCP 配置编写标准包，并用 `agentplugins author` 生成骨架和检查。</p>
   </a>
   <a class="docs-card" href="./sdk/">
     <h2>集成 UAP</h2>
@@ -58,8 +58,8 @@ CLI 会询问要使用哪些兼容客户端。检查计划，并完成结果中�
 
 各分发渠道的版本可能不同。先用 `agentplugins version` 确认版本；要获取当前稳定发布版，可使用[原生安装器](https://github.com/777genius/universal-agent-plugins/blob/main/docs/NATIVE_INSTALL.md)。自动项目选择要求 0.1.94 或更高；显式项目范围从 0.1.93 起可用。
 
-当前安装器不包含 `agentplugins author`。[构建指南](./build/)同时说明手动编写标准包的方法和当前源码中实现的创作命令。
-旧版创作工具的发布证据仍对应其原始版本，不能用于说明当前安装器下载包含哪些命令。
+自 0.1.114 起，稳定版 CLI 包含 `agentplugins author`，npm 包中也包含。[构建指南](./build/)同时说明手动编写标准包的方法和创作命令。
+各包管理器渠道可能滞后，请用 `agentplugins version` 确认。
 
 ## 如何理解结果
 

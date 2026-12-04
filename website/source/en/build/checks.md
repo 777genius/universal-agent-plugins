@@ -1,6 +1,6 @@
 ---
 title: "Check a package and its evidence"
-description: "Separate static checks, explicit source-build MCP execution and client activation evidence."
+description: "Separate static checks, explicit MCP execution and client activation evidence."
 canonicalId: "page:build:checks"
 section: "build"
 locale: "en"
@@ -10,10 +10,10 @@ translationRequired: true
 
 # Check a package and its evidence
 
-**Source-build authoring:** these `agentplugins author` commands require the
-[authoring-enabled source build](./#build-from-source). The current installer
-release does not include them. Run relative examples from the package's parent
-folder and use the same exact root throughout.
+**Authoring CLI:** these `agentplugins author` commands are included in the stable
+CLI since 0.1.114 and in the npm package (see [availability](./#availability)).
+Run relative examples from the package's parent folder and use the same exact
+root throughout.
 
 ## Run the offline authoring loop
 
@@ -73,7 +73,7 @@ locked dependencies separately, then select the exact server name from `mcp.json
 agentplugins author test ./local-tools --runtime mcp --server local-tools
 ```
 
-This source command executes the selected MCP process and checks initialization
+This command executes the selected MCP process and checks initialization
 and tool discovery. To call a tool, supply both `--tool` and `--fixture`. The
 fixture is a package-relative JSON object containing that tool's arguments.
 For the template's `hello` tool, create `fixtures/hello.json` containing `{}`:
@@ -96,7 +96,7 @@ minute. Inspect initialization, tools, optional tool-call and cleanup evidence
 individually. A runtime pass here is not execution through an installed agent,
 and does not prove OAuth, other tools or a public deployment.
 
-## Iterate with the source development loop
+## Iterate with the development loop {#iterate-with-the-source-development-loop}
 
 ```bash
 agentplugins author dev ./local-tools --server local-tools
@@ -122,7 +122,7 @@ smaller flag surface; check their own help.
 
 ## Maintain JSON deliberately
 
-Current source can plan deterministic normalization of one selected standard
+`author normalize` can plan deterministic normalization of one selected standard
 file, then write it only with explicit `--write`:
 
 ```bash
@@ -151,6 +151,6 @@ server travelled. No other native client import is exposed here.
 
 Installer `agentplugins validate ./review-helper` reads a package for installation;
 `agentplugins doctor` diagnoses managed state. They are separate from the
-source-build authoring operations. Installer scope and security flags do not
+`author` operations. Installer scope and security flags do not
 become authoring flags. Init creates real files; normalization and import require
 `--write` to apply their plans. Continue with the [package handoff](./handoff).

@@ -288,7 +288,7 @@
       "quickstartTitle": "Ouvrir le démarrage rapide",
       "quickstartBody": "Le chemin pris en charge le plus court entre l’installation et un dépôt validé.",
       "buildTitle": "Ouvrir le guide Créer",
-      "buildBody": "Écrivez les paquets plugin.json à la main ou utilisez les outils compilés depuis les sources, puis validez-les et installez-les avec le gestionnaire publié.",
+      "buildBody": "Écrivez les paquets plugin.json à la main ou générez-les et vérifiez-les avec agentplugins author, puis validez-les et installez-les avec le gestionnaire publié.",
       "useTitle": "Ouvrir le guide Utiliser",
       "useBody": "Recherchez, prévisualisez, installez et gérez les plugins avec agentplugins."
     }
@@ -340,8 +340,8 @@
     "compatibilityLink": "Compatibilité des clients (en anglais)",
     "limitations": "La compatibilité dépend du paquet. La validation du schéma ne prouve ni l’exécution, ni OAuth, ni l’activation. Codex ne prend pas en charge MCP SSE déclaré ; stdio et Streamable HTTP conservent leur prise en charge par les adaptateurs existants.",
     "versions": "Dernier installateur natif stable : GitHub Releases ; paquet npm : universal-agent-plugins ; étiquettes GitHub : agentplugins-v*.",
-    "availability": "Paquets manuels et outils compilés depuis les sources",
-    "releaseScope": "GitHub Releases fournit la dernière CLI stable, avec une API de gestion locale et les extensions natives Pi prises en charge ; elle n’inclut pas agentplugins author. Les versions npm et Homebrew peuvent être en retard : vérifiez agentplugins version. Les commandes author du guide nécessitent une compilation du code source avec cette fonction activée. La référence API générée conserve sa provenance historique de 0.1.65 et ne décrit pas l’installateur actuel.",
+    "availability": "Paquets manuels et CLI author",
+    "releaseScope": "GitHub Releases fournit la dernière CLI stable, avec une API de gestion locale, les extensions natives Pi prises en charge et agentplugins author (depuis 0.1.114). Les versions npm et Homebrew peuvent être en retard : vérifiez agentplugins version. La référence API générée conserve sa provenance historique de 0.1.65 et ne décrit pas l’installateur actuel.",
     "buildGuideLink": "Ouvrir le guide de création"
   },
   "shell": {
@@ -359,7 +359,7 @@
         "nextStep": "Après l’installation"
       },
       "scrollHint": "Faites défiler le tableau horizontalement pour voir toutes les colonnes.",
-      "note": "Automatique : UAP installe les composants pris en charge. Guidée : suivez les instructions de l’agent. Préparée : activez les fichiers préparés. Manuelle : terminez la configuration dans l’application. Après confirmation, UAP termine la configuration native prise en charge et indique les étapes de confiance, connexion ou rechargement restantes. La disponibilité dépend du plugin et de la version de l’agent. Référence : CLI natif 0.1.115. La publication sur npm est indépendante et peut être décalée. La prise en charge d’un agent ne garantit pas une version signée du catalogue compatible avec chaque plugin et chaque portée.",
+      "note": "Automatique : UAP installe les composants pris en charge. Guidée : suivez les instructions de l’agent. Préparée : activez les fichiers préparés. Manuelle : terminez la configuration dans l’application. Après confirmation, UAP termine la configuration native prise en charge et indique les étapes de confiance, connexion ou rechargement restantes. La disponibilité dépend du plugin et de la version de l’agent. Référence : CLI natif 0.1.117. La publication sur npm est indépendante et peut être décalée. La prise en charge d’un agent ne garantit pas une version signée du catalogue compatible avec chaque plugin et chaque portée.",
       "details": "Voir les détails de compatibilité",
       "capabilities": {
         "pluginsSkillsMcp": "Plugins, compétences, MCP",
@@ -946,7 +946,7 @@
       },
       "cursor": {
         "note": "Paquet Agent Plugin natif",
-        "status": "Préparé par CLI",
+        "status": "Pris en charge",
         "intro": "Installez Agent Plugins 1.0 dans les projets Cursor sans traduire chaque plugin à la main. La CLI planifie le paquet natif avant de modifier les fichiers.",
         "delivery": "La CLI prépare les composants de plugin, skills et MCP pris en charge par Cursor pour la portée choisie. La commande add utilise la portée utilisateur par défaut ; choisissez explicitement la portée projet pour add.",
         "activation": "Rechargez Cursor lorsque cela vous est demandé, puis vérifiez que le plugin est détecté."
@@ -1181,9 +1181,9 @@
       "cta": "Ouvrir le guide Utiliser"
     },
     "build": {
-      "badge": "À la main ou depuis les sources",
+      "badge": "CLI stable",
       "title": "Créer des plugins",
-      "description": "Écrivez un paquet standard avec plugin.json à la racine, ainsi que skills/ et mcp.json facultatifs. L’installateur publié le valide et l’installe. Les modèles et les vérifications de création exigent la compilation des sources décrite dans le guide. Les contrôles statiques ne prouvent ni l’exécution ni l’activation.",
+      "description": "Écrivez un paquet standard avec plugin.json à la racine, ainsi que skills/ et mcp.json facultatifs. L’installateur publié le valide et l’installe. Générez sa structure et vérifiez-le avec agentplugins author (CLI stable 0.1.114 ou ultérieure). Les contrôles statiques ne prouvent ni l’exécution ni l’activation.",
       "cta": "Ouvrir le guide de création"
     }
   }

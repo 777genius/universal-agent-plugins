@@ -225,7 +225,7 @@ func (acquirer Acquirer) acquireGitTransportOnce(ctx context.Context, url, repos
 		}
 	}
 	fetchArgs := []string{"-C", repoRoot, "fetch", "--quiet", "--depth=1", "--no-tags", "--no-recurse-submodules", "origin", revision}
-	if !native {
+	if !native || subpath != "" {
 		fetchArgs = append(fetchArgs[:5], append([]string{"--filter=blob:none"}, fetchArgs[5:]...)...)
 	}
 	if _, err := run(fetchArgs...); err != nil {
@@ -267,8 +267,8 @@ func (acquirer Acquirer) acquireGitTransportOnce(ctx context.Context, url, repos
 			return domain.PackageSnapshot{}, gitAcquisitionFailure(repository, revision, "configure sparse checkout")
 		}
 	}
-	if _, err := run("-C", repoRoot, "checkout", "--quiet", "--detach", revision); err != nil {
-		return domain.PackageSnapshot{}, gitReadFailure(err, repository, revision, "checkout immutable revision")
+	if err := acquirer.checkoutGitPackage(ctx, repoRoot, url, repository, revision, subpath, tree, native, run); err != nil {
+		return domain.PackageSnapshot{}, err
 	}
 	packageRoot := repoRoot
 	if subpath != "" {

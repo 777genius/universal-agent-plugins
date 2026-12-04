@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # 构建混合包
 
-**源码创作：** 以下命令要求[启用创作功能的源码构建](./#build-from-source)。当前安装器版本不包含 `agentplugins author`。
+**创作 CLI：** 本页命令使用 `agentplugins author`，自 0.1.114 起包含在稳定版 CLI 中，npm 包中也包含（参见[可用性](./#availability)）。
 
 当说明需要解释如何以及何时使用工具时，混合包很合适。两种组件共用一个根清单。
 客户端可能对它们有不同支持，交付时应保留逐组件的兼容性结果。

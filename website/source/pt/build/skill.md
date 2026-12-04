@@ -12,9 +12,9 @@ translationRequired: true
 
 # Criar uma Skill independente {#build-a-standalone-skill}
 
-**Criação a partir do código-fonte:** os comandos desta página exigem a
-[compilação do código-fonte com criação habilitada](./#build-from-source).
-A versão atual do instalador não inclui `agentplugins author`.
+**CLI de criação:** os comandos desta página usam `agentplugins author`,
+incluído na CLI estável desde a versão 0.1.114 e no pacote npm (consulte a
+[disponibilidade](./#availability)).
 
 Use este caminho quando o agente precisar de um método reproduzível, uma lista
 de verificação ou instruções de escrita e não precisar de conexão com uma

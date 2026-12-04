@@ -40,7 +40,7 @@ La compatibilidad con los ámbitos de usuario y de proyecto, la configuración y
 
 [CLI nativo](https://github.com/777genius/universal-agent-plugins/releases/latest) añade una API local de gestión con un proceso controlado por la aplicación, detección de clientes y perfiles sin cambios y extensiones Pi, Skills y MCP stdio/Streamable HTTP para usuario y proyecto elegible. Consulta [la gestión local](../use/manage#local-management-api). Los canales de los gestores de paquetes pueden actualizarse más tarde: comprueba `agentplugins version`.
 
-Desde CLI 0.1.94, `install` sin argumento de origen selecciona automáticamente el proyecto si existe un `uap.toml` regular en el directorio actual exacto. Un ámbito explícito tiene prioridad; no se buscan directorios superiores. Los archivos de bloqueo existentes se validan de forma estricta incluso sin `--locked`. La instalación de proyecto explícita se introdujo en 0.1.93. Las pruebas de publicación del instalador no acreditan la ejecución de todos los clientes nativos ni el ejecutable estándar de creación. El instalador actual npm o nativo no incluye `agentplugins author`; consulta [Crear plugins](../build/) para las herramientas del código fuente.
+Desde CLI 0.1.94, `install` sin argumento de origen selecciona automáticamente el proyecto si existe un `uap.toml` regular en el directorio actual exacto. Un ámbito explícito tiene prioridad; no se buscan directorios superiores. Los archivos de bloqueo existentes se validan de forma estricta incluso sin `--locked`. La instalación de proyecto explícita se introdujo en 0.1.93. Las pruebas de publicación del instalador no acreditan la ejecución de todos los clientes nativos. `agentplugins author` está incluido en el CLI estable desde 0.1.114; consulta [Crear plugins](../build/) para conocer su disponibilidad y sus límites.
 
 Interpreta la compatibilidad como comprobaciones independientes:
 
@@ -56,9 +56,9 @@ La entrega de proyecto suele quedar **Prepared** mientras falten confianza, reca
 
 ## Hermes y Antigravity: soporte en el CLI publicado {#hermes-antigravity-source}
 
-El CLI nativo **0.1.110** incluye Hermes y Antigravity. UAP configura automáticamente los componentes compatibles; complete las acciones restantes indicadas para su cliente. La elegibilidad de cada paquete del Directory firmado sigue siendo independiente. La instalación no demuestra autenticación del proveedor ni activación en ejecución.
+Las versiones **0.1.110 y posteriores** del CLI nativo (versión estable actual: [0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)) incluyen Hermes y Antigravity. UAP configura automáticamente los componentes compatibles; complete las acciones restantes indicadas para su cliente. La elegibilidad de cada paquete del Directory firmado sigue siendo independiente. La instalación no demuestra autenticación del proveedor ni activación en ejecución.
 
-[0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
+Publicado por primera vez en [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
 Project MCP de Hermes queda **Prepared** solo con una distribución independiente del propio Hermes cuyo manifiesto verifica UAP y una sesión de proyecto UAP confirmada explícitamente. El inicio normal de Hermes no selecciona esta configuración MCP. Hermes instalado desde su código fuente no admite Project MCP; use User MCP o solo Project Skills. Este requisito del anfitrión no limita la instalación de plugins desde Git. Project Skills sigue requiriendo confianza y una sesión nueva. Las observaciones fechadas siguientes conservan su alcance histórico.
 

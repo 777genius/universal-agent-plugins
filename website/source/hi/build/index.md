@@ -15,9 +15,9 @@ Agent Plugins 1.0 पैकेज एक डायरेक्टरी है �
 
 ## उपलब्धता {#availability}
 
-वर्तमान नेटिव इंस्टॉलर रिलीज़ [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest) मानक पैकेज वैलिडेट और इंस्टॉल कर सकती है। पैकेज मैनेजर चैनल पीछे रह सकते हैं; इंस्टॉल किया संस्करण जानने के लिए `agentplugins version` जाँचें। इसमें `agentplugins author` **शामिल नहीं है**। इस बिल्ड गाइड की पैकेज निर्माण कमांड **वर्तमान पैकेज निर्माण की सुविधा वाले सोर्स बिल्ड** के लिए हैं। ऐतिहासिक 0.1.65 पैकेज निर्माण रिलीज़ के प्रमाण उसी संस्करण से जुड़े हैं और आज के इंस्टॉलर का विवरण नहीं हैं।
+`agentplugins author` स्थिर नेटिव CLI में [0.1.114](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.114) से शामिल है, वर्तमान [रिलीज़](https://github.com/777genius/universal-agent-plugins/releases/latest) में भी, और npm पैकेज `universal-agent-plugins` में भी। Homebrew और अन्य पैकेज मैनेजर चैनल पीछे रह सकते हैं; अपने इंस्टॉल किए CLI के लिए `agentplugins version` और `agentplugins author --help` जाँचें। Intel macOS पर पैकेज निर्माण के लिए 0.1.117 या बाद का संस्करण चाहिए; पहले की रिलीज़ वहाँ सुरक्षित रूप से विफल होकर रुक जाती हैं।
 
-फ़ाइलें हाथ से लिखकर प्रकाशित इंस्टॉलर इस्तेमाल कर सकते हैं, या नीचे दिए सोर्स टूल बनाकर ढाँचा निर्माण, स्थिर जाँचें और स्पष्ट MCP रनटाइम चक्र चला सकते हैं। सफल स्थिर जाँच नेटिव क्लाइंट सक्रियण या काम करता सेवा कनेक्शन सिद्ध नहीं करती।
+फ़ाइलें हाथ से लिख सकते हैं, या ढाँचा निर्माण, स्थिर जाँचों और स्पष्ट MCP रनटाइम चक्र के लिए `author` इस्तेमाल कर सकते हैं। सफल स्थिर जाँच नेटिव क्लाइंट सक्रियण या काम करता सेवा कनेक्शन सिद्ध नहीं करती।
 
 ## छोटा पैकेज हाथ से बनाएँ {#make-a-small-package-by-hand}
 
@@ -67,23 +67,16 @@ agentplugins add ./review-helper --target codex --dry-run
 
 योजना की समीक्षा करें और उसे लागू करने के लिए तैयार होने पर [प्लगइन इस्तेमाल करें](../use/install) देखें। हर फ़ाइल की ज़िम्मेदारी के लिए [पैकेज संरचना](./layout) पढ़ें।
 
-## सोर्स से बिल्ड करें {#build-from-source}
+## CLI से ढाँचा बनाएँ {#scaffold-with-the-cli}
 
-नीचे की कमांड वर्तमान CLI को सोर्स से बनाकर पैकेज निर्माण की सुविधा सक्षम करती हैं। इसके लिए Git और रिपॉज़िटरी में घोषित Go टूलचेन चाहिए (अभी Go 1.26.11)। परिणाम साझा करते समय चेकआउट किया हुआ कमिट दर्ज करें।
+इंस्टॉल किए CLI से ऐसे गंतव्य में पैकेज बनाएँ जो अभी मौजूद न हो:
 
 ```bash
-git clone https://github.com/777genius/universal-agent-plugins.git
-cd universal-agent-plugins/cli
-mkdir -p ../bin
-authoring_module=$(go list -f '{{.Module.Path}}' ./cmd/agentplugins)
-authoring_revision=$(git rev-parse HEAD)
-go build -ldflags "-X ${authoring_module}/internal/authoring/commands.Enabled=release-cli-contract-v1 -X ${authoring_module}/internal/authoring/commands.Revision=${authoring_revision}" \
-  -o ../bin/agentplugins ./cmd/agentplugins
-export PATH="$(cd ../bin && pwd):$PATH"
 agentplugins author --help
+agentplugins author init ./review-helper --template skill --name review-helper
 ```
 
-ट्यूटोरियल पैकेजों के लिए अलग कार्य डायरेक्टरी इस्तेमाल करें। यह सोर्स बाइनरी विकास बिल्ड है। इसका मौजूद होना योग्य सार्वजनिक पैकेज निर्माण रिलीज़ का प्रमाण नहीं है। इंस्टॉल किया मैनेजर अब भी `author` को अज्ञात कमांड बताए तो एक्ज़ीक्यूटेबल का पाथ जाँचें।
+ट्यूटोरियल पैकेजों के लिए अलग कार्य डायरेक्टरी इस्तेमाल करें। नीचे के खंड हर तरह के पैकेज के टेम्प्लेट इनपुट दिखाते हैं।
 
 ## बनाने के लिए पैकेज चुनें {#choose-a-package-to-scaffold}
 
@@ -101,7 +94,7 @@ agentplugins author --help
 1. ऐसे गंतव्य में पैकेज बनाएँ जो अभी मौजूद न हो, फिर बनाई गई फ़ाइलें संपादित करें।
 2. ठीक पैकेज रूट पर [validate, inspect और स्थिर test](./checks) चलाएँ।
 3. `compat` से इच्छित क्लाइंट जाँचें और `doctor` के प्रमाण देखें।
-4. MCP के लिए स्पष्ट सोर्स बिल्ड निष्पादन से रनटाइम अलग जाँचें।
+4. MCP के लिए स्पष्ट `author test` या `author dev` निष्पादन से रनटाइम अलग जाँचें।
 5. [इंस्टॉलर को सौंपने की प्रक्रिया](./handoff) से पैकेज और उसके प्रमाण साझा करें।
 
-वर्तमान सोर्स में लॉकफ़ाइल आधारित `bootstrap`, निरंतर `dev`, JSON `normalize` और स्पष्ट Claude MCP `import native` भी उपलब्ध हैं। [जाँचें](./checks) और [stdio MCP](./mcp-stdio) देखें। क्लाइंट प्रोजेक्शन, बंडल एक्सपोर्ट और पैकेज प्रकाशन वर्तमान पैकेज निर्माण कमांड के दायरे से बाहर हैं। क्लाइंट-विशिष्ट हुक पोर्टेबल Skill और MCP घटकों से अलग रहते हैं।
+CLI में लॉकफ़ाइल आधारित `bootstrap`, निरंतर `dev`, JSON `normalize` और स्पष्ट Claude MCP `import native` भी उपलब्ध हैं। [जाँचें](./checks) और [stdio MCP](./mcp-stdio) देखें। क्लाइंट प्रोजेक्शन, बंडल एक्सपोर्ट और पैकेज प्रकाशन वर्तमान पैकेज निर्माण कमांड के दायरे से बाहर हैं। क्लाइंट-विशिष्ट हुक पोर्टेबल Skill और MCP घटकों से अलग रहते हैं।

@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Crear un paquete MCP remoto
 
-**Creación desde el código fuente:** estos comandos requieren la [compilación con creación habilitada](./#build-from-source). No están incluidos en el instalador actual.
+**CLI de creación:** los comandos de esta página usan `agentplugins author`, incluido en el CLI estable desde 0.1.114 y en el paquete npm (consulta [la disponibilidad](./#availability)).
 
 Elige MCP remoto si el servidor ya existe y el paquete debe describir cómo se conecta el agente. La creación registra la URL sin contactarla. Antes de entregar el paquete, debes conocer el transporte y los requisitos de autenticación del servicio.
 
@@ -53,7 +53,7 @@ agentplugins author compat ./docs-service --target codex,claude
 agentplugins author doctor ./docs-service
 ```
 
-`inspect` muestra componentes y requisitos pendientes. `compat` evalúa la compatibilidad estática de los adaptadores de los clientes elegidos. Ninguno necesita esos clientes instalados. `doctor` no contacta el endpoint. Para realizar una conexión MCP explícita desde el código fuente, consulta [las pruebas de ejecución](./checks#evaluate-mcp-runtime-explicitly); un servidor remoto requiere `--allow-network`.
+`inspect` muestra componentes y requisitos pendientes. `compat` evalúa la compatibilidad estática de los adaptadores de los clientes elegidos. Ninguno necesita esos clientes instalados. `doctor` no contacta el endpoint. Para realizar una conexión MCP explícita, consulta [las pruebas de ejecución](./checks#evaluate-mcp-runtime-explicitly); un servidor remoto requiere `--allow-network`.
 
 ## Explica el trabajo pendiente
 

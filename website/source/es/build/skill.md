@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Crear un paquete con un Skill
 
-**Creación desde el código fuente:** estos comandos requieren la [compilación con creación habilitada](./#build-from-source). No están incluidos en el instalador actual.
+**CLI de creación:** los comandos de esta página usan `agentplugins author`, incluido en el CLI estable desde 0.1.114 y en el paquete npm (consulta [la disponibilidad](./#availability)).
 
 Elige este recorrido si el agente necesita un método repetible, una lista de comprobación o instrucciones de redacción y no necesita conectarse a herramientas MCP. El paquete contiene un Skill y un manifiesto raíz. Estos pasos de creación no requieren un servidor, la instalación de un entorno de ejecución ni un perfil de cliente.
 

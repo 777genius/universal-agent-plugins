@@ -96,11 +96,11 @@ npx universal-agent-plugins validate ./my-plugin
 npx universal-agent-plugins add ./my-plugin --target codex --dry-run
 ```
 
-这些例子假设 `./my-plugin` 已经是完整包。[构建指南](../build/)提供手动技能包示例和源码骨架工具的步骤。
+这些例子假设 `./my-plugin` 已经是完整包。[构建指南](../build/)提供手动技能包示例和 `agentplugins author` 骨架工具的步骤。
 
-**创作工具可用性：** 当前 npm 和原生安装器不包含 `agentplugins author`。
-当前源码实现了骨架、静态检查、显式 MCP 运行检查、开发周期、依赖 bootstrap 和 JSON 维护。
-这些命令需先[从源码构建](../build/#build-from-source)。旧版创作发布证据仍只对应其原始版本，不能说明当前下载可用功能。
+**创作工具可用性：** 自 0.1.114 起，稳定版 CLI 包含 `agentplugins author`，npm 包中也包含。
+它提供骨架、静态检查、显式 MCP 运行检查、开发周期、依赖 bootstrap 和 JSON 维护；参见[可用性](../build/#availability)。
+各包管理器渠道可能滞后，请用 `agentplugins version` 确认。
 
 静态验证不证明运行、OAuth 或激活。MCP 传输支持也因客户端而异；例如 Codex 不支持声明为 SSE 的 MCP。
 请在 README 中保留前提条件和待完成检查。
