@@ -197,6 +197,14 @@ const publishedClientSupportRows: ClientSupport[] = [
     setup: 'Automatic',
     nextStep: 'Start a new cn session or reload Continue in your editor.',
   },
+  {
+    id: 'amp',
+    name: 'Amp',
+    user: 'Skills, MCP',
+    project: 'MCP (prepared)',
+    setup: 'Automatic',
+    nextStep: 'Start a new Amp thread; approve project MCP servers with amp mcp approve.',
+  },
 ];
 
 assertClientCoverage(clientIds, publishedClientSupportRows, 'Agent support table');

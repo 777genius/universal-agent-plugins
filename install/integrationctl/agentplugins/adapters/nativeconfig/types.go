@@ -39,6 +39,9 @@ const (
 	// CodecContinue writes Continue mcpServers in config.yaml: a list of
 	// entries identified by their name member (config-yaml schema, cn 1.5.47).
 	CodecContinue Codec = "continue-mcpServers-yaml"
+	// CodecAmp writes the flat "amp.mcpServers" key of Amp settings.json or
+	// settings.jsonc (amp_settings.go).
+	CodecAmp Codec = "amp-mcpServers"
 )
 
 type Action string
@@ -251,7 +254,7 @@ func validateRequest(req Request) error {
 }
 
 func supportedCodec(codec Codec) bool {
-	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose || codec == CodecContinue
+	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose || codec == CodecContinue || codec == CodecAmp
 }
 
 // validateEntryName applies a dialect's key rule before any file access. Goose
@@ -288,6 +291,9 @@ func codecCollectionKey(codec Codec) string {
 	}
 	if codec == CodecOpenCode || codec == CodecOpenCodeV2 {
 		return "mcp"
+	}
+	if codec == CodecAmp {
+		return ampCollectionKey
 	}
 	return "mcpServers"
 }

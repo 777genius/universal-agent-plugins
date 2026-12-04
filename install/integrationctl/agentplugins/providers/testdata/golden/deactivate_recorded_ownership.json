@@ -1,4 +1,17 @@
 {
+  "amp": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": true,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
+    }
+  },
   "antigravity": {
     "Commands": [],
     "Error": "",

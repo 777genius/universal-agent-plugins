@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/amp"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/antigravity"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/chatgpt"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/claude"
@@ -77,6 +78,7 @@ func buildRegistry(project bool) *clients.Registry {
 		qwen.New(),
 		goose.New(),
 		continuedev.New(),
+		amp.New(),
 	)
 	if err != nil {
 		panic(fmt.Sprintf("build the default client registry: %v", err))

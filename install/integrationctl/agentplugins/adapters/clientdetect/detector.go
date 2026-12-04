@@ -276,6 +276,7 @@ func environmentSnapshot() map[string]string {
 		"QWEN_HOME", "ProgramData", "GEMINI_CLI_SYSTEM_SETTINGS_PATH", "QWEN_CODE_SYSTEM_SETTINGS_PATH",
 		"HERMES_HOME", "HERMES_DATA_DIR_SUFFIX", "COPILOT_HOME", "GOOSE_PATH_ROOT",
 		"CONTINUE_GLOBAL_DIR",
+		"AMP_SETTINGS_FILE",
 	} {
 		if value, ok := os.LookupEnv(name); ok {
 			values[name] = value

@@ -34,6 +34,7 @@ const (
 	ClientQwen        ClientID = "qwen"
 	ClientGoose       ClientID = "goose"
 	ClientContinue    ClientID = "continue"
+	ClientAmp         ClientID = "amp"
 
 	DetectionNotDetected DetectionStatus = "not_detected"
 	DetectionDetected    DetectionStatus = "detected"
@@ -246,6 +247,16 @@ var clientDefinitions = []ClientDefinition{
 		SupportsPreparedRecovery: true,
 		RefusesMCPEnvReferences:  true,
 	}),
+	// Amp reads User settings and Skills from ~/.config/amp and workspace MCP
+	// servers from .amp/settings.json. It ignores a stdio cwd, so stdio
+	// servers start through the managed launcher. Its Project Skills live in
+	// .agents/skills and .claude/skills, which other clients own here.
+	withProjectComponentSupport(withProjectScope(clientDefinition(ClientAmp, "Amp", "amp", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		BindsNativeProfileRoot:   true,
+		UsesManagedStdioLauncher: true,
+	}), LifecycleNativeConfig), SupportUnsupported, SupportNative),
 }
 
 func withActivation(definition ClientDefinition, activation ActivationMode) ClientDefinition {

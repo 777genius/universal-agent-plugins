@@ -20,9 +20,9 @@ func evaluate(doc map[string]any, rule clients.ManagedPolicyRule) (domain.Manage
 	if rule.When == clients.PolicyDocumentPresent {
 		return finding, true
 	}
-	value, ok := lookup(doc, rule.Setting)
+	value, ok := lookup(doc, rule.Setting, rule.FlatKey)
 	if (!ok || value == nil) && rule.Alias != "" {
-		value, ok = lookup(doc, rule.Alias)
+		value, ok = lookup(doc, rule.Alias, rule.FlatKey)
 		finding.Setting = rule.Alias
 	}
 	if !ok || value == nil {
@@ -111,8 +111,13 @@ func notEvaluated(finding domain.ManagedPolicyFinding, reason string) domain.Man
 	return finding
 }
 
-// lookup follows a dotted key path through nested objects or tables.
-func lookup(doc map[string]any, setting string) (any, bool) {
+// lookup follows a dotted key path through nested objects or tables, or
+// reads the one top-level key a flat setting names.
+func lookup(doc map[string]any, setting string, flat bool) (any, bool) {
+	if flat {
+		value, ok := doc[setting]
+		return value, ok
+	}
 	var current any = doc
 	for _, key := range strings.Split(setting, ".") {
 		object, ok := current.(map[string]any)

@@ -47,8 +47,6 @@ type UserConfigDirectoryText struct {
 	RemovedAction     string
 }
 
-const managedPackageDirectoryKind = "managed_package_directory"
-
 var (
 	_ clients.ProfileResolver         = (*UserConfigDirectory)(nil)
 	_ clients.ProfileBindingValidator = (*UserConfigDirectory)(nil)
@@ -101,7 +99,7 @@ func (dir *UserConfigDirectory) ValidateBindingProfile(root string, binding doma
 	for _, item := range binding.NativeObjects {
 		var expected string
 		switch item.Kind {
-		case managedPackageDirectoryKind:
+		case domain.ManagedPackageDirectoryKind:
 			continue
 		case dir.SkillKind:
 			if err := pathpolicy.ValidateLeafID(item.LogicalName); err != nil {
@@ -231,7 +229,7 @@ func (dir *UserConfigDirectory) ownedObjects(objects []domain.NativeObjectOwners
 	result := make([]domain.NativeObjectOwnership, 0, len(objects))
 	for _, object := range objects {
 		switch object.Kind {
-		case managedPackageDirectoryKind:
+		case domain.ManagedPackageDirectoryKind:
 		case dir.SkillKind, dir.MCPKind:
 			result = append(result, object)
 		default:

@@ -49,6 +49,7 @@ function discoveryEnvironment(source: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
     'QWEN_HOME',
     'GOOSE_PATH_ROOT',
     'CONTINUE_GLOBAL_DIR',
+    'AMP_SETTINGS_FILE',
     'AGENTPLUGINS_HOME',
     'LANG',
     'LC_ALL',
