@@ -946,7 +946,7 @@
       },
       "cursor": {
         "note": "Paquet Agent Plugin natif",
-        "status": "Préparé par CLI",
+        "status": "Pris en charge",
         "intro": "Installez Agent Plugins 1.0 dans les projets Cursor sans traduire chaque plugin à la main. La CLI planifie le paquet natif avant de modifier les fichiers.",
         "delivery": "La CLI prépare les composants de plugin, skills et MCP pris en charge par Cursor pour la portée choisie. La commande add utilise la portée utilisateur par défaut ; choisissez explicitement la portée projet pour add.",
         "activation": "Rechargez Cursor lorsque cela vous est demandé, puis vérifiez que le plugin est détecté."

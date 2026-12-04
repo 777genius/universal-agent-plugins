@@ -946,7 +946,7 @@
       },
       "cursor": {
         "note": "原生 Agent Plugin 软件包",
-        "status": "已由 CLI 准备",
+        "status": "支持",
         "intro": "将 Agent Plugins 1.0 安装到 Cursor 项目中，无需逐个手动转换插件。CLI 会在修改文件前规划原生软件包。",
         "delivery": "CLI 按所选范围准备 Cursor 支持的插件、 Skill 和 MCP 组件。add 默认使用用户范围；通过 add 安装到项目时需要显式选择项目范围。",
         "activation": "按提示重新加载 Cursor，然后确认插件已被发现。"

@@ -946,7 +946,7 @@
       },
       "cursor": {
         "note": "Paquete de complemento de agente nativo",
-        "status": "Preparado por CLI",
+        "status": "Compatible",
         "intro": "Instala Agent Plugins 1.0 en proyectos de Cursor sin traducir cada complemento a mano. La CLI planifica el paquete nativo antes de cambiar los archivos.",
         "delivery": "La CLI prepara los componentes de plugin, skills y MCP compatibles con Cursor en el ámbito elegido. El comando add usa el ámbito de usuario por defecto; el ámbito de proyecto debe elegirse explícitamente para add.",
         "activation": "Recarga Cursor cuando se solicite y comprueba que se detecte el plugin."
