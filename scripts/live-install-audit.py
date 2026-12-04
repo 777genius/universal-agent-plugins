@@ -2956,7 +2956,7 @@ def kimi_workspace_lock_capture(home, case_root, scope):
     relative = ".kimi-code/.projects-write-lock"
     path = home / relative
     metadata_key = "metadata:0:" + relative
-    content_key = home.name + "/" + relative
+    content_key = home.name + "/" + str(path.relative_to(home))
     # proper-lockfile's live companion must not survive native completion.
     if "metadata:0:" + relative + ".lock" in scope:
         raise ValueError("Kimi workspace coordinator remains locked")
@@ -2985,6 +2985,19 @@ def kimi_workspace_lock_capture(home, case_root, scope):
     return identity
 
 
+def kimi_native_scope_projection(scope, home):
+    """Project home hashes into the native-root snapshot's platform path keys."""
+    prefix = home.name + "/"
+    native = {}
+    for key, value in scope.items():
+        if not key.startswith(prefix):
+            continue
+        parts = Path(key[len(prefix):]).parts
+        if len(parts) > 1 and parts[0] in NATIVE_ROOTS["kimi"]:
+            native[parts[0] + "/" + str(Path(*parts[1:]))] = value
+    return native
+
+
 def kimi_repeat_log_capture(home, project, case_root, facts=None):
     """Private bounded bytes; only hashes leave the isolated audit case."""
     path = home / ".kimi-code/logs/kimi-code.log"
@@ -3009,7 +3022,7 @@ def kimi_repeat_log_capture(home, project, case_root, facts=None):
         if identity != tuple(getattr(final, key) for key in fields):
             return kimi_log_fact(facts, "log-identity-changed")
         scope = scoped_snapshot((home, project / ".kimi-code", project / ".uap/managed"))
-        log_key = home.name + "/.kimi-code/logs/kimi-code.log"
+        log_key = home.name + "/" + str(path.relative_to(home))
         body = body.encode("utf-8")
         if scope.get(log_key) != hashlib.sha256(body).hexdigest():
             return kimi_log_fact(facts, "log-hash-mismatch")
@@ -3020,9 +3033,7 @@ def kimi_repeat_log_capture(home, project, case_root, facts=None):
             return kimi_log_fact(facts, "log-parent-after-scope-changed")
         # Derive the native comparison from the same captured bytes. A separate
         # earlier/later snapshot must match before this can explain its delta.
-        prefix = home.name + "/"
-        native = {key[len(prefix):]: value for key, value in scope.items()
-                  if any(key.startswith(prefix + root + "/") for root in NATIVE_ROOTS["kimi"])}
+        native = kimi_native_scope_projection(scope, home)
         kimi_log_fact(facts, "captured")
         if isinstance(facts, dict):
             facts["log_bytes"] = len(body)

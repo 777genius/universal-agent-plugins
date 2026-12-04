@@ -7448,6 +7448,40 @@ module.exports = {
 class CrossPlatformPublishedProofRegressions(unittest.TestCase):
     """Keep raw published client proofs honest on ARM and Windows runners."""
 
+    def test_kimi_native_projection_preserves_platform_snapshot_keys(self):
+        audit = load_audit()
+        for path_type in (PurePosixPath, PureWindowsPath):
+            home = path_type("home")
+            relative = path_type(".kimi-code", "logs", "kimi-code.log")
+            nested = path_type(".kimi", "config", "settings.json")
+            scope = {
+                "home/" + str(relative): "log-hash",
+                "home/" + str(nested): "config-hash",
+                "home/" + str(path_type(".kimi-code-other", "settings.json")): "foreign",
+                ".kimi-code/logs/kimi-code.log": "project-hash",
+                "metadata:0:.kimi-code/logs/kimi-code.log": (1, 2, 3, 4),
+                "home/.kimi-code": "root-entry",
+            }
+            with patch.object(audit, "Path", path_type):
+                self.assertEqual(audit.kimi_native_scope_projection(scope, home), {
+                    ".kimi-code/" + str(path_type("logs", "kimi-code.log")): "log-hash",
+                    ".kimi/" + str(path_type("config", "settings.json")): "config-hash",
+                })
+
+    def test_kimi_native_projection_does_not_reinterpret_posix_backslash(self):
+        audit = load_audit()
+        scope = {r"home/.kimi-code\logs\kimi-code.log": "literal-filename",
+                 r"home/.kimi-code/logs\kimi-code.log": "literal-child"}
+        with patch.object(audit, "Path", PurePosixPath):
+            self.assertEqual(audit.kimi_native_scope_projection(scope, PurePosixPath("home")),
+                             {r".kimi-code/logs\kimi-code.log": "literal-child"})
+
+    def test_kimi_windows_log_proof_remains_unqualified(self):
+        audit = load_audit()
+        self.assertFalse(audit.kimi_log_evidence_eligible(
+            "kimi", "skill", "win32",
+            {"status": "reported", "value": "2.3.2", "exit_code": 0}))
+
     def test_windows_qoder_cache_and_log_paths_are_passive_but_settings_are_not(self):
         audit = load_audit()
         for relative in ("plugins/cache/local/atlassian/0.1.0/plugin.json",
