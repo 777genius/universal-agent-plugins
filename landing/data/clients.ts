@@ -14,7 +14,7 @@ export interface ClientLandingPage extends ClientTarget {
 /** Public presentation only: keep technical compatibility and previously installed profiles intact.
  * Public activation must pass the published-capability guard against the qualified CLI release.
  */
-// Qwen Code, Goose, Continue, Amp and OpenClaw stay hidden until a qualified CLI release carries their adapters.
+// Qwen Code, Goose, Continue, Amp, OpenClaw and Zed stay hidden until a qualified CLI release carries their adapters.
 export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>([
   'vscode',
   'qwen',
@@ -22,6 +22,7 @@ export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>([
   'continue',
   'amp',
   'openclaw',
+  'zed',
 ]);
 
 const allClientLandingPages: ClientLandingPage[] = [
@@ -341,6 +342,21 @@ const allClientLandingPages: ClientLandingPage[] = [
     activation:
       'Start a new OpenClaw session. Model, channel and Gateway setup stay in OpenClaw.',
     vendorDocsUrl: 'https://docs.openclaw.ai/',
+  },
+  {
+    id: 'zed',
+    slug: 'zed',
+    name: 'Zed',
+    icon: 'terminal.svg',
+    note: 'User MCP servers',
+    status: 'Supported',
+    intro:
+      'Install portable Agent Plugins 1.0 stdio or Streamable HTTP MCP servers for the Zed editor in user scope. Skills are not installed for Zed.',
+    delivery:
+      'UAP writes owned context_servers entries into Zed settings.json and keeps every other setting, comment and trailing comma.',
+    activation:
+      'Zed reloads settings.json while running; check Agent settings, MCP Servers for a green dot. Model provider setup stays in Zed.',
+    vendorDocsUrl: 'https://zed.dev/docs/ai/mcp',
   },
 ];
 

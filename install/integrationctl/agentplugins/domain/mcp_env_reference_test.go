@@ -43,7 +43,8 @@ func TestHasMCPEnvReference(t *testing.T) {
 // value must never be reached by omission. Evidence for the refusing clients
 // is on their definition rows (Goose passes ${NAME} through unexpanded, which
 // the real Goose 1.61.1 end-to-end run showed; Continue fills only
-// ${{ ... }} templates). The others expand ${NAME} themselves (Claude
+// ${{ ... }} templates; Zed 1.31 hands env values, args and headers to the
+// server as written, per its source). The others expand ${NAME} themselves (Claude
 // Code docs, Copilot CLI changelog 1.0.108, Gemini CLI settings.json, Kiro
 // docs, the pinned Hermes source note in clients/hermes/native.go, the Qwen Code
 // settings reference: string values in settings.json resolve environment
@@ -54,7 +55,7 @@ func TestHasMCPEnvReference(t *testing.T) {
 // string, observed through openclaw mcp list), except
 // Visual Studio Code, which is frozen and keeps its delivery as it was.
 func TestMCPEnvReferencePolicyIsDeclaredForEveryClient(t *testing.T) {
-	refusing := []ClientID{ClientCodex, ClientChatGPT, ClientCursor, ClientOpenCode, ClientCline, ClientWindsurf, ClientGrok, ClientKimi, ClientQoder, ClientAntigravity, ClientPi, ClientGoose, ClientContinue}
+	refusing := []ClientID{ClientCodex, ClientChatGPT, ClientCursor, ClientOpenCode, ClientCline, ClientWindsurf, ClientGrok, ClientKimi, ClientQoder, ClientAntigravity, ClientPi, ClientGoose, ClientContinue, ClientZed}
 	writingVerbatim := []ClientID{ClientClaude, ClientCopilot, ClientGemini, ClientKiro, ClientHermes, ClientQwen, ClientAmp, ClientOpenClaw, ClientVSCode}
 	for _, definition := range ClientDefinitions() {
 		refuses, verbatim := slices.Contains(refusing, definition.ID), slices.Contains(writingVerbatim, definition.ID)

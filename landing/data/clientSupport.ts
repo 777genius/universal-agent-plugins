@@ -23,6 +23,7 @@ export const clientSupportCapabilityKeys = {
   'Desktop local plugins; Web connected apps': 'desktopLocalPluginsWebConnectedApps',
   'Personal app setup': 'personalAppSetup',
   'Skills only': 'skillsOnly',
+  'MCP only': 'mcpOnly',
   'Skills, MCP (prepared)': 'skillsMcpPrepared',
   'Plugins, Skills, MCP (prepared)': 'pluginsSkillsMcpPrepared',
   'Not supported': 'notSupported',
@@ -212,6 +213,14 @@ const publishedClientSupportRows: ClientSupport[] = [
     project: 'Not supported',
     setup: 'Automatic',
     nextStep: 'Start a new OpenClaw session.',
+  },
+  {
+    id: 'zed',
+    name: 'Zed',
+    user: 'MCP only',
+    project: 'Not supported',
+    setup: 'Automatic',
+    nextStep: 'Zed reloads settings.json while running; check Agent settings, MCP Servers.',
   },
 ];
 

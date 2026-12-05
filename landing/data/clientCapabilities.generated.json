@@ -490,5 +490,20 @@
     "extension_support": "unsupported",
     "saved_dependency": true,
     "excluded_reason": ""
+  },
+  {
+    "id": "zed",
+    "display_name": "Zed",
+    "package_mode": "native",
+    "skill_support": "unsupported",
+    "mcp_transports": {
+      "sse": "unsupported",
+      "stdio": "native",
+      "streamable-http": "native"
+    },
+    "app_support": "unsupported",
+    "extension_support": "unsupported",
+    "saved_dependency": true,
+    "excluded_reason": ""
   }
 ]

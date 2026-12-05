@@ -18,29 +18,11 @@ func projectServer(codec Codec, server Server, placeholders Placeholders) (map[s
 	if server.OpenCodeV2 != nil {
 		return nil, fmt.Errorf("%s does not accept OpenCode V2 options", codec)
 	}
-	if codec == CodecKimi {
-		return projectKimiServer(server, placeholders)
-	}
-	if codec == CodecDevin {
-		return projectDevinServer(server, placeholders)
-	}
-	if codec == CodecCopilot {
-		return projectCopilotServer(server, placeholders)
+	if project, ok := dialectServerProjectors[codec]; ok {
+		return project(server, placeholders)
 	}
 	if codec == CodecVSCode {
 		return projectVSCodeServer(server, placeholders)
-	}
-	if codec == CodecGoose {
-		return projectGooseServer(server, placeholders)
-	}
-	if codec == CodecContinue {
-		return projectContinueServer(server, placeholders)
-	}
-	if codec == CodecAmp {
-		return projectAmpServer(server, placeholders)
-	}
-	if codec == CodecOpenClaw {
-		return projectOpenClawServer(server, placeholders)
 	}
 	return projectBaseServer(codec, server, placeholders)
 }

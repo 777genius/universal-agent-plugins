@@ -687,5 +687,27 @@
       }
     ],
     "Version": ""
+  },
+  {
+    "ClientID": "zed",
+    "ConfigRoot": "\u003chome\u003e/.config/zed",
+    "DetectionError": null,
+    "DisplayName": "Zed",
+    "ExecutablePath": "",
+    "ManagedPolicy": null,
+    "NativeConfigRoot": "",
+    "NotDetectedHint": "",
+    "OpenCodeHost": null,
+    "ProfileAuthority": null,
+    "ProfileNamespace": "",
+    "Status": "not_detected",
+    "Surfaces": [
+      {
+        "Detected": false,
+        "Evidence": "",
+        "ID": "zed_config"
+      }
+    ],
+    "Version": ""
   }
 ]
