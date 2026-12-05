@@ -273,7 +273,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     intro:
       'Install portable Skills and MCP servers for Qwen Code in its user home or a selected project.',
     delivery:
-      'The CLI writes owned Skill directories and exact MCP entries to settings.json in ~/.qwen (or $QWEN_HOME) or the project .qwen folder, preserving unrelated settings and comments.',
+      'The CLI writes owned Skill directories and exact MCP entries to settings.json in ~/.qwen (or $QWEN_HOME) or the project .qwen folder, preserving unrelated settings and comments. Native observations cover macOS arm64 only; Linux, Windows and editor runtime remain unverified.',
     activation:
       'Restart Qwen Code or run /mcp. Project MCP servers stay pending until you approve them with qwen mcp approve; workspace settings need a trusted folder when folder trust is enabled.',
     vendorDocsUrl: 'https://github.com/QwenLM/qwen-code',
@@ -288,7 +288,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     intro:
       'Install portable Agent Plugins 1.0 Skills and stdio or Streamable HTTP MCP servers for Goose in user scope.',
     delivery:
-      'UAP writes owned extensions into Goose config.yaml without touching other settings, and Skills into the Goose config directory.',
+      'UAP writes owned extensions into Goose config.yaml without touching other settings, and Skills into the Goose config directory. Native observations cover macOS arm64 only; Linux, Windows and editor runtime remain unverified.',
     activation:
       'Start a new Goose session; extensions and Skills load when a session starts. Provider setup and authentication stay in Goose.',
     vendorDocsUrl: 'https://goose-docs.ai/',
@@ -303,7 +303,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     intro:
       'Install portable Agent Plugins 1.0 Skills and stdio, Streamable HTTP or SSE MCP servers for Continue in user scope. Native observations cover the cn CLI on macOS arm64; editor extensions are not qualified by those observations.',
     delivery:
-      'UAP adds owned entries to the mcpServers list of ~/.continue/config.yaml (or $CONTINUE_GLOBAL_DIR) without touching other settings, and Skills to its skills folder. Continue must have created config.yaml first.',
+      'UAP adds owned entries to the mcpServers list of ~/.continue/config.yaml (or $CONTINUE_GLOBAL_DIR) without touching other settings, and Skills to its skills folder. Continue must have created config.yaml first. Native observations cover macOS arm64 only; Linux, Windows and editor runtime remain unverified.',
     activation:
       'Start a new cn session after Continue has created config.yaml; configure the model and provider in Continue.',
     vendorDocsUrl: 'https://docs.continue.dev/',
@@ -318,7 +318,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     intro:
       'Install portable Skills and MCP servers for the Amp CLI in your user settings, or MCP servers in a selected project.',
     delivery:
-      'The CLI writes owned Skill directories to ~/.config/amp/skills and exact amp.mcpServers entries to settings.json in ~/.config/amp or the project .amp folder, preserving unrelated settings and comments. Stdio servers start through the agentplugins launcher.',
+      'The CLI writes owned Skill directories to ~/.config/amp/skills and exact amp.mcpServers entries to settings.json in ~/.config/amp or the project .amp folder, preserving unrelated settings and comments. Stdio servers start through the agentplugins launcher. Native observations cover macOS arm64 only; Linux, Windows and editor runtime remain unverified.',
     activation:
       'Start a new Amp thread. Project MCP servers wait for your approval: run amp mcp approve SERVER_NAME in the project or accept them when Amp asks.',
     vendorDocsUrl: 'https://ampcode.com/docs/cli',
