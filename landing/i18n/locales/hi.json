@@ -370,6 +370,7 @@
         "desktopLocalPluginsWebConnectedApps": "डेस्कटॉप के स्थानीय प्लगइन; वेब पर जुड़े ऐप",
         "personalAppSetup": "निजी ऐप सेटअप",
         "skillsOnly": "केवल स्किल",
+        "mcpOnly": "केवल MCP",
         "skillsMcpPrepared": "स्किल, MCP (तैयार)",
         "pluginsSkillsMcpPrepared": "प्लगइन, स्किल, MCP (तैयार)",
         "notSupported": "समर्थित नहीं",

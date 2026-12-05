@@ -66,6 +66,30 @@ Changes after `v1.2.4` land here.
   withholds that server, and `amp.mcpPermissions` is reported as not
   evaluated. The landing keeps Amp hidden until a qualified CLI release
   carries the adapter.
+- A Zed client (`--target zed`) installs MCP servers into the Zed editor's
+  User `settings.json` (`~/.config/zed` on macOS, `$XDG_CONFIG_HOME/zed` on
+  Linux, `%APPDATA%\Zed` on Windows) as owned `context_servers` entries.
+  Flatpak Zed, which reads `FLATPAK_XDG_CONFIG_HOME` first, is not handled.
+  Every other setting, comment and trailing comma is kept. Removal takes out
+  only the installed entries and a `context_servers` object the install
+  created, so the file returns to its bytes before the install, Zed's own
+  initial file with its trailing commas included. Some layouts come back
+  reformatted: an object that is empty or closes on the line of its last
+  member gets its closing brace on its own line. So a root `{}` returns as `{`
+  and `}` on two lines, `{"a":1}` as `{"a":1` and `}` on two lines, and an
+  existing empty `"context_servers": {}` as `{` and `}` on two lines. A
+  `settings.json` the install created stays, as an empty object. stdio
+  servers start through the managed launcher, because Zed has no working
+  directory field. Zed 1.31 runs the command through the user's shell and
+  quotes the command and each argument for that shell without expanding
+  variables. The launcher path and its package, data and cwd arguments rely
+  on that quoting, which a real run with a state path containing a space
+  passed. The child command and arguments travel base64-encoded, so they do
+  not depend on any shell's quoting rules. Streamable HTTP servers are
+  written as `url` and `headers`. SSE servers, Skills and servers that use
+  `${NAME}` are withheld: Zed has no SSE transport, reads Skills only from the
+  shared `~/.agents/skills`, and does not expand variables. User scope only.
+  Zed stays hidden on the public site until a qualified release carries it.
 - Client detection now reads, without changing them, the machine-wide
   administrator policy files that Claude Code, Codex, Gemini CLI, Qwen Code,
   GitHub Copilot CLI, OpenCode, Kiro and Grok Build document. A new

@@ -109,6 +109,9 @@ func objectCollection(parent *hujson.Object, key string, create bool) (*hujson.O
 }
 
 func codecCollection(doc *document, codec Codec, create bool) (*hujson.Object, error) {
+	if codec == CodecZed {
+		return zedCollection(doc.root, create)
+	}
 	entries, err := collection(doc, codecCollectionKey(codec), create)
 	if err != nil || entries == nil || !nestedServers(codec) {
 		return entries, err
@@ -160,13 +163,17 @@ func removeEntry(obj *hujson.Object, name string) bool {
 	return true
 }
 
-// pruneCreatedCollections removes the OpenCode or OpenClaw MCP collection that
-// objectCollection created once a removal leaves it empty. For a document the
-// writer did not otherwise reformat, removing the last owned server then
+// pruneCreatedCollections removes the OpenCode, OpenClaw or Zed MCP collection
+// that objectCollection created once a removal leaves it empty. For a document
+// the writer did not otherwise reformat, removing the last owned server then
 // returns it to its shape before the first add.
 func pruneCreatedCollections(doc *document, requests []Request) {
 	codec := requests[0].Codec
 	removes := slices.ContainsFunc(requests, func(req Request) bool { return req.Action == ActionRemove })
+	if removes && codec == CodecZed {
+		pruneZedCollection(doc.root)
+		return
+	}
 	if !removes || (codec != CodecOpenCode && !nestedServers(codec)) {
 		return
 	}

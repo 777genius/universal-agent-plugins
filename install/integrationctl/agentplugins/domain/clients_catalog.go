@@ -36,6 +36,7 @@ const (
 	ClientContinue    ClientID = "continue"
 	ClientAmp         ClientID = "amp"
 	ClientOpenClaw    ClientID = "openclaw"
+	ClientZed         ClientID = "zed"
 
 	DetectionNotDetected DetectionStatus = "not_detected"
 	DetectionDetected    DetectionStatus = "detected"
@@ -269,6 +270,22 @@ var clientDefinitions = []ClientDefinition{
 		BindsNativeProfileRoot:   true,
 		TracksNativeEffects:      true,
 		SupportsPreparedRecovery: true,
+	}),
+	// Zed 1.31 reads User context_servers from its settings.json and reloads
+	// the file while running; it speaks stdio and Streamable HTTP, not SSE.
+	// Its stdio entry has no working directory, so the managed launcher sets
+	// it. Its Skills live only in the shared ~/.agents/skills, which other
+	// clients read too, so Zed takes no Skills until that folder has a
+	// shared-ownership design (docs/COMPETITIVE_GAP_REGISTER.md).
+	clientDefinition(ClientZed, "Zed", "zed", "managed", "native", false, PackageNative, SupportUnsupported, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		UsesManagedStdioLauncher: true,
+		BindsNativeProfileRoot:   true,
+		TracksNativeEffects:      true,
+		SupportsPreparedRecovery: true,
+		// Zed passes command, args, env values, url and headers on as written.
+		RefusesMCPEnvReferences: true,
 	}),
 }
 

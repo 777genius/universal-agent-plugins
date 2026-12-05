@@ -581,5 +581,26 @@
       ],
       "Verification": "package_validated"
     }
+  },
+  "zed": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "prepared",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "committed",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "Zed reloads settings.json while running and starts the installed MCP servers; check Agent settings, MCP Servers: a green dot means the server is active"
+      ],
+      "Verification": "installation_verified"
+    }
   }
 }

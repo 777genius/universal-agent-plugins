@@ -370,6 +370,7 @@
         "desktopLocalPluginsWebConnectedApps": "Локальні плагіни Desktop; підключені вебзастосунки",
         "personalAppSetup": "Налаштування особистого застосунку",
         "skillsOnly": "Лише навички",
+        "mcpOnly": "Лише MCP",
         "skillsMcpPrepared": "Навички, MCP (підготовлено)",
         "pluginsSkillsMcpPrepared": "Плагіни, навички, MCP (підготовлено)",
         "notSupported": "Не підтримується",

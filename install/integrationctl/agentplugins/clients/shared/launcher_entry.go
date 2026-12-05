@@ -14,8 +14,23 @@ import (
 // field or ignore it. The launcher enters the authored cwd (package or data
 // root) itself, so the entry loses its cwd. A package-relative command keeps
 // its authored spelling, because the launcher resolves it against the package
-// root; the projected arguments become plain launcher arguments.
+// root; the projected arguments become plain launcher arguments. Amp and Kiro
+// use this plain form.
 func BindManagedLauncher(entry, authored map[string]any, packageRoot, dataRoot string) error {
+	return bindManagedLauncher(entry, authored, packageRoot, dataRoot, managedstdio.Arguments)
+}
+
+// BindEncodedManagedLauncher is BindManagedLauncher with the child command and
+// arguments base64-encoded, for clients that may rewrite or reinterpret MCP
+// arguments. Cursor and Zed use it. The launcher path and its package, data
+// and cwd arguments stay plain absolute paths.
+func BindEncodedManagedLauncher(entry, authored map[string]any, packageRoot, dataRoot string) error {
+	return bindManagedLauncher(entry, authored, packageRoot, dataRoot, managedstdio.EncodedArguments)
+}
+
+type launcherArguments func(plugin, data, cwd string, anchor pathcontract.Anchor, command string, args []string) []string
+
+func bindManagedLauncher(entry, authored map[string]any, packageRoot, dataRoot string, arguments launcherArguments) error {
 	if !filepath.IsAbs(packageRoot) || !filepath.IsAbs(dataRoot) {
 		return fmt.Errorf("stdio requires absolute package/data roots")
 	}
@@ -37,7 +52,7 @@ func BindManagedLauncher(entry, authored map[string]any, packageRoot, dataRoot s
 		command = "./" + strings.TrimPrefix(command, "${package.root}/")
 	}
 	entry["command"] = filepath.Join(packageRoot, filepath.FromSlash(managedstdio.RelativeDirectory), managedstdio.ExecutableName)
-	entry["args"] = managedstdio.Arguments(packageRoot, dataRoot, absoluteCWD, cwd.Anchor, command, args)
+	entry["args"] = arguments(packageRoot, dataRoot, absoluteCWD, cwd.Anchor, command, args)
 	delete(entry, "cwd")
 	return nil
 }

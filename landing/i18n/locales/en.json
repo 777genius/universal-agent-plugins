@@ -387,6 +387,7 @@
         "desktopLocalPluginsWebConnectedApps": "Desktop local plugins; Web connected apps",
         "personalAppSetup": "Personal app setup",
         "skillsOnly": "Skills only",
+        "mcpOnly": "MCP only",
         "skillsMcpPrepared": "Skills, MCP (prepared)",
         "pluginsSkillsMcpPrepared": "Plugins, Skills, MCP (prepared)",
         "notSupported": "Not supported",
