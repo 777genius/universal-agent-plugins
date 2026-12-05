@@ -1,6 +1,7 @@
 package nativeconfig
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -78,19 +79,74 @@ func TestOpenClawConfigRefusesWhatItCannotEditSafely(t *testing.T) {
 			t.Fatalf("%s: refused add changed the config", name)
 		}
 	}
-	if _, err := DesiredReceipt("/cfg/openclaw.json", CodecOpenClaw, "ws", Server{Type: "remote", URL: "wss://example.test", RemoteTransport: "websocket"}, Placeholders{}); err == nil {
-		t.Fatal("a transport OpenClaw does not read was accepted")
+	config := filepath.Join(t.TempDir(), "openclaw.json")
+	if _, err := DesiredReceipt(config, CodecOpenClaw, "ws", Server{Type: "remote", URL: "wss://example.test", RemoteTransport: "websocket"}, Placeholders{}); err == nil || !strings.Contains(err.Error(), "transport") {
+		t.Fatalf("a transport OpenClaw does not read was accepted: %v", err)
+	}
+}
+
+// OpenClaw 2026.12.2 rejects the whole openclaw.json for a server named
+// __proto__ or a url that is not http(s) once unset ${NAME} references stay
+// as text; such entries are refused before anything is written. The accepted
+// cases are ones the real CLI validates with the variables unset.
+func TestOpenClawRefusesEntriesOpenClawWouldReject(t *testing.T) {
+	remote := func(url string) Server { return Server{Type: "remote", URL: url, RemoteTransport: "sse"} }
+	for url, accepted := range map[string]bool{
+		"https://example.test/mcp":                    true,
+		"http://${MCP_HOST}/mcp":                      true,
+		"https://${MCP_USER}@example.test/mcp":        true,
+		"https://example.test/${MCP_PATH}/mcp?k=${K}": true,
+		"http://127.0.0.1:${MCP_PORT:-8080}/mcp":      true,
+		"http://127.0.0.1:${MCP_PORT}/mcp":            false,
+		"http://127.0.0.1:$${MCP_PORT:-8080}/mcp":     false,
+		"http://127.0.0.1:${mcp_port}/mcp":            false,
+		"${MCP_URL}":                                  false,
+		"${MCP_SCHEME}://example.test/mcp":            false,
+		"ftp://example.test/mcp":                      false,
+		"http:///mcp":                                 false,
+		"http://[${MCP_V6}]/mcp":                      false,
+		"http://127.0.0.1:65536/mcp":                  false,
+		"https://exa<mple.test/mcp":                   false,
+	} {
+		_, err := DesiredReceipt(filepath.Join(t.TempDir(), "openclaw.json"), CodecOpenClaw, "docs", remote(url), Placeholders{})
+		if (err == nil) != accepted {
+			t.Fatalf("%s: accepted=%v: %v", url, err == nil, err)
+		}
+	}
+	for name, accepted := range map[string]bool{"__proto__": false, "constructor": true, "prototype": true} {
+		path := filepath.Join(t.TempDir(), "openclaw.json")
+		original := "{\n  // mine\n}\n"
+		writeOpenClawConfig(t, path, original)
+		_, err := New().Apply(Request{Paths: Paths{JSON: path}, Codec: CodecOpenClaw, Action: ActionAdd, Name: name, Server: Server{Type: "stdio", Command: "node"}})
+		if (err == nil) != accepted || !accepted && readOpenClawConfig(t, path) != original {
+			t.Fatalf("%s: accepted=%v: %v", name, err == nil, err)
+		}
+	}
+	path := filepath.Join(t.TempDir(), "openclaw.json")
+	original := "{\n  // mine\n}\n"
+	writeOpenClawConfig(t, path, original)
+	if _, err := New().Apply(Request{Paths: Paths{JSON: path}, Codec: CodecOpenClaw, Action: ActionAdd, Name: "docs", Server: remote("http://127.0.0.1:${MCP_PORT}/mcp")}); err == nil || readOpenClawConfig(t, path) != original {
+		t.Fatalf("a refused url changed the config: %v", err)
 	}
 }
 
 // What removal gives back when the file did not already hold mcp.servers
-// with entries. An absent original means openclaw.json did not exist.
+// with entries in OpenClaw's own layout. An absent original means
+// openclaw.json did not exist; rewrite stands for OpenClaw re-serializing the
+// file between the install and the removal.
 func TestOpenClawRemovalLeavesTheseBytes(t *testing.T) {
-	for name, tc := range map[string]struct{ original, want string }{
-		"mcp without servers":  {"{\n  \"mcp\": {\n    \"sessionIdleTtlMs\": 1000\n  }\n}\n", "{\n  \"mcp\": {\n    \"sessionIdleTtlMs\": 1000\n  }\n}\n"},
-		"root trailing comma":  {"{\n  // mine\n  \"gateway\": {},\n}\n", "{\n  // mine\n  \"gateway\": {}\n}\n"},
-		"empty servers object": {"{\n  \"mcp\": {\n    \"servers\": {}\n  }\n}\n", "{\n  \"mcp\": {\n    \"servers\": {\n}\n  }\n}\n"},
-		"missing file":         {"", "{\n}\n"},
+	for name, tc := range map[string]struct {
+		original, want string
+		rewrite        bool
+	}{
+		"mcp without servers":     {original: "{\n  \"mcp\": {\n    \"sessionIdleTtlMs\": 1000\n  }\n}\n", want: "{\n  \"mcp\": {\n    \"sessionIdleTtlMs\": 1000\n  }\n}\n"},
+		"byte order mark":         {original: "\xef\xbb\xbf{\n  \"gateway\": {}\n}\n", want: "\xef\xbb\xbf{\n  \"gateway\": {}\n}\n"},
+		"root trailing comma":     {original: "{\n  // mine\n  \"gateway\": {},\n}\n", want: "{\n  // mine\n  \"gateway\": {}\n}\n"},
+		"mcp trailing comma":      {original: "{\n  \"mcp\": {\n    \"sessionIdleTtlMs\": 1000,\n  },\n}\n", want: "{\n  \"mcp\": {\n    \"sessionIdleTtlMs\": 1000\n  },\n}\n"},
+		"servers trailing comma":  {original: "{\n  \"mcp\": {\n    \"servers\": {\n      \"own\": {\"command\": \"keep\"},\n    },\n  },\n}\n", want: "{\n  \"mcp\": {\n    \"servers\": {\n      \"own\": {\"command\": \"keep\"}\n    },\n  },\n}\n"},
+		"empty servers object":    {original: "{\n  \"mcp\": {\n    \"servers\": {}\n  }\n}\n", want: "{\n  \"mcp\": {\n    \"servers\": {\n}\n  }\n}\n"},
+		"missing file":            {want: "{\n}\n"},
+		"rewritten after install": {original: "{\n  \"gateway\": {}\n}\n", want: "{\n  \"gateway\": {},\n  \"mcp\": {\n    \"servers\": {\n    }\n  }\n}\n", rewrite: true},
 	} {
 		path := filepath.Join(t.TempDir(), "openclaw.json")
 		if tc.original != "" {
@@ -101,6 +157,9 @@ func TestOpenClawRemovalLeavesTheseBytes(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: add: %v", name, err)
 		}
+		if tc.rewrite {
+			rewriteLikeOpenClaw(t, path)
+		}
 		if _, err := kernel.Apply(Request{Paths: Paths{JSON: path}, Codec: CodecOpenClaw, Action: ActionRemove, Name: "docs", Owned: &receipt}); err != nil {
 			t.Fatalf("%s: remove: %v", name, err)
 		}
@@ -108,6 +167,21 @@ func TestOpenClawRemovalLeavesTheseBytes(t *testing.T) {
 			t.Fatalf("%s: removal left %q, want %q", name, got, tc.want)
 		}
 	}
+}
+
+// rewriteLikeOpenClaw re-serializes the config as two-space JSON, the way
+// OpenClaw writes openclaw.json itself.
+func rewriteLikeOpenClaw(t *testing.T, path string) {
+	t.Helper()
+	var value map[string]any
+	if err := json.Unmarshal([]byte(readOpenClawConfig(t, path)), &value); err != nil {
+		t.Fatal(err)
+	}
+	body, err := json.MarshalIndent(value, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeOpenClawConfig(t, path, string(body)+"\n")
 }
 
 func writeOpenClawConfig(t *testing.T, path, body string) {

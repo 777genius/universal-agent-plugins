@@ -278,6 +278,9 @@ func validateEntryName(codec Codec, name string) error {
 	if codec == CodecContinue {
 		return rejectContinueTemplate(name)
 	}
+	if codec == CodecOpenClaw {
+		return rejectOpenClawName(name)
+	}
 	if codec != CodecGoose {
 		return nil
 	}

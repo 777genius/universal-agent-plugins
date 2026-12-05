@@ -85,6 +85,9 @@ type ClientTraits struct {
 	// TestMCPEnvReferencePolicyIsDeclaredForEveryClient, so a new one cannot
 	// get the zero value by omission. Backend siblings must agree.
 	RefusesMCPEnvReferences bool
+	// RefusesMCPEnvDefaultReferences withholds default-form references while
+	// preserving plain references a client expands itself.
+	RefusesMCPEnvDefaultReferences bool
 }
 
 // ClientTraitsFor returns the declared traits for a known client. Unknown ids

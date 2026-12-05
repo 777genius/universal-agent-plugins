@@ -160,17 +160,11 @@ func scanFile(path string) ([]domain.HiddenUnicodeHit, error) {
 		if isKnownBinary(path, prefix) {
 			return nil, nil
 		}
-		// A binary may begin with the same two bytes as a UTF-16 BOM, so an
-		// unfamiliar file that does is judged by what it decodes to.
+		// A BOM is an explicit encoding declaration. Scan ambiguous UTF-16
+		// files regardless of language; only recognized binaries may opt out.
 		text, err := looksLikeText(file)
 		if err != nil {
 			return nil, err
-		}
-		if !text && utf16 {
-			text, err = looksLikeUTF16Text(file)
-			if err != nil {
-				return nil, err
-			}
 		}
 		if !text {
 			return nil, nil
@@ -201,10 +195,18 @@ func scanFile(path string) ([]domain.HiddenUnicodeHit, error) {
 // the rest, stays far below it and is scanned.
 const maxInvalidPercent = 10
 
-// looksLikeText reports whether file is dominantly valid UTF-8.
+// looksLikeText accepts an explicit UTF-16 declaration or dominantly valid UTF-8.
 func looksLikeText(file *os.File) (bool, error) {
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
 		return false, err
+	}
+	var prefix [2]byte
+	n, err := file.ReadAt(prefix[:], 0)
+	if err != nil && !errors.Is(err, io.EOF) {
+		return false, err
+	}
+	if hasUTF16BOM(prefix[:n]) {
+		return true, nil
 	}
 	reader := bufio.NewReaderSize(file, 64<<10)
 	var total, invalid int64
@@ -219,32 +221,6 @@ func looksLikeText(file *os.File) (bool, error) {
 		total += int64(size)
 		if r == utf8.RuneError && size == 1 {
 			invalid++
-		}
-	}
-}
-
-// minASCIIPercent is the share of ASCII among the decoded code points of a UTF-16
-// file below which it is treated as binary. Random 16-bit data is about 0.4%
-// ASCII; UTF-16 source, markup and prose are far above this.
-const minASCIIPercent = 30
-
-func looksLikeUTF16Text(file *os.File) (bool, error) {
-	if _, err := file.Seek(0, io.SeekStart); err != nil {
-		return false, err
-	}
-	reader := bufio.NewReaderSize(transform.NewReader(bufio.NewReaderSize(file, 64<<10), unicode.BOMOverride(unicode.UTF8.NewDecoder())), 64<<10)
-	var total, ascii int64
-	for {
-		r, _, err := reader.ReadRune()
-		if errors.Is(err, io.EOF) {
-			return total > 0 && ascii*100 >= total*minASCIIPercent, nil
-		}
-		if err != nil {
-			return false, err
-		}
-		total++
-		if r < utf8.RuneSelf {
-			ascii++
 		}
 	}
 }
