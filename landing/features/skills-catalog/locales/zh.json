@@ -130,7 +130,10 @@
         "installGuide": "阅读安装指南",
         "learnMore": "了解独立 Skills",
         "exampleCaption": "示例命令：请将 owner/repository 替换为真实来源"
-      }
+      },
+      "selectInCli": "在 CLI 中选择技能",
+      "sourceNotFound": "此来源中未找到可安装的技能。请检查发布者的来源。",
+      "unverifiedSelection": "目录名称 {name} 尚未核实。请查看 CLI 中的选项；其中可能没有此技能。选择其他技能不会安装此技能。"
     },
     "directoryPage": {
       "pluginDirectory": "插件目录",

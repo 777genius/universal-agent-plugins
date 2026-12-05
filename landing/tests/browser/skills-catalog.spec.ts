@@ -26,6 +26,11 @@ test('Skills search reveals install choices, copies the exact command and surviv
   const requests: string[] = [];
   await page.route('https://api.universal-agent-plugins.com/v1/skills**', async (route) => {
     const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/document')) {
+      await route.fulfill({ json: { status: 'resolved', source: 'anthropics/skills',
+        markdown: '---\nname: frontend-design\ndescription: Design\n---\n# Design' } });
+      return;
+    }
     requests.push(url.search);
     await route.fulfill({
       json: {
@@ -71,7 +76,7 @@ test('Skills search reveals install choices, copies the exact command and surviv
     'href',
     'https://github.com/anthropics/skills',
   );
-  await card.getByRole('button', { name: 'Install frontend-design', exact: true }).click();
+  await card.getByRole('button', { name: /^(?:Install |Choose Skill in CLI: )frontend-design$/, exact: true }).click();
   await expect(page.getByRole('dialog').getByRole('group', { name: 'Choose agents', exact: true })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: /ChatGPT|VS Code/ })).toHaveCount(0);
   await page.getByRole('checkbox', { name: /Codex/ }).click();
@@ -96,7 +101,7 @@ test('Skills search reveals install choices, copies the exact command and surviv
     'frontend',
   );
   await expect(page.locator('.install-dialog')).toHaveCount(0);
-  await card.getByRole('button', { name: 'Install frontend-design', exact: true }).click();
+  await card.getByRole('button', { name: /^(?:Install |Choose Skill in CLI: )frontend-design$/, exact: true }).click();
   await expect(page.getByRole('dialog').locator('.install-dialog__footer pre')).toContainText('--target codex');
   await page.keyboard.press('Escape');
   await page.goto('./?tab=skills&skillScan=all');
@@ -121,7 +126,7 @@ test('Skills catalog and detail reuse the plugin scope choice and copy the proje
   await page.goto('plugins/?tab=skills&skillScan=all');
   await hydrated(page);
   const card = page.locator('.skills-catalog .skill-card').first();
-  await card.getByRole('button', { name: 'Install frontend-design' }).click();
+  await card.getByRole('button', { name: /^(?:Install |Choose Skill in CLI: )frontend-design$/ }).click();
   const scope = page.getByRole('dialog').locator('.install-scope');
   await expect(scope.getByRole('button', { name: 'This computer' })).toHaveAttribute('aria-pressed', 'true');
   await scope.getByRole('button', { name: 'This project' }).click();
@@ -219,7 +224,7 @@ test('unresolvable external Skills remain visible without install authority or s
   expect(reports).toEqual([]);
 });
 
-test('legacy API website publisher offers safe Install while malformed sources remain unavailable', async ({ page }) => {
+test('unavailable legacy publisher never offers an unverified HTTPS picker or install command', async ({ page }) => {
   const legacyUrl = 'https://www.skills.sh/site/uizze.com/ui-radar';
   const legacy = {
     ...skill(),
@@ -275,18 +280,14 @@ test('legacy API website publisher offers safe Install while malformed sources r
   await expect(recovered.locator('.plugin-card__source-label a')).toHaveAttribute(
     'href', 'https://uizze.com',
   );
-  await recovered.getByRole('button', { name: 'Install ui-radar' }).click();
-  await expect(page.getByRole('dialog').locator('.command-snippet code')).toHaveText(
-    'npx -y universal-agent-plugins@latest skills add https://uizze.com --skill ui-radar',
-  );
-  await expect(page.getByRole('dialog').locator('.command-snippet code')).not.toContainText('skills.sh');
+  await recovered.getByRole('button', { name: 'Installation: ui-radar' }).click();
+  await expect(page.getByRole('dialog').locator('.command-snippet code')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toContainText('The exact install selector could not be validated');
   await page.keyboard.press('Escape');
   await recovered.getByRole('link', { name: 'ui-radar', exact: true }).click();
-  await expect(page).toHaveURL(/\/skills\/\?id=skills-sh/);
   await expect(page.getByRole('heading', { level: 1, name: 'ui-radar' })).toBeVisible();
-  await expect(page.locator('.skills-detail__install-body .command-snippet--add')).toContainText(
-    'https://uizze.com --skill ui-radar',
-  );
+  await expect(page.locator('.skills-detail__install-body .command-snippet--add')).toHaveCount(0);
+
 });
 
 test('known non-installable Feishu sources stay visible with Install disabled', async ({ page }) => {
@@ -352,12 +353,12 @@ test('unverified GitHub Skill names open the installer picker without guessing a
   await page.goto('plugins/?tab=skills&skillScan=all');
   await hydrated(page);
   const card = page.locator('.skills-catalog .skill-card').first();
-  await card.getByRole('button', { name: 'Install Unverified listing', exact: true }).click();
+  await card.getByRole('button', { name: 'Choose Skill in CLI: Unverified listing', exact: true }).click();
   await expect(page.getByRole('dialog').locator('.command-snippet code')).toHaveText(
     'npx -y universal-agent-plugins@latest skills add https://github.com/anthropics/skills',
   );
   await expect(page.getByRole('dialog')).toContainText(
-    'Select the exact Skill in the installer; this catalog name is not verified.',
+    'The catalog name Unverified listing is unverified. Inspect the CLI choices; it may not offer this Skill. Choosing another Skill does not install this one.',
   );
   await expect(page.getByRole('dialog').locator('.command-snippet')).not.toContainText('BAD$(echo injected)');
 });
@@ -414,7 +415,7 @@ test('Website publisher Skills install with UAP and open their own detail page',
     'href',
     'https://uizze.com',
   );
-  await card.getByRole('button', { name: 'Install ui-radar' }).click();
+  await card.getByRole('button', { name: 'Installation: ui-radar' }).click();
   await expect(page.getByRole('dialog').locator('.command-snippet code')).toContainText(
     'npx -y universal-agent-plugins@latest skills add https://uizze.com --skill ui-radar',
   );
@@ -544,7 +545,7 @@ test('catalog preserves upstream ordering even for non-installable Skills', asyn
     await page.getByRole('button', { name: /Show more Skills/ }).last().click();
     await expect(cards).toHaveCount(count);
   }
-  await expect(cards.nth(175).getByRole('button', { name: /Install/ })).toHaveCount(1);
+  await expect(cards.nth(175).getByRole('button', { name: /Choose Skill in CLI/ })).toHaveCount(1);
   expect(requested).toEqual([0]);
   await page.getByRole('button', { name: /Show more Skills/ }).last().click();
   await expect(cards).toHaveCount(248);
@@ -571,7 +572,7 @@ test('document API rejects noncanonical remote source detail links without a fai
   await hydrated(page);
   const card = page.locator('.skills-catalog .skill-card').first();
   await expect(card).toHaveCount(1);
-  await expect(card.getByRole('button', { name: 'Install frontend-design' })).toBeVisible();
+  await expect(card.getByRole('button', { name: /^(?:Install |Choose Skill in CLI: )frontend-design$/ })).toBeVisible();
   await expect(card.getByRole('link', { name: 'frontend-design', exact: true })).toHaveCount(0);
   await page.goto('skills/?id=skills-sh%3Aanthropics%2Fskills.git%3Afrontend-design&q=frontend-design');
   await hydrated(page);
@@ -593,9 +594,9 @@ test('explicit legacy GitHub URL sources display a safe install command', async 
   await hydrated(page);
   const card = page.locator('.skills-catalog .skill-card').first();
   await expect(card).toHaveCount(1);
-  await card.getByRole('button', { name: 'Install frontend-design' }).click();
+  await card.getByRole('button', { name: /^(?:Install |Choose Skill in CLI: )frontend-design$/ }).click();
   await expect(page.getByRole('dialog').locator('.command-snippet code')).toHaveText(
-    'npx -y universal-agent-plugins@latest skills add https://github.com/anthropics/skills --skill frontend-design',
+    'npx -y universal-agent-plugins@latest skills add https://github.com/anthropics/skills',
   );
   await page.keyboard.press('Escape');
   await expect(card.locator('.skill-card__repository')).toHaveAttribute(
@@ -604,4 +605,69 @@ test('explicit legacy GitHub URL sources display a safe install command', async 
   // A non-canonical listing ID is installable, but the document preview API
   // does not accept this URL-shaped ID. Keep the title non-navigable.
   await expect(card.getByRole('link', { name: 'frontend-design', exact: true })).toHaveCount(0);
+});
+
+
+test('actual release119 source statuses govern card and detail commands without eager resolution', async ({ page }) => {
+  const cases = [
+    ['vercel-labs/agent-skills', 'vercel-react-best-practices', 'selection_required'],
+    ['leonxlnx/taste-skill', 'design-taste-frontend', 'not_found'],
+    ['juliusbrussee/caveman', 'caveman', 'selection_required'],
+    ['pbakaus/impeccable', 'impeccable', 'selection_required'],
+    ['vercel-labs/skills', 'find-skills', 'resolved'],
+  ];
+  const items = cases.map(([repository, name]) => ({
+    ...skill(), id: 'skills-sh:' + repository + ':' + name, title: name, skillNameHint: name,
+    source: { kind: 'github', repository, url: 'https://github.com/' + repository },
+  }));
+  const documentCalls: string[] = [];
+  await page.route('https://api.universal-agent-plugins.com/v1/skills**', async route => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/document')) {
+      const id = url.searchParams.get('id')!;
+      documentCalls.push(id);
+      const entry = cases.find(([repo, name]) => id === 'skills-sh:' + repo + ':' + name)!;
+      return route.fulfill({ json: { status: entry[2], source: entry[0],
+        ...(entry[2] === 'resolved' ? { markdown: '---\nname: find-skills\ndescription: Find skills\n---\n# Find Skills' } : {}) } });
+    }
+    return route.fulfill({ json: { items, page: 0, total: items.length, hasMore: false,
+      view: 'popular', cache: { status: 'fresh', fetchedAt: '2026-12-05T10:00:00Z' } } });
+  });
+  await page.goto('plugins/?tab=skills&skillScan=all');
+  await hydrated(page);
+  await expect(page.locator('.skills-catalog .skill-card')).toHaveCount(5);
+  expect(documentCalls).toEqual([]);
+  for (const [repository, name, status] of cases) {
+    const card = page.locator('.skill-card').filter({ has: page.getByRole('link', { name, exact: true }) });
+    await card.getByRole('button').last().click();
+    await expect.poll(() => documentCalls.includes('skills-sh:' + repository + ':' + name)).toBe(true);
+    const dialog = page.getByRole('dialog');
+    if (status === 'not_found') {
+      await expect(dialog).toContainText('No installable Skill was found in this source');
+      await expect(dialog.locator('.command-snippet')).toHaveCount(0);
+    } else if (status === 'resolved') {
+      await expect(dialog.locator('.command-snippet code')).toContainText('--skill ' + name);
+    } else {
+      await expect(dialog.locator('.command-snippet code')).toHaveText(
+        'npx -y universal-agent-plugins@latest skills add https://github.com/' + repository);
+      await expect(dialog).toContainText('Choosing another Skill does not install this one');
+      await expect(dialog).toContainText('Choose Skill in CLI');
+    }
+    await page.keyboard.press('Escape');
+    await card.getByRole('link', { name, exact: true }).click();
+    const install = page.locator('#skill-install');
+    if (status === 'not_found') {
+      await expect(install).toContainText('No installable Skill was found in this source');
+      await expect(install.locator('.command-snippet--add')).toHaveCount(0);
+    } else if (status === 'resolved') {
+      await expect(install.locator('.command-snippet--add code')).toContainText('--skill ' + name);
+    } else {
+      await expect(install.locator('.command-snippet--add code')).not.toContainText('--skill');
+      await expect(install.locator('.command-snippet--remove')).toHaveCount(0);
+      await expect(install).toContainText('Find the saved name');
+    }
+    await page.goBack();
+    await expect(page.locator('.skills-catalog .skill-card')).toHaveCount(5);
+  }
+  expect(documentCalls).toHaveLength(5);
 });

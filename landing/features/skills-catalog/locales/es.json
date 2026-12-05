@@ -130,7 +130,10 @@
         "installGuide": "Leer la guía de instalación",
         "learnMore": "Cómo funcionan los Skills independientes",
         "exampleCaption": "Ejemplo: sustituye owner/repository por un origen real"
-      }
+      },
+      "selectInCli": "Elegir Skill en la CLI",
+      "sourceNotFound": "No se encontró ninguna Skill instalable en esta fuente. Revisa la fuente del editor.",
+      "unverifiedSelection": "El nombre {name} del catálogo no está verificado. Revisa las opciones de la CLI; esta Skill podría no estar disponible. Elegir otra Skill no instala esta."
     },
     "directoryPage": {
       "pluginDirectory": "Directorio de complementos",

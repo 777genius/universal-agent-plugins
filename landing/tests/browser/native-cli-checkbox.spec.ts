@@ -30,9 +30,12 @@ test('native CLI checkbox changes Skills, plugin install and copy commands acros
     } }),
   );
 
+  await page.route('https://api.universal-agent-plugins.com/v1/skills/document?**', route => route.fulfill({
+    json: { status: 'resolved', source: 'anthropics/skills', markdown: '# Frontend design' },
+  }));
   await navigate(page, '/plugins/', 'en', '?tab=skills&skillScan=all');
   const skillCard = page.locator('.skills-catalog .skill-card').first();
-  await skillCard.getByRole('button', { name: 'Install frontend-design' }).click();
+  await skillCard.getByRole('button', { name: /^(?:Install |Choose Skill in CLI: )frontend-design$/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'This project' }).click();
   const skillCode = page.getByRole('dialog').locator('.command-snippet--add code');
   await expect(skillCode).toHaveText(npxSkillCommand);
@@ -60,7 +63,7 @@ test('native CLI checkbox changes Skills, plugin install and copy commands acros
   const restoredCard = page.locator('.skills-catalog .skill-card').first();
   // Per-package install choices intentionally belong to the last opened card.
   // Only the CLI invocation preference is global across catalog types.
-  await restoredCard.getByRole('button', { name: 'Install frontend-design' }).click();
+  await restoredCard.getByRole('button', { name: /^(?:Install |Choose Skill in CLI: )frontend-design$/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'This project' }).click();
   await expect(page.getByRole('dialog').getByRole('checkbox', { name: checkboxName })).toBeChecked();
   await expect(page.getByRole('dialog').locator('.command-snippet--add code')).toHaveText(nativeSkillCommand);
