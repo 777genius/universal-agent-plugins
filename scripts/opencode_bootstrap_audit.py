@@ -111,7 +111,7 @@ def _identity(info):
 
 
 @contextmanager
-def _owned_objects(root, pins, link):
+def _owned_objects(root, pins, link, refusal):
     """Hold each ancestor and exact leaf until identity/content checks finish."""
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
     with ExitStack() as opened:
@@ -139,8 +139,11 @@ def _owned_objects(root, pins, link):
             path = root / relative
             parent = directory(path.parent)
             initial = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+            evidence = {"path": relative, "size_bytes": initial.st_size}
+            refusal.setdefault("files", []).append(evidence)
             if (not stat.S_ISREG(initial.st_mode) or initial.st_nlink != 1
                     or not 0 <= size <= MAX_BYTES or initial.st_size != size):
+                refusal["reason"] = "file-kind-or-size"
                 raise ValueError("OpenCode bootstrap file kind or size changed")
             descriptor = os.open(path.name, flags, dir_fd=parent)
             opened.callback(os.close, descriptor)
@@ -148,7 +151,10 @@ def _owned_objects(root, pins, link):
                 raise ValueError("OpenCode bootstrap file changed before read")
             with os.fdopen(os.dup(descriptor), "rb") as stream:
                 body = stream.read(size + 1)
-            if len(body) != size or hashlib.sha256(body).hexdigest() != digest:
+            evidence["read_bytes"] = len(body)
+            evidence["sha256"] = hashlib.sha256(body).hexdigest()
+            if len(body) != size or evidence["sha256"] != digest:
+                refusal["reason"] = "pinned-bytes-mismatch"
                 raise ValueError("OpenCode bootstrap bytes differ from pinned source")
             bodies[relative] = body.decode("utf-8")
             held.append((parent, path.name, descriptor, initial))
@@ -167,11 +173,18 @@ def _owned_objects(root, pins, link):
             if (_identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != _identity(initial)
                     or (descriptor is not None
                         and _identity(os.fstat(descriptor)) != _identity(initial))):
+                refusal["reason"] = "custody-changed"
                 raise ValueError("OpenCode bootstrap object or ancestor changed during read")
 
 
-def qualify(root, relative, client_version, path_has_identity, content_has_identity):
-    """Return bounded proof only after native pins, all bytes and ownership match."""
+def qualify(root, relative, client_version, path_has_identity, content_has_identity, *, refusal=None):
+    """Return bounded proof only after native pins, all bytes and ownership match.
+
+    Refusal evidence is diagnostic only: fixed reasons and bounded hashes of
+    exact pinned candidate paths, never file contents or a retention proof.
+    """
+    refusal = {} if refusal is None else refusal
+    refusal["reason"] = "unsupported-candidate-host-or-version"
     if (not candidate(relative) or not supported() or not root.is_absolute()
             or root != Path(os.path.abspath(root))
             or not isinstance(client_version, dict)
@@ -189,17 +202,25 @@ def qualify(root, relative, client_version, path_has_identity, content_has_ident
                      for name in ("@opencode-ai/plugin", owner)}
     pins = {"package.json": ROOT_PACKAGE, target: (size, digest)}
     pins.update({path: PACKAGE_PINS[name][1:] for name, path in package_paths.items()})
-    if any(path_has_identity(path) for path in (*pins, relative)):
-        return None
+    for path in (*pins, relative):
+        if path_has_identity(path):
+            refusal.update(reason="path-identity", identity_path=path)
+            return None
+    refusal["reason"] = "custody-or-read"
     try:
-        with _owned_objects(root, pins, link) as bodies:
-            if (json.loads(bodies["package.json"]) != {"dependencies": {"@opencode-ai/plugin": VERSION}}
-                    or any(content_has_identity(body) for body in bodies.values())):
+        with _owned_objects(root, pins, link, refusal) as bodies:
+            if json.loads(bodies["package.json"]) != {"dependencies": {"@opencode-ai/plugin": VERSION}}:
+                refusal["reason"] = "root-manifest"
                 return None
+            for path, body in bodies.items():
+                if content_has_identity(body):
+                    refusal.update(reason="content-identity", identity_path=path)
+                    return None
             for name, path in package_paths.items():
                 manifest = json.loads(bodies[path])
                 if (not isinstance(manifest, dict) or manifest.get("name") != name
                         or manifest.get("version") != PACKAGE_PINS[name][0]):
+                    refusal["reason"] = "owner-manifest"
                     return None
         return {"path": relative, "native_version": VERSION, "regular_target": target,
                 "bytes": size, "sha256": digest, "link_text": link[1] if link else None,

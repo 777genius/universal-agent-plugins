@@ -199,6 +199,20 @@ class IsolatedClientEnvironmentTest(
                 with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
                     unchanged(before, after)
 
+    def test_native_repeat_unchanged_refuses_unreadable_root_walk_and_file(self):
+        unchanged = load_audit().native_repeat_snapshot_unchanged
+        for key in ("root-kind:.kimi-code", ".kimi-code/logs/.walk-error",
+                    ".kimi-code/config.json"):
+            readable = {key: hashlib.sha256(b"protected").hexdigest()}
+            unreadable = {key: "unreadable"}
+            self.assertTrue(unchanged(readable, dict(readable)))
+            self.assertFalse(unchanged(readable, {}))
+            for before, after in ((unreadable, dict(unreadable)),
+                                  (readable, unreadable), (unreadable, readable)):
+                with self.subTest(key=key, before=before, after=after):
+                    with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
+                        unchanged(before, after)
+
     def test_copilot_snapshot_comparison_refuses_stable_unreadable_entries(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:
@@ -319,6 +333,91 @@ class IsolatedClientEnvironmentTest(
                                          {"root-kind:profile": "unreadable"})
                 with self.assertRaisesRegex(AssertionError, "protected scope snapshot unreadable"):
                     audit.scoped_snapshot([root])
+
+    def test_native_residual_scan_preserves_unreadable_root_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.mkdir()
+            (root / "removed-skill").write_bytes(b"native residue")
+            with patch.object(Path, "lstat", side_effect=PermissionError("denied")):
+                observed = audit.snapshot([root])
+            self.assertEqual(observed, {"root-kind:.kimi-code": "unreadable"})
+            # Later pathname access succeeds, but the earlier root inventory
+            # is still incomplete; it cannot prove native removal.
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(audit.snapshot([root])), "kimi"),
+                [".kimi-code/removed-skill"])
+            (root / "removed-skill").unlink()
+            root.rmdir()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(audit.snapshot([root])), "kimi"), [])
+
+    def test_native_residual_scan_preserves_non_directory_root_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.write_bytes(b"native residue")
+            for include_directories in (False, True):
+                with self.subTest(include_directories=include_directories):
+                    observed = audit.snapshot([root], include_directories=include_directories)
+                    self.assertEqual(observed, {"root-kind:.kimi-code": "non-directory"})
+                    self.assertEqual(audit.native_identity_residuals(
+                        [root], "removed-skill", list(observed), "kimi"),
+                        [".kimi-code: unreadable-root"])
+            # Restoring the directory name cannot repair the incomplete snapshot.
+            root.unlink()
+            root.mkdir()
+            (root / "removed-skill").write_bytes(b"native residue")
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+            (root / "removed-skill").unlink()
+            root.rmdir()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(audit.snapshot([root])), "kimi"), [])
+
+    def test_native_residual_scan_preserves_linked_root_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.mkdir()
+            (root / "removed-skill").write_bytes(b"native residue")
+            # Model the root observed as a link before it is restored to a
+            # directory. This does not require Windows symlink privileges.
+            with patch.object(Path, "lstat", return_value=SimpleNamespace(
+                    st_mode=audit.stat.S_IFLNK)):
+                observed = audit.snapshot([root])
+            self.assertEqual(observed, {"root-kind:.kimi-code": "symlink"})
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+
+    def test_native_residual_scan_rejects_root_changed_after_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.mkdir()
+            observed = audit.snapshot([root])
+            self.assertEqual(observed, {})
+            root.rmdir()
+            root.write_bytes(b"unexpected replacement")
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+            with patch.object(Path, "lstat", side_effect=PermissionError("denied")):
+                self.assertEqual(audit.native_identity_residuals(
+                    [root], "removed-skill", list(observed), "kimi"),
+                    [".kimi-code: unreadable-root"])
+            root.unlink()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"), [])
+            root.mkdir()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"), [])
 
     def test_gemini_repeat_snapshot_tracks_ordinary_empty_directory_deltas(self):
         audit = load_audit()
@@ -7362,6 +7461,40 @@ module.exports = {
 
 class CrossPlatformPublishedProofRegressions(unittest.TestCase):
     """Keep raw published client proofs honest on ARM and Windows runners."""
+
+    def test_kimi_native_projection_preserves_platform_snapshot_keys(self):
+        audit = load_audit()
+        for path_type in (PurePosixPath, PureWindowsPath):
+            home = path_type("home")
+            relative = path_type(".kimi-code", "logs", "kimi-code.log")
+            nested = path_type(".kimi", "config", "settings.json")
+            scope = {
+                "home/" + str(relative): "log-hash",
+                "home/" + str(nested): "config-hash",
+                "home/" + str(path_type(".kimi-code-other", "settings.json")): "foreign",
+                ".kimi-code/logs/kimi-code.log": "project-hash",
+                "metadata:0:.kimi-code/logs/kimi-code.log": (1, 2, 3, 4),
+                "home/.kimi-code": "root-entry",
+            }
+            with patch.object(audit, "Path", path_type):
+                self.assertEqual(audit.kimi_native_scope_projection(scope, home), {
+                    ".kimi-code/" + str(path_type("logs", "kimi-code.log")): "log-hash",
+                    ".kimi/" + str(path_type("config", "settings.json")): "config-hash",
+                })
+
+    def test_kimi_native_projection_does_not_reinterpret_posix_backslash(self):
+        audit = load_audit()
+        scope = {r"home/.kimi-code\logs\kimi-code.log": "literal-filename",
+                 r"home/.kimi-code/logs\kimi-code.log": "literal-child"}
+        with patch.object(audit, "Path", PurePosixPath):
+            self.assertEqual(audit.kimi_native_scope_projection(scope, PurePosixPath("home")),
+                             {r".kimi-code/logs\kimi-code.log": "literal-child"})
+
+    def test_kimi_windows_log_proof_remains_unqualified(self):
+        audit = load_audit()
+        self.assertFalse(audit.kimi_log_evidence_eligible(
+            "kimi", "skill", "win32",
+            {"status": "reported", "value": "2.3.2", "exit_code": 0}))
 
     def test_windows_qoder_cache_and_log_paths_are_passive_but_settings_are_not(self):
         audit = load_audit()
