@@ -42,6 +42,9 @@ const (
 	// CodecAmp writes the flat "amp.mcpServers" key of Amp settings.json or
 	// settings.jsonc (amp_settings.go).
 	CodecAmp Codec = "amp-mcpServers"
+	// CodecOpenClaw writes the nested mcp.servers object of OpenClaw's
+	// openclaw.json (openclaw_config.go).
+	CodecOpenClaw Codec = "openclaw-mcp-servers"
 )
 
 type Action string
@@ -254,7 +257,7 @@ func validateRequest(req Request) error {
 }
 
 func supportedCodec(codec Codec) bool {
-	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose || codec == CodecContinue || codec == CodecAmp
+	return codec == CodecMCPServers || codec == CodecQoder || codec == CodecCopilot || codec == CodecVSCode || codec == CodecKimi || codec == CodecGemini || codec == CodecCodex || codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecWindsurf || codec == CodecDevin || codec == CodecCline || codec == CodecHermes || codec == CodecQwen || codec == CodecGoose || codec == CodecContinue || codec == CodecAmp || codec == CodecOpenClaw
 }
 
 // validateEntryName applies a dialect's key rule before any file access. Goose
@@ -267,6 +270,9 @@ func validateEntryName(codec Codec, name string) error {
 	}
 	if codec == CodecContinue {
 		return rejectContinueTemplate(name)
+	}
+	if codec == CodecOpenClaw {
+		return rejectOpenClawName(name)
 	}
 	if codec != CodecGoose {
 		return nil
@@ -289,7 +295,7 @@ func codecCollectionKey(codec Codec) string {
 	if codec == CodecCodex {
 		return "mcp_servers"
 	}
-	if codec == CodecOpenCode || codec == CodecOpenCodeV2 {
+	if codec == CodecOpenCode || codec == CodecOpenCodeV2 || codec == CodecOpenClaw {
 		return "mcp"
 	}
 	if codec == CodecAmp {

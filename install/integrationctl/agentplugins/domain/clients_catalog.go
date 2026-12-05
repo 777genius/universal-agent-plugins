@@ -35,6 +35,7 @@ const (
 	ClientGoose       ClientID = "goose"
 	ClientContinue    ClientID = "continue"
 	ClientAmp         ClientID = "amp"
+	ClientOpenClaw    ClientID = "openclaw"
 
 	DetectionNotDetected DetectionStatus = "not_detected"
 	DetectionDetected    DetectionStatus = "detected"
@@ -258,6 +259,17 @@ var clientDefinitions = []ClientDefinition{
 		UsesManagedStdioLauncher:       true,
 		RefusesMCPEnvDefaultReferences: true,
 	}), LifecycleNativeConfig), SupportUnsupported, SupportNative),
+	// OpenClaw 2026.12.2 reads User MCP servers from mcp.servers in
+	// openclaw.json and managed Skills from the skills directory beside it.
+	// It expands ${NAME} (uppercase names) and ${NAME:-default} in every
+	// config string; it has no project MCP file.
+	clientDefinition(ClientOpenClaw, "OpenClaw", "openclaw", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		BindsNativeProfileRoot:   true,
+		TracksNativeEffects:      true,
+		SupportsPreparedRecovery: true,
+	}),
 }
 
 func withActivation(definition ClientDefinition, activation ActivationMode) ClientDefinition {

@@ -14,8 +14,10 @@ export interface ClientLandingPage extends ClientTarget {
 /** Public presentation only: keep technical compatibility and previously installed profiles intact.
  * Public activation must pass the published-capability guard against the qualified CLI release.
  */
+// OpenClaw stays hidden until a qualified CLI release carries its adapter.
 export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>([
   'vscode',
+  'openclaw',
 ]);
 
 const allClientLandingPages: ClientLandingPage[] = [
@@ -320,6 +322,21 @@ const allClientLandingPages: ClientLandingPage[] = [
     activation:
       'Start a new Amp thread. Project MCP servers wait for your approval: run amp mcp approve SERVER_NAME in the project or accept them when Amp asks.',
     vendorDocsUrl: 'https://ampcode.com/docs/cli',
+  },
+  {
+    id: 'openclaw',
+    slug: 'openclaw',
+    name: 'OpenClaw',
+    icon: 'terminal.svg',
+    note: 'User Skills and MCP servers',
+    status: 'Supported',
+    intro:
+      'Install portable Skills and stdio, Streamable HTTP or SSE MCP servers for the OpenClaw personal assistant in user scope.',
+    delivery:
+      'The CLI adds owned entries to mcp.servers in ~/.openclaw/openclaw.json (or the OPENCLAW_STATE_DIR, OPENCLAW_PROFILE or OPENCLAW_HOME location) and Skill directories to the skills folder beside it, keeping unrelated settings and comments. A config that uses JSON5 syntax beyond comments and trailing commas, or $include for its MCP servers, is refused.',
+    activation:
+      'Start a new OpenClaw session. Model, channel and Gateway setup stay in OpenClaw.',
+    vendorDocsUrl: 'https://docs.openclaw.ai/',
   },
 ];
 
