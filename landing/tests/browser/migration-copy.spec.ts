@@ -93,7 +93,7 @@ for (const client of clientLandingPages) {
     });
     await page.goto(`./agents/${client.slug}/`);
     await hydrated(page);
-    const example = ['pi', 'hermes', 'antigravity'].includes(client.id)
+    const example = ['pi', 'hermes', 'antigravity', 'qwen', 'goose', 'continue', 'amp'].includes(client.id)
       ? await context7InstallExample(page, client.id)
       : undefined;
     const command = example?.command ?? `npx -y universal-agent-plugins@latest add context7 --target ${client.id}`;
