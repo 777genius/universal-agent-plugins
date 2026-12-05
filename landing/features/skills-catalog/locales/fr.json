@@ -130,7 +130,10 @@
         "installGuide": "Lire le guide d'installation",
         "learnMore": "Comment fonctionnent les Skills autonomes",
         "exampleCaption": "Commande d'exemple — remplacez owner/repository par la véritable source"
-      }
+      },
+      "selectInCli": "Choisir la Skill dans la CLI",
+      "sourceNotFound": "Aucune Skill installable trouvée dans cette source. Consultez la source de l’éditeur.",
+      "unverifiedSelection": "Le nom {name} du catalogue n’est pas vérifié. Consultez les choix dans la CLI : cette Skill peut être absente. En choisir une autre n’installe pas celle-ci."
     },
     "directoryPage": {
       "pluginDirectory": "Répertoire des plugins",

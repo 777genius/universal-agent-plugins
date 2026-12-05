@@ -15,6 +15,8 @@ import {
   SKILL_AGENT_TARGET_PLACEHOLDER,
   skillAgentCommands,
   skillInstallCommand,
+  skillInstallation,
+  type SkillCommandResolution,
   skillListCommand,
   skillNeedsManualSelection,
   skillRemoveCommand,
@@ -713,4 +715,42 @@ test('Skill filters default unchecked and serialize each independent checkbox wi
     });
     assert.deepEqual(restoreSkillsFilters(route), filters);
   }
+});
+
+
+test('install policy uses actual source status instead of the provider selector hint', () => {
+  const result = (status: SkillCommandResolution['status']): SkillCommandResolution => ({
+    status, source: 'anthropics/skills', listingId: skill.id, skillName: skill.skillNameHint,
+  });
+  const exact = skillInstallation(skill, ['codex'], 'project', result('resolved'));
+  assert.equal(exact.mode, 'exact');
+  assert.match(exact.command!, /--skill frontend-design --target codex --scope project$/);
+  for (const status of ['selection_required', 'incomplete', 'unavailable'] as const) {
+    const actual = skillInstallation(skill, ['codex'], 'project', result(status));
+    assert.equal(actual.mode, 'picker', status);
+    assert.equal(actual.command, 'npx -y universal-agent-plugins@latest skills add https://github.com/anthropics/skills --target codex --scope project');
+    assert.doesNotMatch(actual.command!, /--skill|--path|--all|--yes/);
+  }
+  assert.deepEqual(skillInstallation(skill, undefined, 'user', result('not_found')), { mode: 'missing' });
+  assert.equal(skillInstallation(skill).mode, 'picker');
+  for (const wrong of [
+    { ...result('resolved'), source: 'other/repo' },
+    { ...result('resolved'), listingId: 'skills-sh:other/repo:frontend-design' },
+    { ...result('resolved'), skillName: 'other' },
+    { ...result('not_found'), source: 'other/repo' },
+  ]) assert.equal(skillInstallation(skill, undefined, 'user', wrong).mode, 'picker');
+});
+
+test('unresolved HTTPS publisher has no Git picker or guessed install command', () => {
+  const publisher: SkillListing = {
+    ...skill, id: 'skills-sh:example.com:review', skillNameHint: 'review',
+    source: { kind: 'external', url: 'https://example.com' },
+  };
+  assert.equal(skillInstallation(publisher).command, undefined);
+  assert.equal(skillInstallation(publisher, undefined, 'user', {
+    status: 'selection_required', source: 'example.com', listingId: publisher.id, skillName: 'review',
+  }).command, undefined);
+  assert.match(skillInstallation(publisher, undefined, 'user', {
+    status: 'resolved', source: 'example.com', listingId: publisher.id, skillName: 'review',
+  }).command!, /--skill review$/);
 });

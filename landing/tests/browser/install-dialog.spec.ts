@@ -119,10 +119,13 @@ for (const width of [1280, 390]) {
         metrics: { installs: 1234, window: 'all-time' }, availability: 'unverified' }],
       page: 0, total: 1, hasMore: false, view: 'popular', cache: { status: 'fresh', fetchedAt: new Date().toISOString() },
     } }));
+  await page.route('https://api.universal-agent-plugins.com/v1/skills/document?**', route => route.fulfill({
+    json: { status: 'resolved', source: 'anthropics/skills', markdown: '# Frontend design' },
+  }));
     await page.goto('./download/');
     await navigate(page, '/plugins/', 'en', '?tab=skills&skillScan=all');
     const card = page.locator('.skill-card').first();
-    const trigger = card.getByRole('button', { name: 'Install frontend-design', exact: true });
+    const trigger = card.getByRole('button', { name: /^(?:Install |Choose Skill in CLI: )frontend-design$/, exact: true });
     await trigger.click();
     await assertDialogFits(page, width);
     const dialog = page.locator('.install-dialog');

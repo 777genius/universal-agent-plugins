@@ -7,7 +7,7 @@ import {
   skillDetailIdAvailable,
   skillDetailRoute,
   skillInstallCommand,
-  skillNeedsManualSelection,
+  skillInstallation,
   skillPublisherUrl,
   skillRepositoryUrl,
 } from '~/utils/skillsCatalog';
@@ -45,10 +45,21 @@ const detailAvailable = computed(
   () =>
     Boolean(repositoryUrl.value || publisherUrl.value) && skillDetailIdAvailable(props.skill.id),
 );
-const needsManualSelection = computed(() => skillNeedsManualSelection(props.skill));
-const command = computed(() =>
-  skillInstallCommand(props.skill, chooseInTerminal.value ? undefined : targets.value, scope.value),
-);
+const documentId = computed(() => props.skill.id);
+const documentName = computed(() => props.skill.skillNameHint);
+const documentEnabled = computed(() => expanded.value && detailAvailable.value);
+const { document: sourceDocument } = useSkillDocument(documentId, documentName, {
+  enabled: documentEnabled, retryBusy: false,
+});
+const installation = computed(() => skillInstallation(
+  props.skill, chooseInTerminal.value ? undefined : targets.value, scope.value, sourceDocument.value,
+));
+const command = computed(() => installation.value.command);
+const sourceAvailable = computed(() => Boolean(skillInstallCommand(props.skill)));
+const actionLabel = computed(() => installation.value.mode === 'exact'
+  ? t('registryUi.card.installName', { name: props.skill.title })
+  : t(installation.value.mode === 'picker' ? 'registryUi.skills.selectInCli' : 'registryUi.skills.detail.installation') + ': ' + props.skill.title);
+const needsManualSelection = computed(() => installation.value.mode === 'picker');
 const options = computed(() =>
   skillClients.map((client) => ({
     value: client.id,
@@ -148,9 +159,9 @@ function updateScope(value: InstallScope) {
     </p>
     <div class="plugin-card__bottom">
       <InstallDialog
-        v-if="command"
+        v-if="sourceAvailable && (installation.mode !== 'missing' || expanded)"
         v-model:open="expanded"
-        :title="t('registryUi.card.installName', { name: skill.title })"
+        :title="actionLabel"
         :source="repositoryName || publisherUrl || t('registryUi.skills.externalSource')"
         :source-url="repositoryUrl || publisherUrl || undefined"
         @update:open="saveChoice"
@@ -159,9 +170,9 @@ function updateScope(value: InstallScope) {
           <button
             type="button"
             class="plugin-card__install-toggle"
-            :aria-label="t('registryUi.card.installName', { name: skill.title })"
+            :aria-label="actionLabel"
           >
-            {{ t('registryUi.card.install') }}
+            {{ t(installation.mode === 'exact' ? 'registryUi.card.install' : installation.mode === 'picker' ? 'registryUi.skills.selectInCli' : 'registryUi.skills.detail.installation') }}
           </button>
         </template>
         <div class="plugin-card__install-panel">
@@ -184,18 +195,21 @@ function updateScope(value: InstallScope) {
             />
           </div>
           <p v-if="needsManualSelection" class="plugin-card__unavailable">
-            {{ t('registryUi.skills.manualSkillSelection') }}
+            {{ t('registryUi.skills.unverifiedSelection', { name: skill.title }) }}
           </p>
         </div>
         <template #footer>
-          <CommandSnippet :command="command" :label="t('registryUi.card.add')" kind="add" compact />
-          <NativeCliCheckbox />
+          <CommandSnippet v-if="command" :command="command" :label="t(installation.mode === 'picker' ? 'registryUi.skills.selectInCli' : 'registryUi.card.add')" kind="add" compact />
+          <p v-if="!command" class="plugin-card__unavailable">
+            {{ t(installation.mode === 'missing' ? 'registryUi.skills.sourceNotFound' : 'registryUi.skills.detail.exactNameUnavailable') }}
+          </p>
+          <NativeCliCheckbox v-if="command" />
         </template>
       </InstallDialog>
       <p v-else class="plugin-card__unavailable">
         {{
           t(
-            repositoryUrl
+            installation.mode === 'missing' ? 'registryUi.skills.sourceNotFound' : repositoryUrl
               ? 'registryUi.skills.unsupportedName'
               : publisherUrl
                 ? 'registryUi.skills.invalidPublisherName'

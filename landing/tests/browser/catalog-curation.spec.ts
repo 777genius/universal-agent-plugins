@@ -89,7 +89,7 @@ test('recommended Skills lead the original cards without changing provider data 
   ]);
   await expect(cards.first().locator('.skill-card__benefit')).toContainText(/browser CLI/i);
   await expect(cards.first()).toContainText('795 installs');
-  await cards.first().getByRole('button', { name: 'Install agent-browser' }).click();
+  await cards.first().getByRole('button', { name: 'Choose Skill in CLI: agent-browser' }).click();
   const picker = page.locator('.app-multiselect__content');
   await expect(picker).toBeVisible();
   await expect(picker.locator('.app-multiselect__item small')).toHaveCount(0);
