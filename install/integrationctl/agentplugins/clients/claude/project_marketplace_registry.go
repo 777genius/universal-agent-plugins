@@ -204,6 +204,14 @@ func recordClaudeMarketplaceListRow(entry map[string]any, project string, seen m
 		seen[id] = true
 		return "", projectListRow{}, true
 	}
+	if claudeUnloadedUserSkillsRow(entry) {
+		identity := id + "\x00user"
+		if seen[identity] {
+			return "", projectListRow{}, false
+		}
+		seen[identity] = true
+		return "", projectListRow{}, true
+	}
 	// Claude lists registrations from every project, marking entries from
 	// other workspaces disabled. Only our exact generated id claims this
 	// installation; unrelated project registrations must remain untouched.
@@ -224,6 +232,24 @@ func recordClaudeMarketplaceListRow(entry map[string]any, project string, seen m
 	}
 	seen[identity] = true
 	return id, row, true
+}
+
+// Claude 2.1.336 can report a same-name user skills-directory copy that
+// lost precedence to an installed marketplace plugin. Its empty installPath is
+// not installation evidence. Recognize only this unloaded user schema, with no
+// project/folder claims; marketplace IDs and unknown shapes still parse strictly.
+func claudeUnloadedUserSkillsRow(entry map[string]any) bool {
+	id, ok := entry["id"].(string)
+	name, skills := strings.CutSuffix(id, "@skills-dir")
+	if !ok || !skills || pathpolicy.ValidateLeafID(name) != nil || len(entry) != 7 || entry["version"] != "unknown" || entry["scope"] != "user" || entry["enabled"] != false || entry["installPath"] != "" || !boundedProjectStrings(entry["errors"], true) {
+		return false
+	}
+	details, ok := entry["errorDetails"].([]any)
+	if !ok || len(details) != 1 || len(entry["errors"].([]any)) != 1 {
+		return false
+	}
+	detail, ok := details[0].(map[string]any)
+	return ok && len(detail) == 1 && detail["type"] == "generic-error"
 }
 
 func claudeMarketplaceCandidate(entry map[string]any, row projectListRow, q projectListQuery, marketplace, version string) claudeMarketplaceObservation {
