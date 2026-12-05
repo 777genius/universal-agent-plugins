@@ -199,6 +199,20 @@ class IsolatedClientEnvironmentTest(
                 with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
                     unchanged(before, after)
 
+    def test_native_repeat_unchanged_refuses_unreadable_root_walk_and_file(self):
+        unchanged = load_audit().native_repeat_snapshot_unchanged
+        for key in ("root-kind:.kimi-code", ".kimi-code/logs/.walk-error",
+                    ".kimi-code/config.json"):
+            readable = {key: hashlib.sha256(b"protected").hexdigest()}
+            unreadable = {key: "unreadable"}
+            self.assertTrue(unchanged(readable, dict(readable)))
+            self.assertFalse(unchanged(readable, {}))
+            for before, after in ((unreadable, dict(unreadable)),
+                                  (readable, unreadable), (unreadable, readable)):
+                with self.subTest(key=key, before=before, after=after):
+                    with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
+                        unchanged(before, after)
+
     def test_copilot_snapshot_comparison_refuses_stable_unreadable_entries(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:

@@ -872,11 +872,15 @@ def check_copilot_snapshot_unchanged(home, case_root, before, after, stage, log_
             failure.copilot_snapshot_delta = {"diagnostic_error": type(error).__name__}
         raise failure
 
-def copilot_repeat_snapshot_unchanged(before, after):
-    """Reject unreadable evidence even when the repeat snapshots compare equal."""
+def native_repeat_snapshot_unchanged(before, after, *, stage="Native public repeat"):
+    """Reject unreadable evidence before equality or runtime-only acceptance."""
     if any(value == "unreadable" for state in (before, after) for value in state.values()):
-        raise AssertionError("Copilot Skill public repeat: protected snapshot contains unreadable entries")
+        raise AssertionError(stage + ": protected snapshot contains unreadable entries")
     return before == after
+
+
+def copilot_repeat_snapshot_unchanged(before, after):
+    return native_repeat_snapshot_unchanged(before, after, stage="Copilot Skill public repeat")
 
 
 def copilot_repeat_log_name(relative, windows):
@@ -4555,7 +4559,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                 # Only public-operation phases occurred; no native checkpoint was invoked.
                 repeat_native_phases = repeat_native_phases[:2]
         repeat_native_unchanged = (copilot_repeat_snapshot_unchanged(before_repeat_native, after_repeat_native)
-                                   if copilot_skill_case else after_repeat_native == before_repeat_native)
+                                   if copilot_skill_case else native_repeat_snapshot_unchanged(
+                                        before_repeat_native, after_repeat_native))
         if not repeat_native_unchanged:
             repeat_native_changes = snapshot_change_evidence(
                 before_repeat_native, after_repeat_native)
