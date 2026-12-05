@@ -56,7 +56,7 @@ La livraison de projet reste souvent **Prepared** tant que confiance, rechargeme
 
 ## Hermes et Antigravity : prise en charge dans la CLI publiée {#hermes-antigravity-source}
 
-Le CLI natif **0.1.110 et les versions ultérieures** (version stable actuelle : [0.1.118](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.118)) incluent Hermes et Antigravity. UAP configure automatiquement les composants compatibles ; effectuez les actions restantes indiquées pour votre client. L’admissibilité des paquets du Directory signé reste indépendante. L’installation ne démontre ni authentification du fournisseur ni activation à l’exécution.
+Le CLI natif **0.1.110 et les versions ultérieures** (version stable actuelle : [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) incluent Hermes et Antigravity. UAP configure automatiquement les composants compatibles ; effectuez les actions restantes indiquées pour votre client. L’admissibilité des paquets du Directory signé reste indépendante. L’installation ne démontre ni authentification du fournisseur ni activation à l’exécution.
 
 Première publication : [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
@@ -114,3 +114,7 @@ La livraison de projet explicite a été publiée dans CLI 0.1.93. Propriété d
 L’[observation épinglée de VS Code 1.143.1](https://github.com/777genius/universal-agent-plugins/actions/runs/40188310034) a vérifié les métadonnées dans des dossiers A/B séparés, un nouveau lancement de A et la suppression, sans accorder la confiance à l’espace de travail. L’adaptateur prépare `.github/skills` et `.vscode/mcp.json`, garde le résultat Prepared et vérifie les fichiers installés. Il ne revendique ni démarrage MCP, ni appels d’outils, ni exécution de modèle.
 
 [Guide d’installation par projet](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) · [Compatibilité et limites par projet](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## Qwen Code, Goose, Continue et Amp dans CLI 0.1.119 {#clients-0119}
+
+CLI 0.1.119 ajoute ces quatre clients. Tous prennent en charge Skills et MCP utilisateur. Qwen installe aussi les Skills du projet et prépare son MCP en attente d’approbation ; Amp prépare le MCP du projet en attente d’approbation, sans Skills du projet. Goose et Continue prennent uniquement en charge la portée utilisateur. Les observations natives couvrent seulement macOS arm64 ; elles ne qualifient pas l’exécution native sous Linux ou Windows. Pour Continue, les preuves concernent le CLI cn, pas les extensions d’éditeur. L’installation ne prouve ni authentification, ni session de modèle, ni tools/call en direct. Les références d’environnement avec valeur par défaut sont omises pour Amp. L’éligibilité du Directory signé dépend du paquet et de la portée.

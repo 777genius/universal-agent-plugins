@@ -75,6 +75,16 @@ test('Skills user/project choice uses the same explicit CLI scope as plugins', (
   assert.equal(skillInstallCommand(skill, ['codex', 'claude'], 'project'),
     'npx -y universal-agent-plugins@latest skills add https://github.com/anthropics/skills --skill frontend-design --target "codex,claude" --scope project');
   assert.equal(skillInstallCommand(skill, ['chatgpt'], 'project'), undefined);
+  for (const target of ['qwen', 'goose', 'continue', 'amp']) {
+    assert.match(skillInstallCommand(skill, [target], 'user')!, new RegExp(' --target ' + target + '$'));
+    if (target === 'qwen') {
+      assert.match(skillInstallCommand(skill, [target], 'project')!, / --target qwen --scope project$/);
+    } else {
+      assert.equal(skillInstallCommand(skill, [target], 'project'), undefined);
+      assert.equal(skillInstallCommand(skill, ['qwen', target], 'project'), undefined);
+    }
+  }
+
   assert.equal(skillInstallCommand(skill, ['codex; echo unsafe'], 'project'), undefined);
 });
 

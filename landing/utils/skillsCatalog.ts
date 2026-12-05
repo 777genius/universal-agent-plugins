@@ -1,6 +1,6 @@
 import type { SkillsView, SkillListing } from '../types/skillsCatalog.ts';
 import type { InstallScope } from '../types/registry.ts';
-import { skillClients } from '../data/skillClients.ts';
+import { skillClients, skillTargetSupported } from '../data/skillClients.ts';
 import { CLI_INVOCATION } from './commands.ts';
 
 const skillTargetIds = new Set<string>(skillClients.map((client) => client.id));
@@ -353,7 +353,7 @@ function skillCommand(
   const tokens = [...CLI_INVOCATION.split(' '), ...args];
   if (targets !== undefined) {
     const ids = [...new Set(targets.map((id) => id.trim()).filter(Boolean))];
-    if (!ids.length || ids.some((id) => !skillTargetIds.has(id))) return undefined;
+    if (!ids.length || ids.some((id) => !skillTargetIds.has(id) || !skillTargetSupported(id, scope))) return undefined;
     tokens.push('--target', ids.join(','));
   }
   if (scope === 'project') tokens.push('--scope', 'project');

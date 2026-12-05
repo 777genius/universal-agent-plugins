@@ -295,6 +295,10 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 | <img src="landing/public/client-icons/hermes.webp" width="24" height="24" alt="" align="middle"> **Hermes Agent** | Skills, MCP | Skills, MCP (prepared) | Automatic | Restart Hermes and trust the project; Project MCP requires a verified standalone Hermes bundle and an explicitly confirmed UAP project session. |
 | <img src="landing/public/client-icons/antigravity.svg" width="24" height="24" alt="" align="middle"> **Google Antigravity** | Plugins, Skills, MCP | Plugins, Skills, MCP | Prepared | Open or reload Antigravity; review trust and verify the prepared plugin is discovered and enabled in the selected scope. |
 | <img src="landing/public/client-icons/openai.svg" width="24" height="24" alt="" align="middle"> **ChatGPT** | Desktop local plugins; Web connected apps | Not supported | Guided | Desktop: local install via Codex CLI; Web: connect or install in ChatGPT. |
+| <img src="landing/public/client-icons/terminal.svg" width="24" height="24" alt="" align="middle"> **Qwen Code** | Skills, MCP | Skills, MCP (prepared) | Automatic | Approve project MCP servers with qwen mcp approve SERVER_NAME before starting a new interactive Qwen Code session; then restart Qwen Code or run /mcp. |
+| <img src="landing/public/client-icons/terminal.svg" width="24" height="24" alt="" align="middle"> **Goose** | Skills, MCP | Not supported | Automatic | Start a new Goose session to load the installed extensions and Skills. |
+| <img src="landing/public/client-icons/terminal.svg" width="24" height="24" alt="" align="middle"> **Continue** | Skills, MCP | Not supported | Automatic | Start a new cn session after Continue has created config.yaml; configure the model in Continue. |
+| <img src="landing/public/client-icons/terminal.svg" width="24" height="24" alt="" align="middle"> **Amp** | Skills, MCP | MCP (prepared) | Automatic | Start a new Amp thread; approve project MCP servers with amp mcp approve SERVER_NAME. |
 
 <!-- AGENT_SUPPORT_MATRIX_END -->
 
@@ -302,8 +306,10 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 client prompts; Prepared = files are ready but need activation; Manual = complete
 setup in the app. After confirmation, UAP completes supported native setup and
 reports remaining trust, sign-in or reload steps. This matrix
-describes the released installer capabilities of [native CLI 0.1.118](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.118)
+describes the released installer capabilities of [native CLI 0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)
 for every agent above; signed Directory packages still need an eligible target. Installation does not prove native runtime activation or vendor authentication.
+
+For Qwen Code, Goose, Continue and Amp, native observations cover macOS arm64 only; Linux and Windows native runtime are not qualified by that evidence. Continue observations cover the cn CLI, not editor extensions. Project MCP approval is still required for Qwen and Amp.
 
 See the [compatibility reference](https://universal-agent-plugins.com/docs/en/reference/client-compatibility.html)
 for tested versions, platforms, and setup steps.

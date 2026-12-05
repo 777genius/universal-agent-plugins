@@ -58,7 +58,7 @@ CLI 0.1.94 से, स्रोत आर्ग्युमेंट के ब�
 
 ## Hermes और Antigravity: जारी CLI में समर्थन {#hermes-antigravity-source}
 
-नेटिव CLI **0.1.110 और बाद के संस्करणों** (वर्तमान स्थिर: [0.1.118](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.118)) में Hermes और Antigravity शामिल हैं। UAP समर्थित घटकों को स्वचालित रूप से कॉन्फ़िगर करता है; अपने क्लाइंट के परिणाम में बताई गई बाकी कार्रवाइयाँ पूरी करें। हस्ताक्षरित Directory में पैकेज की पात्रता अलग से जाँची जाती है। स्थापना प्रदाता प्रमाणीकरण या रनटाइम सक्रियण सिद्ध नहीं करती।
+नेटिव CLI **0.1.110 और बाद के संस्करणों** (वर्तमान स्थिर: [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) में Hermes और Antigravity शामिल हैं। UAP समर्थित घटकों को स्वचालित रूप से कॉन्फ़िगर करता है; अपने क्लाइंट के परिणाम में बताई गई बाकी कार्रवाइयाँ पूरी करें। हस्ताक्षरित Directory में पैकेज की पात्रता अलग से जाँची जाती है। स्थापना प्रदाता प्रमाणीकरण या रनटाइम सक्रियण सिद्ध नहीं करती।
 
 पहली बार [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) में जारी · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
@@ -212,3 +212,7 @@ Codex और OpenCode में lifecycle पास होने में इ�
 VS Code प्रोजेक्ट तैयारी `.github/skills` और `.vscode/mcp.json` इस्तेमाल करती है। [पिन किया VS Code 1.143.1 अवलोकन](https://github.com/777genius/universal-agent-plugins/actions/runs/40188310034) ने अलग A/B फ़ोल्डर, नया A लॉन्च और हटाने में मेटाडेटा जाँचा, जबकि वर्कस्पेस ट्रस्ट नहीं दिया गया था। यह मेटाडेटा प्रमाण है। एडेप्टर **Prepared** और इंस्टॉल फ़ाइल सत्यापन बताता है; MCP शुरू होने, टूल कॉल या मॉडल निष्पादन का दावा नहीं करता।
 
 [प्रोजेक्ट इंस्टॉलेशन गाइड](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) · [वर्तमान प्रोजेक्ट समर्थन और सीमाएँ](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## CLI 0.1.119 में Qwen Code, Goose, Continue और Amp {#clients-0119}
+
+CLI 0.1.119 इन चार क्लाइंट को जोड़ता है। सभी उपयोगकर्ता Skills और MCP का समर्थन करते हैं। Qwen प्रोजेक्ट Skills भी इंस्टॉल करता है और मंज़ूरी तक प्रोजेक्ट MCP तैयार करता है; Amp मंज़ूरी तक प्रोजेक्ट MCP तैयार करता है, प्रोजेक्ट Skills नहीं। Goose और Continue केवल उपयोगकर्ता दायरे का समर्थन करते हैं। मूल अवलोकन केवल macOS arm64 के हैं; वे Linux या Windows पर मूल निष्पादन प्रमाणित नहीं करते। Continue का प्रमाण cn CLI का है, संपादक एक्सटेंशन का नहीं। इंस्टॉलेशन प्रमाणीकरण, मॉडल सत्र या वास्तविक tools/call सिद्ध नहीं करता। Amp के लिए डिफ़ॉल्ट मान वाले पर्यावरण संदर्भ नहीं दिए जाते। हस्ताक्षरित Directory की पात्रता पैकेज और दायरे पर निर्भर है।

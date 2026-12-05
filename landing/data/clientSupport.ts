@@ -27,6 +27,7 @@ export const clientSupportCapabilityKeys = {
   'Skills, MCP (prepared)': 'skillsMcpPrepared',
   'Plugins, Skills, MCP (prepared)': 'pluginsSkillsMcpPrepared',
   'Not supported': 'notSupported',
+  'MCP (prepared)': 'mcpPrepared',
 } as const;
 
 // SYNC: Update landing/data/clientSupport.ts AND README.md "Supported clients".
@@ -180,7 +181,7 @@ const publishedClientSupportRows: ClientSupport[] = [
     user: 'Skills, MCP',
     project: 'Skills, MCP (prepared)',
     setup: 'Automatic',
-    nextStep: 'Restart Qwen Code or run /mcp; approve project MCP servers with qwen mcp approve.',
+    nextStep: 'Approve project MCP servers with qwen mcp approve SERVER_NAME before starting a new interactive Qwen Code session; then restart Qwen Code or run /mcp.',
   },
   {
     id: 'goose',
@@ -196,7 +197,7 @@ const publishedClientSupportRows: ClientSupport[] = [
     user: 'Skills, MCP',
     project: 'Not supported',
     setup: 'Automatic',
-    nextStep: 'Start a new cn session or reload Continue in your editor.',
+    nextStep: 'Start a new cn session after Continue has created config.yaml; configure the model in Continue.',
   },
   {
     id: 'amp',
@@ -204,7 +205,7 @@ const publishedClientSupportRows: ClientSupport[] = [
     user: 'Skills, MCP',
     project: 'MCP (prepared)',
     setup: 'Automatic',
-    nextStep: 'Start a new Amp thread; approve project MCP servers with amp mcp approve.',
+    nextStep: 'Start a new Amp thread; approve project MCP servers with amp mcp approve SERVER_NAME.',
   },
   {
     id: 'openclaw',
