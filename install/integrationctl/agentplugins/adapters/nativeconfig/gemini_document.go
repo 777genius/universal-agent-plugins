@@ -19,6 +19,9 @@ func parseCodecDocument(body []byte, jsonc bool, codec Codec) (*document, error)
 	if codec == CodecVSCode || codec == CodecAmp {
 		return parseDocument(body, true)
 	}
+	if codec == CodecOpenClaw {
+		return parseOpenClawDocument(body)
+	}
 	if (!geminiSettingsDialect(codec) && codec != CodecDevin) || jsonc {
 		return parseDocument(body, jsonc)
 	}

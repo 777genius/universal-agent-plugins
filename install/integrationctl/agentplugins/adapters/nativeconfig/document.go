@@ -110,10 +110,16 @@ func objectCollection(parent *hujson.Object, key string, create bool) (*hujson.O
 
 func codecCollection(doc *document, codec Codec, create bool) (*hujson.Object, error) {
 	entries, err := collection(doc, codecCollectionKey(codec), create)
-	if err != nil || entries == nil || codec != CodecOpenCodeV2 {
+	if err != nil || entries == nil || !nestedServers(codec) {
 		return entries, err
 	}
 	return objectCollection(entries, "servers", create)
+}
+
+// nestedServers reports the codecs whose entries live in mcp.servers rather
+// than directly under the collection key.
+func nestedServers(codec Codec) bool {
+	return codec == CodecOpenCodeV2 || codec == CodecOpenClaw
 }
 
 func jsonValue(value any) (hujson.Value, error) {
@@ -154,18 +160,18 @@ func removeEntry(obj *hujson.Object, name string) bool {
 	return true
 }
 
-// pruneCreatedOpenCodeCollections removes the OpenCode MCP collection that
+// pruneCreatedCollections removes the OpenCode or OpenClaw MCP collection that
 // objectCollection created once a removal leaves it empty. For a document the
 // writer did not otherwise reformat, removing the last owned server then
 // returns it to its shape before the first add.
-func pruneCreatedOpenCodeCollections(doc *document, requests []Request) {
+func pruneCreatedCollections(doc *document, requests []Request) {
 	codec := requests[0].Codec
 	removes := slices.ContainsFunc(requests, func(req Request) bool { return req.Action == ActionRemove })
-	if !removes || (codec != CodecOpenCode && codec != CodecOpenCodeV2) {
+	if !removes || (codec != CodecOpenCode && !nestedServers(codec)) {
 		return
 	}
 	key := codecCollectionKey(codec)
-	if parent, _ := objectCollection(doc.root, key, false); parent != nil && codec == CodecOpenCodeV2 {
+	if parent, _ := objectCollection(doc.root, key, false); parent != nil && nestedServers(codec) {
 		removeCreatedEmptyCollection(parent, "servers")
 	}
 	removeCreatedEmptyCollection(doc.root, key)
@@ -206,7 +212,8 @@ func (doc *document) render() ([]byte, error) {
 	if doc.commentsOnly {
 		_, err = parseCodecDocument(body, false, CodecGemini)
 	} else {
-		_, err = parseDocument(body, doc.jsonc)
+		// Only openclaw.json keeps a leading byte order mark (openclaw_config.go).
+		_, err = parseDocument(bytes.TrimPrefix(body, utf8BOM), doc.jsonc)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("validate rendered native config: %w", err)

@@ -246,6 +246,19 @@
       ]
     }
   },
+  "openclaw": {
+    "Commands": [],
+    "Error": "openclaw config directory must be canonical and absolute",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
+    }
+  },
   "opencode": {
     "Commands": [],
     "Error": "",
