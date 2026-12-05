@@ -253,10 +253,11 @@ var clientDefinitions = []ClientDefinition{
 	// servers start through the managed launcher. Its Project Skills live in
 	// .agents/skills and .claude/skills, which other clients own here.
 	withProjectComponentSupport(withProjectScope(clientDefinition(ClientAmp, "Amp", "amp", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
-		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
-		LifecycleKind:            LifecycleNativeConfig,
-		BindsNativeProfileRoot:   true,
-		UsesManagedStdioLauncher: true,
+		InstallIntents:                 []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:                  LifecycleNativeConfig,
+		BindsNativeProfileRoot:         true,
+		UsesManagedStdioLauncher:       true,
+		RefusesMCPEnvDefaultReferences: true,
 	}), LifecycleNativeConfig), SupportUnsupported, SupportNative),
 	// OpenClaw 2026.12.2 reads User MCP servers from mcp.servers in
 	// openclaw.json and managed Skills from the skills directory beside it.
