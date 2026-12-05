@@ -58,7 +58,7 @@ translationRequired: false
 
 ## Hermes وAntigravity: الدعم في إصدار CLI المنشور {#hermes-antigravity-source}
 
-يتضمن CLI الأصلي **0.1.110 والإصدارات الأحدث** (الإصدار المستقر الحالي: [0.1.118](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.118)) كلًا من Hermes وAntigravity. يضبط UAP المكونات المدعومة تلقائيًا؛ أكمل الإجراءات المتبقية المطبوعة لعميلك. تبقى أهلية حزم Directory الموقّع مستقلة. لا يثبت التثبيت مصادقة المزوّد أو تفعيل وقت التشغيل.
+يتضمن CLI الأصلي **0.1.110 والإصدارات الأحدث** (الإصدار المستقر الحالي: [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) كلًا من Hermes وAntigravity. يضبط UAP المكونات المدعومة تلقائيًا؛ أكمل الإجراءات المتبقية المطبوعة لعميلك. تبقى أهلية حزم Directory الموقّع مستقلة. لا يثبت التثبيت مصادقة المزوّد أو تفعيل وقت التشغيل.
 
 صدر لأول مرة في [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
@@ -212,3 +212,7 @@ translationRequired: false
 يستخدم تجهيز مشروع VS Code المسارين `.github/skills` و`.vscode/mcp.json`. تحققت [الملاحظة المثبتة لـ VS Code 1.143.1](https://github.com/777genius/universal-agent-plugins/actions/runs/40188310034) من البيانات الوصفية في مجلدَي A وB منفصلين، وتشغيل A جديد، والإزالة، دون منح ثقة مساحة العمل. هذا دليل بيانات وصفية؛ ويبلغ المحوّل عن **Prepared** والتحقق من الملفات المثبّتة، دون الادعاء ببدء MCP أو استدعاء أدوات أو تنفيذ نموذج.
 
 [دليل تثبيت المشروع](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) · [دعم المشاريع الحالي والقيود](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## Qwen Code وGoose وContinue وAmp في CLI 0.1.119 {#clients-0119}
+
+يضيف CLI 0.1.119 هذه التطبيقات الأربعة. تدعم جميعها Skills وMCP للمستخدم. يثبّت Qwen أيضًا Skills للمشروع ويجهّز MCP للمشروع بانتظار الموافقة؛ يجهّز Amp MCP للمشروع بانتظار الموافقة دون Skills للمشروع. يدعم Goose وContinue نطاق المستخدم فقط. تشمل الملاحظات الأصلية macOS arm64 فقط، ولا تؤهّل التنفيذ الأصلي على Linux أوWindows. أدلة Continue تخص CLI المسمى cn، لا امتدادات المحرر. لا يثبت التثبيت المصادقة أو جلسة نموذج أو tools/call فعليًا. تُحجب مراجع البيئة ذات القيم الافتراضية عن Amp. تظل أهلية Directory الموقّع مرتبطة بالحزمة والنطاق.

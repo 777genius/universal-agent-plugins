@@ -14,13 +14,8 @@ export interface ClientLandingPage extends ClientTarget {
 /** Public presentation only: keep technical compatibility and previously installed profiles intact.
  * Public activation must pass the published-capability guard against the qualified CLI release.
  */
-// Qwen Code, Goose, Continue and Amp stay hidden until a qualified CLI release carries their adapters.
 export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>([
   'vscode',
-  'qwen',
-  'goose',
-  'continue',
-  'amp',
 ]);
 
 const allClientLandingPages: ClientLandingPage[] = [
@@ -304,11 +299,11 @@ const allClientLandingPages: ClientLandingPage[] = [
     note: 'User Skills and MCP servers',
     status: 'Supported',
     intro:
-      'Install portable Agent Plugins 1.0 Skills and stdio, Streamable HTTP or SSE MCP servers for Continue (the cn CLI and the editor extensions) in user scope.',
+      'Install portable Agent Plugins 1.0 Skills and stdio, Streamable HTTP or SSE MCP servers for Continue in user scope. Native observations cover the cn CLI on macOS arm64; editor extensions are not qualified by those observations.',
     delivery:
       'UAP adds owned entries to the mcpServers list of ~/.continue/config.yaml (or $CONTINUE_GLOBAL_DIR) without touching other settings, and Skills to its skills folder. Continue must have created config.yaml first.',
     activation:
-      'Start a new cn session or reload Continue in your editor. Model and provider setup stay in Continue.',
+      'Start a new cn session after Continue has created config.yaml; configure the model and provider in Continue.',
     vendorDocsUrl: 'https://docs.continue.dev/',
   },
   {
@@ -323,7 +318,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     delivery:
       'The CLI writes owned Skill directories to ~/.config/amp/skills and exact amp.mcpServers entries to settings.json in ~/.config/amp or the project .amp folder, preserving unrelated settings and comments. Stdio servers start through the agentplugins launcher.',
     activation:
-      'Start a new Amp thread. Project MCP servers wait for your approval: run amp mcp approve <name> in the project or accept them when Amp asks.',
+      'Start a new Amp thread. Project MCP servers wait for your approval: run amp mcp approve SERVER_NAME in the project or accept them when Amp asks.',
     vendorDocsUrl: 'https://ampcode.com/docs/cli',
   },
 ];

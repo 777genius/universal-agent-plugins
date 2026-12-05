@@ -84,7 +84,7 @@ UAP встановлює або готує пакети для цих агент
 
 ## Hermes і Antigravity: підтримка у випущеному CLI {#hermes-antigravity-source}
 
-Нативний CLI **0.1.110 і новіших версій** (поточна стабільна: [0.1.118](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.118)) включає Hermes та Antigravity. UAP автоматично налаштовує підтримувані компоненти; виконайте решту дій із результату для вашого клієнта. Придатність пакетів підписаного Directory перевіряється окремо. Встановлення не підтверджує автентифікацію провайдера чи активацію виконання.
+Нативний CLI **0.1.110 і новіших версій** (поточна стабільна: [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) включає Hermes та Antigravity. UAP автоматично налаштовує підтримувані компоненти; виконайте решту дій із результату для вашого клієнта. Придатність пакетів підписаного Directory перевіряється окремо. Встановлення не підтверджує автентифікацію провайдера чи активацію виконання.
 
 Уперше випущено в [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
@@ -399,3 +399,7 @@ ChatGPT явно відхиляється; інші цілі мають влас
 виконання моделі.
 
 [Посібник зі встановлення для проєкту](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) · [Поточна підтримка проєктів та обмеження](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## Qwen Code, Goose, Continue й Amp у CLI 0.1.119 {#clients-0119}
+
+CLI 0.1.119 додає чотири клієнти. Усі підтримують Skills і MCP користувача. Qwen також установлює Skills проєкту й готує MCP проєкту до схвалення; Amp готує MCP проєкту до схвалення, без Skills проєкту. Goose і Continue підтримують лише область користувача. Нативні спостереження охоплюють лише macOS arm64; вони не підтверджують виконання в Linux чи Windows. Для Continue перевірявся CLI cn, а не розширення редакторів. Установлення не підтверджує вхід, сеанс моделі чи живий tools/call. Amp не отримує посилань на змінні середовища зі значенням за замовчуванням. Допуск підписаного Directory залежить від пакета й області.

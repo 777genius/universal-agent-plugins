@@ -222,7 +222,7 @@
         "nextStep": "Após a instalação"
       },
       "scrollHint": "Role a tabela para os lados para ver todas as colunas.",
-      "note": "Automático: o UAP instala os componentes compatíveis. Guiado: siga as instruções do agente. Preparado: ative os arquivos preparados. Manual: conclua a configuração no aplicativo. Após a confirmação, o UAP conclui a configuração nativa compatível e informa as etapas restantes de confiança, login ou recarga. A disponibilidade depende do plugin e da versão do agente. Referência: CLI nativo 0.1.118. A publicação no npm é independente e pode atrasar. O suporte a um agente não garante uma versão assinada do catálogo compatível com cada plugin e escopo.",
+      "note": "Automático: o UAP instala os componentes compatíveis. Guiado: siga as instruções do agente. Preparado: ative os arquivos preparados. Manual: conclua a configuração no aplicativo. Após a confirmação, o UAP conclui a configuração nativa compatível e informa as etapas restantes de confiança, login ou recarga. A disponibilidade depende do plugin e da versão do agente. Referência: CLI nativo 0.1.119. A publicação no npm é independente e pode atrasar. O suporte a um agente não garante uma versão assinada do catálogo compatível com cada plugin e escopo.",
       "details": "Ver detalhes de compatibilidade",
       "capabilities": {
         "pluginsSkillsMcp": "Plugins, habilidades, MCP",
@@ -235,7 +235,8 @@
         "skillsOnly": "Somente habilidades",
         "skillsMcpPrepared": "Habilidades, MCP (preparado)",
         "pluginsSkillsMcpPrepared": "Plugins, habilidades, MCP (preparado)",
-        "notSupported": "Não suportado"
+        "notSupported": "Não suportado",
+        "mcpPrepared": "MCP (preparado)"
       },
       "setup": {
         "automatic": "Automático",
@@ -260,7 +261,11 @@
         "vscode": "Abra a pasta, confie nela e revise e habilite os servidores MCP.",
         "chatgpt": "Desktop: instalação local via Codex CLI; Web: conecte ou instale o aplicativo no ChatGPT.",
         "hermes": "Reinicie o Hermes e confie no projeto; o MCP de projeto exige um pacote autônomo verificado do Hermes e uma sessão de projeto UAP confirmada explicitamente.",
-        "antigravity": "Abra ou recarregue o Antigravity; revise a confiança e verifique se o plugin preparado foi descoberto e ativado no escopo selecionado."
+        "antigravity": "Abra ou recarregue o Antigravity; revise a confiança e verifique se o plugin preparado foi descoberto e ativado no escopo selecionado.",
+        "qwen": "Reinicie o Qwen Code ou execute /mcp; aprove o MCP do projeto com qwen mcp approve.",
+        "goose": "Inicie uma sessão do Goose para carregar Skills e extensões MCP.",
+        "continue": "Inicie uma sessão cn após o Continue criar config.yaml; configure o modelo no Continue.",
+        "amp": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve."
       }
     },
     "dependencies": {
@@ -1048,6 +1053,34 @@
         "intro": "Instale extensões, Skills e MCP (stdio/Streamable HTTP) compatíveis com Pi no usuário ou projeto. Pacotes do catálogo exigem uma versão assinada compatível; a CLI valida as fontes diretas separadamente.",
         "delivery": "A CLI instala componentes elegíveis no perfil ou projeto Pi escolhido e gerencia atualização, reparo e remoção.",
         "activation": "Recarregue os recursos ou reinicie o Pi. Revise a confiança no projeto e as permissões MCP, se necessário."
+      },
+      "qwen": {
+        "note": "Skills/MCP do usuário; Skills e MCP preparado do projeto",
+        "status": "Compatível",
+        "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
+        "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
+        "activation": "Reinicie o Qwen Code ou execute /mcp; aprove o MCP do projeto com qwen mcp approve."
+      },
+      "goose": {
+        "note": "Skills e MCP do usuário",
+        "status": "Compatível",
+        "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
+        "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
+        "activation": "Inicie uma sessão do Goose para carregar Skills e extensões MCP."
+      },
+      "continue": {
+        "note": "Skills e MCP do usuário",
+        "status": "Compatível",
+        "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
+        "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
+        "activation": "Inicie uma sessão cn após o Continue criar config.yaml; configure o modelo no Continue."
+      },
+      "amp": {
+        "note": "Skills/MCP do usuário; MCP do projeto preparado",
+        "status": "Compatível",
+        "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
+        "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
+        "activation": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve."
       }
     },
     "directoryPage": {

@@ -60,7 +60,7 @@ UAP 是独立社区工具；这些是维护者进行的有限观察，不是厂�
 
 ## Hermes 与 Antigravity：已发布的 CLI 支持 {#hermes-antigravity-source}
 
-原生 CLI **0.1.110 及更高版本**（当前稳定版：[0.1.118](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.118)）包含 Hermes 和 Antigravity。UAP 会自动配置受支持的组件；请完成客户端安装结果中列出的后续操作。签名 Directory 中各包的目标资格仍须单独核实。安装不代表供应商身份验证已通过或运行时已激活。
+原生 CLI **0.1.110 及更高版本**（当前稳定版：[0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)）包含 Hermes 和 Antigravity。UAP 会自动配置受支持的组件；请完成客户端安装结果中列出的后续操作。签名 Directory 中各包的目标资格仍须单独核实。安装不代表供应商身份验证已通过或运行时已激活。
 
 首次发布于 [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
@@ -139,3 +139,7 @@ ChatGPT 项目范围会被拒绝，其他客户端各有组件、准备步骤和
 [完整英文历史测量与哈希](/en/reference/client-compatibility) ·
 [复现和证据发布流程](https://github.com/777genius/universal-agent-plugins/blob/main/docs/released-native-client-proof.md) ·
 [当前项目支持与限制](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## CLI 0.1.119 中的 Qwen Code、Goose、Continue 和 Amp {#clients-0119}
+
+CLI 0.1.119 新增这四个客户端，均支持用户范围的 Skills 和 MCP。Qwen 还安装项目 Skills，并准备等待批准的项目 MCP；Amp 准备等待批准的项目 MCP，不安装项目 Skills。Goose 和 Continue 仅支持用户范围。原生观察仅覆盖 macOS arm64，不能证明 Linux 或 Windows 的原生运行。Continue 的证据针对 cn CLI，不包括编辑器扩展。安装不证明身份验证、模型会话或实际 tools/call。Amp 的带默认值环境变量引用会被排除。签名 Directory 的资格仍取决于包和安装范围。

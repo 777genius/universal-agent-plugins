@@ -26,6 +26,7 @@ export const clientSupportCapabilityKeys = {
   'Skills, MCP (prepared)': 'skillsMcpPrepared',
   'Plugins, Skills, MCP (prepared)': 'pluginsSkillsMcpPrepared',
   'Not supported': 'notSupported',
+  'MCP (prepared)': 'mcpPrepared',
 } as const;
 
 // SYNC: Update landing/data/clientSupport.ts AND README.md "Supported clients".
@@ -195,7 +196,7 @@ const publishedClientSupportRows: ClientSupport[] = [
     user: 'Skills, MCP',
     project: 'Not supported',
     setup: 'Automatic',
-    nextStep: 'Start a new cn session or reload Continue in your editor.',
+    nextStep: 'Start a new cn session after Continue has created config.yaml; configure the model in Continue.',
   },
   {
     id: 'amp',

@@ -2,7 +2,7 @@
 import type { SkillListing, SkillsView } from '~/types/skillsCatalog';
 import type { InstallScope } from '~/types/registry';
 import { useInstallPreferencesStore } from '~/stores/installPreferences';
-import { skillClients } from '~/data/skillClients';
+import { skillClients, skillTargetSupported } from '~/data/skillClients';
 import {
   SKILL_AGENT_TARGET_PLACEHOLDER,
   skillAgentCommands,
@@ -121,13 +121,14 @@ const prompt = computed(() => {
   return agent.needsTarget
     ? text + '\n' + t('registryUi.skills.detail.promptTargetNote', {
       placeholder: SKILL_AGENT_TARGET_PLACEHOLDER,
-      agents: allowedTargets.join(', '),
+      agents: allowedTargets.filter(id => skillTargetSupported(id, scope.value)).join(', '),
     })
     : text;
 });
 const options = computed(() =>
   skillClients.map((client) => ({
     value: client.id,
+    disabled: !skillTargetSupported(client.id, scope.value),
     label: client.name,
     icon: asset('client-icons/' + client.icon),
   })),
@@ -145,7 +146,7 @@ function saveChoice() {
 }
 function updateTargets(values: string[]) {
   const supported = new Set<string>(allowedTargets);
-  const next = values.filter((value) => supported.has(value));
+  const next = values.filter((value) => supported.has(value) && skillTargetSupported(value, scope.value));
   if (next.length) {
     targets.value = next;
     saveChoice();
@@ -157,6 +158,8 @@ function updateTerminal(value: boolean) {
 }
 function updateScope(value: InstallScope) {
   scope.value = value;
+  targets.value = targets.value.filter(id => skillTargetSupported(id, value));
+  if (!targets.value.length) chooseInTerminal.value = true;
   saveChoice();
 }
 function selectTab(tab: 'command' | 'prompt', focus = false) {

@@ -2,7 +2,7 @@
 import { mdiGithub } from '@mdi/js';
 import type { SkillListing } from '~/types/skillsCatalog';
 import type { InstallScope } from '~/types/registry';
-import { skillClients } from '~/data/skillClients';
+import { skillClients, skillTargetSupported } from '~/data/skillClients';
 import {
   skillDetailIdAvailable,
   skillDetailRoute,
@@ -52,6 +52,7 @@ const command = computed(() =>
 const options = computed(() =>
   skillClients.map((client) => ({
     value: client.id,
+    disabled: !skillTargetSupported(client.id, scope.value),
     label: client.name,
     icon: asset(`client-icons/${client.icon}`),
   })),
@@ -74,7 +75,7 @@ function saveChoice() {
   );
 }
 function updateTargets(values: string[]) {
-  const next = values.filter((id) => allowed.includes(id as (typeof allowed)[number]));
+  const next = values.filter((id) => allowed.includes(id as (typeof allowed)[number]) && skillTargetSupported(id, scope.value));
   if (next.length) {
     targets.value = next;
     saveChoice();
@@ -86,6 +87,8 @@ function updateTerminal(value: boolean) {
 }
 function updateScope(value: InstallScope) {
   scope.value = value;
+  targets.value = targets.value.filter(id => skillTargetSupported(id, value));
+  if (!targets.value.length) chooseInTerminal.value = true;
   saveChoice();
 }
 </script>
