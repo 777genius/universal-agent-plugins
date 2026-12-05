@@ -109,7 +109,7 @@ test('README banner visibly represents every public client with canonical new-cl
     'continue': '1bc34eaf4ebc596014c69f43ad40b2514cce84afa09dfadeae7d692702c34f83',
     'amp': '40c79d8c7baa04c2fee214cc1c66a9797eb6aa96bec6c5b20c7d12cd66490696',
   };
-  for (const id of ['qwen', 'goose', 'continue', 'amp']) {
+  for (const id of ['qwen', 'goose', 'continue', 'amp'] as const) {
     const client = clientLandingById.get(id)!;
     assert.equal(client.icon, id + '.svg');
     const bytes = readFileSync(new URL('../public/client-icons/' + client.icon, import.meta.url));
