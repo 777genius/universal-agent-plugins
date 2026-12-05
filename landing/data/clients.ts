@@ -268,7 +268,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     id: 'qwen',
     slug: 'qwen-code',
     name: 'Qwen Code',
-    icon: 'terminal.svg',
+    icon: 'qwen.svg',
     note: 'User Skills/MCP; Project Skills and prepared MCP',
     status: 'Supported',
     intro:
@@ -282,7 +282,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     id: 'goose',
     slug: 'goose',
     name: 'Goose',
-    icon: 'terminal.svg',
+    icon: 'goose.svg',
     note: 'User Skills and MCP extensions',
     status: 'Supported',
     intro:
@@ -297,7 +297,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     id: 'continue',
     slug: 'continue',
     name: 'Continue',
-    icon: 'terminal.svg',
+    icon: 'continue.svg',
     note: 'User Skills and MCP servers',
     status: 'Supported',
     intro:
@@ -312,7 +312,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     id: 'amp',
     slug: 'amp',
     name: 'Amp',
-    icon: 'terminal.svg',
+    icon: 'amp.svg',
     note: 'User Skills/MCP; prepared project MCP',
     status: 'Supported',
     intro:
