@@ -399,10 +399,10 @@
         "chatgpt": "Ordinateur : installation locale via Codex CLI ; Web : connecter ou installer l’application dans ChatGPT.",
         "hermes": "Redémarrez Hermes et approuvez le projet ; le MCP projet exige un bundle Hermes autonome vérifié et une session projet UAP explicitement confirmée.",
         "antigravity": "Ouvrez ou rechargez Antigravity ; vérifiez la confiance, la détection et l’activation du plugin préparé dans la portée sélectionnée.",
-        "qwen": "Redémarrez Qwen Code ou lancez /mcp ; approuvez le MCP du projet avec qwen mcp approve.",
+        "qwen": "Approuvez les serveurs MCP du projet avec qwen mcp approve SERVER_NAME avant une nouvelle session interactive de Qwen Code ; puis redémarrez Qwen Code ou lancez /mcp.",
         "goose": "Démarrez une session Goose pour charger les Skills et extensions MCP.",
         "continue": "Démarrez une session cn après la création de config.yaml par Continue ; configurez le modèle dans Continue.",
-        "amp": "Démarrez une session Amp ; approuvez le MCP du projet avec amp mcp approve."
+        "amp": "Démarrez une session Amp ; approuvez le MCP du projet avec amp mcp approve SERVER_NAME."
       }
     },
     "dependencies": {
@@ -1059,7 +1059,7 @@
         "status": "Pris en charge",
         "intro": "Installez les composants Skills et MCP pris en charge avec UAP.",
         "delivery": "UAP gère ses fichiers tout en préservant les autres réglages. Les observations natives couvrent uniquement macOS arm64 ; Linux, Windows et les éditeurs ne sont pas vérifiés.",
-        "activation": "Redémarrez Qwen Code ou lancez /mcp ; approuvez le MCP du projet avec qwen mcp approve."
+        "activation": "Approuvez les serveurs MCP du projet avec qwen mcp approve SERVER_NAME avant une nouvelle session interactive de Qwen Code ; puis redémarrez Qwen Code ou lancez /mcp."
       },
       "goose": {
         "note": "Skills et MCP utilisateur",
@@ -1080,7 +1080,7 @@
         "status": "Pris en charge",
         "intro": "Installez les composants Skills et MCP pris en charge avec UAP.",
         "delivery": "UAP gère ses fichiers tout en préservant les autres réglages. Les observations natives couvrent uniquement macOS arm64 ; Linux, Windows et les éditeurs ne sont pas vérifiés.",
-        "activation": "Démarrez une session Amp ; approuvez le MCP du projet avec amp mcp approve."
+        "activation": "Démarrez une session Amp ; approuvez le MCP du projet avec amp mcp approve SERVER_NAME."
       }
     },
     "directoryPage": {

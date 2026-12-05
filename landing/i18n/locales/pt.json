@@ -262,10 +262,10 @@
         "chatgpt": "Desktop: instalação local via Codex CLI; Web: conecte ou instale o aplicativo no ChatGPT.",
         "hermes": "Reinicie o Hermes e confie no projeto; o MCP de projeto exige um pacote autônomo verificado do Hermes e uma sessão de projeto UAP confirmada explicitamente.",
         "antigravity": "Abra ou recarregue o Antigravity; revise a confiança e verifique se o plugin preparado foi descoberto e ativado no escopo selecionado.",
-        "qwen": "Reinicie o Qwen Code ou execute /mcp; aprove o MCP do projeto com qwen mcp approve.",
+        "qwen": "Aprove os servidores MCP do projeto com qwen mcp approve SERVER_NAME antes de uma nova sessão interativa do Qwen Code; depois reinicie o Qwen Code ou execute /mcp.",
         "goose": "Inicie uma sessão do Goose para carregar Skills e extensões MCP.",
         "continue": "Inicie uma sessão cn após o Continue criar config.yaml; configure o modelo no Continue.",
-        "amp": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve."
+        "amp": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve SERVER_NAME."
       }
     },
     "dependencies": {
@@ -1059,7 +1059,7 @@
         "status": "Compatível",
         "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
         "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
-        "activation": "Reinicie o Qwen Code ou execute /mcp; aprove o MCP do projeto com qwen mcp approve."
+        "activation": "Aprove os servidores MCP do projeto com qwen mcp approve SERVER_NAME antes de uma nova sessão interativa do Qwen Code; depois reinicie o Qwen Code ou execute /mcp."
       },
       "goose": {
         "note": "Skills e MCP do usuário",
@@ -1080,7 +1080,7 @@
         "status": "Compatível",
         "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
         "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
-        "activation": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve."
+        "activation": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve SERVER_NAME."
       }
     },
     "directoryPage": {

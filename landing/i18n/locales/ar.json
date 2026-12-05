@@ -262,10 +262,10 @@
         "chatgpt": "سطح المكتب: ثبّت الإضافة محليًا عبر Codex CLI؛ الويب: اربط التطبيق أو ثبّته في ChatGPT.",
         "hermes": "أعد تشغيل Hermes وامنح الثقة للمشروع؛ يتطلب MCP المشروع حزمة Hermes مستقلة تم التحقق منها وجلسة مشروع UAP مؤكدة صراحةً.",
         "antigravity": "افتح Antigravity أو أعد تحميله؛ راجع الثقة وتحقق من اكتشاف الإضافة المجهزة وتفعيلها في النطاق المحدد.",
-        "qwen": "أعد تشغيل Qwen Code أو نفّذ /mcp؛ وافق على MCP المشروع باستخدام qwen mcp approve.",
+        "qwen": "وافق على خوادم MCP للمشروع باستخدام qwen mcp approve SERVER_NAME قبل بدء جلسة Qwen Code تفاعلية جديدة؛ ثم أعد تشغيل Qwen Code أو نفّذ /mcp.",
         "goose": "ابدأ جلسة Goose جديدة لتحميل Skills وامتدادات MCP.",
         "continue": "ابدأ جلسة cn بعد أن ينشئ Continue ملف config.yaml؛ اضبط النموذج في Continue.",
-        "amp": "ابدأ جلسة Amp جديدة؛ وافق على MCP المشروع باستخدام amp mcp approve."
+        "amp": "ابدأ جلسة Amp جديدة؛ وافق على MCP المشروع باستخدام amp mcp approve SERVER_NAME."
       }
     },
     "dependencies": {
@@ -1059,7 +1059,7 @@
         "status": "مدعوم",
         "intro": "ثبّت مكونات Skills وMCP المدعومة باستخدام UAP.",
         "delivery": "يدير UAP ملفاته مع الحفاظ على الإعدادات الأخرى. تشمل الملاحظات الأصلية macOS arm64 فقط؛ لم يُتحقق من التنفيذ على Linux أو Windows أو المحررات.",
-        "activation": "أعد تشغيل Qwen Code أو نفّذ /mcp؛ وافق على MCP المشروع باستخدام qwen mcp approve."
+        "activation": "وافق على خوادم MCP للمشروع باستخدام qwen mcp approve SERVER_NAME قبل بدء جلسة Qwen Code تفاعلية جديدة؛ ثم أعد تشغيل Qwen Code أو نفّذ /mcp."
       },
       "goose": {
         "note": "Skills وMCP للمستخدم",
@@ -1080,7 +1080,7 @@
         "status": "مدعوم",
         "intro": "ثبّت مكونات Skills وMCP المدعومة باستخدام UAP.",
         "delivery": "يدير UAP ملفاته مع الحفاظ على الإعدادات الأخرى. تشمل الملاحظات الأصلية macOS arm64 فقط؛ لم يُتحقق من التنفيذ على Linux أو Windows أو المحررات.",
-        "activation": "ابدأ جلسة Amp جديدة؛ وافق على MCP المشروع باستخدام amp mcp approve."
+        "activation": "ابدأ جلسة Amp جديدة؛ وافق على MCP المشروع باستخدام amp mcp approve SERVER_NAME."
       }
     },
     "directoryPage": {

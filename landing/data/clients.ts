@@ -274,8 +274,7 @@ const allClientLandingPages: ClientLandingPage[] = [
       'Install portable Skills and MCP servers for Qwen Code in its user home or a selected project.',
     delivery:
       'The CLI writes owned Skill directories and exact MCP entries to settings.json in ~/.qwen (or $QWEN_HOME) or the project .qwen folder, preserving unrelated settings and comments. Native observations cover macOS arm64 only; Linux, Windows and editor runtime remain unverified.',
-    activation:
-      'Restart Qwen Code or run /mcp. Project MCP servers stay pending until you approve them with qwen mcp approve; workspace settings need a trusted folder when folder trust is enabled.',
+    activation: 'Approve project MCP servers with qwen mcp approve SERVER_NAME before starting a new interactive Qwen Code session; then restart Qwen Code or run /mcp. Workspace settings need a trusted folder when folder trust is enabled.',
     vendorDocsUrl: 'https://github.com/QwenLM/qwen-code',
   },
   {

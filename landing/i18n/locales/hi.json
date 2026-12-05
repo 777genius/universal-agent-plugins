@@ -399,10 +399,10 @@
         "chatgpt": "डेस्कटॉप: Codex CLI से स्थानीय रूप से इंस्टॉल करें; वेब: ChatGPT में ऐप कनेक्ट या इंस्टॉल करें।",
         "hermes": "Hermes फिर शुरू करें और प्रोजेक्ट पर भरोसा दें; प्रोजेक्ट MCP के लिए सत्यापित स्टैंडअलोन Hermes बंडल और स्पष्ट रूप से पुष्ट UAP प्रोजेक्ट सत्र चाहिए।",
         "antigravity": "Antigravity खोलें या रीलोड करें; भरोसे की समीक्षा करें और जाँचें कि तैयार प्लगइन चुने हुए दायरे में दिखता है और सक्षम है।",
-        "qwen": "Qwen Code पुनः शुरू करें या /mcp चलाएँ; qwen mcp approve से प्रोजेक्ट MCP मंज़ूर करें।",
+        "qwen": "नया इंटरैक्टिव Qwen Code सत्र शुरू करने से पहले qwen mcp approve SERVER_NAME से प्रोजेक्ट MCP सर्वर मंज़ूर करें; फिर Qwen Code पुनः शुरू करें या /mcp चलाएँ।",
         "goose": "Skills और MCP एक्सटेंशन लोड करने के लिए नया Goose सत्र शुरू करें।",
         "continue": "Continue द्वारा config.yaml बनाने के बाद नया cn सत्र शुरू करें; मॉडल Continue में सेट करें।",
-        "amp": "नया Amp सत्र शुरू करें; amp mcp approve से प्रोजेक्ट MCP मंज़ूर करें।"
+        "amp": "नया Amp सत्र शुरू करें; amp mcp approve SERVER_NAME से प्रोजेक्ट MCP मंज़ूर करें।"
       }
     },
     "dependencies": {
@@ -1059,7 +1059,7 @@
         "status": "समर्थित",
         "intro": "UAP से समर्थित Skills और MCP घटक इंस्टॉल करें।",
         "delivery": "UAP अपनी फ़ाइलें प्रबंधित करता है और अन्य सेटिंग सुरक्षित रखता है। मूल अवलोकन केवल macOS arm64 के हैं; Linux, Windows और संपादक में निष्पादन सत्यापित नहीं है।",
-        "activation": "Qwen Code पुनः शुरू करें या /mcp चलाएँ; qwen mcp approve से प्रोजेक्ट MCP मंज़ूर करें।"
+        "activation": "नया इंटरैक्टिव Qwen Code सत्र शुरू करने से पहले qwen mcp approve SERVER_NAME से प्रोजेक्ट MCP सर्वर मंज़ूर करें; फिर Qwen Code पुनः शुरू करें या /mcp चलाएँ।"
       },
       "goose": {
         "note": "उपयोगकर्ता Skills और MCP",
@@ -1080,7 +1080,7 @@
         "status": "समर्थित",
         "intro": "UAP से समर्थित Skills और MCP घटक इंस्टॉल करें।",
         "delivery": "UAP अपनी फ़ाइलें प्रबंधित करता है और अन्य सेटिंग सुरक्षित रखता है। मूल अवलोकन केवल macOS arm64 के हैं; Linux, Windows और संपादक में निष्पादन सत्यापित नहीं है।",
-        "activation": "नया Amp सत्र शुरू करें; amp mcp approve से प्रोजेक्ट MCP मंज़ूर करें।"
+        "activation": "नया Amp सत्र शुरू करें; amp mcp approve SERVER_NAME से प्रोजेक्ट MCP मंज़ूर करें।"
       }
     },
     "directoryPage": {

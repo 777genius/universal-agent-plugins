@@ -180,7 +180,7 @@ const publishedClientSupportRows: ClientSupport[] = [
     user: 'Skills, MCP',
     project: 'Skills, MCP (prepared)',
     setup: 'Automatic',
-    nextStep: 'Restart Qwen Code or run /mcp; approve project MCP servers with qwen mcp approve.',
+    nextStep: 'Approve project MCP servers with qwen mcp approve SERVER_NAME before starting a new interactive Qwen Code session; then restart Qwen Code or run /mcp.',
   },
   {
     id: 'goose',
@@ -204,7 +204,7 @@ const publishedClientSupportRows: ClientSupport[] = [
     user: 'Skills, MCP',
     project: 'MCP (prepared)',
     setup: 'Automatic',
-    nextStep: 'Start a new Amp thread; approve project MCP servers with amp mcp approve.',
+    nextStep: 'Start a new Amp thread; approve project MCP servers with amp mcp approve SERVER_NAME.',
   },
   {
     id: 'openclaw',

@@ -295,10 +295,10 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 | <img src="landing/public/client-icons/hermes.webp" width="24" height="24" alt="" align="middle"> **Hermes Agent** | Skills, MCP | Skills, MCP (prepared) | Automatic | Restart Hermes and trust the project; Project MCP requires a verified standalone Hermes bundle and an explicitly confirmed UAP project session. |
 | <img src="landing/public/client-icons/antigravity.svg" width="24" height="24" alt="" align="middle"> **Google Antigravity** | Plugins, Skills, MCP | Plugins, Skills, MCP | Prepared | Open or reload Antigravity; review trust and verify the prepared plugin is discovered and enabled in the selected scope. |
 | <img src="landing/public/client-icons/openai.svg" width="24" height="24" alt="" align="middle"> **ChatGPT** | Desktop local plugins; Web connected apps | Not supported | Guided | Desktop: local install via Codex CLI; Web: connect or install in ChatGPT. |
-| <img src="landing/public/client-icons/terminal.svg" width="24" height="24" alt="" align="middle"> **Qwen Code** | Skills, MCP | Skills, MCP (prepared) | Automatic | Restart Qwen Code or run /mcp; approve project MCP servers with qwen mcp approve. |
+| <img src="landing/public/client-icons/terminal.svg" width="24" height="24" alt="" align="middle"> **Qwen Code** | Skills, MCP | Skills, MCP (prepared) | Automatic | Approve project MCP servers with qwen mcp approve SERVER_NAME before starting a new interactive Qwen Code session; then restart Qwen Code or run /mcp. |
 | <img src="landing/public/client-icons/terminal.svg" width="24" height="24" alt="" align="middle"> **Goose** | Skills, MCP | Not supported | Automatic | Start a new Goose session to load the installed extensions and Skills. |
 | <img src="landing/public/client-icons/terminal.svg" width="24" height="24" alt="" align="middle"> **Continue** | Skills, MCP | Not supported | Automatic | Start a new cn session after Continue has created config.yaml; configure the model in Continue. |
-| <img src="landing/public/client-icons/terminal.svg" width="24" height="24" alt="" align="middle"> **Amp** | Skills, MCP | MCP (prepared) | Automatic | Start a new Amp thread; approve project MCP servers with amp mcp approve. |
+| <img src="landing/public/client-icons/terminal.svg" width="24" height="24" alt="" align="middle"> **Amp** | Skills, MCP | MCP (prepared) | Automatic | Start a new Amp thread; approve project MCP servers with amp mcp approve SERVER_NAME. |
 
 <!-- AGENT_SUPPORT_MATRIX_END -->
 
