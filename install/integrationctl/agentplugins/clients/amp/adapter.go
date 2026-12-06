@@ -99,10 +99,10 @@ func userRoot(host clients.Host) (string, error) {
 func relocatedSettings(host clients.Host) error {
 	home := filepath.Join(host.HomeDir(), ".config")
 	if value := host.Env(settingsFileEnv); value != "" {
-		return fmt.Errorf("%s moves the Amp settings away from its Skills in %s; unset it to install for Amp", settingsFileEnv, filepath.Join(home, "amp"))
+		return &domain.TypedError{Kind: domain.ErrClientSettingsRelocated, Text: fmt.Sprintf("%s moves the Amp settings away from its Skills in %s; unset it to install for Amp", settingsFileEnv, filepath.Join(home, "amp"))}
 	}
 	if value := host.Env("XDG_CONFIG_HOME"); value != "" && filepath.Clean(value) != home {
-		return fmt.Errorf("XDG_CONFIG_HOME moves the Amp settings away from its Skills in %s; unset it or set it to %s to install for Amp", filepath.Join(home, "amp"), home)
+		return &domain.TypedError{Kind: domain.ErrClientSettingsRelocated, Text: fmt.Sprintf("XDG_CONFIG_HOME moves the Amp settings away from its Skills in %s; unset it or set it to %s to install for Amp", filepath.Join(home, "amp"), home)}
 	}
 	return nil
 }

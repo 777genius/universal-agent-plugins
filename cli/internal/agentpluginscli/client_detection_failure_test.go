@@ -55,7 +55,7 @@ func TestCLIContinuesWhenUnselectedCodexDetectionFails(t *testing.T) {
 			}
 			return "", exec.ErrNotFound
 		},
-		Lstat:    os.Lstat, ReadDir: os.ReadDir, EvalSymlinks: filepath.EvalSymlinks,
+		Lstat: os.Lstat, ReadDir: os.ReadDir, EvalSymlinks: filepath.EvalSymlinks,
 		Registry: clientregistry.Default(),
 	}
 	plugin := writeCLIPlugin(t)
@@ -75,5 +75,34 @@ func TestCLIContinuesWhenUnselectedCodexDetectionFails(t *testing.T) {
 	}
 	if !strings.Contains(output, `"client_id":"cursor"`) && !strings.Contains(output, `"target":"cursor"`) {
 		t.Fatalf("Cursor dry-run output omitted target: %s", output)
+	}
+}
+
+func TestDetectionFailureReasonAllowsOnlyTypedAmpRelocation(t *testing.T) {
+	private := "private-provider-secret /private/home"
+	typed := &domain.TypedError{Kind: domain.ErrClientSettingsRelocated, Text: private}
+	for _, tc := range []struct {
+		name   string
+		client domain.ClientID
+		err    error
+		safe   bool
+	}{
+		{"typed", domain.ClientAmp, typed, true},
+		{"wrapped", domain.ClientAmp, errors.Join(errors.New(private), typed), true},
+		{"forged-text", domain.ClientAmp, errors.New(domain.ErrClientSettingsRelocated.Error()), false},
+		{"unknown", domain.ClientAmp, errors.New(private), false},
+		{"other-client", domain.ClientCodex, typed, false},
+		{"nil", domain.ClientAmp, nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := detectionFailureReason(domain.DetectedClient{ClientID: tc.client, DetectionError: tc.err}, "generic refusal")
+			want := "generic refusal"
+			if tc.safe {
+				want = reasonAmpSettingsRelocated
+			}
+			if got != want || strings.Contains(got, private) {
+				t.Fatalf("unsafe detection guidance: %q", got)
+			}
+		})
 	}
 }
