@@ -359,7 +359,7 @@
         "nextStep": "安装后操作"
       },
       "scrollHint": "横向滚动以查看所有列。",
-      "note": "自动：UAP 安装受支持的组件。引导：按智能体提示完成操作。已准备：激活准备好的文件。手动：在应用中完成设置。经确认后，UAP 会完成受支持的原生设置，并提示剩余的信任、登录或重新加载步骤。可用性取决于插件及智能体版本。 基准版本：原生 CLI 0.1.119。npm 单独发布，可能有所延迟。支持某个代理并不保证每个插件和安装范围都有兼容的已签名目录版本。",
+      "note": "自动：UAP 安装受支持的组件。引导：按智能体提示完成操作。已准备：激活准备好的文件。手动：在应用中完成设置。经确认后，UAP 会完成受支持的原生设置，并提示剩余的信任、登录或重新加载步骤。可用性取决于插件及智能体版本。 请使用当前稳定版原生 CLI。npm 单独发布，可能有所延迟。支持某个代理并不保证每个插件和安装范围都有兼容的已签名目录版本。",
       "details": "查看兼容性详情",
       "capabilities": {
         "pluginsSkillsMcp": "插件、技能、MCP",
@@ -403,7 +403,9 @@
         "qwen": "启动新的 Qwen Code 交互会话之前，先用 qwen mcp approve SERVER_NAME 批准项目 MCP 服务器；然后重启 Qwen Code 或运行 /mcp。",
         "goose": "启动新的 Goose 会话以加载 Skills 和 MCP 扩展。",
         "continue": "Continue 创建 config.yaml 后启动新的 cn 会话；在 Continue 中配置模型。",
-        "amp": "启动新的 Amp 会话；使用 amp mcp approve SERVER_NAME 批准项目 MCP。"
+        "amp": "启动新的 Amp 会话；使用 amp mcp approve SERVER_NAME 批准项目 MCP。",
+        "openclaw": "启动新的 OpenClaw 会话。",
+        "zed": "Zed 在运行时重新加载 settings.json；请检查 Agent settings、MCP Servers。"
       }
     },
     "dependencies": {
@@ -511,7 +513,7 @@
       "items": {
         "0": {
           "question": "支持哪些人工智能代理？",
-          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp：各客户端有自己的安装或准备流程。兼容性取决于包的组件、安装范围和激活要求。"
+          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp, OpenClaw, Zed：各客户端有自己的安装或准备流程。兼容性取决于包的组件、安装范围和激活要求。"
         },
         "1": {
           "question": "一个命令就能为所有智能体安装插件吗？",
@@ -1082,6 +1084,20 @@
         "intro": "使用 UAP 安装受支持的 Skills 和 MCP 组件。",
         "delivery": "UAP 管理自己的文件，并保留其他设置。 原生观察仅覆盖 macOS arm64；Linux、Windows 和编辑器运行尚未验证。",
         "activation": "启动新的 Amp 会话；使用 amp mcp approve SERVER_NAME 批准项目 MCP。"
+      },
+      "openclaw": {
+        "note": "用户级 Skills 和 MCP 服务器",
+        "status": "支持",
+        "intro": "在 OpenClaw 用户配置中安装可移植 Skills 以及 stdio、Streamable HTTP 或 SSE MCP 服务器。",
+        "delivery": "CLI 在 ~/.openclaw/openclaw.json 的 mcp.servers 中添加自有条目，并将 Skills 放入旁边的 skills 目录，同时保留其他设置和注释。支持 OPENCLAW_STATE_DIR、OPENCLAW_PROFILE 和 OPENCLAW_HOME。JSON5 仅允许注释和尾随逗号；MCP 的 $include 会被拒绝。",
+        "activation": "启动新的 OpenClaw 会话。模型、频道和 Gateway 仍在 OpenClaw 中配置。"
+      },
+      "zed": {
+        "note": "用户级 MCP 服务器",
+        "status": "支持",
+        "intro": "在 Zed 用户配置中安装可移植 Agent Plugins 1.0 stdio 或 Streamable HTTP MCP 服务器。Zed 不安装 Skills。",
+        "delivery": "UAP 将自有 context_servers 条目写入 Zed 的 settings.json，并保留其他设置、注释和尾随逗号。",
+        "activation": "Zed 在运行时重新加载 settings.json；请在 Agent settings、MCP Servers 中检查绿点。模型提供方仍在 Zed 中配置。"
       }
     },
     "directoryPage": {

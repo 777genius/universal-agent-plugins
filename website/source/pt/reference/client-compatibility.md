@@ -412,3 +412,14 @@ chamadas de ferramentas ou execução do modelo.
 ## Qwen Code, Goose, Continue e Amp no CLI 0.1.119 {#clients-0119}
 
 O CLI 0.1.119 adiciona estes quatro clientes. Todos aceitam Skills e MCP do usuário. O Qwen também instala Skills do projeto e prepara seu MCP aguardando aprovação; o Amp prepara MCP do projeto aguardando aprovação, sem Skills do projeto. Goose e Continue aceitam apenas o escopo do usuário. As observações nativas cobrem somente macOS arm64; não qualificam a execução nativa em Linux ou Windows. A evidência do Continue cobre o CLI cn, não extensões do editor. A instalação não comprova autenticação, sessão de modelo ou tools/call ao vivo. Referências de ambiente com valor padrão são omitidas para o Amp. A elegibilidade do Directory assinado depende do pacote e do escopo.
+
+## OpenClaw e Zed {#openclaw-zed}
+
+A [CLI estável atual](https://github.com/777genius/universal-agent-plugins/releases/latest) oferece estas instalações do usuário:
+
+| Cliente | Usuário | Projeto |
+| --- | --- | --- |
+| OpenClaw | Skills e MCP stdio, Streamable HTTP ou SSE | Não suportado |
+| Zed | MCP stdio ou Streamable HTTP; sem Skills ou SSE | Não suportado |
+
+O OpenClaw usa o perfil do usuário selecionado; inicie uma nova sessão após instalar. O Zed recarrega as configurações do usuário durante a execução; confira Agent settings, MCP Servers. O UAP preserva as demais configurações. Modelo, Gateway, autenticação do provedor e ativação do editor são configurados no cliente. A elegibilidade do Directory assinado depende do pacote, destino e escopo; a CLI publicada valida fontes Git explícitas.

@@ -216,3 +216,14 @@ translationRequired: false
 ## Qwen Code وGoose وContinue وAmp في CLI 0.1.119 {#clients-0119}
 
 يضيف CLI 0.1.119 هذه التطبيقات الأربعة. تدعم جميعها Skills وMCP للمستخدم. يثبّت Qwen أيضًا Skills للمشروع ويجهّز MCP للمشروع بانتظار الموافقة؛ يجهّز Amp MCP للمشروع بانتظار الموافقة دون Skills للمشروع. يدعم Goose وContinue نطاق المستخدم فقط. تشمل الملاحظات الأصلية macOS arm64 فقط، ولا تؤهّل التنفيذ الأصلي على Linux أوWindows. أدلة Continue تخص CLI المسمى cn، لا امتدادات المحرر. لا يثبت التثبيت المصادقة أو جلسة نموذج أو tools/call فعليًا. تُحجب مراجع البيئة ذات القيم الافتراضية عن Amp. تظل أهلية Directory الموقّع مرتبطة بالحزمة والنطاق.
+
+## OpenClaw وZed {#openclaw-zed}
+
+يدعم [CLI المستقر الحالي](https://github.com/777genius/universal-agent-plugins/releases/latest) عمليات التثبيت التالية للمستخدم:
+
+| العميل | نطاق المستخدم | نطاق المشروع |
+| --- | --- | --- |
+| OpenClaw | Skills وMCP عبر stdio أو Streamable HTTP أو SSE | غير مدعوم |
+| Zed | MCP عبر stdio أو Streamable HTTP؛ بلا Skills أو SSE | غير مدعوم |
+
+يستخدم OpenClaw ملف المستخدم المحدد؛ ابدأ جلسة جديدة بعد التثبيت. يعيد Zed تحميل إعدادات المستخدم أثناء التشغيل؛ تحقق من Agent settings وMCP Servers. يحفظ UAP الإعدادات الأخرى. تُضبط النماذج وGateway ومصادقة المزود وتفعيل المحرر داخل العميل. تعتمد أهلية Directory الموقّع على الحزمة والهدف والنطاق؛ ويتحقق CLI المنشور من مصادر Git الصريحة.

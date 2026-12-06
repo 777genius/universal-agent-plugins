@@ -118,3 +118,14 @@ La [observación fijada de VS Code 1.143.1](https://github.com/777genius/univers
 ## Qwen Code, Goose, Continue y Amp en CLI 0.1.119 {#clients-0119}
 
 CLI 0.1.119 añade estos cuatro clientes. Todos admiten Skills y MCP de usuario. Qwen también instala Skills del proyecto y prepara su MCP pendiente de aprobación; Amp prepara MCP del proyecto pendiente de aprobación, sin Skills del proyecto. Goose y Continue solo admiten ámbito de usuario. Las observaciones nativas cubren únicamente macOS arm64; no acreditan ejecución nativa en Linux ni Windows. La evidencia de Continue corresponde al CLI cn, no a extensiones del editor. La instalación no demuestra autenticación, una sesión de modelo ni tools/call en vivo. Se omiten las referencias de entorno con valor predeterminado para Amp. La elegibilidad del Directory firmado depende del paquete y del ámbito.
+
+## OpenClaw y Zed {#openclaw-zed}
+
+El [CLI estable actual](https://github.com/777genius/universal-agent-plugins/releases/latest) admite estas instalaciones de usuario:
+
+| Cliente | Usuario | Proyecto |
+| --- | --- | --- |
+| OpenClaw | Skills y MCP stdio, Streamable HTTP o SSE | No compatible |
+| Zed | MCP stdio o Streamable HTTP; sin Skills ni SSE | No compatible |
+
+OpenClaw usa el perfil de usuario seleccionado; inicia una sesión nueva tras instalar. Zed recarga los ajustes de usuario mientras funciona; consulta Agent settings, MCP Servers. UAP conserva la configuración ajena. El modelo, Gateway, la autenticación del proveedor y la activación del editor se configuran en el cliente. La elegibilidad del Directory firmado depende del paquete, destino y ámbito; el CLI publicado valida las fuentes Git explícitas.

@@ -359,7 +359,7 @@
         "nextStep": "Después de instalar"
       },
       "scrollHint": "Desplázate horizontalmente para ver todas las columnas.",
-      "note": "Automática: UAP instala los componentes compatibles. Guiada: sigue las indicaciones del agente. Preparada: activa los archivos preparados. Manual: termina la configuración en la aplicación. Tras la confirmación, UAP completa la configuración nativa compatible e indica los pasos de confianza, inicio de sesión o recarga pendientes. La disponibilidad depende del complemento y de la versión del agente. Referencia: CLI nativo 0.1.119. La publicación en npm es independiente y puede demorarse. Admitir un agente no garantiza una versión firmada del catálogo compatible con cada plugin y ámbito.",
+      "note": "Automática: UAP instala los componentes compatibles. Guiada: sigue las indicaciones del agente. Preparada: activa los archivos preparados. Manual: termina la configuración en la aplicación. Tras la confirmación, UAP completa la configuración nativa compatible e indica los pasos de confianza, inicio de sesión o recarga pendientes. La disponibilidad depende del complemento y de la versión del agente. Usa la versión estable actual del CLI nativo. La publicación en npm es independiente y puede demorarse. Admitir un agente no garantiza una versión firmada del catálogo compatible con cada plugin y ámbito.",
       "details": "Ver detalles de compatibilidad",
       "capabilities": {
         "pluginsSkillsMcp": "Complementos, habilidades, MCP",
@@ -403,7 +403,9 @@
         "qwen": "Aprueba los servidores MCP del proyecto con qwen mcp approve SERVER_NAME antes de iniciar una nueva sesión interactiva de Qwen Code; después reinicia Qwen Code o ejecuta /mcp.",
         "goose": "Inicia una nueva sesión de Goose para cargar Skills y extensiones MCP.",
         "continue": "Inicia una sesión de cn después de que Continue cree config.yaml; configura el modelo en Continue.",
-        "amp": "Inicia una nueva sesión de Amp; aprueba el MCP del proyecto con amp mcp approve SERVER_NAME."
+        "amp": "Inicia una nueva sesión de Amp; aprueba el MCP del proyecto con amp mcp approve SERVER_NAME.",
+        "openclaw": "Inicia una nueva sesión de OpenClaw.",
+        "zed": "Zed recarga settings.json mientras funciona; consulta Agent settings, MCP Servers."
       }
     },
     "dependencies": {
@@ -511,7 +513,7 @@
       "items": {
         "0": {
           "question": "¿Qué agentes de IA son compatibles?",
-          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp: cada cliente tiene una ruta propia de instalación o preparación. La compatibilidad depende de los componentes, el ámbito y los requisitos de activación."
+          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp, OpenClaw, Zed: cada cliente tiene una ruta propia de instalación o preparación. La compatibilidad depende de los componentes, el ámbito y los requisitos de activación."
         },
         "1": {
           "question": "¿Un solo comando instala el plugin en todos los agentes?",
@@ -1082,6 +1084,20 @@
         "intro": "Instala componentes Skills y MCP compatibles con UAP.",
         "delivery": "UAP gestiona sus archivos y conserva los ajustes ajenos. Las observaciones nativas cubren solo macOS arm64; Linux, Windows y los editores no están verificados.",
         "activation": "Inicia una nueva sesión de Amp; aprueba el MCP del proyecto con amp mcp approve SERVER_NAME."
+      },
+      "openclaw": {
+        "note": "Skills y servidores MCP de usuario",
+        "status": "Compatible",
+        "intro": "Instala Skills portátiles y servidores MCP stdio, Streamable HTTP o SSE para OpenClaw en el perfil de usuario.",
+        "delivery": "El CLI añade sus entradas a mcp.servers en ~/.openclaw/openclaw.json y Skills a la carpeta skills contigua, conservando los demás ajustes y comentarios. Respeta OPENCLAW_STATE_DIR, OPENCLAW_PROFILE y OPENCLAW_HOME. Solo admite comentarios y comas finales de JSON5; rechaza $include para MCP.",
+        "activation": "Inicia una nueva sesión de OpenClaw. El modelo, los canales y Gateway se configuran en OpenClaw."
+      },
+      "zed": {
+        "note": "Servidores MCP de usuario",
+        "status": "Compatible",
+        "intro": "Instala servidores MCP portátiles Agent Plugins 1.0 stdio o Streamable HTTP en el perfil de usuario de Zed. No se instalan Skills para Zed.",
+        "delivery": "UAP escribe sus entradas context_servers en settings.json de Zed y conserva los demás ajustes, comentarios y comas finales.",
+        "activation": "Zed recarga settings.json mientras funciona; busca el punto verde en Agent settings, MCP Servers. El proveedor del modelo se configura en Zed."
       }
     },
     "directoryPage": {

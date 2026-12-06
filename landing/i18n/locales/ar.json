@@ -222,7 +222,7 @@
         "nextStep": "بعد التثبيت"
       },
       "scrollHint": "مرّر الجدول أفقيًا لرؤية جميع الأعمدة.",
-      "note": "تلقائي: يثبّت UAP المكونات المدعومة. بإرشادات: اتبع تعليمات الوكيل. مُجهّز: فعّل الملفات المُعدّة. يدوي: أكمل الإعداد في التطبيق. بعد التأكيد يكمل UAP الإعداد الأصلي المدعوم ويعرض خطوات الثقة أو تسجيل الدخول أو إعادة التحميل المتبقية. تعتمد الإتاحة على الإضافة وإصدار الوكيل. الإصدار المرجعي: CLI الأصلي 0.1.119. النشر على npm مستقل وقد يتأخر. دعم الوكيل لا يضمن إصدارًا موقّعًا متوافقًا من الكتالوج لكل ملحق ونطاق.",
+      "note": "تلقائي: يثبّت UAP المكونات المدعومة. بإرشادات: اتبع تعليمات الوكيل. مُجهّز: فعّل الملفات المُعدّة. يدوي: أكمل الإعداد في التطبيق. بعد التأكيد يكمل UAP الإعداد الأصلي المدعوم ويعرض خطوات الثقة أو تسجيل الدخول أو إعادة التحميل المتبقية. تعتمد الإتاحة على الإضافة وإصدار الوكيل. استخدم الإصدار المستقر الحالي من CLI الأصلي. النشر على npm مستقل وقد يتأخر. دعم الوكيل لا يضمن إصدارًا موقّعًا متوافقًا من الكتالوج لكل ملحق ونطاق.",
       "details": "عرض تفاصيل التوافق",
       "capabilities": {
         "pluginsSkillsMcp": "إضافات، مهارات، MCP",
@@ -266,7 +266,9 @@
         "qwen": "وافق على خوادم MCP للمشروع باستخدام qwen mcp approve SERVER_NAME قبل بدء جلسة Qwen Code تفاعلية جديدة؛ ثم أعد تشغيل Qwen Code أو نفّذ /mcp.",
         "goose": "ابدأ جلسة Goose جديدة لتحميل Skills وامتدادات MCP.",
         "continue": "ابدأ جلسة cn بعد أن ينشئ Continue ملف config.yaml؛ اضبط النموذج في Continue.",
-        "amp": "ابدأ جلسة Amp جديدة؛ وافق على MCP المشروع باستخدام amp mcp approve SERVER_NAME."
+        "amp": "ابدأ جلسة Amp جديدة؛ وافق على MCP المشروع باستخدام amp mcp approve SERVER_NAME.",
+        "openclaw": "ابدأ جلسة OpenClaw جديدة.",
+        "zed": "يعيد Zed تحميل settings.json أثناء التشغيل؛ تحقق من Agent settings وMCP Servers."
       }
     },
     "dependencies": {
@@ -374,7 +376,7 @@
       "items": {
         "0": {
           "question": "ما وكلاء الذكاء الاصطناعي المدعومون؟",
-          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp: لكل عميل مسار خاص للتثبيت أو الإعداد. يعتمد التوافق على مكونات الحزمة ونطاق التثبيت ومتطلبات التفعيل."
+          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp, OpenClaw, Zed: لكل عميل مسار خاص للتثبيت أو الإعداد. يعتمد التوافق على مكونات الحزمة ونطاق التثبيت ومتطلبات التفعيل."
         },
         "1": {
           "question": "هل يثبّت أمر واحد في كل وكيل؟",
@@ -1082,6 +1084,20 @@
         "intro": "ثبّت مكونات Skills وMCP المدعومة باستخدام UAP.",
         "delivery": "يدير UAP ملفاته مع الحفاظ على الإعدادات الأخرى. تشمل الملاحظات الأصلية macOS arm64 فقط؛ لم يُتحقق من التنفيذ على Linux أو Windows أو المحررات.",
         "activation": "ابدأ جلسة Amp جديدة؛ وافق على MCP المشروع باستخدام amp mcp approve SERVER_NAME."
+      },
+      "openclaw": {
+        "note": "Skills وخوادم MCP للمستخدم",
+        "status": "مدعوم",
+        "intro": "ثبّت Skills المحمولة وخوادم MCP عبر stdio أو Streamable HTTP أو SSE لـ OpenClaw في ملف المستخدم.",
+        "delivery": "يضيف CLI إدخالاته إلى mcp.servers في ~/.openclaw/openclaw.json وSkills إلى مجلد skills المجاور مع حفظ الإعدادات والتعليقات الأخرى. تُحترم OPENCLAW_STATE_DIR وOPENCLAW_PROFILE وOPENCLAW_HOME. يُسمح فقط بتعليقات JSON5 والفواصل النهائية؛ يُرفض $include لخوادم MCP.",
+        "activation": "ابدأ جلسة OpenClaw جديدة. تبقى إعدادات النموذج والقنوات وGateway في OpenClaw."
+      },
+      "zed": {
+        "note": "خوادم MCP للمستخدم",
+        "status": "مدعوم",
+        "intro": "ثبّت خوادم MCP المحمولة Agent Plugins 1.0 عبر stdio أو Streamable HTTP في ملف مستخدم Zed. لا تُثبّت Skills لـ Zed.",
+        "delivery": "يكتب UAP إدخالات context_servers الخاصة به في settings.json لـ Zed ويحفظ الإعدادات والتعليقات والفواصل النهائية الأخرى.",
+        "activation": "يعيد Zed تحميل settings.json أثناء التشغيل؛ تحقق من النقطة الخضراء في Agent settings وMCP Servers. يُضبط مزود النموذج في Zed."
       }
     },
     "directoryPage": {

@@ -1,4 +1,4 @@
-<img width="2172" height="948" alt="Universal Agent Plugins — 1,500+ plugins, supporting Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp" src="assets/readme-banner.svg" />
+<img width="2172" height="948" alt="Universal Agent Plugins — 1,500+ plugins, supporting Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp, OpenClaw, Zed" src="assets/readme-banner.svg" />
 
 [![Required](https://github.com/777genius/universal-agent-plugins/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/777genius/universal-agent-plugins/actions/workflows/ci.yml)
 [![Codecov](https://codecov.io/gh/777genius/universal-agent-plugins/graph/badge.svg)](https://codecov.io/gh/777genius/universal-agent-plugins)
@@ -299,6 +299,8 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/goose-dark.svg"><img src="landing/public/client-icons/goose.svg" width="24" height="24" alt="" align="middle"></picture> **Goose** | Skills, MCP | Not supported | Automatic | Start a new Goose session to load the installed extensions and Skills. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/continue-dark.svg"><img src="landing/public/client-icons/continue.svg" width="24" height="24" alt="" align="middle"></picture> **Continue** | Skills, MCP | Not supported | Automatic | Start a new cn session after Continue has created config.yaml; configure the model in Continue. |
 | <img src="landing/public/client-icons/amp.svg" width="24" height="24" alt="" align="middle"> **Amp** | Skills, MCP | MCP (prepared) | Automatic | Start a new Amp thread; approve project MCP servers with amp mcp approve SERVER_NAME. |
+| <img src="landing/public/client-icons/openclaw.svg" width="24" height="24" alt="" align="middle"> **OpenClaw** | Skills, MCP | Not supported | Automatic | Start a new OpenClaw session. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/zed-dark.svg"><img src="landing/public/client-icons/zed.svg" width="24" height="24" alt="" align="middle"></picture> **Zed** | MCP only | Not supported | Automatic | Zed reloads settings.json while running; check Agent settings, MCP Servers. |
 
 <!-- AGENT_SUPPORT_MATRIX_END -->
 
@@ -306,10 +308,15 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 client prompts; Prepared = files are ready but need activation; Manual = complete
 setup in the app. After confirmation, UAP completes supported native setup and
 reports remaining trust, sign-in or reload steps. This matrix
-describes the released installer capabilities of [native CLI 0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)
+describes the installer capabilities of the [current stable native CLI](https://github.com/777genius/universal-agent-plugins/releases/latest)
 for every agent above; signed Directory packages still need an eligible target. Installation does not prove native runtime activation or vendor authentication.
 
 For Qwen Code, Goose, Continue and Amp, native observations cover macOS arm64 only; Linux and Windows native runtime are not qualified by that evidence. Continue observations cover the cn CLI, not editor extensions. Project MCP approval is still required for Qwen and Amp.
+
+OpenClaw supports User Skills and stdio, Streamable HTTP or SSE MCP servers.
+Zed supports User stdio or Streamable HTTP MCP servers, without Skills or SSE.
+Neither supports Project scope. Installation preserves unrelated settings;
+model, Gateway and editor activation remain separate client steps.
 
 See the [compatibility reference](https://universal-agent-plugins.com/docs/en/reference/client-compatibility.html)
 for tested versions, platforms, and setup steps.

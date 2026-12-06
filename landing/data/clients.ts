@@ -14,11 +14,9 @@ export interface ClientLandingPage extends ClientTarget {
 /** Public presentation only: keep technical compatibility and previously installed profiles intact.
  * Public activation must pass the published-capability guard against the qualified CLI release.
  */
-// OpenClaw and Zed stay hidden until a qualified CLI release carries their adapters.
+// VS Code stays excluded by the owner freeze; public clients require release qualification.
 export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>([
   'vscode',
-  'openclaw',
-  'zed',
 ]);
 
 const allClientLandingPages: ClientLandingPage[] = [
@@ -327,7 +325,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     id: 'openclaw',
     slug: 'openclaw',
     name: 'OpenClaw',
-    icon: 'terminal.svg',
+    icon: 'openclaw.svg',
     note: 'User Skills and MCP servers',
     status: 'Supported',
     intro:
@@ -342,7 +340,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     id: 'zed',
     slug: 'zed',
     name: 'Zed',
-    icon: 'terminal.svg',
+    icon: 'zed.svg',
     note: 'User MCP servers',
     status: 'Supported',
     intro:
