@@ -69,7 +69,7 @@ func parseOpenClawDocument(body []byte) (*document, error) {
 // rejectOpenClawName refuses the server name that makes OpenClaw reject the
 // whole openclaw.json.
 func rejectOpenClawName(name string) error {
-	if name == openClawReservedName {
+	if name == openClawReservedName || name == openClawInclude {
 		return fmt.Errorf("MCP server name %q is reserved by OpenClaw, which would reject the whole openclaw.json; rename the server", name)
 	}
 	return nil
@@ -89,6 +89,9 @@ func projectOpenClawServer(server Server, placeholders Placeholders) (map[string
 	}
 	entry, err := projectBaseServer(CodecOpenClaw, server, placeholders)
 	if err != nil {
+		return nil, err
+	}
+	if err := rejectOpenClawReferences(entry); err != nil {
 		return nil, err
 	}
 	if raw, remote := entry["url"]; remote {
@@ -133,6 +136,9 @@ func openClawHost(parsed *url.URL) bool {
 		if addr, err := netip.ParseAddr(host); err != nil || !addr.Is6() || addr.Zone() != "" {
 			return false
 		}
+	}
+	if !strings.HasPrefix(parsed.Host, "[") && !openClawIPv4Host(host) {
+		return false
 	}
 	if port := parsed.Port(); port != "" {
 		if number, err := strconv.Atoi(port); err != nil || number > 65535 {
