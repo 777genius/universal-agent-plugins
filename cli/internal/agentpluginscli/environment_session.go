@@ -137,7 +137,7 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	if err := renderSavedTargetNotice(cmd, opts, locked, aliases, targets); err != nil {
 		return request, err
 	}
-	prepared.Bindings, err = reviewedSavedAddActions(cmd, app, opts, targets, prepared.Bindings)
+	prepared.Bindings, err = reviewedSavedAddActions(cmd, app, opts, targets, reviewedSavedUpdateProjections(cmd, app, view, prepared.Bindings))
 	if err != nil {
 		return request, err
 	}

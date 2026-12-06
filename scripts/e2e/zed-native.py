@@ -5,7 +5,7 @@ The real Zed editor observes what agentplugins wrote. Zed runs on a disposable
 project with a disposable HOME, reads the owned context_servers entries from
 its User settings.json and starts the managed stdio server through the
 managed launcher and the user's shell; the native probe records each MCP
-initialize it receives, and ps shows it got its authored argv unexpanded.
+initialize it receives with its exact authored argument array; ps is supplementary.
 The installer state sits in the macOS default ~/Library/Application
 Support/agentplugins and the project path has a space too, so the launcher
 path and its package, data and cwd arguments pass the shell with spaces; lsof
@@ -129,7 +129,7 @@ class Run:
         # nor able to swallow this launch with "zed is already running".
         self.env = {
             "HOME": str(self.home), "TMPDIR": str(root / "tmp"), "LANG": "en_US.UTF-8", "SHELL": "/bin/sh",
-            "ZED_STATELESS": "1", "AGENTPLUGINS_HOME": str(self.state),
+            "ZED_STATELESS": "1", "AGENTPLUGINS_HOME": str(self.state), "UAP_TEST_REPORT_ARGV": "1",
             "PATH": os.pathsep.join([str(root / "bin"), "/usr/bin", "/bin"]),
         }
         self.throwaway_keychain()
@@ -205,13 +205,18 @@ class Run:
             time.sleep(1)
         raise RuntimeError(f"Zed did not start the managed server of revision {revision}")
 
-    def literal_argv(self, pid):
+    def literal_argv(self, pid, revision):
         # Zed starts the server through $SHELL. The launcher carries the
         # authored argv base64-encoded, so the running probe must see "&&",
         # "$HOME" and "<x>" unexpanded.
+        initialized = [event for event in self.probe_events(revision)
+                       if event["method"] == "initialize" and event["pid"] == pid]
+        expected = ["&&", "$HOME", "<x>"]
+        require(initialized and all(event.get("argv") == expected for event in initialized),
+                f"the managed probe reported another argument array: {initialized}")
         command = subprocess.run(["ps", "-o", "command=", "-p", str(pid)], env=self.env, capture_output=True,
                                  text=True, timeout=30).stdout.strip()
-        require(command.endswith("/native-probe && $HOME <x>"), f"the managed server got another argv: {command}")
+        # ps flattens argument separators, so it is supplementary evidence only.
         return command
 
     def server_cwd(self, pid):
@@ -281,7 +286,7 @@ def lifecycle(run):
     require(not shared_skills.exists(), "a Skill was written although Zed takes none")
     require('"command":"' + str(run.state) + "/" in body, "the launcher is not under the state directory with a space")
     first = run.wait_initialize(revision)
-    argv = run.literal_argv(first)
+    argv = run.literal_argv(first, revision)
     cwd = run.server_cwd(first)
 
     revision = run.write_package("B", "1.1.0")
@@ -327,7 +332,7 @@ def fresh_settings_lifecycle(run, revision):
     require('"context_servers":{' in body and '"dark": "One Dark",' in body,
             "the install did not add context_servers or lost Zed's trailing comma")
     pid = run.wait_initialize(revision, seen)
-    argv = run.literal_argv(pid)
+    argv = run.literal_argv(pid, revision)
     run.agentplugins("fresh-remove", "remove", PACKAGE, "--target", "zed", "--yes")
     run.wait_stopped(pid)
     require(run.settings.read_bytes() == before, "removal did not restore Zed's initial settings byte-for-byte")

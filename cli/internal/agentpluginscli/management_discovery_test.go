@@ -102,6 +102,7 @@ func TestManagementDiscoveryExcludesUnsupportedAndUnsafeAuthority(t *testing.T) 
 		{ClientID: domain.ClientChatGPT, Status: domain.DetectionDetected, ConfigRoot: root},
 		{ClientID: domain.ClientCline, Status: domain.DetectionDetected, ConfigRoot: "relative/unsafe"},
 		{ClientID: domain.ClientCursor, Status: domain.DetectionDetected, ConfigRoot: root, DetectionError: errors.New("private native details must not escape")},
+		{ClientID: domain.ClientAmp, Status: domain.DetectionDetected, ConfigRoot: filepath.Join(root, "private-native-profile"), DetectionError: &domain.TypedError{Kind: domain.ErrClientSettingsRelocated, Text: "private native details must not escape"}},
 	}}
 	var output bytes.Buffer
 	app := App{Version: "fixture", Detector: detector, ClientRegistry: registry, Installer: engine}
@@ -112,15 +113,18 @@ func TestManagementDiscoveryExcludesUnsupportedAndUnsafeAuthority(t *testing.T) 
 	if err := json.Unmarshal(output.Bytes(), &result); err != nil {
 		t.Fatal(err)
 	}
-	if len(result.Targets) != 3 || detector.readOnlyCalls != 1 || detector.probeCalls != 0 || detector.targetedCalls != 0 {
+	if len(result.Targets) != 4 || detector.readOnlyCalls != 1 || detector.probeCalls != 0 || detector.targetedCalls != 0 {
 		t.Fatal("discovery bypassed the passive detector", result, detector)
 	}
 	for _, target := range result.Targets {
 		if target.Profile != nil || target.Available || target.Reason == "" {
 			t.Fatal("unsafe or unsupported observation became authority", target)
 		}
+		if target.Client == "amp" && target.Reason != reasonAmpSettingsRelocated {
+			t.Fatal("typed Amp relocation lost its safe guidance", target)
+		}
 	}
-	if bytes.Contains(output.Bytes(), []byte("private native details")) {
+	if bytes.Contains(output.Bytes(), []byte("private native details")) || bytes.Contains(output.Bytes(), []byte("private-native-profile")) {
 		t.Fatal("private detector error escaped")
 	}
 	for _, args := range [][]string{{"manage", "discover", "--scope", "project"}, {"manage", "discover", "--target", "cline"}, {"manage", "discover", root}} {

@@ -211,3 +211,13 @@ The current CLI release procedure is [docs/agentplugins-release.md](./docs/agent
 with [quality-gate policy](./docs/RELEASE.md) and the
 [release checklist](./docs/RELEASE_CHECKLIST.md). Documentation work does not
 authorize publishing a new CLI or package release.
+
+## Current native installer source prerequisite
+
+Use Go 1.26.11 or newer for this workspace, the root module, CLI, and
+`install/integrationctl/agentplugins` (including its public installer SDK).
+The patched IDNA dependency used to validate native OpenClaw URLs requires
+Go 1.26; the source floor now matches the pinned release compiler.
+Independent runtime SDK, integrationctl, plugininstall modules and generated
+standalone plugin templates keep their own declared floors. Historical
+release instructions describe their recorded artifacts, not current source.
