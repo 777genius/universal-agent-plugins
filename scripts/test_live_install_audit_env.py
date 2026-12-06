@@ -181,6 +181,10 @@ class IsolatedClientEnvironmentTest(
             (logs / "process-123-456.log").write_bytes(b"")
             after = audit.snapshot(roots, include_directories=True)
             self.assertTrue(audit.copilot_skill_repeat_log_only(before, after, home, case))
+            for marker in ("symlink", "non-directory"):
+                unsafe = {"root-kind:.other-native-root": marker}
+                self.assertFalse(audit.copilot_skill_repeat_log_only(
+                    {**before, **unsafe}, {**after, **unsafe}, home, case))
             key = ".copilot/config.json"
             self.assertIn(key, before)
             self.assertIn(key, after)
@@ -212,6 +216,21 @@ class IsolatedClientEnvironmentTest(
                 with self.subTest(key=key, before=before, after=after):
                     with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
                         unchanged(before, after)
+
+    def test_native_repeat_unchanged_refuses_unsafe_root_without_rejecting_absence(self):
+        audit = load_audit()
+        absent = {"root-kind:.kimi-code": "absent"}
+        for unchanged in (audit.native_repeat_snapshot_unchanged,
+                          audit.copilot_repeat_snapshot_unchanged):
+            self.assertTrue(unchanged(absent, dict(absent)))
+            self.assertFalse(unchanged(absent, {}))
+            for marker in ("symlink", "non-directory"):
+                unsafe = {"root-kind:.kimi-code": marker}
+                for before, after in ((unsafe, dict(unsafe)),
+                                      (absent, unsafe), (unsafe, absent)):
+                    with self.subTest(marker=marker, before=before, after=after):
+                        with self.assertRaisesRegex(AssertionError, "snapshot contains unsafe roots"):
+                            unchanged(before, after)
 
     def test_copilot_snapshot_comparison_refuses_stable_unreadable_entries(self):
         audit = load_audit()

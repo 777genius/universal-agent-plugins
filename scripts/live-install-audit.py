@@ -872,10 +872,18 @@ def check_copilot_snapshot_unchanged(home, case_root, before, after, stage, log_
             failure.copilot_snapshot_delta = {"diagnostic_error": type(error).__name__}
         raise failure
 
+def native_snapshot_has_unsafe_root(state):
+    """An unchanged redirected or non-directory native root is not proof."""
+    return any(key.startswith("root-kind:") and value in ("symlink", "non-directory")
+               for key, value in state.items())
+
+
 def native_repeat_snapshot_unchanged(before, after, *, stage="Native public repeat"):
-    """Reject unreadable evidence before equality or runtime-only acceptance."""
+    """Reject unreadable or unsafe root evidence before equality."""
     if any(value == "unreadable" for state in (before, after) for value in state.values()):
         raise AssertionError(stage + ": protected snapshot contains unreadable entries")
+    if any(native_snapshot_has_unsafe_root(state) for state in (before, after)):
+        raise AssertionError(stage + ": protected snapshot contains unsafe roots")
     return before == after
 
 
@@ -904,6 +912,8 @@ def copilot_skill_repeat_log_only(before, after, home, case_root):
     # stayed unchanged. Refuse before considering the bounded process-log delta.
     if any(value == "unreadable" for value in before.values()) or any(
             value == "unreadable" for value in after.values()):
+        return False
+    if any(native_snapshot_has_unsafe_root(state) for state in (before, after)):
         return False
     if any(key not in after or after[key] != value for key, value in before.items()):
         return False
