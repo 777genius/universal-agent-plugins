@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "checkedOn": "2026-12-06",
+  "sha256": "fbb3a5e0f24167940ec07664159ed7e4fc3dc0cc82374d65476c584db9c795b1",
+  "bytes": 26926182,
+  "frames": 2797,
+  "seconds": 93.23333333333333,
+  "revision": 35,
+  "baseRevision": 34,
+  "source": "feat/film-agents-refresh",
+  "changes": [
+    "Agent orbit matches the publicly visible landing client list on 2026-12-06",
+    "Unique client logos appear in two centered rows below the final URL",
+    "Background stars travel only on screen transitions, not terminal state changes"
+  ],
+  "verification": "Full decode, source and asset hashes, 16 voiced scenes, static final 90 frames and loudness; see sandbox out/e2e-verification.json",
+  "mux": {
+    "assetId": "GdB101Jr26ODEKwzLYDXx4cfYlXIytqoazb7Vdf1k1So",
+    "playbackId": "00ye3602dO8m1g37czQBiYocS02JflZll002ZlyvX02YfaPg",
+    "status": "ready"
+  }
+}

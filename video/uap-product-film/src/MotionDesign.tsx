@@ -3,6 +3,7 @@ import {AbsoluteFill, interpolate, random} from 'remotion';
 import {type SceneId} from './data';
 import {ease, C} from './visuals';
 import {type SceneTiming} from './timing';
+import {screenTransitionMotion} from './screen-motion';
 
 // Frame-based photography: no clocks, CSS animations or mutable random seeds.
 // UI scenes remain locked; only spacious overview shots receive camera travel.
@@ -15,25 +16,18 @@ export function SceneCamera({children, timing, frame}: {children: ReactNode; tim
 }
 
 export function Atmosphere({frame, schedule}: {frame: number; schedule: readonly SceneTiming[]}) {
-  // Continuous parallax: accumulate travel through every edit instead of resetting particles.
-  let travel = 0;
-  let burst = 0;
-  for (const scene of schedule.slice(1)) {
-    const p = Math.max(0, Math.min(1, (frame - scene.from + 12) / 36));
-    travel += p * p * (3 - 2 * p);
-    burst = Math.max(burst, Math.sin(Math.PI * p));
-  }
+  const {travel, burst} = screenTransitionMotion(frame, schedule);
   return <AbsoluteFill style={{pointerEvents: 'none', overflow: 'hidden'}}>
     <div style={{position: 'absolute', left: -220, right: -220, top: 700, height: 900,
-      transform: `perspective(800px) rotateX(65deg) translateY(${frame % 90}px)`, transformOrigin: '50% 0', opacity: .12,
+      transform: `perspective(800px) rotateX(65deg) translateY(${travel * 35}px)`, transformOrigin: '50% 0', opacity: .12,
       backgroundImage: 'linear-gradient(#81dfef20 1px, transparent 1px),linear-gradient(90deg,#b5a9ff20 1px,transparent 1px)',
       backgroundSize: '90px 90px', maskImage: 'linear-gradient(transparent,black 20%,transparent 65%)'}}/>
     {Array.from({length: 42}, (_, i) => {
       const depth = .5 + random(`dust-depth-${i}`);
-      const x = ((random(`dust-x-${i}`) * 2240 + travel * 210 * depth + frame * .12 * depth) % 2240) - 160;
-      const y = ((random(`dust-y-${i}`) * 1320 - travel * 120 * depth - frame * .16 * depth) % 1320 + 1320) % 1320 - 120;
+      const x = ((random(`dust-x-${i}`) * 2240 + travel * 210 * depth) % 2240) - 160;
+      const y = ((random(`dust-y-${i}`) * 1320 - travel * 120 * depth) % 1320 + 1320) % 1320 - 120;
       return <div key={i} style={{position: 'absolute', left: x, top: y, width: (i % 4 === 0 ? 4 : 2.5) + burst * depth * 9, height: i % 4 === 0 ? 4 : 2.5,
-        borderRadius: '50%', background: i % 2 ? C.cyan : C.violet, opacity: .27 + .12 * Math.sin(frame / 50 + i) + burst * .12, transform: 'rotate(-30deg)', boxShadow: '0 0 10px #81dfef77'}}/>;
+        borderRadius: '50%', background: i % 2 ? C.cyan : C.violet, opacity: .34 + burst * .12, transform: 'rotate(-30deg)', boxShadow: '0 0 10px #81dfef77'}}/>;
     })}
   </AbsoluteFill>;
 }

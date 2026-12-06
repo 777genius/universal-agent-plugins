@@ -4,6 +4,7 @@ import {join, resolve} from 'node:path';
 import {CLIENTS, FIXTURE, FPS, NARRATION, REQUIRED_ASSETS} from '../src/data.ts';
 import {assertCompleteVoice, assertManifest, assertSchedule, createSchedule, eventFrame, normalizeManifest, sceneTiming, totalFrames, type AudioManifest} from '../src/timing.ts';
 import {localPath, measuredDuration, PUBLIC, readManifest, ROOT} from './files.ts';
+import {screenTransitionMotion} from '../src/screen-motion.ts';
 
 const final = process.argv.includes('--final');
 const propsArgument = process.argv.find((argument) => argument.startsWith('--props='));
@@ -29,6 +30,16 @@ assert.ok(sceneTiming(schedule, 'finale').duration >= 90);
 const skills = sceneTiming(schedule, 'skills');
 assert.ok(skills.from + skills.duration - eventFrame(skills, 250) >= 45,
   'Keep the completed skill command visible for at least 1.5 seconds.');
+
+// Stars stay fixed across internal UI states and travel during an actual screen change.
+for (const id of ['command', 'choose', 'plan', 'progress', 'export'] as const) {
+  const boundary = sceneTiming(schedule, id).from;
+  assert.deepEqual(screenTransitionMotion(boundary - 1, schedule), screenTransitionMotion(boundary + 1, schedule),
+    `Stars must stay still during the ${id} state change.`);
+}
+const discoveryBoundary = sceneTiming(schedule, 'discover').from;
+assert.ok(screenTransitionMotion(discoveryBoundary + 1, schedule).travel >
+  screenTransitionMotion(discoveryBoundary - 1, schedule).travel, 'Stars must move on screen changes.');
 
 // A long real clip extends its scene without truncating voice or overlapping the next.
 const longVoice: AudioManifest = {clips: [{scene: 'restore', file: 'audio/test.wav', durationSeconds: 17.5}]};

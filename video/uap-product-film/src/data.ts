@@ -36,7 +36,6 @@ export const ECOSYSTEM = [
   {name: 'Cursor', icon: 'cursor.svg'},
   {name: 'ChatGPT', icon: 'openai.svg'},
   {name: 'Copilot CLI', icon: 'github-copilot.svg'},
-  {name: 'VS Code', icon: 'vscode.svg'},
   {name: 'Kiro', icon: 'kiro.svg'},
   {name: 'OpenCode', icon: 'opencode-dark.svg'},
   {name: 'Cline', icon: 'cline-dark.svg'},
@@ -44,6 +43,13 @@ export const ECOSYSTEM = [
   {name: 'Grok', icon: 'grok.svg'},
   {name: 'Kimi', icon: 'kimi.svg'},
   {name: 'Qoder', icon: 'qoder.svg'},
+  {name: 'Hermes Agent', icon: 'hermes.webp'},
+  {name: 'Google Antigravity', icon: 'antigravity.svg'},
+  {name: 'Pi', icon: 'pi.svg'},
+  {name: 'Qwen Code', icon: 'qwen.svg'},
+  {name: 'Goose', icon: 'goose.svg'},
+  {name: 'Continue', icon: 'continue.svg'},
+  {name: 'Amp', icon: 'amp.svg'},
 ] as const;
 
 export const FIXTURE = {
