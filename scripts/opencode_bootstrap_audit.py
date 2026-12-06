@@ -111,6 +111,20 @@ def _identity(info):
 
 
 @contextmanager
+def _custody_operation(refusal, stage, relative=None):
+    """Record only bounded operation labels, never exception text or host paths."""
+    try:
+        yield
+    except (OSError, ValueError) as error:
+        refusal["custody_stage"] = stage
+        if relative is not None:
+            refusal["custody_file"] = relative
+        if isinstance(error, OSError) and isinstance(error.errno, int) and 0 <= error.errno <= 4095:
+            refusal["custody_errno"] = error.errno
+        raise
+
+
+@contextmanager
 def _owned_objects(root, pins, link, refusal):
     """Hold each ancestor and exact leaf until identity/content checks finish."""
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
@@ -123,13 +137,17 @@ def _owned_objects(root, pins, link, refusal):
                 return directories[path]
             parent = directory(path.parent) if path != Path("/") else None
             name = path.name if parent is not None else "/"
-            initial = os.stat(name, dir_fd=parent, follow_symlinks=False)
-            if not stat.S_ISDIR(initial.st_mode):
-                raise ValueError("OpenCode bootstrap parent is not a directory")
-            descriptor = os.open(name, flags | os.O_DIRECTORY, dir_fd=parent)
+            with _custody_operation(refusal, "ancestor-stat"):
+                initial = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            with _custody_operation(refusal, "ancestor-kind"):
+                if not stat.S_ISDIR(initial.st_mode):
+                    raise ValueError("OpenCode bootstrap parent is not a directory")
+            with _custody_operation(refusal, "ancestor-open"):
+                descriptor = os.open(name, flags | os.O_DIRECTORY, dir_fd=parent)
             opened.callback(os.close, descriptor)
-            if _identity(os.fstat(descriptor)) != _identity(initial):
-                raise ValueError("OpenCode bootstrap parent changed")
+            with _custody_operation(refusal, "ancestor-identity"):
+                if _identity(os.fstat(descriptor)) != _identity(initial):
+                    raise ValueError("OpenCode bootstrap parent changed")
             directories[path] = descriptor
             held.append((parent, name, descriptor, initial))
             return descriptor
@@ -138,7 +156,8 @@ def _owned_objects(root, pins, link, refusal):
         for relative, (size, digest) in pins.items():
             path = root / relative
             parent = directory(path.parent)
-            initial = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+            with _custody_operation(refusal, "file-stat", relative):
+                initial = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
             evidence = {"path": relative, "size_bytes": initial.st_size}
             refusal.setdefault("files", []).append(evidence)
             if (not stat.S_ISREG(initial.st_mode) or initial.st_nlink != 1

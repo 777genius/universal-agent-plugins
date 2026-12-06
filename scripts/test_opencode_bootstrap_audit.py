@@ -1,5 +1,6 @@
 """The eleven-leaf exception must fail closed on changed bytes or authority."""
 from contextlib import ExitStack
+import errno
 import hashlib
 import importlib.util
 import json
@@ -253,6 +254,36 @@ class OpenCodeBootstrapAuditTest(unittest.TestCase):
         refusals = []
         self.assertEqual(self.scan(observed=observed, refusals=refusals)[0], [])
         self.assertEqual(refusals, [])
+
+    def test_pre_evidence_custody_refusals_record_bounded_stage(self):
+        cases = (
+            ("stat", "opencode", "ancestor-stat", None),
+            ("open", "opencode", "ancestor-open", None),
+            ("stat", "package.json", "file-stat", "package.json"),
+        )
+        for operation, failed_name, stage, relative in cases:
+            with self.subTest(stage=stage):
+                original = getattr(os, operation)
+
+                def fail(name, *args, **kwargs):
+                    if name == failed_name and kwargs.get("dir_fd") is not None:
+                        raise OSError(errno.EACCES, "private diagnostic text", str(self.root))
+                    return original(name, *args, **kwargs)
+
+                refusal = {}
+                with mock.patch.dict(self.namespace, {"supported": lambda: True}), \
+                        mock.patch.object(os, operation, fail):
+                    result = self.helper["qualify"](
+                        self.root, self.bundle, self.version,
+                        lambda _: False, lambda _: False, refusal=refusal)
+                self.assertIsNone(result)
+                self.assertEqual(refusal["reason"], "custody-or-read")
+                self.assertEqual(refusal["custody_stage"], stage)
+                self.assertEqual(refusal["custody_errno"], errno.EACCES)
+                self.assertEqual(refusal.get("custody_file"), relative)
+                self.assertNotIn("files", refusal)
+                self.assertNotIn(str(self.root), json.dumps(refusal))
+                self.assertNotIn("private diagnostic text", json.dumps(refusal))
 
     def test_unknown_objects_and_active_config_keep_original_failure_classes(self):
         extra = {
