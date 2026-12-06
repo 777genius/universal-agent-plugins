@@ -36,6 +36,8 @@ UAP installe ou prépare des paquets pour ces agents. Indiquez la valeur de `--t
 
 La prise en charge des portées utilisateur et projet, la configuration et les étapes restantes après l’installation varient selon l’agent ; consultez le [tableau de prise en charge des agents](https://universal-agent-plugins.com/fr/#agent-support). La prise en charge d’un agent ne signifie pas que chaque paquet, composant, version ou portée y fonctionne.
 
+La préparation de Grok Project se limite à 1.0.67 (Skills uniquement) et 1.0.70 (Skills et MCP). Grok 2.0.13 prend actuellement en charge uniquement User. La configuration de Project MCP et la vérification des Skills exigent 1.0.70. L’activation facultative de Project exige aussi Linux avec Grok 1.0.70 ; la confiance et les désactivations existantes sont préservées. Suivez les étapes affichées de confiance et de vérification, rechargez puis vérifiez.
+
 ## Version actuelle et portée
 
 [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest) ajoute une API de gestion locale dont l’hôte gère le cycle de vie, la découverte en lecture seule des clients et profils, ainsi que les extensions Pi, Skills et MCP stdio/Streamable HTTP en portée utilisateur et projet admissible. Consultez [la gestion locale](../use/manage#local-management-api). Les versions des gestionnaires de paquets peuvent être antérieures ; vérifiez `agentplugins version`.
@@ -118,3 +120,14 @@ L’[observation épinglée de VS Code 1.143.1](https://github.com/777genius/uni
 ## Qwen Code, Goose, Continue et Amp dans CLI 0.1.119 {#clients-0119}
 
 CLI 0.1.119 ajoute ces quatre clients. Tous prennent en charge Skills et MCP utilisateur. Qwen installe aussi les Skills du projet et prépare son MCP en attente d’approbation ; Amp prépare le MCP du projet en attente d’approbation, sans Skills du projet. Goose et Continue prennent uniquement en charge la portée utilisateur. Les observations natives couvrent seulement macOS arm64 ; elles ne qualifient pas l’exécution native sous Linux ou Windows. Pour Continue, les preuves concernent le CLI cn, pas les extensions d’éditeur. L’installation ne prouve ni authentification, ni session de modèle, ni tools/call en direct. Les références d’environnement avec valeur par défaut sont omises pour Amp. L’éligibilité du Directory signé dépend du paquet et de la portée.
+
+## OpenClaw et Zed {#openclaw-zed}
+
+Le [CLI stable actuel](https://github.com/777genius/universal-agent-plugins/releases/latest) prend en charge ces installations utilisateur :
+
+| Client | Utilisateur | Projet |
+| --- | --- | --- |
+| OpenClaw | Skills et MCP stdio, Streamable HTTP ou SSE | Non pris en charge |
+| Zed | MCP stdio ou Streamable HTTP ; sans Skills ni SSE | Non pris en charge |
+
+OpenClaw utilise le profil utilisateur choisi ; ouvrez une nouvelle session après installation. Zed recharge les réglages utilisateur pendant son exécution ; consultez Agent settings, MCP Servers. UAP conserve les autres réglages. Le modèle, Gateway, l’authentification du fournisseur et l’activation de l’éditeur restent configurés dans le client. L’éligibilité du Directory signé dépend du paquet, de la cible et de la portée ; le CLI publié valide les sources Git explicites.

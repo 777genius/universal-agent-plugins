@@ -36,6 +36,8 @@ translationRequired: false
 
 يختلف دعم نطاقي المستخدم والمشروع وطريقة الإعداد والخطوات المتبقية بعد التثبيت من وكيل إلى آخر؛ راجع [جدول دعم الوكلاء](https://universal-agent-plugins.com/ar/#agent-support). لا يعني دعم وكيل ما أن كل حزمة أو مكوّن أو إصدار أو نطاق يعمل فيه.
 
+يقتصر إعداد Grok Project على 1.0.67 (Skills فقط) و1.0.70 (Skills وMCP). يدعم Grok 2.0.13 نطاق User فقط حالياً. يتطلب إعداد Project MCP والتحقق من جاهزية Skills الإصدار 1.0.70. يتطلب تفعيل Project الاختياري أيضاً Linux مع Grok 1.0.70؛ تُحفظ الثقة وخيارات التعطيل السابقة. اتبع خطوات الثقة والتحقق المطبوعة ثم أعد التحميل وتحقق.
+
 ## الإصدار الحالي ونطاقه {#current-release-and-scope}
 
 يضيف [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest)، الإصدار الأصلي المنشور، واجهة API للإدارة المحلية يدير المضيف دورة حياتها، واكتشافًا للعملاء وملفات التعريف للقراءة فقط، ودعمًا لامتدادات Pi الأصلية وSkills وMCP عبر stdio/Streamable HTTP ضمن نطاق المستخدم ونطاق المشروع المؤهل. راجع [الإدارة المحلية](../use/manage#local-management-api). قد تتأخر قنوات مديري الحزم؛ تحقّق من `agentplugins version`.
@@ -216,3 +218,14 @@ translationRequired: false
 ## Qwen Code وGoose وContinue وAmp في CLI 0.1.119 {#clients-0119}
 
 يضيف CLI 0.1.119 هذه التطبيقات الأربعة. تدعم جميعها Skills وMCP للمستخدم. يثبّت Qwen أيضًا Skills للمشروع ويجهّز MCP للمشروع بانتظار الموافقة؛ يجهّز Amp MCP للمشروع بانتظار الموافقة دون Skills للمشروع. يدعم Goose وContinue نطاق المستخدم فقط. تشمل الملاحظات الأصلية macOS arm64 فقط، ولا تؤهّل التنفيذ الأصلي على Linux أوWindows. أدلة Continue تخص CLI المسمى cn، لا امتدادات المحرر. لا يثبت التثبيت المصادقة أو جلسة نموذج أو tools/call فعليًا. تُحجب مراجع البيئة ذات القيم الافتراضية عن Amp. تظل أهلية Directory الموقّع مرتبطة بالحزمة والنطاق.
+
+## OpenClaw وZed {#openclaw-zed}
+
+يدعم [CLI المستقر الحالي](https://github.com/777genius/universal-agent-plugins/releases/latest) عمليات التثبيت التالية للمستخدم:
+
+| العميل | نطاق المستخدم | نطاق المشروع |
+| --- | --- | --- |
+| OpenClaw | Skills وMCP عبر stdio أو Streamable HTTP أو SSE | غير مدعوم |
+| Zed | MCP عبر stdio أو Streamable HTTP؛ بلا Skills أو SSE | غير مدعوم |
+
+يستخدم OpenClaw ملف المستخدم المحدد؛ ابدأ جلسة جديدة بعد التثبيت. يعيد Zed تحميل إعدادات المستخدم أثناء التشغيل؛ تحقق من Agent settings وMCP Servers. يحفظ UAP الإعدادات الأخرى. تُضبط النماذج وGateway ومصادقة المزود وتفعيل المحرر داخل العميل. تعتمد أهلية Directory الموقّع على الحزمة والهدف والنطاق؛ ويتحقق CLI المنشور من مصادر Git الصريحة.

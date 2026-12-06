@@ -201,7 +201,8 @@ describe('social preview', () => {
 
   it('fits the agent grid to the number of clients', () => {
     assert.deepEqual([socialGrid(16).columns, socialGrid(16).rows], [4, 4]);
-    assert.deepEqual([socialGrid(17).columns, socialGrid(17).rows], [5, 4]);
+    assert.deepEqual([socialGrid(17).columns, socialGrid(17).rows], [4, 5]);
+    assert.deepEqual([socialGrid(22).columns, socialGrid(22).rows], [5, 5]);
     assert.throws(() => socialGrid(60), /cannot fit 60 agents/);
     assert.deepEqual(labelLines('GitHub Copilot CLI', 13), ['GitHub', 'Copilot CLI']);
     assert.deepEqual(labelLines('Claude Code', 13), ['Claude Code']);
