@@ -142,6 +142,33 @@ def unchanged_private_tmp_frame(before, after):
     return True
 
 
+def native_frame_delta(before, after, home, native_root):
+    """Failure-only metadata categories; never serialize names or field values."""
+    roots = {str(home): "home", str(native_root): "project-native"}
+    fields = {"kind", "device", "inode", "mode", "links", "bytes", "modified_ns",
+              "changed_ns", "uid", "gid", "sha256", "target"}
+    delta, total = [], 0
+    for root in sorted(set(before) | set(after), key=lambda key: (roots.get(key, "unknown-root"), key)):
+        left, right = before.get(root, {}), after.get(root, {})
+        for relative in sorted(set(left) | set(right)):
+            old, new = left.get(relative), right.get(relative)
+            if exact(old, new):
+                continue
+            total += 1
+            if len(delta) == 8:
+                continue
+            changed = {key if key in fields else "unknown_field"
+                       for key in set(old or {}) | set(new or {})
+                       if not exact((old or {}).get(key), (new or {}).get(key))}
+            row = {"root": roots.get(root, "unknown-root"), "path_sha256": sha(relative.encode()),
+                   "change": "created" if relative not in left else "removed" if relative not in right else "modified",
+                   "fields": sorted(changed)}
+            if root == str(home) and relative == ".pi/agent":
+                row["known_path"] = "pi-agent-directory"
+            delta.append(row)
+    return {"delta": delta, "total": total, "omitted": total - len(delta)}
+
+
 def clean_pi_catalog_frame(before, after, home):
     """Pi 1.5.0 uses proper-lockfile 4.1.2 beside its two empty stores.
 
@@ -880,29 +907,20 @@ class PiQoderInstallationAudit:
                 elif position < 4:
                     owners, owned, allowed = self._installed(self.components)
                     require(exact(owned, self.first_owned) and self._file(self.lock_root / "uap.lock")[0] == self.first_lock, "repeat changed owned bytes/identity or portable lock")
-                    current = self._image()
-                    if self.clean_pi and position == 2:
-                        # UAP repeat verification itself runs Pi's offline catalog.
-                        # Completed store locks may advance only this held parent;
-                        # all names, file facts and directory identities stay exact.
-                        require(clean_pi_catalog_frame(self.current, current, self.home),
-                                "repeat catalog changed more than agent directory timestamps")
-                        self.public_repeat_catalog_frame = {
-                            "phase": "repeat_add", "allowed_fields": ["modified_ns", "changed_ns"],
-                            "agent_before": copy.deepcopy(self.current[str(self.home)][".pi/agent"]),
-                            "agent_after": copy.deepcopy(current[str(self.home)][".pi/agent"]),
-                            "other_native_facts_exact": True,
-                        }
-                    else:
-                        require(exact(current, self.current), "read/repeat changed the native profile's bytes or identity")
+                    # A Ready repeat of the exact clean Pi cohort runs the same
+                    # finite catalog as the separately observed after-add RPC.
+                    # Validate the unchanged public receipt before considering
+                    # its previously witnessed, metadata-only lock roundtrip.
+                    if position == 2:
+                        self._public_operation(document, repeated=True)
+                    repeat_image = self._require_unchanged_native_image(
+                        repeat_catalog=self.clean_pi and position == 2)
                     for alias, owner in owners.items():
                         original = self.owners[alias]
                         require(all(exact(owner[k], original[k]) for k in ("uuid", "name", "physical", "active", "binding_id", "revision", "source_key", "skills", "mcp_servers", "managed_digest"))
                                 and exact(owner["record"]["source"], original["record"]["source"])
                                 and exact(owner["record"]["package"], original["record"]["package"]), "repeat changed source or owner receipt")
-                    if position == 2:
-                        self._public_operation(document, repeated=True)
-                    else:
+                    if position != 2:
                         self._public_list(document)
                 else:
                     if position == 4:
@@ -914,7 +932,25 @@ class PiQoderInstallationAudit:
                         allowed = None
                     owned = {}
                 if allowed is not None:
-                    self.current = self._transition(allowed)
+                    transitioned = self._transition(allowed)
+                    if self.clean_pi and position == 2:
+                        require(exact(transitioned, repeat_image), "native frame changed during read/repeat verification")
+                        if not exact(repeat_image, self.current):
+                            # Preserve the actual before/after evidence; do not
+                            # report a timestamp-changing command as byte-for-byte
+                            # frame equality or silently normalize the baseline.
+                            path = ".pi/agent"
+                            capture["repeat_catalog_directory"] = {
+                                "agent_before": frame_fact({path: self.current[str(self.home)][path]}),
+                                "agent_after": frame_fact({path: repeat_image[str(self.home)][path]}),
+                            }
+                            self.public_repeat_catalog_frame = {
+                                "phase": "repeat_add", "allowed_fields": ["modified_ns", "changed_ns"],
+                                "agent_before": copy.deepcopy(self.current[str(self.home)][path]),
+                                "agent_after": copy.deepcopy(repeat_image[str(self.home)][path]),
+                                "other_native_facts_exact": True,
+                            }
+                    self.current = transitioned
                 self.current_owned = owned
                 if position in (0, 2, 4):
                     self._hold_saved()
@@ -931,6 +967,27 @@ class PiQoderInstallationAudit:
                 self.observations.append(capture)
             self.errors.append(str(error)[:2000])
             raise PiQoderInstallationError(str(error)[:2000], self.evidence()) from error
+
+    def _require_unchanged_native_image(self, *, repeat_catalog=False):
+        image = self._image()
+        unchanged = exact(image, self.current)
+        if not unchanged and repeat_catalog and self.clean_pi and len(self.observations) == 2:
+            witness = self.native_catalog_frames.get("pi-after-add")
+            # The independent, successfully closed after-add native RPC must
+            # already have demonstrated this exact pinned-client side effect.
+            # No exception for a list, foreign Prepared route, unobserved
+            # catalog, changed store, residue, other directory, or replacement.
+            if (witness is not None
+                    and not exact(witness["agent_before"], witness["agent_after"])
+                    and clean_pi_catalog_frame(self.current, image, self.home)):
+                return image
+        if not unchanged:
+            try:
+                self.read_repeat_delta = native_frame_delta(self.current, image, self.home, self.native_root)
+            except Exception:
+                self.read_repeat_delta = {"status": "diagnostic_unavailable"}
+        require(unchanged, "read/repeat changed the native profile's bytes or identity")
+        return image
 
     def native_catalog_probe(self, probe, argv, cwd, env, output, label, **kwargs):
         """Bracket only the existing clean Pi offline get_commands RPC."""
@@ -1120,6 +1177,8 @@ class PiQoderInstallationAudit:
             "runtime_stores": {path: fact for path, (_, fact) in self.runtime_stores.items()},
             "source_metadata": copy.deepcopy(self.source_metadata),
             "native_catalog_frames": copy.deepcopy(self.native_catalog_frames),
+            **({"read_repeat_delta": copy.deepcopy(self.read_repeat_delta)}
+               if hasattr(self, "read_repeat_delta") else {}),
             "public_repeat_catalog_frame": copy.deepcopy(self.public_repeat_catalog_frame),
             "refusal_directories": copy.deepcopy(self.refusal_dirs),
             "owners": copy.deepcopy(self.owners), "selected": copy.deepcopy(self.selected),

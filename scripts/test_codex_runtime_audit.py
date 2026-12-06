@@ -1200,6 +1200,35 @@ class CodexGroupDiagnosticTest(unittest.TestCase):
             (str(pid) + " (" + comm + ") " + " ".join(fields) + "\n").encode())
         return directory
 
+    def test_executable_kind_is_allowlisted_and_only_for_group_members(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for pid, group, name in ((101, 42, "git"), (102, 42, "git-remote-https"),
+                                      (103, 42, "private-command"), (104, 90, "git"),
+                                      (105, 42, "codex-x86_64-unknown-linux-musl")):
+                directory = self.member(root, pid, 1, group, "S")
+                (directory / "exe").symlink_to("/private/fixture/" + name)
+            with patch.object(audit, "_posix_group_active", return_value=True):
+                result = audit._posix_group_diagnostic(42, proc_root=root)
+            self.assertEqual([(m["pid"], m.get("exe_kind")) for m in result["members"]],
+                             [(101, "git"), (102, "git-remote-https"), (103, None), (105, "codex")])
+            self.assertNotIn("/private/fixture", json.dumps(result))
+            self.assertNotIn("private-command", json.dumps(result))
+            self.assertTrue(result["group_exists"])
+            self.assertTrue(result["diagnostic_only"])
+
+    def test_executable_kind_refuses_changed_identity_or_disappeared_link(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = self.member(Path(temporary), 101, 1, 42, "S", 444)
+            (directory / "exe").symlink_to("/private/fixture/git")
+            self.assertEqual(audit._posix_executable_kind(directory, "101", 42, 42, 444), "git")
+            self.assertIsNone(audit._posix_executable_kind(directory, "101", 42, 42, 333))
+            self.assertIsNone(audit._posix_executable_kind(directory, "101", 90, 42, 444))
+            with patch.object(audit.os, "readlink", side_effect=["/private/fixture/git", "/private/fixture/node"]):
+                self.assertIsNone(audit._posix_executable_kind(directory, "101", 42, 42, 444))
+            (directory / "exe").unlink()
+            self.assertIsNone(audit._posix_executable_kind(directory, "101", 42, 42, 444))
+
     def test_snapshot_retains_live_and_zombie_members_without_foreign_processes(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

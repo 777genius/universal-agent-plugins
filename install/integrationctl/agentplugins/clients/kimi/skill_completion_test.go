@@ -136,7 +136,7 @@ func (f *kimiCompletionFixture) RoundTrip(request *http.Request) (*http.Response
 		if request.Method != "GET" || !strings.HasSuffix(request.URL.Path, "/skills") {
 			f.t.Fatal("forbidden native endpoint", request.Method, request.URL.Path)
 		}
-		data = map[string]any{"skills": []any{map[string]any{"name": "docs", "description": "Owned Kimi instructions", "source": "project", "path": filepath.Join(f.request.Plan.NativeRegistryRoot, "skills", "docs", "SKILL.md")}}}
+		data = map[string]any{"skills": []any{map[string]any{"name": "docs", "description": "Owned Kimi instructions", "source": "project", "path": filepath.ToSlash(filepath.Join(f.request.Plan.NativeRegistryRoot, "skills", "docs", "SKILL.md"))}}}
 	}
 	if f.change != nil {
 		f.change(request, data)
@@ -248,6 +248,33 @@ func TestKimiNativeCompletionRetainsUnavailableAndNegativeEvidence(t *testing.T)
 			}
 			if out.Activation == domain.ActivationActive {
 				t.Fatal("unqualified native proof promoted", condition, out, err)
+			}
+		})
+	}
+}
+
+func TestKimiCatalogMatchesExactNativePathSpelling(t *testing.T) {
+	owned := filepath.Join(t.TempDir(), "docs", "SKILL.md")
+	wire := filepath.ToSlash(owned)
+	expected := map[string]kimiSkillMetadata{"docs": {path: owned, description: "Owned Kimi instructions"}}
+	for _, tc := range []struct {
+		name, path string
+		want       bool
+	}{
+		{"native", owned, true},
+		{"vendor-slashes", wire, true},
+		{"foreign", filepath.ToSlash(filepath.Join(filepath.Dir(filepath.Dir(owned)), "other", "SKILL.md")), false},
+		{"dot-segment", strings.TrimSuffix(wire, "SKILL.md") + "./SKILL.md", false},
+		{"case-alias", strings.TrimSuffix(wire, "SKILL.md") + "skill.md", false},
+		{"relative", "docs/SKILL.md", false},
+		{"alternate-stream", wire + ":alternate", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := map[string]any{"skills": []any{map[string]any{
+				"name": "docs", "description": "Owned Kimi instructions", "source": "project", "path": tc.path,
+			}}}
+			if err := kimiCatalogMatches(data, expected); (err == nil) != tc.want {
+				t.Fatalf("catalog match = %v, want %v", err == nil, tc.want)
 			}
 		})
 	}
