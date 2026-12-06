@@ -31,7 +31,12 @@ const pinnedCohortKeys = cohortTrust.schema_version === 1 && Array.isArray(cohor
 // UAP_E2E_LIVE_SKILLSPECTOR=1 node --experimental-strip-types scripts/skillspector-live-smoke.mjs
 // Optional: UAP_SKILLSPECTOR_PUBLICATION_COMMIT pins an already reviewed publication.
 // UAP_SKILLSPECTOR_PUBLICATION_ONLY=1 validates every published shard before deployment.
+// UAP_SKILLSPECTOR_DAISYUI_E2E=1 selects the known directory-reference regression (#402).
 assert.equal(process.env.UAP_E2E_LIVE_SKILLSPECTOR, '1', 'Opt in with UAP_E2E_LIVE_SKILLSPECTOR=1');
+const daisyuiE2E = process.env.UAP_SKILLSPECTOR_DAISYUI_E2E === '1';
+if (daisyuiE2E) {
+  assert.notEqual(process.env.UAP_SKILLSPECTOR_PUBLICATION_ONLY, '1', 'DaisyUI acceptance requires the live browser');
+}
 const site = new URL(
   `${(process.env.UAP_SKILLSPECTOR_SITE_ORIGIN || 'https://universal-agent-plugins.com').replace(/\/+$/, '')}/`,
 );
@@ -417,6 +422,7 @@ try {
     let standalone;
     const candidates = [...manifest.source_states]
       .filter((state) => state.state === 'resolved' && state.current)
+      .filter((state) => !daisyuiE2E || state.repository.toLowerCase() === 'saadeghi/daisyui')
       .sort((a, b) => a.id.localeCompare(b.id));
     for (const state of candidates.slice(0, 40)) {
       const candidateReport = await client.reportFor(state.repository);
@@ -424,7 +430,8 @@ try {
         (item) =>
           state.selected_ids.includes(item.id) &&
           item.kind === 'standalone_skill' &&
-          item.skill_name,
+          item.skill_name &&
+          (!daisyuiE2E || (item.skill_name === 'daisyui' && item.freshness === 'current')),
       );
       if (!record) continue;
       const page = await json(
@@ -441,6 +448,25 @@ try {
       }
     }
     assert.ok(standalone, 'A v3 report must match an actual standalone catalog listing');
+    if (daisyuiE2E) {
+      const record = standalone.record;
+      assert.equal(record.status, 'partial');
+      assert.ok(record.coverage.reasons.some((reason) => reason.code === 'referenced_uninspected'));
+      assert.ok(record.coverage.references.some((reference) =>
+        reference.target_path === 'components' && reference.status === 'uninspected' &&
+        reference.disposition === 'partial'), 'Existing DaisyUI directory must remain uninspected, not missing or analyzed');
+      const missing = assessment.records.find((item) =>
+        item.status === 'partial' && item.coverage.reasons.some((reason) => reason.code === 'reference_missing') &&
+        item.coverage.references.some((reference) => reference.status === 'missing' &&
+          reference.evidence.includes('wrangler/config-schema.json')));
+      assert.ok(missing, 'Genuine Cloudflare missing dependency must remain Partial');
+      evidence.daisyui_directory_regression = {
+        id: record.id,
+        report_digest: record.report_digest,
+        cloudflare_negative_id: missing.id,
+        cloudflare_negative_report_digest: missing.report_digest,
+      };
+    }
     browser = await chromium.launch({
       ...(process.env.UAP_CHROMIUM_EXECUTABLE_PATH
         ? { executablePath: process.env.UAP_CHROMIUM_EXECUTABLE_PATH }
@@ -845,6 +871,12 @@ try {
         repository: standalone.listing.source.repository,
         name: standalone.record.skill_name,
       });
+      if (daisyuiE2E) {
+        assert.equal(standaloneAssessment.status, 'partial');
+        assert.ok(standaloneAssessment.records.some((record) =>
+          record.id === standalone.record.id && record.report_digest === standalone.record.report_digest),
+        'Browser assessment must include the exact digest-verified DaisyUI record');
+      }
       const standaloneReceived = receiving(standalone.listing.source.repository);
       await page.evaluate(
         async (target) =>
