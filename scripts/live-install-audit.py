@@ -1665,7 +1665,11 @@ def native_identity_residuals(native_roots, identity, observed_paths, target,
                 continue
             file = root / relative
             try:
-                mode = file.lstat().st_mode
+                info = file.lstat()
+                mode = info.st_mode
+                if native_reparse_point(info) and not stat.S_ISLNK(mode):
+                    leftover.append(observed + ": unreadable")
+                    continue
                 if target == "opencode" and OPENCODE_BOOTSTRAP_AUDIT["candidate"](relative):
                     refusal = {"path": relative, "reason": "path-or-empty-identity"}
                     proof = (OPENCODE_BOOTSTRAP_AUDIT["qualify"](

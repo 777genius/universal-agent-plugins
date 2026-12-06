@@ -420,6 +420,34 @@ class IsolatedClientEnvironmentTest(
                         junction.rmdir()
             self.assertEqual((outside / "sentinel").read_bytes(), b"outside")
 
+    def test_native_residual_scan_refuses_non_symlink_reparse_file(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / "profile"
+            file = root / "plugins/cache/vendor"
+            file.parent.mkdir(parents=True)
+            file.write_text("ordinary vendor bytes", encoding="utf-8")
+            observed = list(audit.snapshot([root]))
+            self.assertEqual(len(observed), 1)
+            original_lstat = Path.lstat
+            for target in ("kimi", "codex"):
+                self.assertEqual(audit.native_identity_residuals(
+                    [root], "removed-skill", observed, target), [])
+                for attrs in ({"st_reparse_tag": 0x8000001B},
+                              {"st_file_attributes": audit.stat.FILE_ATTRIBUTE_REPARSE_POINT}):
+                    def redirected_lstat(path):
+                        info = original_lstat(path)
+                        if path == file:
+                            return SimpleNamespace(st_mode=info.st_mode, **attrs)
+                        return info
+
+                    with self.subTest(target=target, attrs=attrs):
+                        with patch.object(Path, "lstat", redirected_lstat), patch.object(
+                                Path, "read_text", side_effect=AssertionError("redirected file read")):
+                            self.assertEqual(audit.native_identity_residuals(
+                                [root], "removed-skill", observed, target),
+                                [observed[0] + ": unreadable"])
+
     def test_native_residual_scan_preserves_unreadable_root_snapshot(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:
