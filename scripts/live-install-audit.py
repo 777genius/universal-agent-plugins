@@ -595,6 +595,12 @@ def native_file_digest(path, *, failure_facts=None, max_bytes=None):
         return unreadable("os-error" if isinstance(error, OSError) else "value-error", error)
 
 
+def native_reparse_point(info):
+    """Windows junctions can report directory mode without being symlinks."""
+    return bool(getattr(info, "st_reparse_tag", 0)
+                or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
 def snapshot(root, *, include_directories=False, failure_facts=None, file_limit=None):
     """Record native entries; Gemini and Copilot repeat also preserve ordinary directory identities."""
     found = {}
@@ -610,6 +616,9 @@ def snapshot(root, *, include_directories=False, failure_facts=None, file_limit=
             continue
         if stat.S_ISLNK(root_info.st_mode):
             found[f"root-kind:{target_root.name}"] = "symlink"
+            continue
+        if native_reparse_point(root_info):
+            found[f"root-kind:{target_root.name}"] = "unreadable"
             continue
         if not stat.S_ISDIR(root_info.st_mode):
             # A native root replaced by a file cannot prove an empty inventory.
@@ -637,18 +646,22 @@ def snapshot(root, *, include_directories=False, failure_facts=None, file_limit=
         for base, dirs, files in os.walk(target_root, followlinks=False, onerror=walk_error):
             for name in dirs[:]:
                 path = Path(base) / name
-                if path.is_symlink():
-                    found[f"{target_root.name}/{path.relative_to(target_root)}"] = "symlink"
+                relative = path.relative_to(target_root)
+                try:
+                    info = path.lstat()
+                except OSError:
+                    info = None
+                if info is not None and stat.S_ISLNK(info.st_mode):
+                    found[f"{target_root.name}/{relative}"] = "symlink"
+                    dirs.remove(name)
+                elif info is None or native_reparse_point(info) or not stat.S_ISDIR(info.st_mode):
+                    # Do not descend into an unqualified directory. Preserve
+                    # negative evidence for the later native removal scan.
+                    found[f"{target_root.name}/{relative}/.walk-error"] = "unreadable"
                     dirs.remove(name)
                 elif include_directories:
-                    # An empty directory is a repeat mutation too. Ignore
-                    # timestamps: native journals may touch existing parents.
-                    try:
-                        info = path.lstat()
-                        identity = f"{info.st_mode}:{info.st_dev}:{info.st_ino}" if stat.S_ISDIR(info.st_mode) else "non-regular"
-                    except OSError:
-                        identity = "unreadable"
-                    found[f"directory:{target_root.name}/{path.relative_to(target_root).as_posix()}"] = identity
+                    found[f"directory:{target_root.name}/{relative.as_posix()}"] = (
+                        f"{info.st_mode}:{info.st_dev}:{info.st_ino}")
             for name in files:
                 path = Path(base) / name
                 relative = str(path.relative_to(target_root))
@@ -784,6 +797,8 @@ def scoped_snapshot(roots, *, snapshotter=None, file_limit=None):
             entry = path.lstat()
         except OSError as error:
             raise AssertionError("protected scope snapshot unreadable: metadata") from error
+        if native_reparse_point(entry) and not stat.S_ISLNK(entry.st_mode):
+            raise AssertionError("protected scope snapshot unreadable: reparse point")
         identity = (entry.st_mode, entry.st_dev, entry.st_ino)
         # Equal bytes and inode do not prove a peer left file timestamps alone.
         if stat.S_ISREG(entry.st_mode):
@@ -1625,7 +1640,11 @@ def native_identity_residuals(native_roots, identity, observed_paths, target,
         if f"root-kind:{root.name}" in observed_paths:
             leftover.append(root.name + ": unreadable-root")
         try:
-            root_mode = root.lstat().st_mode
+            root_info = root.lstat()
+            root_mode = root_info.st_mode
+            if native_reparse_point(root_info) and not stat.S_ISLNK(root_mode):
+                leftover.append(root.name + ": unreadable-root")
+                continue
         except FileNotFoundError:
             root_mode = None
         except OSError:

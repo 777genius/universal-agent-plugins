@@ -390,10 +390,13 @@ jobs:
           else
             python -m unittest scripts.test_live_install_audit_env.GeminiEmptySessionRuntimeContracts -v
           fi
-      - name: Require actual Windows Copilot repeat-log custody
+      - name: Require actual Windows native-root and Copilot repeat-log custody
         if: matrix.target == 'copilot' && runner.os == 'Windows'
         shell: bash
-        run: python -m unittest scripts.test_live_install_audit_env.WindowsOwnedFileCaptureContracts.test_copilot_repeat_log_private_windows_case -v
+        run: |
+          python -m unittest \
+            scripts.test_live_install_audit_env.WindowsOwnedFileCaptureContracts.test_copilot_repeat_log_private_windows_case \
+            scripts.test_live_install_audit_env.IsolatedClientEnvironmentTest.test_native_windows_junction_snapshot_refusal -v
       - name: Build checked-out source CLI with signed Registry eligibility
         id: source-build
         shell: bash

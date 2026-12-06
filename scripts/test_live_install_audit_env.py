@@ -353,6 +353,73 @@ class IsolatedClientEnvironmentTest(
                 with self.assertRaisesRegex(AssertionError, "protected scope snapshot unreadable"):
                     audit.scoped_snapshot([root])
 
+    def test_snapshot_refuses_native_reparse_root_and_child(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / "profile"
+            child = root / "child"
+            child.mkdir(parents=True)
+            (child / "sentinel").write_bytes(b"outside")
+            self.assertEqual(audit.snapshot([root]), {
+                f"profile/{Path('child/sentinel')}": hashlib.sha256(b"outside").hexdigest()})
+            original_lstat = Path.lstat
+            for redirected, marker, residual in (
+                    (root, "root-kind:profile", "profile: unreadable-root"),
+                    (child, "profile/child/.walk-error", "profile/child/.walk-error: unreadable-walk")):
+                for attrs in ({"st_reparse_tag": 0xA0000003},
+                              {"st_file_attributes": audit.stat.FILE_ATTRIBUTE_REPARSE_POINT}):
+                    def redirected_lstat(path):
+                        info = original_lstat(path)
+                        if path == redirected:
+                            return SimpleNamespace(st_mode=info.st_mode, st_dev=info.st_dev,
+                                                   st_ino=info.st_ino, **attrs)
+                        return info
+
+                    with self.subTest(redirected=redirected, attrs=attrs):
+                        with patch.object(Path, "lstat", redirected_lstat):
+                            observed = audit.snapshot([root])
+                            self.assertEqual(observed, {marker: "unreadable"})
+                            self.assertEqual(audit.snapshot([root], include_directories=True)[marker],
+                                             "unreadable")
+                            with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
+                                audit.native_repeat_snapshot_unchanged(observed, dict(observed))
+                            with self.assertRaisesRegex(AssertionError, "protected scope snapshot unreadable"):
+                                audit.scoped_snapshot([root])
+                        # Later ordinary pathname access cannot repair missing proof.
+                        self.assertEqual(audit.native_identity_residuals(
+                            [root], "sentinel", list(observed), "kimi"), [residual])
+            self.assertEqual((child / "sentinel").read_bytes(), b"outside")
+
+    @unittest.skipUnless(sys.platform == "win32", "requires native Windows junctions")
+    def test_native_windows_junction_snapshot_refusal(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            case = Path(temporary).resolve()
+            outside = case / "outside"
+            outside.mkdir()
+            (outside / "sentinel").write_bytes(b"outside")
+            profile = case / "profile"
+            profile.mkdir()
+            for junction, root, marker in (
+                    (case / "redirected", case / "redirected", "root-kind:redirected"),
+                    (profile / "child", profile, "profile/child/.walk-error")):
+                with self.subTest(junction=junction):
+                    subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J",
+                                    str(junction), str(outside)], check=True,
+                                   capture_output=True, timeout=15)
+                    try:
+                        self.assertTrue(audit.native_reparse_point(junction.lstat()))
+                        self.assertFalse(junction.is_symlink())
+                        observed = audit.snapshot([root])
+                        self.assertEqual(observed, {marker: "unreadable"})
+                        with self.assertRaisesRegex(AssertionError, "protected scope snapshot unreadable"):
+                            audit.scoped_snapshot([root])
+                        with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
+                            audit.native_repeat_snapshot_unchanged(observed, dict(observed))
+                    finally:
+                        junction.rmdir()
+            self.assertEqual((outside / "sentinel").read_bytes(), b"outside")
+
     def test_native_residual_scan_preserves_unreadable_root_snapshot(self):
         audit = load_audit()
         with TemporaryDirectory() as temporary:
