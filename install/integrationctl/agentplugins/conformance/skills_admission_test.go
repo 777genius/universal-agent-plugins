@@ -32,6 +32,11 @@ func TestSharedSkillAdmission(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			input := skillInput("good", tc.extra)
 			body := []byte("---\nname: good\ndescription: Works offline\n" + tc.extra + "---\n")
+			imported, importErr := ParseImportedSkill(t.Context(), body)
+			importCode, _ := SkillErrorCode(importErr)
+			if importErr != nil && importCode != tc.code || importErr == nil && tc.code != "" || importErr == nil && (imported.Name != "good" || string(imported.Raw) != string(body)) {
+				t.Fatalf("import admission = %+v, %v; want %s", imported, importErr, tc.code)
+			}
 			skill, err := ParseInstallerSkill("good", body)
 			if tc.code != "" {
 				var failure *skillFailure
@@ -80,5 +85,35 @@ func TestInstallerAndAuthorShareNormativeUnicodeAndOpaqueGrammar(t *testing.T) {
 	code, unavailable := SkillErrorCode(err)
 	if !unavailable || code != "yaml_duplicate_key" {
 		t.Fatalf("duplicate YAML evidence = %s %v %v", code, unavailable, err)
+	}
+}
+
+func TestImportedSkillKeepsNormativeGrammarAndStrictPackageBoundary(t *testing.T) {
+	body := []byte("---\r\nname: vercel-react-best-practices\r\ndescription: External raw Skill\r\nfuture: {opaque: true}\r\n---\r\nUnchanged.\r\n")
+	got, err := ParseImportedSkill(t.Context(), body)
+	if err != nil || got.Name != "vercel-react-best-practices" || got.RelativePath != "skills/vercel-react-best-practices/SKILL.md" || string(got.Raw) != string(body) {
+		t.Fatalf("canonical import: %+v %v", got, err)
+	}
+	if _, err := ParseSkill(t.Context(), "react-best-practices", body); err == nil {
+		t.Fatal("strict package parser accepted parent/name mismatch")
+	}
+	for _, body := range [][]byte{
+		[]byte("---\nname: ../escape\ndescription: x\n---\n"),
+		[]byte("---\nname: INVALID\ndescription: x\n---\n"),
+		[]byte("---\nname: é\ndescription: x\n---\n"),
+		[]byte("---\nname: first\nname: second\ndescription: x\n---\n"),
+		[]byte("---\ndescription: missing name\n---\n"),
+		[]byte("---\nname: good\ndescription: x\nmetadata: {value: 1}\n---\n"),
+		[]byte(strings.Repeat("x", DefaultLimits().SkillBytes+1)),
+		{0xff},
+	} {
+		if _, err := ParseImportedSkill(t.Context(), body); err == nil {
+			t.Fatal("invalid raw Skill admitted")
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := ParseImportedSkill(ctx, body); err != context.Canceled {
+		t.Fatal("canceled import admitted", err)
 	}
 }
