@@ -67,7 +67,7 @@ func runInstallerFacadeLocalAdd(ctx context.Context, cmd *cobra.Command, app App
 		OnlinePreview:   !opts.dryRun,
 		SourceRoot:      loaded.envelope.Source.CanonicalSource,
 		ExecutableFiles: append([]string{}, loaded.envelope.ExecutableFiles...),
-		ClientID:        string(selected.ClientID), ClientConfigRoot: selected.ConfigRoot, ClientSurfaces: slices.Clone(selected.Surfaces),
+		ClientID:        string(selected.ClientID), ClientConfigRoot: selected.ConfigRoot, ClientSurfaces: slices.Clone(selected.Surfaces), ClientManagedPolicy: slices.Clone(selected.ManagedPolicy),
 		ClientExecutable: backendExecutable(selected, detected, app.scope()), ClientVersion: selected.Version, OperationID: operationID,
 		RequiredComponents: requiredFacadeComponents(loaded.envelope), Assessment: &assessment,
 	}
@@ -153,7 +153,7 @@ func facadePlanAddResult(plan installer.Plan, envelope domain.PackageEnvelope) u
 		NoChange:             plan.NoChange,
 	}
 	for _, component := range delivery.Components {
-		out.Plan.Components = append(out.Plan.Components, domain.ComponentDecision{Kind: domain.ComponentKind(component.Kind), Name: component.Name, Support: domain.SupportLevel(component.Support), Reason: component.Reason, Source: component.Source, SourceName: component.SourceName})
+		out.Plan.Components = append(out.Plan.Components, domain.ComponentDecision{Kind: domain.ComponentKind(component.Kind), Name: component.Name, Support: domain.SupportLevel(component.Support), Reason: component.Reason, Source: component.Source, SourceName: component.SourceName, Detail: component.Detail})
 	}
 	for _, diagnostic := range delivery.Diagnostics {
 		out.Plan.Diagnostics = append(out.Plan.Diagnostics, domain.Diagnostic{Severity: domain.Severity(diagnostic.Severity), Boundary: domain.FailureBoundary(diagnostic.Boundary), Code: diagnostic.Code, Path: diagnostic.Path, Item: diagnostic.Item, Message: diagnostic.Message})

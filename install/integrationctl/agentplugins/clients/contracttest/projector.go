@@ -189,6 +189,17 @@ func projectorInput(adapter clients.Adapter, root, staging string) clients.Proje
 		}
 		input.Plan.Components = selected
 	}
+	// Likewise, a client that takes no Skills is held to the contract with the
+	// MCP servers it admits.
+	if definition, ok := domain.ClientDefinitionFor(adapter.ID()); ok && definition.Capabilities.SkillSupport == domain.SupportUnsupported {
+		selected := input.Plan.Components[:0]
+		for _, component := range input.Plan.Components {
+			if component.Kind != domain.ComponentSkill {
+				selected = append(selected, component)
+			}
+		}
+		input.Plan.Components = selected
+	}
 	return input
 }
 

@@ -119,15 +119,17 @@ func TestBackendSiblingsAgreeOnCommandDelivery(t *testing.T) {
 }
 
 // Visual Studio Code is frozen, so the github-copilot family it shares a
-// package with receives no commands; every other client takes them as skills.
+// package with receives no commands; every other client that takes Skills
+// takes them as skills. A client without Skills (Zed) receives none.
 func TestOnlyTheFrozenFamilyWithholdsCommands(t *testing.T) {
 	for _, definition := range ClientDefinitions() {
 		withheld := definition.CommandSupport == SupportUnsupported
 		if family := definition.BackendFamily == "github-copilot" || definition.ID == ClientPi; withheld != family {
 			t.Errorf("%s withholds commands = %v, want %v", definition.ID, withheld, family)
 		}
-		if DeliversCommand(Command{Name: "echo"}, definition) == withheld {
-			t.Errorf("%s delivers an ordinary command although it withholds commands = %v", definition.ID, withheld)
+		takesSkills := definition.Capabilities.SkillSupport != SupportUnsupported
+		if delivered := DeliversCommand(Command{Name: "echo"}, definition); delivered != (takesSkills && !withheld) {
+			t.Errorf("%s delivers an ordinary command = %v, takes Skills %v, withholds commands %v", definition.ID, delivered, takesSkills, withheld)
 		}
 	}
 }

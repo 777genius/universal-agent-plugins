@@ -102,11 +102,12 @@ func TestGraphConflictingRequirements(t *testing.T) {
 		name  string
 		roots map[string]string
 		a, b  string
-		want  []string
+		want  string
 	}{
-		{"shared incompatible", map[string]string{"a": "1.0.0", "b": "1.0.0"}, "^1.2", "^2.0", []string{"acme/c", "a range ^1.2", "b range ^2.0"}},
-		{"exact root against incoming range", map[string]string{"a": "1.0.0", "c": "2.0.0"}, "^1.2", "", []string{"acme/c", "a range ^1.2", "c version 2.0.0"}},
-		{"exact release root against range", map[string]string{"a": "1.0.0", "c": "2.0.0"}, "^1.2", "release", []string{"acme/c", "a range ^1.2", "c release 2"}},
+		// Each side names its path from the root manifest, not only the consumer.
+		{"shared incompatible", map[string]string{"a": "1.0.0", "b": "1.0.0"}, "^1.2", "^2.0", "dependency conflict for directory:acme/c: uap.toml -> a@1.0.0 -> acme/c range ^1.2; uap.toml -> b@1.0.0 -> acme/c range ^2.0"},
+		{"exact root against incoming range", map[string]string{"a": "1.0.0", "c": "2.0.0"}, "^1.2", "", "dependency conflict for directory:acme/c: uap.toml -> a@1.0.0 -> c range ^1.2; uap.toml -> c version 2.0.0"},
+		{"exact release root against range", map[string]string{"a": "1.0.0", "c": "2.0.0"}, "^1.2", "release", "dependency conflict for directory:acme/c: uap.toml -> a@1.0.0 -> c range ^1.2; uap.toml -> c release 2"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -123,15 +124,61 @@ func TestGraphConflictingRequirements(t *testing.T) {
 			if err == nil {
 				t.Fatalf("conflict published lock: %+v", lock)
 			}
-			for _, part := range tc.want {
-				if !strings.Contains(err.Error(), part) {
-					t.Errorf("error %q lacks %q", err, part)
-				}
+			if err.Error() != tc.want || !errors.Is(err, ErrDependencyConflict) {
+				t.Errorf("error = %q\nwant    %q", err, tc.want)
 			}
 			if len(lock.Packages) != 0 || mutator.calls != 0 {
 				t.Fatalf("partial publication or mutation: %+v calls=%d", lock, mutator.calls)
 			}
 		})
+	}
+}
+
+// A three-level diamond: one root reaches the shared package through two
+// consumers, so neither consumer alone explains why it was installed.
+func TestGraphConflictNamesDiamondPathsFromRoot(t *testing.T) {
+	resolver := &conflictGraphResolver{packages: map[string][]ResolvedPackage{
+		"acme/app":    {conflictPackage("app", "1.0.0", 1, map[string]string{"acme/pkg-a": "^1.0", "acme/pkg-b": "^2.0"})},
+		"acme/pkg-a":  {conflictPackage("pkg-a", "1.2.0", 2, map[string]string{"acme/shared": "^1.0"})},
+		"acme/pkg-b":  {conflictPackage("pkg-b", "2.0.0", 3, map[string]string{"acme/shared": "^2.0"})},
+		"acme/shared": {conflictPackage("shared", "1.0.0", 4, nil), conflictPackage("shared", "2.0.0", 5, nil)},
+	}}
+	lock, err := (Coordinator{Resolver: resolver}).Resolve(context.Background(), conflictRequirements(map[string]string{"app": "^1.0"}), Lock{}, "")
+	want := "dependency conflict for directory:acme/shared: " +
+		"uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> acme/shared range ^1.0; " +
+		"uap.toml -> app@1.0.0 -> pkg-b@2.0.0 -> acme/shared range ^2.0"
+	if err == nil || err.Error() != want || !errors.Is(err, ErrDependencyConflict) || len(lock.Packages) != 0 {
+		t.Fatalf("error = %v\nwant    %s", err, want)
+	}
+}
+
+// Package manifests supply names and versions, so the paths stay bounded and
+// printable however deep or wide the graph is.
+func TestGraphConflictPathsAreBoundedAndSanitized(t *testing.T) {
+	packages := map[string][]ResolvedPackage{"acme/shared": {conflictPackage("shared", "1.0.0", 1, nil), conflictPackage("shared", "2.0.0", 2, nil)}}
+	for depth := range 10 {
+		next := map[string]string{"acme/shared": "^1.0"}
+		if depth < 9 {
+			next = map[string]string{fmt.Sprintf("acme/d%d", depth+1): "1.0.0"}
+		}
+		packages[fmt.Sprintf("acme/d%d", depth)] = []ResolvedPackage{conflictPackage(fmt.Sprintf("d%d", depth), "1.0.0", uint64(10+depth), next)}
+	}
+	// A transitive manifest name is only validated once the graph is complete.
+	packages["acme/d9"][0].Package.Alias = "d9\x1b[2J\u202e"
+	roots := map[string]string{"d0": "1.0.0"}
+	for consumer := 1; consumer <= 9; consumer++ {
+		alias := fmt.Sprintf("f%d", consumer)
+		roots[alias] = "1.0.0"
+		packages["acme/"+alias] = []ResolvedPackage{conflictPackage(alias, "1.0.0", uint64(30+consumer), map[string]string{"acme/shared": "^2.0"})}
+	}
+	_, err := (Coordinator{Resolver: &conflictGraphResolver{packages: packages}}).Resolve(context.Background(), conflictRequirements(roots), Lock{}, "")
+	paths := []string{"uap.toml -> d0@1.0.0 -> ... -> d6@1.0.0 -> d7@1.0.0 -> d8@1.0.0 -> d9[2J@1.0.0 -> acme/shared range ^1.0"}
+	for consumer := 1; consumer <= 7; consumer++ {
+		paths = append(paths, fmt.Sprintf("uap.toml -> f%d@1.0.0 -> acme/shared range ^2.0", consumer))
+	}
+	want := "dependency conflict for directory:acme/shared: " + strings.Join(paths, "; ") + "; and 2 more"
+	if err == nil || err.Error() != want || !errors.Is(err, ErrDependencyConflict) {
+		t.Fatalf("error = %v\nwant    %s", err, want)
 	}
 }
 
@@ -237,6 +284,11 @@ func TestGraphCyclesTerminateWithTargets(t *testing.T) {
 				t.Fatalf("lock=%+v error=%v", lock, err)
 			}
 			if tc.fails {
+				// The consumer's path passes through the conflicting root itself.
+				want := "dependency conflict for directory:acme/a: uap.toml -> a version 1.0.0; uap.toml -> a@1.0.0 -> b@1.0.0 -> a range ^2.0"
+				if err.Error() != want {
+					t.Fatalf("error = %v\nwant    %s", err, want)
+				}
 				return
 			}
 			if len(lock.Packages) != 2 {

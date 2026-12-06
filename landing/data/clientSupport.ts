@@ -23,9 +23,11 @@ export const clientSupportCapabilityKeys = {
   'Desktop local plugins; Web connected apps': 'desktopLocalPluginsWebConnectedApps',
   'Personal app setup': 'personalAppSetup',
   'Skills only': 'skillsOnly',
+  'MCP only': 'mcpOnly',
   'Skills, MCP (prepared)': 'skillsMcpPrepared',
   'Plugins, Skills, MCP (prepared)': 'pluginsSkillsMcpPrepared',
   'Not supported': 'notSupported',
+  'MCP (prepared)': 'mcpPrepared',
 } as const;
 
 // SYNC: Update landing/data/clientSupport.ts AND README.md "Supported clients".
@@ -172,6 +174,54 @@ const publishedClientSupportRows: ClientSupport[] = [
     project: 'Not supported',
     setup: 'Guided',
     nextStep: 'Desktop: local install via Codex CLI; Web: connect or install in ChatGPT.',
+  },
+  {
+    id: 'qwen',
+    name: 'Qwen Code',
+    user: 'Skills, MCP',
+    project: 'Skills, MCP (prepared)',
+    setup: 'Automatic',
+    nextStep: 'Approve project MCP servers with qwen mcp approve SERVER_NAME before starting a new interactive Qwen Code session; then restart Qwen Code or run /mcp.',
+  },
+  {
+    id: 'goose',
+    name: 'Goose',
+    user: 'Skills, MCP',
+    project: 'Not supported',
+    setup: 'Automatic',
+    nextStep: 'Start a new Goose session to load the installed extensions and Skills.',
+  },
+  {
+    id: 'continue',
+    name: 'Continue',
+    user: 'Skills, MCP',
+    project: 'Not supported',
+    setup: 'Automatic',
+    nextStep: 'Start a new cn session after Continue has created config.yaml; configure the model in Continue.',
+  },
+  {
+    id: 'amp',
+    name: 'Amp',
+    user: 'Skills, MCP',
+    project: 'MCP (prepared)',
+    setup: 'Automatic',
+    nextStep: 'Start a new Amp thread; approve project MCP servers with amp mcp approve SERVER_NAME.',
+  },
+  {
+    id: 'openclaw',
+    name: 'OpenClaw',
+    user: 'Skills, MCP',
+    project: 'Not supported',
+    setup: 'Automatic',
+    nextStep: 'Start a new OpenClaw session.',
+  },
+  {
+    id: 'zed',
+    name: 'Zed',
+    user: 'MCP only',
+    project: 'Not supported',
+    setup: 'Automatic',
+    nextStep: 'Zed reloads settings.json while running; check Agent settings, MCP Servers.',
   },
 ];
 

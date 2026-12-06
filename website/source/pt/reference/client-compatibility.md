@@ -85,7 +85,7 @@ nem uma afirmação de prontidão universal para produção.
 
 ## Hermes e Antigravity: suporte na CLI publicada {#hermes-antigravity-source}
 
-As versões **0.1.110 e posteriores** do CLI nativo (versão estável atual: [0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)) incluem Hermes e Antigravity. O UAP configura automaticamente os componentes compatíveis; conclua as ações restantes indicadas para seu cliente. A elegibilidade dos pacotes no Directory assinado continua independente. A instalação não comprova autenticação do provedor nem ativação em execução.
+As versões **0.1.110 e posteriores** do CLI nativo (versão estável atual: [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) incluem Hermes e Antigravity. O UAP configura automaticamente os componentes compatíveis; conclua as ações restantes indicadas para seu cliente. A elegibilidade dos pacotes no Directory assinado continua independente. A instalação não comprova autenticação do provedor nem ativação em execução.
 
 Suporte lançado pela primeira vez na [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
@@ -408,3 +408,7 @@ Prepared e verificação dos arquivos instalados, sem afirmar inicialização MC
 chamadas de ferramentas ou execução do modelo.
 
 [Guia de instalação em projetos](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) · [Suporte atual a projetos e limitações](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## Qwen Code, Goose, Continue e Amp no CLI 0.1.119 {#clients-0119}
+
+O CLI 0.1.119 adiciona estes quatro clientes. Todos aceitam Skills e MCP do usuário. O Qwen também instala Skills do projeto e prepara seu MCP aguardando aprovação; o Amp prepara MCP do projeto aguardando aprovação, sem Skills do projeto. Goose e Continue aceitam apenas o escopo do usuário. As observações nativas cobrem somente macOS arm64; não qualificam a execução nativa em Linux ou Windows. A evidência do Continue cobre o CLI cn, não extensões do editor. A instalação não comprova autenticação, sessão de modelo ou tools/call ao vivo. Referências de ambiente com valor padrão são omitidas para o Amp. A elegibilidade do Directory assinado depende do pacote e do escopo.

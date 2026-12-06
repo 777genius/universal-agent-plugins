@@ -1,4 +1,17 @@
 {
+  "amp": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": true,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
+    }
+  },
   "antigravity": {
     "Commands": [],
     "Error": "",
@@ -91,6 +104,19 @@
       "UserActions": null
     }
   },
+  "continue": {
+    "Commands": [],
+    "Error": "continue config directory must be canonical and absolute",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
+    }
+  },
   "copilot": {
     "Commands": [
       [
@@ -138,6 +164,19 @@
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
       "ExternalRemovalComplete": true,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
+    }
+  },
+  "goose": {
+    "Commands": [],
+    "Error": "goose config directory must be canonical and absolute",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
       "LocalActions": null,
       "NativeEffect": "",
       "SettledPartialRemoval": false,
@@ -207,6 +246,19 @@
       ]
     }
   },
+  "openclaw": {
+    "Commands": [],
+    "Error": "openclaw config directory must be canonical and absolute",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
+    }
+  },
   "opencode": {
     "Commands": [],
     "Error": "",
@@ -255,6 +307,19 @@
       "UserActions": null
     }
   },
+  "qwen": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": true,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
+    }
+  },
   "vscode": {
     "Commands": [
       [
@@ -295,6 +360,19 @@
       "UserActions": [
         "remove the prepared package manually, then rerun remove with `--external-uninstalled`"
       ]
+    }
+  },
+  "zed": {
+    "Commands": [],
+    "Error": "zed config directory must be canonical and absolute",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
     }
   }
 }

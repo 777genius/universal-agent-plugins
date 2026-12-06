@@ -94,6 +94,9 @@ type SecurityEvaluationInput struct {
 	// with each command rendered as the skill a client would receive.
 	Commands   map[string]Command
 	PluginName string
+	// FormatID is the loaded package format. Empty means the standard Agent
+	// Plugins format; a native format is scanned through a synthesized view.
+	FormatID string
 }
 
 func (assessment SecurityAssessment) Validate(requirement SecurityRequirement, subject SecuritySubject) error {

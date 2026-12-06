@@ -86,6 +86,56 @@ func TestClaudeProjectMarketplaceNativeSchemas(t *testing.T) {
 	}
 }
 
+// Claude 2.1.336 reports an unloaded user skills-directory copy alongside
+// the selected, loaded marketplace plugin when both declare the same name.
+func TestClaudeProjectMarketplaceUnloadedUserShadow(t *testing.T) {
+	r := newClaudeMarketplaceRequest(t)
+	market := ProjectMarketplaceName(r.Plan.PhysicalArtifactID, r.Plan.TargetContext.ProjectRoot)
+	selected := map[string]any{"id": r.DeclaredName + "@" + market, "version": "1.0.0", "scope": "project", "projectPath": r.Plan.TargetContext.ProjectRoot, "enabled": true,
+		"installPath":    filepath.Join(r.Client.ConfigRoot, "plugins", "cache", market, r.DeclaredName, "1.0.0"),
+		"readFromFolder": filepath.Join(r.Plan.ActivePath, claudeProjectBundleDirectory), "folderVersion": "1.0.0", "projectEnabled": true}
+	for _, condition := range []string{"native-shadow", "selected-id", "selected-marketplace", "project-scope", "project-path", "folder-claim", "enabled", "unknown-field", "unknown-detail", "duplicate"} {
+		t.Run(condition, func(t *testing.T) {
+			shadow := map[string]any{"id": "demo-user-copy@skills-dir", "version": "unknown", "scope": "user", "enabled": false, "installPath": "",
+				"errors":       []string{`Not loaded - the name "demo" is already taken by an installed plugin (` + r.DeclaredName + "@" + market + "), which takes precedence."},
+				"errorDetails": []any{map[string]any{"type": "generic-error"}}}
+			switch condition {
+			case "selected-id":
+				shadow["id"] = selected["id"]
+			case "selected-marketplace":
+				shadow["id"] = "foreign@" + market
+			case "project-scope":
+				shadow["scope"] = "project"
+			case "project-path":
+				shadow["projectPath"] = r.Plan.TargetContext.ProjectRoot
+			case "folder-claim":
+				shadow["readFromFolder"] = selected["readFromFolder"]
+			case "enabled":
+				shadow["enabled"] = true
+			case "unknown-field":
+				shadow["futureOrigin"] = "project"
+			case "unknown-detail":
+				shadow["errorDetails"] = []any{map[string]any{"type": "unknown-error"}}
+			}
+			rows := []map[string]any{selected, shadow}
+			if condition == "duplicate" {
+				rows = append(rows, shadow)
+			}
+			body, err := json.Marshal(rows)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := projectListUnknown
+			if condition == "native-shadow" {
+				want = projectListEnabled
+			}
+			if got := observeClaudeMarketplacePlugin(body, r.DeclaredName, r.Plan.PhysicalArtifactID, r.Plan.ActivePath, r.Plan.TargetContext.ProjectRoot, r.Client.ConfigRoot, "1.0.0"); got != want {
+				t.Fatalf("state=%v want=%v", got, want)
+			}
+		})
+	}
+}
+
 func TestClaudeProjectMarketplaceNamespacesAndForeignBindings(t *testing.T) {
 	r := newClaudeMarketplaceRequest(t)
 	project := r.Plan.TargetContext.ProjectRoot

@@ -62,7 +62,7 @@ test('shell English messages compile, interpolate and retain baseline FAQ facts'
   assert.equal(errors.mock.callCount(), 0);
 });
 
-test('supported-agent FAQ stays in sync with the 16 public clients across all locales', () => {
+test('supported-agent FAQ stays in sync with the 20 public clients across all locales', () => {
   const expected = clientLandingPages.map((client) => client.name);
   for (const locale of publishedLocales) {
     const localized = JSON.parse(read(`i18n/locales/${locale}.json`)) as {
@@ -407,9 +407,9 @@ test('client strip retains agent support while download stays focused', () => {
   assert.doesNotMatch(download, /clientLandingPages|registryUi\.clients|clientPath/);
   assert.match(download, /download-section__install-tabs-row/);
   assert.match(download, /download-section__command/);
-  assert.equal(clientLandingPages.length, 16);
+  assert.equal(clientLandingPages.length, 20);
   assert.ok(clientLandingPages.every((client) => client.id !== 'vscode'));
-  for (const id of ['hermes', 'antigravity']) {
+  for (const id of ['hermes', 'antigravity', 'qwen', 'goose', 'continue', 'amp']) {
     assert.ok(clientLandingPages.some((client) => client.id === id));
   }
 });

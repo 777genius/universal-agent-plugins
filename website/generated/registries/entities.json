@@ -801,12 +801,14 @@
       "en": [
         "supported-agents",
         "hermes-antigravity-source",
-        "pi-native-extensions"
+        "pi-native-extensions",
+        "clients-0119"
       ],
       "ru": [
         "supported-agents",
         "hermes-antigravity-source",
-        "pi-native-extensions"
+        "pi-native-extensions",
+        "clients-0119"
       ],
       "uk": [
         "uap-client-compatibility-evidence",
@@ -823,17 +825,20 @@
         "historical-limitations-and-narrower-proofs",
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
-        "project-scope-evidence"
+        "project-scope-evidence",
+        "clients-0119"
       ],
       "zh": [
         "supported-agents",
         "hermes-antigravity-source",
-        "pi-native-extensions"
+        "pi-native-extensions",
+        "clients-0119"
       ],
       "es": [
         "supported-agents",
         "hermes-antigravity-source",
-        "pi-native-extensions"
+        "pi-native-extensions",
+        "clients-0119"
       ],
       "hi": [
         "uap-client-compatibility-evidence",
@@ -850,7 +855,8 @@
         "historical-limitations-and-narrower-proofs",
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
-        "project-scope-evidence"
+        "project-scope-evidence",
+        "clients-0119"
       ],
       "ar": [
         "uap-client-compatibility-evidence",
@@ -867,7 +873,8 @@
         "historical-limitations-and-narrower-proofs",
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
-        "project-scope-evidence"
+        "project-scope-evidence",
+        "clients-0119"
       ],
       "pt": [
         "uap-client-compatibility-evidence",
@@ -884,12 +891,14 @@
         "historical-limitations-and-narrower-proofs",
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
-        "project-scope-evidence"
+        "project-scope-evidence",
+        "clients-0119"
       ],
       "fr": [
         "supported-agents",
         "hermes-antigravity-source",
-        "pi-native-extensions"
+        "pi-native-extensions",
+        "clients-0119"
       ]
     },
     "pathEn": "/en/reference/client-compatibility",

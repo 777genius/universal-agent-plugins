@@ -114,7 +114,11 @@ keeps the recorded sequence and bytes. An exact `release` selects that publicati
 and does not enter version ranking. Unchanged locked install/sync never selects
 new content, even after a newer version is published. A corrupt or revoked pin
 fails rather than being silently replaced. Exhausted graph conflicts report the
-package, consumers and selectors without applying a partial graph.
+package and, for each requested selector, the path from `uap.toml` through the
+consumers' selected versions, for example
+`uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> shared range ^1.0`, without applying a
+partial graph. Up to eight paths are shown, in a stable order; longer paths keep
+the root dependency and the nearest consumers.
 
 Package-local targets are structurally checked and then ignored by consumers;
 they are neither a compatibility allowlist nor permission to install into the
@@ -194,11 +198,22 @@ shows the selected scope and agreement paths. Use `update` to advance pins.
 
 For the selected environment,
 a first run installs everything declared in `uap.toml`, a repeat run leaves
-matching state alone, and missing or drifted environment-owned projections are
-repaired from their recorded `uap.lock` pin before the machine converges to the
-locked state. It accepts `--locked`, `--yes` and `--external-uninstalled` with
+matching state alone, and missing environment-owned projections are restored
+from their recorded `uap.lock` pin before the machine converges to the locked
+state. It accepts `--locked`, `--yes` and `--external-uninstalled` with
 the same fail-closed meaning as `deps sync`, and with a positional source it
 behaves as `agentplugins add` for that one package.
+
+Managed files edited outside agentplugins (`projection_mismatch` in
+`deps status`) are kept. Install stops before its first change, exits with
+status 1 like other refusals and names the exact command that discards the
+edits, for example `agentplugins repair <installation-id> --target codex`,
+with `--scope project --project-root <root>` for a project. With `--format json` the failure
+document has the code `MANAGED_FILES_EDITED` and one `repair_edited_files`
+next action per edited binding. `--yes`, `--dry-run`, JSON output and
+non-terminal runs never replace edited files. Only an interactive terminal run
+without `--yes` lists the edited paths and asks before replacing them;
+declining keeps them and reports the same command.
 
 The default user-scope saved dependency workflow reports current target support
 through `agentplugins deps status`. It reads the registered client capabilities

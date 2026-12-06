@@ -359,7 +359,7 @@
         "nextStep": "Après l’installation"
       },
       "scrollHint": "Faites défiler le tableau horizontalement pour voir toutes les colonnes.",
-      "note": "Automatique : UAP installe les composants pris en charge. Guidée : suivez les instructions de l’agent. Préparée : activez les fichiers préparés. Manuelle : terminez la configuration dans l’application. Après confirmation, UAP termine la configuration native prise en charge et indique les étapes de confiance, connexion ou rechargement restantes. La disponibilité dépend du plugin et de la version de l’agent. Référence : CLI natif 0.1.117. La publication sur npm est indépendante et peut être décalée. La prise en charge d’un agent ne garantit pas une version signée du catalogue compatible avec chaque plugin et chaque portée.",
+      "note": "Automatique : UAP installe les composants pris en charge. Guidée : suivez les instructions de l’agent. Préparée : activez les fichiers préparés. Manuelle : terminez la configuration dans l’application. Après confirmation, UAP termine la configuration native prise en charge et indique les étapes de confiance, connexion ou rechargement restantes. La disponibilité dépend du plugin et de la version de l’agent. Référence : CLI natif 0.1.119. La publication sur npm est indépendante et peut être décalée. La prise en charge d’un agent ne garantit pas une version signée du catalogue compatible avec chaque plugin et chaque portée.",
       "details": "Voir les détails de compatibilité",
       "capabilities": {
         "pluginsSkillsMcp": "Plugins, compétences, MCP",
@@ -370,9 +370,11 @@
         "desktopLocalPluginsWebConnectedApps": "Plugins locaux sur ordinateur ; applications Web connectées",
         "personalAppSetup": "Configuration d’application personnelle",
         "skillsOnly": "Compétences uniquement",
+        "mcpOnly": "MCP uniquement",
         "skillsMcpPrepared": "Compétences, MCP (préparés)",
         "pluginsSkillsMcpPrepared": "Plugins, compétences, MCP (préparés)",
-        "notSupported": "Non pris en charge"
+        "notSupported": "Non pris en charge",
+        "mcpPrepared": "MCP (préparé)"
       },
       "setup": {
         "automatic": "Automatique",
@@ -397,7 +399,11 @@
         "vscode": "Ouvrez le dossier, accordez-lui votre confiance, puis vérifiez et activez les serveurs MCP.",
         "chatgpt": "Ordinateur : installation locale via Codex CLI ; Web : connecter ou installer l’application dans ChatGPT.",
         "hermes": "Redémarrez Hermes et approuvez le projet ; le MCP projet exige un bundle Hermes autonome vérifié et une session projet UAP explicitement confirmée.",
-        "antigravity": "Ouvrez ou rechargez Antigravity ; vérifiez la confiance, la détection et l’activation du plugin préparé dans la portée sélectionnée."
+        "antigravity": "Ouvrez ou rechargez Antigravity ; vérifiez la confiance, la détection et l’activation du plugin préparé dans la portée sélectionnée.",
+        "qwen": "Approuvez les serveurs MCP du projet avec qwen mcp approve SERVER_NAME avant une nouvelle session interactive de Qwen Code ; puis redémarrez Qwen Code ou lancez /mcp.",
+        "goose": "Démarrez une session Goose pour charger les Skills et extensions MCP.",
+        "continue": "Démarrez une session cn après la création de config.yaml par Continue ; configurez le modèle dans Continue.",
+        "amp": "Démarrez une session Amp ; approuvez le MCP du projet avec amp mcp approve SERVER_NAME."
       }
     },
     "dependencies": {
@@ -505,7 +511,7 @@
       "items": {
         "0": {
           "question": "Quels agents IA sont pris en charge ?",
-          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi : chaque client dispose de son propre parcours d’installation ou de préparation. La compatibilité dépend des composants, de la portée et des conditions d’activation."
+          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp : chaque client dispose de son propre parcours d’installation ou de préparation. La compatibilité dépend des composants, de la portée et des conditions d’activation."
         },
         "1": {
           "question": "Une seule commande installe-t-elle le plugin dans tous les agents ?",
@@ -1048,6 +1054,34 @@
         "intro": "Installez des extensions, Skills et MCP (stdio/Streamable HTTP) compatibles pour un utilisateur ou un projet. Les paquets du catalogue exigent une version signée compatible ; la CLI valide séparément les sources directes.",
         "delivery": "La CLI installe les composants admissibles dans le profil ou projet Pi choisi et gère les mises à jour, réparations et suppressions.",
         "activation": "Rechargez les ressources ou redémarrez Pi. Vérifiez la confiance du projet et les autorisations MCP si nécessaire."
+      },
+      "qwen": {
+        "note": "Skills/MCP utilisateur ; Skills et MCP préparé du projet",
+        "status": "Pris en charge",
+        "intro": "Installez les composants Skills et MCP pris en charge avec UAP.",
+        "delivery": "UAP gère ses fichiers tout en préservant les autres réglages. Les observations natives couvrent uniquement macOS arm64 ; Linux, Windows et les éditeurs ne sont pas vérifiés.",
+        "activation": "Approuvez les serveurs MCP du projet avec qwen mcp approve SERVER_NAME avant une nouvelle session interactive de Qwen Code ; puis redémarrez Qwen Code ou lancez /mcp."
+      },
+      "goose": {
+        "note": "Skills et MCP utilisateur",
+        "status": "Pris en charge",
+        "intro": "Installez les composants Skills et MCP pris en charge avec UAP.",
+        "delivery": "UAP gère ses fichiers tout en préservant les autres réglages. Les observations natives couvrent uniquement macOS arm64 ; Linux, Windows et les éditeurs ne sont pas vérifiés.",
+        "activation": "Démarrez une session Goose pour charger les Skills et extensions MCP."
+      },
+      "continue": {
+        "note": "Skills et MCP utilisateur",
+        "status": "Pris en charge",
+        "intro": "Installez les composants Skills et MCP pris en charge avec UAP.",
+        "delivery": "UAP gère ses fichiers tout en préservant les autres réglages. Les observations natives couvrent uniquement macOS arm64 ; Linux, Windows et les éditeurs ne sont pas vérifiés.",
+        "activation": "Démarrez une session cn après la création de config.yaml par Continue ; configurez le modèle dans Continue."
+      },
+      "amp": {
+        "note": "Skills/MCP utilisateur ; MCP du projet préparé",
+        "status": "Pris en charge",
+        "intro": "Installez les composants Skills et MCP pris en charge avec UAP.",
+        "delivery": "UAP gère ses fichiers tout en préservant les autres réglages. Les observations natives couvrent uniquement macOS arm64 ; Linux, Windows et les éditeurs ne sont pas vérifiés.",
+        "activation": "Démarrez une session Amp ; approuvez le MCP du projet avec amp mcp approve SERVER_NAME."
       }
     },
     "directoryPage": {

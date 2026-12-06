@@ -1,4 +1,19 @@
 {
+  "amp": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": [
+        "agentplugins will remove only its own Amp Skills and MCP entries"
+      ]
+    }
+  },
   "antigravity": {
     "Commands": [],
     "Error": "",
@@ -72,6 +87,19 @@
       "UserActions": null
     }
   },
+  "continue": {
+    "Commands": [],
+    "Error": "continue config directory must be canonical and absolute",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
+    }
+  },
   "copilot": {
     "Commands": [],
     "Error": "",
@@ -113,6 +141,19 @@
       "UserActions": [
         "agentplugins will remove its managed Gemini CLI skills and MCP entries automatically"
       ]
+    }
+  },
+  "goose": {
+    "Commands": [],
+    "Error": "goose config directory must be canonical and absolute",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
     }
   },
   "grok": {
@@ -171,6 +212,19 @@
       ]
     }
   },
+  "openclaw": {
+    "Commands": [],
+    "Error": "openclaw config directory must be canonical and absolute",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
+    }
+  },
   "opencode": {
     "Commands": [],
     "Error": "",
@@ -214,6 +268,21 @@
       ]
     }
   },
+  "qwen": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": [
+        "agentplugins will remove only its own Qwen Code Skills and MCP entries"
+      ]
+    }
+  },
   "vscode": {
     "Commands": [],
     "Error": "",
@@ -242,6 +311,19 @@
       "UserActions": [
         "remove the prepared package manually, then rerun remove with `--external-uninstalled`"
       ]
+    }
+  },
+  "zed": {
+    "Commands": [],
+    "Error": "zed config directory must be canonical and absolute",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": null
     }
   }
 }

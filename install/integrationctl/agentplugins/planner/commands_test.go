@@ -64,6 +64,11 @@ func TestCommandDeliveryFollowsTheRegistry(t *testing.T) {
 				if plan.Status != domain.PlanUnsupported || !compatContains(plan.Warnings, "no_supported_components") {
 					t.Fatalf("commands-only plan = %s %v", plan.Status, plan.Warnings)
 				}
+			case definition.Capabilities.SkillSupport == domain.SupportUnsupported:
+				// Commands arrive as skills, so a client without Skills (Zed) gets none.
+				if plan.Status != domain.PlanUnsupported || !compatContains(plan.Warnings, "no_supported_components") {
+					t.Fatalf("commands-only plan for a client without Skills = %s %v", plan.Status, plan.Warnings)
+				}
 			case definition.Traits.EnforcesExplicitSkillInvocation:
 				want = append(want, "echo=demo-echo", "wizard=demo-wizard")
 			case !hasCommandDiagnostic(plan.Diagnostics, "wizard", ExplicitInvocationNotEnforceable):

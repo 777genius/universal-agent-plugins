@@ -145,7 +145,7 @@ func (kernel Kernel) ApplyBatch(requests []Request) (receipts []Receipt, err err
 			if err != nil {
 				return nil, err
 			}
-			setEntry(entries, req.Name, value)
+			addCodecEntry(req.Codec, entries, req.Name, value)
 		case ActionUpdate:
 			if current == nil || verifyReceipt(req.Owned, file.path, req.Codec, req.Name, current) != nil {
 				return nil, fmt.Errorf("%w: %s", ErrNotOwned, req.Name)
@@ -163,10 +163,10 @@ func (kernel Kernel) ApplyBatch(requests []Request) (receipts []Receipt, err err
 			if current == nil || verifyReceipt(req.Owned, file.path, req.Codec, req.Name, current) != nil {
 				return nil, fmt.Errorf("%w: %s", ErrNotOwned, req.Name)
 			}
-			removeEntry(entries, req.Name)
+			removeCodecEntry(req.Codec, entries, req.Name)
 		}
 	}
-	pruneCreatedOpenCodeCollections(doc, requests)
+	pruneCreatedCollections(doc, requests)
 	if requests[0].Codec == CodecOpenCode || requests[0].Codec == CodecOpenCodeV2 {
 		proposed := make([]string, 0, len(requests))
 		for _, req := range requests {

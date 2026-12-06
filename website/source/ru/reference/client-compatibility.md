@@ -82,7 +82,7 @@ UAP устанавливает или подготавливает пакеты 
 
 ## Hermes и Antigravity: поддержка в выпущенном CLI {#hermes-antigravity-source}
 
-Нативный CLI **0.1.110 и новее** (текущий стабильный: [0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)) включает Hermes и Antigravity. UAP автоматически настраивает поддерживаемые компоненты; выполните оставшиеся действия из результата для вашего клиента. Допуск пакетов подписанного Directory проверяется отдельно. Установка не подтверждает аутентификацию у провайдера или активацию исполнения.
+Нативный CLI **0.1.110 и новее** (текущий стабильный: [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) включает Hermes и Antigravity. UAP автоматически настраивает поддерживаемые компоненты; выполните оставшиеся действия из результата для вашего клиента. Допуск пакетов подписанного Directory проверяется отдельно. Установка не подтверждает аутентификацию у провайдера или активацию исполнения.
 
 Впервые выпущено в [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
@@ -205,3 +205,7 @@ VS Code использует `.github/skills` и `.vscode/mcp.json`.
 
 [Установка в проект](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) ·
 [Поддержка и ограничения клиентов](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## Qwen Code, Goose, Continue и Amp в CLI 0.1.119 {#clients-0119}
+
+CLI 0.1.119 добавляет четыре клиента. Все поддерживают Skills и MCP пользователя. Qwen также устанавливает Skills проекта и готовит MCP проекта до одобрения; Amp готовит MCP проекта до одобрения, без Skills проекта. Goose и Continue поддерживают только область пользователя. Нативные наблюдения охватывают только macOS arm64; они не подтверждают исполнение в Linux или Windows. Для Continue проверялся CLI cn, а не расширения редакторов. Установка не подтверждает вход, сеанс модели или живой tools/call. Amp не получает ссылки на переменные окружения с default-значением. Допуск подписанного Directory проверяется отдельно для каждого пакета и области.

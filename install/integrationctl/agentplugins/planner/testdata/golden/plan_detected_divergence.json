@@ -6,6 +6,7 @@
     "ClientID": "vscode",
     "Components": [
       {
+        "Detail": "",
         "Kind": "skill",
         "Name": "docs",
         "Reason": "",
@@ -55,6 +56,7 @@
     "ClientID": "vscode",
     "Components": [
       {
+        "Detail": "",
         "Kind": "skill",
         "Name": "docs",
         "Reason": "",

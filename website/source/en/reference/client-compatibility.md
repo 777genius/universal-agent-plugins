@@ -79,7 +79,7 @@ certification or a claim of universal production readiness.
 
 ## Hermes and Antigravity: released installer support {#hermes-antigravity-source}
 
-Native CLI **0.1.110 and later** (current stable: [0.1.117](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.117)) include Hermes and Antigravity. UAP configures supported components automatically; follow the remaining actions printed for your client. Signed Directory package eligibility remains separate. Installation does not establish vendor authentication or runtime activation.
+Native CLI **0.1.110 and later** (current stable: [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) include Hermes and Antigravity. UAP configures supported components automatically; follow the remaining actions printed for your client. Signed Directory package eligibility remains separate. Installation does not establish vendor authentication or runtime activation.
 
 First released in [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
@@ -406,3 +406,7 @@ This is metadata evidence; the adapter reports Prepared and installed-file
 verification, without claiming MCP startup, tool calls or model execution.
 
 [Project installation guide](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) · [Current project support and limitations](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## Qwen Code, Goose, Continue and Amp in CLI 0.1.119 {#clients-0119}
+
+CLI 0.1.119 adds these four clients. All support User Skills and MCP. Qwen also installs Project Skills and prepares Project MCP pending approval; Amp prepares Project MCP pending approval and does not install Project Skills. Goose and Continue support User scope only. Native observations cover macOS arm64 only; Linux and Windows native runtime are not qualified by those observations. Continue evidence covers the cn CLI, not its editor extensions. Installation does not prove authentication, a model session or live tools/call. Amp default-form environment references are withheld. Signed Directory eligibility remains package- and scope-specific.

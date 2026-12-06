@@ -71,6 +71,7 @@ func collectDoctorSnapshotOnce(ctx context.Context, app App, clients []domain.De
 		ProjectReadiness:   projectReadinessRecords(state, selected),
 		Findings:           doctorFindings(ctx, app, clients, state, open, selected)}
 	report.Findings = append(report.Findings, doctorCodexNativeFindings(state, selected)...)
+	report.Findings = append(report.Findings, doctorManagedPolicyFindings(clients, app.scope())...)
 	return report, state, selected, nil
 }
 

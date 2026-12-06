@@ -31,6 +31,12 @@ const (
 	ClientPi          ClientID = "pi"
 	ClientAntigravity ClientID = "antigravity"
 	ClientHermes      ClientID = "hermes"
+	ClientQwen        ClientID = "qwen"
+	ClientGoose       ClientID = "goose"
+	ClientContinue    ClientID = "continue"
+	ClientAmp         ClientID = "amp"
+	ClientOpenClaw    ClientID = "openclaw"
+	ClientZed         ClientID = "zed"
 
 	DetectionNotDetected DetectionStatus = "not_detected"
 	DetectionDetected    DetectionStatus = "detected"
@@ -106,17 +112,23 @@ var clientDefinitions = []ClientDefinition{
 		SupportsPreparedRecovery:      true,
 		BindsNativeProfileRoot:        true,
 		ProtectsModifiedUserRawSkill:  true,
+		// Codex has no interpolation; it forwards names through env_vars.
+		RefusesMCPEnvReferences: true,
 	}), LifecycleNativeConfig),
 	withoutHostPresence(withDirectoryPreparation(
 		clientDefinition(ClientChatGPT, "ChatGPT", "chatgpt", "manual_activation", "projected", false, PackageProjection, SupportProjected, SupportUnsupported, SupportUnsupported, SupportProjected, SupportUnsupported, ClientTraits{
 			InstallIntents:                    []InstallIntent{InstallIntentAutomatic, InstallIntentPrepare},
 			LifecycleKind:                     LifecycleManual,
 			RequiresPersonalMappingForPrepare: true,
+			// Not known to expand ${NAME}, so withheld until verified.
+			RefusesMCPEnvReferences: true,
 		}),
 		DirectoryResolveContext7ChatGPTPreparation)),
 	withProjectScope(clientDefinition(ClientCursor, "Cursor", "cursor", "managed", "native", true, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportNative, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:  LifecycleCLIRegistry,
+		// Cursor's own syntax is ${env:NAME}.
+		RefusesMCPEnvReferences: true,
 	}), LifecycleNativeConfig),
 	withProjectScope(withoutCommands(clientDefinition(ClientCopilot, "GitHub Copilot CLI", "github-copilot", "managed", "native", true, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportNative, ClientTraits{
 		DirectoryOwnGrant:          true,
@@ -151,24 +163,34 @@ var clientDefinitions = []ClientDefinition{
 		InstallIntents:                   []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:                    LifecycleNativeConfig,
 		ReportsMCPToolNamespaceCollision: true,
+		// OpenCode's own syntax is {env:NAME}.
+		RefusesMCPEnvReferences: true,
 	}), ActivationAutomatic), LifecycleNativeConfig),
 	withProjectScope(withActivation(clientDefinition(ClientCline, "Cline", "cline", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:  LifecycleNativeConfig,
+		// Not known to expand ${NAME}, so withheld until verified.
+		RefusesMCPEnvReferences: true,
 	}), ActivationAutomatic), LifecycleNativeConfig),
 	withProjectScope(clientDefinition(ClientWindsurf, "Windsurf / Devin", "windsurf", "prepared", "prepared", false, PackagePrepared, SupportPrepared, SupportPrepared, SupportPrepared, SupportUnsupported, SupportPrepared, ClientTraits{
 		InstallIntents:                    []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:                     LifecycleNativeConfig,
 		UsesManagedStdioLauncher:          true,
 		RecordsSelectedNativeRootOnCreate: true,
+		// Windsurf's own syntax is ${env:NAME}.
+		RefusesMCPEnvReferences: true,
 	}), LifecycleNativeConfig),
 	withProjectComponents(withProjectManagedStdio(withProjectScope(clientDefinition(ClientGrok, "Grok Build", "grok", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:  LifecycleCLIRegistry,
+		// Not known to expand ${NAME}, so withheld until verified.
+		RefusesMCPEnvReferences: true,
 	}), LifecyclePrepared)), SupportNative, SupportNative),
 	withProjectScope(clientDefinition(ClientKimi, "Kimi Code", "kimi", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:  LifecycleNativeConfig,
+		// Not known to expand ${NAME}, so withheld until verified.
+		RefusesMCPEnvReferences: true,
 	}), LifecycleNativeConfig),
 	withProjectComponents(withProjectScope(clientDefinition(ClientQoder, "Qoder", "qoder", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents:                      []InstallIntent{InstallIntentAutomatic},
@@ -177,6 +199,8 @@ var clientDefinitions = []ClientDefinition{
 		DiscoversNativeHooks:                true,
 		HonorsOpenAIMCPAuthHints:            true,
 		LegacyPreparedProjectPackageReceipt: true,
+		// Not known to expand ${NAME}, so withheld until verified.
+		RefusesMCPEnvReferences: true,
 	}), LifecycleNativeConfig), SupportNative, SupportNative),
 	withProjectManagedStdio(withProjectComponents(withProjectScope(clientDefinition(ClientHermes, "Hermes Agent", "hermes", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
@@ -189,12 +213,80 @@ var clientDefinitions = []ClientDefinition{
 	withProjectScope(clientDefinition(ClientAntigravity, "Google Antigravity", "antigravity", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic},
 		LifecycleKind:  LifecyclePrepared,
+		// No interpolation is documented for its MCP config.
+		RefusesMCPEnvReferences: true,
 	}), LifecyclePrepared),
 	withProjectComponents(withProjectScope(withActivation(withoutCommands(clientDefinition(ClientPi, "Pi", "pi", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportNative, ClientTraits{
 		InstallIntents: []InstallIntent{InstallIntentAutomatic}, LifecycleKind: LifecyclePrepared,
 		BindsNativeProfileRoot: true, RequiresPluginData: true, VerifiesNativeDirectory: true, ProtectsModifiedPackage: true,
 		RequiresActiveNativeProjection: true,
+		// Not known to expand ${NAME}, so withheld until verified.
+		RefusesMCPEnvReferences: true,
 	})), ActivationAutomatic), LifecyclePrepared), SupportNative, SupportNative),
+	withProjectScope(clientDefinition(ClientQwen, "Qwen Code", "qwen", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:         []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:          LifecycleNativeConfig,
+		BindsNativeProfileRoot: true,
+	}), LifecycleNativeConfig),
+	// Goose 1.61 reads User extensions from config.yaml and Skills from its
+	// config directory; it has no project MCP file and no longer loads SSE.
+	clientDefinition(ClientGoose, "Goose", "goose", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		BindsNativeProfileRoot:   true,
+		TracksNativeEffects:      true,
+		SupportsPreparedRecovery: true,
+		RefusesMCPEnvReferences:  true,
+	}),
+	// Continue (the cn CLI 1.5.47 and the IDE extensions) reads User MCP
+	// servers from the mcpServers list of its config.yaml and Skills from its
+	// skills directory; it fills only ${{ ... }} templates, never ${NAME}.
+	clientDefinition(ClientContinue, "Continue", "continue", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		BindsNativeProfileRoot:   true,
+		TracksNativeEffects:      true,
+		SupportsPreparedRecovery: true,
+		RefusesMCPEnvReferences:  true,
+	}),
+	// Amp reads User settings and Skills from ~/.config/amp and workspace MCP
+	// servers from .amp/settings.json. It ignores a stdio cwd, so stdio
+	// servers start through the managed launcher. Its Project Skills live in
+	// .agents/skills and .claude/skills, which other clients own here.
+	withProjectComponentSupport(withProjectScope(clientDefinition(ClientAmp, "Amp", "amp", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:                 []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:                  LifecycleNativeConfig,
+		BindsNativeProfileRoot:         true,
+		UsesManagedStdioLauncher:       true,
+		RefusesMCPEnvDefaultReferences: true,
+	}), LifecycleNativeConfig), SupportUnsupported, SupportNative),
+	// OpenClaw 2026.12.2 reads User MCP servers from mcp.servers in
+	// openclaw.json and managed Skills from the skills directory beside it.
+	// It expands ${NAME} (uppercase names) and ${NAME:-default} in every
+	// config string; it has no project MCP file.
+	clientDefinition(ClientOpenClaw, "OpenClaw", "openclaw", "managed", "native", false, PackageNative, SupportNative, SupportNative, SupportNative, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		BindsNativeProfileRoot:   true,
+		TracksNativeEffects:      true,
+		SupportsPreparedRecovery: true,
+	}),
+	// Zed 1.31 reads User context_servers from its settings.json and reloads
+	// the file while running; it speaks stdio and Streamable HTTP, not SSE.
+	// Its stdio entry has no working directory, so the managed launcher sets
+	// it. Its Skills live only in the shared ~/.agents/skills, which other
+	// clients read too, so Zed takes no Skills until that folder has a
+	// shared-ownership design (docs/COMPETITIVE_GAP_REGISTER.md).
+	clientDefinition(ClientZed, "Zed", "zed", "managed", "native", false, PackageNative, SupportUnsupported, SupportNative, SupportUnsupported, SupportUnsupported, SupportUnsupported, ClientTraits{
+		InstallIntents:           []InstallIntent{InstallIntentAutomatic},
+		LifecycleKind:            LifecycleNativeConfig,
+		UsesManagedStdioLauncher: true,
+		BindsNativeProfileRoot:   true,
+		TracksNativeEffects:      true,
+		SupportsPreparedRecovery: true,
+		// Zed passes command, args, env values, url and headers on as written.
+		RefusesMCPEnvReferences: true,
+	}),
 }
 
 func withActivation(definition ClientDefinition, activation ActivationMode) ClientDefinition {
@@ -285,6 +377,7 @@ var clientAliases = map[string]ClientID{
 	"kimi-code":       ClientKimi,
 	"qoder-cli":       ClientQoder,
 	"qoder-desktop":   ClientQoder,
+	"qwen-code":       ClientQwen,
 	"chatgpt-desktop": ClientCodex,
 	"chatgpt-web":     ClientChatGPT,
 	"chatgptweb":      ClientChatGPT,
