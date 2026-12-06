@@ -412,7 +412,7 @@
         "kimi": "Run /reload or /new and review MCP permissions.",
         "cline": "Select the project MCP settings path and reload Cline.",
         "kiro": "The CLI configures supported Skills and MCP automatically; sign in, approve access, and restart if prompted.",
-        "grok": "Open the selected project in Grok, review trust, and follow any remaining enablement or reload steps; verify Skills and MCP.",
+        "grok": "Project preparation: 1.0.67 Skills only; 1.0.70 Skills and MCP. 2.0.13: User only. Review trust, then reload and verify.",
         "vscode": "Open and trust the folder; review and enable MCP servers.",
         "chatgpt": "Desktop: local install via Codex CLI; Web: connect or install in ChatGPT.",
         "hermes": "Restart Hermes and trust the project; Project MCP requires a verified standalone Hermes bundle and an explicitly confirmed UAP project session.",
@@ -1037,7 +1037,7 @@
         "status": "Supported",
         "intro": "Install portable Agent Plugins 1.0 skills and MCP servers for Grok Build from the same CLI used for other clients.",
         "delivery": "The CLI writes a native .grok-plugin manifest in Grok's user plugin directory and manages registration with the Grok CLI when available.",
-        "activation": "On Linux with Grok Build 1.0.70, UAP can enable the exact Project plugin while preserving existing trust and disabled preferences. Review trust separately; other hosts and versions follow the printed setup steps, then reload and verify."
+        "activation": "Grok Project preparation is limited to 1.0.67 (Skills only) and 1.0.70 (Skills and MCP). Grok 2.0.13 currently supports User scope only. Project MCP setup and Skill verification require 1.0.70. Opt-in Project enablement additionally requires Linux with Grok 1.0.70; existing trust and disabled preferences are preserved. Follow the printed trust and verification steps, then reload and verify."
       },
       "kimi": {
         "note": "Managed user plugin with skills and MCP",

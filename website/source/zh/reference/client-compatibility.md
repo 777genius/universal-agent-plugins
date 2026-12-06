@@ -36,6 +36,8 @@ UAP 为以下智能体安装或准备软件包。使用 `--target` 的值可显�
 
 各智能体对用户范围和项目范围的支持、设置方式以及安装后仍需完成的步骤各不相同，请参阅[智能体支持表](https://universal-agent-plugins.com/zh/#agent-support)。支持某个智能体并不意味着每个软件包、组件、版本或范围都能在其中使用。
 
+Grok Project 准备仅限于 1.0.67（仅 Skills）和 1.0.70（Skills 和 MCP）。Grok 2.0.13 目前仅支持 User 范围。Project MCP 设置和 Skills 就绪验证需要 1.0.70。选择启用 Project 还需要 Linux 和 Grok 1.0.70；现有信任和禁用偏好会保留。请按照输出的信任和验证步骤操作，然后重新加载并验证。
+
 ## 当前版本与范围
 
 [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest)是当前发布的原生 CLI，新增由宿主管理生命周期的本地管理 API、只读客户端和配置目录发现，以及适用于用户与符合条件项目范围的 Pi 扩展、Skills 和 stdio/Streamable HTTP MCP。请参阅[本地管理](../use/manage#local-management-api)。各分发渠道的版本可能滞后，请先用 `agentplugins version` 确认。

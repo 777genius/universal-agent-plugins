@@ -36,6 +36,8 @@ UAP instala o prepara paquetes para estos agentes. Indica el valor de `--target`
 
 La compatibilidad con los ámbitos de usuario y de proyecto, la configuración y los pasos que quedan después de instalar varían según el agente; consulta la [tabla de compatibilidad de agentes](https://universal-agent-plugins.com/es/#agent-support). Que un agente sea compatible no significa que funcionen en él todos los paquetes, componentes, versiones o ámbitos.
 
+La preparación de Grok Project se limita a 1.0.67 (solo Skills) y 1.0.70 (Skills y MCP). Grok 2.0.13 actualmente solo admite User. La configuración de Project MCP y la verificación de Skills requieren 1.0.70. La activación opcional de Project requiere además Linux con Grok 1.0.70; se conservan la confianza y las desactivaciones existentes. Sigue los pasos impresos de confianza y verificación, recarga y verifica.
+
 ## Versión actual y alcance
 
 [CLI nativo](https://github.com/777genius/universal-agent-plugins/releases/latest) añade una API local de gestión con un proceso controlado por la aplicación, detección de clientes y perfiles sin cambios y extensiones Pi, Skills y MCP stdio/Streamable HTTP para usuario y proyecto elegible. Consulta [la gestión local](../use/manage#local-management-api). Los canales de los gestores de paquetes pueden actualizarse más tarde: comprueba `agentplugins version`.

@@ -42,6 +42,8 @@ restam após a instalação variam conforme o agente; consulte a
 [tabela de suporte a agentes](https://universal-agent-plugins.com/pt/#agent-support). O suporte a um agente não significa que
 todo pacote, componente, versão ou escopo funcione nele.
 
+A preparação de Grok Project limita-se a 1.0.67 (apenas Skills) e 1.0.70 (Skills e MCP). Grok 2.0.13 atualmente só suporta User. A configuração de Project MCP e a verificação de Skills requerem 1.0.70. A ativação opcional de Project também requer Linux com Grok 1.0.70; a confiança e as desativações existentes são preservadas. Siga as etapas exibidas de confiança e verificação, recarregue e verifique.
+
 ## Versão atual e escopo {#current-release-and-scope}
 
 A [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest),

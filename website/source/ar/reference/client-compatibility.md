@@ -36,6 +36,8 @@ translationRequired: false
 
 يختلف دعم نطاقي المستخدم والمشروع وطريقة الإعداد والخطوات المتبقية بعد التثبيت من وكيل إلى آخر؛ راجع [جدول دعم الوكلاء](https://universal-agent-plugins.com/ar/#agent-support). لا يعني دعم وكيل ما أن كل حزمة أو مكوّن أو إصدار أو نطاق يعمل فيه.
 
+يقتصر إعداد Grok Project على 1.0.67 (Skills فقط) و1.0.70 (Skills وMCP). يدعم Grok 2.0.13 نطاق User فقط حالياً. يتطلب إعداد Project MCP والتحقق من جاهزية Skills الإصدار 1.0.70. يتطلب تفعيل Project الاختياري أيضاً Linux مع Grok 1.0.70؛ تُحفظ الثقة وخيارات التعطيل السابقة. اتبع خطوات الثقة والتحقق المطبوعة ثم أعد التحميل وتحقق.
+
 ## الإصدار الحالي ونطاقه {#current-release-and-scope}
 
 يضيف [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest)، الإصدار الأصلي المنشور، واجهة API للإدارة المحلية يدير المضيف دورة حياتها، واكتشافًا للعملاء وملفات التعريف للقراءة فقط، ودعمًا لامتدادات Pi الأصلية وSkills وMCP عبر stdio/Streamable HTTP ضمن نطاق المستخدم ونطاق المشروع المؤهل. راجع [الإدارة المحلية](../use/manage#local-management-api). قد تتأخر قنوات مديري الحزم؛ تحقّق من `agentplugins version`.

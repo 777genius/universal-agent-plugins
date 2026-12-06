@@ -36,6 +36,8 @@ UAP installe ou prépare des paquets pour ces agents. Indiquez la valeur de `--t
 
 La prise en charge des portées utilisateur et projet, la configuration et les étapes restantes après l’installation varient selon l’agent ; consultez le [tableau de prise en charge des agents](https://universal-agent-plugins.com/fr/#agent-support). La prise en charge d’un agent ne signifie pas que chaque paquet, composant, version ou portée y fonctionne.
 
+La préparation de Grok Project se limite à 1.0.67 (Skills uniquement) et 1.0.70 (Skills et MCP). Grok 2.0.13 prend actuellement en charge uniquement User. La configuration de Project MCP et la vérification des Skills exigent 1.0.70. L’activation facultative de Project exige aussi Linux avec Grok 1.0.70 ; la confiance et les désactivations existantes sont préservées. Suivez les étapes affichées de confiance et de vérification, rechargez puis vérifiez.
+
 ## Version actuelle et portée
 
 [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest) ajoute une API de gestion locale dont l’hôte gère le cycle de vie, la découverte en lecture seule des clients et profils, ainsi que les extensions Pi, Skills et MCP stdio/Streamable HTTP en portée utilisateur et projet admissible. Consultez [la gestion locale](../use/manage#local-management-api). Les versions des gestionnaires de paquets peuvent être antérieures ; vérifiez `agentplugins version`.

@@ -395,7 +395,7 @@
         "kimi": "运行 /reload 或 /new，并检查 MCP 权限。",
         "cline": "选择项目 MCP 设置路径，然后重新加载 Cline。",
         "kiro": "CLI 会自动配置受支持的 Skills 和 MCP；请登录、批准访问，并在提示时重启。",
-        "grok": "在 Grok 中打开所选项目，检查信任设置，完成剩余的启用或重启步骤，并验证 Skills 和 MCP。",
+        "grok": "Project 准备：1.0.67 仅 Skills；1.0.70 支持 Skills 和 MCP。2.0.13：仅 User。检查信任后重新加载并验证。",
         "vscode": "打开并信任文件夹；检查并启用 MCP 服务器。",
         "chatgpt": "桌面端：通过 Codex CLI 在本地安装；网页版：在 ChatGPT 中连接或安装应用。",
         "hermes": "重启 Hermes 并信任项目；项目 MCP 需要经过验证的 Hermes 独立发行包，以及明确确认的 UAP 项目会话。",
@@ -1020,7 +1020,7 @@
         "status": "支持",
         "intro": "使用与其他客户端相同的 CLI，为 Grok Build 安装可移植的 Agent Plugins 1.0 Skills 和 MCP 服务器。",
         "delivery": "CLI 会在 Grok 的用户插件目录写入原生 .grok-plugin 清单，并在 Grok CLI 可用时通过它管理注册。",
-        "activation": "在 Linux 上使用 Grok Build 1.0.70 时，UAP 可以启用精确的项目插件，并保留现有信任和禁用偏好。请单独检查信任；其他平台和版本应按输出步骤操作，然后重新加载并验证。"
+        "activation": "Grok Project 准备仅限于 1.0.67（仅 Skills）和 1.0.70（Skills 和 MCP）。Grok 2.0.13 目前仅支持 User 范围。Project MCP 设置和 Skills 就绪验证需要 1.0.70。选择启用 Project 还需要 Linux 和 Grok 1.0.70；现有信任和禁用偏好会保留。请按照输出的信任和验证步骤操作，然后重新加载并验证。"
       },
       "kimi": {
         "note": "包含 Skills 和 MCP 的托管用户插件",

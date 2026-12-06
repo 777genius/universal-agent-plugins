@@ -291,7 +291,7 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/kimi-dark.svg"><img src="landing/public/client-icons/kimi.svg" width="24" height="24" alt="" align="middle"></picture> **Kimi Code** | Skills, MCP | Skills, MCP | Automatic | Run /reload or /new and review MCP permissions. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/cline-dark.svg"><img src="landing/public/client-icons/cline.svg" width="24" height="24" alt="" align="middle"></picture> **Cline** | Skills, MCP | Skills, MCP (prepared) | Automatic | Select the project MCP settings path and reload Cline. |
 | <img src="landing/public/client-icons/kiro.svg" width="24" height="24" alt="" align="middle"> **Kiro** | Skills, MCP | Skills, MCP | Automatic | The CLI configures supported Skills and MCP automatically; sign in, approve access, and restart if prompted. |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/grok-dark.svg"><img src="landing/public/client-icons/grok.svg" width="24" height="24" alt="" align="middle"></picture> **Grok Build** | Skills, MCP | Skills, MCP (prepared) | Automatic | Open the selected project in Grok, review trust, and follow any remaining enablement or reload steps; verify Skills and MCP. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/grok-dark.svg"><img src="landing/public/client-icons/grok.svg" width="24" height="24" alt="" align="middle"></picture> **Grok Build** | Skills, MCP | Skills, MCP (prepared) | Automatic | Project preparation: 1.0.67 Skills only; 1.0.70 Skills and MCP. 2.0.13: User only. Review trust, then reload and verify. |
 | <img src="landing/public/client-icons/hermes.webp" width="24" height="24" alt="" align="middle"> **Hermes Agent** | Skills, MCP | Skills, MCP (prepared) | Automatic | Restart Hermes and trust the project; Project MCP requires a verified standalone Hermes bundle and an explicitly confirmed UAP project session. |
 | <img src="landing/public/client-icons/antigravity.svg" width="24" height="24" alt="" align="middle"> **Google Antigravity** | Plugins, Skills, MCP | Plugins, Skills, MCP | Prepared | Open or reload Antigravity; review trust and verify the prepared plugin is discovered and enabled in the selected scope. |
 | <img src="landing/public/client-icons/openai.svg" width="24" height="24" alt="" align="middle"> **ChatGPT** | Desktop local plugins; Web connected apps | Not supported | Guided | Desktop: local install via Codex CLI; Web: connect or install in ChatGPT. |
@@ -343,8 +343,11 @@ For both clients, ordinary portable commands project to Skills; explicit-only
 commands are withheld because these hosts cannot enforce explicit invocation.
 
 Grok Build, Kimi Code, and Qoder support stdio and Streamable HTTP MCP in user
-scope. Grok Project plugin enablement is opt-in on Linux with Grok 1.0.70 and
-preserves an existing disabled preference. Devin User and Project delivery
+scope. Grok Project preparation is limited to 1.0.67 (Skills only) and 1.0.70
+(Skills and MCP); Grok 2.0.13 currently supports User scope only. Project MCP
+setup and Skill verification require 1.0.70. Opt-in Project enablement additionally
+requires Linux with Grok 1.0.70 and preserves existing trust and disabled
+preferences. Follow the printed trust and verification steps, then reload and verify. Devin User and Project delivery
 require 3000.11.205 or 3000.12.57. For GitHub Copilot CLI stable 1.0.81 or later,
 or prerelease 1.0.81-N with N of 8 or higher, UAP registers a compatible Agent
 Plugins 1.0 package as a native project plugin in `.github/copilot/settings.local.json`.

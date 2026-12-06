@@ -39,6 +39,8 @@ User and project support, setup and the steps that remain after installation
 differ by agent; see the [agent support table](https://universal-agent-plugins.com/#agent-support). Support for an agent
 does not mean that every package, component, version or scope works there.
 
+Grok Project preparation is limited to 1.0.67 (Skills only) and 1.0.70 (Skills and MCP). Grok 2.0.13 currently supports User scope only. Project MCP setup and Skill verification require 1.0.70. Opt-in Project enablement additionally requires Linux with Grok 1.0.70; existing trust and disabled preferences are preserved. Follow the printed trust and verification steps, then reload and verify.
+
 ## Current release and scope
 
 The [currently published native CLI](https://github.com/777genius/universal-agent-plugins/releases/latest)
