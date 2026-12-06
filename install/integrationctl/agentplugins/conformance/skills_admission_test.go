@@ -113,7 +113,7 @@ func TestImportedSkillKeepsNormativeGrammarAndStrictPackageBoundary(t *testing.T
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err := ParseImportedSkill(ctx, body); err != context.Canceled {
+	if _, err := ParseImportedSkill(ctx, body); !errors.Is(err, context.Canceled) {
 		t.Fatal("canceled import admitted", err)
 	}
 }
