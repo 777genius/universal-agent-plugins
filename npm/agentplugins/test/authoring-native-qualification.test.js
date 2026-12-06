@@ -203,7 +203,7 @@ function main() {
     if(scenario==='wrong-build-target') settings.GOARCH='arm64';
     if(scenario==='wrong-build-mode') settings['-buildmode']='pie';
     if(scenario==='wrong-build-source') settings['-ldflags']=settings['-ldflags'].replace(cfg.identity.commit,'b'.repeat(40));
-    return output({GoVersion:'go1.26.10',Path:'github.com/777genius/plugin-kit-ai/cli/cmd/'+(scenario==='wrong-binary'?'peer':p),
+    return output({GoVersion:'go1.26.11',Path:'github.com/777genius/plugin-kit-ai/cli/cmd/'+(scenario==='wrong-binary'?'peer':p),
       Settings:Object.entries(settings).map(([Key,Value])=>({Key,Value}))});
   }
   let args=argv.filter(x=>x!=='--format=json');
