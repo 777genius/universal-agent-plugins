@@ -45,7 +45,7 @@
     {
       "Path": "package-lock.json",
       "Mode": 420,
-      "SHA256": "399efa3805114aaa9e2bc011c20f7bff2460720b87d6ec5987fbb9ae943c3d67"
+      "SHA256": "7d123afb9f7d8c0439d2d327acbc2bcd46d2886be16d841674cb715cc60967e3"
     },
     {
       "Path": "package.json",
@@ -109,7 +109,7 @@
     {
       "Path": "package-lock.json",
       "Mode": 420,
-      "SHA256": "399efa3805114aaa9e2bc011c20f7bff2460720b87d6ec5987fbb9ae943c3d67"
+      "SHA256": "7d123afb9f7d8c0439d2d327acbc2bcd46d2886be16d841674cb715cc60967e3"
     },
     {
       "Path": "package.json",

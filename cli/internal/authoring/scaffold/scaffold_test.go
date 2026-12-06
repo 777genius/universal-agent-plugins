@@ -341,7 +341,7 @@ func TestNodeFixtureIntegrityAndStaticServer(t *testing.T) {
 	// Original generated fixture hashes pin every byte, including every transitive
 	// dependency and integrity value. No npm, Node, or SDK code is invoked here.
 	for name, b := range map[string][]byte{"package": nodePackage, "lock": nodeLock} {
-		want := map[string]string{"package": "bc1cb14ace01508a578a216048d8258876ccfadead3e8b9536031bb232cc67bc", "lock": "d3b201557fd6a6f0fcdcf6a9d1081ecfb949fdf9b820100f799d67b0b601363a"}[name]
+		want := map[string]string{"package": "bc1cb14ace01508a578a216048d8258876ccfadead3e8b9536031bb232cc67bc", "lock": "a41986d92cfe9f59db35985523d4479917fc970c737a663ef321dfa62964e1fd"}[name]
 		if got := fmt.Sprintf("%x", sha256.Sum256(b)); got != want {
 			t.Fatalf("%s fixture changed: %s", name, got)
 		}
