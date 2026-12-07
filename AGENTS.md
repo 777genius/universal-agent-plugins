@@ -1,6 +1,6 @@
 # Agent instructions
 
-For new or materially changed maintained JS/TS finite external commands, follow the [shared node-or-bun rule](https://github.com/agent-teams-ai/.github/blob/main/docs/development-tools.md#node-or-bun-process-execution): use node-or-bun directly or an existing qualified runner that delegates to it. Select the Node/Bun adapter explicitly at the existing entrypoint; no runtime autodetection or duplicate generic runner. Develop reusable gaps upstream and document concrete specialized exceptions. Do not migrate Go native custody or unrelated code. Do not migrate unrelated code.
+For new or materially changed launch paths for finite external commands in maintained JS/TS code, follow the [shared node-or-bun rule](https://github.com/agent-teams-ai/.github/blob/main/docs/development-tools.md#node-or-bun-process-execution): use node-or-bun directly or an existing qualified runner that delegates to it. Select the Node/Bun adapter explicitly at the existing entrypoint; no runtime autodetection or duplicate generic runner. Develop reusable gaps upstream and document concrete specialized exceptions. Do not migrate Go native custody or unrelated code.
 
 ## Architecture and contribution guardrails
 
