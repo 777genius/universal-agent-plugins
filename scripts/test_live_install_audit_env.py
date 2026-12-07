@@ -412,6 +412,13 @@ class IsolatedClientEnvironmentTest(
                         self.assertFalse(junction.is_symlink())
                         observed = audit.snapshot([root])
                         self.assertEqual(observed, {marker: "unreadable"})
+                        if root == profile:
+                            historical = f"profile/{Path('child/sentinel')}"
+                            with patch.object(Path, "read_text",
+                                              side_effect=AssertionError("redirected leaf read")):
+                                self.assertEqual(audit.native_identity_residuals(
+                                    [root], "removed-skill", [historical], "kimi"),
+                                    [historical + ": unreadable"])
                         with self.assertRaisesRegex(AssertionError, "protected scope snapshot unreadable"):
                             audit.scoped_snapshot([root])
                         with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
@@ -444,6 +451,35 @@ class IsolatedClientEnvironmentTest(
                     with self.subTest(target=target, attrs=attrs):
                         with patch.object(Path, "lstat", redirected_lstat), patch.object(
                                 Path, "read_text", side_effect=AssertionError("redirected file read")):
+                            self.assertEqual(audit.native_identity_residuals(
+                                [root], "removed-skill", observed, target),
+                                [observed[0] + ": unreadable"])
+
+    def test_native_residual_scan_refuses_replaced_intermediate_directory(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / "profile"
+            parent = root / "plugins/cache"
+            parent.mkdir(parents=True)
+            (parent / "vendor").write_bytes(b"ordinary vendor bytes")
+            observed = list(audit.snapshot([root]))
+            self.assertEqual(len(observed), 1)
+            original_lstat = Path.lstat
+            for mode, attrs in (
+                    (audit.stat.S_IFLNK, {}),
+                    (audit.stat.S_IFDIR, {"st_reparse_tag": 0xA0000003}),
+                    (audit.stat.S_IFDIR, {"st_file_attributes": audit.stat.FILE_ATTRIBUTE_REPARSE_POINT}),
+                    (audit.stat.S_IFREG, {})):
+                def replaced_lstat(path):
+                    if path == parent:
+                        return SimpleNamespace(st_mode=mode, **attrs)
+                    if path == parent / "vendor":
+                        raise AssertionError("redirected leaf inspection")
+                    return original_lstat(path)
+
+                with self.subTest(mode=mode, attrs=attrs):
+                    with patch.object(Path, "lstat", replaced_lstat):
+                        for target in ("kimi", "codex"):
                             self.assertEqual(audit.native_identity_residuals(
                                 [root], "removed-skill", observed, target),
                                 [observed[0] + ": unreadable"])

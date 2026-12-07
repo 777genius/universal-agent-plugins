@@ -1665,6 +1665,20 @@ def native_identity_residuals(native_roots, identity, observed_paths, target,
                 continue
             file = root / relative
             try:
+                # Historical attribution can name children of a now replaced
+                # directory. Do not follow a redirected ancestor to the leaf.
+                parent = root
+                for part in Path(relative).parts[:-1]:
+                    parent = parent / part
+                    parent_info = parent.lstat()
+                    if (not stat.S_ISDIR(parent_info.st_mode)
+                            or native_reparse_point(parent_info)):
+                        leftover.append(observed + ": unreadable")
+                        break
+                else:
+                    parent = None
+                if parent is not None:
+                    continue
                 info = file.lstat()
                 mode = info.st_mode
                 if native_reparse_point(info) and not stat.S_ISLNK(mode):
