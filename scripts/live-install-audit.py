@@ -1068,20 +1068,33 @@ def attributable_native_changes(native_roots, changes, identity, target, compone
     found = []
     identities = tuple(dict.fromkeys((identity, *component_names)))
     normalized = {name.casefold() for name in identities}
+    def ordinary_directory(path):
+        info = path.lstat()
+        return stat.S_ISDIR(info.st_mode) and not native_reparse_point(info)
+
     for root in native_roots:
-        if not root.is_dir() or root.is_symlink():
-            continue
-        for relpath, _digest in changes:
+        for relpath, digest in changes:
             prefix = root.name + "/"
-            if not relpath.startswith(prefix):
+            # A negative snapshot marker is not attributable file evidence.
+            if (not relpath.startswith(prefix) or not isinstance(digest, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", digest)):
                 continue
             relative = relpath[len(prefix):]
-            if passive_native_path(target, relative):
+            relative_path = Path(relative)
+            parts = relative_path.parts
+            if (not parts or relative_path.anchor or ".." in parts
+                    or passive_native_path(target, relative)):
                 continue
-            leaf = root / relative
-            if leaf.is_symlink() or not leaf.is_file():
-                continue
+            leaf = root / relative_path
             try:
+                # Check the root and each intermediate component before
+                # inspecting the leaf; do not follow known redirected paths.
+                if not all(ordinary_directory(root.joinpath(*parts[:depth]))
+                           for depth in range(len(parts))):
+                    continue
+                info = leaf.lstat()
+                if not stat.S_ISREG(info.st_mode) or native_reparse_point(info):
+                    continue
                 # A complete name component (or file stem) is an attributable
                 # managed native path; arbitrary substring matches are not.
                 owned_path = any(
@@ -1091,7 +1104,7 @@ def attributable_native_changes(native_roots, changes, identity, target, compone
                 )
                 # Larger files without an attributable path stay unqualified.
                 owned_content = False
-                if not owned_path and leaf.stat().st_size <= 1024 * 1024:
+                if not owned_path and info.st_size <= 1024 * 1024:
                     if target == "codex" and relative == "config.toml":
                         owned_content = codex_owned_native_config(
                             leaf, identity, root.parent.parent)

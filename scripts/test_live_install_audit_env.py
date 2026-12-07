@@ -390,6 +390,46 @@ class IsolatedClientEnvironmentTest(
                             [root], "sentinel", list(observed), "kimi"), [residual])
             self.assertEqual((child / "sentinel").read_bytes(), b"outside")
 
+    def test_native_attribution_refuses_negative_snapshot_and_reparse_entries(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / "profile"
+            child = root / "child"
+            child.mkdir(parents=True)
+            named = child / "managed-plugin"
+            named.write_bytes(b"native bytes")
+            config = child / "state.json"
+            config.write_text('{"name":"managed-plugin"}', encoding="utf-8")
+            changes = sorted(audit.snapshot([root]).items())
+            self.assertEqual(len(changes), 2)
+
+            def attributed(entries):
+                return audit.attributable_native_changes([root], entries, "managed-plugin", "kimi")
+
+            self.assertEqual(attributed(changes), sorted(key for key, _ in changes))
+            for marker in ("unreadable", "symlink", "non-regular"):
+                with self.subTest(marker=marker):
+                    with patch.object(Path, "read_text", side_effect=AssertionError("unqualified read")):
+                        self.assertEqual(attributed([(key, marker) for key, _ in changes]), [])
+            original_lstat = Path.lstat
+            for redirected in (root, child, named, config):
+                for attrs in ({"st_reparse_tag": 0xA0000003},
+                              {"st_file_attributes": audit.stat.FILE_ATTRIBUTE_REPARSE_POINT}):
+                    def redirected_lstat(path):
+                        info = original_lstat(path)
+                        if path == redirected:
+                            return SimpleNamespace(st_mode=info.st_mode, **attrs)
+                        return info
+
+                    with self.subTest(redirected=redirected, attrs=attrs):
+                        # Isolate a single leaf when the other remains ordinary.
+                        affected = [(key, digest) for key, digest in changes
+                                    if redirected in (root, child) or Path(key).name == redirected.name]
+                        with patch.object(Path, "lstat", redirected_lstat), patch.object(
+                                Path, "read_text", side_effect=AssertionError("redirected read")):
+                            self.assertEqual(attributed(affected), [])
+            self.assertEqual(attributed(changes), sorted(key for key, _ in changes))
+
     @unittest.skipUnless(sys.platform == "win32", "requires native Windows junctions")
     def test_native_windows_junction_snapshot_refusal(self):
         audit = load_audit()
@@ -412,6 +452,11 @@ class IsolatedClientEnvironmentTest(
                         self.assertFalse(junction.is_symlink())
                         observed = audit.snapshot([root])
                         self.assertEqual(observed, {marker: "unreadable"})
+                        relative = Path("child/sentinel") if root == profile else Path("sentinel")
+                        historical_attribution = f"{root.name}/{relative}"
+                        self.assertEqual(audit.attributable_native_changes(
+                            [root], [(historical_attribution, hashlib.sha256(b"outside").hexdigest())],
+                            "sentinel", "kimi"), [])
                         if root == profile:
                             historical = f"profile/{Path('child/sentinel')}"
                             with patch.object(Path, "read_text",
