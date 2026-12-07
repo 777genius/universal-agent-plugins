@@ -1,5 +1,7 @@
 # Agent instructions
 
+For maintained JS/TS external-command execution only, follow the [shared node-or-bun rule](https://github.com/agent-teams-ai/.github/blob/main/docs/development-tools.md#node-or-bun-process-execution): reuse the qualified shared mechanism for supported finite commands, develop reusable gaps upstream, and document specialized exceptions. This does not apply to Go native process custody or authorize a migration of unrelated code.
+
 ## Architecture and contribution guardrails
 
 Before implementation changes, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
