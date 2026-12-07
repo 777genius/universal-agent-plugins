@@ -1155,8 +1155,9 @@ agentplugins() { :; }
         launcher = "import os,subprocess,sys; before=os.umask(0o022); os.umask(before); subprocess.run([sys.executable,'-c',os.environ['INERT_CHILD'],*sys.argv[1:]],check=True); after=os.umask(0o022); os.umask(after); assert before == after"
         original_mask = os.umask(0o022)
         try:
-            for target, unsafe in ((None, False), ("claude", False), ("codex", False), ("claude", True)):
-                private = target == "claude" and not unsafe
+            for target, unsafe, private in (
+                    (None, False, False), ("claude", False, True), ("codex", False, True),
+                    ("cursor", False, False), ("claude", True, False), ("codex", True, False)):
                 with self.subTest(target=target, unsafe=unsafe), self.fixture() as f:
                     _, pending, document = self.author_passive_usage(f, temporary=False)
                     subject = self.capture(f)
