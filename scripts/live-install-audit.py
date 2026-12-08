@@ -45,6 +45,7 @@ try:
     OPENCODE_BOOTSTRAP_AUDIT = run_path(str(ROOT / "scripts/opencode_bootstrap_audit.py"))
     CLINE_CERTIFICATE_AUDIT = run_path(str(ROOT / "scripts/cline_certificate_audit.py"))
     NATIVE_ARTIFACTS = run_path(str(ROOT / "scripts/native_client_project_artifacts.py"))
+    KIMI_WINDOWS_CACHE_EVIDENCE = run_path(str(ROOT / "scripts/kimi_windows_cache_evidence.py"))
     GROK_PROJECT_AUDIT = run_path(str(ROOT / "scripts/grok_project_skill_audit.py"))
     WINDSURF_GLOBAL_AUDIT = run_path(str(ROOT / "scripts/windsurf_global_skill_audit.py"))
     QODER_SKILL_DIAGNOSTIC = run_path(str(ROOT / "scripts/qoder_skill_diagnostic.py"))
@@ -4916,10 +4917,11 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         codex_system_files = _codex_system_skill_checkpoint(home, codex_system_metadata)
     opencode_bootstrap_proof = []
     opencode_bootstrap_refusals = []
+    post_cleanup_native = snapshot(native_roots) if cleanup and cleanup["exit_code"] == 0 else {}
     native_residuals = (
         native_identity_residuals(
             native_roots, identity,
-            sorted(set(snapshot(native_roots)) | set(native_attribution) | set(unsafe_paths)),
+            sorted(set(post_cleanup_native) | set(native_attribution) | set(unsafe_paths)),
             native_target, native_components, client_version=client_version,
             bootstrap_proof=opencode_bootstrap_proof,
             bootstrap_refusals=opencode_bootstrap_refusals)
@@ -5223,6 +5225,9 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             "post_skill_tree_delta": post_skill_tree_delta,
             "post_lock_pinned": post_lock_pinned,
             "removal_verified": removal_verified, "native_residuals": native_residuals,
+            **({"kimi_windows_cache_observation": KIMI_WINDOWS_CACHE_EVIDENCE["observe"](post_cleanup_native)}
+               if KIMI_WINDOWS_CACHE_EVIDENCE["eligible"](
+                   target, kind, sys.platform, platform.machine(), client_version) else {}),
             **({"claude_cache_retirement": claude_retirement_proof}
                if claude_retirement_proof is not None else {}),
             **({"codex_system_skill_retention": codex_system_skill_proof}
@@ -6291,6 +6296,14 @@ def main():
                               if AGENT_BINARIES.get(name))
                 report["client_binary"] = native
                 report["client_version"] = version_evidence([native, "--version"], probe_env, probe_case)
+                if KIMI_WINDOWS_CACHE_EVIDENCE["eligible"](
+                        args.target, args.kind, sys.platform, platform.machine(), report["client_version"]):
+                    try:
+                        vendor_source = json.loads((report_dir / "source.json").read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        vendor_source = None
+                    report["kimi_windows_vendor_cache_reference"] = KIMI_WINDOWS_CACHE_EVIDENCE["capture"](
+                        native, probe_case, probe_env, call, native_file_digest, vendor_source, report)
         except POSIX_COMMAND_AUDIT["AuditCustodyError"] as error:
             run_directory["retain"] = True
             report["custody_unclosed"] = True
