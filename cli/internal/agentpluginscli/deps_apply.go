@@ -199,10 +199,11 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 			return err
 		}
 	}
-	stop := startCommandActivity(cmd, app, opts, "Applying changes")
+	progress, stop := startDependencyProgress(cmd, app, opts, prepared)
 	defer stop()
 	app = stopPluginActivityOnWrite(app, stop)
 	adapter := &dependencyInstaller{app: app, opts: opts, detected: detected, cmd: cmd, consent: request.consent, trustAliases: explicitAddAliases(cmd, request.aliases)}
+	attachDependencyProgress(adapter, progress)
 	checked := func(ctx context.Context) error {
 		if err := request.checkInputs(); err != nil {
 			return err
@@ -217,6 +218,7 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 		return err
 	}
 	applied, applyErr := applyPreparedDependencies(cmd.Context(), app, &request, adapter, checked)
+	finishDependencyProgress(progress, prepared, applied.Outcomes, applyErr)
 	stop()
 	app.finishInstall(opts, cmd.CommandPath(), appliedAgentItems(prepared, applied.Outcomes, applyErr))
 	renderErr := renderDependencyAppliedResults(cmd, app, opts, request, applied, applyErr)

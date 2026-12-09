@@ -83,3 +83,45 @@ func TestUnattributedHealthyMissingIdentityIgnoresUnrelatedFailure(t *testing.T)
 		t.Fatal("another binding's failure was treated as authority over an unattributed healthy result")
 	}
 }
+
+func TestObservedPrecommitFailureKeepsPackageAndAgentNames(t *testing.T) {
+	native := installer.Result{InstallationID: "not-yet-committed", Operation: installer.OpInstall,
+		Outcome: installer.OutcomeIncomplete, Reason: "observe native identity: context deadline exceeded"}
+	outcomes := []environment.BindingOutcome{
+		{Binding: dependencyAction{Alias: "playwright", ClientID: "codex"}, Status: environment.BindingFailed,
+			Result: &native, Err: context.DeadlineExceeded},
+		{Binding: dependencyAction{Alias: "playwright", ClientID: "opencode"}, Status: environment.BindingNotAttempted,
+			Err: context.DeadlineExceeded},
+	}
+	items := outcomeAgentItems(outcomes)
+	opts := &options{format: "human", installResult: &installOutcome{Items: items, Agents: reportByAgent(items)}}
+	cmd, output, _ := retryTestCommand(t)
+	if err := renderDependencyBindingResults(cmd, opts, nil, outcomes, context.DeadlineExceeded); err != nil {
+		t.Fatal(err)
+	}
+	for _, expected := range []string{
+		"Install playwright for OpenAI Codex: incomplete A step took too long and was stopped.",
+		"Installation: not-yet-committed (playwright)",
+	} {
+		if !strings.Contains(output.String(), expected) {
+			t.Fatalf("precommit failure lost its reviewed identity %q: %s", expected, output.String())
+		}
+	}
+	if strings.Contains(output.String(), "for :") || strings.Contains(output.String(), "Install not-yet-committed") {
+		t.Fatalf("precommit failure displayed missing native identity: %s", output.String())
+	}
+	plainJSON, _ := json.Marshal(dependencyResultOutput(environment.Results(outcomes)))
+	boundJSON, _ := json.Marshal(dependencyBindingResultOutput(outcomes))
+	if !bytes.Equal(plainJSON, boundJSON) || native.Client.ClientID != "" {
+		t.Fatal("human binding identity rewrote public JSON or manufactured a native result")
+	}
+	// A saved technical log must not put the raw error back in the terminal.
+	opts.installResult.LogFile = "/logs/install.jsonl"
+	output.Reset()
+	if err := renderDependencyBindingResults(cmd, opts, nil, outcomes, context.DeadlineExceeded); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(output.String(), "observe native identity") || !strings.Contains(output.String(), "Technical details: /logs/install.jsonl") {
+		t.Fatalf("technical log and concise failure summary diverged: %s", output.String())
+	}
+}

@@ -35,6 +35,7 @@ type groupProgressRow struct {
 	prepared, configured             bool
 	bindingsTotal, bindingsCompleted int
 	bindingState, bindingAlias       string
+	activityMark                     string
 }
 
 // groupProgressBoard owns only terminal presentation. The use case emits

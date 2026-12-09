@@ -228,6 +228,7 @@ type dependencyInstaller struct {
 	operationIDs               map[string]string
 	onResult                   func(environment.PreparedBinding, installer.Result)
 	onPrepare                  func(environment.PreparedBinding)
+	onPrepareFailure           func(environment.PreparedBinding, error)
 	onApply                    func(environment.PreparedBinding)
 	currentAction              environment.PreparedBinding
 }
@@ -245,6 +246,14 @@ func (adapter *dependencyInstaller) Prepare(ctx context.Context, action environm
 	if adapter.onPrepare != nil {
 		adapter.onPrepare(action)
 	}
+	prepared, err := adapter.prepare(ctx, action)
+	if err != nil && adapter.onPrepareFailure != nil {
+		adapter.onPrepareFailure(action, err)
+	}
+	return prepared, err
+}
+
+func (adapter *dependencyInstaller) prepare(ctx context.Context, action environment.PreparedBinding) (*installer.PreparedOperation, error) {
 	if adapter.beforeApply != nil {
 		if err := adapter.beforeApply(); err != nil {
 			return nil, environment.Stop(err)
