@@ -95,6 +95,8 @@ Install с аргументом source, если он уже маршрутиз�
 
 Same pin и тот же список targets сами по себе не отменяют существующий selected project completion/repair-on-add. [reviewedSavedAddActions](../../cli/internal/agentpluginscli/saved_add_completion.go) продолжает применять квалифицированные capability rules. Новая metadata-операция не запускает эти действия для невыбранного старого sibling.
 
+Сам metadata-переход никогда не запускает native actions и не меняет lifecycle status. Вся команда может отдельно выполнить уже существующий квалифицированный completion для явно выбранной цели. Сценарии с нулевым числом native calls и полным no-op используют bindings, для которых ordinary reviewed lifecycle возвращает unchanged и нет remaining completion actions. Невыбранные старые siblings остаются keep-only; новая логика completion в задачу не входит.
+
 ### 2.3. Что видит пользователь
 
 Предлагаемый вывод действий для исходной команды с явным --target; она уже считается подтверждённой текущим plugin CLI:
@@ -118,7 +120,7 @@ Codex и Cursor сохранены.
 Точная версия и список агентов сохранены: <путь к uap.toml>.
 ~~~
 
-Полный повтор:
+Полный повтор, если обычный lifecycle не требует remaining completion:
 
 ~~~text
 Context7 уже установлен для Codex и Claude.
@@ -224,12 +226,12 @@ Package со Skills, установленный обычным plugin add, вх�
 | Установки нет | Обычный saved add | Независимые установки |
 | Есть owner текущего окружения, тот же pin | Обычный saved add/no-op | Прежние цели, pin и данные |
 | Нет environment owner, но установка UAP полностью доказана | Включить всю установку в saved учёт, затем добавить выбранные цели | Existing native bytes, IDs, data и statuses |
-| Все выбранные цели уже есть, saved owner отсутствует | Только metadata-переход | Никаких native install/reinstall |
+| Все выбранные цели уже есть, saved owner отсутствует, ordinary lifecycle unchanged | Только metadata-переход | Никаких native install/reinstall |
 | Другой environment owner | Текущий типизированный отказ | Все state/intent/native данные до применения |
 | Совпало только display name | Не считать своим кандидатом | Нельзя автоматически выбирать один из источников |
 | Несколько подходящих installations | Точная неоднозначность по текущему resolver | Нельзя объединять installations по имени |
 | Разные recorded revisions у старых bindings | Не нормализовать версии в add; показать незавершённый rollout | Все существующие версии и факты |
-| Materialized + manual/prepared/auth pending | Разрешить metadata-переход при доказанной identity | Статус не повышается и native процесс не запускается |
+| Materialized + manual/prepared/auth pending | Разрешить metadata-переход при доказанной identity | Сам переход не повышает статус и не запускает native процесс; отдельный selected completion подчиняется прежним правилам |
 | Pending mutation/recovery или indeterminate outcome | Существующий recovery refusal | Не создавать новые ownership receipts |
 | Изменены управляемые файлы или утрачены ownership proofs | Существующий drift/ownership отказ | Пользовательские изменения |
 | Действительно отсутствует нужный новый агент | Обычный target-specific отказ/preflight | Metadata не менять до принятого допустимого плана |
@@ -424,7 +426,7 @@ identityFromLocked выставляет saved hints. prepare_package_plan.go н�
 - overlay строится только из проверенного полного кандидата;
 - Save из preview всегда запрещён;
 - projected operation handle нельзя применить исходным Engine;
-- old bindings считаются keep-only только при сохранённых exact proofs;
+- невыбранные old bindings и selected bindings с ordinary lifecycle unchanged считаются keep-only только при сохранённых exact proofs;
 - проекция не меняет настоящий Store, manifest/lock, native files и callbacks;
 - не выставлять произвольный Managed=true в CLI observations.
 
@@ -436,7 +438,7 @@ identityFromLocked выставляет saved hints. prepare_package_plan.go н�
 
 Текущий dependencySyncUnchanged вызывается до environmentapp.Apply и смотрит на unchanged native actions, store и Intent.Pending. Его нужно дополнить: при pending metadata transition результат всегда false.
 
-Особенно важен restart после publication manifest+lock: intent уже совпадает, old bindings видны в prospective плане как unchanged, новых targets может не быть. Такой повтор обязан записать owner receipts, сохранив нулевое число native calls. Только следующий повтор является no-op.
+Особенно важен restart после publication manifest+lock: intent уже совпадает, old bindings видны в prospective плане как unchanged, новых targets может не быть. При отсутствии remaining selected completion такой повтор обязан записать owner receipts, сохранив нулевое число native calls. Следующий повтор может пройти existing no-op path, если обычный lifecycle также не требует действий.
 
 ### 10.4. Уже существующие агенты
 
@@ -460,7 +462,7 @@ VerifyPreparedProjection сегодня принимает OpRepair handle, по
 4. Обеспечить необходимые immutable package bytes существующим materializer.
 5. Публиковать manifest, затем lock текущим Intent.Publish.
 6. Выполнить узкий metadata-переход для всей старой установки.
-7. Подготовить и применить новые native actions существующим installer/coordinator.
+7. Подготовить и применить обычные reviewed native actions существующим installer/coordinator: новые targets и, если предусмотрено прежним lifecycle, qualified selected completion.
 8. Выдать фактические outcomes и сохранённое desired intent.
 
 environmentapp не получает raw Store/Kernel: metadata-переход проходит через узкий typed контракт installer/usecase, как и остальные изменения.
@@ -676,9 +678,9 @@ ID относятся к будущим тестовым сценариям; э�
 | ID | Сценарий | Обязательная проверка результата |
 | --- | --- | --- |
 | A01 | Old UAP Codex+Cursor → add Codex+Claude | Один UUID; все три targets saved; exact pin и old bytes сохранены |
-| A02 | Повтор A01 | No-op; нет native повторной установки и semantic state/intent drift |
-| A03 | Все targets уже есть, owner отсутствует | Metadata-only success; native call count не растёт |
-| A04 | Prepared/manual/auth-pending/auth-unverified old binding | Owner/intent сохранены, status не повышен |
+| A02 | Повтор A01 без remaining selected completion | No-op; нет native повторной установки и semantic state/intent drift |
+| A03 | Все targets уже есть, owner отсутствует, ordinary lifecycle unchanged | Metadata-only success; native call count не растёт |
+| A04 | Prepared/manual/auth-pending/auth-unverified old binding | Owner/intent сохранены, самим metadata-переходом status не повышен |
 | A05 | Старый невыбранный Cursor CLI отсутствует | Candidate допускается по локальным proof; Claude проходит обычный preflight |
 | A06 | User/project, разные project roots и profiles одного источника | Переход только в выбранном scope/root/profile; другое окружение byte-preserved; один actual project path содержит пробелы |
 | A07 | Другое saved environment | Отказ до publication; old intent/state/native/data сохранены |
@@ -705,7 +707,7 @@ ID относятся к будущим тестовым сценариям; э�
 | A28 | New binding появляется после preview | Full-set recheck замечает изменение до commit |
 | A29 | Saved alias уже занят другим source | Alias refusal сохраняет приоритет; owner/intent не меняются |
 | A30 | Restart после published intent до metadata | Original add завершает тот же pin, даже если source уже находится в lock, а remote moving selector изменился |
-| A30b | Metadata-only restart: intent уже совпал, выбраны только old targets | No-op shortcut не срабатывает до receipts commit; native calls равны нулю |
+| A30b | Metadata-only restart: intent уже совпал, выбраны только old targets без remaining completion | No-op shortcut не срабатывает до receipts commit; native calls равны нулю |
 | A31 | JSON early failure/success/partial | Один compatible envelope, deterministic facts, корректный exit status |
 | A32 | Реальный CLI exact build | Используется построенный binary, а не случайный PATH/старый npm executable |
 | A33 | Explicit-target plugin add / interactive plugin / Skills TTY и non-TTY | Точная command-specific confirmation matrix, без новых/исчезнувших prompts |
@@ -882,8 +884,8 @@ Existing --no-save не удаляется. Public action enums и exported SDK 
 | --- | --- | --- |
 | Исходная подготовка | Выполнена | Код на зафиксированном main, prior art, overlap PRs, текущие guardrails |
 | Независимый круг 1 | Выполнен тремя независимыми агентами; замечания внесены в эту редакцию | Authority/recovery/source identity; UX/Skills/public contract; tests/scope |
-| Круг 2 после исправлений | Запланирован | Проверка закрытия замечаний и новых противоречий, сокращение ненужного scope |
-| Финальная проверка | Запланирована | Markdown/ссылки/diff, сохранённый Draft и remote HEAD |
+| Независимый круг 2 | Выполнен теми же тремя независимыми направлениями review; остаточная правка повторно проверена | Закрытие R1, непротиворечивость lifecycle/metadata, отсутствие лишнего scope |
+| Проверки документа | Выполнены для итогового текста | Структура Markdown, локальные ссылки, уникальность acceptance IDs и whitespace diff |
 
 ### 23.1. Круг 1: проверена опубликованная версия 3e866d3f
 
@@ -903,7 +905,25 @@ Existing --no-save не удаляется. Public action enums и exported SDK 
 | Generic test promises допускали недостоверный seed/restore | Public --no-save seed, clean manifest/lock-only restore и конкретные harness/gates |
 | Published не означает ownership applied | Отдельный внутренний metadata outcome |
 
-Следующий круг проверяет эти исправления на опубликованной редакции. Непроведённые product E2E остаются непроведёнными.
+### 23.2. Круг 2: проверена опубликованная версия a4ea155c
+
+Каждый из трёх reviewers прочитал исправленный документ целиком. Все обязательные замечания первого круга признаны закрытыми. Дополнительная проверка исходников подтвердила используемые no-op, guardedMutator, state-durability и acquired-snapshot seams.
+
+| Направление | Результат повторного review |
+| --- | --- |
+| Authority, recovery, source identity | R1 закрыты; новых блокирующих замечаний к дизайну нет; фактический SDK diff и crash behavior остаются будущей проверкой |
+| UX, confirmations, Skills, public contracts | R1 закрыты; explicit targets без нового prompt, raw Skills scope однозначен, selected_targets и JSON semantics сохранены |
+| Test provenance, native evidence, scope | R1 закрыты; public seed/cold restore/gates конкретны; Cursor preservation не назван runtime qualification; LOC согласованы |
+
+Единственный общий остаток: формулировки «все targets есть → только metadata/no-op» могли отменить существующий selected project completion. Исправлены разделы 2, 5, 10 и 11, A02/A03/A04/A30b: сам metadata step всегда без native effects, а вся команда сохраняет заранее показанные ordinary lifecycle actions. Невыбранные old siblings остаются keep-only; нулевой native call count проверяется на fixture без remaining completion.
+
+После этих изменений тестовое направление повторно проверило все затронутые формулировки и подтвердило закрытие единственного остатка. Новых пользовательских шагов, completion-логики или framework не добавлено. Обязательных незакрытых замечаний к этому плану по итогам двух кругов не осталось.
+
+### 23.3. Границы выполненной проверки
+
+Проверены 24 основных раздела, 37 уникальных acceptance IDs, разрешение всех 61 относительных ссылок, парность fenced blocks и git diff --check. Выборочно сверены точные test names с исходниками; наличие ссылки не выдаётся за выполненный тест. Публикация итогового текста, remote HEAD и статус Draft фиксируются в описании PR после проверки GitHub.
+
+Текущий diff содержит только этот Markdown. Production/native E2E не запускались: их выполнение и критерии доказательства определены для будущей реализации. Review документа не является GitHub APPROVED, implementation PASS или разрешением на merge/release.
 
 ## 24. Навигация для следующего исполнителя
 
