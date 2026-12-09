@@ -12,6 +12,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -60,14 +62,43 @@ func (s *savedJourneySource) ResolveGit(ctx context.Context, source sourcespec.G
 }
 
 type savedJourneyRunner struct {
-	inner dependencyClaudeListing
-	calls int
-	t     *testing.T
+	inner             dependencyClaudeListing
+	calls             int
+	t                 *testing.T
+	codexRegistryRoot string
 }
 
 func (r *savedJourneyRunner) Run(ctx context.Context, command legacyports.Command) (legacyports.CommandResult, error) {
 	r.calls++
-	return r.inner.Run(ctx, command)
+	result, err := r.inner.Run(ctx, command)
+	if err != nil || result.ExitCode != 0 {
+		return result, err
+	}
+	return result, r.persistCodexRegistry(command)
+}
+
+// Opt-in for continuation tests: the inert Codex command fixture maintains
+// the on-disk registration as well as its plugin-list response. The real
+// continuation observer must read the former without invoking the latter.
+func (r *savedJourneyRunner) persistCodexRegistry(command legacyports.Command) error {
+	if r.codexRegistryRoot == "" || !slices.Contains(command.Env, "CODEX_HOME="+r.codexRegistryRoot) ||
+		len(command.Argv) < 4 || command.Argv[1] != "plugin" ||
+		(command.Argv[2] != "add" && command.Argv[2] != "remove") {
+		return nil
+	}
+	ids := make([]string, 0, len(r.inner.codexIDs))
+	for id := range r.inner.codexIDs {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	var body strings.Builder
+	for _, id := range ids {
+		fmt.Fprintf(&body, "[plugins.%q]\nenabled = true\n", id)
+	}
+	if err := os.MkdirAll(r.codexRegistryRoot, 0700); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(r.codexRegistryRoot, "config.toml"), []byte(body.String()), 0600)
 }
 
 func (r *savedJourneyRunner) RunDuplexToCompletion(_ context.Context, command legacyports.Command, exchange func(io.Writer, io.Reader) error) error {

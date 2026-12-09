@@ -4,16 +4,76 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/providers"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/providerstest"
 )
+
+// Use the same inert native command runner for saved and imperative paths.
+// No manager state, receipt or registration is fabricated by the test.
+func newSavedContinuationJourney(t *testing.T, repo string) savedJourney {
+	t.Helper()
+	j := newSavedJourney(t, repo)
+	clients, err := j.cli.app.Detector.Detect(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, client := range clients {
+		if client.ClientID == domain.ClientCodex {
+			j.runner.codexRegistryRoot = client.ConfigRoot
+		}
+	}
+	if j.runner.codexRegistryRoot == "" {
+		t.Fatal("missing isolated Codex profile")
+	}
+	j.cli.app.Lifecycle.Activator = providerstest.NewActivator(providers.Activator{Runner: j.runner})
+	return j
+}
+
+func TestSavedAddRefusesMissingCodexRegistration(t *testing.T) {
+	repo, revision := savedJourneyRepository(t)
+	j := newSavedContinuationJourney(t, repo)
+	source := "github:acme/demo@" + revision
+	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	old := assertContinuationSeed(t, j, "codex")
+	before := j.state(t)
+	binding := savedJourneyBinding(t, before, "codex")
+	if binding.Verification != domain.VerificationInstalled {
+		t.Fatalf("fixture did not register Codex: %+v", binding)
+	}
+	path := filepath.Join(binding.NativeProfileRoot, "config.toml")
+	registration, err := os.ReadFile(path)
+	if err != nil || len(registration) == 0 {
+		t.Fatalf("fixture did not persist registration: %v", err)
+	}
+	managed := savedJourneyTree(t, binding.TargetLocator)
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	calls := j.runner.calls
+	_, _, err = j.cli.execute(false, "add", source, "--target", "claude", "--format", "json")
+	if err == nil || !strings.Contains(err.Error(), "existing native configuration") {
+		t.Fatalf("missing native registration did not refuse continuation: %v", err)
+	}
+	assertContinuationSeed(t, j, "codex")
+	if !reflect.DeepEqual(before, j.state(t)) || !reflect.DeepEqual(managed, savedJourneyTree(t, binding.TargetLocator)) || j.runner.calls != calls {
+		t.Fatal("refusal changed owned state or ran a native command")
+	}
+	if err := os.WriteFile(path, registration, 0600); err != nil {
+		t.Fatal(err)
+	}
+	j.run(t, "add", source, "--target", "claude", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"claude", "codex"})
+}
 
 // Real CLI, Git acquisition, local store and installer composition. Vendor
 // discovery and assessment are the existing saved-journey fixtures.
 func TestSavedAddContinuesExistingGitInstallation(t *testing.T) {
 	repo, revision := savedJourneyRepository(t)
-	j := newSavedJourney(t, repo)
+	j := newSavedContinuationJourney(t, repo)
 	source := "github:acme/demo@" + revision
 	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
 	old := assertContinuationSeed(t, j, "codex")
@@ -41,7 +101,7 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	targets := []domain.ClientID{domain.ClientCodex, domain.ClientCursor, domain.ClientClaude}
 	fixture := newRolloutDirectoryFixture(t, targets, targets)
 	repo, _ := savedJourneyRepository(t)
-	j := newSavedJourney(t, repo)
+	j := newSavedContinuationJourney(t, repo)
 	detected, err := j.cli.app.Detector.Detect(t.Context())
 	if err != nil {
 		t.Fatal(err)
@@ -155,7 +215,7 @@ func TestSavedAddResumesPublishedContinuationIntent(t *testing.T) {
 	source := "github:acme/demo@" + revision
 	published := newSavedJourney(t, repo)
 	published.run(t, "add", source, "--target", "codex", "--format", "json")
-	j := newSavedJourney(t, repo)
+	j := newSavedContinuationJourney(t, repo)
 	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
 	old := assertContinuationSeed(t, j, "codex")
 	oldBinding := savedJourneyBinding(t, j.state(t), "codex")
