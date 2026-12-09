@@ -95,6 +95,14 @@ func (r *savedJourneyRunner) persistCodexRegistry(command legacyports.Command) e
 	for _, id := range ids {
 		fmt.Fprintf(&body, "[plugins.%q]\nenabled = true\n", id)
 	}
+	markets := make([]string, 0, len(r.inner.codexRoots))
+	for market := range r.inner.codexRoots {
+		markets = append(markets, market)
+	}
+	sort.Strings(markets)
+	for _, market := range markets {
+		fmt.Fprintf(&body, "[marketplaces.%q]\nsource_type = \"local\"\nsource = %q\n", market, r.inner.codexRoots[market])
+	}
 	if err := os.MkdirAll(r.codexRegistryRoot, 0700); err != nil {
 		return err
 	}

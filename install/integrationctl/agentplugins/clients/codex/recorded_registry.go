@@ -1,0 +1,48 @@
+package codex
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/shared"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
+)
+
+var _ clients.RecordedRegistryInspector = (*Adapter)(nil)
+
+// InspectRecordedRegistry proves both halves of the exact local registration.
+// A stale cached plugin or a same-name marketplace is not evidence. Unlike
+// general collision discovery, this does not scan other plugins' cache trees.
+func (*Adapter) InspectRecordedRegistry(ctx context.Context, client domain.DetectedClient, plan domain.DeliveryPlan, binding domain.ClientBinding) (clients.RegistryFinding, error) {
+	if err := ctx.Err(); err != nil {
+		return clients.RegistryIndeterminate, err
+	}
+	if plan.Scope != domain.ScopeUser || binding.Scope != string(plan.Scope) ||
+		binding.NativeProfileRoot == "" || binding.PhysicalArtifact != plan.PhysicalArtifactID ||
+		binding.TargetLocator != plan.ActivePath {
+		return clients.RegistryIndeterminate, fmt.Errorf("recorded Codex registration identity differs")
+	}
+	if err := validateProfile(client.ConfigRoot, plan.NativeRegistryRoot); err != nil {
+		return clients.RegistryIndeterminate, err
+	}
+	if err := ValidateBindingProfile(client.ConfigRoot, binding); err != nil {
+		return clients.RegistryIndeterminate, err
+	}
+	marketplace := shared.ManagedMarketplaceName(binding.PhysicalArtifact)
+	registered, err := ManagedCodexMarketplaceRegistered(client.ConfigRoot, marketplace, binding.TargetLocator)
+	if err != nil {
+		return clients.RegistryIndeterminate, err
+	}
+	if !registered {
+		return clients.RegistryClear, nil
+	}
+	present, err := ManagedCodexPluginEntryPresent(client.ConfigRoot, plan.DeclaredName, marketplace)
+	if err != nil {
+		return clients.RegistryIndeterminate, err
+	}
+	if !present {
+		return clients.RegistryClear, nil
+	}
+	return clients.RegistryExpected, ctx.Err()
+}

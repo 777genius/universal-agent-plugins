@@ -34,6 +34,14 @@ type RegistryInspector interface {
 	UsesNativeRegistryExecutable() bool
 }
 
+// RecordedRegistryInspector proves the exact recorded native registration
+// without launching a client or inspecting unrelated registry entries.
+// It is narrower than collision discovery and is used for metadata-only
+// continuation of an already owned package.
+type RecordedRegistryInspector interface {
+	InspectRecordedRegistry(context.Context, domain.DetectedClient, domain.DeliveryPlan, domain.ClientBinding) (RegistryFinding, error)
+}
+
 // PreparedRegistryInspector overrides how the prepared package directory is
 // inspected. Without it the generic default shared.InspectUnqualifiedPluginRoot
 // applies.
