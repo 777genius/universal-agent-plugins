@@ -297,6 +297,10 @@ def run_case(name, binary, evidence, timeout):
                         query = str(fixture.bin / 'codex') + ' plugin list --json'
                         check(log.exists() and query in log.read_text().splitlines(),
                               'synthetic Codex registry refusal was not executed; native process prerequisites may be unavailable')
+                        diagnostic = clean(session.raw[offset:])
+                        check('Codex plugin registry command failed with exit code 97' in diagnostic and
+                              'synthetic Codex registry refusal' in diagnostic,
+                              'synthetic Codex registry refusal did not return its qualified result')
                         fixture.unchanged()
                     elif name.endswith('-yes') and name != 'queued-yes':
                         session.send(b'\r')
