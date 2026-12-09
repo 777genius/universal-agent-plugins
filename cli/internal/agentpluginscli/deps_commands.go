@@ -163,13 +163,6 @@ func requireDependencyLockRecoveryClear(ctx context.Context, app App) error {
 	return nil
 }
 
-func derefLock(lock *environment.Lock) environment.Lock {
-	if lock == nil {
-		return environment.Lock{}
-	}
-	return *lock
-}
-
 func decodeCompatibleDependencyLockBytes(body []byte, requirements environment.Requirements) (environment.Lock, error) {
 	return decodeDependencyLockBytes(body, requirements, true)
 }
