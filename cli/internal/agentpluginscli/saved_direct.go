@@ -91,6 +91,17 @@ func resolveDirectSavedAdd(ctx context.Context, app App, opts *options, source s
 		result.loaded.envelope.ManifestDigest != existing.Package.ManifestDigest) {
 		return environment.Requirement{}, environment.LockedPackage{}, errors.New("existing installation bytes differ from the recorded package pin")
 	}
+	if existing != nil {
+		// Only acquisition is pinned to the previous immutable revision.
+		// Keep the user's requested selector in the manifest and the actual
+		// revision in the lock, so an ordinary repeated add remains a no-op.
+		if result.requirement.Git != nil {
+			result.pin.Source.Git.Requested = requirement.Git.Selector
+		} else if result.requirement.Archive != nil {
+			result.pin.Source.Archive.RequestedSHA256 = requirement.Archive.SHA256
+		}
+		result.requirement = requirement
+	}
 	requirement = result.requirement
 	requirement.Alias = "candidate"
 	retained, pin, found, err = retainedDirectAdd(snapshot, requirement, opts.alias)

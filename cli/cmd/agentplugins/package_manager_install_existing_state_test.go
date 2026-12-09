@@ -31,8 +31,9 @@ func pmInstallUnmanagedSourceRefusal(t *testing.T) {
 				project = f.a // Explicit root with spaces, outside the current directory.
 			}
 			f.run(t, project, "add", o.url(), "--no-save", "--target", "gemini")
-			installation, _ := f.assertInstalled(t, project, "gemini", "v1", false)
+			installation, binding := f.assertInstalled(t, project, "gemini", "v1", false)
 			pmExistingMalformedIntent(t, f, project, o)
+			projectJourneyWrite(t, filepath.Join(binding.TargetLocator, "continuation-drift"), "unreviewed local change")
 			before := pmExistingSnapshot(t, f, project)
 			for _, command := range []string{"add", "install"} {
 				for _, targets := range []string{"cursor", "cursor,gemini"} {

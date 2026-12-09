@@ -136,7 +136,7 @@ func (p *PreparedContinuation) verifyBindingProjection(ctx context.Context, inst
 	}
 	service := p.engine.lifecycle(helper, BindingFacts{}, detected)
 	input := usecase.AddInput{Envelope: p.envelope, Client: client, Scope: p.engine.scope(), OriginMode: p.snapshot.OriginMode,
-		DirectoryResolution: cloneAcquiredDirectory(p.snapshot.Directory)}
+		DirectoryResolution: cloneAcquiredDirectory(p.snapshot.Directory), Hints: p.request.Acquired.Compatibility}
 	complete, err := service.InspectRecordedProjection(ctx, input, installation, binding)
 	if err != nil {
 		return fmt.Errorf("cannot prove existing %s projection: %w", binding.ClientID, err)

@@ -33,6 +33,11 @@ func savedContinuationCandidate(ctx context.Context, app App, key string) (*doma
 			if id != "" {
 				return nil, installer.ErrAmbiguousInstallations
 			}
+			for _, binding := range item.Bindings {
+				if binding.ProjectionStatus != "" {
+					return nil, nil
+				}
+			}
 			id = item.InstallationID
 		}
 	}
@@ -125,6 +130,9 @@ func prepareContinuationPin(cmd *cobra.Command, app App, opts *options, pin envi
 func authorizeContinuation(cmd *cobra.Command, app App, opts *options, loaded *loadedPackage, consent map[string]bool) error {
 	if loaded.security == nil {
 		return errors.New("scanner unavailable: continuation requires a digest-bound assessment")
+	}
+	if consent[loaded.envelope.TreeDigest] {
+		loaded.securityAuthorized = true
 	}
 	adapter := dependencyInstaller{app: app, opts: opts, cmd: cmd}
 	if err := adapter.authorize(cmd.Context(), loaded); err != nil {
