@@ -1,6 +1,7 @@
 package agentpluginscli
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -211,36 +212,42 @@ func assertContinuationCursor(t *testing.T, j savedJourney, old domain.ClientBin
 	}
 }
 
-// Model the durable window after intent publication and before the ownership
-// state decision. The portable files come from an ordinary saved add in a
-// different disposable environment; no installed state or receipts are copied.
-// This is a restart-state regression, not process-crash injection evidence.
+// Exercise the real publication path, including an atomic lock replacement
+// whose final durability report fails. Both files are then readable but no
+// ownership decision was reached. This is fault-injection evidence, not a
+// claim of abrupt process-crash qualification.
 func TestSavedAddResumesPublishedContinuationIntent(t *testing.T) {
 	repo, revision := savedJourneyRepository(t)
 	source := "github:acme/demo@" + revision
-	published := newSavedJourney(t, repo)
-	published.run(t, "add", source, "--target", "codex", "--format", "json")
 	j := newSavedContinuationJourney(t, repo)
 	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
 	old := assertContinuationSeed(t, j, "codex")
-	oldBinding := savedJourneyBinding(t, j.state(t), "codex")
+	before := j.state(t)
+	oldBinding := savedJourneyBinding(t, before, "codex")
 	oldTree := savedJourneyTree(t, oldBinding.TargetLocator)
-	oldManifest, oldLock := published.cli.app.dependencyPaths()
-	manifest, lock := j.cli.app.dependencyPaths()
-	for _, pair := range [][2]string{{oldManifest, manifest}, {oldLock, lock}} {
-		body, err := os.ReadFile(pair[0])
-		if err != nil {
-			t.Fatal(err)
+	_, lock := j.cli.app.dependencyPaths()
+	publish := publishEnvironmentFile
+	defer func() { publishEnvironmentFile = publish }()
+	publishEnvironmentFile = func(path string, body []byte) error {
+		if err := publish(path, body); err != nil {
+			return err
 		}
-		if err := os.MkdirAll(filepath.Dir(pair[1]), 0700); err != nil {
-			t.Fatal(err)
+		if path == lock {
+			return errors.New("injected error after lock publication")
 		}
-		if err := os.WriteFile(pair[1], body, 0600); err != nil {
-			t.Fatal(err)
-		}
+		return nil
+	}
+	calls := j.runner.calls
+	out, _, err := j.cli.execute(false, "add", source, "--target", "codex", "--format", "human")
+	if err == nil || !strings.Contains(err.Error(), "injected error after lock publication") ||
+		!strings.Contains(out, "retry the same add command") {
+		t.Fatalf("interrupted continuation lost retry guidance: %v\n%s", err, out)
 	}
 	j.intent(t)
-	calls := j.runner.calls
+	if !reflect.DeepEqual(before, j.state(t)) || j.runner.calls != calls {
+		t.Fatal("publication error reached metadata or native mutation")
+	}
+	publishEnvironmentFile = publish
 	j.run(t, "add", source, "--target", "codex", "--format", "json")
 	assertContinuationAgreement(t, j, old, []string{"codex"})
 	if !reflect.DeepEqual(oldBinding, savedJourneyBinding(t, j.state(t), "codex")) ||
