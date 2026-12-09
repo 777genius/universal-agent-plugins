@@ -24,6 +24,8 @@ func TestPackageManagerInstallE2E(t *testing.T) {
 		"preview-and-decline":                       pmInstallPreviewAndDecline,
 		"rich-cold-restore-isolation":               pmInstallRichColdRestoreIsolation,
 		"unmanaged-source-refusal":                  pmInstallUnmanagedSourceRefusal,
+		"existing-source-continuation":              pmInstallExistingSourceContinuation,
+		"existing-source-metadata-only":             pmInstallExistingSourceMetadataOnly,
 		"foreign-environment-refusal":               pmInstallForeignEnvironmentRefusal,
 		"dependency-ownership-refusal":              pmInstallDependencyOwnershipRefusal,
 		"update-all-security-batch-preflight":       pmInstallUpdateAllSecurityBatchPreflight,

@@ -1,0 +1,131 @@
+//go:build uappm_e2e
+
+package main
+
+import (
+	"path/filepath"
+	"testing"
+
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/dependencymanifest"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
+)
+
+// Exercise the real public no-save seed and the ordinary saved add through the
+// existing production-composed archive harness. These are native-file and
+// transaction assertions, not live vendor process or scanner qualification.
+func pmInstallExistingSourceContinuation(t *testing.T) {
+	for _, scope := range []string{"user", "project"} {
+		t.Run(scope, func(t *testing.T) {
+			o := newPMInstallOrigin(t)
+			f := newPMInstallJourney(t, o)
+			project := ""
+			if scope == "project" {
+				project = f.a
+			}
+			f.run(t, project, "add", o.url(), "--no-save", "--target", "gemini")
+			old, binding := f.assertInstalled(t, project, "gemini", "v1", false)
+			manifestRoot := project
+			if manifestRoot == "" {
+				manifestRoot = f.cache
+			}
+			projectJourneyAbsent(t, filepath.Join(manifestRoot, "uap.toml"), filepath.Join(manifestRoot, "uap.lock"))
+			if len(f.state(t, project).EnvironmentReceipts) != 0 {
+				t.Fatal("fixture is not an imperative installation")
+			}
+			for _, receipt := range old.DataReceipts {
+				projectJourneyWrite(t, filepath.Join(receipt.Locator, "keep.txt"), "existing installation user data\n")
+			}
+			native := pmInstallStableTree(t, f.native(project, "gemini"))
+			managed := pmInstallStableTree(t, binding.TargetLocator)
+			f.run(t, project, "add", o.url(), "--alias", "rich", "--target", "cursor")
+			pin := f.assertPin(t, project, "cursor", "gemini")
+			f.assertInstalled(t, project, "cursor", "v1", false)
+			pmAssertContinuedArchive(t, f, project, old, binding, native, managed)
+			pmAssertContinuedTargets(t, f, project)
+
+			f.run(t, project, "deps", "sync", "--locked", "--yes")
+			pmAssertContinuedArchive(t, f, project, old, binding, native, managed)
+			f.assertPin(t, project, "cursor", "gemini")
+			before := f.activeSnapshot(t, project)
+			f.run(t, project, "add", o.url(), "--alias", "rich", "--target", "cursor")
+			pmInstallEqual(t, "repeat after continuation", before, f.activeSnapshot(t, project))
+
+			if scope == "project" {
+				pmAssertContinuedColdRestore(t, f, project, pin.TreeDigest)
+			}
+			f.run(t, project, "remove", "rich", "--target", "cursor")
+			f.assertPin(t, project, "gemini")
+			pmAssertContinuedArchive(t, f, project, old, binding, native, managed)
+		})
+	}
+}
+
+func pmAssertContinuedArchive(t *testing.T, f pmInstallJourney, project string, old domain.Installation, binding domain.ClientBinding, native, managed map[string]string) {
+	t.Helper()
+	got, current := f.assertInstalled(t, project, "gemini", "v1", false)
+	if got.InstallationID != old.InstallationID || got.Source.SourceBindingID != old.Source.SourceBindingID || got.Source.ResolvedRevision != old.Source.ResolvedRevision || got.Source.TreeDigest != old.Source.TreeDigest {
+		t.Fatal("continuation changed existing installation identity or pin")
+	}
+	pmInstallEqual(t, "unselected Gemini binding", binding, current)
+	pmInstallEqual(t, "unselected native files", native, pmInstallStableTree(t, f.native(project, "gemini")))
+	pmInstallEqual(t, "unselected managed files", managed, pmInstallStableTree(t, binding.TargetLocator))
+	pmInstallEqual(t, "existing data receipts", old.DataReceipts, got.DataReceipts)
+	for _, receipt := range old.DataReceipts {
+		if projectJourneyRead(t, filepath.Join(receipt.Locator, "keep.txt")) != "existing installation user data\n" {
+			t.Fatal("continuation lost user data")
+		}
+	}
+}
+
+func pmAssertContinuedTargets(t *testing.T, f pmInstallJourney, project string) {
+	t.Helper()
+	pair := f.pair(t, project)
+	document, err := dependencymanifest.Decode([]byte(pair[0]), "uap.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	requirements, err := document.Root()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pmInstallEqual(t, "portable target union", map[string][]string{"cursor": {"rich"}, "gemini": {"rich"}}, requirements.Targets)
+}
+
+func pmAssertContinuedColdRestore(t *testing.T, f pmInstallJourney, project, digest string) {
+	t.Helper()
+	pair := f.pair(t, project)
+	cold := newPMInstallJourney(t, f.origin)
+	projectJourneyAbsent(t, cold.cache, filepath.Join(cold.a, ".uap"))
+	projectJourneyWrite(t, filepath.Join(cold.a, "uap.toml"), pair[0])
+	projectJourneyWrite(t, filepath.Join(cold.a, "uap.lock"), pair[1])
+	cold.run(t, cold.a, "deps", "sync", "--locked", "--yes")
+	pin := cold.assertPin(t, cold.a, "cursor", "gemini")
+	if pin.TreeDigest != digest {
+		t.Fatal("cold restore selected a different package")
+	}
+	cold.assertInstalled(t, cold.a, "cursor", "v1", false)
+	cold.assertInstalled(t, cold.a, "gemini", "v1", false)
+	pmAssertContinuedTargets(t, cold, cold.a)
+	pmInstallEqual(t, "cold portable agreement", pair, cold.pair(t, cold.a))
+}
+
+func pmInstallExistingSourceMetadataOnly(t *testing.T) {
+	o := newPMInstallOrigin(t)
+	f := newPMInstallJourney(t, o)
+	f.run(t, "", "add", o.url(), "--no-save", "--target", "gemini")
+	old, binding := f.assertInstalled(t, "", "gemini", "v1", false)
+	for _, receipt := range old.DataReceipts {
+		projectJourneyWrite(t, filepath.Join(receipt.Locator, "keep.txt"), "existing installation user data\n")
+	}
+	native := pmInstallStableTree(t, f.native("", "gemini"))
+	managed := pmInstallStableTree(t, binding.TargetLocator)
+	before := pmExistingSnapshot(t, f, "")
+	f.run(t, "", "add", o.url(), "--alias", "rich", "--target", "gemini", "--dry-run")
+	pmInstallEqual(t, "metadata-only dry run", before, pmExistingSnapshot(t, f, ""))
+	f.run(t, "", "add", o.url(), "--alias", "rich", "--target", "gemini")
+	f.assertPin(t, "", "gemini")
+	pmAssertContinuedArchive(t, f, "", old, binding, native, managed)
+	after := f.activeSnapshot(t, "")
+	f.run(t, "", "add", o.url(), "--alias", "rich", "--target", "gemini")
+	pmInstallEqual(t, "metadata-only repeat", after, f.activeSnapshot(t, ""))
+}

@@ -10,6 +10,8 @@
   "preview-and-decline",
   "rich-cold-restore-isolation",
   "unmanaged-source-refusal",
+  "existing-source-continuation",
+  "existing-source-metadata-only",
   "foreign-environment-refusal",
   "dependency-ownership-refusal",
   "update-all-security-batch-preflight",
