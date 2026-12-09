@@ -106,8 +106,8 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	detected = append(detected, fixtureClient(t, domain.ClientCursor))
-	j.cli.app.Detector = staticDetector{clients: detected}
+	withCursor := append(append([]domain.DetectedClient(nil), detected...), fixtureClient(t, domain.ClientCursor))
+	j.cli.app.Detector = staticDetector{clients: withCursor}
 	j.cli.app.DirectoryClient = fixture.directory
 	j.cli.app.SourceAcquirer = savedRegistrySource{savedJourneySource: j.source, directory: fixture.acquirer}
 	j.run(t, "add", "rollout-demo", "--no-save", "--target", "codex,cursor", "--format", "json")
@@ -123,6 +123,10 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 		t.Fatal("fixture lacks Cursor materialization")
 	}
 
+	// Cursor is not detected anymore. The recorded local profile and prepared
+	// package, not ambient discovery, must authorize retaining this sibling.
+	j.cli.app.Detector = staticDetector{clients: detected}
+
 	// A newer eligible release must not replace the installed release solely
 	// because a new target is requested.
 	fixture.publishV2()
@@ -137,6 +141,7 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 		pin.Source.Registry.Commit != fixture.v1.revision || fixture.acquirer.revisionCalls[fixture.v2.revision] != 0 {
 		t.Fatal("saved add did not retain the existing Directory release")
 	}
+	j.cli.app.Detector = staticDetector{clients: withCursor}
 	j.run(t, "deps", "sync", "--locked", "--yes", "--format", "json")
 	assertContinuationAgreement(t, j, old, []string{"claude", "codex", "cursor"})
 	assertContinuationCursor(t, j, cursor, cursorTree, nativeTree)

@@ -3,6 +3,7 @@
 package main
 
 import (
+	"encoding/json"
 	"path/filepath"
 	"testing"
 
@@ -37,9 +38,14 @@ func pmInstallExistingSourceContinuation(t *testing.T) {
 			}
 			native := pmInstallStableTree(t, f.native(project, "gemini"))
 			managed := pmInstallStableTree(t, binding.TargetLocator)
+			cursorForeign := pmInstallStableTree(t, f.native(project, "cursor"))
 			f.run(t, project, "add", o.url(), "--alias", "rich", "--target", "cursor")
 			pin := f.assertPin(t, project, "cursor", "gemini")
-			f.assertInstalled(t, project, "cursor", "v1", false)
+			if project == "" {
+				pmAssertContinuedUserCursor(t, f, cursorForeign)
+			} else {
+				f.assertInstalled(t, project, "cursor", "v1", false)
+			}
 			pmAssertContinuedArchive(t, f, project, old, binding, native, managed)
 			pmAssertContinuedTargets(t, f, project)
 
@@ -53,10 +59,65 @@ func pmInstallExistingSourceContinuation(t *testing.T) {
 			if scope == "project" {
 				pmAssertContinuedColdRestore(t, f, project, pin.TreeDigest)
 			}
+			_, cursor := f.binding(t, project, "cursor")
 			f.run(t, project, "remove", "rich", "--target", "cursor")
+			projectJourneyAbsent(t, cursor.TargetLocator)
+			if project == "" {
+				pmAssertUserCursorForeignFiles(t, f, cursorForeign)
+			}
 			f.assertPin(t, project, "gemini")
 			pmAssertContinuedArchive(t, f, project, old, binding, native, managed)
 		})
+	}
+}
+
+// User Cursor is a prepared plugins/local package, not a Project component
+// installation. Assert its exact native package layout and keep unrelated
+// global configuration untouched; never claim the editor discovered it.
+func pmAssertContinuedUserCursor(t *testing.T, f pmInstallJourney, foreign map[string]string) {
+	t.Helper()
+	_, binding := f.binding(t, "", "cursor")
+	root := f.native("", "cursor")
+	if binding.Scope != string(domain.ScopeUser) || binding.NativeProfileRoot != root ||
+		binding.TargetLocator != filepath.Join(root, "plugins", "local", binding.PhysicalArtifact) ||
+		binding.Activation != domain.ActivationManual || binding.Verification != domain.VerificationPackageValid {
+		t.Fatalf("Cursor User preparation did not preserve its native contract: %+v", binding)
+	}
+	var manifest struct {
+		Name       string `json:"name"`
+		Skills     string `json:"skills"`
+		MCPServers string `json:"mcpServers"`
+	}
+	if err := json.Unmarshal([]byte(projectJourneyRead(t, filepath.Join(binding.TargetLocator, ".cursor-plugin", "plugin.json"))), &manifest); err != nil {
+		t.Fatal(err)
+	}
+	if manifest.Name != "install-rich" || manifest.Skills != "./skills/" || manifest.MCPServers != "./mcp.json" {
+		t.Fatalf("Cursor prepared manifest=%+v", manifest)
+	}
+	for _, name := range []string{"docs", "audit"} {
+		if got := projectJourneyRead(t, filepath.Join(binding.TargetLocator, "skills", name, "SKILL.md")); got != pmInstallSkill(name, "v1") {
+			t.Fatalf("Cursor prepared skill %s changed: %q", name, got)
+		}
+	}
+	var config struct {
+		Servers map[string]map[string]any `json:"mcpServers"`
+	}
+	if err := json.Unmarshal([]byte(projectJourneyRead(t, filepath.Join(binding.TargetLocator, "mcp.json"))), &config); err != nil {
+		t.Fatal(err)
+	}
+	if config.Servers["docs"]["url"] != "https://managed.test/v1" || config.Servers["worker"] == nil {
+		t.Fatalf("Cursor prepared MCP selection=%+v", config.Servers)
+	}
+	pmAssertUserCursorForeignFiles(t, f, foreign)
+}
+
+func pmAssertUserCursorForeignFiles(t *testing.T, f pmInstallJourney, foreign map[string]string) {
+	t.Helper()
+	current := pmInstallStableTree(t, f.native("", "cursor"))
+	for path, before := range foreign {
+		if current[path] != before {
+			t.Fatalf("Cursor foreign file changed: %s", path)
+		}
 	}
 }
 
