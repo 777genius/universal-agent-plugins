@@ -6,7 +6,6 @@ import (
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
-	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/sourcespec"
 )
 
@@ -21,40 +20,15 @@ func retainedLiveDirectSource(ctx context.Context, app App, spec sourcespec.Spec
 	if err != nil {
 		return spec, nil, err
 	}
-	view, err := app.Installer.Inspect(ctx)
+	candidate, err := savedContinuationCandidate(ctx, app, key)
+	if err != nil || candidate == nil || candidate.OriginMode != domain.OriginModeDirect {
+		return spec, nil, err
+	}
+	pinned, err := pinExistingDirectSource(spec, candidate.Source)
 	if err != nil {
 		return spec, nil, err
 	}
-	if view.Recovery.Required {
-		return spec, nil, installer.ErrRecoveryRequired
-	}
-	id := ""
-	for _, item := range view.Installations {
-		if item.SourceKey == key && len(item.Bindings) > 0 {
-			if id != "" {
-				return spec, nil, errors.New("existing installation source is ambiguous")
-			}
-			id = item.InstallationID
-		}
-	}
-	if id == "" {
-		return spec, nil, nil
-	}
-	state, err := app.StateStore.Load()
-	if err != nil {
-		return spec, nil, err
-	}
-	for _, item := range state.Installations {
-		if item.InstallationID != id || item.OriginMode != domain.OriginModeDirect || !samePinLiveInstallation(state, item, app.scope()) {
-			continue
-		}
-		pinned, err := pinExistingDirectSource(spec, item.Source)
-		if err != nil {
-			return spec, nil, err
-		}
-		return pinned, &item, nil
-	}
-	return spec, nil, nil
+	return pinned, candidate, nil
 }
 
 // Preserve the canonical endpoint and package path already selected by the

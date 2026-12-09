@@ -206,6 +206,31 @@ func (p *PreparedContinuation) VerifyPreviewProjection(ctx context.Context, prep
 	return p.projected.VerifyPreparedProjection(ctx, prepared)
 }
 
+// Recheck runs the same read-only proof before reviewing projected actions.
+func (p *PreparedContinuation) Recheck(ctx context.Context) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.closed || p.projected == nil {
+		return ErrInvalidHandle
+	}
+	return p.recheckForCommit(ctx, func() error { return nil })
+}
+
+// RetainsBinding identifies only a binding in the sealed, proven installation.
+func (p *PreparedContinuation) RetainsBinding(installationID, bindingID string) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.closed || installationID != p.request.InstallationID {
+		return false
+	}
+	item, ok := findInstall(p.before, installationID)
+	if !ok {
+		return false
+	}
+	_, ok = item.Clients[bindingID]
+	return ok
+}
+
 func (p *PreparedContinuation) Close() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()

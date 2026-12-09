@@ -31,6 +31,7 @@ type dependencySyncRequest struct {
 	repairOnly        bool
 	removalOnly       bool
 	policyFingerprint string
+	continuation      *installer.PreparedContinuation
 }
 
 func dependencyActions(view installer.Inspection, requirements environment.Requirements, lock environment.Lock, environmentIDs ...string) ([]dependencyAction, error) {
@@ -267,6 +268,9 @@ func requireDependencyMutationReady(app App) error {
 }
 
 func dependencySyncUnchanged(ctx context.Context, app App, request dependencySyncRequest) bool {
+	if request.continuation != nil {
+		return false
+	}
 	for _, action := range request.prepared {
 		if action.Action != environment.ActionUnchanged {
 			return false
@@ -373,7 +377,13 @@ func prepareDependencySyncCandidateContext(ctx context.Context, app App, opts *o
 func (request dependencySyncRequest) recheck(cmd *cobra.Command, app App, opts *options) ([]dependencyAction, error) {
 	var actions []dependencyAction
 	requirements, lock, detected := request.requirements, request.lock, request.detected
-	state, err := app.Installer.Inspect(cmd.Context())
+	if request.continuation != nil {
+		if err := request.continuation.Recheck(cmd.Context()); err != nil {
+			return nil, err
+		}
+		app.continuationPreview = request.continuation
+	}
+	state, err := app.inspectDependencyInstaller(cmd.Context())
 	if err != nil {
 		return nil, err
 	}

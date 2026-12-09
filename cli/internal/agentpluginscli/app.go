@@ -57,6 +57,7 @@ type App struct {
 	reviewOutput       io.Writer
 
 	dependencySnapshots *dependencySnapshotCache
+	continuationPreview *installer.PreparedContinuation
 
 	// InstallLogDir receives technical install logs. It is always a per-user
 	// location: a project root belongs to the repository and never holds logs.

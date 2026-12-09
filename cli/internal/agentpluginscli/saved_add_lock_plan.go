@@ -8,7 +8,6 @@ import (
 	"path"
 	"path/filepath"
 	"reflect"
-	"slices"
 	"sort"
 
 	"github.com/spf13/cobra"
@@ -133,13 +132,11 @@ func runSavedAdd(cmd *cobra.Command, app App, opts *options, source string, targ
 	}
 	alias := requirement.Alias
 	requirements.Dependencies[alias] = requirement
-	for _, target := range targets {
-		key := string(target)
-		if !slices.Contains(requirements.Targets[key], alias) {
-			requirements.Targets[key] = append(requirements.Targets[key], alias)
-			sort.Strings(requirements.Targets[key])
-		}
+	candidate, err := savedContinuationCandidate(cmd.Context(), app, pin.SourceKey)
+	if err != nil {
+		return err
 	}
+	addContinuationTargets(requirements, alias, targets, candidate)
 	previous := seedSavedAdd(snapshot, requirement, pin)
 	locked, err := (environment.Coordinator{EnvironmentID: app.environmentID(), Resolver: dependencyResolver{app: app, requirements: requirements, dryRun: opts.dryRun}}).Resolve(cmd.Context(), requirements, previous, "")
 	if err != nil {
@@ -161,6 +158,14 @@ func runSavedAdd(cmd *cobra.Command, app App, opts *options, source string, targ
 		selectedTargets = append(selectedTargets, string(target))
 	}
 	opts.environmentOutput = map[string]any{"selected_targets": selectedTargets, "saved": true, "scope": string(app.scope()), "scope_selection_reason": scopeSelectionReason(cmd, opts), "alias": alias, "manifest_path": snapshot.ManifestPath, "lock_path": snapshot.LockPath, "intent_change": !reflect.DeepEqual(snapshot.Requirements, requirements)}
+	if candidate != nil {
+		snapshot.continuation = candidate
+		retained := continuationReview(candidate)
+		opts.environmentOutput["retained_targets"] = retained
+		if err := renderContinuationReview(cmd, opts, retained); err != nil {
+			return err
+		}
+	}
 	stop()
 	return runSavedEnvironment(cmd, app, opts, snapshot, requirements, locked, manifest, []string{dependencyNodeAlias(requirements, locked, alias)}, attest, selectedTargets)
 }

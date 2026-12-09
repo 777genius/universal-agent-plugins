@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
 )
@@ -28,6 +29,7 @@ type Service struct {
 	Packages  PackageMaterializer
 	Files     IntentFiles
 	Mutator   environment.BindingMutator
+	Installer *installer.Engine
 }
 
 // Change is an already-accepted review. Recheck verifies the retained review
@@ -43,12 +45,14 @@ type Change struct {
 	RepairOnly  bool
 	Recheck     func(context.Context) error
 	CheckInputs func() error
+	Continuation *installer.PreparedContinuation
 }
 
 type Result struct {
 	// Outcomes holds one entry per planned binding, in plan order.
 	Outcomes  []environment.BindingOutcome
 	Published bool
+	Continuation domain.StateDecisionDisposition
 }
 
 // Results lists installer results for the bindings that produced one.
@@ -59,6 +63,9 @@ func (result Result) Results() []installer.Result { return environment.Results(r
 func (service Service) Apply(ctx context.Context, change Change) (out Result, err error) {
 	if change.Intent == nil || change.Recheck == nil {
 		return out, errors.New("reviewed environment intent and recheck are required")
+	}
+	if change.Continuation != nil && service.Installer == nil {
+		return out, errors.New("continuation requires the originating installer")
 	}
 	checkInputs := change.CheckInputs
 	if checkInputs == nil {
@@ -98,6 +105,15 @@ func (service Service) Apply(ctx context.Context, change Change) (out Result, er
 	defer func() { out.Published = before.Check(service.Files) != nil }()
 	if err = change.Intent.Publish(service.Files); err != nil {
 		return out, err
+	}
+	if change.Continuation != nil {
+		out.Continuation, err = service.Installer.ApplyContinuation(ctx, change.Continuation, installer.Decision{Confirmed: true}, checkInputs)
+		if err != nil {
+			return out, err
+		}
+		if out.Continuation != domain.StateDecisionDesired {
+			return out, errors.New("existing installation ownership decision was not confirmed")
+		}
 	}
 	out.Outcomes, err = (environment.Coordinator{
 		EnvironmentID: change.Plan.EnvironmentID,

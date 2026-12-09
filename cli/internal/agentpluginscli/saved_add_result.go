@@ -5,10 +5,21 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environmentapp"
 )
 
 func renderDependencyAppliedResults(cmd *cobra.Command, app App, opts *options, request dependencySyncRequest, applied environmentapp.Result, applyErr error) error {
+	if request.continuation != nil {
+		if opts.environmentOutput != nil {
+			opts.environmentOutput["continuation_applied"] = applied.Continuation == domain.StateDecisionDesired
+		}
+		if opts.format == "human" && applied.Continuation == domain.StateDecisionDesired {
+			if _, err := fmt.Fprintln(cmd.OutOrStdout(), "Existing agent bindings saved without reinstalling their retained package."); err != nil {
+				return err
+			}
+		}
+	}
 	if err := renderDependencyBindingResults(cmd, opts, request.prepared, applied.Outcomes, applyErr); err != nil {
 		return err
 	}
