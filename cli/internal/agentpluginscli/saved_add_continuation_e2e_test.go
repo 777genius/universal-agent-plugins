@@ -256,3 +256,58 @@ func TestSavedAddResumesPublishedContinuationIntent(t *testing.T) {
 		t.Fatal("metadata-only retry unexpectedly changed native installation")
 	}
 }
+
+// Recover a manifest-first interruption even if the original Git ref has
+// moved. The ordinary lock command must reconstruct the old immutable pin,
+// not fetch the current branch as a replacement.
+func TestSavedAddReconcilesMissingContinuationLock(t *testing.T) {
+	repo, revision := savedJourneyRepository(t)
+	source := "https://github.com/acme/demo.git#main"
+	j := newSavedContinuationJourney(t, repo)
+	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	old := assertContinuationSeed(t, j, "codex")
+	if old.Source.ResolvedRevision != revision {
+		t.Fatal("fixture did not install the requested Git revision")
+	}
+	before := j.state(t)
+	manifest, lockPath := j.cli.app.dependencyPaths()
+	publish := publishEnvironmentFile
+	defer func() { publishEnvironmentFile = publish }()
+	publishEnvironmentFile = func(path string, body []byte) error {
+		if path == lockPath {
+			return errors.New("injected error before lock publication")
+		}
+		return publish(path, body)
+	}
+	calls := j.runner.calls
+	_, _, err := j.cli.execute(false, "add", source, "--target", "codex", "--format", "json")
+	if err == nil || !strings.Contains(err.Error(), "injected error before lock publication") {
+		t.Fatalf("expected interrupted manifest-first publication: %v", err)
+	}
+	if _, err := os.Stat(manifest); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(lockPath); !os.IsNotExist(err) {
+		t.Fatalf("lock was unexpectedly published: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(repo, "next.txt"), []byte("new revision"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	savedJourneyGit(t, repo, "add", ".")
+	savedJourneyGit(t, repo, "commit", "-m", "test: move source after interrupted continuation")
+	publishEnvironmentFile = publish
+	j.run(t, "deps", "lock", "--format", "json")
+	_, locked := j.intent(t)
+	if len(locked.Packages) != 1 || locked.Packages[0].Revision() != revision ||
+		locked.Packages[0].TreeDigest != old.Source.TreeDigest {
+		t.Fatal("lock reconciliation selected a moving revision")
+	}
+	if !reflect.DeepEqual(before, j.state(t)) || j.runner.calls != calls {
+		t.Fatal("lock reconciliation mutated the existing installation")
+	}
+	j.run(t, "add", source, "--target", "codex", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"codex"})
+	if j.runner.calls != calls {
+		t.Fatal("metadata-only recovery ran a native command")
+	}
+}

@@ -321,13 +321,11 @@ func validateDependencyTargetScopes(app App, requirements environment.Requiremen
 func resolveDependencyLock(ctx context.Context, app App, opts *options, requirements environment.Requirements, lockBefore []byte, updateAlias string) (environment.Requirements, environment.Lock, environment.Lock, error) {
 	var err error
 	var previous environment.Lock
-	hadPrevious := false
 	if lockBefore != nil {
 		previous, err = decodeCompatibleDependencyLockBytes(lockBefore, requirements)
 		if err != nil {
 			return requirements, environment.Lock{}, environment.Lock{}, err
 		}
-		hadPrevious = err == nil
 	}
 	if err := canonicalizeRequirementsFromLock(&requirements, previous); err != nil {
 		return requirements, environment.Lock{}, environment.Lock{}, err
@@ -336,12 +334,18 @@ func resolveDependencyLock(ctx context.Context, app App, opts *options, requirem
 	if err != nil {
 		return requirements, environment.Lock{}, environment.Lock{}, err
 	}
-	var previousPin *environment.Lock
-	if hadPrevious {
-		previousPin = &previous
+	seed := previous
+	if updateAlias == "" {
+		seed, err = seedMissingContinuationPins(ctx, app, requirements, previous)
+		if err != nil {
+			return requirements, environment.Lock{}, environment.Lock{}, err
+		}
 	}
-	locked, err := (dependencyResolver{app: app, dryRun: opts.dryRun, requirements: requirements}).resolveLock(ctx, derefLock(previousPin), updateAlias)
+	locked, err := (dependencyResolver{app: app, dryRun: opts.dryRun, requirements: requirements}).resolveLock(ctx, seed, updateAlias)
 	if err != nil {
+		return requirements, environment.Lock{}, environment.Lock{}, err
+	}
+	if err := verifyRecoveredContinuationPins(seed.Packages[len(previous.Packages):], locked); err != nil {
 		return requirements, environment.Lock{}, environment.Lock{}, err
 	}
 	return requirements, previous, locked, nil

@@ -38,7 +38,7 @@ func renderDependencyAppliedResults(cmd *cobra.Command, app App, opts *options, 
 	case len(applied.Outcomes) > 0 && opts.environmentOutput != nil:
 		message = "The dependency list records requested targets, not successful installations. Check the per-agent results and resolve their next actions before further changes."
 	case applied.Published && request.continuation != nil && applied.Continuation == "" && len(applied.Outcomes) == 0:
-		message = "Environment intent may have changed before ownership was recorded. Inspect the manifest and lock. If they agree, retry the same add command; otherwise reconcile the lock without changing the existing installed pin. Do not run deps sync until continuation succeeds."
+		message = "Environment intent may have changed before ownership was recorded. Inspect the manifest and lock. If they agree, retry the same add command; otherwise run deps lock to reconcile the lock without changing the existing installed pin. Do not run deps sync until continuation succeeds."
 	case applied.Published && len(applied.Outcomes) == 0:
 		message = "Environment intent may have changed; publication could not be confirmed. Inspect the manifest and lock below before retrying. If they disagree, deps lock reconciles the lock. A deps sync checks the complete saved environment; review its dry-run before applying. Use the scope below and, for project scope, the exact project root shown below."
 	}
