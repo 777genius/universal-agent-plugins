@@ -65,7 +65,7 @@ func loadSavedAddPackage(ctx context.Context, app App, source string, targets []
 		if detectErr != nil {
 			return loadedPackage{}, detectErr
 		}
-		loaded, err = app.acquireDirectory(ctx, source, withDetectedClients(packageResolutionRequest{StandardOnly: true, Operation: domain.DirectoryInstall, Targets: targets}, detected))
+		loaded, err = app.acquireDirectory(ctx, source, withDetectedClients(packageResolutionRequest{StandardOnly: true, Operation: domain.DirectoryInstall, Targets: targets, RetainSavedLive: true}, detected))
 	}
 	if err != nil {
 		return loadedPackage{}, err

@@ -42,6 +42,7 @@ type packageResolutionRequest struct {
 	Recorded               *domain.RecordedDirectoryRelease
 	Clients                map[domain.ClientID]domain.DetectedClient
 	RetainRecorded         bool
+	RetainSavedLive        bool
 	Selector               string
 	RequestedSelector      string
 	DirectBinding          *domain.SourceBinding
@@ -162,7 +163,11 @@ func (app App) acquireDirectory(ctx context.Context, selector string, request pa
 	if err != nil {
 		return loadedPackage{}, fmt.Errorf("load signed Directory: %w", err)
 	}
-	request, err = retainDirectoryRelease(bundle.Snapshot, state, selector, request)
+	if request.RetainSavedLive {
+		request, err = retainSavedLiveDirectoryRelease(bundle.Snapshot, state, selector, app.scope(), directoryFeedForClient(app.DirectoryClient), request)
+	} else {
+		request, err = retainDirectoryRelease(bundle.Snapshot, state, selector, request)
+	}
 	if err != nil {
 		return loadedPackage{}, err
 	}
