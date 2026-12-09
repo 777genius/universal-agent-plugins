@@ -161,9 +161,6 @@ func inspectCodexCLIExisting(ctx context.Context, env clients.Env, plan domain.D
 // Only the deadline itself and wrappers around that sole cause can authorize
 // isolation. A joined runner failure remains a reason to stop the operation.
 func pureRegistryDeadline(err error) bool {
-	if err == context.DeadlineExceeded {
-		return true
-	}
 	if joined, ok := err.(interface{ Unwrap() []error }); ok {
 		causes := joined.Unwrap()
 		return len(causes) == 1 && pureRegistryDeadline(causes[0])
@@ -171,7 +168,7 @@ func pureRegistryDeadline(err error) bool {
 	if wrapped := errors.Unwrap(err); wrapped != nil {
 		return pureRegistryDeadline(wrapped)
 	}
-	return false
+	return errors.Is(err, context.DeadlineExceeded)
 }
 
 // CodexRegistryFinding classifies a `codex plugin list --json` document.

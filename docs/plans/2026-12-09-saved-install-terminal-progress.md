@@ -63,3 +63,56 @@ The existing Bubbles spinner accepts zero-valued tick messages and advances.
 The initial suspicion that its message identity froze animation was disproved
 by dependency source inspection; the missing per-agent board and competing
 output streams are the demonstrated presentation defects.
+
+## Exact Codex version investigation
+
+The user confirmed `codex-cli 0.162.0`. Official source at
+[`rust-v0.162.0`](https://github.com/openai/codex/tree/rust-v0.162.0) supports
+`plugin list --json`; the arguments do not launch the interactive agent.
+However, [`run_plugin_list`](https://github.com/openai/codex/blob/rust-v0.162.0/codex-rs/cli/src/plugin_cmd.rs#L244-L273)
+loads configuration/authentication and awaits the remote catalog before printing
+installed plugins. Omitting `--available` only changes the output filter.
+
+The catalog has per-request budgets and pagination; authentication happens
+before that request budget. This gives possible delay boundaries but does not
+identify the user's actual stall. Restricting to one marketplace changes the
+observed identity set, disabling the plugin feature can hide installed entries,
+and using a fresh profile would inspect the wrong user state. None is used as a
+shortcut. The scoped error now records the actual command, budget, elapsed time
+and confirmed process cleanup; its human explanation identifies the agent check
+without guessing a network failure.
+
+## Review refinements
+
+- A joined timeout plus another runner/persistence failure is not isolated.
+  The Codex marker requires the actual deadline through a single-cause chain.
+- A failed Prepare has no installer Result. The board now receives that real
+  failure immediately, so the first agent cannot keep spinning while another
+  agent proceeds.
+- Paired binding metadata remains private human presentation data. Public
+  native result fields are not filled with invented successful identity.
+- A stored technical log does not make raw provider errors suitable for the
+  human summary. The same concise classified explanation is shown with or
+  without a log, and user-scope output omits an empty project-root line.
+
+## Qualification boundaries
+
+The CLI composition regression invokes public `deps sync --locked --yes` with
+the actual installer facade, immutable package store and Codex/OpenCode adapters.
+Only vendor execution and version evidence are explicit fixtures. It asserts
+the Codex isolated timeout, subsequent OpenCode completion and durable active
+binding, readable package/agent names, and a retry set containing only Codex.
+The native fixtures are not evidence of a live vendor installation.
+
+The local full `make test-core` attempt encountered unavailable native process
+containment (`/proc/.../children`) and Unix-socket prerequisites. Full lint's
+size/architecture passes succeeded in all four modules, but its root-module
+all-linter pass was killed by host memory pressure. Scoped checks retain the
+same configured rules; neither host limitation is reported as a full gate pass.
+The PR records final focused tests, race checks, scoped lint and exact-head CI
+separately. Its existing `ci:github-hosted` route enables ordinary native-host
+qualification without changing gates or relaxing process containment.
+
+Remaining unknown: the stall inside the user's Codex 0.162.0 process. Its
+successful live macOS retry and a published replacement for npm `@latest` are
+not established by this change.

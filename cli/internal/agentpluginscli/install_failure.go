@@ -178,6 +178,7 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 		failure.Kind = failureSkipped
 	}
 	failure.Summary, failure.Next, failure.Retryable = applyFailureWording(failure.Kind)
+	explainProbeTimeout(&failure, outcome.Err)
 	if failure.Kind == failureSkipped {
 		// A skipped agent is only worth retrying when what stopped the run can be fixed by retrying.
 		_, _, failure.Retryable = applyFailureWording(cause)
@@ -191,8 +192,17 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 func describeSyncFailure(err error) *installFailure {
 	failure := installFailure{Kind: failureKindOf(err), Detail: errorText(err)}
 	failure.Summary, failure.Next, failure.Retryable = applyFailureWording(failure.Kind)
+	explainProbeTimeout(&failure, err)
 	explainRetainedRevision(&failure, failure.Kind, err)
 	return &failure
+}
+
+func explainProbeTimeout(failure *installFailure, err error) {
+	if failure.Kind != failureTimeout || !domain.IsIsolatedProbeTimeout(err) {
+		return
+	}
+	failure.Summary = "The agent's verification check timed out."
+	failure.Next = "Open the agent and check its startup or sign-in, then retry this agent."
 }
 
 const retainedRevisionSummary = "This Directory installation has no installed targets."
