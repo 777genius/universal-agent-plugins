@@ -54,8 +54,14 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	old := assertContinuationSeed(t, j, "codex", "cursor")
 	before := j.state(t)
 	cursor := savedJourneyBinding(t, before, "cursor")
+	if cursor.NativeProfileRoot == "" || cursor.TargetLocator == "" {
+		t.Fatal("fixture lacks recorded Cursor paths")
+	}
 	cursorTree := savedJourneyTree(t, cursor.TargetLocator)
 	nativeTree := savedJourneyTree(t, cursor.NativeProfileRoot)
+	if len(cursorTree) == 0 || len(nativeTree) == 0 {
+		t.Fatal("fixture lacks Cursor materialization")
+	}
 
 	// A newer eligible release must not replace the installed release solely
 	// because a new target is requested.
@@ -64,6 +70,7 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	fixture.acquirer.revisionCalls = map[string]int{}
 	j.run(t, "add", "rollout-demo", "--target", "codex,claude", "--format", "json")
 	assertContinuationAgreement(t, j, old, []string{"claude", "codex", "cursor"})
+	assertContinuationCursor(t, j, cursor, cursorTree, nativeTree)
 	_, lock := j.intent(t)
 	pin := lock.Packages[0]
 	if pin.Source.Registry == nil || pin.Source.Registry.ReleaseSequence != 1 ||
@@ -136,5 +143,44 @@ func assertContinuationCursor(t *testing.T, j savedJourney, old domain.ClientBin
 	if !reflect.DeepEqual(old, current) || !reflect.DeepEqual(managed, savedJourneyTree(t, old.TargetLocator)) ||
 		!reflect.DeepEqual(native, savedJourneyTree(t, old.NativeProfileRoot)) {
 		t.Fatal("unselected Cursor was rewritten, removed or changed")
+	}
+}
+
+// Model the durable window after intent publication and before the ownership
+// state decision. The portable files come from an ordinary saved add in a
+// different disposable environment; no installed state or receipts are copied.
+// This is a restart-state regression, not process-crash injection evidence.
+func TestSavedAddResumesPublishedContinuationIntent(t *testing.T) {
+	repo, revision := savedJourneyRepository(t)
+	source := "github:acme/demo@" + revision
+	published := newSavedJourney(t, repo)
+	published.run(t, "add", source, "--target", "codex", "--format", "json")
+	j := newSavedJourney(t, repo)
+	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	old := assertContinuationSeed(t, j, "codex")
+	oldBinding := savedJourneyBinding(t, j.state(t), "codex")
+	oldTree := savedJourneyTree(t, oldBinding.TargetLocator)
+	oldManifest, oldLock := published.cli.app.dependencyPaths()
+	manifest, lock := j.cli.app.dependencyPaths()
+	for _, pair := range [][2]string{{oldManifest, manifest}, {oldLock, lock}} {
+		body, err := os.ReadFile(pair[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(filepath.Dir(pair[1]), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(pair[1], body, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	j.intent(t)
+	calls := j.runner.calls
+	j.run(t, "add", source, "--target", "codex", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"codex"})
+	if !reflect.DeepEqual(oldBinding, savedJourneyBinding(t, j.state(t), "codex")) ||
+		!reflect.DeepEqual(oldTree, savedJourneyTree(t, oldBinding.TargetLocator)) ||
+		j.runner.calls != calls {
+		t.Fatal("metadata-only retry unexpectedly changed native installation")
 	}
 }
