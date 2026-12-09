@@ -78,11 +78,19 @@ func resolveDirectSavedAdd(ctx context.Context, app App, opts *options, source s
 	if found || err != nil {
 		return retained, pin, err
 	}
+	spec, existing, err := retainedLiveDirectSource(ctx, app, spec, requirement)
+	if err != nil {
+		return environment.Requirement{}, environment.LockedPackage{}, err
+	}
 	result, err := app.acquireDirectPackage(ctx, spec)
 	if err != nil {
 		return environment.Requirement{}, environment.LockedPackage{}, err
 	}
 	defer func() { _ = result.loaded.cleanup() }()
+	if existing != nil && (result.loaded.envelope.TreeDigest != existing.Source.TreeDigest ||
+		result.loaded.envelope.ManifestDigest != existing.Package.ManifestDigest) {
+		return environment.Requirement{}, environment.LockedPackage{}, errors.New("existing installation bytes differ from the recorded package pin")
+	}
 	requirement = result.requirement
 	requirement.Alias = "candidate"
 	retained, pin, found, err = retainedDirectAdd(snapshot, requirement, opts.alias)

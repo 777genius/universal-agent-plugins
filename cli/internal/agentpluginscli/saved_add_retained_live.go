@@ -48,7 +48,7 @@ func samePinLiveInstallation(state domain.StateFileV2, installation domain.Insta
 	if installation.NeedsRebind || installation.InstallationID == "" || len(installation.Clients) == 0 ||
 		installation.Package.FormatID != domain.FormatIDAgentPluginsV1 ||
 		installation.Source.SourceBindingID == "" || installation.Source.TreeDigest == "" ||
-		installation.Package.ManifestDigest == "" || !sourcespec.ValidCommit(installation.Source.ResolvedRevision) {
+		installation.Package.ManifestDigest == "" || !recordedRemoteRevision(installation) {
 		return false
 	}
 	for _, receipt := range state.EnvironmentReceipts {
@@ -59,14 +59,9 @@ func samePinLiveInstallation(state domain.StateFileV2, installation domain.Insta
 			return false
 		}
 	}
-	if installation.OriginMode != domain.OriginModeDirectory || installation.Directory == nil ||
-		installation.Directory.DistributionID == "" || installation.Directory.DesiredReleaseSequence == 0 ||
-		installation.Source.Repository == "" {
-		return false
-	}
 	seen := map[string]bool{}
 	for id, binding := range installation.Clients {
-		if seen[binding.ClientID] || !samePinLiveDirectoryBinding(installation, id, binding, scope) {
+		if seen[binding.ClientID] || !samePinLiveBinding(installation, id, binding, scope) {
 			return false
 		}
 		seen[binding.ClientID] = true
@@ -74,14 +69,41 @@ func samePinLiveInstallation(state domain.StateFileV2, installation domain.Insta
 	return true
 }
 
-func samePinLiveDirectoryBinding(installation domain.Installation, id string, binding domain.ClientBinding, scope domain.InstallScope) bool {
+func recordedRemoteRevision(installation domain.Installation) bool {
+	source := installation.Source
+	switch installation.OriginMode {
+	case domain.OriginModeDirectory:
+		return installation.Directory != nil && installation.Directory.DistributionID != "" &&
+			installation.Directory.DesiredReleaseSequence != 0 && source.Repository != "" &&
+			sourcespec.ValidCommit(source.ResolvedRevision)
+	case domain.OriginModeDirect:
+		if installation.Directory != nil {
+			return false
+		}
+		if source.SourceKind == "archive" {
+			return source.SourceURL != "" && sourcespec.ValidSHA256(source.ArchiveSHA256) &&
+				source.ResolvedRevision == "sha256:"+source.ArchiveSHA256
+		}
+		return (source.SourceKind == "git" && source.SourceURL != "" || source.SourceKind == "" && source.Repository != "") &&
+			sourcespec.ValidCommit(source.ResolvedRevision)
+	default:
+		return false
+	}
+}
+
+func samePinLiveBinding(installation domain.Installation, id string, binding domain.ClientBinding, scope domain.InstallScope) bool {
 	revision := binding.PackageRevision
-	return id != "" && binding.ClientBindingID == id && binding.ClientID != "" &&
-		binding.Scope == string(scope) && binding.Materialization == domain.MaterializationMaterialized &&
-		binding.PendingNativeIntent == nil && binding.NativeActivationAttempt == "" &&
-		revision != nil && revision.Skill == nil && revision.WebSkill == nil &&
-		revision.ResolvedRevision == installation.Source.ResolvedRevision &&
-		revision.TreeDigest == installation.Source.TreeDigest && revision.ManifestDigest == installation.Package.ManifestDigest &&
-		revision.DistributionID == installation.Directory.DistributionID &&
+	if id == "" || binding.ClientBindingID != id || binding.ClientID == "" ||
+		binding.Scope != string(scope) || binding.Materialization != domain.MaterializationMaterialized ||
+		binding.PendingNativeIntent != nil || binding.NativeActivationAttempt != "" ||
+		revision == nil || revision.Skill != nil || revision.WebSkill != nil ||
+		revision.ResolvedRevision != installation.Source.ResolvedRevision ||
+		revision.TreeDigest != installation.Source.TreeDigest || revision.ManifestDigest != installation.Package.ManifestDigest {
+		return false
+	}
+	if installation.Directory == nil {
+		return revision.DistributionID == "" && revision.ReleaseSequence == 0
+	}
+	return revision.DistributionID == installation.Directory.DistributionID &&
 		revision.ReleaseSequence == installation.Directory.DesiredReleaseSequence
 }
