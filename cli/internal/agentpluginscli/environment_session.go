@@ -114,17 +114,8 @@ func runSavedEnvironment(cmd *cobra.Command, app App, opts *options, snapshot en
 }
 
 func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot environmentSnapshot, requirements environment.Requirements, locked environment.Lock, manifest []byte, aliases []string, attest *environment.Attestation, targets []string) (request dependencySyncRequest, err error) {
-	if err := validateDependencyTargets(app, requirements); err != nil {
-		return request, err
-	}
-	if err := locked.Validate(requirements); err != nil {
-		return request, err
-	}
-	if err := verifySelectedPolicyDeclarations(cmd.Context(), app, locked, aliases, cmd.Name() == "remove"); err != nil {
-		return request, err
-	}
-	aliases = savedClosureAliases(snapshot.Lock, locked, aliases)
-	if err := verifyUnselectedPins(snapshot.Lock, locked, aliases); err != nil {
+	aliases, err = validateSavedSyncCandidate(cmd, app, snapshot, requirements, locked, aliases)
+	if err != nil {
 		return request, err
 	}
 	consent := map[string]bool{}
@@ -175,6 +166,23 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	}
 	request = dependencySyncRequest{targets: targets, requirements: requirements, lock: locked, intent: intent, prepared: actions, detected: detected, consent: consent, aliases: aliases, attestation: attest, removalOnly: cmd.Name() == "remove", continuation: continuation}
 	return request, nil
+}
+
+func validateSavedSyncCandidate(cmd *cobra.Command, app App, snapshot environmentSnapshot, requirements environment.Requirements, locked environment.Lock, aliases []string) ([]string, error) {
+	if err := validateDependencyTargets(app, requirements); err != nil {
+		return nil, err
+	}
+	if err := locked.Validate(requirements); err != nil {
+		return nil, err
+	}
+	if err := verifySelectedPolicyDeclarations(cmd.Context(), app, locked, aliases, cmd.Name() == "remove"); err != nil {
+		return nil, err
+	}
+	aliases = savedClosureAliases(snapshot.Lock, locked, aliases)
+	if err := verifyUnselectedPins(snapshot.Lock, locked, aliases); err != nil {
+		return nil, err
+	}
+	return aliases, nil
 }
 
 func savedSyncIntent(snapshot environmentSnapshot, requirements environment.Requirements, locked environment.Lock, manifest []byte) (environmentapp.Intent, error) {
