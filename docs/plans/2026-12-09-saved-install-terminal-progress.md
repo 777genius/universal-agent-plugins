@@ -116,3 +116,48 @@ qualification without changing gates or relaxing process containment.
 Remaining unknown: the stall inside the user's Codex 0.162.0 process. Its
 successful live macOS retry and a published replacement for npm `@latest` are
 not established by this change.
+
+## Additional reported selection and confirmation regressions (2026-12-10)
+
+The owner requested completion, E2E qualification and merge of this PR, and
+reported three adjacent problems in the released saved-add path:
+
+1. Copilot was automatically selected from its configuration directory even
+   though its required CLI executable was absent. Detection is evidence of a
+   surface, not installation eligibility. Saved automatic selection now asks
+   the existing scope-aware installer `RequiresClientExecutable` policy and
+   explains unavailable targets. Explicit targets retain installer admission;
+   file-only Cursor and supported project surfaces remain eligible. Detection
+   itself is not changed and no client-ID branch is added.
+2. Saved add bypassed `renderInstallReview` and the shared terminal prompter,
+   displaying flat lines and a raw `[y/N]` question. Ordinary interactive add
+   now reuses the existing plan cards and `Apply this plan?` confirmation with
+   Yes selected by default. Minimal detached display facts come from the same
+   preflight plans. They are not prepared-operation authority, do not retain
+   raw MCP configuration or snapshot handles, and are reset for each preflight.
+   Explicit `--target`, `--yes`, JSON, plain/nonterminal and other dependency
+   commands retain their consent contracts. A real PTY regression also checks
+   retained-target notice handoff before any later cursor repaint. A nonempty
+   notice starts a fresh, sequential preparation activity for remaining slow
+   preflight work; the old activity stays joined. Later output and every exit
+   stop the new activity. Plain and machine output receive no duplicate phase.
+3. The supplied later log shows Gemini refusing a foreign native identity and
+   OpenCode completing. Gemini's existing inspector is correct to preserve an
+   unowned requested Skill path or MCP key; the log does not identify which one
+   or its original installer. The actual defect is classification: the existing
+   typed `ErrForeignNativeIdentity` became generic retryable `FAILED`. It now
+   uses the existing `FOREIGN_DESTINATION` category, explains the ownership
+   decision and suppresses an automatic unchanged retry. Other foreign-file
+   policies and higher-priority cleanup/recovery/security errors are retained.
+
+The composed Gemini/OpenCode regression verifies unchanged foreign bytes, no
+Gemini ownership receipt or new skill, and a durable active OpenCode binding.
+This does not adopt a native installation. Continuation of verified older
+UAP-owned installations is the separate work in
+[#1192](https://github.com/777genius/universal-agent-plugins/pull/1192).
+
+The terminal acceptance cases exercise the actual shared prompter, keyboard
+input, preview-before-consent, default Yes, No/Escape with unchanged intent and
+state, and terminal restoration. A two-agent picker followed by queued double
+Enter is required to decline; stale input is not fresh installation consent. Acquisition/native fixtures are identified as
+fixtures; real TTY evidence is not advertised as live vendor qualification.

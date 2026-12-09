@@ -160,18 +160,8 @@ func renderDependencySync(cmd *cobra.Command, opts *options, actions []dependenc
 	if err := renderDependencyTransitions(cmd, actions); err != nil {
 		return err
 	}
-	if selected := opts.installSelection; selected != nil {
-		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Scope: %s\n", selected.Scope); err != nil {
-			return err
-		}
-		if selected.ProjectRoot != "" {
-			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Project: %s\n", selected.ProjectRoot); err != nil {
-				return err
-			}
-		}
-		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Manifest: %s\nLock: %s\n", selected.ManifestPath, selected.LockPath); err != nil {
-			return err
-		}
+	if err := renderDependencySelection(cmd, opts); err != nil {
+		return err
 	}
 	for _, action := range actions {
 		if _, err := fmt.Fprintln(cmd.OutOrStdout(), humanDependencyPlanLine(action)); err != nil {
@@ -184,13 +174,17 @@ func renderDependencySync(cmd *cobra.Command, opts *options, actions []dependenc
 func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dependencySyncRequest, yes bool) error {
 	prepared, detected := request.prepared, request.detected
 	var actions []dependencyAction
-	if err := renderDependencyConfirmation(cmd, opts, prepared); err != nil {
+	app, richReview, err := savedAddReviewApp(cmd, app, opts, yes)
+	if err != nil {
+		return err
+	}
+	if err := renderDependencyApplyReview(cmd, app, opts, request, richReview); err != nil {
 		return err
 	}
 	if dependencySyncUnchanged(cmd.Context(), app, request) {
 		return renderDependencyResults(cmd, opts, prepared, nil, nil)
 	}
-	confirmed, err := confirmDependencySync(cmd, app, opts, yes)
+	confirmed, err := confirmDependencyApply(cmd, app, opts, yes, richReview)
 	if err != nil || !confirmed {
 		return err
 	}
