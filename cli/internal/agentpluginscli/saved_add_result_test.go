@@ -125,6 +125,9 @@ func TestSavedAddPartialResultExplainsOnlyPublishedBindingOutcomes(t *testing.T)
 			if scenario.wantExplanation && !strings.Contains(output.String(), "Scope: user") {
 				t.Fatalf("recovery lost user scope: %q", output.String())
 			}
+			if !scenario.json && strings.Contains(output.String(), "Project root:") {
+				t.Fatalf("user installation displayed an irrelevant project root: %q", output.String())
+			}
 			if scenario.json && !json.Valid(output.Bytes()) {
 				t.Fatalf("invalid JSON: %q", output.String())
 			}
@@ -141,7 +144,7 @@ func TestSavedAddPartialResultPreservesProjectScopeGuidance(t *testing.T) {
 	if err := renderDependencyAppliedResults(cmd, App{Scope: "project", ProjectRoot: opts.projectRoot}, opts, dependencySyncRequest{}, applied, errors.New("partly failed")); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(output.String(), "Scope: project") || strings.Contains(output.String(), "--scope user") {
+	if !strings.Contains(output.String(), "Scope: project") || !strings.Contains(output.String(), "Project root: "+opts.projectRoot) || strings.Contains(output.String(), "--scope user") {
 		t.Fatalf("recovery lost project authority: %q", output.String())
 	}
 }

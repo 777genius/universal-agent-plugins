@@ -52,7 +52,7 @@ func failureKindOf(err error) failureKind {
 		return failureRecovery
 	case errors.Is(err, installer.ErrAssessmentRejected):
 		return failureSecurityBlocked
-	case errors.Is(err, installer.ErrForeignSkillDestination), errors.Is(err, nativeconfig.ErrCollision), errors.Is(err, nativeconfig.ErrNotOwned):
+	case errors.Is(err, domain.ErrForeignNativeIdentity), errors.Is(err, installer.ErrForeignSkillDestination), errors.Is(err, nativeconfig.ErrCollision), errors.Is(err, nativeconfig.ErrNotOwned):
 		return failureForeignTarget
 	case errors.Is(err, installer.ErrManagedSkillChanged):
 		return failureManagedChanged
@@ -178,10 +178,12 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 		failure.Kind = failureSkipped
 	}
 	failure.Summary, failure.Next, failure.Retryable = applyFailureWording(failure.Kind)
+	explainProbeTimeout(&failure, outcome.Err)
 	if failure.Kind == failureSkipped {
 		// A skipped agent is only worth retrying when what stopped the run can be fixed by retrying.
 		_, _, failure.Retryable = applyFailureWording(cause)
 	}
+	explainForeignNativeIdentity(&failure, cause, outcome.Err)
 	explainRetainedRevision(&failure, cause, outcome.Err)
 	return &failure
 }
@@ -191,8 +193,29 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 func describeSyncFailure(err error) *installFailure {
 	failure := installFailure{Kind: failureKindOf(err), Detail: errorText(err)}
 	failure.Summary, failure.Next, failure.Retryable = applyFailureWording(failure.Kind)
+	explainProbeTimeout(&failure, err)
+	explainForeignNativeIdentity(&failure, failure.Kind, err)
 	explainRetainedRevision(&failure, failure.Kind, err)
 	return &failure
+}
+
+func explainForeignNativeIdentity(failure *installFailure, cause failureKind, err error) {
+	if cause != failureForeignTarget || !errors.Is(err, domain.ErrForeignNativeIdentity) {
+		return
+	}
+	if failure.Kind != failureSkipped {
+		failure.Summary = "A requested native entry already exists and is not owned by UAP."
+	}
+	failure.Next = "Inspect the existing entry in its owning agent. Keep using it, or remove it through its owning client or installer before running this command again."
+	failure.Retryable = false
+}
+
+func explainProbeTimeout(failure *installFailure, err error) {
+	if failure.Kind != failureTimeout || !domain.IsIsolatedProbeTimeout(err) {
+		return
+	}
+	failure.Summary = "The agent's verification check timed out."
+	failure.Next = "Open the agent and check its startup or sign-in, then retry this agent."
 }
 
 const retainedRevisionSummary = "This Directory installation has no installed targets."

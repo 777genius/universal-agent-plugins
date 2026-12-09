@@ -43,6 +43,11 @@ func renderDependencyAppliedResults(cmd *cobra.Command, app App, opts *options, 
 	if message == "" {
 		return nil
 	}
-	_, err := fmt.Fprintf(cmd.OutOrStdout(), "%s\nScope: %s\nProject root: %s\nManifest: %s\nLock: %s\n", message, app.scope(), app.ProjectRoot, request.intent.ManifestPath, request.intent.LockPath)
-	return err
+	writer := &planWriter{writer: cmd.OutOrStdout()}
+	_, _ = fmt.Fprintf(writer, "%s\nScope: %s\n", message, app.scope())
+	if app.scope() == domain.ScopeProject && app.ProjectRoot != "" {
+		_, _ = fmt.Fprintf(writer, "Project root: %s\n", app.ProjectRoot)
+	}
+	_, _ = fmt.Fprintf(writer, "Manifest: %s\nLock: %s\n", request.intent.ManifestPath, request.intent.LockPath)
+	return writer.err
 }
