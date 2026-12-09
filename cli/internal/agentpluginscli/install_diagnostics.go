@@ -123,8 +123,9 @@ func retainGroupApplyCause(summary, cause error) error {
 }
 
 // A failed native result may copy the provider error into its reason, next
-// actions and manual instructions. With no private log, its detached human view
-// uses fixed classification only. JSON/native facts and healthy peers survive.
+// actions and manual instructions. Its detached human view uses the classified
+// explanation; technical detail belongs in the log. JSON/native facts and
+// healthy peers survive regardless of whether diagnostic recording succeeded.
 func dependencyHumanResult(opts *options, result dependencyResultDTO) dependencyResultDTO {
 	outcome := opts.installResult
 	if result.bindingStatus == environment.BindingApplied || result.bindingStatus == environment.BindingUnchanged {
@@ -144,9 +145,6 @@ func dependencyHumanResult(opts *options, result dependencyResultDTO) dependency
 	// Binding truth is independent of whether diagnostic recording succeeded.
 	if result.Outcome == string(installer.OutcomeCompleted) || result.Outcome == string(installer.OutcomeUnchanged) {
 		result.Outcome = "failed"
-	}
-	if outcome != nil && outcome.LogFile != "" {
-		return result
 	}
 	if failure == nil {
 		kind := failureKindOfOutcome(installer.Outcome(result.Outcome))

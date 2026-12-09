@@ -137,6 +137,8 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	if err := renderSavedTargetNotice(cmd, opts, locked, aliases, targets); err != nil {
 		return request, err
 	}
+	app, stop := continueSavedTargetActivity(cmd, app, opts, locked, aliases, targets)
+	defer stop()
 	prepared.Bindings, err = reviewedSavedAddActions(cmd, app, opts, targets, prepared.Bindings)
 	if err != nil {
 		return request, err
@@ -150,19 +152,27 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	if err != nil {
 		return request, err
 	}
-	body, err := json.MarshalIndent(locked, "", "  ")
+	body, err := snapshot.candidateLockBytes(requirements, locked)
 	if err != nil {
 		return request, err
-	}
-	body = append(body, '\n')
-	if equalDependencyLock(snapshot.Lock, locked) || (snapshot.Lock.LockVersion == 0 && len(requirements.Dependencies) == 0) {
-		body = snapshot.LockBytes
 	}
 	if err := validateDependencyCandidateFiles(manifest, body); err != nil {
 		return request, err
 	}
 	request = dependencySyncRequest{targets: targets, requirements: requirements, lock: locked, intent: snapshot.intent(manifest, body), prepared: actions, detected: detected, consent: consent, aliases: aliases, attestation: attest, removalOnly: cmd.Name() == "remove"}
 	return request, nil
+}
+
+func (snapshot environmentSnapshot) candidateLockBytes(requirements environment.Requirements, locked environment.Lock) ([]byte, error) {
+	body, err := json.MarshalIndent(locked, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	body = append(body, '\n')
+	if equalDependencyLock(snapshot.Lock, locked) || (snapshot.Lock.LockVersion == 0 && len(requirements.Dependencies) == 0) {
+		body = snapshot.LockBytes
+	}
+	return body, nil
 }
 
 // Replaced only by disposable failure-injection tests.
