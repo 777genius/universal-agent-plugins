@@ -104,14 +104,26 @@ the Codex isolated timeout, subsequent OpenCode completion and durable active
 binding, readable package/agent names, and a retry set containing only Codex.
 The native fixtures are not evidence of a live vendor installation.
 
-The local full `make test-core` attempt encountered unavailable native process
-containment (`/proc/.../children`) and Unix-socket prerequisites. Full lint's
-size/architecture passes succeeded in all four modules, but its root-module
-all-linter pass was killed by host memory pressure. Scoped checks retain the
-same configured rules; neither host limitation is reported as a full gate pass.
-The PR records final focused tests, race checks, scoped lint and exact-head CI
-separately. Its existing `ci:github-hosted` route enables ordinary native-host
-qualification without changing gates or relaxing process containment.
+Complete `make lint` now passes both size/architecture and all-rule changed-line
+checks in all four modules. The shrink-only baseline remains at 137 exclusions.
+The portable final CLI race suite passes 52 top-level tests and 90 subtests with
+zero skips, failures or race reports. This includes the public saved-add PTY
+journeys and both mixed-agent timeout/foreign-identity compositions.
+
+The broader local `make test-core` attempt encounters unavailable native
+process-containment (`/proc/.../children`) and Unix-socket prerequisites. An
+expanded CLI selection also fails its existing real-Git saved-target journey on
+the same containment prerequisite; the successful portable suite does not claim
+that Git test passed. Checks and assertions are not weakened to qualify the host.
+The PR records exact-head native/CI results separately; queued, pending and
+skipped work is not a pass.
+
+A production-binary PTY matrix revealed a false-positive negative case: an early
+containment refusal could satisfy the intended synthetic Codex registry refusal.
+The fixture now logs the actual query to its bound absolute path and requires
+that observation before qualifying the refusal. A failure before native launch
+is consequently a failed case. The real Cursor installation journey passes;
+Codex process qualification still requires a supported native host.
 
 Remaining unknown: the stall inside the user's Codex 0.162.0 process. Its
 successful live macOS retry and a published replacement for npm `@latest` are

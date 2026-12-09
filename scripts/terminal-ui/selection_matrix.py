@@ -161,7 +161,7 @@ def installed(fixture, selected):
     return {'bindings': bindings, 'package_paths': locators}
 
 
-def prepare_codex_registry(fixture):
+def prepare_codex_registry(fixture, refuse_list=False):
     """Synthetic controlled native registry protocol, not a real Codex executable."""
     stub = fixture.bin / 'codex'
     # Bind fixture paths into the generated executable: production native calls
@@ -169,6 +169,7 @@ def prepare_codex_registry(fixture):
     stub.write_text('#!' + sys.executable + '\n'
                     + 'FIXTURE_DATA = ' + repr(str(fixture.data)) + '\n'
                     + 'FIXTURE_LOG = ' + repr(str(fixture.root / 'stub.log')) + '\n'
+                    + 'FIXTURE_REFUSE_LIST = ' + repr(refuse_list) + '\n'
                     + r'''import json, sys
 from pathlib import Path
 args = sys.argv[1:]
@@ -180,6 +181,9 @@ state = json.loads(registry.read_text()) if registry.exists() else {}
 if args == ['--version']:
     print('synthetic 99.0.0')
 elif args == ['plugin', 'list', '--json']:
+    if FIXTURE_REFUSE_LIST:
+        print('synthetic Codex registry refusal', file=sys.stderr)
+        sys.exit(97)
     print(json.dumps({'installed': state.get('installed', [])}))
 elif len(args) == 5 and args[:3] == ['plugin', 'marketplace', 'add'] and args[4] == '--json':
     path = Path(args[3]).resolve()
@@ -219,7 +223,7 @@ def run_case(name, binary, evidence, timeout):
         native = fixture.package / '.codex-plugin/plugin.json'
         native.parent.mkdir()
         native.write_text(json.dumps({'name': 'pty-synthetic', 'version': '1.0.0'}))
-        if name != 'native-ownership': prepare_codex_registry(fixture)
+        prepare_codex_registry(fixture, refuse_list=name == 'native-ownership')
         eof = name.endswith('eof')
         argv = [str(binary), 'add', str(fixture.package)] + (['--plain'] if eof else [])
         session = Keyboard(argv, fixture, evidence, timeout)
@@ -289,6 +293,10 @@ def run_case(name, binary, evidence, timeout):
                               'native ownership preflight offered an immediate retry')
                         check('observe native identity for codex' in clean(session.raw),
                               'native ownership failure diagnostic missing')
+                        log = fixture.root / 'stub.log'
+                        query = str(fixture.bin / 'codex') + ' plugin list --json'
+                        check(log.exists() and query in log.read_text().splitlines(),
+                              'synthetic Codex registry refusal was not executed; native process prerequisites may be unavailable')
                         fixture.unchanged()
                     elif name.endswith('-yes') and name != 'queued-yes':
                         session.send(b'\r')
