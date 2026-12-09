@@ -1,0 +1,140 @@
+package agentpluginscli
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
+)
+
+// Real CLI, Git acquisition, local store and installer composition. Vendor
+// discovery and assessment are the existing saved-journey fixtures.
+func TestSavedAddContinuesExistingGitInstallation(t *testing.T) {
+	repo, revision := savedJourneyRepository(t)
+	j := newSavedJourney(t, repo)
+	source := "github:acme/demo@" + revision
+	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	old := assertContinuationSeed(t, j, "codex")
+	codex := savedJourneyBinding(t, j.state(t), "codex")
+	managed := savedJourneyTree(t, codex.TargetLocator)
+
+	j.run(t, "add", source, "--target", "claude", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"claude", "codex"})
+	if !reflect.DeepEqual(codex, savedJourneyBinding(t, j.state(t), "codex")) ||
+		!reflect.DeepEqual(managed, savedJourneyTree(t, codex.TargetLocator)) {
+		t.Fatal("saved add changed the unselected Codex binding or managed files")
+	}
+	_, lock := j.intent(t)
+	if lock.Packages[0].Source.Git == nil || lock.Packages[0].Source.Git.Commit != revision {
+		t.Fatal("saved add lost the exact Git commit")
+	}
+	j.run(t, "deps", "sync", "--locked", "--yes", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"claude", "codex"})
+}
+
+// The same three-target shape as the reported Context7 case, with the
+// existing deterministic Directory fixture and native observation fakes.
+// This does not claim actual Context7, signature or vendor runtime evidence.
+func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
+	targets := []domain.ClientID{domain.ClientCodex, domain.ClientCursor, domain.ClientClaude}
+	fixture := newRolloutDirectoryFixture(t, targets, targets)
+	repo, _ := savedJourneyRepository(t)
+	j := newSavedJourney(t, repo)
+	detected, err := j.cli.app.Detector.Detect(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	detected = append(detected, fixtureClient(t, domain.ClientCursor))
+	j.cli.app.Detector = staticDetector{clients: detected}
+	j.cli.app.DirectoryClient = fixture.directory
+	j.cli.app.SourceAcquirer = savedRegistrySource{savedJourneySource: j.source, directory: fixture.acquirer}
+	j.run(t, "add", "rollout-demo", "--no-save", "--target", "codex,cursor", "--format", "json")
+	old := assertContinuationSeed(t, j, "codex", "cursor")
+	before := j.state(t)
+	cursor := savedJourneyBinding(t, before, "cursor")
+	cursorTree := savedJourneyTree(t, cursor.TargetLocator)
+	nativeTree := savedJourneyTree(t, cursor.NativeProfileRoot)
+
+	// A newer eligible release must not replace the installed release solely
+	// because a new target is requested.
+	fixture.publishV2()
+	fixture.directory.bundle.Snapshot.Sequence++
+	fixture.acquirer.revisionCalls = map[string]int{}
+	j.run(t, "add", "rollout-demo", "--target", "codex,claude", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"claude", "codex", "cursor"})
+	_, lock := j.intent(t)
+	pin := lock.Packages[0]
+	if pin.Source.Registry == nil || pin.Source.Registry.ReleaseSequence != 1 ||
+		pin.Source.Registry.Commit != fixture.v1.revision || fixture.acquirer.revisionCalls[fixture.v2.revision] != 0 {
+		t.Fatal("saved add did not retain the existing Directory release")
+	}
+	j.run(t, "deps", "sync", "--locked", "--yes", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"claude", "codex", "cursor"})
+	assertContinuationCursor(t, j, cursor, cursorTree, nativeTree)
+
+	manifest, _ := j.cli.app.dependencyPaths()
+	files := savedJourneyTree(t, filepath.Dir(manifest))
+	calls := j.runner.calls
+	j.run(t, "add", "rollout-demo", "--target", "codex,claude", "--format", "json")
+	if !reflect.DeepEqual(files, savedJourneyTree(t, filepath.Dir(manifest))) || j.runner.calls != calls {
+		t.Fatal("completed continuation was not idempotent")
+	}
+}
+
+func assertContinuationSeed(t *testing.T, j savedJourney, targets ...string) domain.Installation {
+	t.Helper()
+	state := j.state(t)
+	if len(state.Installations) != 1 || len(state.EnvironmentReceipts) != 0 || len(state.Installations[0].Clients) != len(targets) {
+		t.Fatalf("expected one real imperative installation: %+v", state)
+	}
+	for _, target := range targets {
+		savedJourneyBinding(t, state, target)
+	}
+	manifest, lock := j.cli.app.dependencyPaths()
+	for _, path := range []string{manifest, lock} {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			t.Fatalf("imperative seed unexpectedly saved portable intent: %s: %v", path, err)
+		}
+	}
+	return state.Installations[0]
+}
+
+func assertContinuationAgreement(t *testing.T, j savedJourney, old domain.Installation, targets []string) {
+	t.Helper()
+	requirements, lock := j.intent(t)
+	state := j.state(t)
+	if len(state.Installations) != 1 || len(state.EnvironmentReceipts) != len(targets) || len(lock.Packages) != 1 {
+		t.Fatal("continuation did not produce one installation and all target receipts")
+	}
+	current, pin := state.Installations[0], lock.Packages[0]
+	if current.InstallationID != old.InstallationID || current.Source.SourceBindingID != old.Source.SourceBindingID ||
+		current.Source.ResolvedRevision != old.Source.ResolvedRevision || current.Source.TreeDigest != old.Source.TreeDigest ||
+		len(current.Clients) != len(targets) || pin.TreeDigest != old.Source.TreeDigest || !reflect.DeepEqual(pin.Targets, targets) {
+		t.Fatal("continuation changed identity, pin or target union")
+	}
+	for _, target := range targets {
+		binding := savedJourneyBinding(t, state, target)
+		found := false
+		for _, receipt := range state.EnvironmentReceipts {
+			if receipt.ClientID == target && receipt.InstallationID == old.InstallationID &&
+				receipt.ClientBindingID == binding.ClientBindingID && receipt.PackageDigest == pin.TreeDigest &&
+				receipt.SourceKey == pin.SourceKey && receipt.EnvironmentID == j.cli.app.environmentID() {
+				found = true
+			}
+		}
+		if !found || len(requirements.Targets[target]) != 1 || requirements.Targets[target][0] != pin.Alias {
+			t.Fatalf("missing exact portable assignment or local ownership for %s", target)
+		}
+	}
+}
+
+func assertContinuationCursor(t *testing.T, j savedJourney, old domain.ClientBinding, managed, native map[string]savedJourneyFile) {
+	t.Helper()
+	current := savedJourneyBinding(t, j.state(t), "cursor")
+	if !reflect.DeepEqual(old, current) || !reflect.DeepEqual(managed, savedJourneyTree(t, old.TargetLocator)) ||
+		!reflect.DeepEqual(native, savedJourneyTree(t, old.NativeProfileRoot)) {
+		t.Fatal("unselected Cursor was rewritten, removed or changed")
+	}
+}
