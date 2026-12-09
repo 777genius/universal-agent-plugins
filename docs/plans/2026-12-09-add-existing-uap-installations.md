@@ -8,7 +8,7 @@
 
 **Запрос владельца:** подготовить подробный Markdown-план в Draft PR, опубликовать его и провести несколько содержательных проверок с исправлениями; сохранить простой пользовательский сценарий без дополнительных режимов, лишних шагов и переусложнения.
 
-**Предлагаемое решение:** обычный add сохраняет точную конфигурацию, продолжает достоверно известную старую установку самого UAP в том же scope, сохраняет все прежние подключения и добавляет запрошенные. Отдельное подтверждение передачи ownership не появляется.
+**Предлагаемое решение:** обычный add сохраняет точную конфигурацию, продолжает достоверно известную старую установку самого UAP в том же scope, сохраняет все прежние подключения и добавляет запрошенные. Дополнительного подтверждения передачи ownership нет; используются правила согласия конкретной существующей команды.
 
 **Граница авторизации:** согласование этого документа не является утверждением, что новая операция уже реализована или выпущена. Исторические ограничения не обходятся в существующем коде: будущая реализация должна согласованно изменить планирование, применение и проверки в описанном ниже объёме.
 
@@ -80,8 +80,9 @@ context7 has bindings outside this saved environment.
 
 | Операция | Контракт |
 | --- | --- |
-| Повторный add того же pin | Идемпотентное добавление целей; полное совпадение даёт успешный no-op |
-| Add с явно указанным новым exact pin | Это изменение намерения; сохранить существующую поддерживаемую семантику и показать смену pin в плане |
+| Повторный add того же pin | Идемпотентное добавление целей; no-op определяется текущими lifecycle rules и отсутствием pending metadata transition |
+| Add с явно указанным новым exact pin для уже saved установки | Сохранить существующую поддерживаемую семантику и показать смену pin в плане |
+| Иной explicit pin для старой установки, которой нужен новый переход | V1 не объединяет перенос учёта с repin; не игнорировать requested pin и не подменять его старым |
 | Update | Явно выбрать обновление по текущим правилам resolver и показать затронутые подключения |
 | Remove с --target | Удалить назначение для выбранной цели по существующей lifecycle-модели |
 | Install/deps sync | Привести уже сохранённое окружение к его намерению; не начинать автоматически импорт произвольных unmanaged установок |
@@ -92,12 +93,14 @@ context7 has bindings outside this saved environment.
 
 Install с аргументом source, если он уже маршрутизируется как обычный add, должен иметь тот же результат. Install без source и deps sync остаются отдельными командами согласования сохранённого окружения.
 
+Same pin и тот же список targets сами по себе не отменяют существующий selected project completion/repair-on-add. [reviewedSavedAddActions](../../cli/internal/agentpluginscli/saved_add_completion.go) продолжает применять квалифицированные capability rules. Новая metadata-операция не запускает эти действия для невыбранного старого sibling.
+
 ### 2.3. Что видит пользователь
 
-Предлагаемый план для исходного случая:
+Предлагаемый вывод действий для исходной команды с явным --target; она уже считается подтверждённой текущим plugin CLI:
 
 ~~~text
-Context7 — текущая установленная версия
+Context7 <установленная версия или короткий immutable revision>
 Область: пользователь
 
 Codex: уже установлен
@@ -105,7 +108,6 @@ Claude: будет добавлен
 Cursor: существующее подключение сохраняется
 
 В конфигурации будут сохранены: Codex, Claude, Cursor.
-Продолжить? [Y/n]
 ~~~
 
 После подтверждённого успеха:
@@ -113,7 +115,7 @@ Cursor: существующее подключение сохраняется
 ~~~text
 Context7 добавлен в Claude.
 Codex и Cursor сохранены.
-Точная версия и список агентов сохранены в конфигурации.
+Точная версия и список агентов сохранены: <путь к uap.toml>.
 ~~~
 
 Полный повтор:
@@ -129,15 +131,26 @@ Context7 уже установлен для Codex и Claude.
 
 ### 2.4. Подтверждение и автоматизация
 
-- Использовать одно существующее подтверждение общего плана.
-- Включение старой установки в конфигурацию — видимая часть того же плана.
-- Не спрашивать отдельно о каждом receipt, агенте или Skill.
-- Полный no-op не требует подтверждения.
-- Metadata-only переход является изменением: показать его и применить обычное правило подтверждения.
-- Для non-TTY сохранить существующее поведение команды; --yes принимает тот же план без скрытого вопроса.
-- Отказ, отмена и dry-run до публикации не меняют пользовательское состояние.
-- Explicit --no-save сохраняет своё значение; не выбирать его автоматически после ошибки saved add.
-- Project scope указывать с точным project root. Не менять scope из-за текущей директории или найденной старой установки.
+**Не более одного подтверждения по существующим правилам конкретной команды.** Plugin add и raw Skills уже имеют разные правила; этот PR не унифицирует их ценой изменения автоматизации.
+
+| Сценарий | Правило V1 |
+| --- | --- |
+| Plugin add с явным --target | Вывести действия и сохранить текущий запуск без дополнительного вопроса |
+| Plugin add с интерактивным выбором | Сохранить существующее общее review/confirmation и его default; не добавлять второй prompt |
+| Plugin add non-TTY/JSON | Сохранить текущие guards/explicit targets и автоматический режим; новый обязательный --yes не вводить |
+| Skills add в TTY без --yes | Сохранить существующее подтверждение всего batch |
+| Skills add non-TTY/JSON | Сохранить существующие explicit selection и обязательный --yes |
+| Plugin полный no-op | Existing fast path без prompt, только если metadata transition также отсутствует |
+| Skills полностью unchanged | Сохранить текущий confirmation contract; отдельную оптимизацию prompt не включать в V1 |
+| Dry-run | Только review, без согласия на применение и без durable effects |
+
+Источники: [mutationConfirmed](../../cli/internal/agentpluginscli/lifecycle_helpers.go), [confirmDependencySync](../../cli/internal/agentpluginscli/deps_apply.go), [runSkillsReviewedPlan](../../cli/internal/agentpluginscli/skills_terminal.go). Default существующего saved prompt — отрицательный; новый [Y/n] не вводится.
+
+Включение старой установки в конфигурацию — видимая часть того же плана. Metadata-only переход считается изменением даже при unchanged native actions. --yes принимает весь проверенный план, но не отменяет source/owner/policy guards.
+
+Отказ, decline, cancellation и dry-run **до публикации** не меняют пользовательское состояние. Отмена после durable publication сохраняет фактические результаты и сообщает незавершённость, как описано в разделе 12.
+
+Explicit --no-save сохраняет своё значение. Project scope содержит точный project root. Существующая установка не меняет выбранный scope.
 
 ## 3. Сопоставление с пакетными менеджерами
 
@@ -163,12 +176,12 @@ Context7 уже установлен для Codex и Claude.
 
 ### 4.1. Включено
 
-- Обычный plugin add и уже существующий эквивалент install SOURCE.
+- Обычный plugin add и уже существующий эквивалент install SOURCE для одной корневой remote package installation без собственных обязательных UAP requirements.
 - Точно определённая старая установка UAP без saved owner в том же user/project scope.
 - Сохранение всех существующих bindings этой установки.
 - Сохранение точной identity, версии, installation UUID, binding IDs, данных, approvals и lifecycle facts.
 - Включение прежних целей в текущие manifest/lock.
-- Directory, поддерживаемые Git и HTTPS archive источники, если текущих авторитетных данных достаточно для exact lock.
+- Directory, поддерживаемые Git и HTTPS archive источники, если текущих авторитетных данных достаточно для exact lock. Package может содержать Skills и MCP; ограничение относится к источнику/учёту, а не виду полезного содержимого.
 - Общая read-only классификация кандидата и повторная проверка при применении.
 - Один внутренний metadata-переход через существующую installer boundary.
 - Сохранение public JSON/exit/result contracts и улучшение human diagnostics.
@@ -186,6 +199,7 @@ Context7 уже установлен для Codex и Claude.
 - Новая state schema, второй resolver, registry, store или журнал всех миграций.
 - Возобновление frozen VS Code, исправление независимых client adapters и CI.
 - Автоматическое принятие произвольных транзитивных unmanaged dependencies.
+- Новый metadata transition внутри raw skills add/collection batch; в V1 эти пути получают регрессионную проверку общей инфраструктуры.
 - Изменение signed Directory policy, source containment, scanner policy, native approval или authentication.
 - Публикация новых возможностей на сайте до их реального выпуска.
 
@@ -195,15 +209,13 @@ Context7 уже установлен для Codex и Claude.
 
 Полная identity raw Skill включает вид источника, выбранный Skill, путь, raw tree digest и normalizer. Эти факты живут в lock/provenance; обычная старая SourceBinding не обязана их содержать. Совпавшие synthetic name, native SKILL.md или package digest не восстанавливают утраченное происхождение.
 
-Первая реализация:
+**Однозначная граница V1:** новый переход включён в plugin add/install SOURCE. Raw skills add и collections остаются в существующем saved flow и квалифицируются регрессионно: exact pins, normalization, repeated target addition, whole-batch review и реальные confirmation rules сохраняются.
 
-1. Сохраняет одинаковый UX повторного add для уже saved plugins и Skills.
-2. Не ломает единую проверку и подтверждение коллекций.
-3. Допускает новый metadata-переход только при полном существующем доказательстве identity, которое можно представить в текущем lock.
-4. При отсутствии raw Skill provenance даёт точную причину; не угадывает normalizer и не переписывает пакет.
-5. Не объявляет «любая историческая установка Skill мигрируется автоматически».
+Package со Skills, установленный обычным plugin add, входит в V1 на тех же доказательствах, что пакет с MCP. Импорт старого raw Skill без environment receipts — отдельный, не включённый в V1 сценарий. Общий backend не должен мешать его будущей поддержке, но наличие подходящего DTO не является разрешением активировать её сейчас.
 
-Это ограничение доступных фактов, а не список исключений по клиентам или названиям пакетов.
+Не угадывать raw provenance по synthetic name/native SKILL.md и не создавать исторический Skill fixture простым удалением receipts с заявлением, что это реальный публичный legacy путь. У неподтверждённого состояния остаётся точная диагностика.
+
+Такое разделение следует текущим command/source contracts и не создаёт список исключений по клиентам или названиям пакетов.
 
 ## 5. Матрица решений
 
@@ -243,7 +255,7 @@ Context7 уже установлен для Codex и Claude.
 | I07 | Metadata-переход не меняет native files, plugin data, approvals, activation и authentication |
 | I08 | Old bindings проверяются локальными ownership/projection proofs без требования запустить старый агент |
 | I09 | Новые native effects допускаются только обычным installer после принятого плана |
-| I10 | Preflight, отказ, decline и dry-run не публикуют persistent intent/state/receipts |
+| I10 | Prepublication refusal/cancellation, decline и dry-run не публикуют intent/state/receipts; postpublication failure сохраняет фактически durable результаты |
 | I11 | При применении identity/owner/projection/intent проверяются заново под существующими locks |
 | I12 | Старые ownership receipts появляются всей группой одним state decision |
 | I13 | Manifest, lock и state не объявляются одной crash-atomic транзакцией; окна отказа имеют явное поведение |
@@ -254,6 +266,8 @@ Context7 уже установлен для Codex и Claude.
 | I18 | Контракт проходит через SDK/usecase/transaction; CLI не получает прямой доступ к Store/Kernel |
 | I19 | Frozen VS Code и unrelated client adapters не меняются |
 | I20 | Автоматический fallback в --no-save не используется |
+| I21 | Pending metadata transition не может пройти existing unchanged fast path |
+| I22 | Перед metadata state decision повторяются published-intent, pending-journal и cancellation guards под mutation lock |
 
 ## 7. Карта текущих владельцев поведения
 
@@ -268,6 +282,7 @@ Context7 уже установлен для Codex и Claude.
 | Environment observations | [observe.go](../../install/integrationctl/agentplugins/environment/observe.go) | Не притворяться, что unmanaged уже Managed; получать доказанный prospective plan |
 | Shared policy | [foreign_binding.go](../../install/integrationctl/agentplugins/environment/foreign_binding.go) | Обычный sync продолжает отказывать; add предъявляет узкое полномочие перехода |
 | CLI application | [environment_session.go](../../cli/internal/agentpluginscli/environment_session.go), [deps_apply.go](../../cli/internal/agentpluginscli/deps_apply.go) | Один reviewed plan; старые keep-only bindings не превращать в native install |
+| No-op shortcut | [deps_apply.go](../../cli/internal/agentpluginscli/deps_apply.go), dependencySyncUnchanged | Возвращать unchanged только при отсутствии pending metadata transition |
 | Application order | [environmentapp/application.go](../../install/integrationctl/agentplugins/environmentapp/application.go), Service.Apply | После успешной публикации intent выполнить metadata-переход, затем native apply |
 | Intent publication | [environmentapp/intent.go](../../install/integrationctl/agentplugins/environmentapp/intent.go) | Сохранить установленную модель manifest → lock и проверки внешних изменений |
 | Public embedding boundary | [installer](../../install/integrationctl/agentplugins/installer/README.md) | Узкий typed prepare/apply переход; не экспортировать raw store/kernel |
@@ -348,7 +363,9 @@ Engine.Inspect и ObserveForEnvironment полезны для фактов со�
 
 - Сравнивать canonical endpoint/repository/path и immutable revision либо archive hash.
 - Достоверный recorded SHA/hash становится seed existing lock; moving selector не разрешается заново только ради включения старой установки.
-- Сохранить поддерживаемую форму source declaration и существующие selector/update правила.
+- Для первого принятия historical root записать exact commit/release/archive hash в requirement и exact lock; не восстанавливать moving channel из догадки о historical requested source.
+- Уже saved dependencies сохраняют свои selectors/update rules. Первый historical transition выполняется только для recorded pin: одновременный ownership transition + repin не включён.
+- Если explicit requested pin отличается, сообщить существующий поддержанный refusal/путь изменения версии; не выдавать сохранение старого pin за выполнение нового запроса.
 - Для HTTPS archive проверять текущую archive identity и package subtree; одинаковый content-store tree не делает два endpoint одним источником.
 - Локальный plugin path остаётся локальным источником своего существующего маршрута; этот план не обещает его переносимость.
 
@@ -371,32 +388,30 @@ identityFromLocked выставляет saved hints. prepare_package_plan.go н�
 
 Не переписывать SourceBindingID глобально, не добавлять force-source-switch и не менять historical IDs через массовую миграцию state.
 
+При future update/поддержанной exact-pin replacement логический source остаётся тем же, а revision/digest могут меняться только согласно явно принятой операции. Continuity проверяет новый pin по принятому update-плану; она не запрещает обновления навсегда. Если импортированная exact requirement не поддерживает moving update, qualification использует существующий способ exact-pin replacement и не обещает восстановленный канал обновлений.
+
 ### 9.4. Зависимости
 
 Использовать существующий resolver и graph validation. Для включения старой корневой установки не создавать отдельный решатель зависимостей.
 
 Действующий imperative flow отказывает пакету с обязательными UAP requirements. Поэтому обычный исторический candidate этой задачи — dependency-free leaf. Поддержку произвольных старых несовместимых графов не делать предпосылкой исправления Context7.
 
-Если resolver обнаружит зависимость:
+Если рассматриваемый historical root объявляет обязательные UAP requirements, новый narrow transition V1 не применяется: до publication сохраняется конкретный dependency/ownership refusal. Обычный add нового пакета и уже saved graph продолжают разрешать dependencies как раньше. Транзитивный unmanaged child не становится candidate от того, что root его назвал.
 
-- уже saved подходящий узел использовать по обычным правилам;
-- новую необходимую установку показать в общем плане;
-- unmanaged транзитивный узел не принимать по имени или автоматически расширять область перехода;
-- при конфликте остановиться до publication с root → dependency диагностикой.
+Это не запрет обычных runtime/npm dependencies самого MCP-пакета: речь только о portable UAP graph. Existing graph tests остаются регрессиями; отдельный импорт старых dependency graphs не входит в задачу.
 
 ## 10. Read-only preflight
 
 ### 10.1. Порядок
 
 1. Обычная валидация аргументов, scope, recovery и manifest/lock.
-2. Обычное разрешение canonical source и exact pin.
-3. Поиск доказанного existing candidate.
-4. Локальная проверка всех прежних bindings.
-5. Построение target union и proposed saved intent.
-6. Проверка полного graph/alias/compatibility.
-7. Подготовка prospective installation state для проверки новых native действий.
-8. Показ общего плана.
-9. Обычное подтверждение или dry-run.
+2. Разбор requested source и canonical identity существующими parser/resolver seams, до выбора новой версии moving source.
+3. Поиск однозначного recorded candidate. Для Directory допускается signed lookup identity без выбора нового default release.
+4. Если кандидат есть и запрос не меняет exact pin, получить recorded pin и проверить его достоверность. Если explicit pin другой, не игнорировать запрос.
+5. Подать retained pin как seed существующему resolver. Если кандидата нет, выполнить обычное fresh resolution.
+6. Проверить все прежние bindings, построить target union и proposed saved intent.
+7. Выполнить alias/graph/policy/compatibility checks и prospective native preflight.
+8. Показать общий план и применить существующее command-specific правило согласия либо dry-run.
 
 Ошибка alias, malformed intent, cancelled context или обязательного target сохраняет приоритет перед advisory ownership advice.
 
@@ -415,13 +430,23 @@ identityFromLocked выставляет saved hints. prepare_package_plan.go н�
 
 После фактического metadata-перехода native operations готовятся заново из live state. Сравнивается принятый source/pin/target/action plan; новая версия, иной target или новый owner не принимаются без повторного решения.
 
-### 10.3. Уже существующие агенты
+### 10.3. Pending metadata и no-op shortcut
+
+Внутренний prepared request сохраняет сам metadata transition либо проверяемый pending marker. Это факт незавершённого действия, а не permission flag и не public action enum.
+
+Текущий dependencySyncUnchanged вызывается до environmentapp.Apply и смотрит на unchanged native actions, store и Intent.Pending. Его нужно дополнить: при pending metadata transition результат всегда false.
+
+Особенно важен restart после publication manifest+lock: intent уже совпадает, old bindings видны в prospective плане как unchanged, новых targets может не быть. Такой повтор обязан записать owner receipts, сохранив нулевое число native calls. Только следующий повтор является no-op.
+
+### 10.4. Уже существующие агенты
 
 Metadata-only перенос старого Cursor не является ActionInstall, repair или update. Он не требует обнаруженного Cursor executable, перезапуска агента, MCP запроса, OAuth либо проверки модели.
 
 Read-only ownership/projection checks остаются обязательными. Если локальный proof невозможно получить, это реальная неопределённость; отсутствие процесса агента само по себе такой причиной не является.
 
 Prepared/manual/auth-pending bindings допускаются при целой materialization и доказанном ownership. Их статусы сохраняются.
+
+VerifyPreparedProjection сегодня принимает OpRepair handle, поэтому его нельзя механически вызвать через обычный Prepare(OpRepair) для невыбранного old target. Нужна узкая read-only подготовка доказательств из frozen recorded binding/profile и validated package envelope внутри SDK/usecase, переиспользующая InspectOwnedProjection. Она не выполняет executable detection, recovery или native writes и не принимает произвольное supplied state.
 
 ## 11. Применение и блокировки
 
@@ -447,13 +472,19 @@ environmentapp не получает raw Store/Kernel: metadata-переход �
 Внутри metadata-перехода под mutation lock:
 
 - заново загрузить state;
-- проверить текущий schema/readiness;
+- проверить текущий schema/readiness, namespace и read-only pending journals/receipts/native intents;
 - проверить полный expected набор старых bindings и владельцев;
 - проверить точное соответствие identity/pin/profile/projection принятому плану;
+- повторить typed CheckInputs/Intent.Check по **уже опубликованным candidate preimages**, включая текущий policy/input guard;
+- непосредственно перед state decision повторить pending/readiness и ctx.Err;
 - построить desired state без изменений native objects;
 - сохранить все новые environment receipts одним state decision.
 
 Не удерживать mutation lock через пользовательский prompt, remote resolution или запуск долгого native процесса. Lock coordination и cancellation использовать по existing conventions.
+
+Existing guardedMutator охватывает native Prepare/Apply и автоматически не защищает новый metadata step. Environment lock не блокирует внешний редактор manifest/lock: новый boundary обязан получить тот же узкий published-input guard.
+
+Не использовать usecase.beginMutation как готовый metadata helper: он может вызвать Kernel.Recover и исполнить native effects. В этой операции обнаруженный pending journal означает отказ. Не удерживать non-reentrant mutation lock во время последующего ordinary Engine.Apply, который берёт его сам.
 
 ### 11.3. Durable state decision
 
@@ -469,6 +500,8 @@ environmentapp не получает raw Store/Kernel: metadata-переход �
 
 Environment receipts всех старых bindings добавляются целиком. Исходные binding IDs, native mutation receipts, data receipts, profile authorities и lifecycle facts не перезаписываются.
 
+Успех metadata определяется результатом SDK/state decision отдельно от environmentapp.Result.Published и количества native outcomes. Published описывает intent files; при metadata-only retry они могут не измениться. Внутренний result сохраняет applied/old/unknown disposition, чтобы renderer не объявил no-op или сохранённое ownership по одному intent_change.
+
 ### 11.4. Повторный вызов
 
 - Если old state неизменён, кандидат проверяется заново и переход повторяется.
@@ -476,6 +509,7 @@ Environment receipts всех старых bindings добавляются це�
 - Если появился другой owner, изменился binding set или pin, остановиться с plan-changed/ownership причиной.
 - Если saved intent уже опубликован, но receipts ещё отсутствуют, обычный add обязан снова найти кандидата. Нельзя полагаться только на ранний preview, который пропускает source, уже имеющийся в lock.
 - Не обновлять moving selectors и не повторять existing native writes ради завершения metadata.
+- Повтор с уже опубликованным intent и только прежними targets проходит pending-metadata guard из раздела 10.3, даже когда все native actions unchanged.
 
 ## 12. Окна отказа и восстановление
 
@@ -510,7 +544,10 @@ Environment receipts всех старых bindings добавляются це�
 | Native bytes изменились после preview | Local proof recheck отказывает |
 | Новый агент/профиль изменил native target path | Обычный native preflight/authority отказ |
 | Две одинаковые команды конкурируют | Одна фиксирует переход; вторая видит exact desired либо re-plans, без duplicate receipts |
-| Отмена во время ожидания lock | Завершить по context cancellation без persistent эффекта |
+| Отмена во время ожидания environment lock до publication | Завершить по context cancellation без persistent эффекта |
+| Отмена после publication при ожидании mutation lock | Новых owner/native writes нет; уже опубликованный intent сохраняется с truthful incomplete result |
+| Late pending journal без изменения pin/state | Refusal внутри metadata boundary; не начинать скрытый recovery |
+| Отмена после получения mutation lock перед save | Проверить ctx.Err, не создавать новые owner receipts |
 
 Проверка полного binding set важнее проверки только запрошенных целей. Иначе adoption может потерять Cursor, появившийся после пользовательского просмотра.
 
@@ -543,6 +580,7 @@ Environment receipts всех старых bindings добавляются це�
 - Не вводить action=adopt в публичный enum автоматически: его могут не знать существующие consumers, особенно Skills picker.
 - Сохранить no-op success, failure/partial и recovery exit semantics.
 - Metadata success не означает native activation success.
+- Metadata applied/old/unknown берётся из отдельного внутреннего результата, не из Published или intent_change; native per-binding unchanged не означает unchanged команды целиком.
 - --yes не подавляет конфликт и не меняет риск/approval policy.
 
 ## 15. Сохранение архитектуры
@@ -640,9 +678,9 @@ ID относятся к будущим тестовым сценариям; э�
 | A01 | Old UAP Codex+Cursor → add Codex+Claude | Один UUID; все три targets saved; exact pin и old bytes сохранены |
 | A02 | Повтор A01 | No-op; нет native повторной установки и semantic state/intent drift |
 | A03 | Все targets уже есть, owner отсутствует | Metadata-only success; native call count не растёт |
-| A04 | Prepared/manual/auth-pending old binding | Owner/intent сохранены, status не повышен |
+| A04 | Prepared/manual/auth-pending/auth-unverified old binding | Owner/intent сохранены, status не повышен |
 | A05 | Старый невыбранный Cursor CLI отсутствует | Candidate допускается по локальным proof; Claude проходит обычный preflight |
-| A06 | User и project одного источника | Переход только в выбранном scope/root; другое окружение byte-preserved |
+| A06 | User/project, разные project roots и profiles одного источника | Переход только в выбранном scope/root/profile; другое окружение byte-preserved; один actual project path содержит пробелы |
 | A07 | Другое saved environment | Отказ до publication; old intent/state/native/data сохранены |
 | A08 | Ручная native запись с тем же именем | Не принимается за UAP candidate |
 | A09 | Другой source с тем же package name/digest | Не возникает ложной continuity |
@@ -651,13 +689,13 @@ ID относятся к будущим тестовым сценариям; э�
 | A12 | Mixed old revisions | Нет скрытого update или ложного exact lock |
 | A13 | Новая цель несовместима с retained pin | Нет перехода на latest и принятия неполного плана |
 | A14 | Explicit --no-save | Сохраняется прежний opt-out; saved owner не обходится |
-| A15 | Dry-run, decline, cancellation | Не меняются intent/state/receipts/managed/native/data |
+| A15 | Dry-run, decline, prepublication cancellation | Не меняются intent/state/receipts/managed/native/data |
 | A16 | Старый owner transition, затем native failure Claude | Old targets сохранены; truthful partial; retry завершает без переустановки old targets |
-| A17 | Manifest/lock/state fault boundaries | Каждый cut соответствует таблице восстановления |
+| A17 | Manifest/lock/state fault boundaries | Каждый cut соответствует таблице восстановления, в том числе если moving selector уже изменился к retry |
 | A18 | State rename visible + durability error | Desired/Old/Unknown различаются фактическим readback |
 | A19 | Concurrent add/remove/update/owner change | Stale plan refused либо exact idempotent desired; никаких потерянных bindings |
 | A20 | Directory alias/default release изменился | Recorded distribution/release и feed contract удержаны |
-| A21 | Direct Git → saved acquired snapshot → restart | Sticky identity сохраняется; source switch не разрешён |
+| A21 | Direct Git → saved acquired snapshot → restart | Sticky identity сохраняется; движущаяся ветка не выбирается заново; explicit другой pin не игнорируется |
 | A22 | HTTPS archive immutable identity | URL/path/hash сохранены; equal bytes другого endpoint не присваиваются |
 | A23 | Update/remove после перехода | Существующий lifecycle на том же UUID; removal выбранного target сохраняет siblings/data |
 | A24 | Export/import на чистый профиль | Все три assignments и exact pin воспроизводятся; local receipts не переносятся |
@@ -666,9 +704,14 @@ ID относятся к будущим тестовым сценариям; э�
 | A27 | Unmanaged dependency вне root candidate | Existing root → dependency refusal; нет partial adoption graph |
 | A28 | New binding появляется после preview | Full-set recheck замечает изменение до commit |
 | A29 | Saved alias уже занят другим source | Alias refusal сохраняет приоритет; owner/intent не меняются |
-| A30 | Restart после published intent до metadata | Original add завершает тот же pin, даже если source уже находится в lock |
+| A30 | Restart после published intent до metadata | Original add завершает тот же pin, даже если source уже находится в lock, а remote moving selector изменился |
+| A30b | Metadata-only restart: intent уже совпал, выбраны только old targets | No-op shortcut не срабатывает до receipts commit; native calls равны нулю |
 | A31 | JSON early failure/success/partial | Один compatible envelope, deterministic facts, корректный exit status |
 | A32 | Реальный CLI exact build | Используется построенный binary, а не случайный PATH/старый npm executable |
+| A33 | Explicit-target plugin add / interactive plugin / Skills TTY и non-TTY | Точная command-specific confirmation matrix, без новых/исчезнувших prompts |
+| A34 | Existing selected project completion | Новый ownership path не отменяет квалифицированный repair-on-add; unselected old sibling не запускается |
+| A35 | Edit intent или late journal при ожидании mutation lock | Final metadata guards отказывают без env receipts/native writes |
+| A36 | Postpublication cancellation | Сохранённый intent честно показан; нет обещания общего rollback и ложного success |
 
 Не создавать отдельный полный platform × source × client × failure Cartesian product. Параметризовать pure/source cases и оставить несколько полноценных representative journeys, которые проверяют реальные boundaries.
 
@@ -688,7 +731,40 @@ ID относятся к будущим тестовым сценариям; э�
 
 TestSavedAddNamesTheClientAndInspectionForAnUnmanagedInstallation и case unmanaged-source-refusal фиксируют старое правило. Изменять их осознанно: выделить положительный verified-own-installation case и сохранить все настоящие foreign/uncertain negatives. Не удалять защитные проверки ради нового успеха.
 
-### 19.2. Порядок выполнения
+### 19.2. Происхождение fixtures и чистота переноса
+
+Положительный old-state seed создаётся существующей публичной командой plugin add --no-save в disposable scope, с actual package acquisition и installer state/native effects. Это проверяет реально поддержанный старый способ установки. Для источника, где такого entrypoint нет, искусственный historical state допустим только как явно названный component fixture.
+
+До ordinary saved add подтвердить отсутствие saved owner и manifest/lock assignment именно этой установки. Снять исходные installation UUID, recorded SourceBindingID, exact pin, full old bindings, native bytes, data sentinel и lifecycle statuses. Git и Directory journeys должны проверить оба существующих представления source identity из раздела 9.3. После принятия сохранить тот же UUID через repeat/restart и последующие поддерживаемые update/remove операции.
+
+Нельзя удалить receipts из современной saved установки и назвать это единственным доказательством end-to-end migration. Native story seed использует тот же проверяемый источник/точный pin и настоящий executable под существующим harness.
+
+Для cold restore в отдельные новые HOME/profile/store/state переносится только переносимая пара manifest/lock; затем выполняется существующий deps sync --locked --yes. Не копируются installer state, environment/native receipts, managed trees, тёплый package store, accounts, approvals, секреты и PLUGIN_DATA. Перед восстановлением проверить пустой выбранный профиль; ожидаемые source/pin/targets/bytes выводить из fixture specification, а не из результата тестируемого кода.
+
+После A01 обязательно выполнить обычный sync и доказать, что Cursor остался; наличие его receipts без assignment является провалом. Проверить actual data sentinel и old native byte snapshots, не только совпадение двух внутренних структур.
+
+### 19.3. Точные existing journeys
+
+| Boundary | Existing test / fixture |
+| --- | --- |
+| Saved lifecycle | TestSavedAddGitLifecycleAndPortableRestore, TestSavedAddRegistryPinsEligibilityAndRestore, newSavedJourney |
+| Interrupted intent | TestSavedAddPublicationFailureRequiresReconcile |
+| Production-composed old route | pmInstallUnmanagedSourceRefusal: заменить eligible positive case; сохранять pmInstallForeignEnvironmentRefusal и pmInstallDependencyOwnershipRefusal |
+| Empty retained Directory | TestSavedDirectoryAddAfterImperativeRemoveRetainsIdentityAndData: полезные assertions, но не доказательство перехода live bindings |
+| Raw Skills | TestUserRawSkillCodexClaudePinnedLifecycle, TestLocalSkillColdReplayVerifiesRawAndNormalizedBytes |
+| Collections | TestLocalCollectionCodexClaudeLifecycle, TestSkillsAllWebsiteChangedIndexRefusesBeforeEffects |
+| Unproved Skills | TestSkillsUnchangedRejectsForeignAndUnprovedSavedBindings |
+| Status preservation | TestLifecycleFactsAuthenticationDoesNotRetry, TestLifecycleFactsManualReadiness в [observe_test.go](../../install/integrationctl/agentplugins/environment/observe_test.go) |
+| Application ordering | TestApplyRetainsPublicationAndBindingGuardOrdering, TestApplyChecksInputsBeforeEachPrepareAndApply |
+| Durable publication error | TestApplyPublicationFailureReportsObservedDurableIntent |
+| Process crash | TestPublicCLICrashAfterDurablePhaseRecovery; TestDirectoryProcessCrashAfterActivationRecovers; TestDirectoryProcessCrashAfterStateCommitRecovers |
+| Lock contention | TestUpdateRefusesConcurrentAddAndRetriesAfterExit; TestLockReleasedAfterForcedProcessDeath |
+
+Source links: [application tests](../../install/integrationctl/agentplugins/environmentapp/application_test.go), [public CLI crash](../../cli/cmd/agentplugins/project_cli_crash_restart_test.go), [transaction crash](../../install/integrationctl/agentplugins/transaction/process_crash_recovery_test.go), [process locks](../../install/integrationctl/agentplugins/adapters/processlock/reliability_test.go), [update contention](../../cli/internal/agentpluginscli/update_contention_test.go).
+
+Injected error покрывает branch ordering, но не заменяет отдельный процесс с abrupt termination. Достаточно representative real-process cut до и после durable metadata commit; остальные окна параметризовать existing failure injection без нового crash framework.
+
+### 19.4. Порядок выполнения
 
 Для текущего документационного PR достаточно проверить Markdown, ссылки/пути, diff и содержательные review rounds. Product/native tests в нём не выполняются и не считаются PASS.
 
@@ -706,18 +782,34 @@ python3 scripts/package-manager-e2e.py
 
 Focused tests запускаются после соответствующего изменения. Полную qualification не повторять после каждой Markdown-правки; повторять только при изменении проверяемого поведения или требовании существующего gate.
 
-### 19.3. Виды доказательств
+### 19.5. Виды доказательств
 
 | Уровень | Что доказывает | Чего не доказывает |
 | --- | --- | --- |
 | Pure tests | Identity/eligibility/target union/determinism | Native install |
-| Composed CLI | Реальные parsing/resolution/store/transactions в disposable fixtures | Настоящее vendor discovery, если responses fixture |
+| Composed CLI | Реальные parsing/resolution/store/transactions в disposable fixtures | Настоящее vendor discovery и production security scanner, если discovery/assessment используют fixture responses |
 | Built binary | Фактический executable route/output/state changes | Native activation без реального клиента |
 | Portable cross-OS | Файловые/lock/state contracts Linux/macOS/Windows | Live model/authentication |
 | Native client | Подключение и discovery выбранной actual client версии | Остальные clients/OS или authenticated model turn без такой проверки |
 | Cold transfer | Portable intent/exact package restoration | Перенос account secrets либо local ownership proofs |
 
-Повторить acceptance A01 с настоящими Codex/Claude и сохранённым Cursor в квалифицированных existing native harnesses. Для old Cursor metadata preservation допустимо отсутствие runtime; отдельный native lifecycle доказывает actual connection semantics.
+Повторить acceptance A01 в расширенном existing Context7 harness: фактическая установка/discovery проверяются для настоящих Codex и Claude. Для old Cursor проверяются сохранность файлов, identity, receipts и переносимого assignment; Cursor runtime для этой metadata-проверки не требуется. Такой результат не доказывает runtime discovery Cursor, authenticated model turn или остальные платформы.
+
+Ближайший настоящий Context7 journey — [TestAgentpluginsCodexClaudeNativeDirectoryPluginLifecycle](../../repotests/agentplugins_codex_claude_directory_plugin_native_e2e_test.go). Его текущий directorySiteBindings ожидает два клиента: необходим отдельный трёхцелевой сценарий/ожидание внутри этого harness, а не переименование старого двухцелевого результата в доказательство A01. Добавить old --no-save seed и ordinary re-add с существующими signed Directory, pinned clients/scanner и disposable profiles. Не создавать отдельный feed/signer или подменять ответы scanner для этой native квалификации.
+
+Существующий driver — [run-native-client-matrix.py](../../scripts/run-native-client-matrix.py), prerequisites и выбор заданий — [agentplugins-native-clients.yml](../../.github/workflows/agentplugins-native-clients.yml). Не запускать один opt-in env var без подготовленных exact binaries/профилей. Для примера соответствующего Linux host:
+
+~~~sh
+python3 scripts/run-native-client-matrix.py --client codex --target linux-amd64 --output /path/to/new-evidence --project-components
+~~~
+
+Команда требует prerequisites текущего workflow и нового evidence directory; это не результат выполненного запуска. Сохранять текущие Linux/macOS/Windows jobs для затронутых clients. Byte/provenance preservation Cursor не называть runtime discovery Cursor.
+
+Cross-OS portable PR matrix берётся из [package-manager-e2e.yml](../../.github/workflows/package-manager-e2e.yml): Linux x64, Windows x64, macOS ARM64 и macOS Intel на исследованной базе. Restricted --suite archive остаётся неполной квалификацией.
+
+В full portable catalog должны присутствовать новые cases и фактические run/pass события. На исследованной базе full jobs для Draft PR требуют ci:full; без него они могут быть skipped. Для текущего документационного PR этот label и тяжёлые jobs не нужны. В будущей реализации queued/skipped не заменяют проверку final source.
+
+Recovery gates берутся из [transaction-recovery-e2e.yml](../../.github/workflows/transaction-recovery-e2e.yml). Для соответствующих изменений там используются go test -race -count=1 -timeout=18m -v ./transaction в модуле agentplugins и go test -race -count=1 -timeout=5m -v ./adapters/dirswap в install/integrationctl.
 
 Нет нового nightly/fuzz/benchmark program, workflow matrix или runner специально ради этого перехода. Использовать существующую матрицу затронутых contracts.
 
@@ -735,6 +827,8 @@ Focused tests запускаются после соответствующего
 | Portable/native journeys и catalog updates | 250–450 |
 | Maintainer/help/public docs при выпуске | 120–220 |
 | **Итого будущей реализации** | **1 800–3 140** |
+
+Подытоги: production 780–1 420 LOC; tests/catalogs 900–1 500 LOC; docs 120–220 LOC. Объём этого подробного плана не является оценкой размера production-кода.
 
 Оценки по шкале 1–10:
 
@@ -787,11 +881,29 @@ Existing --no-save не удаляется. Public action enums и exported SDK 
 | Круг | Статус | Цель |
 | --- | --- | --- |
 | Исходная подготовка | Выполнена | Код на зафиксированном main, prior art, overlap PRs, текущие guardrails |
-| Независимый круг 1 | Запланирован после публикации первой версии | Authority/recovery/source identity; UX/Skills/public contract; tests/scope |
+| Независимый круг 1 | Выполнен тремя независимыми агентами; замечания внесены в эту редакцию | Authority/recovery/source identity; UX/Skills/public contract; tests/scope |
 | Круг 2 после исправлений | Запланирован | Проверка закрытия замечаний и новых противоречий, сокращение ненужного scope |
 | Финальная проверка | Запланирована | Markdown/ссылки/diff, сохранённый Draft и remote HEAD |
 
-Найденные замечания и исправления будут внесены в этот же документ последующими коммитами. Не записывать APPROVED или PASS до фактического результата.
+### 23.1. Круг 1: проверена опубликованная версия 3e866d3f
+
+Три независимых направления review прочитали весь документ. Это review плана агентами, не GitHub APPROVED, не проверка production-кода и не merge qualification.
+
+| Замечание | Исправление |
+| --- | --- |
+| Metadata-only retry мог попасть в unchanged fast path | Внутренний pending transition, explicit dependencySyncUnchanged guard и A30b |
+| Новый metadata step не покрыт существующим native guardedMutator | Published-intent/pending-journal/context recheck под mutation lock; A35/A36 |
+| Нельзя использовать beginMutation с неявным Kernel.Recover | Прямо определён read-only pending refusal и запрет скрытых native effects |
+| Опасность начать resolution moving source до чтения old pin | Переставлен preflight: canonical identity → candidate → retained pin → resolver |
+| Неясная комбинация adoption + repin | Same-pin-only V1; exact root requirement; preserved semantics already-saved repin |
+| Пример добавлял новый prompt explicit-target plugin add | Точная per-command confirmation matrix, исходный пример без нового вопроса |
+| Raw Skill/collection adoption был неявно включён без acceptance | V1 ограничен plugin entrypoints; raw Skills покрыты регрессиями, provenance не угадывается |
+| Blanket cancellation guarantee противоречила published intent | Разделены prepublication unchanged и postpublication truthful incomplete |
+| Inspect/repair handle недостаточно для metadata-only proof без executable | Указана узкая read-only construction из frozen recorded facts |
+| Generic test promises допускали недостоверный seed/restore | Public --no-save seed, clean manifest/lock-only restore и конкретные harness/gates |
+| Published не означает ownership applied | Отдельный внутренний metadata outcome |
+
+Следующий круг проверяет эти исправления на опубликованной редакции. Непроведённые product E2E остаются непроведёнными.
 
 ## 24. Навигация для следующего исполнителя
 
