@@ -135,6 +135,7 @@ func (p *PreparedContinuation) verifyBindingProjection(ctx context.Context, inst
 		return err
 	}
 	service := p.engine.lifecycle(helper, BindingFacts{}, detected)
+	service.NativeObserver = p.engine.continuationObserver(service)
 	input := usecase.AddInput{Envelope: p.envelope, Client: client, Scope: p.engine.scope(), OriginMode: p.snapshot.OriginMode,
 		DirectoryResolution: cloneAcquiredDirectory(p.snapshot.Directory), Hints: p.request.Acquired.Compatibility}
 	complete, err := service.InspectRecordedProjection(ctx, input, installation, binding)

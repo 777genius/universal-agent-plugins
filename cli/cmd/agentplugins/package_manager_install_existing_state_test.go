@@ -33,6 +33,7 @@ func pmInstallUnmanagedSourceRefusal(t *testing.T) {
 			f.run(t, project, "add", o.url(), "--no-save", "--target", "gemini")
 			installation, binding := f.assertInstalled(t, project, "gemini", "v1", false)
 			pmExistingMalformedIntent(t, f, project, o)
+			pmExistingNativeOnlyDrift(t, f, project, o, binding)
 			projectJourneyWrite(t, filepath.Join(binding.TargetLocator, "continuation-drift"), "unreviewed local change")
 			before := pmExistingSnapshot(t, f, project)
 			for _, command := range []string{"add", "install"} {
@@ -298,4 +299,31 @@ func pmExistingSnapshot(t *testing.T, f pmInstallJourney, project string) pmExis
 		}
 	}
 	return snapshot
+}
+
+// A retained package can be intact while its agent-specific native Skill was
+// changed. The continuation must not save ownership of that changed object.
+func pmExistingNativeOnlyDrift(t *testing.T, f pmInstallJourney, project string, origin *pmInstallOrigin, binding domain.ClientBinding) {
+	t.Helper()
+	managed := pmInstallStableTree(t, binding.TargetLocator)
+	for _, object := range domain.ClientNativeObjects(binding.NativeObjects) {
+		info, err := os.Stat(object.Path)
+		if err != nil || !info.IsDir() {
+			continue
+		}
+		path := filepath.Join(object.Path, "continuation-native-drift")
+		projectJourneyWrite(t, path, "unreviewed native edit")
+		before := pmExistingSnapshot(t, f, project)
+		out, err := f.execute(t, project, "", false, "add", origin.url(), "--alias", "rich", "--target", "cursor", "--yes", "--format", "json")
+		if err == nil {
+			t.Fatalf("native-only drift was accepted: %s", out)
+		}
+		pmInstallEqual(t, "native-only refusal", before, pmExistingSnapshot(t, f, project))
+		pmInstallEqual(t, "unchanged managed package", managed, pmInstallStableTree(t, binding.TargetLocator))
+		if err := os.Remove(path); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	t.Fatal("imperative fixture did not create a native Skill directory")
 }

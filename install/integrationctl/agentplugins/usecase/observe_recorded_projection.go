@@ -21,6 +21,16 @@ func (service Service) InspectRecordedProjection(ctx context.Context, input AddI
 	if service.ClientPreparation != nil {
 		return false, fmt.Errorf("recorded projection requires read-only planning")
 	}
+	if !repairPackageRevisionMatches(binding.PackageRevision, input.Envelope, installation.OriginMode == domain.OriginModeDirectory) ||
+		binding.PackageRevision.ResolvedRevision != input.Envelope.Source.ResolvedRevision {
+		return false, fmt.Errorf("recorded projection revision differs from the acquired pin")
+	}
+	// Current signed-source eligibility is checked by the host before sealing
+	// this package. Historical compatibility evidence is only a predecessor
+	// for reproducing its existing projection, never new admission evidence.
+	if installation.OriginMode == domain.OriginModeDirectory {
+		input.Envelope.CatalogEvidence = cloneCatalogEvidence(binding.PackageRevision.CatalogEvidence)
+	}
 	input.DryRun, input.Confirmed = true, false
 	input.InstallIntent = binding.InstallIntent
 	plan, err := service.planInstall(ctx, &input, binding.PhysicalArtifact, &installation)
@@ -39,6 +49,9 @@ func (service Service) InspectRecordedProjection(ctx context.Context, input AddI
 		if err := service.PluginData.ValidateData(ctx, receipt); err != nil {
 			return false, err
 		}
+	}
+	if err := service.observePreparedIdentity(ctx, input.Client, plan, &binding); err != nil {
+		return false, err
 	}
 	return service.InspectOwnedProjection(ctx, input, plan, installation, binding)
 }

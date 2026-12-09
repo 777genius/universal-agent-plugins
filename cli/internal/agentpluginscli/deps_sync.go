@@ -526,6 +526,9 @@ func (adapter *dependencyInstaller) prepareDependencyPackage(ctx context.Context
 	request.RequiredComponents = requiredFacadeComponents(loaded.envelope)
 	request.ProjectTrustConsent = completeEnvelopeTrustConsent(request, action, loaded.envelope)
 	if adapter.previewUpdate != nil {
+		if continuation := adapter.app.continuationPreview; continuation != nil {
+			return continuation.PreviewInstallAfterUpdate(ctx, request, adapter.previewUpdate)
+		}
 		return adapter.app.Installer.PreviewInstallAfterUpdate(ctx, request, adapter.previewUpdate)
 	}
 	return adapter.app.prepareDependencyInstaller(ctx, request)

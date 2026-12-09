@@ -32,14 +32,14 @@ type ContinuationRequest struct {
 // PreparedContinuation owns an inert metadata decision and a sealed package.
 // It never exposes the projected engine or a raw state store to its caller.
 type PreparedContinuation struct {
-	mu                 sync.Mutex
-	engine, projected   *Engine
-	request             ContinuationRequest
-	before, desired     domain.StateFileV2
-	snapshot            domain.PackageSnapshot
-	envelope            domain.PackageEnvelope
-	policyFingerprint   string
-	closed              bool
+	mu                sync.Mutex
+	engine, projected *Engine
+	request           ContinuationRequest
+	before, desired   domain.StateFileV2
+	snapshot          domain.PackageSnapshot
+	envelope          domain.PackageEnvelope
+	policyFingerprint string
+	closed            bool
 }
 
 // PrepareContinuation proves the complete current installation before
@@ -48,6 +48,9 @@ type PreparedContinuation struct {
 func (e *Engine) PrepareContinuation(ctx context.Context, req ContinuationRequest) (_ *PreparedContinuation, err error) {
 	if ctx == nil || req.EnvironmentID == "" || req.Alias == "" || req.SourceKey == "" || req.InstallationID == "" || len(req.Targets) == 0 {
 		return nil, ErrInvalidRequest
+	}
+	if req.Assessment == nil && e.cfg.Assess == nil {
+		return nil, fmt.Errorf("%w: a remote continuation requires a digest-bound assessment", ErrAssessmentRejected)
 	}
 	request := clonePrepareRequest(Request{PackageRoot: req.PackageRoot, AcquiredSnapshot: &req.Acquired, Assessment: req.Assessment,
 		GitPinned: req.GitPinned, ArchivePinned: req.ArchivePinned,
@@ -195,6 +198,17 @@ func (p *PreparedContinuation) PreviewPrepare(ctx context.Context, req Request) 
 		return nil, ErrInvalidHandle
 	}
 	return p.projected.Prepare(ctx, req)
+}
+
+// PreviewInstallAfterUpdate keeps both prepared operations on the same
+// read-only engine when an existing selected target needs ordinary completion.
+func (p *PreparedContinuation) PreviewInstallAfterUpdate(ctx context.Context, req Request, update *PreparedOperation) (*PreparedOperation, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.closed || p.projected == nil {
+		return nil, ErrInvalidHandle
+	}
+	return p.projected.PreviewInstallAfterUpdate(ctx, req, update)
 }
 
 func (p *PreparedContinuation) VerifyPreviewProjection(ctx context.Context, prepared *PreparedOperation) (bool, error) {

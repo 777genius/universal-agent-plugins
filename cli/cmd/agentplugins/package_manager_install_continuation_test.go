@@ -69,8 +69,8 @@ func pmAssertContinuedArchive(t *testing.T, f pmInstallJourney, project string, 
 	pmInstallEqual(t, "unselected Gemini binding", binding, current)
 	pmInstallEqual(t, "unselected native files", native, pmInstallStableTree(t, f.native(project, "gemini")))
 	pmInstallEqual(t, "unselected managed files", managed, pmInstallStableTree(t, binding.TargetLocator))
-	pmInstallEqual(t, "existing data receipts", old.DataReceipts, got.DataReceipts)
-	for _, receipt := range old.DataReceipts {
+	for key, receipt := range old.DataReceipts {
+		pmInstallEqual(t, "existing data receipt", receipt, got.DataReceipts[key])
 		if projectJourneyRead(t, filepath.Join(receipt.Locator, "keep.txt")) != "existing installation user data\n" {
 			t.Fatal("continuation lost user data")
 		}

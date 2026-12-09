@@ -24,6 +24,11 @@ func retainedLiveDirectSource(ctx context.Context, app App, spec sourcespec.Spec
 	if err != nil || candidate == nil || candidate.OriginMode != domain.OriginModeDirect {
 		return spec, nil, err
 	}
+	// Admission must see the original requested selector, not the immutable
+	// revision substituted solely to acquire the old package.
+	if err := app.checkEnterpriseRequirement(ctx, requirement, nil); err != nil {
+		return spec, nil, err
+	}
 	pinned, err := pinExistingDirectSource(spec, candidate.Source)
 	if err != nil {
 		return spec, nil, err
@@ -61,4 +66,27 @@ func pinExistingDirectSource(spec sourcespec.Spec, recorded domain.SourceBinding
 	source.Commit, source.Ref = recorded.ResolvedRevision, ""
 	spec.Git = &source
 	return spec, nil
+}
+
+// retainDirectAddIntent keeps portable requested intent distinct from the
+// immutable coordinates used for acquisition. Never rewrite the resolved pin.
+func retainDirectAddIntent(result *directPackage, requested environment.Requirement, existing *domain.Installation) error {
+	if existing == nil {
+		return nil
+	}
+	if result.loaded.envelope.TreeDigest != existing.Source.TreeDigest ||
+		result.loaded.envelope.ManifestDigest != existing.Package.ManifestDigest {
+		return errors.New("existing installation bytes differ from the recorded package pin")
+	}
+	switch {
+	case requested.Git != nil && result.requirement.Git != nil && result.pin.Source.Git != nil:
+		result.requirement.Git.Selector = requested.Git.Selector
+		result.pin.Source.Git.Requested = requested.Git.Selector
+	case requested.Archive != nil && result.requirement.Archive != nil && result.pin.Source.Archive != nil:
+		result.requirement.Archive.SHA256 = requested.Archive.SHA256
+		result.pin.Source.Archive.RequestedSHA256 = requested.Archive.SHA256
+	default:
+		return errors.New("existing installation source kind differs from acquisition")
+	}
+	return nil
 }
