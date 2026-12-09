@@ -167,19 +167,27 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	if err != nil {
 		return request, err
 	}
-	body, err := json.MarshalIndent(locked, "", "  ")
+	intent, err := savedSyncIntent(snapshot, requirements, locked, manifest)
 	if err != nil {
 		return request, err
+	}
+	request = dependencySyncRequest{targets: targets, requirements: requirements, lock: locked, intent: intent, prepared: actions, detected: detected, consent: consent, aliases: aliases, attestation: attest, removalOnly: cmd.Name() == "remove", continuation: continuation}
+	return request, nil
+}
+
+func savedSyncIntent(snapshot environmentSnapshot, requirements environment.Requirements, locked environment.Lock, manifest []byte) (environmentapp.Intent, error) {
+	body, err := json.MarshalIndent(locked, "", "  ")
+	if err != nil {
+		return environmentapp.Intent{}, err
 	}
 	body = append(body, '\n')
 	if equalDependencyLock(snapshot.Lock, locked) || (snapshot.Lock.LockVersion == 0 && len(requirements.Dependencies) == 0) {
 		body = snapshot.LockBytes
 	}
 	if err := validateDependencyCandidateFiles(manifest, body); err != nil {
-		return request, err
+		return environmentapp.Intent{}, err
 	}
-	request = dependencySyncRequest{targets: targets, requirements: requirements, lock: locked, intent: snapshot.intent(manifest, body), prepared: actions, detected: detected, consent: consent, aliases: aliases, attestation: attest, removalOnly: cmd.Name() == "remove", continuation: continuation}
-	return request, nil
+	return snapshot.intent(manifest, body), nil
 }
 
 // Replaced only by disposable failure-injection tests.

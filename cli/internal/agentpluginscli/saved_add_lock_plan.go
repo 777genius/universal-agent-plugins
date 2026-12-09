@@ -153,6 +153,15 @@ func runSavedAdd(cmd *cobra.Command, app App, opts *options, source string, targ
 		}
 		attest = &environment.Attestation{Alias: dependencyNodeAlias(requirements, locked, alias), ClientID: string(targets[0]), ActivationComplete: activation, AuthComplete: auth}
 	}
+	selectedTargets, err := prepareSavedAddPresentation(cmd, app, opts, &snapshot, requirements, alias, targets, candidate)
+	if err != nil {
+		return err
+	}
+	stop()
+	return runSavedEnvironment(cmd, app, opts, snapshot, requirements, locked, manifest, []string{dependencyNodeAlias(requirements, locked, alias)}, attest, selectedTargets)
+}
+
+func prepareSavedAddPresentation(cmd *cobra.Command, app App, opts *options, snapshot *environmentSnapshot, requirements environment.Requirements, alias string, targets []domain.ClientID, candidate *domain.Installation) ([]string, error) {
 	selectedTargets := make([]string, 0, len(targets))
 	for _, target := range targets {
 		selectedTargets = append(selectedTargets, string(target))
@@ -163,9 +172,8 @@ func runSavedAdd(cmd *cobra.Command, app App, opts *options, source string, targ
 		retained := continuationReview(candidate)
 		opts.environmentOutput["retained_targets"] = retained
 		if err := renderContinuationReview(cmd, opts, retained); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	stop()
-	return runSavedEnvironment(cmd, app, opts, snapshot, requirements, locked, manifest, []string{dependencyNodeAlias(requirements, locked, alias)}, attest, selectedTargets)
+	return selectedTargets, nil
 }

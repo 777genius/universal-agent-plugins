@@ -248,11 +248,12 @@ func (p *PreparedContinuation) RetainsBinding(installationID, bindingID string) 
 func (p *PreparedContinuation) Close() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.closed {
-		return nil
-	}
 	p.closed = true
-	return packagedigest.Remove(p.snapshot)
+	if err := packagedigest.Remove(p.snapshot); err != nil {
+		return err
+	}
+	p.snapshot = domain.PackageSnapshot{}
+	return nil
 }
 
 // ApplyContinuation writes only environment receipts using the existing

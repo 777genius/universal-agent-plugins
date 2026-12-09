@@ -13,6 +13,9 @@ func renderDependencyAppliedResults(cmd *cobra.Command, app App, opts *options, 
 	if request.continuation != nil {
 		if opts.environmentOutput != nil {
 			opts.environmentOutput["continuation_applied"] = applied.Continuation == domain.StateDecisionDesired
+			if applied.Continuation != "" {
+				opts.environmentOutput["continuation_state"] = applied.Continuation
+			}
 		}
 		if opts.format == "human" && applied.Continuation == domain.StateDecisionDesired {
 			if _, err := fmt.Fprintln(cmd.OutOrStdout(), "Existing agent bindings saved without reinstalling their retained package."); err != nil {
@@ -28,6 +31,10 @@ func renderDependencyAppliedResults(cmd *cobra.Command, app App, opts *options, 
 	}
 	message := ""
 	switch {
+	case applied.Continuation == domain.StateDecisionOld:
+		message = "The existing installation was not saved into the environment. If the manifest and lock agree, retry the same add command; otherwise reconcile the intent first. Existing bindings were retained."
+	case applied.Continuation == domain.StateDecisionUnknown:
+		message = "The existing installation ownership decision could not be confirmed. Inspect the manifest, lock and installation state before retrying the same add command. Do not run dependency sync until the ownership is confirmed."
 	case len(applied.Outcomes) > 0 && opts.environmentOutput != nil:
 		message = "The dependency list records requested targets, not successful installations. Check the per-agent results and resolve their next actions before further changes."
 	case applied.Published && len(applied.Outcomes) == 0:

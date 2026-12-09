@@ -532,6 +532,8 @@ Environment receipts всех старых bindings добавляются це�
 
 Для mismatched manifest/lock нельзя безусловно советовать unrestricted deps lock: это может разрешить moving selectors заново. Использовать существующую точную recovery-инструкцию только после доказательства, что retained installed pins сохраняются. Если current repair path этого не гарантирует, исправить узкий retry этой операции, а не добавлять общий migration journal.
 
+Поздний отказ после полной публикации intent (например, drift старой регистрации, policy change или concurrent edit) оставляет фактически опубликованную пару, но не разрешает запись owner receipts или native mutation. Не выполнять автоматический rollback поверх возможно изменённых пользователем файлов. При exact old и согласованной паре пользователь повторяет тот же add после устранения причины отказа; при неизвестной durability сначала проверяет state. Обычный deps sync не завершает ещё не принятый unmanaged binding. При несовпадающей паре сначала требуется existing intent reconciliation с сохранением pin.
+
 Краш после ownership commit не требует откатывать старые native подключения. Desired intent уже включает их, а новый target может остаться невыполненным. Общая атомарность установки всех агентов не обещается.
 
 ## 13. Конкурентность и изменение плана
@@ -768,9 +770,7 @@ Injected error покрывает branch ordering, но не заменяет о
 
 ### 19.4. Порядок выполнения
 
-Для текущего документационного PR достаточно проверить Markdown, ссылки/пути, diff и содержательные review rounds. Product/native tests в нём не выполняются и не считаются PASS.
-
-Для будущих Go изменений обязательны текущие repository gates:
+На исходном документационном этапе PR проверялись Markdown, ссылки/пути, diff и содержательные review rounds. Эти проверки не являются Product/native PASS. PR #1192 теперь включает CLI/installer implementation и тесты; обязательны текущие repository gates:
 
 ~~~sh
 make lint
@@ -923,7 +923,7 @@ Existing --no-save не удаляется. Public action enums и exported SDK 
 
 Проверены 24 основных раздела, 37 уникальных acceptance IDs, разрешение всех 61 относительных ссылок, парность fenced blocks и git diff --check. Выборочно сверены точные test names с исходниками; наличие ссылки не выдаётся за выполненный тест. Публикация итогового текста, remote HEAD и статус Draft фиксируются в описании PR после проверки GitHub.
 
-Текущий diff содержит только этот Markdown. Production/native E2E не запускались: их выполнение и критерии доказательства определены для будущей реализации. Review документа не является GitHub APPROVED, implementation PASS или разрешением на merge/release.
+На этапе первоначального review diff содержал только этот Markdown, production/native E2E не запускались. Текущий PR уже содержит Go implementation и тесты. Фактическая квалификация implementation, результаты E2E на окончательном HEAD и независимое code review проверяются отдельно. Review документа не является GitHub APPROVED, implementation PASS или разрешением на merge/release.
 
 ## 24. Навигация для следующего исполнителя
 
