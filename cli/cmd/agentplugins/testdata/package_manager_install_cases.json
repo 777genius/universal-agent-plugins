@@ -12,6 +12,7 @@
   "unmanaged-source-refusal",
   "existing-source-continuation",
   "existing-source-metadata-only",
+  "missing-codex-project-skill",
   "foreign-environment-refusal",
   "dependency-ownership-refusal",
   "update-all-security-batch-preflight",
