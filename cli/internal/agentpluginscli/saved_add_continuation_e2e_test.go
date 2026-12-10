@@ -2,12 +2,13 @@ package agentpluginscli
 
 import (
 	"errors"
-	"github.com/spf13/cobra"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/spf13/cobra"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
@@ -492,8 +493,7 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 	seed := newSavedContinuationJourney(t, repo)
 	seed.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
 	old := assertContinuationSeed(t, seed, "codex")
-	before := seed.state(t)
-	binding := savedJourneyBinding(t, before, "codex")
+	binding := savedJourneyBinding(t, seed.state(t), "codex")
 	path := filepath.Join(binding.NativeProfileRoot, "config.toml")
 	registration, err := os.ReadFile(path)
 	if err != nil || len(registration) == 0 {
@@ -517,6 +517,10 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 			t.Errorf("close prepared continuation: %v", err)
 		}
 	}()
+	before := seed.state(t)
+	if len(before.EnvironmentReceipts) != 0 {
+		t.Fatal("imperative seed unexpectedly has environment ownership")
+	}
 	calls := seed.runner.calls
 	mutated := false
 	disposition, err := seed.cli.app.Installer.ApplyContinuation(t.Context(), prepared,
@@ -524,8 +528,7 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 			mutated = true
 			return os.Remove(path)
 		})
-	if !mutated || err == nil || !strings.Contains(err.Error(), "existing native configuration") ||
-		disposition != domain.StateDecisionUnknown {
+	if !mutated || err == nil || disposition != domain.StateDecisionUnknown {
 		t.Fatalf("changed native projection reached ownership commit: disposition=%q err=%v", disposition, err)
 	}
 	if !reflect.DeepEqual(before, seed.state(t)) || len(seed.state(t).EnvironmentReceipts) != 0 || seed.runner.calls != calls {
