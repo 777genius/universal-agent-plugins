@@ -319,3 +319,50 @@ func testSavedAddReconcilesMissingContinuationLock(t *testing.T, source string) 
 		t.Fatal("metadata-only recovery ran a native command")
 	}
 }
+
+// The original Git URL omits a subpackage path. Continue the unique path
+// discovered at installation time, not a fresh discovery on the moving ref.
+func TestSavedAddContinuesAutoDiscoveredGitInstallation(t *testing.T) {
+	repo, _ := savedJourneyRepository(t)
+	nested := filepath.Join(repo, "nested", "demo")
+	if err := os.MkdirAll(nested, 0700); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := os.ReadDir(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if entry.Name() == ".git" || entry.Name() == "nested" {
+			continue
+		}
+		if err := os.Rename(filepath.Join(repo, entry.Name()), filepath.Join(nested, entry.Name())); err != nil {
+			t.Fatal(err)
+		}
+	}
+	savedJourneyGit(t, repo, "add", ".")
+	savedJourneyGit(t, repo, "commit", "-m", "test: move plugin into nested package")
+	revision := savedJourneyGit(t, repo, "rev-parse", "HEAD")
+	j := newSavedContinuationJourney(t, repo)
+	source := "https://github.com/acme/demo.git#main"
+	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	old := assertContinuationSeed(t, j, "codex")
+	if old.Source.PackageSubpath != "nested/demo" || old.Source.ResolvedRevision != revision {
+		t.Fatal("imperative seed did not discover the nested package")
+	}
+	binding := savedJourneyBinding(t, j.state(t), "codex")
+	tree := savedJourneyTree(t, binding.TargetLocator)
+	if err := os.WriteFile(filepath.Join(nested, "next.txt"), []byte("new revision"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	savedJourneyGit(t, repo, "add", ".")
+	savedJourneyGit(t, repo, "commit", "-m", "test: advance nested package")
+	j.run(t, "add", source, "--target", "claude", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"claude", "codex"})
+	_, lock := j.intent(t)
+	if lock.Packages[0].Source.Git == nil || lock.Packages[0].Source.Git.Path != "nested/demo" ||
+		lock.Packages[0].Source.Git.Commit != revision || !reflect.DeepEqual(binding, savedJourneyBinding(t, j.state(t), "codex")) ||
+		!reflect.DeepEqual(tree, savedJourneyTree(t, binding.TargetLocator)) {
+		t.Fatal("continuation changed the auto-discovered pin or native binding")
+	}
+}

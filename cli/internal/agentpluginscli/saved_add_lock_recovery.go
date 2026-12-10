@@ -27,12 +27,24 @@ func seedMissingContinuationPins(ctx context.Context, app App, requirements envi
 		aliases = append(aliases, alias)
 	}
 	sort.Strings(aliases)
+	var candidates *savedContinuationCandidates
 	for _, alias := range aliases {
 		req := requirements.Dependencies[alias]
 		if pinned[mustSourceKey(req)] || !movingDirectPlugin(req) {
 			continue
 		}
-		pin, err := recoverMissingContinuationPin(ctx, app, requirements, req)
+		if candidates == nil {
+			view, err := loadSavedContinuationCandidates(ctx, app)
+			if err != nil {
+				return previous, err
+			}
+			candidates = &view
+		}
+		old, err := candidates.lookup(mustSourceKey(req))
+		if err != nil {
+			return previous, err
+		}
+		pin, err := recoverMissingContinuationPin(ctx, app, requirements, req, old)
 		if err != nil {
 			return previous, err
 		}
@@ -48,10 +60,9 @@ func movingDirectPlugin(req environment.Requirement) bool {
 		environment.MovingRequirement(req)
 }
 
-func recoverMissingContinuationPin(ctx context.Context, app App, requirements environment.Requirements, req environment.Requirement) (environment.LockedPackage, error) {
-	old, err := savedContinuationCandidate(ctx, app, mustSourceKey(req))
-	if err != nil || old == nil || old.OriginMode != domain.OriginModeDirect {
-		return environment.LockedPackage{}, err
+func recoverMissingContinuationPin(ctx context.Context, app App, requirements environment.Requirements, req environment.Requirement, old *domain.Installation) (environment.LockedPackage, error) {
+	if old == nil || old.OriginMode != domain.OriginModeDirect {
+		return environment.LockedPackage{}, nil
 	}
 	for _, binding := range old.Clients {
 		if !slices.Contains(requirements.Targets[binding.ClientID], req.Alias) {
@@ -63,6 +74,9 @@ func recoverMissingContinuationPin(ctx context.Context, app App, requirements en
 		return environment.LockedPackage{}, fmt.Errorf("cannot reconcile the recorded source request: %w", err)
 	}
 	requested := directRequirement(spec)
+	if requested.Git != nil && requested.Git.Path == "" {
+		requested.Git.Path = old.Source.PackageSubpath
+	}
 	if !req.SameSource(requested) {
 		return environment.LockedPackage{}, nil
 	}

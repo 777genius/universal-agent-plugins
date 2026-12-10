@@ -16,44 +16,66 @@ import (
 
 // A candidate is a routing decision only. The SDK must independently prove
 // every binding and its immutable package before issuing a continuation handle.
-func savedContinuationCandidate(ctx context.Context, app App, key string) (*domain.Installation, error) {
-	if key == "" || app.Installer == nil || app.StateStore == nil {
-		return nil, nil
+type savedContinuationCandidates struct {
+	state    domain.StateFileV2
+	scope    domain.InstallScope
+	bySource map[string][]installer.InspectedInstallation
+}
+
+func loadSavedContinuationCandidates(ctx context.Context, app App) (savedContinuationCandidates, error) {
+	if app.Installer == nil || app.StateStore == nil {
+		return savedContinuationCandidates{}, nil
 	}
 	view, err := app.Installer.Inspect(ctx)
 	if err != nil {
-		return nil, err
+		return savedContinuationCandidates{}, err
 	}
 	if view.Recovery.Required {
-		return nil, installer.ErrRecoveryRequired
-	}
-	id := ""
-	for _, item := range view.Installations {
-		if item.SourceKey == key && len(item.Bindings) > 0 {
-			if id != "" {
-				return nil, installer.ErrAmbiguousInstallations
-			}
-			for _, binding := range item.Bindings {
-				if binding.ProjectionStatus != "" {
-					return nil, nil
-				}
-			}
-			id = item.InstallationID
-		}
-	}
-	if id == "" {
-		return nil, nil
+		return savedContinuationCandidates{}, installer.ErrRecoveryRequired
 	}
 	state, err := app.StateStore.Load()
 	if err != nil {
-		return nil, err
+		return savedContinuationCandidates{}, err
 	}
-	for _, item := range state.Installations {
-		if item.InstallationID == id && samePinLiveInstallation(state, item, app.scope()) {
+	out := savedContinuationCandidates{state: state, scope: app.scope(), bySource: map[string][]installer.InspectedInstallation{}}
+	for _, item := range view.Installations {
+		if len(item.Bindings) > 0 {
+			out.bySource[item.SourceKey] = append(out.bySource[item.SourceKey], item)
+		}
+	}
+	return out, nil
+}
+
+func (candidates savedContinuationCandidates) lookup(key string) (*domain.Installation, error) {
+	matches := candidates.bySource[key]
+	if len(matches) > 1 {
+		return nil, installer.ErrAmbiguousInstallations
+	}
+	if len(matches) == 0 {
+		return nil, nil
+	}
+	for _, binding := range matches[0].Bindings {
+		if binding.ProjectionStatus != "" {
+			return nil, nil
+		}
+	}
+	for _, item := range candidates.state.Installations {
+		if item.InstallationID == matches[0].InstallationID && samePinLiveInstallation(candidates.state, item, candidates.scope) {
 			return &item, nil
 		}
 	}
 	return nil, nil
+}
+
+func savedContinuationCandidate(ctx context.Context, app App, key string) (*domain.Installation, error) {
+	if key == "" {
+		return nil, nil
+	}
+	candidates, err := loadSavedContinuationCandidates(ctx, app)
+	if err != nil {
+		return nil, err
+	}
+	return candidates.lookup(key)
 }
 
 func addContinuationTargets(requirements environment.Requirements, alias string, targets []domain.ClientID, candidate *domain.Installation) {

@@ -6,6 +6,7 @@ import (
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/sourcespec"
 )
 
@@ -20,7 +21,15 @@ func retainedLiveDirectSource(ctx context.Context, app App, spec sourcespec.Spec
 	if err != nil {
 		return spec, nil, err
 	}
-	candidate, err := savedContinuationCandidate(ctx, app, key)
+	candidates, err := loadSavedContinuationCandidates(ctx, app)
+	if err != nil {
+		return spec, nil, err
+	}
+	key, err = retainedDirectCandidateKey(spec, key, candidates)
+	if err != nil {
+		return spec, nil, err
+	}
+	candidate, err := candidates.lookup(key)
 	if err != nil || candidate == nil || candidate.OriginMode != domain.OriginModeDirect {
 		return spec, nil, err
 	}
@@ -34,6 +43,35 @@ func retainedLiveDirectSource(ctx context.Context, app App, spec sourcespec.Spec
 		return spec, nil, err
 	}
 	return pinned, candidate, nil
+}
+
+// Only an omitted Git path from the exact original request may recover a
+// previously auto-discovered subpackage. Never infer a different explicit
+// path, resolve a moving ref first, or choose between multiple live sources.
+func retainedDirectCandidateKey(spec sourcespec.Spec, key string, candidates savedContinuationCandidates) (string, error) {
+	if spec.Git == nil || spec.Git.Path != "" || spec.Git.Browser != nil {
+		return key, nil
+	}
+	match := key
+	for _, old := range candidates.state.Installations {
+		if old.OriginMode != domain.OriginModeDirect || old.Source.PackageSubpath == "" ||
+			old.Source.RequestedSource != spec.Requested || len(old.Clients) == 0 {
+			continue
+		}
+		pinned, err := pinExistingDirectSource(spec, old.Source)
+		if err != nil {
+			return key, err
+		}
+		nested := mustSourceKey(directRequirement(pinned))
+		if len(candidates.bySource[nested]) == 0 {
+			return key, installer.ErrPlanChanged
+		}
+		if match != key && match != nested || len(candidates.bySource[key]) != 0 {
+			return key, installer.ErrAmbiguousInstallations
+		}
+		match = nested
+	}
+	return match, nil
 }
 
 // Preserve the canonical endpoint and package path already selected by the
@@ -55,6 +93,9 @@ func pinExistingDirectSource(spec sourcespec.Spec, recorded domain.SourceBinding
 		return spec, errors.New("existing installation has no direct source")
 	}
 	source := *spec.Git
+	if source.Path == "" && recorded.RequestedSource == spec.Requested && source.Browser == nil {
+		source.Path = recorded.PackageSubpath
+	}
 	if source.Repository != recorded.Repository || source.Path != recorded.PackageSubpath ||
 		(source.Repository == "" && source.URL != recorded.SourceURL) {
 		return spec, errors.New("existing Git coordinates differ from the requested source")

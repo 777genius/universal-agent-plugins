@@ -22,6 +22,10 @@ func TestPinExistingDirectSourceRetainsExactCoordinates(t *testing.T) {
 			recorded: domain.SourceBinding{SourceKind: "archive", SourceURL: "https://packages.test/demo.zip", ArchiveSHA256: checksum}},
 		{name: "Git default", input: "https://git.test/demo.git",
 			recorded: domain.SourceBinding{SourceKind: "git", SourceURL: "https://git.test/demo.git", ResolvedRevision: sha}},
+		{name: "Git discovered path", input: "https://git.test/demo.git#main",
+		recorded: domain.SourceBinding{SourceKind: "git", SourceURL: "https://git.test/demo.git", RequestedSource: "https://git.test/demo.git#main", PackageSubpath: "nested/demo", ResolvedRevision: sha}},
+		{name: "Git explicit different path", input: "https://git.test/demo.git#main//other", wantError: true,
+		recorded: domain.SourceBinding{SourceKind: "git", SourceURL: "https://git.test/demo.git", RequestedSource: "https://git.test/demo.git#main", PackageSubpath: "nested/demo", ResolvedRevision: sha}},
 		{name: "Git different explicit commit", input: "https://git.test/demo.git#" + strings.Repeat("c", 40), wantError: true,
 			recorded: domain.SourceBinding{SourceKind: "git", SourceURL: "https://git.test/demo.git", ResolvedRevision: sha}},
 		{name: "different endpoint", input: "https://other.test/demo.zip", wantError: true,
@@ -45,7 +49,7 @@ func TestPinExistingDirectSourceRetainsExactCoordinates(t *testing.T) {
 			if got.Archive != nil && (got.Archive.SHA256 != checksum || got.Archive.URL != spec.Archive.URL || spec.Archive.SHA256 != "") {
 				t.Fatal("archive did not preserve exact immutable pin and input ownership")
 			}
-			if got.Git != nil && (got.Git.Commit != sha || got.Git.Ref != "" || got.Git.URL != spec.Git.URL || spec.Git.Commit != "") {
+			if got.Git != nil && (got.Git.Commit != sha || got.Git.Ref != "" || got.Git.URL != spec.Git.URL || got.Git.Path != tc.recorded.PackageSubpath || spec.Git.Commit != "") {
 				t.Fatal("Git did not preserve exact immutable pin and input ownership")
 			}
 		})
