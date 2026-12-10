@@ -11,9 +11,9 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/sourcespec"
 )
 
-// A manifest-first interruption may leave a moving declaration without its
-// new lock pin. Seed only an unowned direct installation whose original request
-// matches the declaration and whose entire live target set is already present.
+// A manifest-first interruption may leave a declaration without its lock pin.
+// Seed only a matching unowned installation whose entire live target set is
+// already present in the manifest.
 // This resolves immutable intent only: ordinary add still has to prove ownership.
 func seedMissingContinuationPins(ctx context.Context, app App, requirements environment.Requirements, previous environment.Lock) (environment.Lock, error) {
 	seed := previous
@@ -30,7 +30,7 @@ func seedMissingContinuationPins(ctx context.Context, app App, requirements envi
 	var candidates *savedContinuationCandidates
 	for _, alias := range aliases {
 		req := requirements.Dependencies[alias]
-		if pinned[mustSourceKey(req)] || !movingDirectPlugin(req) {
+		if pinned[mustSourceKey(req)] || !recoverableContinuationRequirement(req) {
 			continue
 		}
 		if candidates == nil {
@@ -55,13 +55,13 @@ func seedMissingContinuationPins(ctx context.Context, app App, requirements envi
 	return seed, nil
 }
 
-func movingDirectPlugin(req environment.Requirement) bool {
-	return (req.Git != nil && req.Git.Kind != environment.SkillKind || req.Archive != nil) &&
-		environment.MovingRequirement(req)
+func recoverableContinuationRequirement(req environment.Requirement) bool {
+	return req.Registry != nil && req.Registry.Selector.Kind == environment.SelectorRelease ||
+		(req.Git != nil && req.Git.Kind != environment.SkillKind || req.Archive != nil) && environment.MovingRequirement(req)
 }
 
 func recoverMissingContinuationPin(ctx context.Context, app App, requirements environment.Requirements, req environment.Requirement, old *domain.Installation) (environment.LockedPackage, error) {
-	if old == nil || old.OriginMode != domain.OriginModeDirect {
+	if old == nil {
 		return environment.LockedPackage{}, nil
 	}
 	for _, binding := range old.Clients {
@@ -69,6 +69,16 @@ func recoverMissingContinuationPin(ctx context.Context, app App, requirements en
 			return environment.LockedPackage{}, nil
 		}
 	}
+	if req.Registry != nil {
+		return recoverDirectoryContinuationPin(ctx, app, requirements, req, *old)
+	}
+	if old.OriginMode != domain.OriginModeDirect {
+		return environment.LockedPackage{}, nil
+	}
+	return recoverDirectContinuationPin(ctx, app, requirements, req, *old)
+}
+
+func recoverDirectContinuationPin(ctx context.Context, app App, requirements environment.Requirements, req environment.Requirement, old domain.Installation) (environment.LockedPackage, error) {
 	spec, err := sourcespec.Parse(old.Source.RequestedSource)
 	if err != nil {
 		return environment.LockedPackage{}, fmt.Errorf("cannot reconcile the recorded source request: %w", err)
@@ -96,8 +106,47 @@ func recoverMissingContinuationPin(ctx context.Context, app App, requirements en
 	if err := app.checkEnterpriseRequirement(ctx, req, targets); err != nil {
 		return environment.LockedPackage{}, err
 	}
-	pin := recordedContinuationPin(req, *old)
+	pin := recordedContinuationPin(req, old)
 	return hydrateRecordedDependencyInventory(ctx, app, pin)
+}
+
+// Reconstruct only the exact release selected by the interrupted saved add.
+// The recorded live installation is a selection hint, not fresh admission:
+// reacquire immutable bytes, inventory and signed policy through existing paths.
+func recoverDirectoryContinuationPin(ctx context.Context, app App, requirements environment.Requirements, req environment.Requirement, old domain.Installation) (environment.LockedPackage, error) {
+	origin := old.Directory
+	if old.OriginMode != domain.OriginModeDirectory || origin == nil ||
+		req.Registry.Distribution != origin.DistributionID ||
+		req.Registry.Selector.Value != fmt.Sprint(origin.DesiredReleaseSequence) {
+		return environment.LockedPackage{}, nil
+	}
+	targets := clientIDStrings(dependencyRequirementTargets(requirements, req.Alias))
+	sort.Strings(targets)
+	if err := app.checkEnterpriseRequirement(ctx, req, targets); err != nil {
+		return environment.LockedPackage{}, err
+	}
+	pin := environment.LockedPackage{Alias: req.Alias, SourceKey: mustSourceKey(req), Targets: targets,
+		DigestAlgorithm: domain.TreeDigestAlgorithm, TreeDigest: old.Source.TreeDigest, ManifestDigest: old.Package.ManifestDigest,
+		Source: environment.LockedSource{Registry: &environment.LockedRegistrySource{
+			FeedID: origin.FeedID, Distribution: req.Registry.Distribution,
+			ProductID: origin.ProductID, DistributionID: origin.DistributionID, ReleaseSequence: origin.DesiredReleaseSequence,
+			Requested: req.Registry.Selector, Repository: old.Source.Repository, Path: old.Source.PackageSubpath, Commit: old.Source.ResolvedRevision,
+		}}}
+	pin, err := hydrateRecordedDependencyInventory(ctx, app, pin)
+	if err != nil {
+		return environment.LockedPackage{}, err
+	}
+	recorded := recordedDirectoryRelease(old, origin.DesiredReleaseSequence, old.Source.ResolvedRevision)
+	loaded, err := materializeLockedPackage(ctx, app, pin, false, recorded, domain.DirectoryNewTarget)
+	if err != nil {
+		return environment.LockedPackage{}, err
+	}
+	if loaded.cleanup != nil {
+		if err := loaded.cleanup(); err != nil {
+			return environment.LockedPackage{}, err
+		}
+	}
+	return pin, nil
 }
 
 func recordedContinuationPin(req environment.Requirement, old domain.Installation) environment.LockedPackage {

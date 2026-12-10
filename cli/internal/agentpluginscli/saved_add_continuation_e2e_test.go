@@ -366,3 +366,67 @@ func TestSavedAddContinuesAutoDiscoveredGitInstallation(t *testing.T) {
 		t.Fatal("continuation changed the auto-discovered pin or native binding")
 	}
 }
+
+// A signed Directory release can become superseded before the manifest-first
+// interruption is reconciled. Recover the exact installed release rather than
+// treating its declaration as a fresh install request.
+func TestSavedAddReconcilesMissingDirectoryContinuationLock(t *testing.T) {
+	for _, name := range []string{"active", "superseded"} {
+		t.Run(name, func(t *testing.T) {
+			targets := []domain.ClientID{domain.ClientCodex, domain.ClientClaude}
+			fixture := newRolloutDirectoryFixture(t, targets, targets)
+			repo, _ := savedJourneyRepository(t)
+			j := newSavedContinuationJourney(t, repo)
+			j.cli.app.DirectoryClient = fixture.directory
+			j.cli.app.SourceAcquirer = savedRegistrySource{savedJourneySource: j.source, directory: fixture.acquirer}
+			j.run(t, "add", "rollout-demo", "--no-save", "--target", "codex", "--format", "json")
+			old := assertContinuationSeed(t, j, "codex")
+			before := j.state(t)
+			binding := savedJourneyBinding(t, before, "codex")
+			tree := savedJourneyTree(t, binding.TargetLocator)
+			manifest, lockPath := j.cli.app.dependencyPaths()
+			publish := publishEnvironmentFile
+			defer func() { publishEnvironmentFile = publish }()
+			publishEnvironmentFile = func(path string, body []byte) error {
+				if path == lockPath {
+					return errors.New("injected Directory lock publication failure")
+				}
+				return publish(path, body)
+			}
+			calls := j.runner.calls
+			_, _, err := j.cli.execute(false, "add", "rollout-demo", "--target", "codex,claude", "--format", "json")
+			if err == nil || !strings.Contains(err.Error(), "injected Directory lock publication failure") {
+				t.Fatalf("expected manifest-first interruption: %v", err)
+			}
+			if _, err := os.Stat(manifest); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := os.Stat(lockPath); !os.IsNotExist(err) {
+				t.Fatalf("unexpected lock publication: %v", err)
+			}
+			publishEnvironmentFile = publish
+			if name == "superseded" {
+				fixture.publishV2()
+				fixture.directory.bundle.Snapshot.Distributions[0].ReleasePolicies[0].Status = domain.ReleaseSuperseded
+				fixture.directory.bundle.Snapshot.Sequence++
+			}
+			fixture.acquirer.revisionCalls = map[string]int{}
+			j.run(t, "deps", "lock", "--format", "json")
+			_, lock := j.intent(t)
+			if len(lock.Packages) != 1 || lock.Packages[0].Source.Registry == nil ||
+				lock.Packages[0].Source.Registry.ReleaseSequence != 1 || lock.Packages[0].Revision() != old.Source.ResolvedRevision ||
+				lock.Packages[0].TreeDigest != old.Source.TreeDigest || fixture.acquirer.revisionCalls[fixture.v2.revision] != 0 {
+				t.Fatal("reconciliation replaced the recorded Directory pin")
+			}
+			if !reflect.DeepEqual(before, j.state(t)) || j.runner.calls != calls {
+				t.Fatal("lock recovery changed native installation or receipts")
+			}
+			j.run(t, "add", "rollout-demo", "--target", "codex,claude", "--format", "json")
+			assertContinuationAgreement(t, j, old, []string{"claude", "codex"})
+			if !reflect.DeepEqual(binding, savedJourneyBinding(t, j.state(t), "codex")) ||
+				!reflect.DeepEqual(tree, savedJourneyTree(t, binding.TargetLocator)) {
+				t.Fatal("retry changed the retained Codex binding")
+			}
+		})
+	}
+}
