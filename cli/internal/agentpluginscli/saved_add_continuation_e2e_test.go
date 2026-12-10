@@ -249,6 +249,7 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	}
 	_, restoredLock := restored.intent(t)
 	if len(restoredLock.Packages) != 1 || restoredLock.Packages[0].Source.Registry == nil ||
+		!reflect.DeepEqual(restoredLock.Packages[0].Targets, pin.Targets) ||
 		restoredLock.Packages[0].Source.Registry.ReleaseSequence != 1 ||
 		restoredLock.Packages[0].Source.Registry.Commit != fixture.v1.revision ||
 		restoredLock.Packages[0].TreeDigest != pin.TreeDigest ||
