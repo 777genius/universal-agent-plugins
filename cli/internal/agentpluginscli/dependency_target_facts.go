@@ -72,7 +72,7 @@ func (adapter *dependencyInstaller) populateDependencyTargets(view installer.Ins
 // installer.TargetFacts. A failed detection row is not ambient authority; a
 // retained binding can instead be proven from its sealed recorded profile.
 func dependencySiblingRootsUsable(app App, sibling domain.DetectedClient) bool {
-	if sibling.DetectionError != nil {
+	if sibling.Status != domain.DetectionDetected || sibling.DetectionError != nil {
 		return false
 	}
 	if dependencyRootUsable(sibling.ConfigRoot) {
