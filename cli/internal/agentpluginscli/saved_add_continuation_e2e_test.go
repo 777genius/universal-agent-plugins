@@ -82,6 +82,11 @@ func TestSavedAddContinuesCodexBindingWhenDetectionRootsAreUnusable(t *testing.T
 	before := j.state(t)
 	codex := savedJourneyBinding(t, before, "codex")
 	managed := savedJourneyTree(t, codex.TargetLocator)
+	registrationPath := filepath.Join(codex.NativeProfileRoot, "config.toml")
+	registration, err := os.ReadFile(registrationPath)
+	if err != nil || len(registration) == 0 {
+		t.Fatalf("fixture did not persist the retained Codex registration: %v", err)
+	}
 
 	detected, err := j.cli.app.Detector.Detect(t.Context())
 	if err != nil {
@@ -107,6 +112,10 @@ func TestSavedAddContinuesCodexBindingWhenDetectionRootsAreUnusable(t *testing.T
 	if !reflect.DeepEqual(codex, savedJourneyBinding(t, j.state(t), "codex")) ||
 		!reflect.DeepEqual(managed, savedJourneyTree(t, codex.TargetLocator)) {
 		t.Fatal("Claude-only saved add changed the retained Codex binding or package")
+	}
+	registrationAfter, err := os.ReadFile(registrationPath)
+	if err != nil || string(registrationAfter) != string(registration) {
+		t.Fatalf("Claude-only saved add changed the retained Codex registration: %v", err)
 	}
 }
 
@@ -580,7 +589,7 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 	}
 }
 
- 
+
 // The published-input guard must run again after the read-only native proof.
 // A manifest edit during that proof must not authorize stale ownership receipts.
 func TestContinuationRechecksPublishedIntentAfterProjectionProof(t *testing.T) {
