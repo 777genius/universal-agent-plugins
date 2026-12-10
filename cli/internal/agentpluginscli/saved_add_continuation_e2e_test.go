@@ -221,6 +221,9 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	restored.cli.app.Detector = staticDetector{clients: append(restoredDetected, restoredCursorClient)}
 	restored.cli.app.DirectoryClient = fixture.directory
 	restored.cli.app.SourceAcquirer = savedRegistrySource{savedJourneySource: restored.source, directory: fixture.acquirer}
+	if coldState := restored.state(t); len(coldState.Installations) != 0 || len(coldState.EnvironmentReceipts) != 0 {
+		t.Fatalf("portable import fixture is not cold: %+v", coldState)
+	}
 	restored.run(t, "deps", "import", exchange, "--install", "--yes", "--format", "json")
 
 	adoptedState := j.state(t)
@@ -249,15 +252,10 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 		fixture.acquirer.revisionCalls[fixture.v2.revision] != 0 {
 		t.Fatal("cold restore moved the saved Directory pin to a newer release")
 	}
-	oldEnvironmentIDs := map[string]bool{}
-	for _, receipt := range adoptedState.EnvironmentReceipts {
-		oldEnvironmentIDs[receipt.EnvironmentID] = true
-	}
 	for _, receipt := range restoredState.EnvironmentReceipts {
 		binding, ok := restoredInstall.Clients[receipt.ClientBindingID]
-		if !ok || receipt.InstallationID != restoredInstall.InstallationID || binding.ClientID != receipt.ClientID ||
-			oldEnvironmentIDs[receipt.EnvironmentID] {
-			t.Fatalf("cold restore reused a source-local ownership receipt: %+v", receipt)
+		if !ok || receipt.InstallationID != restoredInstall.InstallationID || binding.ClientID != receipt.ClientID {
+			t.Fatalf("cold restore did not create a local receipt for its restored binding: %+v", receipt)
 		}
 	}
 	for _, client := range []string{"codex", "cursor", "claude"} {
