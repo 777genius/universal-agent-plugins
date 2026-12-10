@@ -26,6 +26,7 @@ func TestPackageManagerInstallE2E(t *testing.T) {
 		"unmanaged-source-refusal":                  pmInstallUnmanagedSourceRefusal,
 		"existing-source-continuation":              pmInstallExistingSourceContinuation,
 		"existing-source-metadata-only":             pmInstallExistingSourceMetadataOnly,
+		"missing-codex-project-skill":                pmInstallContinuationRejectsMissingCodexProjectSkill,
 		"foreign-environment-refusal":               pmInstallForeignEnvironmentRefusal,
 		"dependency-ownership-refusal":              pmInstallDependencyOwnershipRefusal,
 		"update-all-security-batch-preflight":       pmInstallUpdateAllSecurityBatchPreflight,
