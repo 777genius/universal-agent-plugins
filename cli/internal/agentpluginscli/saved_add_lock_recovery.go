@@ -60,7 +60,7 @@ func recoverMissingContinuationPin(ctx context.Context, app App, requirements en
 	}
 	spec, err := sourcespec.Parse(old.Source.RequestedSource)
 	if err != nil {
-		return environment.LockedPackage{}, nil
+		return environment.LockedPackage{}, fmt.Errorf("cannot reconcile the recorded source request: %w", err)
 	}
 	requested := directRequirement(spec)
 	if !req.SameSource(requested) || req.RequestedSelector() != requested.RequestedSelector() {

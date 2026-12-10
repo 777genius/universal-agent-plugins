@@ -65,7 +65,7 @@ func (observer continuationIdentityObserver) ObservePreparedIdentity(ctx context
 	if !ok || inspector.UsesNativeRegistryExecutable() {
 		return domain.NativeIdentityObservation{State: domain.NativeIdentityIndeterminate}, fmt.Errorf("existing native configuration cannot be verified without launching the client")
 	}
-	observed, err = observer.NativeIdentityObserver.ObserveNativeIdentity(ctx, client, plan, binding)
+	observed, err = observer.ObserveNativeIdentity(ctx, client, plan, binding)
 	if err == nil && len(domain.ClientNativeObjects(binding.NativeObjects)) != 0 && !observed.NativeDiscoveryReconciled {
 		return domain.NativeIdentityObservation{State: domain.NativeIdentityIndeterminate}, fmt.Errorf("existing native configuration does not match its ownership receipts")
 	}

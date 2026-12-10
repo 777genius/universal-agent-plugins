@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/transaction"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/usecase"
@@ -43,9 +44,7 @@ func (p *PreparedContinuation) matchesPin(installation domain.Installation) bool
 		source.Repository != acquired.Repository || source.PackageSubpath != acquired.PackageSubpath ||
 		source.SourceKind != acquired.SourceKind || source.SourceURL != acquired.SourceURL ||
 		source.ArchiveSHA256 != acquired.ArchiveSHA256 || source.ResolvedRevision != acquired.ResolvedRevision ||
-		source.TreeDigest != p.snapshot.TreeDigest || installation.Package.ManifestDigest != p.envelope.ManifestDigest ||
-		installation.DeclaredName != p.envelope.Manifest.Name || installation.Package.Version != p.envelope.Manifest.Version ||
-		installation.Package.LoaderKind != p.envelope.LoaderKind || installation.Package.FormatID != p.envelope.FormatID {
+		source.TreeDigest != p.snapshot.TreeDigest || !p.matchesPackage(installation) {
 		return false
 	}
 	old, next := installation.Directory, p.snapshot.Directory
@@ -55,6 +54,12 @@ func (p *PreparedContinuation) matchesPin(installation domain.Installation) bool
 	return old.ProductID == next.ProductID && old.DistributionID == next.DistributionID &&
 		old.FeedID == next.FeedID && old.DesiredReleaseSequence == next.DesiredReleaseSequence &&
 		installation.OriginMode == domain.OriginModeDirectory
+}
+
+func (p *PreparedContinuation) matchesPackage(installation domain.Installation) bool {
+	return installation.Package.ManifestDigest == p.envelope.ManifestDigest &&
+		installation.DeclaredName == p.envelope.Manifest.Name && installation.Package.Version == p.envelope.Manifest.Version &&
+		installation.Package.LoaderKind == p.envelope.LoaderKind && installation.Package.FormatID == p.envelope.FormatID
 }
 
 func (p *PreparedContinuation) verifyBindings(ctx context.Context, installation domain.Installation) error {
@@ -84,7 +89,7 @@ func (p *PreparedContinuation) matchesBinding(installation domain.Installation, 
 	if key != binding.ClientBindingID || binding.Scope != string(p.engine.scope()) ||
 		key != domain.ComputeClientBindingID(installation.InstallationID, binding.ClientID, binding.Scope, binding.TargetLocator) ||
 		binding.Materialization != domain.MaterializationMaterialized || binding.PendingNativeIntent != nil ||
-		binding.NativeActivationAttempt != "" || binding.NativeProfileRoot == "" || revision == nil ||
+		binding.NativeActivationAttempt != "" || revision == nil ||
 		revision.Skill != nil || revision.WebSkill != nil || revision.TreeDigest != installation.Source.TreeDigest ||
 		revision.ResolvedRevision != installation.Source.ResolvedRevision || revision.ManifestDigest != installation.Package.ManifestDigest {
 		return false
@@ -126,8 +131,12 @@ func (p *PreparedContinuation) verifyBindingProjection(ctx context.Context, inst
 	// This is the already-recorded physical profile, not executable detection.
 	// The ordinary planner and InspectOwnedProjection must reproduce its exact
 	// target and selected delivery before any receipt can be constructed.
+	root, err := p.recordedProfileRoot(binding)
+	if err != nil {
+		return err
+	}
 	client := domain.DetectedClient{ClientID: domain.ClientID(binding.ClientID), Status: domain.DetectionDetected,
-		ConfigRoot: binding.NativeProfileRoot, ProfileAuthority: domain.CloneProfileAuthority(binding.ProfileAuthority),
+		ConfigRoot: root, ProfileAuthority: domain.CloneProfileAuthority(binding.ProfileAuthority),
 		ProfileNamespace: binding.ProfileNamespace}
 	detected := map[domain.ClientID]domain.DetectedClient{client.ClientID: client}
 	helper, err := p.engine.helper()
@@ -146,4 +155,17 @@ func (p *PreparedContinuation) verifyBindingProjection(ctx context.Context, inst
 		return fmt.Errorf("%w: existing %s projection cannot be proved", ErrPlanChanged, binding.ClientID)
 	}
 	return nil
+}
+
+// Only an adapter that can prove its legacy prepared package layout may
+// reconstruct a missing profile. Native registrations never use this fallback.
+func (p *PreparedContinuation) recordedProfileRoot(binding domain.ClientBinding) (string, error) {
+	if binding.NativeProfileRoot != "" {
+		return binding.NativeProfileRoot, nil
+	}
+	resolver, ok := clients.As[clients.RecordedProfileResolver](p.engine.cfg.Registry, domain.ClientID(binding.ClientID))
+	if !ok {
+		return "", fmt.Errorf("%w: existing binding has no proven native profile", ErrPlanChanged)
+	}
+	return resolver.RecordedProfileRoot(binding)
 }

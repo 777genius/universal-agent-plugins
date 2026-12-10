@@ -16,11 +16,21 @@ func retainSavedLiveDirectoryRelease(snapshot domain.DirectorySnapshot, state do
 	if request.Recorded != nil {
 		return request, nil
 	}
-	product, err := directorySelectorProductID(snapshot, selector)
-	if err != nil {
-		// The authoritative resolver owns not-found and ambiguous selectors.
-		return request, nil
+	if product, err := directorySelectorProductID(snapshot, selector); err == nil {
+		return retainSavedLiveDirectoryProduct(state, selector, product, scope, feed, request)
 	}
+	// The authoritative resolver owns not-found and ambiguous selectors.
+	return request, nil
+}
+
+func (app App) retainDirectorySource(snapshot domain.DirectorySnapshot, state domain.StateFileV2, selector string, request packageResolutionRequest) (packageResolutionRequest, error) {
+	if request.RetainSavedLive {
+		return retainSavedLiveDirectoryRelease(snapshot, state, selector, app.scope(), directoryFeedForClient(app.DirectoryClient), request)
+	}
+	return retainDirectoryRelease(snapshot, state, selector, request)
+}
+
+func retainSavedLiveDirectoryProduct(state domain.StateFileV2, selector, product string, scope domain.InstallScope, feed string, request packageResolutionRequest) (packageResolutionRequest, error) {
 	var candidate *domain.Installation
 	for i := range state.Installations {
 		installation := &state.Installations[i]

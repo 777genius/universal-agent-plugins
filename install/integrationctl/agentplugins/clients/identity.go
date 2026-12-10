@@ -42,6 +42,13 @@ type RecordedRegistryInspector interface {
 	InspectRecordedRegistry(context.Context, domain.DetectedClient, domain.DeliveryPlan, domain.ClientBinding) (RegistryFinding, error)
 }
 
+// RecordedProfileResolver reconstructs an existing prepared package's exact
+// profile from its recorded artifact locator, without ambient detection.
+// Implementations must reject native registrations or unproven layouts.
+type RecordedProfileResolver interface {
+	RecordedProfileRoot(domain.ClientBinding) (string, error)
+}
+
 // PreparedRegistryInspector overrides how the prepared package directory is
 // inspected. Without it the generic default shared.InspectUnqualifiedPluginRoot
 // applies.

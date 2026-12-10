@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"reflect"
 	"sort"
 	"sync"
@@ -17,7 +18,7 @@ import (
 )
 
 // ContinuationRequest identifies a single existing UAP installation at an
-// exact acquired pin. Targets is the complete accepted portable assignment,
+// exact acquired pin. Targets                                        is the complete accepted portable assignment,
 // including all existing bindings. No arbitrary state or native paths enter
 // this boundary.
 type ContinuationRequest struct {
@@ -28,6 +29,11 @@ type ContinuationRequest struct {
 	Assessment                                     *Assessment
 	GitPinned, ArchivePinned                       *bool
 }
+
+// ContinuationDisposition is the installer boundary's existing durable state decision.
+type ContinuationDisposition = domain.StateDecisionDisposition
+
+const ContinuationDesired = domain.StateDecisionDesired
 
 // PreparedContinuation owns an inert metadata decision and a sealed package.
 // It never exposes the projected engine or a raw state store to its caller.
@@ -49,15 +55,15 @@ func (e *Engine) PrepareContinuation(ctx context.Context, req ContinuationReques
 	if ctx == nil || req.EnvironmentID == "" || req.Alias == "" || req.SourceKey == "" || req.InstallationID == "" || len(req.Targets) == 0 {
 		return nil, ErrInvalidRequest
 	}
-	if req.Assessment == nil && e.cfg.Assess == nil {
+	if req.Assessment                                     == nil && e.cfg.Assess == nil {
 		return nil, fmt.Errorf("%w: a remote continuation requires a digest-bound assessment", ErrAssessmentRejected)
 	}
 	request := clonePrepareRequest(Request{PackageRoot: req.PackageRoot, AcquiredSnapshot: &req.Acquired, Assessment: req.Assessment,
 		GitPinned: req.GitPinned, ArchivePinned: req.ArchivePinned,
 		EnvironmentAuthority: &domain.EnvironmentAuthority{SourceKey: req.SourceKey}})
-	req.Acquired, req.Assessment = *request.AcquiredSnapshot, request.Assessment
+	req.Acquired, req.Assessment                                     = *request.AcquiredSnapshot, request.Assessment
 	req.GitPinned, req.ArchivePinned = request.GitPinned, request.ArchivePinned
-	req.Targets = append([]string(nil), req.Targets...)
+	req.Targets                                        = append([]string(nil), req.Targets...)
 	sort.Strings(req.Targets)
 	if err := e.validatePackageRoots(request); err != nil {
 		return nil, err
@@ -66,10 +72,15 @@ func (e *Engine) PrepareContinuation(ctx context.Context, req ContinuationReques
 	if err != nil {
 		return nil, err
 	}
-	if err := os.MkdirAll(e.cfg.TempRoot, 0700); err != nil {
+	// Do not create a persistent installer directory just to refuse a proof.
+	// The snapshot builder owns a private, disposable directory in either root.
+	tempRoot := e.cfg.TempRoot
+	if _, err := os.Stat(tempRoot); os.IsNotExist(err) {
+		tempRoot = os.TempDir()
+	} else if err != nil {
 		return nil, err
 	}
-	snapshot, err := snapshotRequestPackage(ctx, e.cfg.TempRoot, request)
+	snapshot, err := snapshotRequestPackage(ctx, tempRoot, request)
 	if err != nil {
 		return nil, err
 	}
@@ -129,6 +140,7 @@ func (p *PreparedContinuation) prepareState(ctx context.Context) error {
 		return err
 	}
 	projected := *p.engine
+	projected.cfg.TempRoot = filepath.Dir(p.snapshot.Root)
 	projected.store = projectedPinStore{state: p.desired}
 	projected.persistObservations = false
 	p.projected = &projected
@@ -170,7 +182,7 @@ func (p *PreparedContinuation) checkPolicy(ctx context.Context) (string, error) 
 		return "", nil
 	}
 	targets := make([]domain.ClientID, 0, len(p.request.Targets))
-	for _, target := range p.request.Targets {
+	for _, target := range p.request.Targets                                        {
 		targets = append(targets, domain.ClientID(target))
 	}
 	return p.engine.cfg.InstallationPolicy.Check(ctx, domain.InstallPolicyRequest{

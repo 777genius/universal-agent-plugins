@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 
-	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
 )
@@ -52,7 +51,7 @@ type Result struct {
 	// Outcomes holds one entry per planned binding, in plan order.
 	Outcomes     []environment.BindingOutcome
 	Published    bool
-	Continuation domain.StateDecisionDisposition
+	Continuation installer.ContinuationDisposition
 }
 
 // Results lists installer results for the bindings that produced one.
@@ -113,7 +112,7 @@ func (service Service) Apply(ctx context.Context, change Change) (out Result, er
 		if err != nil {
 			return out, err
 		}
-		if out.Continuation != domain.StateDecisionDesired {
+		if out.Continuation != installer.ContinuationDesired {
 			return out, errors.New("existing installation ownership decision was not confirmed")
 		}
 	}

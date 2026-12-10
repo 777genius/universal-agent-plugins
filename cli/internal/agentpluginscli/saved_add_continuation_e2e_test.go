@@ -107,7 +107,8 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	withCursor := append(append([]domain.DetectedClient(nil), detected...), fixtureClient(t, domain.ClientCursor))
+	cursorClient := fixtureClient(t, domain.ClientCursor)
+	withCursor := append(append([]domain.DetectedClient(nil), detected...), cursorClient)
 	j.cli.app.Detector = staticDetector{clients: withCursor}
 	j.cli.app.DirectoryClient = fixture.directory
 	j.cli.app.SourceAcquirer = savedRegistrySource{savedJourneySource: j.source, directory: fixture.acquirer}
@@ -115,11 +116,12 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	old := assertContinuationSeed(t, j, "codex", "cursor")
 	before := j.state(t)
 	cursor := savedJourneyBinding(t, before, "cursor")
-	if cursor.NativeProfileRoot == "" || cursor.TargetLocator == "" {
+	if cursor.TargetLocator != filepath.Join(cursorClient.ConfigRoot, "plugins", "local", cursor.PhysicalArtifact) ||
+		(cursor.NativeProfileRoot != "" && cursor.NativeProfileRoot != cursorClient.ConfigRoot) {
 		t.Fatal("fixture lacks recorded Cursor paths")
 	}
 	cursorTree := savedJourneyTree(t, cursor.TargetLocator)
-	nativeTree := savedJourneyTree(t, cursor.NativeProfileRoot)
+	nativeTree := savedJourneyTree(t, cursorClient.ConfigRoot)
 	if len(cursorTree) == 0 || len(nativeTree) == 0 {
 		t.Fatal("fixture lacks Cursor materialization")
 	}
@@ -135,7 +137,7 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	fixture.acquirer.revisionCalls = map[string]int{}
 	j.run(t, "add", "rollout-demo", "--target", "codex,claude", "--format", "json")
 	assertContinuationAgreement(t, j, old, []string{"claude", "codex", "cursor"})
-	assertContinuationCursor(t, j, cursor, cursorTree, nativeTree)
+	assertContinuationCursor(t, j, cursor, cursorClient.ConfigRoot, cursorTree, nativeTree)
 	_, lock := j.intent(t)
 	pin := lock.Packages[0]
 	if pin.Source.Registry == nil || pin.Source.Registry.ReleaseSequence != 1 ||
@@ -145,7 +147,7 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	j.cli.app.Detector = staticDetector{clients: withCursor}
 	j.run(t, "deps", "sync", "--locked", "--yes", "--format", "json")
 	assertContinuationAgreement(t, j, old, []string{"claude", "codex", "cursor"})
-	assertContinuationCursor(t, j, cursor, cursorTree, nativeTree)
+	assertContinuationCursor(t, j, cursor, cursorClient.ConfigRoot, cursorTree, nativeTree)
 
 	manifest, _ := j.cli.app.dependencyPaths()
 	files := savedJourneyTree(t, filepath.Dir(manifest))
@@ -203,11 +205,11 @@ func assertContinuationAgreement(t *testing.T, j savedJourney, old domain.Instal
 	}
 }
 
-func assertContinuationCursor(t *testing.T, j savedJourney, old domain.ClientBinding, managed, native map[string]savedJourneyFile) {
+func assertContinuationCursor(t *testing.T, j savedJourney, old domain.ClientBinding, root string, managed, native map[string]savedJourneyFile) {
 	t.Helper()
 	current := savedJourneyBinding(t, j.state(t), "cursor")
 	if !reflect.DeepEqual(old, current) || !reflect.DeepEqual(managed, savedJourneyTree(t, old.TargetLocator)) ||
-		!reflect.DeepEqual(native, savedJourneyTree(t, old.NativeProfileRoot)) {
+		!reflect.DeepEqual(native, savedJourneyTree(t, root)) {
 		t.Fatal("unselected Cursor was rewritten, removed or changed")
 	}
 }

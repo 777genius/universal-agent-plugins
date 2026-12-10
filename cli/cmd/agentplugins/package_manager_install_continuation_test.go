@@ -78,7 +78,7 @@ func pmAssertContinuedUserCursor(t *testing.T, f pmInstallJourney, foreign map[s
 	t.Helper()
 	_, binding := f.binding(t, "", "cursor")
 	root := f.native("", "cursor")
-	if binding.Scope != string(domain.ScopeUser) || binding.NativeProfileRoot != root ||
+	if binding.Scope != string(domain.ScopeUser) || (binding.NativeProfileRoot != "" && binding.NativeProfileRoot != root) ||
 		binding.TargetLocator != filepath.Join(root, "plugins", "local", binding.PhysicalArtifact) ||
 		binding.Activation != domain.ActivationManual || binding.Verification != domain.VerificationPackageValid {
 		t.Fatalf("Cursor User preparation did not preserve its native contract: %+v", binding)

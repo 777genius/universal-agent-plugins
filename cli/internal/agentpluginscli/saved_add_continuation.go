@@ -120,7 +120,7 @@ func prepareContinuationPin(cmd *cobra.Command, app App, opts *options, pin envi
 		PackageRoot: loaded.envelope.SnapshotRoot, Acquired: domain.AcquiredSnapshot{
 			Source: loaded.envelope.Source, TreeDigest: pin.TreeDigest, DigestAlgorithm: pin.DigestAlgorithm,
 			ExecutableFiles: canonicalDependencyExecutables(pin.ExecutableFiles),
-			OriginMode: loaded.origin, Directory: loaded.directory, Compatibility: loaded.hints,
+			OriginMode:      loaded.origin, Directory: loaded.directory, Compatibility: loaded.hints,
 		},
 		Assessment: &installer.Assessment{TreeDigest: pin.TreeDigest, Outcome: installer.AssessmentAllow, Reason: "authorized by CLI security policy for exact pinned bytes"},
 		GitPinned: policy.GitPinned, ArchivePinned: policy.ArchivePinned,
@@ -164,7 +164,7 @@ func (app App) verifyDependencyProjection(ctx context.Context, prepared *install
 }
 
 func continuationReview(candidate *domain.Installation) []string {
-	var retained []string
+	retained := make([]string, 0, len(candidate.Clients))
 	for _, binding := range candidate.Clients {
 		retained = append(retained, binding.ClientID)
 	}

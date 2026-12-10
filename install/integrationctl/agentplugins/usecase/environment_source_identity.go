@@ -50,10 +50,7 @@ func sameEnvironmentSource(installation domain.Installation, input AddInput) boo
 		return false
 	}
 	if installation.OriginMode == domain.OriginModeDirectory {
-		before, after := installation.Directory, input.DirectoryResolution
-		return before != nil && after != nil && before.FeedID == after.FeedID &&
-			before.ProductID == after.ProductID && before.DistributionID == after.DistributionID &&
-			input.EnvironmentAuthority.SourceKey == "directory:"+strings.ToLower(before.DistributionID)
+		return sameEnvironmentDirectory(installation, input)
 	}
 	// The stored owner receipt is already validated against the canonical source
 	// key by the state store. Preserve only remote source identities.
@@ -74,4 +71,11 @@ func findRepairSourceInstallation(state domain.StateFileV2, input AddInput) (int
 		}
 	}
 	return -1, false
+}
+
+func sameEnvironmentDirectory(installation domain.Installation, input AddInput) bool {
+	before, after := installation.Directory, input.DirectoryResolution
+	return before != nil && after != nil && before.FeedID == after.FeedID &&
+		before.ProductID == after.ProductID && before.DistributionID == after.DistributionID &&
+		input.EnvironmentAuthority.SourceKey == "directory:"+strings.ToLower(before.DistributionID)
 }

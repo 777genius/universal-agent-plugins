@@ -55,7 +55,7 @@ func TestPinExistingDirectSourceRetainsExactCoordinates(t *testing.T) {
 func TestRetainDirectAddIntentKeepsMovingRequestAndExactPin(t *testing.T) {
 	sha, checksum := strings.Repeat("a", 40), strings.Repeat("b", 64)
 	old := &domain.Installation{
-		Source: domain.SourceBinding{TreeDigest: "tree"},
+		Source:  domain.SourceBinding{TreeDigest: "tree"},
 		Package: domain.PackageBinding{ManifestDigest: "manifest"},
 	}
 	for _, raw := range []string{"https://git.test/demo.git", "https://git.test/demo.git#main", "https://packages.test/demo.zip"} {
