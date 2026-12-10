@@ -90,6 +90,27 @@ func TestProjectDependencyKnownFactsRetainOnlyUnselectedSiblings(t *testing.T) {
 	}
 }
 
+func TestDependencySiblingRootsRequireSuccessfulDetection(t *testing.T) {
+	root := t.TempDir()
+	cases := []struct {
+		name     string
+		client   domain.DetectedClient
+		wantUsable bool
+	}{
+		{name: "detected", client: domain.DetectedClient{Status: domain.DetectionDetected, ConfigRoot: root}, wantUsable: true},
+		{name: "missing status", client: domain.DetectedClient{ConfigRoot: root}},
+		{name: "not detected", client: domain.DetectedClient{Status: domain.DetectionNotDetected, ConfigRoot: root}},
+		{name: "detection error", client: domain.DetectedClient{Status: domain.DetectionDetected, DetectionError: errors.New("invalid profile"), ConfigRoot: root}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := dependencySiblingRootsUsable(App{}, tc.client); got != tc.wantUsable {
+				t.Fatalf("dependencySiblingRootsUsable() = %t, want %t", got, tc.wantUsable)
+			}
+		})
+	}
+}
+
 func TestDependencyKnownFactsRetainNativeOnlyUserSibling(t *testing.T) {
 	root := t.TempDir()
 	registry, err := clients.NewRegistry(windsurf.New())
