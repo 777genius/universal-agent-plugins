@@ -529,7 +529,7 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 			mutated = true
 			// Keep the profile and config file intact, but remove the exact
 			// managed marketplace/plugin entries after the first native proof.
-			return os.WriteFile(path, []byte("[analytics]\\nenabled = false\\n"), 0600)
+			return os.WriteFile(path, []byte("[analytics]\nenabled = false\n"), 0600)
 		})
 	if !mutated || err == nil || !strings.Contains(err.Error(), "existing native configuration") ||
 		disposition != domain.StateDecisionUnknown {
