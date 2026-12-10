@@ -7,6 +7,27 @@
 Этот документ заменяет набор вариантов из [v4 на fa5afb631](https://github.com/777genius/universal-agent-plugins/blob/fa5afb631452841e901096c19754dcd24abdd0ef/docs/plans/DRAFT-2026-11-21-install-existing-state-design.md).
 Первый этап этой ветки изолировал план и исследования от [#1086](https://github.com/777genius/universal-agent-plugins/pull/1086). Следующим сообщением пользователь разрешил реализацию, дополнительные круги ревью и E2E в том же worktree. Новый путь документа избегает add/add-конфликта при последующем merge #1086; его Kiro/picker-изменения сюда не переносятся. Общий `ForeignBindingError`/`CheckSourceOwnership` сохраняет предложенные там имена и расширяет факты владения.
 
+## Successor note (2026-12-10)
+
+This document remains the historical record of the original ownership-diagnostic
+scope delivered by PR #1087. Its deferral of general adoption, owner changes and
+mixed ownership remains in force for arbitrary, foreign or uncertain
+installations.
+
+The later, narrow continuation of a proven historical UAP installation at the
+same canonical source, immutable pin and user/project scope is specified in
+[the successor plan](2026-12-09-add-existing-uap-installations.md) and
+implemented in source under
+[PR #1192](https://github.com/777genius/universal-agent-plugins/pull/1192).
+It preserves the original installation and every existing binding; it is not
+general adoption, repinning or a cross-scope/root transfer. This implementation
+is not a published CLI release; public availability still requires a
+separately authorized release qualification.
+
+The historical sections below are not rewritten. Read their adoption deferral
+within the original scope and the narrow successor boundary above.
+
+
 ## 1. Решение и границы
 
 Цель реализации: пользователь saved `add` своевременно понимает, почему существующая установка мешает операции, что уже установлено и какое следующее действие действительно допустимо. Отказ сохраняет чужое состояние; частичный результат не выдаётся за полный успех.
