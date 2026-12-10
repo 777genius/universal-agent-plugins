@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
-	"strings"
 	"unicode/utf8"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
@@ -84,8 +83,7 @@ func dependencySiblingRootsUsable(app App, sibling domain.DetectedClient) bool {
 
 func dependencyRootUsable(root string) bool {
 	return root != "" && utf8.ValidString(root) && len(root) <= 4096 &&
-		filepath.IsAbs(root) && filepath.Clean(root) == root &&
-		!strings.ContainsAny(root, "\\x00\\r\\n")
+		filepath.IsAbs(root) && filepath.Clean(root) == root
 }
 
 // Adding a target at the exact continuation pin does not update an existing
