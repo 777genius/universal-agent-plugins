@@ -12,9 +12,31 @@ import (
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/ports"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/providers"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/providerstest"
 )
+
+// savedContinuationFailingActivator injects one failure at the existing
+// client-activation boundary while retaining every optional provider capability.
+type savedContinuationFailingActivator struct {
+	providers.Activator
+	failClient domain.ClientID
+	failNext  bool
+	calls     map[domain.ClientID]int
+}
+
+func (activator *savedContinuationFailingActivator) Activate(ctx context.Context, request domain.ActivationRequest) (domain.ActivationOutcome, error) {
+	if activator.calls == nil {
+		activator.calls = make(map[domain.ClientID]int)
+	}
+	activator.calls[request.Client.ClientID]++
+	if activator.failNext && request.Client.ClientID == activator.failClient {
+		activator.failNext = false
+		return domain.ActivationOutcome{}, errors.New("injected continuation activation failure")
+	}
+	return activator.Activator.Activate(ctx, request)
+}
 
 // Use the same inert native command runner for saved and imperative paths.
 // No manager state, receipt or registration is fabricated by the test.
@@ -122,6 +144,72 @@ func TestSavedAddContinuesCodexBindingWhenDetectionRootsAreUnusable(t *testing.T
 
 // Real CLI, Git acquisition, local store and installer composition. Vendor
 // discovery and assessment are the existing saved-journey fixtures.
+// A new target may fail after the existing installation's ownership
+// transition has committed. The old binding remains authoritative; retrying
+// the same add completes only the failed new target.
+func TestSavedAddKeepsOldOwnerAfterNewClientActivationFailure(t *testing.T) {
+	repo, revision := savedJourneyRepository(t)
+	j := newSavedContinuationJourney(t, repo)
+	source := "github:acme/demo@" + revision
+	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	old := assertContinuationSeed(t, j, "codex")
+	codex := savedJourneyBinding(t, j.state(t), "codex")
+	managed := savedJourneyTree(t, codex.TargetLocator)
+	native := savedJourneyTree(t, codex.NativeProfileRoot)
+	registrationPath := filepath.Join(codex.NativeProfileRoot, "config.toml")
+	registration, err := os.ReadFile(registrationPath)
+	if err != nil || len(registration) == 0 {
+		t.Fatalf("imperative Codex seed lacks its native registration: %v", err)
+	}
+
+	base, ok := j.cli.app.Lifecycle.Activator.(providers.Activator)
+	if !ok {
+		t.Fatalf("unexpected lifecycle activator composition: %T", j.cli.app.Lifecycle.Activator)
+	}
+	activator := &savedContinuationFailingActivator{
+		Activator: base, failClient: domain.ClientClaude, failNext: true,
+	}
+	j.cli.app.Lifecycle.Activator = activator
+	_, _, err = j.cli.execute(false, "add", source, "--target", "claude", "--format", "json")
+	if err == nil || !strings.Contains(err.Error(), "injected continuation activation failure") {
+		t.Fatalf("expected Claude activation failure after continuation commit: %v", err)
+	}
+	assertContinuationAgreement(t, j, old, []string{"claude", "codex"})
+	partial := j.state(t)
+	claude := savedJourneyBinding(t, partial, "claude")
+	if claude.Activation != domain.ActivationFailed || claude.Verification != domain.VerificationFailed {
+		t.Fatalf("partial new target was not truthfully recorded as failed: %+v", claude)
+	}
+	if activator.calls[domain.ClientClaude] != 1 || activator.calls[domain.ClientCodex] != 0 {
+		t.Fatalf("continuation reactivated an old target or skipped the new target: %+v", activator.calls)
+	}
+	if !reflect.DeepEqual(codex, savedJourneyBinding(t, partial, "codex")) ||
+		!reflect.DeepEqual(managed, savedJourneyTree(t, codex.TargetLocator)) ||
+		!reflect.DeepEqual(native, savedJourneyTree(t, codex.NativeProfileRoot)) {
+		t.Fatal("partial Claude failure changed the retained Codex binding or native bytes")
+	}
+	registrationAfter, err := os.ReadFile(registrationPath)
+	if err != nil || string(registrationAfter) != string(registration) {
+		t.Fatalf("partial Claude failure changed the retained Codex registration: %v", err)
+	}
+
+	j.run(t, "add", source, "--target", "claude", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"claude", "codex"})
+	completed := j.state(t)
+	claude = savedJourneyBinding(t, completed, "claude")
+	if claude.Activation != domain.ActivationActive || claude.Verification != domain.VerificationInstalled {
+		t.Fatalf("retry did not complete the failed Claude target: %+v", claude)
+	}
+	if activator.calls[domain.ClientClaude] != 2 || activator.calls[domain.ClientCodex] != 0 {
+		t.Fatalf("retry reinstalled a retained target instead of completing Claude only: %+v", activator.calls)
+	}
+	if !reflect.DeepEqual(codex, savedJourneyBinding(t, completed, "codex")) ||
+		!reflect.DeepEqual(managed, savedJourneyTree(t, codex.TargetLocator)) ||
+		!reflect.DeepEqual(native, savedJourneyTree(t, codex.NativeProfileRoot)) {
+		t.Fatal("successful retry changed the retained Codex binding or native bytes")
+	}
+}
+
 func TestSavedAddContinuesExistingGitInstallation(t *testing.T) {
 	repo, revision := savedJourneyRepository(t)
 	j := newSavedContinuationJourney(t, repo)
