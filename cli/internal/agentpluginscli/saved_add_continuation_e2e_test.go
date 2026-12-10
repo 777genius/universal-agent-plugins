@@ -73,6 +73,43 @@ func TestSavedAddRefusesMissingCodexRegistration(t *testing.T) {
 	assertContinuationAgreement(t, j, old, []string{"claude", "codex"})
 }
 
+func TestSavedAddContinuesCodexBindingWhenDetectionRootsAreUnusable(t *testing.T) {
+	repo, revision := savedJourneyRepository(t)
+	j := newSavedContinuationJourney(t, repo)
+	source := "github:acme/demo@" + revision
+	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	old := assertContinuationSeed(t, j, "codex")
+	before := j.state(t)
+	codex := savedJourneyBinding(t, before, "codex")
+	managed := savedJourneyTree(t, codex.TargetLocator)
+
+	detected, err := j.cli.app.Detector.Detect(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for i := range detected {
+		if detected[i].ClientID != domain.ClientCodex {
+			continue
+		}
+		detected[i].ConfigRoot = ""
+		detected[i].NativeConfigRoot = ""
+		detected[i].DetectionError = errors.New("invalid CODEX_HOME")
+		found = true
+	}
+	if !found {
+		t.Fatal("fixture did not expose the retained Codex detection row")
+	}
+	j.cli.app.Detector = staticDetector{clients: detected}
+
+	j.run(t, "add", source, "--target", "claude", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"claude", "codex"})
+	if !reflect.DeepEqual(codex, savedJourneyBinding(t, j.state(t), "codex")) ||
+		!reflect.DeepEqual(managed, savedJourneyTree(t, codex.TargetLocator)) {
+		t.Fatal("Claude-only saved add changed the retained Codex binding or package")
+	}
+}
+
 // Real CLI, Git acquisition, local store and installer composition. Vendor
 // discovery and assessment are the existing saved-journey fixtures.
 func TestSavedAddContinuesExistingGitInstallation(t *testing.T) {
@@ -540,5 +577,75 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 	}
 	if err := os.WriteFile(path, registration, 0600); err != nil {
 		t.Fatal(err)
+	}
+}
+
+ 
+// The published-input guard must run again after the read-only native proof.
+// A manifest edit during that proof must not authorize stale ownership receipts.
+func TestContinuationRechecksPublishedIntentAfterProjectionProof(t *testing.T) {
+	repo, revision := savedJourneyRepository(t)
+	source := "github:acme/demo@" + revision
+	seed := newSavedContinuationJourney(t, repo)
+	seed.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	old := assertContinuationSeed(t, seed, "codex")
+	published := newSavedJourney(t, repo)
+	published.run(t, "add", source, "--target", "codex", "--format", "json")
+	_, lock := published.intent(t)
+	candidate, err := savedContinuationCandidate(t.Context(), seed.cli.app, lock.Packages[0].SourceKey)
+	if err != nil || candidate == nil || candidate.InstallationID != old.InstallationID {
+		t.Fatalf("missing exact continuation candidate: %v", err)
+	}
+	cmd := &cobra.Command{Use: "add"}
+	cmd.SetContext(t.Context())
+	opts := &options{scope: "user", format: "json"}
+	prepared, err := prepareSavedContinuation(cmd, seed.cli.app, opts, lock, []string{lock.Packages[0].Alias}, candidate, map[string]bool{})
+	if err != nil || prepared == nil {
+		t.Fatalf("prepare continuation: %v", err)
+	}
+	defer func() {
+		if err := prepared.Close(); err != nil {
+			t.Errorf("close prepared continuation: %v", err)
+		}
+	}()
+	manifestPath, lockPath := published.cli.app.dependencyPaths()
+	manifestBefore, err := os.ReadFile(manifestPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lockBefore, err := os.ReadFile(lockPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := seed.state(t)
+	calls := seed.runner.calls
+	checks := 0
+	disposition, err := seed.cli.app.Installer.ApplyContinuation(t.Context(), prepared,
+		installer.Decision{Confirmed: true}, func() error {
+			checks++
+			if checks == 2 {
+				changed := append(append([]byte(nil), manifestBefore...), []byte("\\n# concurrent editor change\\n")...)
+				if err := os.WriteFile(manifestPath, changed, 0600); err != nil {
+					return err
+				}
+			}
+			currentManifest, err := os.ReadFile(manifestPath)
+			if err != nil {
+				return err
+			}
+			currentLock, err := os.ReadFile(lockPath)
+			if err != nil {
+				return err
+			}
+			if string(currentManifest) != string(manifestBefore) || string(currentLock) != string(lockBefore) {
+				return installer.ErrPlanChanged
+			}
+			return nil
+		})
+	if checks != 2 || !errors.Is(err, installer.ErrPlanChanged) || disposition != domain.StateDecisionOld {
+		t.Fatalf("published input drift after projection proof was not refused: checks=%d disposition=%q err=%v", checks, disposition, err)
+	}
+	if !reflect.DeepEqual(before, seed.state(t)) || len(seed.state(t).EnvironmentReceipts) != 0 || seed.runner.calls != calls {
+		t.Fatal("published input refusal changed ownership state or executed a native command")
 	}
 }
