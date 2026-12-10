@@ -5,6 +5,8 @@ package agentpluginscli
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"slices"
 	"strings"
@@ -113,6 +115,7 @@ func TestDirectDependencyApplyRoutesShowLiveAgentProgressPTY(t *testing.T) {
 			outputBefore, diagnosticsBefore := leaf.OutOrStdout(), leaf.ErrOrStderr()
 			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 			defer cancel()
+			transcript := startDirectApplyPTYDrain(t, master)
 			done := make(chan error, 1)
 			go func() { done <- command.ExecuteContext(ctx) }()
 			joined, released := false, false
@@ -125,7 +128,7 @@ func TestDirectDependencyApplyRoutesShowLiveAgentProgressPTY(t *testing.T) {
 					select {
 					case <-done:
 					case <-time.After(2 * time.Second):
-						t.Error("apply route did not join")
+						t.Errorf("apply route did not join:\n%s", transcript.snapshot())
 					}
 				}
 			}()
@@ -133,43 +136,39 @@ func TestDirectDependencyApplyRoutesShowLiveAgentProgressPTY(t *testing.T) {
 			case <-fixture.active:
 			case err := <-done:
 				joined = true
-				t.Fatalf("no actual apply stage: %v\n%s", err, readCommandProgressOutput(t, master))
+				t.Fatalf("no actual apply stage: %v\n%s", err, transcript.snapshot())
 			case <-ctx.Done():
-				t.Fatal(ctx.Err())
+				t.Fatalf("before actual apply stage: %v\n%s", ctx.Err(), transcript.snapshot())
 			}
-			var transcript strings.Builder
+			// Require new live frames while the real SDK stage is blocked, not
+			// frames that happened to be emitted during earlier preparation.
+			start := len(transcript.snapshot())
+			wants := []string{"Cursor", "Gemini CLI", "installing", "queued", "⠋", "⠙"}
 			deadline := time.Now().Add(3 * time.Second)
-			for time.Now().Before(deadline) {
-				transcript.WriteString(readCommandProgressOutput(t, master))
-				view := transcript.String()
-				if strings.Contains(view, "⠋") && strings.Contains(view, "⠙") {
+			for time.Now().Before(deadline) && ctx.Err() == nil {
+				view := transcript.snapshot()[start:]
+				if !slices.ContainsFunc(wants, func(want string) bool { return !strings.Contains(view, want) }) {
 					break
 				}
+				time.Sleep(20 * time.Millisecond)
 			}
-			for _, want := range []string{"Cursor", "Gemini CLI", "installing", "queued", "⠋", "⠙"} {
-				if !strings.Contains(transcript.String(), want) {
-					t.Fatalf("route=%s missing live %q:\n%s", route, want, transcript.String())
+			view := transcript.snapshot()[start:]
+			for _, want := range wants {
+				if !strings.Contains(view, want) {
+					t.Fatalf("route=%s missing live %q:\n%s", route, want, transcript.snapshot())
 				}
 			}
 			close(fixture.release)
 			released = true
-		waitApply:
-			for {
-				select {
-				case err := <-done:
-					joined = true
-					if err != nil {
-						t.Fatalf("apply failed: %v\n%s", err, transcript.String())
-					}
-					break waitApply
-				default:
-					transcript.WriteString(readCommandProgressOutput(t, master))
+			select {
+			case err := <-done:
+				joined = true
+				if err != nil {
+					t.Fatalf("apply failed: %v\n%s", err, transcript.snapshot())
 				}
-				if ctx.Err() != nil {
-					t.Fatal(ctx.Err())
-				}
+			case <-ctx.Done():
+				t.Fatalf("after actual apply stage: %v\n%s", ctx.Err(), transcript.snapshot())
 			}
-			transcript.WriteString(readCommandProgressOutput(t, master))
 			if leaf.OutOrStdout() != outputBefore || leaf.ErrOrStderr() != diagnosticsBefore {
 				t.Fatal("apply did not restore exact command streams")
 			}
@@ -192,6 +191,106 @@ func TestDirectDependencyApplyRoutesShowLiveAgentProgressPTY(t *testing.T) {
 			}
 		})
 	}
+}
+
+// The master must be read even before the installer reaches ProgressStage:
+// terminal diagnostics and frames can fill a PTY buffer and block the slave.
+// Keep one reader alive through release, cancellation and command join.
+type directApplyPTYTranscript struct {
+	mu   sync.Mutex
+	view strings.Builder
+}
+
+func (transcript *directApplyPTYTranscript) snapshot() string {
+	transcript.mu.Lock()
+	defer transcript.mu.Unlock()
+	return strings.Clone(transcript.view.String())
+}
+
+func startDirectApplyPTYDrain(t *testing.T, master *os.File) *directApplyPTYTranscript {
+	t.Helper()
+	transcript := &directApplyPTYTranscript{}
+	stop := make(chan struct{})
+	done := make(chan error, 1)
+	fd := int(master.Fd())
+	go func() { done <- transcript.drain(fd, stop) }()
+	t.Cleanup(func() {
+		close(stop)
+		if err := <-done; err != nil {
+			t.Errorf("read apply PTY: %v", err)
+		}
+	})
+	return transcript
+}
+
+func (transcript *directApplyPTYTranscript) drain(fd int, stop <-chan struct{}) error {
+	fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}
+	var buffer [4096]byte
+	for {
+		select {
+		case <-stop:
+			return nil
+		default:
+		}
+		n, err := unix.Poll(fds, 20)
+		if errors.Is(err, unix.EINTR) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			continue
+		}
+		if fds[0].Revents&unix.POLLIN == 0 {
+			return fmt.Errorf("unexpected PTY poll events: %d", fds[0].Revents)
+		}
+		n, err = unix.Read(fd, buffer[:])
+		if errors.Is(err, unix.EINTR) || errors.Is(err, unix.EAGAIN) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return errors.New("unexpected PTY EOF")
+		}
+		transcript.mu.Lock()
+		_, _ = transcript.view.Write(buffer[:n])
+		transcript.mu.Unlock()
+	}
+}
+
+func TestDirectApplyPTYDrainsBeforeWorkStage(t *testing.T) {
+	master, slave := commandActivityPTY(t)
+	transcript := startDirectApplyPTYDrain(t, master)
+	// Far more than a normal PTY buffer. No stage may be reached until the
+	// synchronous diagnostic write finishes; assert every byte was captured.
+	line := "fixture pre-stage diagnostic"
+	output := strings.Repeat(line+"\n", 4096)
+	want := strings.Repeat(line+"\r\n", 4096)
+	done := make(chan error, 1)
+	go func() {
+		_, err := slave.WriteString(output)
+		done <- err
+	}()
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-ctx.Done():
+		t.Fatal("pre-stage diagnostic writer blocked")
+	}
+	for ctx.Err() == nil {
+		if transcript.snapshot() == want {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatalf("incomplete pre-stage transcript: %d bytes", len(transcript.snapshot()))
 }
 
 func TestDirectDependencyApplyRoutesKeepJSONAndPlainOutput(t *testing.T) {
