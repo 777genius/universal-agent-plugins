@@ -338,18 +338,18 @@ func (p *PreparedContinuation) recheckForCommit(ctx context.Context, checkInputs
 	if err := p.verifyBindings(ctx, installation); err != nil {
 		return err
 	}
-	// The native proof may take long enough for a non-cooperating editor to
-	// change the published manifest or lock. Re-run the host guard after that
-	// proof, then re-read state immediately before the durable decision.
-	if err := checkInputs(); err != nil {
-		return err
-	}
 	final, err = p.engine.continuationState(ctx)
 	if err != nil {
 		return err
 	}
 	if !reflect.DeepEqual(final, p.before) {
 		return ErrPlanChanged
+	}
+	// The native proof and state recheck may take long enough for a
+	// non-cooperating editor to change the published manifest or lock. Run the
+	// host guard last, as close as possible to the durable state decision.
+	if err := checkInputs(); err != nil {
+		return err
 	}
 	return ctx.Err()
 }
