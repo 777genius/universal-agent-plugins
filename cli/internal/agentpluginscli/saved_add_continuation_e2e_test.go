@@ -206,6 +206,90 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	if !reflect.DeepEqual(files, savedJourneyTree(t, filepath.Dir(manifest))) || j.runner.calls != calls {
 		t.Fatal("completed continuation was not idempotent")
 	}
+
+	// A24: export the accepted three-target union and restore it into a clean
+	// profile. The old Cursor assignment is file/identity evidence only; no
+	// Cursor runtime is launched by this portable ownership check.
+	exchange := filepath.Join(t.TempDir(), "directory-three-targets")
+	j.run(t, "deps", "export", exchange, "--yes")
+	restored := newSavedContinuationJourney(t, repo)
+	restoredDetected, err := restored.cli.app.Detector.Detect(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	restoredCursorClient := fixtureClient(t, domain.ClientCursor)
+	restored.cli.app.Detector = staticDetector{clients: append(restoredDetected, restoredCursorClient)}
+	restored.cli.app.DirectoryClient = fixture.directory
+	restored.cli.app.SourceAcquirer = savedRegistrySource{savedJourneySource: restored.source, directory: fixture.acquirer}
+	restored.run(t, "deps", "import", exchange, "--install", "--yes", "--format", "json")
+
+	adoptedState := j.state(t)
+	if len(adoptedState.Installations) != 1 || len(adoptedState.EnvironmentReceipts) != 3 {
+		t.Fatalf("source environment did not retain all three assignments: %+v", adoptedState)
+	}
+	adopted := adoptedState.Installations[0]
+	restoredState := restored.state(t)
+	if len(restoredState.Installations) != 1 || len(restoredState.EnvironmentReceipts) != 3 ||
+		len(restoredState.Installations[0].Clients) != 3 {
+		t.Fatalf("cold restore did not reproduce the three-target assignment: %+v", restoredState)
+	}
+	restoredInstall := restoredState.Installations[0]
+	if restoredInstall.Source.SourceBindingID != adopted.Source.SourceBindingID ||
+		restoredInstall.Source.TreeDigest != adopted.Source.TreeDigest ||
+		restoredInstall.Source.ResolvedRevision != fixture.v1.revision ||
+		restoredInstall.Directory == nil || adopted.Directory == nil ||
+		restoredInstall.Directory.DesiredReleaseSequence != adopted.Directory.DesiredReleaseSequence {
+		t.Fatal("cold restore changed the exact signed Directory source identity or release pin")
+	}
+	_, restoredLock := restored.intent(t)
+	if len(restoredLock.Packages) != 1 || restoredLock.Packages[0].Source.Registry == nil ||
+		restoredLock.Packages[0].Source.Registry.ReleaseSequence != 1 ||
+		restoredLock.Packages[0].Source.Registry.Commit != fixture.v1.revision ||
+		restoredLock.Packages[0].TreeDigest != pin.TreeDigest ||
+		fixture.acquirer.revisionCalls[fixture.v2.revision] != 0 {
+		t.Fatal("cold restore moved the saved Directory pin to a newer release")
+	}
+	oldEnvironmentIDs := map[string]bool{}
+	for _, receipt := range adoptedState.EnvironmentReceipts {
+		oldEnvironmentIDs[receipt.EnvironmentID] = true
+	}
+	for _, receipt := range restoredState.EnvironmentReceipts {
+		binding, ok := restoredInstall.Clients[receipt.ClientBindingID]
+		if !ok || receipt.InstallationID != restoredInstall.InstallationID || binding.ClientID != receipt.ClientID ||
+			oldEnvironmentIDs[receipt.EnvironmentID] {
+			t.Fatalf("cold restore reused a source-local ownership receipt: %+v", receipt)
+		}
+	}
+	for _, client := range []string{"codex", "cursor", "claude"} {
+		binding := savedJourneyBinding(t, restoredState, client)
+		if binding.Scope != string(domain.ScopeUser) || binding.Verification != domain.VerificationInstalled {
+			t.Fatalf("cold restore lost the %s installed assignment: %+v", client, binding)
+		}
+	}
+	restoredCursor := savedJourneyBinding(t, restoredState, "cursor")
+	if restoredCursor.TargetLocator != filepath.Join(restoredCursorClient.ConfigRoot, "plugins", "local", restoredCursor.PhysicalArtifact) ||
+		(restoredCursor.NativeProfileRoot != "" && restoredCursor.NativeProfileRoot != restoredCursorClient.ConfigRoot) {
+		t.Fatalf("cold restore did not rebind Cursor to the new profile: %+v", restoredCursor)
+	}
+	restoredCursorTree := savedJourneyTree(t, restoredCursor.TargetLocator)
+	if len(restoredCursorTree) != len(cursorTree) {
+		t.Fatalf("cold Cursor restore file count=%d, want %d", len(restoredCursorTree), len(cursorTree))
+	}
+	for rel, want := range cursorTree {
+		got, ok := restoredCursorTree[rel]
+		if !ok || got.Body != want.Body || got.Mode != want.Mode {
+			t.Fatalf("cold Cursor restore changed %s: got=%+v want=%+v", rel, got, want)
+		}
+	}
+	if len(restoredInstall.DataReceipts) != len(adopted.DataReceipts) {
+		t.Fatal("cold restore did not reproduce package data receipts")
+	}
+	dataRoot := filepath.Join(restored.cli.app.DependenciesRoot, "plugin-data")
+	for _, receipt := range restoredInstall.DataReceipts {
+		if strings.HasPrefix(receipt.Locator, j.cli.app.DependenciesRoot) || !strings.HasPrefix(receipt.Locator, dataRoot) {
+			t.Fatalf("cold restore reused source-local plugin data: %+v", receipt)
+		}
+	}
 }
 
 func assertContinuationSeed(t *testing.T, j savedJourney, targets ...string) domain.Installation {
