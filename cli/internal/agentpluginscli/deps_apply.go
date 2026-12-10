@@ -196,7 +196,7 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 	}
 	app, progress, stop := beginDependencyApplyProgress(cmd, app, opts, prepared)
 	defer stop()
-	adapter := &dependencyInstaller{app: app, opts: opts, detected: detected, cmd: cmd, consent: request.consent, trustAliases: explicitAddAliases(cmd, request.aliases)}
+	adapter := &dependencyInstaller{app: app, opts: opts, detected: detected, cmd: cmd, consent: request.consent, trustAliases: explicitAddAliases(cmd, request.aliases), continuation: request.continuation}
 	attachDependencyProgress(adapter, progress)
 	checked := func(ctx context.Context) error {
 		if err := request.checkInputs(); err != nil {

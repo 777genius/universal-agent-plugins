@@ -27,6 +27,9 @@ func (adapter *dependencyInstaller) ensureDependencySiblingVersions(ctx context.
 			}
 			sibling, ok := adapter.detected[domain.ClientID(binding.ClientID)]
 			if !ok {
+				if adapter.retainsUndetectedInstallSibling(installationID, binding.BindingID, operation) {
+					continue
+				}
 				return fmt.Errorf("installed sibling %s is not detected", binding.ClientID)
 			}
 			if dependencyNativeConfigRoot(adapter.app, sibling) != "" {
@@ -51,10 +54,27 @@ func (adapter *dependencyInstaller) populateDependencyTargets(view installer.Ins
 			}
 			sibling, ok := adapter.detected[domain.ClientID(binding.ClientID)]
 			if !ok {
+				if adapter.retainsUndetectedInstallSibling(installationID, binding.BindingID, request.Operation) {
+					continue
+				}
 				return fmt.Errorf("installed sibling %s is not detected", binding.ClientID)
 			}
 			request.KnownTargets = append(request.KnownTargets, installer.TargetFacts{ClientID: binding.ClientID, BindingID: binding.BindingID, ConfigRoot: sibling.ConfigRoot, NativeConfigRoot: dependencyNativeConfigRoot(adapter.app, sibling), Executable: backendExecutable(sibling, adapter.detected, adapter.app.scope()), Version: sibling.Version, Surfaces: slices.Clone(sibling.Surfaces), ManagedPolicy: slices.Clone(sibling.ManagedPolicy)})
 		}
 	}
 	return nil
+}
+
+// Adding a target at the exact continuation pin does not update an existing
+// sibling. Only the sealed continuation proof can authorize omitting missing
+// ambient User facts; update, repair and ordinary install keep their fences.
+func (adapter *dependencyInstaller) retainsUndetectedInstallSibling(installationID, bindingID string, operation installer.Operation) bool {
+	if operation != installer.OpInstall || adapter.app.scope() != domain.ScopeUser {
+		return false
+	}
+	continuation := adapter.continuation
+	if continuation == nil {
+		continuation = adapter.app.continuationPreview
+	}
+	return continuation != nil && continuation.RetainsBinding(installationID, bindingID)
 }

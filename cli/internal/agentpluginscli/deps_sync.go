@@ -205,6 +205,7 @@ type dependencyInstaller struct {
 	consent                    map[string]bool
 	trustAliases               []string
 	previewUpdate              *installer.PreparedOperation
+	continuation               *installer.PreparedContinuation
 	operationIDs               map[string]string
 	onResult                   func(environment.PreparedBinding, installer.Result)
 	onPrepare                  func(environment.PreparedBinding)
