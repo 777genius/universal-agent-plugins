@@ -97,6 +97,7 @@ func TestSavedAddContinuesCodexBindingWhenDetectionRootsAreUnusable(t *testing.T
 		if detected[i].ClientID != domain.ClientCodex {
 			continue
 		}
+		detected[i].Status = domain.DetectionNotDetected
 		detected[i].ConfigRoot = ""
 		detected[i].NativeConfigRoot = ""
 		detected[i].DetectionError = errors.New("invalid CODEX_HOME")
