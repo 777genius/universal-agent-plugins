@@ -591,8 +591,9 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 }
 
 
-// The published-input guard must run again after the read-only native proof.
-// A manifest edit during that proof must not authorize stale ownership receipts.
+// The final published-input guard runs after the read-only native projection
+// proof and state recheck. A concurrent manifest edit at that boundary must
+// not authorize stale ownership receipts.
 func TestContinuationRechecksPublishedIntentAfterProjectionProof(t *testing.T) {
 	repo, revision := savedJourneyRepository(t)
 	source := "github:acme/demo@" + revision
