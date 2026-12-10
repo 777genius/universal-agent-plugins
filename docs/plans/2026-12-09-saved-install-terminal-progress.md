@@ -173,3 +173,48 @@ input, preview-before-consent, default Yes, No/Escape with unchanged intent and
 state, and terminal restoration. A two-agent picker followed by queued double
 Enter is required to decline; stale input is not fresh installation consent. Acquisition/native fixtures are identified as
 fixtures; real TTY evidence is not advertised as live vendor qualification.
+
+## Completion follow-up (2026-12-10)
+
+The first implementation merged as PR #1193, commit
+`73708cc56cbcd0d75693c02a90e9eacbdf9cf063`. The local qualification above belongs
+to that implementation. The owner's renewed E2E request includes closing the
+remaining presentation gaps and qualifying the complete CLI suite.
+
+The follow-up has four concrete parts:
+
+1. Reuse the same binding board in `deps repair`, argumentless `install` drift
+   repair, and dependency import/copy with installation. Keep their existing
+   consent, policy checks, prepared operations and transaction coordinator.
+2. Suspend cursor painting before diagnostic output and prompts. Resume only at
+   explicit work boundaries, including successful security authorization before
+   SDK preparation. Start below completed output; never resume from a timer or
+   a writer callback while a prompt may be active. Preserve sticky fallback
+   after resize/output failure and join the renderer on every exit.
+3. Complete the diagnostic contract: failed human rows always show classified
+   wording, while the existing private, sanitized technical detail retains both
+   the typed error chain and the native result's explanation/instructions.
+   Original native/public JSON facts and healthy peers remain unchanged.
+4. Reconcile the two complete-suite assertions that still expect the previous
+   raw-human-detail and generic foreign-native classification policies. Retain
+   their privacy, native fact and failure-priority assertions; do not delete a
+   test to conceal a failure.
+
+Acceptance includes real PTY progress through warnings/security consent and
+blocked preparation, two-agent repair/install/import, cancellation and terminal
+reuse, multiple diagnostic writes, plain/JSON output, and private log contents.
+Run the full relevant gates and independent code review on the final commit.
+Record local process-host limitations separately from actual hosted failures.
+
+The existing native matrix pins Codex 0.162.0 for current source. Its genuine
+client results are required evidence, distinct from composed timeout fixtures;
+neither proves why the user's authenticated Mac process stalled. No supported
+complete offline registry query has been identified in that vendor version.
+Ownership and process containment are not relaxed to work around the stall.
+
+Estimated additional production code: 150–280 LOC; tests: 250–500 LOC.
+Complexity 4/10, expected reliability 8/10, design confidence 9/10. The live
+vendor-hang cause remains unconfirmed. PR #1192 continues to own continuation
+of eligible older UAP installations; this follow-up does not change that policy.
+Release publication remains subject to the existing owner authorization and
+qualification contract.
