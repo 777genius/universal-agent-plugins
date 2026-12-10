@@ -532,7 +532,7 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 			return os.WriteFile(path, []byte("[analytics]\nenabled = false\n"), 0600)
 		})
 	if !mutated || err == nil || !strings.Contains(err.Error(), "existing native configuration") ||
-		disposition != domain.StateDecisionUnknown {
+		disposition != domain.StateDecisionOld {
 		t.Fatalf("changed native projection reached ownership commit: disposition=%q err=%v", disposition, err)
 	}
 	if !reflect.DeepEqual(before, seed.state(t)) || len(seed.state(t).EnvironmentReceipts) != 0 || seed.runner.calls != calls {
