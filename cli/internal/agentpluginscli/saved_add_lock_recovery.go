@@ -94,7 +94,10 @@ func recoverDirectContinuationPin(ctx context.Context, app App, requirements env
 	omitted := selector.Kind == environment.SelectorDefault ||
 		selector.Kind == environment.SelectorArchive && selector.Value == ""
 	if !omitted && selector != requested.RequestedSelector() {
-		return environment.LockedPackage{}, fmt.Errorf("cannot reconcile %s with a different existing source selector", req.Alias)
+		// A manually declared different selector is not evidence of an
+		// interrupted continuation. Resolve ordinary lock intent without
+		// adopting the existing binding; sync retains its ownership guard.
+		return environment.LockedPackage{}, nil
 	}
 	if _, err := pinExistingDirectSource(spec, old.Source); err != nil {
 		return environment.LockedPackage{}, err

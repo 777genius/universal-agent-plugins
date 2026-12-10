@@ -229,19 +229,20 @@ func TestSavedAddResumesPublishedContinuationIntent(t *testing.T) {
 	oldTree := savedJourneyTree(t, oldBinding.TargetLocator)
 	_, lock := j.cli.app.dependencyPaths()
 	publish := publishEnvironmentFile
+	publicationErr := errors.New("injected error after lock publication")
 	defer func() { publishEnvironmentFile = publish }()
 	publishEnvironmentFile = func(path string, body []byte) error {
 		if err := publish(path, body); err != nil {
 			return err
 		}
 		if path == lock {
-			return errors.New("injected error after lock publication")
+			return publicationErr
 		}
 		return nil
 	}
 	calls := j.runner.calls
 	out, _, err := j.cli.execute(false, "add", source, "--target", "codex", "--format", "human")
-	if err == nil || !strings.Contains(err.Error(), "injected error after lock publication") ||
+	if !errors.Is(err, publicationErr) ||
 		!strings.Contains(out, "retry the same add command") {
 		t.Fatalf("interrupted continuation lost retry guidance: %v\n%s", err, out)
 	}

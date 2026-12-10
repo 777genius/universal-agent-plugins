@@ -29,6 +29,21 @@ func renderDependencyAppliedResults(cmd *cobra.Command, app App, opts *options, 
 	if applyErr == nil || opts.format != "human" {
 		return nil
 	}
+	message := dependencyApplyRecoveryMessage(opts, request, applied)
+	if message == "" {
+		return nil
+	}
+	writer := &planWriter{writer: cmd.OutOrStdout()}
+	_, _ = fmt.Fprintf(writer, "%s\nScope: %s\n", message, app.scope())
+	if app.scope() == domain.ScopeProject && app.ProjectRoot != "" {
+		_, _ = fmt.Fprintf(writer, "Project root: %s\n", app.ProjectRoot)
+	}
+	_, _ = fmt.Fprintf(writer, "Manifest: %s\nLock: %s\n", request.intent.ManifestPath, request.intent.LockPath)
+	return writer.err
+}
+
+// Keep publication recovery decisions separate from result rendering.
+func dependencyApplyRecoveryMessage(opts *options, request dependencySyncRequest, applied environmentapp.Result) string {
 	message := ""
 	switch {
 	case applied.Continuation == domain.StateDecisionOld:
@@ -42,14 +57,5 @@ func renderDependencyAppliedResults(cmd *cobra.Command, app App, opts *options, 
 	case applied.Published && len(applied.Outcomes) == 0:
 		message = "Environment intent may have changed; publication could not be confirmed. Inspect the manifest and lock below before retrying. If they disagree, deps lock reconciles the lock. A deps sync checks the complete saved environment; review its dry-run before applying. Use the scope below and, for project scope, the exact project root shown below."
 	}
-	if message == "" {
-		return nil
-	}
-	writer := &planWriter{writer: cmd.OutOrStdout()}
-	_, _ = fmt.Fprintf(writer, "%s\nScope: %s\n", message, app.scope())
-	if app.scope() == domain.ScopeProject && app.ProjectRoot != "" {
-		_, _ = fmt.Fprintf(writer, "Project root: %s\n", app.ProjectRoot)
-	}
-	_, _ = fmt.Fprintf(writer, "Manifest: %s\nLock: %s\n", request.intent.ManifestPath, request.intent.LockPath)
-	return writer.err
+	return message
 }
