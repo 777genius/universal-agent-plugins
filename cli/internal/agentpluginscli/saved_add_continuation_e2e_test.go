@@ -257,7 +257,8 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	}
 	for _, receipt := range restoredState.EnvironmentReceipts {
 		binding, ok := restoredInstall.Clients[receipt.ClientBindingID]
-		if !ok || receipt.InstallationID != restoredInstall.InstallationID || binding.ClientID != receipt.ClientID {
+		if !ok || receipt.InstallationID != restoredInstall.InstallationID ||
+			binding.ClientID != receipt.ClientID || receipt.EnvironmentID != restored.cli.app.environmentID() {
 			t.Fatalf("cold restore did not create a local receipt for its restored binding: %+v", receipt)
 		}
 	}
