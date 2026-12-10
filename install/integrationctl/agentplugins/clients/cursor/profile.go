@@ -125,5 +125,12 @@ func (adapter *Adapter) RecordedProfileRoot(binding domain.ClientBinding) (strin
 	if err := adapter.ValidateBindingProfile(root, binding); err != nil {
 		return "", err
 	}
+	physical, err := filepath.EvalSymlinks(binding.TargetLocator)
+	if err != nil {
+		return "", err
+	}
+	if physical != binding.TargetLocator {
+		return "", fmt.Errorf("Cursor recorded package was redirected")
+	}
 	return root, nil
 }

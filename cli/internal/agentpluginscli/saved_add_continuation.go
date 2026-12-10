@@ -123,7 +123,7 @@ func prepareContinuationPin(cmd *cobra.Command, app App, opts *options, pin envi
 			OriginMode:      loaded.origin, Directory: loaded.directory, Compatibility: loaded.hints,
 		},
 		Assessment: &installer.Assessment{TreeDigest: pin.TreeDigest, Outcome: installer.AssessmentAllow, Reason: "authorized by CLI security policy for exact pinned bytes"},
-		GitPinned: policy.GitPinned, ArchivePinned: policy.ArchivePinned,
+		GitPinned:  policy.GitPinned, ArchivePinned: policy.ArchivePinned,
 	})
 }
 
