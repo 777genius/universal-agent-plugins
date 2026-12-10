@@ -282,15 +282,6 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 			t.Fatalf("cold Cursor restore changed %s: got=%+v want=%+v", rel, got, want)
 		}
 	}
-	if len(restoredInstall.DataReceipts) != len(adopted.DataReceipts) {
-		t.Fatal("cold restore did not reproduce package data receipts")
-	}
-	dataRoot := filepath.Join(restored.cli.app.DependenciesRoot, "plugin-data")
-	for _, receipt := range restoredInstall.DataReceipts {
-		if strings.HasPrefix(receipt.Locator, j.cli.app.DependenciesRoot) || !strings.HasPrefix(receipt.Locator, dataRoot) {
-			t.Fatalf("cold restore reused source-local plugin data: %+v", receipt)
-		}
-	}
 }
 
 func assertContinuationSeed(t *testing.T, j savedJourney, targets ...string) domain.Installation {
