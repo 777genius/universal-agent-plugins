@@ -557,7 +557,7 @@ Environment receipts всех старых bindings добавляются це�
 
 ### 13.1. Residual external-writer boundary
 
-Environment/process locks serialize UAP-owned writers only; arbitrary editors do not participate in those locks. The commit path rechecks the published manifest/lock after the read-only native projection proof, narrowing the interval in which a manifest edit could otherwise race receipt persistence. A non-cooperating writer can still change the manifest/lock or native config in the final read-to-state-write interval. This PR does not claim an atomic transaction across manifest, lock, native config and installer state. Eliminating that residual requires a revision-CAS/transaction contract shared by every writer and receipt reader; another UAP-only mutex cannot provide it. Independent review must explicitly accept this boundary or request that separate contract before merge.
+Environment/process locks serialize UAP-owned writers only; arbitrary editors do not participate in those locks. The commit path rechecks the published manifest/lock after the read-only native projection proof and final installer-state recheck, making the host input guard the last external read before receipt persistence. A non-cooperating writer can still change the manifest/lock or native config in the final read-to-state-write interval. This PR does not claim an atomic transaction across manifest, lock, native config and installer state. Eliminating that residual requires a revision-CAS/transaction contract shared by every writer and receipt reader; another UAP-only mutex cannot provide it. Independent review must explicitly accept this boundary or request that separate contract before merge.
 
 ## 14. UX и машинный контракт
 
