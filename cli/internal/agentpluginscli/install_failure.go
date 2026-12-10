@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"strings"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/nativeconfig"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
@@ -163,11 +164,8 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 	if outcome.Ok() {
 		return nil
 	}
-	failure := installFailure{Kind: failureKindOf(outcome.Err), Detail: errorText(outcome.Err)}
+	failure := installFailure{Kind: failureKindOf(outcome.Err), Detail: bindingFailureDetail(outcome)}
 	if outcome.Result != nil {
-		if failure.Detail == "" {
-			failure.Detail = outcome.Result.Reason
-		}
 		if failure.Kind == failureUnknown {
 			failure.Kind = failureKindOfOutcome(outcome.Result.Outcome)
 		}
@@ -186,6 +184,39 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 	explainForeignNativeIdentity(&failure, cause, outcome.Err)
 	explainRetainedRevision(&failure, cause, outcome.Err)
 	return &failure
+}
+
+// Native failure instructions belong beside the error chain in the private
+// diagnostic. Human projection can then stay classified without losing them.
+func bindingFailureDetail(outcome environment.BindingOutcome) string {
+	detail := errorText(outcome.Err)
+	parts := []string{}
+	if detail != "" {
+		parts = append(parts, detail)
+	}
+	if outcome.Result != nil {
+		if reason := outcome.Result.Reason; reason != "" && reason != detail {
+			parts = append(parts, reason)
+		}
+		for _, action := range outcome.Result.ManualActions {
+			if action != "" {
+				parts = append(parts, "Manual: "+action)
+			}
+		}
+		for _, action := range outcome.Result.NextActions {
+			next := action.Kind
+			if action.Reason != "" {
+				if next != "" {
+					next += ": "
+				}
+				next += action.Reason
+			}
+			if next != "" {
+				parts = append(parts, "Next: "+next)
+			}
+		}
+	}
+	return strings.Join(parts, "\n")
 }
 
 // describeSyncFailure explains a failure that happened before any binding ran,

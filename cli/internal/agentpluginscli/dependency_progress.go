@@ -13,9 +13,10 @@ import (
 
 type dependencyProgress struct {
 	*skillsProgressBoard
-	stop chan struct{}
-	done chan struct{}
-	once sync.Once
+	stop                        chan struct{}
+	done                        chan struct{}
+	once                        sync.Once
+	closed, resumable, lineOpen bool
 }
 
 // Saved dependencies share the existing binding board and outcome mapping.
@@ -30,7 +31,7 @@ func startDependencyProgress(cmd *cobra.Command, app App, opts *options, actions
 		return nil, func() {}
 	}
 	progress := newDependencyProgress(board)
-	return progress, stopCommandActivityOnWrite(cmd, func() { pauseDependencyProgress(progress) })
+	return progress, progress.commandOutput(cmd)
 }
 
 func dependencyProgressActions(actions []dependencyAction) []SkillsAction {
@@ -48,19 +49,27 @@ func attachDependencyProgress(adapter *dependencyInstaller, progress *dependency
 	observe := func(action environment.PreparedBinding, phase string, result installer.Result) {
 		emitSkillsProgress(progress.observe, SkillsProgress{Alias: action.Alias, ClientID: action.ClientID, Action: string(action.Action), Phase: phase, Result: result})
 	}
-	adapter.onPrepare = func(action environment.PreparedBinding) { observe(action, "preparing", installer.Result{}) }
+	adapter.onPrepare = func(action environment.PreparedBinding) {
+		progress.resume()
+		observe(action, "preparing", installer.Result{})
+	}
+	adapter.onPreparationWork = progress.resume
 	adapter.onPrepareFailure = progress.prepareFailed
-	adapter.onApply = func(action environment.PreparedBinding) { observe(action, "installing", installer.Result{}) }
+	adapter.onApply = func(action environment.PreparedBinding) {
+		progress.resume()
+		observe(action, "installing", installer.Result{})
+	}
 	adapter.onResult = func(action environment.PreparedBinding, result installer.Result) { observe(action, "finished", result) }
 }
 
-// A diagnostic takes over the terminal cursor. Subsequent observations append
-// plain rows rather than moving above diagnostic text or erasing it.
+// Final cleanup joins the renderer and permanently releases cursor ownership.
 func pauseDependencyProgress(progress *dependencyProgress) {
 	progress.join()
 	board := progress.board
 	board.mu.Lock()
 	defer board.mu.Unlock()
+	progress.closed = true
+	board.suspended = false
 	board.live, board.forcePlain, board.painted = false, true, 0
 	if board.stopResize != nil {
 		stop := board.stopResize
@@ -74,6 +83,11 @@ func finishDependencyProgress(progress *dependencyProgress, actions []dependency
 		return
 	}
 	progress.join()
+	progress.board.mu.Lock()
+	progress.closed = true
+	progress.finishLineLocked()
+	progress.board.suspended = false
+	progress.board.mu.Unlock()
 	items, _ := skillsBatchItems(dependencyProgressActions(actions), outcomes, cause)
 	progress.finish(SkillsBatchResult{Items: items})
 }

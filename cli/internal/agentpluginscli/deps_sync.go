@@ -207,6 +207,7 @@ type dependencyInstaller struct {
 	onPrepare                  func(environment.PreparedBinding)
 	onPrepareFailure           func(environment.PreparedBinding, error)
 	onApply                    func(environment.PreparedBinding)
+	onPreparationWork          func()
 	currentAction              environment.PreparedBinding
 }
 
@@ -501,6 +502,9 @@ func (adapter *dependencyInstaller) prepareDependencyPackage(ctx context.Context
 		adapter.consent[loaded.envelope.TreeDigest] = loaded.securityAuthorized
 	}
 	adapter.recordSavedAddEnvelope(action, loaded.envelope)
+	if adapter.onPreparationWork != nil {
+		adapter.onPreparationWork()
+	}
 	request.PackageRoot = loaded.envelope.SnapshotRoot
 	request.ExecutableFiles = canonicalDependencyExecutables(action.Package.ExecutableFiles)
 	request.AcquiredSnapshot = &domain.AcquiredSnapshot{Source: loaded.envelope.Source, TreeDigest: action.Package.TreeDigest,
