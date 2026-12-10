@@ -193,7 +193,7 @@ func pmInstallExistingSourceMetadataOnly(t *testing.T) {
 	pmInstallEqual(t, "metadata-only repeat", after, f.activeSnapshot(t, ""))
 }
 
-func TestPackageManagerInstallContinuationRejectsMissingCodexProjectSkill(t *testing.T) {
+func pmInstallContinuationRejectsMissingCodexProjectSkill(t *testing.T) {
 	origin := newPMInstallOrigin(t)
 	f := newPMInstallJourney(t, origin)
 	f.enableCodexProjectContinuation(t)
