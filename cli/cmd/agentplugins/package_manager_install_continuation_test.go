@@ -211,6 +211,15 @@ func TestPackageManagerInstallContinuationRejectsMissingCodexProjectSkill(t *tes
 	if _, err := os.Stat(skillPath); err != nil {
 		t.Fatalf("recorded Codex project Skill was not installed: %v", err)
 	}
+	auditSkill := filepath.Join(project, ".agents", "skills", "audit")
+	if _, err := os.Stat(auditSkill); err != nil {
+		t.Fatalf("second recorded Codex project Skill was not installed: %v", err)
+	}
+	nativeConfigPath := filepath.Join(project, ".codex", "config.toml")
+	nativeConfigBefore, err := os.ReadFile(nativeConfigPath)
+	if err != nil || len(nativeConfigBefore) == 0 {
+		t.Fatalf("Codex project MCP registration was not installed: %v", err)
+	}
 	managed := pmInstallStableTree(t, binding.TargetLocator)
 	if err := os.RemoveAll(skillPath); err != nil {
 		t.Fatal(err)
@@ -223,6 +232,13 @@ func TestPackageManagerInstallContinuationRejectsMissingCodexProjectSkill(t *tes
 	after, afterBinding := f.binding(t, project, "codex")
 	pmInstallEqual(t, "installation after missing-Skill refusal", before, after)
 	pmInstallEqual(t, "binding after missing-Skill refusal", binding, afterBinding)
+	if _, err := os.Stat(auditSkill); err != nil {
+		t.Fatalf("saved add changed the remaining owned Codex project Skill: %v", err)
+	}
+	nativeConfigAfter, err := os.ReadFile(nativeConfigPath)
+	if err != nil || string(nativeConfigAfter) != string(nativeConfigBefore) {
+		t.Fatalf("saved add changed the existing Codex project MCP registration: %v", err)
+	}
 	if len(f.state(t, project).EnvironmentReceipts) != 0 {
 		t.Fatal("missing-Skill refusal recorded environment ownership")
 	}
