@@ -112,7 +112,7 @@ func (adapter *Adapter) RecordedProfileRoot(binding domain.ClientBinding) (strin
 		binding.NativeProfileRoot != "" || binding.ProfileAuthority != nil ||
 		binding.Verification != domain.VerificationPackageValid || binding.Activation != domain.ActivationManual ||
 		len(domain.ClientNativeObjects(binding.NativeObjects)) != 0 {
-		return "", fmt.Errorf("Cursor recorded profile cannot be derived from a native registration")
+		return "", fmt.Errorf("cursor recorded profile cannot be derived from a native registration")
 	}
 	root := filepath.Dir(filepath.Dir(filepath.Dir(binding.TargetLocator)))
 	resolved, err := adapter.ResolveProfileRoot(root)
@@ -120,7 +120,7 @@ func (adapter *Adapter) RecordedProfileRoot(binding domain.ClientBinding) (strin
 		return "", err
 	}
 	if resolved != root {
-		return "", fmt.Errorf("Cursor recorded profile was redirected")
+		return "", fmt.Errorf("cursor recorded profile was redirected")
 	}
 	if err := adapter.ValidateBindingProfile(root, binding); err != nil {
 		return "", err
@@ -130,14 +130,14 @@ func (adapter *Adapter) RecordedProfileRoot(binding domain.ClientBinding) (strin
 		return "", err
 	}
 	if physical != binding.TargetLocator {
-		return "", fmt.Errorf("Cursor recorded package was redirected")
+		return "", fmt.Errorf("cursor recorded package was redirected")
 	}
 	info, err := os.Lstat(physical)
 	if err != nil {
 		return "", err
 	}
 	if !info.IsDir() {
-		return "", fmt.Errorf("Cursor recorded package is not a directory")
+		return "", fmt.Errorf("cursor recorded package is not a directory")
 	}
 	return root, nil
 }

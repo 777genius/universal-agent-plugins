@@ -142,6 +142,9 @@ func (p *PreparedContinuation) prepareState(ctx context.Context) error {
 	}
 	projected := *p.engine
 	projected.cfg.TempRoot = filepath.Dir(p.snapshot.Root)
+	// This directory is owned by the sealed snapshot, not the project namespace.
+	// Like WithTemporaryRoot, permit only this disposable preparation root.
+	projected.cfg.temporaryRoot = true
 	projected.store = projectedPinStore{state: p.desired}
 	projected.persistObservations = false
 	p.projected = &projected
