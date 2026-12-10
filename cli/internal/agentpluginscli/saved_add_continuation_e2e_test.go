@@ -507,6 +507,7 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 		t.Fatalf("missing exact continuation candidate: %v", err)
 	}
 	cmd := &cobra.Command{Use: "add"}
+	cmd.SetContext(t.Context())
 	opts := &options{scope: "user", format: "json"}
 	prepared, err := prepareSavedContinuation(cmd, seed.cli.app, opts, lock, []string{lock.Packages[0].Alias}, candidate, map[string]bool{})
 	if err != nil || prepared == nil {
