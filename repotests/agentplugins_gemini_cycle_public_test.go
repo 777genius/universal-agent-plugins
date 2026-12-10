@@ -263,7 +263,7 @@ func (c *geminiProjectCycle) recordFailureDiagnostic(r *geminiCycleRecipe, label
 		c.f.evidence["cycle_failure_diagnostic"] = map[string]any{"stage": label, "state_decode": false}
 		return
 	}
-	diagnostic := map[string]any{"stage": label, "state_read": true, "installations": len(state.Installations), "environment_receipts": len(state.EnvironmentReceipts)}
+	diagnostic := map[string]any{"stage": label, "state_read": true, "installation_count": len(state.Installations), "environment_receipts": len(state.EnvironmentReceipts)}
 	rows := make([]map[string]any, 0, len(state.Installations))
 	for _, installation := range state.Installations {
 		row := map[string]any{
