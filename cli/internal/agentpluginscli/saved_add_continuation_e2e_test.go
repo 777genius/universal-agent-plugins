@@ -618,13 +618,23 @@ func TestContinuationRechecksPublishedIntentAfterProjectionProof(t *testing.T) {
 			t.Errorf("close prepared continuation: %v", err)
 		}
 	}()
-	manifestPath, lockPath := published.cli.app.dependencyPaths()
-	manifestBefore, err := os.ReadFile(manifestPath)
+	publishedManifestPath, publishedLockPath := published.cli.app.dependencyPaths()
+	manifestBefore, err := os.ReadFile(publishedManifestPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	lockBefore, err := os.ReadFile(lockPath)
+	lockBefore, err := os.ReadFile(publishedLockPath)
 	if err != nil {
+		t.Fatal(err)
+	}
+	// Mirror the published intent into the imperative seed's environment.
+	// ApplyContinuation's guard must observe edits to the same files that the
+	// command is about to adopt, not another fixture's paths.
+	manifestPath, lockPath := seed.cli.app.dependencyPaths()
+	if err := os.WriteFile(manifestPath, manifestBefore, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(lockPath, lockBefore, 0600); err != nil {
 		t.Fatal(err)
 	}
 	before := seed.state(t)
