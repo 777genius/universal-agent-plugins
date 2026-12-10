@@ -31,7 +31,8 @@ func startDependencyProgress(cmd *cobra.Command, app App, opts *options, actions
 		return nil, func() {}
 	}
 	progress := newDependencyProgress(board)
-	return progress, progress.commandOutput(cmd)
+	stop := progress.commandOutput(cmd)
+	return progress, stop
 }
 
 func dependencyProgressActions(actions []dependencyAction) []SkillsAction {

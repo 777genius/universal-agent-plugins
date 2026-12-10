@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -102,7 +103,8 @@ func TestDirectDependencyApplyRoutesShowLiveAgentProgressPTY(t *testing.T) {
 			app := fixture.cli.app
 			app.Terminal, app.Input, app.Output, app.ErrorOutput = true, slave, slave, slave
 			command := NewRoot(app)
-			args := append(fixture.args, "--no-color")
+			args := slices.Clone(fixture.args)
+			args = append(args, "--no-color")
 			command.SetArgs(args)
 			leaf, _, err := command.Find(args)
 			if err != nil {
