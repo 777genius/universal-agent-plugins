@@ -1,6 +1,7 @@
 package agentpluginscli
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
