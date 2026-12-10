@@ -22,8 +22,8 @@ import (
 type savedContinuationFailingActivator struct {
 	providers.Activator
 	failClient domain.ClientID
-	failNext  bool
-	calls     map[domain.ClientID]int
+	failNext   bool
+	calls      map[domain.ClientID]int
 }
 
 func (activator *savedContinuationFailingActivator) Activate(ctx context.Context, request domain.ActivationRequest) (domain.ActivationOutcome, error) {

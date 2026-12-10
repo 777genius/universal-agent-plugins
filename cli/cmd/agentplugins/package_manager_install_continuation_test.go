@@ -228,7 +228,7 @@ func pmInstallContinuationRejectsMissingCodexProjectSkill(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, err := f.execute(t, project, "", false, "add", origin.url(), "--alias", "rich", "--target", "codex")
+	_, err = f.execute(t, project, "", false, "add", origin.url(), "--alias", "rich", "--target", "codex")
 	if err == nil || !strings.Contains(strings.ToLower(err.Error()), "cannot prove existing codex projection") {
 		t.Fatalf("saved add accepted a Codex project binding with a deleted Skill: %v", err)
 	}
