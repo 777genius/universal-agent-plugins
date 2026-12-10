@@ -2,6 +2,7 @@ package agentpluginscli
 
 import (
 	"errors"
+	"github.com/spf13/cobra"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -9,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/providers"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/providerstest"
 )
@@ -478,5 +480,58 @@ func TestSavedAddRefusesChangedRegistryAfterPublication(t *testing.T) {
 	assertContinuationAgreement(t, j, old, []string{"codex"})
 	if j.runner.calls != calls {
 		t.Fatal("metadata-only retry executed a client")
+	}
+}
+
+// A native registration can be removed by another writer while host policy or
+// the published manifest/lock is being checked. The SDK must repeat its
+// read-only projection proof after those callbacks and refuse the receipt.
+func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
+	repo, revision := savedJourneyRepository(t)
+	source := "github:acme/demo@" + revision
+	seed := newSavedContinuationJourney(t, repo)
+	seed.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	old := assertContinuationSeed(t, seed, "codex")
+	before := seed.state(t)
+	binding := savedJourneyBinding(t, before, "codex")
+	path := filepath.Join(binding.NativeProfileRoot, "config.toml")
+	registration, err := os.ReadFile(path)
+	if err != nil || len(registration) == 0 {
+		t.Fatalf("missing initial Codex registration: %v", err)
+	}
+	published := newSavedJourney(t, repo)
+	published.run(t, "add", source, "--target", "codex", "--format", "json")
+	_, lock := published.intent(t)
+	candidate, err := savedContinuationCandidate(t.Context(), seed.cli.app, lock.Packages[0].SourceKey)
+	if err != nil || candidate == nil || candidate.InstallationID != old.InstallationID {
+		t.Fatalf("missing exact continuation candidate: %v", err)
+	}
+	cmd := &cobra.Command{Use: "add"}
+	opts := &options{scope: "user", format: "json"}
+	prepared, err := prepareSavedContinuation(cmd, seed.cli.app, opts, lock, []string{lock.Packages[0].Alias}, candidate, map[string]bool{})
+	if err != nil || prepared == nil {
+		t.Fatalf("prepare continuation: %v", err)
+	}
+	defer func() {
+		if err := prepared.Close(); err != nil {
+			t.Errorf("close prepared continuation: %v", err)
+		}
+	}()
+	calls := seed.runner.calls
+	mutated := false
+	disposition, err := seed.cli.app.Installer.ApplyContinuation(t.Context(), prepared,
+		installer.Decision{Confirmed: true}, func() error {
+			mutated = true
+			return os.Remove(path)
+		})
+	if !mutated || err == nil || !strings.Contains(err.Error(), "existing native configuration") ||
+		disposition != domain.StateDecisionUnknown {
+		t.Fatalf("changed native projection reached ownership commit: disposition=%q err=%v", disposition, err)
+	}
+	if !reflect.DeepEqual(before, seed.state(t)) || len(seed.state(t).EnvironmentReceipts) != 0 || seed.runner.calls != calls {
+		t.Fatal("late native projection refusal changed ownership state or ran a native command")
+	}
+	if err := os.WriteFile(path, registration, 0600); err != nil {
+		t.Fatal(err)
 	}
 }
