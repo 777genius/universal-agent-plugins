@@ -199,7 +199,7 @@ func TestPackageManagerInstallContinuationRejectsMissingCodexProjectSkill(t *tes
 	f.enableCodexProjectContinuation(t)
 	project := f.a
 	foreignSkill := filepath.Join(project, ".agents", "skills", "foreign", "SKILL.md")
-	projectJourneyWrite(t, foreignSkill, "foreign Codex project Skill must survive\\n")
+	projectJourneyWrite(t, foreignSkill, "foreign Codex project Skill must survive\n")
 
 	f.run(t, project, "add", origin.url(), "--no-save", "--target", "codex")
 	before, binding := f.binding(t, project, "codex")
@@ -234,7 +234,7 @@ func TestPackageManagerInstallContinuationRejectsMissingCodexProjectSkill(t *tes
 	if _, err := os.Lstat(skillPath); !os.IsNotExist(err) {
 		t.Fatalf("saved add recreated the deleted native Skill: %v", err)
 	}
-	if got := projectJourneyRead(t, foreignSkill); got != "foreign Codex project Skill must survive\\n" {
+	if got := projectJourneyRead(t, foreignSkill); got != "foreign Codex project Skill must survive\n" {
 		t.Fatalf("saved add changed a foreign project Skill: %q", got)
 	}
 }
