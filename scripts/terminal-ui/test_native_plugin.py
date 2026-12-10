@@ -8,14 +8,32 @@ import unittest
 from unittest.mock import patch
 
 import native_plugin as n
-from test_native_skills import StreamSession
+from test_native_skills import StreamSession, board
 
 
 ACK = b"\r\nChanges confirmed.\r\n"
-ACTIVITY = "\r\x1b[2K⠋ Applying changes · 0s".encode()
+QUEUED = board("· 0/1 queued", "· 0/1 queued", redraw=False)
+ACTIVITY = board("⠋ 0/1 preparing — context7", "· 0/1 queued")
+FINISHED = board("✓ 1/1 installed", "! 1/1 setup required")
 STOP = b"\r\x1b[2K"
 RESULT = b"Install context7 for Claude Code: completed \r\nInstall context7 for OpenAI Codex: completed \r\nInstallation: selected-id (context7)\r\n"
-REVIEW = "Install context7 for Claude Code\nInstall context7 for OpenAI Codex\n" + n.QUESTION
+def card(label, target):
+    return ("╭────╮\n"
+            f"│ {label}   ! REVIEW │\n"
+            f"│ Target: {target}   │\n"
+            "│ Package: Projected  ·  1 Skill · 1 MCP server │\n"
+            "│ Skill: context7-mcp  ·  projected │\n"
+            "│ MCP server: context7  ·  projected │\n"
+            "│ Connects to: https://mcp.context7.com/mcp/oauth │\n"
+            "╰────╯")
+
+
+REVIEW = ("Source github.com/upstash/context7/plugins/agent-plugins/context7 ↗\n"
+          "Commit 769c6cd22c3d  ·  Tree 08eed3b67f2e\n\n"
+          + card("Claude Code", "claude") + "\n\n" + card("OpenAI Codex", "codex")
+          + "\nInstallation may approve the selected Claude Code MCP servers: context7.\n"
+          "Authentication requirements are not verified by catalog evidence.\n"
+          "┃ Apply this plan?  ✓ Yes     No\n←/→/space choose • enter submit\n")
 
 
 def session(before, chunks):
@@ -48,16 +66,18 @@ def closure(evidence):
 class NativePluginProgressTests(unittest.TestCase):
     def test_combined_separate_and_fragmented_reads_retain_visible_activity(self):
         before = b"review\r\n"
-        transcript = ACK + ACTIVITY + STOP + RESULT
+        transcript = ACK + QUEUED + ACTIVITY + FINISHED + RESULT
         frames, offsets = [], []
-        for chunks in ([transcript], [ACK, ACTIVITY, STOP, RESULT],
+        for chunks in ([transcript], [ACK, QUEUED, ACTIVITY, FINISHED, RESULT],
                        [bytes([value]) for value in transcript]):
             with self.subTest(reads=len(chunks)):
                 value = session(before, chunks)
                 end = n.wait_progress(value, len(before))
                 frames.append(value.frames["plugin-progress"])
                 offsets.append(end)
-                self.assertIn("⠋ Applying changes · 0s", frames[-1])
+                self.assertIn("⠋ 0/1 preparing — context7", frames[-1])
+                self.assertIn("OpenAI Codex", frames[-1])
+                self.assertIn("0/1 queued", frames[-1])
                 self.assertNotIn("completed", frames[-1])
                 self.assertEqual(value.events[0], {"event": "confirmation-accepted", "offset": len(before + ACK)})
                 self.assertEqual(value.events[-1]["offset"], end)
@@ -65,23 +85,22 @@ class NativePluginProgressTests(unittest.TestCase):
                     value.pump()
                 self.assertEqual(n.completed_result(value.raw, end)["installation_id"], "selected-id")
                 self.assertEqual(bytes(value.raw), before + transcript)
-        self.assertEqual(offsets, [len(before + ACK + ACTIVITY)] * 3)
+        self.assertEqual(offsets, [len(before + ACK + QUEUED + ACTIVITY) - 1] * 3)
         self.assertEqual(frames, [frames[0]] * 3)
 
-    def test_colored_activity_uses_the_actual_carriage_return_frame_boundary(self):
-        activity = b"\r\x1b[2K\x1b[35m" + "⠙".encode() + \
-                   b"\x1b[0m \x1b[1mApplying changes\x1b[0m " + "· 1s".encode()
-        value = session(b"", [ACK + activity + STOP + RESULT])
-        self.assertEqual(n.wait_progress(value, 0), len(ACK + activity))
-        self.assertIn("⠙ Applying changes · 1s", value.frames["plugin-progress"])
+    def test_colored_activity_uses_the_actual_two_row_frame_boundary(self):
+        activity = board("\x1b[35m⠙\x1b[0m 0/1 installing — context7", "· 0/1 queued")
+        value = session(b"", [ACK + QUEUED + activity + FINISHED + RESULT])
+        self.assertEqual(n.wait_progress(value, 0), len(ACK + QUEUED + activity) - 1)
+        self.assertIn("⠙ 0/1 installing — context7", value.frames["plugin-progress"])
 
     def test_acknowledgment_must_be_exact_fresh_once_and_before_activity(self):
         for before, transcript, error in (
-                (ACK, ACTIVITY + STOP + RESULT, "before CLI confirmation"),
-                (b"", ACTIVITY + STOP + ACK + RESULT, "before CLI confirmation"),
-                (b"", b"not Changes confirmed.\r\n" + ACTIVITY + STOP + RESULT, "before CLI confirmation"),
-                (b"Changes ", b"confirmed.\r\n" + ACTIVITY + STOP + RESULT, "before CLI confirmation"),
-                (b"", ACK + ACK + ACTIVITY + STOP + RESULT, "duplicate Directory")):
+                (ACK, ACTIVITY + RESULT, "before CLI confirmation"),
+                (b"", ACTIVITY + ACK + RESULT, "before CLI confirmation"),
+                (b"", b"not Changes confirmed.\r\n" + ACTIVITY + RESULT, "before CLI confirmation"),
+                (b"Changes ", b"confirmed.\r\n" + ACTIVITY + RESULT, "before CLI confirmation"),
+                (b"", ACK + ACK + ACTIVITY + RESULT, "duplicate Directory")):
             with self.subTest(before=before, transcript=transcript):
                 value = session(before, [transcript])
                 with self.assertRaisesRegex(AssertionError, error):
@@ -89,26 +108,31 @@ class NativePluginProgressTests(unittest.TestCase):
                 self.assertNotIn("plugin-progress", value.frames)
 
     def test_completion_without_prior_visible_activity_is_not_progress(self):
-        for transcript in (RESULT + ACTIVITY + STOP, RESULT,
-                           "Applying changes…\r\n".encode() + RESULT,
-                           b"Applying changes\r\n" + RESULT):
+        first = ACTIVITY[:ACTIVITY.index(b"\n") + 1]
+        wrong_alias = ACTIVITY.replace(b"context7", b"other")
+        foreign = ACTIVITY.replace(b"OpenAI Codex", b"Other Agent")
+        for transcript in (RESULT + ACTIVITY, RESULT, QUEUED + FINISHED + RESULT,
+                           first + RESULT, first + first + RESULT,
+                           wrong_alias + RESULT, foreign + RESULT,
+                           "⠋ Applying changes · 0s\r\n".encode() + RESULT):
             with self.subTest(transcript=transcript):
                 value = session(b"", [ACK + transcript])
-                with self.assertRaisesRegex(AssertionError, "(completed|before CLI confirmation)"):
+                with self.assertRaisesRegex(AssertionError, "(completed|unselected agent)"):
                     n.wait_progress(value, 0)
                 self.assertNotIn("plugin-progress", value.frames)
 
     def test_old_activity_and_an_incomplete_new_frame_do_not_satisfy_progress(self):
-        before = ACK + ACTIVITY + STOP
+        before = ACK + ACTIVITY
         value = session(before, [ACK + RESULT])
         with self.assertRaisesRegex(AssertionError, "completed without"):
             n.wait_progress(value, len(before))
-        value = session(b"", [ACK + ACTIVITY])
+        first = ACTIVITY[:ACTIVITY.index(b"\n") + 1]
+        value = session(b"", [ACK + first])
         with self.assertRaisesRegex(AssertionError, "exited before"):
             n.wait_progress(value, 0)
 
     def test_accepted_final_drain_is_parsed_with_the_same_deadline(self):
-        transcript = ACK + ACTIVITY + STOP + RESULT
+        transcript = ACK + QUEUED + ACTIVITY + FINISHED + RESULT
         value = session(b"", [b"", transcript])
         value.process.poll = lambda: 0
         with patch.object(value, "pump", wraps=value.pump) as pump, \
@@ -116,7 +140,7 @@ class NativePluginProgressTests(unittest.TestCase):
             n.wait_progress(value, 0)
         self.assertEqual([call.args for call in pump.call_args_list], [(0.1,), (0,)])
         self.assertEqual(clock.call_count, 3)
-        self.assertIn("Applying changes · 0s", value.frames["plugin-progress"])
+        self.assertIn("0/1 preparing — context7", value.frames["plugin-progress"])
         expired = session(b"", [b"", transcript])
         expired.process.poll = lambda: 0
         with patch.object(n.time, "monotonic", side_effect=[0, 0, 5]):
@@ -132,7 +156,7 @@ class NativePluginProgressTests(unittest.TestCase):
                 n.wait_progress(session(b"", []), offset)
 
     def test_frame_capture_failure_restores_the_latest_screen(self):
-        value = session(b"", [ACK + ACTIVITY + STOP + RESULT])
+        value = session(b"", [ACK + QUEUED + ACTIVITY + FINISHED + RESULT])
         with patch.object(value, "frame", side_effect=RuntimeError("capture failed")):
             with self.assertRaisesRegex(RuntimeError, "capture failed"):
                 n.wait_progress(value, 0)
@@ -143,11 +167,15 @@ class NativePluginContractTests(unittest.TestCase):
     def test_arguments_and_review_use_the_ordinary_saved_directory_route(self):
         self.assertEqual(n.arguments(Path("/fixture/installer")), ["/fixture/installer", "add", "context7"])
         for view, accepted in (
-                (REVIEW, True), (REVIEW.replace("for Claude Code", "for Claude Code: review selected policy"), True),
-                (REVIEW.replace("[y/N]", "[Y/n]"), False),
-                (REVIEW.replace("context7 for Claude Code", "other for Claude Code"), False),
+                (REVIEW, True),
+                (REVIEW.replace("✓ Yes     No", "Yes     ✓ No"), False),
+                (REVIEW.replace("context7-mcp", "other-skill"), False),
                 (REVIEW.replace("OpenAI Codex", "Claude Code"), False),
-                ("Install context7 for Other Agent\n" + REVIEW, False)):
+                (REVIEW.replace("Target: codex", "Target: claude"), False),
+                (card("Other Agent", "other") + "\n" + REVIEW, False),
+                (REVIEW.replace("769c6cd22c3d", "000000000000"), False),
+                (REVIEW.replace("Installation may approve", "Installation will not approve"), False),
+                (REVIEW.replace("MCP server: context7", "MCP server: other"), False)):
             with self.subTest(view=view):
                 def wait(_session, _label, predicate):
                     n.check(predicate(view), "review refused")

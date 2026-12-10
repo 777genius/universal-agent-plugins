@@ -187,6 +187,8 @@ func applyDeclaredEnvironmentRepairs(cmd *cobra.Command, app App, opts *options,
 		}
 		return nil
 	}
+	app, progress, stop := beginDependencyApplyProgress(cmd, app, opts, prepared)
+	defer stop()
 	adapter := &dependencyInstaller{app: app, opts: opts, cmd: cmd, detected: detected, consent: consent,
 		beforeApply: func() error {
 			if err := recheck(); err != nil {
@@ -194,7 +196,10 @@ func applyDeclaredEnvironmentRepairs(cmd *cobra.Command, app App, opts *options,
 			}
 			return checkEnterpriseRepairPolicies(cmd.Context(), app, prepared, false)
 		}}
+	attachDependencyProgress(adapter, progress)
 	outcomes, applyErr := (environment.Coordinator{EnvironmentID: app.environmentID(), Mutator: adapter}).ApplySync(cmd.Context(), environment.PreparedSync{EnvironmentID: app.environmentID(), Bindings: prepared}, true)
+	finishDependencyProgress(progress, prepared, outcomes, applyErr)
+	stop()
 	app.finishInstall(opts, cmd.CommandPath(), appliedAgentItems(prepared, outcomes, applyErr))
 	if opts.format == "json" && applyErr == nil {
 		retainDeclaredRepairPresentation(opts, prepared, outcomes)

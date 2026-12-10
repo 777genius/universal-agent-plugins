@@ -193,9 +193,8 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 			return err
 		}
 	}
-	progress, stop := startDependencyProgress(cmd, app, opts, prepared)
+	app, progress, stop := beginDependencyApplyProgress(cmd, app, opts, prepared)
 	defer stop()
-	app = stopPluginActivityOnWrite(app, stop)
 	adapter := &dependencyInstaller{app: app, opts: opts, detected: detected, cmd: cmd, consent: request.consent, trustAliases: explicitAddAliases(cmd, request.aliases)}
 	attachDependencyProgress(adapter, progress)
 	checked := func(ctx context.Context) error {

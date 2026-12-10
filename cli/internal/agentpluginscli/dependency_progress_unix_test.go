@@ -95,10 +95,11 @@ func TestDependencyProgressCommandOutputHandoff(t *testing.T) {
 			if _, err := fmt.Fprintln(writer, "Automated review: no blocking findings."); err != nil {
 				t.Fatal(err)
 			}
-			select {
-			case <-progress.done:
-			default:
-				t.Fatal("output did not join animation")
+			progress.board.mu.Lock()
+			paused := progress.board.suspended && !progress.board.live
+			progress.board.mu.Unlock()
+			if !paused {
+				t.Fatal("output did not suspend painting")
 			}
 			time.Sleep(150 * time.Millisecond)
 			view := readCommandProgressOutput(t, master)
@@ -108,8 +109,8 @@ func TestDependencyProgressCommandOutputHandoff(t *testing.T) {
 			adapter.onApply(actions[0])
 			finishDependencyProgress(progress, actions, nil, nil)
 			after := readCommandProgressOutput(t, master)
-			if strings.Contains(after, "\x1b[") {
-				t.Fatalf("cursor ownership resumed after output: %q", after)
+			if !strings.Contains(after, "installing") {
+				t.Fatalf("explicit work boundary did not resume progress: %q", after)
 			}
 		})
 	}
