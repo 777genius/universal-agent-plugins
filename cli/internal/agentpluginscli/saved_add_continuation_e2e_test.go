@@ -527,9 +527,12 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 	disposition, err := seed.cli.app.Installer.ApplyContinuation(t.Context(), prepared,
 		installer.Decision{Confirmed: true}, func() error {
 			mutated = true
-			return os.Remove(path)
+			// Keep the profile and config file intact, but remove the exact
+			// managed marketplace/plugin entries after the first native proof.
+			return os.WriteFile(path, []byte("[analytics]\\nenabled = false\\n"), 0600)
 		})
-	if !mutated || err == nil || disposition != domain.StateDecisionUnknown {
+	if !mutated || err == nil || !strings.Contains(err.Error(), "existing native configuration") ||
+		disposition != domain.StateDecisionUnknown {
 		t.Fatalf("changed native projection reached ownership commit: disposition=%q err=%v", disposition, err)
 	}
 	if !reflect.DeepEqual(before, seed.state(t)) || len(seed.state(t).EnvironmentReceipts) != 0 || seed.runner.calls != calls {
