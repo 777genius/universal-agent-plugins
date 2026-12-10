@@ -290,7 +290,13 @@ func (e *Engine) ApplyContinuation(ctx context.Context, p *PreparedContinuation,
 	}
 	defer func() { _ = unlock() }()
 	if err := p.recheckForCommit(ctx, checkInputs); err != nil {
-		return domain.StateDecisionUnknown, err
+		// No state write was attempted. Report the old decision only if it
+		// is still authoritative under the mutation lock.
+		live, stateErr := e.continuationState(ctx)
+		if stateErr == nil && reflect.DeepEqual(live, p.before) {
+			return domain.StateDecisionOld, err
+		}
+		return domain.StateDecisionUnknown, fmt.Errorf("ownership commit not attempted: %w", err)
 	}
 	return e.lifecycle(nil, BindingFacts{}, nil).Kernel.PersistStateDecisionWithDisposition(p.before, p.desired)
 }

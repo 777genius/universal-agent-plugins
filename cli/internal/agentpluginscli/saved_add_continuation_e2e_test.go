@@ -430,3 +430,52 @@ func TestSavedAddReconcilesMissingDirectoryContinuationLock(t *testing.T) {
 		})
 	}
 }
+
+// A successful intent publication is not permission to record ownership
+// after the user's native registration changes.
+func TestSavedAddRefusesChangedRegistryAfterPublication(t *testing.T) {
+	repo, revision := savedJourneyRepository(t)
+	source := "github:acme/demo@" + revision
+	j := newSavedContinuationJourney(t, repo)
+	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	old := assertContinuationSeed(t, j, "codex")
+	before := j.state(t)
+	binding := savedJourneyBinding(t, before, "codex")
+	config := filepath.Join(binding.NativeProfileRoot, "config.toml")
+	registration, err := os.ReadFile(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tree := savedJourneyTree(t, binding.TargetLocator)
+	_, lock := j.cli.app.dependencyPaths()
+	publish := publishEnvironmentFile
+	defer func() { publishEnvironmentFile = publish }()
+	publishEnvironmentFile = func(path string, body []byte) error {
+		if err := publish(path, body); err != nil {
+			return err
+		}
+		if path == lock {
+			return os.Remove(config)
+		}
+		return nil
+	}
+	calls := j.runner.calls
+	out, _, err := j.cli.execute(false, "add", source, "--target", "codex", "--format", "human")
+	if err == nil || !strings.Contains(out, "retry the same add command") ||
+		strings.Contains(out, "ownership decision could not be confirmed") {
+		t.Fatalf("precommit refusal lost known-old recovery: %v\n%s", err, out)
+	}
+	j.intent(t)
+	if !reflect.DeepEqual(before, j.state(t)) || !reflect.DeepEqual(tree, savedJourneyTree(t, binding.TargetLocator)) || j.runner.calls != calls {
+		t.Fatal("precommit refusal changed ownership, native package or executed a client")
+	}
+	publishEnvironmentFile = publish
+	if err := os.WriteFile(config, registration, 0600); err != nil {
+		t.Fatal(err)
+	}
+	j.run(t, "add", source, "--target", "codex", "--format", "json")
+	assertContinuationAgreement(t, j, old, []string{"codex"})
+	if j.runner.calls != calls {
+		t.Fatal("metadata-only retry executed a client")
+	}
+}

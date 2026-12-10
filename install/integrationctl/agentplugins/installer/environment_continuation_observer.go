@@ -34,14 +34,16 @@ func (observer continuationIdentityObserver) ObservePreparedIdentity(ctx context
 	if err != nil || observed.State != domain.NativeIdentityManaged {
 		return observed, err
 	}
-	// Project file-backed registries are already inspected by the prepared
-	// observer. User native-config adapters can also inspect their files
-	// without launching a client. CLI/manual lanes retain their local proof.
-	if plan.Scope != domain.ScopeUser {
-		return observed, nil
-	}
 	if binding == nil {
 		return domain.NativeIdentityObservation{State: domain.NativeIdentityIndeterminate}, fmt.Errorf("existing native binding is missing")
+	}
+	if err := observer.verifyRecordedComponents(ctx, client, plan, *binding); err != nil {
+		return domain.NativeIdentityObservation{State: domain.NativeIdentityIndeterminate}, err
+	}
+	// Project collision discovery was already performed by the prepared
+	// observer. User native-config adapters can inspect without launching.
+	if plan.Scope != domain.ScopeUser {
+		return observed, nil
 	}
 	if recorded, ok := clients.As[clients.RecordedRegistryInspector](observer.Registry, client.ClientID); ok {
 		finding, err := recorded.InspectRecordedRegistry(ctx, client, plan, *binding)
@@ -78,4 +80,11 @@ func requiresRecordedRegistration(binding domain.ClientBinding) bool {
 	return len(domain.ClientNativeObjects(binding.NativeObjects)) != 0 ||
 		binding.Activation == domain.ActivationActive ||
 		binding.Verification == domain.VerificationInstalled || binding.Verification == domain.VerificationRuntime
+}
+
+func (observer continuationIdentityObserver) verifyRecordedComponents(ctx context.Context, client domain.DetectedClient, plan domain.DeliveryPlan, binding domain.ClientBinding) error {
+	if verifier, ok := clients.As[clients.RecordedComponentVerifier](observer.Registry, client.ClientID); ok {
+		return verifier.VerifyRecordedComponents(ctx, client, plan, binding)
+	}
+	return nil
 }
