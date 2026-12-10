@@ -624,7 +624,7 @@ func TestContinuationRechecksPublishedIntentAfterProjectionProof(t *testing.T) {
 		installer.Decision{Confirmed: true}, func() error {
 			checks++
 			if checks == 2 {
-				changed := append(append([]byte(nil), manifestBefore...), []byte("\\n# concurrent editor change\\n")...)
+				changed := append(append([]byte(nil), manifestBefore...), byte(' '))
 				if err := os.WriteFile(manifestPath, changed, 0600); err != nil {
 					return err
 				}
