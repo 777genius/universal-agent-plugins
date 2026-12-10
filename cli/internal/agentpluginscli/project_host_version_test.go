@@ -70,7 +70,8 @@ func TestProjectHostEvidenceCrossesExistingInstallerBoundaries(t *testing.T) {
 
 func TestProjectDependencyKnownFactsRetainOnlyUnselectedSiblings(t *testing.T) {
 	root := t.TempDir()
-	sibling := domain.DetectedClient{ClientID: domain.ClientGemini, ConfigRoot: filepath.Join(root, "gemini"), ExecutablePath: filepath.Join(root, "gemini-cli")}
+	sibling := domain.DetectedClient{ClientID: domain.ClientGemini, Status: domain.DetectionDetected,
+		ConfigRoot: filepath.Join(root, "gemini"), ExecutablePath: filepath.Join(root, "gemini-cli")}
 	adapter := dependencyInstaller{app: App{Scope: domain.ScopeProject, ProjectRoot: root}, detected: map[domain.ClientID]domain.DetectedClient{domain.ClientGemini: sibling}}
 	view := installer.Inspection{Installations: []installer.InspectedInstallation{{InstallationID: "selected", Bindings: []installer.InspectedBinding{{ClientID: "windsurf", BindingID: "selected-binding"}, {ClientID: "gemini", BindingID: "sibling-binding"}}}}}
 	request := installer.Request{ClientID: "windsurf", ClientVersion: "3000.11.205"}
@@ -95,7 +96,7 @@ func TestDependencyKnownFactsRetainNativeOnlyUserSibling(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sibling := domain.DetectedClient{ClientID: domain.ClientWindsurf,
+	sibling := domain.DetectedClient{ClientID: domain.ClientWindsurf, Status: domain.DetectionDetected,
 		NativeConfigRoot: filepath.Join(root, "original", "devin"),
 		ExecutablePath:   filepath.Join(root, "bin", "devin"), Version: "3000.12.57"}
 	adapter := dependencyInstaller{app: App{Scope: domain.ScopeUser, ClientRegistry: registry},
