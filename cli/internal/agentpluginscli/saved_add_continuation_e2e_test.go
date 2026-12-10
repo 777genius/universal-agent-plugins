@@ -210,7 +210,10 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	// A24: export the accepted three-target union and restore it into a clean
 	// profile. The old Cursor assignment is file/identity evidence only; no
 	// Cursor runtime is launched by this portable ownership check.
-	exchange := filepath.Join(t.TempDir(), "directory-three-targets")
+	exchange, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	j.run(t, "deps", "export", exchange, "--yes")
 	restored := newSavedContinuationJourney(t, repo)
 	restoredDetected, err := restored.cli.app.Detector.Detect(t.Context())
