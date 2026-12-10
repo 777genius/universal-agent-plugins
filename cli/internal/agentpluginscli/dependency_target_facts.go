@@ -3,7 +3,10 @@ package agentpluginscli
 import (
 	"context"
 	"fmt"
+	"path/filepath"
 	"slices"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
@@ -26,7 +29,7 @@ func (adapter *dependencyInstaller) ensureDependencySiblingVersions(ctx context.
 				continue
 			}
 			sibling, ok := adapter.detected[domain.ClientID(binding.ClientID)]
-			if !ok {
+			if !ok || !dependencySiblingRootsUsable(adapter.app, sibling) {
 				if adapter.retainsUndetectedInstallSibling(installationID, binding.BindingID, operation) {
 					continue
 				}
@@ -53,7 +56,7 @@ func (adapter *dependencyInstaller) populateDependencyTargets(view installer.Ins
 				continue
 			}
 			sibling, ok := adapter.detected[domain.ClientID(binding.ClientID)]
-			if !ok {
+			if !ok || !dependencySiblingRootsUsable(adapter.app, sibling) {
 				if adapter.retainsUndetectedInstallSibling(installationID, binding.BindingID, request.Operation) {
 					continue
 				}
@@ -63,6 +66,26 @@ func (adapter *dependencyInstaller) populateDependencyTargets(view installer.Ins
 		}
 	}
 	return nil
+}
+
+// dependencySiblingRootsUsable mirrors the root admission rules used by
+// installer.TargetFacts. A failed detection row is not ambient authority; a
+// retained binding can instead be proven from its sealed recorded profile.
+func dependencySiblingRootsUsable(app App, sibling domain.DetectedClient) bool {
+	if sibling.DetectionError != nil {
+		return false
+	}
+	if dependencyRootUsable(sibling.ConfigRoot) {
+		return true
+	}
+	return sibling.ConfigRoot == "" && app.scope() == domain.ScopeUser &&
+		dependencyRootUsable(dependencyNativeConfigRoot(app, sibling))
+}
+
+func dependencyRootUsable(root string) bool {
+	return root != "" && utf8.ValidString(root) && len(root) <= 4096 &&
+		filepath.IsAbs(root) && filepath.Clean(root) == root &&
+		!strings.ContainsAny(root, "\\x00\\r\\n")
 }
 
 // Adding a target at the exact continuation pin does not update an existing
