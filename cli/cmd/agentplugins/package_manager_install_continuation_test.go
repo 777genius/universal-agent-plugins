@@ -4,6 +4,8 @@ package main
 
 import (
 	"encoding/json"
+	"os"
+	"strings"
 	"path/filepath"
 	"testing"
 
@@ -189,4 +191,50 @@ func pmInstallExistingSourceMetadataOnly(t *testing.T) {
 	after := f.activeSnapshot(t, "")
 	f.run(t, "", "add", o.url(), "--alias", "rich", "--target", "gemini")
 	pmInstallEqual(t, "metadata-only repeat", after, f.activeSnapshot(t, ""))
+}
+
+func TestPackageManagerInstallContinuationRejectsMissingCodexProjectSkill(t *testing.T) {
+	origin := newPMInstallOrigin(t)
+	f := newPMInstallJourney(t, origin)
+	f.enableCodexProjectContinuation(t)
+	project := f.a
+	foreignSkill := filepath.Join(project, ".agents", "skills", "foreign", "SKILL.md")
+	projectJourneyWrite(t, foreignSkill, "foreign Codex project Skill must survive\\n")
+
+	f.run(t, project, "add", origin.url(), "--no-save", "--target", "codex")
+	before, binding := f.binding(t, project, "codex")
+	if len(before.Clients) != 1 || binding.Scope != string(domain.ScopeProject) ||
+		binding.NativeProfileRoot != project || binding.TargetLocator == "" {
+		t.Fatalf("fixture did not create one recorded Codex project binding: %+v %+v", before, binding)
+	}
+	if len(f.state(t, project).EnvironmentReceipts) != 0 {
+		t.Fatal("imperative Codex seed unexpectedly has environment ownership")
+	}
+	skillPath := filepath.Join(project, ".agents", "skills", "docs")
+	if _, err := os.Stat(skillPath); err != nil {
+		t.Fatalf("recorded Codex project Skill was not installed: %v", err)
+	}
+	managed := pmInstallStableTree(t, binding.TargetLocator)
+	if err := os.RemoveAll(skillPath); err != nil {
+		t.Fatal(err)
+	}
+
+	_, err := f.execute(t, project, "", false, "add", origin.url(), "--alias", "rich", "--target", "codex")
+	if err == nil || !strings.Contains(strings.ToLower(err.Error()), "cannot prove existing codex projection") {
+		t.Fatalf("saved add accepted a Codex project binding with a deleted Skill: %v", err)
+	}
+	after, afterBinding := f.binding(t, project, "codex")
+	pmInstallEqual(t, "installation after missing-Skill refusal", before, after)
+	pmInstallEqual(t, "binding after missing-Skill refusal", binding, afterBinding)
+	if len(f.state(t, project).EnvironmentReceipts) != 0 {
+		t.Fatal("missing-Skill refusal recorded environment ownership")
+	}
+	projectJourneyAbsent(t, filepath.Join(project, "uap.toml"), filepath.Join(project, "uap.lock"))
+	pmInstallEqual(t, "managed package after missing-Skill refusal", managed, pmInstallStableTree(t, binding.TargetLocator))
+	if _, err := os.Lstat(skillPath); !os.IsNotExist(err) {
+		t.Fatalf("saved add recreated the deleted native Skill: %v", err)
+	}
+	if got := projectJourneyRead(t, foreignSkill); got != "foreign Codex project Skill must survive\\n" {
+		t.Fatalf("saved add changed a foreign project Skill: %q", got)
+	}
 }
