@@ -276,3 +276,18 @@ func TestApplyRequiresRetainedReview(t *testing.T) {
 		t.Fatal("missing retained review reached application effects", host.trace, err)
 	}
 }
+
+func TestApplyRejectsInvalidContinuationBeforePublication(t *testing.T) {
+	host, service, change := applicationFixture()
+	service.Installer = &installer.Engine{}
+	change.Continuation = &installer.PreparedContinuation{}
+	change.Aliases = []string{"a"}
+	change.Plan.Bindings = change.Plan.Bindings[:1]
+	change.Plan.Bindings[0].Package = &change.Lock.Packages[0]
+	change.Lock.Packages[0].Targets = []string{"codex"}
+	result, err := service.Apply(t.Context(), change)
+	if !errors.Is(err, installer.ErrInvalidHandle) || result.Published || host.writes != 0 ||
+		host.prepares != 0 || host.applies != 0 || len(host.trace) != 0 {
+		t.Fatalf("invalid continuation reached application: result=%+v trace=%v err=%v", result, host.trace, err)
+	}
+}

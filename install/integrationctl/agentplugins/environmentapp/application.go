@@ -63,8 +63,8 @@ func (service Service) Apply(ctx context.Context, change Change) (out Result, er
 	if change.Intent == nil || change.Recheck == nil {
 		return out, errors.New("reviewed environment intent and recheck are required")
 	}
-	if change.Continuation != nil && service.Installer == nil {
-		return out, errors.New("continuation requires the originating installer")
+	if err = service.validateContinuation(change); err != nil {
+		return out, err
 	}
 	checkInputs := change.CheckInputs
 	if change.Continuation != nil {
