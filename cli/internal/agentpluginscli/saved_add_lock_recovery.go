@@ -63,8 +63,14 @@ func recoverMissingContinuationPin(ctx context.Context, app App, requirements en
 		return environment.LockedPackage{}, fmt.Errorf("cannot reconcile the recorded source request: %w", err)
 	}
 	requested := directRequirement(spec)
-	if !req.SameSource(requested) || req.RequestedSelector() != requested.RequestedSelector() {
+	if !req.SameSource(requested) {
 		return environment.LockedPackage{}, nil
+	}
+	selector := req.RequestedSelector()
+	omitted := selector.Kind == environment.SelectorDefault ||
+		selector.Kind == environment.SelectorArchive && selector.Value == ""
+	if !omitted && selector != requested.RequestedSelector() {
+		return environment.LockedPackage{}, fmt.Errorf("cannot reconcile %s with a different existing source selector", req.Alias)
 	}
 	if _, err := pinExistingDirectSource(spec, old.Source); err != nil {
 		return environment.LockedPackage{}, err

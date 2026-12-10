@@ -307,9 +307,6 @@ func (p *PreparedContinuation) recheckForCommit(ctx context.Context, checkInputs
 	if err != nil {
 		return err
 	}
-	if err := p.verifyBindings(ctx, installation); err != nil {
-		return err
-	}
 	fingerprint, err := p.checkPolicy(ctx)
 	if err != nil {
 		return err
@@ -326,6 +323,11 @@ func (p *PreparedContinuation) recheckForCommit(ctx context.Context, checkInputs
 	}
 	if !reflect.DeepEqual(final, p.before) {
 		return ErrPlanChanged
+	}
+	// Callbacks may observe mutable external config. Prove it again after
+	// those callbacks and as close as possible to the state decision.
+	if err := p.verifyBindings(ctx, installation); err != nil {
+		return err
 	}
 	return ctx.Err()
 }

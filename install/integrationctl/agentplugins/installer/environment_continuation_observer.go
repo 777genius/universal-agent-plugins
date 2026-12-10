@@ -44,12 +44,12 @@ func (observer continuationIdentityObserver) ObservePreparedIdentity(ctx context
 		return domain.NativeIdentityObservation{State: domain.NativeIdentityIndeterminate}, fmt.Errorf("existing native binding is missing")
 	}
 	if recorded, ok := clients.As[clients.RecordedRegistryInspector](observer.Registry, client.ClientID); ok {
-		if !requiresRecordedRegistration(*binding) {
-			return observed, nil
-		}
 		finding, err := recorded.InspectRecordedRegistry(ctx, client, plan, *binding)
 		if err != nil {
 			return domain.NativeIdentityObservation{State: domain.NativeIdentityIndeterminate}, err
+		}
+		if finding == clients.RegistryClear && !requiresRecordedRegistration(*binding) {
+			return observed, nil
 		}
 		if finding != clients.RegistryExpected {
 			return domain.NativeIdentityObservation{State: domain.NativeIdentityIndeterminate}, fmt.Errorf("existing native configuration does not match its ownership receipts")

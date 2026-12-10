@@ -43,6 +43,15 @@ func TestRecordedProfileRootRequiresExactPreparedLayout(t *testing.T) {
 			}
 		})
 	}
+	t.Run("regular file", func(t *testing.T) {
+		b := binding
+		b.PhysicalArtifact = "regular-file"
+		b.TargetLocator = filepath.Join(root, "plugins", "local", b.PhysicalArtifact)
+		mustWrite(t, b.TargetLocator, "not a package", 0600)
+		if _, err := New().RecordedProfileRoot(b); err == nil {
+			t.Fatal("regular file was accepted as prepared package")
+		}
+	})
 	t.Run("redirected package", func(t *testing.T) {
 		other := filepath.Join(root, "other")
 		mustMkdir(t, other)

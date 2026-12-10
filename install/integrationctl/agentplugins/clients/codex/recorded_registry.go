@@ -3,6 +3,10 @@ package codex
 import (
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/pelletier/go-toml/v2"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/shared"
@@ -30,19 +34,54 @@ func (*Adapter) InspectRecordedRegistry(ctx context.Context, client domain.Detec
 		return clients.RegistryIndeterminate, err
 	}
 	marketplace := shared.ManagedMarketplaceName(binding.PhysicalArtifact)
-	registered, err := ManagedCodexMarketplaceRegistered(client.ConfigRoot, marketplace, binding.TargetLocator)
+	finding, err := inspectRecordedConfig(client.ConfigRoot, marketplace, plan.DeclaredName, binding.TargetLocator)
+	if err != nil {
+		return finding, err
+	}
+	return finding, ctx.Err()
+}
+
+func inspectRecordedConfig(root, marketplace, declaredName, artifact string) (clients.RegistryFinding, error) {
+	body, err := os.ReadFile(filepath.Join(root, "config.toml"))
+	if os.IsNotExist(err) {
+		return clients.RegistryClear, nil
+	}
+	if err != nil {
+		return clients.RegistryIndeterminate, err
+	}
+	var document map[string]any
+	if err := toml.Unmarshal(body, &document); err != nil {
+		return clients.RegistryIndeterminate, err
+	}
+	registered, err := managedCodexMarketplaceInDocument(document, marketplace, artifact)
 	if err != nil {
 		return clients.RegistryIndeterminate, err
 	}
 	if !registered {
 		return clients.RegistryClear, nil
 	}
-	present, err := ManagedCodexPluginEntryPresent(client.ConfigRoot, plan.DeclaredName, marketplace)
-	if err != nil {
-		return clients.RegistryIndeterminate, err
-	}
+	return recordedPluginEnabled(document, declaredName+"@"+marketplace)
+}
+
+func recordedPluginEnabled(document map[string]any, key string) (clients.RegistryFinding, error) {
+	value, present := document["plugins"]
 	if !present {
 		return clients.RegistryClear, nil
 	}
-	return clients.RegistryExpected, ctx.Err()
+	plugins, ok := value.(map[string]any)
+	if !ok {
+		return clients.RegistryIndeterminate, fmt.Errorf("unrecognized Codex plugin registry")
+	}
+	value, present = plugins[key]
+	if !present {
+		return clients.RegistryClear, nil
+	}
+	entry, ok := value.(map[string]any)
+	if !ok {
+		return clients.RegistryIndeterminate, fmt.Errorf("unrecognized Codex plugin entry")
+	}
+	if enabled, present := entry["enabled"]; present && enabled != true {
+		return clients.RegistryIndeterminate, fmt.Errorf("recorded Codex plugin is disabled or has unrecognized enablement")
+	}
+	return clients.RegistryExpected, nil
 }

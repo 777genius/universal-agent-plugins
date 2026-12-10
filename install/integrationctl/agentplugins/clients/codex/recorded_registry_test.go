@@ -34,6 +34,8 @@ func TestRecordedCodexRegistryRequiresExactLocalRegistration(t *testing.T) {
 	}{
 		{"exact", plugin + market(artifact), clients.RegistryExpected},
 		{"missing plugin", market(artifact), clients.RegistryClear},
+		{"disabled plugin", fmt.Sprintf("[plugins.%q]\nenabled = false\n", "demo@"+marketplace) + market(artifact), clients.RegistryIndeterminate},
+		{"invalid config", "[", clients.RegistryIndeterminate},
 		{"missing marketplace", plugin, clients.RegistryClear},
 		{"wrong source", plugin + market(tempRoot(t)), clients.RegistryIndeterminate},
 		{"stale cache only", "", clients.RegistryClear},

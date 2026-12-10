@@ -263,10 +263,16 @@ func TestSavedAddResumesPublishedContinuationIntent(t *testing.T) {
 // moved. The ordinary lock command must reconstruct the old immutable pin,
 // not fetch the current branch as a replacement.
 func TestSavedAddReconcilesMissingContinuationLock(t *testing.T) {
+	for _, source := range []string{"https://github.com/acme/demo.git#main", "https://github.com/acme/demo.git"} {
+		t.Run(source, func(t *testing.T) { testSavedAddReconcilesMissingContinuationLock(t, source) })
+	}
+}
+
+func testSavedAddReconcilesMissingContinuationLock(t *testing.T, source string) {
+	t.Helper()
 	repo, revision := savedJourneyRepository(t)
-	source := "https://github.com/acme/demo.git#main"
 	j := newSavedContinuationJourney(t, repo)
-	j.run(t, "add", source, "--no-save", "--target", "codex", "--format", "json")
+	j.run(t, "add", "https://github.com/acme/demo.git#main", "--no-save", "--target", "codex", "--format", "json")
 	old := assertContinuationSeed(t, j, "codex")
 	if old.Source.ResolvedRevision != revision {
 		t.Fatal("fixture did not install the requested Git revision")

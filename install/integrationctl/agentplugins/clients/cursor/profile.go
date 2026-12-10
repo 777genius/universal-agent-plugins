@@ -132,5 +132,12 @@ func (adapter *Adapter) RecordedProfileRoot(binding domain.ClientBinding) (strin
 	if physical != binding.TargetLocator {
 		return "", fmt.Errorf("Cursor recorded package was redirected")
 	}
+	info, err := os.Lstat(physical)
+	if err != nil {
+		return "", err
+	}
+	if !info.IsDir() {
+		return "", fmt.Errorf("Cursor recorded package is not a directory")
+	}
 	return root, nil
 }
