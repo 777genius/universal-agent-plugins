@@ -14,31 +14,30 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
-	legacyports "github.com/777genius/plugin-kit-ai/install/integrationctl/ports"
 	"github.com/spf13/cobra"
 	"golang.org/x/sys/unix"
 )
 
-type progressBlockedRegistry struct{ entered chan struct{} }
-
-func (r progressBlockedRegistry) Run(ctx context.Context, _ legacyports.Command) (legacyports.CommandResult, error) {
-	close(r.entered)
-	<-ctx.Done()
-	return legacyports.CommandResult{CleanupComplete: true}, ctx.Err()
-}
-
-// Actual dependency preparation authorizes security before SDK Prepare. Review output
-// must not freeze the board during the subsequent blocked native query.
+// Real dependency preparation authorizes security before entering SDK Prepare.
+// Its actual SDK progress callback blocks subsequent work while PTY frames prove
+// that authorization output did not permanently release the board.
 func TestDependencyProgressPreparationResumesAfterSecurityReview(t *testing.T) {
 	t.Setenv("TERM", "xterm-256color")
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
 	client := fixtureClient(t, domain.ClientCodex)
 	client.ExecutablePath = filepath.Join(t.TempDir(), "codex")
 	dependencyWrite(t, client.ExecutablePath, "explicit fixture; never executed")
 	if err := os.MkdirAll(client.ConfigRoot, 0700); err != nil {
 		t.Fatal(err)
 	}
-	runner := &progressBlockedRegistry{entered: make(chan struct{})}
-	f, _ := newDependencyHarness(t, "", []domain.DetectedClient{client}, installer.Config{Runner: runner, EnableNativeObserver: true})
+	entered := make(chan struct{})
+	f, _ := newDependencyHarness(t, "", []domain.DetectedClient{client}, installer.Config{Progress: func(event installer.ProgressEvent) {
+		if event.Phase == installer.ProgressPrepare {
+			close(entered)
+			<-ctx.Done()
+		}
+	}})
 	pin := seedDependencyTimeoutPackage(t, f)
 	pin.Targets = []string{"codex"}
 	writeDependencyCheckAgreement(t, f, []environment.LockedPackage{pin}, "demo")
@@ -52,8 +51,6 @@ func TestDependencyProgressPreparationResumesAfterSecurityReview(t *testing.T) {
 	cmd.SetIn(slave)
 	cmd.SetOut(slave)
 	cmd.SetErr(slave)
-	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
-	defer cancel()
 	cmd.SetContext(ctx)
 	opts := &options{format: "human", scope: "user", yes: true}
 	action := dependencyAction{Alias: "demo", ClientID: "codex", Action: environment.ActionInstall, Package: &pin}
@@ -79,10 +76,10 @@ func TestDependencyProgressPreparationResumesAfterSecurityReview(t *testing.T) {
 		}
 	}()
 	select {
-	case <-runner.entered:
+	case <-entered:
 	case err := <-done:
 		done <- err
-		t.Fatalf("native fixture not reached: %v", err)
+		t.Fatalf("SDK preparation callback not reached: %v", err)
 	case <-ctx.Done():
 		t.Fatal(ctx.Err())
 	}
@@ -95,7 +92,7 @@ func TestDependencyProgressPreparationResumesAfterSecurityReview(t *testing.T) {
 			return
 		}
 	}
-	t.Fatalf("board did not animate during native work after review: %q", view.String())
+	t.Fatalf("board did not animate during blocked SDK preparation after review: %q", view.String())
 }
 
 func TestDependencyProgressPromptBoundaryAndResizeFallback(t *testing.T) {
@@ -123,7 +120,7 @@ func TestDependencyProgressPromptBoundaryAndResizeFallback(t *testing.T) {
 	}
 	adapter.onPreparationWork()
 	view := readCommandProgressOutput(t, master)
-	if !strings.HasPrefix(view, "\n") || !strings.Contains(view, "preparing") {
+	if !strings.HasPrefix(view, "\r\n") || !strings.Contains(view, "preparing") {
 		t.Fatalf("did not resume below partial line: %q", view)
 	}
 	_, _ = fmt.Fprintln(app.ErrorOutput, "Another warning")
