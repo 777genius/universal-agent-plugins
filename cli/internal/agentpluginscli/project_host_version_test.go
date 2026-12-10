@@ -92,19 +92,26 @@ func TestProjectDependencyKnownFactsRetainOnlyUnselectedSiblings(t *testing.T) {
 
 func TestDependencySiblingRootsRequireSuccessfulDetection(t *testing.T) {
 	root := t.TempDir()
+	nativeRoot := filepath.Join(root, "native")
 	cases := []struct {
-		name     string
-		client   domain.DetectedClient
+		name       string
+		app        App
+		client     domain.DetectedClient
 		wantUsable bool
 	}{
-		{name: "detected", client: domain.DetectedClient{Status: domain.DetectionDetected, ConfigRoot: root}, wantUsable: true},
-		{name: "missing status", client: domain.DetectedClient{ConfigRoot: root}},
-		{name: "not detected", client: domain.DetectedClient{Status: domain.DetectionNotDetected, ConfigRoot: root}},
-		{name: "detection error", client: domain.DetectedClient{Status: domain.DetectionDetected, DetectionError: errors.New("invalid profile"), ConfigRoot: root}},
+		{name: "detected", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, ConfigRoot: root}, wantUsable: true},
+		{name: "missing status", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{ConfigRoot: root}},
+		{name: "not detected", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionNotDetected, ConfigRoot: root}},
+		{name: "detection error", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, DetectionError: errors.New("invalid profile"), ConfigRoot: root}},
+		{name: "native-only user", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, NativeConfigRoot: nativeRoot}, wantUsable: true},
+		{name: "native-only user missing status", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{NativeConfigRoot: nativeRoot}},
+		{name: "native-only user detection error", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, DetectionError: errors.New("invalid profile"), NativeConfigRoot: nativeRoot}},
+		{name: "native-only project", app: App{Scope: domain.ScopeProject}, client: domain.DetectedClient{Status: domain.DetectionDetected, NativeConfigRoot: nativeRoot}},
+		{name: "unclean config root", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, ConfigRoot: root + string(filepath.Separator) + ".."}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := dependencySiblingRootsUsable(App{}, tc.client); got != tc.wantUsable {
+			if got := dependencySiblingRootsUsable(tc.app, tc.client); got != tc.wantUsable {
 				t.Fatalf("dependencySiblingRootsUsable() = %t, want %t", got, tc.wantUsable)
 			}
 		})
