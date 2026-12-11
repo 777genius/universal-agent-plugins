@@ -10,8 +10,9 @@ The inspected base is `0109856404274b2c99cea9fbc3f7fd61827b8cee` (tree
 
 Deliver one focused PR covering the four reproduced defects below and consistent
 saved-add plan cards when targets are explicit. Preserve the established consent
-defaults: automatic interactive add defaults to Yes; explicit-target add retains
-its existing default No. Selecting a target is not installation consent.
+contracts: automatic interactive add defaults to Yes; explicit-target saved add
+retains its current automatic confirmation through `mutationConfirmed`.
+Presentation work must not introduce or remove another confirmation boundary.
 
 Release publication is outside this request. Existing-installation continuation
 belongs to the independently active #1192. Inspect its current changes and main
@@ -25,7 +26,7 @@ before integration; do not duplicate its ownership/continuation work.
 | R2 | Skills advertises configuration-only Copilot as available and selected. Shared preflight rejects its absent required executable, blocking healthy Cursor. | Actual Skills availability/selection and shared SDK preflight with immutable cached bytes; fresh Cursor-only control succeeds. |
 | R3 | Import with installation discards binding provenance, omits common attention/logging, prints an installation ID instead of the alias and exposes the provider error. Final output repeats a pre-transfer missing-manifest diagnostic. | Public import command, real installer commit and controlled committed-binding handoff refusal; agreement bytes remain saved; native outcome is conflict, not success. |
 | R4 | After two Skills failures, retrying only Codex successfully prints an unqualified successful/verified final block while Claude remains unresolved. | Real loopback HTTPS acquisition, installer state and recovery loop; Codex exists, Claude does not, overall error remains nonzero. |
-| R5 | Saved-add plan cards are restricted to automatic target selection. Explicit `--target` uses different presentation. | Deliberate current predicate/consent tests; presentation consistency is the requested improvement, not permission to change consent. |
+| R5 | Saved-add plan cards are restricted to automatic target selection. Explicit `--target` uses flat presentation and automatically confirms. | `runSavedEnvironment` calls `mutationConfirmed`; the existing explicit-target test asserts automatic confirmation. Presentation consistency must preserve this contract. |
 
 The audit probes deliberately asserted the observed bad behavior. They are not
 product acceptance tests. Convert them into desired-behavior regressions using
@@ -38,22 +39,29 @@ does not authorize disabling the guard.
 ### R1: preserve the context of a manual retry
 
 Keep retry eligibility and typed stop conditions with their current owners.
-Do not reconstruct an executable command unless its source, scope, project root,
-saving choice and other relevant invocation semantics can be preserved safely.
-Prefer the existing instruction to rerun the original command with the selected
-`--target` when reconstruction would be incomplete. This also avoids inventing
-cross-shell quoting or exposing credential-bearing arguments.
+Use original-command prose for all eligible active failures: replace the original
+target selection with the failed targets, preserving every other flag and the
+working directory. Do not reconstruct executable commands from source and target,
+add a second `--target`, or introduce an invocation-context serializer. Reuse the
+existing excluded-target guidance and retain its eligibility checks. This avoids
+inventing cross-shell quoting or exposing credential-bearing arguments.
 
 The optional `retry_command` JSON member must never contain context-changing
-advice. Keep the schema and its existing optionality; document and test omission
-when no faithful command is available. Preserve healthy/excluded rows and avoid
+advice. Keep the schema and its existing optionality, leave the member unset for
+these failures, and assert actual JSON omission rather than an empty string.
+Preserve healthy/excluded rows and avoid
 retry suggestions for uncertain cleanup, persistence, foreign ownership or
 nonretryable failures. Interactive retry execution must retain its current
 package pin and selection authority.
 
 ### R2: use the installer executable policy in Skills availability
 
-Reuse `Installer.RequiresClientExecutable` for the current scope. A detected
+Reuse `Installer.RequiresClientExecutable` on the current scope-bound installer.
+If no installer is available, preserve `supportsDependencyTarget == false`: no
+eligible User targets, or unavailable Project targets with existing reasons.
+Never infer availability when the executable policy owner is missing.
+Keep support, detection and safe-inspection refusals ahead of executable/path
+probing. A detected
 configuration without a required executable is unavailable, has a useful reason,
 and is not selected by default. File-only clients and supported project surfaces
 remain eligible. Explicit selection still goes through authoritative SDK
@@ -63,14 +71,18 @@ Terminal and browser Skills selection already consume the same availability
 projection. Fix that shared projection rather than adding client-ID exceptions
 or a separate list of supported clients.
 
-### R3: retain binding truth through import/copy installation
+### R3: retain binding truth through import installation
 
-Carry `environment.BindingOutcome` through the transfer completion boundary.
+Carry `App` and `[]environment.BindingOutcome` through the transfer completion
+boundary; convert outcomes to native results only when building the machine DTO.
 Reuse `appliedAgentItems`, `finishInstall`, the binding-aware human projection,
 the attention renderer and human apply-error classification. Preparation failures
 without a native result and later unattempted agents must remain explainable.
 Private detail stays in the existing sanitized log, including disabled or
-unwritable-log guidance.
+unwritable-log guidance. For failures after publication but before coordinator
+execution, use reviewed actions to explain unattempted bindings. Preserve strict
+pre-publication preflight refusal; do not treat unapproved candidates as accepted
+actions or manufacture native results for bindings without them.
 
 Keep the transfer JSON schema, original native result facts and historical
 destination diagnostic. The human final result must distinguish the destination
@@ -78,25 +90,38 @@ state before transfer from the agreement now saved. Publication failure must
 not be presented as successful publication. An installation failure after
 publication continues to retain the requested agreement.
 
-Recovery advice must describe a command that exists and preserve scope/project
-root. An import/copy retry must not be described as a selective `--target` retry
-if that command converges the complete environment. Do not replay publication
-implicitly or add another transaction/recovery owner.
+After publication, visible recovery advice must direct the person to the per-agent
+next actions, `deps recover` if required, and `agentplugins install --locked` to
+converge the complete saved environment. Preserve the original scope/project root
+as separately displayed facts; do not reconstruct a shell command, suggest
+unsupported selective `--target`, or replay import publication. This guidance
+must remain visible when the safe human error hides the raw wrapper. The public
+CLI has export/import, not a copy command; exact-byte/self-copy fixtures test the
+transfer implementation. Do not add another transaction/recovery owner.
 
 ### R4: distinguish a successful retry from overall completion
 
-Use the recovery loop's existing outstanding-agent information. Human output
+Use the recovery loop's existing outstanding-agent information as human rendering
+context on every subsequent attempt, without changing native status or adding
+synthetic native items. Human output
 must name remaining unresolved agents and avoid an unqualified whole-operation
 success/verification claim after only a subset succeeds. Keep the latest attempt's
 native facts, machine output, original failures, retry limit and final exit status.
-Do not automatically reselect an agent the person deliberately left out.
+Do not automatically reselect an agent the person deliberately left out. Earlier
+unresolved agents remain visible when the selected retry fails and the person
+declines or cancels. Preserve the current success wording after all recover.
 
 ### R5: consistent cards with unchanged consent
 
-Separate eligibility for rich saved-add presentation from the confirmation
-default. Reuse the existing preflight display facts, renderer and shared
-prompter for explicit-target interactive add. Automatic add retains default Yes;
-explicit target retains default No. Preserve plain/redirected/JSON/dry-run/yes
+Separate eligibility for rich saved-add presentation from confirmation authority.
+Reuse the existing preflight display facts, renderer and shared prompter metadata
+for explicit-target interactive add. Automatic add retains default Yes; explicit
+target retains automatic confirmation from `mutationConfirmed`. Rich rendering
+must not force another confirmation when `yes` is already true: check confirmation
+authority before invoking a rich prompt. Distinguish that derived `yes` from an
+explicit `opts.yes`; `--yes` keeps its presentation bypass. Do not change
+`mutationConfirmed` or its explicit-enable exception. Preserve
+plain/redirected/JSON/dry-run/`--yes`
 contracts and the stale-input boundary between choosing targets and consenting.
 No expansion of rich review to unrelated commands is required.
 
@@ -117,11 +142,11 @@ No expansion of rich review to unrelated commands is required.
 
 | ID | Required checks |
 | --- | --- |
-| R1 | Active failure under User and Project, explicit project root including spaces, `--no-save`, safe remote source and unsupported reconstruction; actual displayed advice; optional JSON field; excluded/nonretryable/cleanup cases; no state mutation from inspecting advice. |
-| R2 | Configuration-only Copilot plus Cursor; Cursor-only control; no default selection of unavailable targets; useful reason; scope-specific executable policy; explicit target refusal; terminal/browser shared projection; no writes on refused preparation. |
-| R3 | Public import and copy installation failure, sparse/no native result, healthy peer and unattempted peer where applicable; correct aliases and labels; saved/disabled/unwritable logs; classified public error; original agreement and native JSON facts preserved; before-transfer diagnostic clearly labelled; cancellation/output failure. |
-| R4 | Two initial failures followed by one successful selected retry; final unresolved agent visible and exit nonzero; all agents recovered; retry declined/canceled; no retry after unclosed process; machine output/native result unchanged. |
-| R5 | Actual terminal cards for explicit targets; default-No Enter decline and explicit acceptance; automatic default-Yes behavior retained; no mutation before consent; stale queued Enter, cancellation, plain/JSON/nonterminal/yes/dry-run regressions. |
+| R1 | Actual active-failure human output under User and Project, explicit project root including spaces, `--no-save`, flags and working-directory preservation; replace rather than append target selection; JSON member omitted; healthy counts/native facts unchanged; excluded/nonretryable/persistence/cleanup cases; no state mutation from inspecting advice. |
+| R2 | Configuration-only Copilot plus Cursor; Cursor-only control; no default selection of unavailable targets; useful reason; whitespace executable, nil installer and unreadable-config reason precedence; scope-specific executable policy; explicit target refusal; terminal/browser shared projection; no writes on refused preparation. |
+| R3 | Public import installation failure, sparse/no native result, healthy peer and unattempted peer where applicable; correct aliases and labels; saved/disabled/unwritable logs; classified public error; original agreement bytes/pins and native JSON facts preserved; before-transfer diagnostic clearly labelled; post-publication cancellation/output failure; same-scope locked convergence without selector lookup. |
+| R4 | Two initial failures followed by one successful or failed selected retry; earlier unresolved agent visible and exit nonzero, including decline/cancel; latest-attempt per-agent verification truthful; all-recovered success unchanged; no retry after unclosed process; machine output/native result unchanged. |
+| R5 | Actual public terminal cards with explicit targets and no extra prompt; capture automatic default-Yes and actual Enter/No/Esc behavior; no mutation before required automatic-selection consent; stale queued Enter, cancellation, plain/JSON/nonterminal/yes/dry-run regressions. |
 
 Use real command/installer composition and maintained PTY/HTTPS fixtures for the
 user journeys. Label controlled vendor/source seams. A fixture, compiled binary
@@ -162,13 +187,34 @@ they already prove a contract; add checks only for the demonstrated gaps.
 
 ### Pass 1 — architecture and public contracts
 
-Pending independent review of this initial plan.
+Complete: independent architecture review by `retry_context` on the initial plan.
+The revised design now chooses original-command retry prose and JSON omission;
+defines the scope-bound installer/nil boundary; carries authoritative binding
+outcomes through transfer completion; keeps outstanding Skills failures in human
+context; and separates rich presentation from confirmation policy. Pass 2 below
+corrects the initially mistaken explicit-target default-No premise.
+Additional transfer preparation clarified post-publication recovery and removed
+the nonexistent public copy command from acceptance. No additional registry,
+serializer, native status or transaction owner is needed.
 
 ### Pass 2 — user journeys and failure boundaries
 
-Pending; review the revised plan after pass 1.
+Complete: independent journey/failure review by `skills_consistency` after the
+pass-1 revision. Added explicit nil-installer, whitespace-executable and reason
+precedence checks; applied outstanding Skills context to every subsequent attempt
+including failed retry followed by decline/cancel. During this pass, root traced
+the actual public saved-add caller and existing consent test: explicit `--target`
+automatically confirms through `mutationConfirmed`, rather than prompting with
+default No. Corrected R5 to preserve that existing contract and improve cards
+without introducing a new consent step. Automatic add keeps default Yes.
 
 ### Pass 3 — acceptance and implementation readiness
 
-Pending; review the revised plan after pass 2. Implementation begins only after
-the three passes and their required corrections are recorded here.
+Complete: independent acceptance/readiness review by `transfer_consistency` after
+the pass-2 revision. The reviewer verified the public R5 call chain and existing
+consent test, and required separate treatment of derived confirmation versus
+explicit `--yes`, with authority checked before a rich prompt. The existing
+`mutationConfirmed` helper and explicit-enable exception remain untouched.
+Transfer acceptance can reuse the committed-binding diagnostic fixture and the
+public full-graph import/locked-convergence journey. All three sequential passes
+and required corrections are recorded; implementation may begin.
