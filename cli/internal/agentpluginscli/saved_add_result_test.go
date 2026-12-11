@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environmentapp"
 )
@@ -145,5 +146,29 @@ func TestSavedAddPartialResultPreservesProjectScopeGuidance(t *testing.T) {
 	}
 	if !strings.Contains(output.String(), "Scope: project") || !strings.Contains(output.String(), "Project root: "+opts.projectRoot) || strings.Contains(output.String(), "--scope user") {
 		t.Fatalf("recovery lost project authority: %q", output.String())
+	}
+}
+
+func TestSavedContinuationFailureDistinguishesOldAndUnknownState(t *testing.T) {
+	for _, tc := range []struct {
+		state domain.StateDecisionDisposition
+		want  string
+	}{
+		{domain.StateDecisionOld, "retry the same add command"},
+		{domain.StateDecisionUnknown, "ownership decision could not be confirmed"},
+	} {
+		t.Run(string(tc.state), func(t *testing.T) {
+			var out bytes.Buffer
+			cmd := &cobra.Command{Use: "add"}
+			cmd.SetOut(&out)
+			opts := &options{format: "human", scope: "user", environmentOutput: map[string]any{"saved": true}}
+			result := environmentapp.Result{Continuation: tc.state}
+			if err := renderDependencyAppliedResults(cmd, App{Scope: "user"}, opts, dependencySyncRequest{}, result, errors.New("state decision failed")); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(out.String(), tc.want) || strings.Contains(out.String(), "Existing agent bindings saved") {
+				t.Fatalf("incorrect continuation recovery: %q", out.String())
+			}
+		})
 	}
 }

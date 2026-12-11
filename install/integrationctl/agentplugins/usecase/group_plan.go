@@ -54,7 +54,7 @@ func (session *groupSession) validateGroupTarget(targetIndex int, target *AddInp
 	if err := validateOperationOrigin(target.OriginMode, target.DirectoryResolution); err != nil {
 		return err
 	}
-	if !session.input.Repair && (target.Envelope.TreeDigest != session.first.Envelope.TreeDigest || target.Envelope.ManifestDigest != session.first.Envelope.ManifestDigest || domain.ComputeSourceBindingID(target.Envelope.Source) != session.sourceID) {
+	if !session.input.Repair && (target.Envelope.TreeDigest != session.first.Envelope.TreeDigest || target.Envelope.ManifestDigest != session.first.Envelope.ManifestDigest || domain.ComputeSourceBindingID(target.Envelope.Source) != session.acquiredSourceID) {
 		return fmt.Errorf("all targets in one operation group must use one immutable package")
 	}
 	if target.Scope != session.service.scope() {
@@ -169,7 +169,10 @@ func (session *groupSession) recordGroupTarget(targetIndex int, target AddInput,
 	if session.requiresNativeProjectionRefresh(plan) {
 		noChange = false
 	}
-	if domain.ClientTraitsFor(target.Client.ClientID).ReportsMCPToolNamespaceCollision && managed != nil && (managed.Activation == domain.ActivationFailed || managed.Verification == domain.VerificationFailed) {
+	// A same-pin continuation retry must not report a failed activation as
+	// unchanged merely because delivery of its package already committed.
+	retryFailed := session.sourceID != session.acquiredSourceID || domain.ClientTraitsFor(target.Client.ClientID).ReportsMCPToolNamespaceCollision
+	if retryFailed && managed != nil && (managed.Activation == domain.ActivationFailed || managed.Verification == domain.VerificationFailed) {
 		noChange = false
 	}
 	if noChange {

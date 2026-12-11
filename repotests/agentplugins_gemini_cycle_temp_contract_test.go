@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/statev2"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/gemini"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
@@ -68,11 +69,20 @@ func TestGeminiCycleActualInstallerDigestRefusalLeavesOnlyEmptyTemporaryParent(t
 }
 
 func TestGeminiCycleTemporaryParentRejectsResidueAliasesReplacementAndCallerMutation(t *testing.T) {
-	for _, kind := range []string{"retained", "both-absent", "new-child", "unchanged-child", "new-mode", "unchanged-mode", "file", "unchanged-file", "alias", "replacement", "deletion", "caller"} {
+	checkGeminiCycleEmptyParentClosure(t, "installer-tmp")
+}
+
+func TestGeminiCycleSettledAttemptPlanParentRejectsResidueAliasesReplacementAndCallerMutation(t *testing.T) {
+	checkGeminiCycleEmptyParentClosure(t, statev2.AttemptPlansDirName)
+}
+
+func checkGeminiCycleEmptyParentClosure(t *testing.T, leaf string) {
+	t.Helper()
+	for _, kind := range []string{"created", "retained", "both-absent", "new-child", "unchanged-child", "new-mode", "unchanged-mode", "file", "unchanged-file", "alias", "replacement", "deletion", "caller"} {
 		t.Run(kind, func(t *testing.T) {
 			r := geminiCycleTempRecipe(t)
-			path := filepath.Join(r.StateRoot, "installer-tmp")
-			if kind != "both-absent" && kind != "new-mode" {
+			path := filepath.Join(r.StateRoot, leaf)
+			if kind != "created" && kind != "both-absent" && kind != "new-mode" {
 				if err := os.Mkdir(path, 0700); err != nil {
 					t.Fatal(err)
 				}
@@ -94,6 +104,10 @@ func TestGeminiCycleTemporaryParentRejectsResidueAliasesReplacementAndCallerMuta
 			projectNativeRuntimeWrite(t, filepath.Join(r.StateRoot, "caller"), []byte("held"), 0600)
 			before := geminiCycleTempTree(t, r.StateRoot)
 			switch kind {
+			case "created":
+				if err := os.Mkdir(path, 0700); err != nil {
+					t.Fatal(err)
+				}
 			case "new-child":
 				projectNativeRuntimeWrite(t, filepath.Join(path, "residue"), []byte("unknown"), 0600)
 			case "new-mode":
@@ -135,7 +149,7 @@ func TestGeminiCycleTemporaryParentRejectsResidueAliasesReplacementAndCallerMuta
 				t.Fatal(err)
 			}
 			err = geminiCycleStateClosure(before, after, r)
-			want := kind == "retained" || kind == "both-absent"
+			want := kind == "created" || kind == "retained" || kind == "both-absent"
 			if (err == nil) != want {
 				t.Fatal("temporary parent closure accepted wrong authority", err)
 			}

@@ -188,6 +188,33 @@ func (f pmInstallJourney) configure(app agentpluginscli.App) agentpluginscli.App
 	return app
 }
 
+func (f *pmInstallJourney) enableCodexProjectContinuation(t *testing.T) {
+	t.Helper()
+	userConfig := filepath.Join(f.home, ".codex")
+	projectJourneyWrite(t, filepath.Join(userConfig, "config.toml"), "[analytics]\nenabled = false\n")
+	if f.app.ForScope == nil {
+		t.Fatal("production project-scope composer is unavailable")
+	}
+	codex := domain.DetectedClient{ClientID: domain.ClientCodex, ConfigRoot: userConfig, Status: domain.DetectionDetected}
+	withCodex := func(app agentpluginscli.App) agentpluginscli.App {
+		app.Detector = pmInstallDetector{clients: []domain.DetectedClient{
+			{ClientID: domain.ClientGemini, ConfigRoot: filepath.Join(f.home, ".gemini"), Status: domain.DetectionDetected},
+			{ClientID: domain.ClientCursor, ConfigRoot: filepath.Join(f.home, ".cursor"), Status: domain.DetectionDetected},
+			codex,
+		}}
+		return app
+	}
+	compose := f.app.ForScope
+	f.app = withCodex(f.app)
+	f.app.ForScope = func(scope domain.InstallScope, root string) (agentpluginscli.App, error) {
+		selected, err := compose(scope, root)
+		if err != nil {
+			return selected, err
+		}
+		return withCodex(selected), nil
+	}
+}
+
 func (f pmInstallJourney) execute(t *testing.T, project, input string, terminal bool, args ...string) (string, error) {
 	t.Helper()
 	var out, stderr bytes.Buffer

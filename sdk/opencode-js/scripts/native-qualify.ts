@@ -73,9 +73,9 @@ assert.equal(nativeVersion,generation==='v1'?'1.19.3':'2.0.32');
 const child: ChildProcess = spawn(command,['serve','--hostname','127.0.0.1','--port',String(port),'--print-logs'],{cwd:project,env,detached:true,stdio:['ignore','pipe','pipe']});
 child.stdout?.on('data',(c) => { void appendFile(join(run,'host.log'),c); });
 child.stderr?.on('data',(c) => { void appendFile(join(run,'host.log'),c); });
-const api = async (path: string, body?: unknown, method = body === undefined ? 'GET':'POST'): Promise<any> => {
+const api = async (path: string, body?: unknown, method = body === undefined ? 'GET':'POST', timeoutMs = 10000): Promise<any> => {
  const url = `http://127.0.0.1:${port}${path}`;
- const response = await fetch(url,{signal:AbortSignal.timeout(10000),method,headers:{'authorization':'Basic '+Buffer.from('opencode:TEST-native-qualification').toString('base64'),'content-type':'application/json','x-opencode-directory':project},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const response = await fetch(url,{signal:AbortSignal.timeout(timeoutMs),method,headers:{'authorization':'Basic '+Buffer.from('opencode:TEST-native-qualification').toString('base64'),'content-type':'application/json','x-opencode-directory':project},...(body===undefined?{}:{body:JSON.stringify(body)})});
  const text = await response.text();
  if (!response.ok) throw new Error(`${response.status} ${path} ${text}`);
  return text ? JSON.parse(text) : undefined;
@@ -155,7 +155,10 @@ try {
   await record({phase:'reload-pass',sessionID:reloaded.id});
  }
  else {
-  const session = await api('/session',{});
+  // The first session bootstraps the host and installs its pinned plugin dependency.
+  const bootstrapStarted = Date.now();
+  const session = await api('/session',{},'POST',60000);
+  await record({phase:'session-created',session,bootstrapElapsedMs:Date.now()-bootstrapStarted});
   await api(`/session/${session.id}/prompt_async`,{model:{providerID:'qualification',modelID:'test'},parts:[{type:'text',text:'QUALIFY_completion'}]});
   await wait(async()=> (await facts(session.id,'turn_idle_verified')).length===1);
   await record({phase:'completion-pass',sessionID:session.id});

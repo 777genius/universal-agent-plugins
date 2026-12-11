@@ -117,7 +117,7 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         id: host-go
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         id: host-node
@@ -582,12 +582,12 @@ jobs:
 
           def setup_inputs():
               require(sys.platform == 'darwin' and os.environ['RUNNER_OS'] == 'macOS'
-                      and os.environ['KIRO_GO_VERSION'] == '1.26.11', 'Docker build host/toolchain version')
+                      and os.environ['KIRO_GO_VERSION'] == '1.26.12', 'Docker build host/toolchain version')
               arch = {'ARM64': ('arm64', 'arm64'), 'X64': ('x64', 'amd64')}.get(os.environ['RUNNER_ARCH'])
               require(arch is not None, 'Docker build architecture')
               runner = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
               cache = Path(os.environ['RUNNER_TOOL_CACHE']).resolve(strict=True)
-              go = cache / 'go/1.26.11' / arch[0] / 'bin/go'
+              go = cache / 'go/1.26.12' / arch[0] / 'bin/go'
               selected = shutil.which('go')
               require(selected is not None and Path(selected).resolve(strict=True) == go,
                       'unverified setup-go PATH executable')
@@ -646,7 +646,7 @@ jobs:
                                  VERSION=PIN['version'], GITCOMMIT=PIN['commit'], SOURCE_DATE_EPOCH='1793741702',
                                  GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL='/dev/null', GIT_TERMINAL_PROMPT='0')
               version = capture(context, 'docker-go-version', [str(go), 'version'], workspace, environment, 10)
-              require(version == ('go version go1.26.11 darwin/' + arch + '\n').encode(), 'Docker actual Go version differs')
+              require(version == ('go version go1.26.12 darwin/' + arch + '\n').encode(), 'Docker actual Go version differs')
               capture(context, 'docker-source-clone', GIT + ['clone', '--no-checkout', '--depth=1', '--single-branch',
                       '--branch', 'v' + PIN['version'], PIN['repo'], str(source)], workspace, environment, 120)
               capture(context, 'docker-source-checkout', GIT + ['checkout', '--detach', PIN['commit']], source, environment, 20)
@@ -685,7 +685,7 @@ jobs:
           if [[ "$AUDIT_TARGET" == windsurf && "$AUDIT_KIND" == plugin ]]; then
             audit_go="$(command -v go)"
             [[ "$audit_go" == /* && -f "$audit_go" && -x "$audit_go" ]]
-            [[ "$(GOTOOLCHAIN=local "$audit_go" version)" == 'go version go1.26.11 linux/amd64' ]]
+            [[ "$(GOTOOLCHAIN=local "$audit_go" version)" == 'go version go1.26.12 linux/amd64' ]]
             audit_go_bin="${audit_go%/*}:"
           fi
           acceptance=()

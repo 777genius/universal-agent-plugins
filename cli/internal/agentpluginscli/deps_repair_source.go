@@ -11,8 +11,9 @@ import (
 )
 
 // Recorded per-binding revisions intentionally omit executable inventory. This
-// repair-only route recovers it from exact verified bytes before the ordinary
-// strict pin/materialization checks; lock replay never calls this helper.
+// receipt-based route recovers it from exact verified bytes before the ordinary
+// strict pin/materialization checks. Used by repair and missing-lock recovery
+// of an interrupted continuation; ordinary lock replay never calls it.
 func hydrateRecordedDependencyInventory(ctx context.Context, app App, pin environment.LockedPackage) (environment.LockedPackage, error) {
 	if err := requireLockedDirectoryFeed(app, pin); err != nil {
 		return environment.LockedPackage{}, err
