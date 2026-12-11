@@ -215,7 +215,7 @@ func renderDependencyTransferAttention(cmd *cobra.Command, opts *options) error 
 
 func renderDependencyTransferRecovery(cmd *cobra.Command, app App, request dependencySyncRequest) error {
 	writer := &planWriter{writer: cmd.OutOrStdout()}
-	_, _ = fmt.Fprintln(writer, "The imported agreement is saved. Follow the per-agent results and next actions; use agentplugins deps recover if required. Then run agentplugins install --locked to converge the complete saved environment using the same scope and project root shown below.")
+	_, _ = fmt.Fprintln(writer, "The imported agreement is saved. Follow the per-agent results and next actions; use agentplugins deps recover if required. Then run agentplugins install --locked to converge the complete saved environment, setting --scope to the value shown below. For project scope, also set --project-root to the exact root shown below.")
 	_, _ = fmt.Fprintf(writer, "Scope: %s\n", app.scope())
 	if app.scope() == domain.ScopeProject {
 		_, _ = fmt.Fprintf(writer, "Project root: %s\n", prompt.SafeText(app.ProjectRoot))

@@ -92,7 +92,9 @@ publication continues to retain the requested agreement.
 
 After publication, visible recovery advice must direct the person to the per-agent
 next actions, `deps recover` if required, and `agentplugins install --locked` to
-converge the complete saved environment. Preserve the original scope/project root
+converge the complete saved environment. Explicitly name the `--scope` and
+`--project-root` options so copying the base command cannot silently select the
+default User environment. Preserve the original scope/project root
 as separately displayed facts; do not reconstruct a shell command, suggest
 unsupported selective `--target`, or replay import publication. This guidance
 must remain visible when the safe human error hides the raw wrapper. The public

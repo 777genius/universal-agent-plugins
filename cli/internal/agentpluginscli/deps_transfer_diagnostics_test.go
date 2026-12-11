@@ -160,7 +160,7 @@ func TestTransferCompletionKeepsSparseBindingTruthAndProjectRecovery(t *testing.
 	if !errors.Is(err, installer.ErrRecoveryRequired) || len(opts.installResult.Items) != 3 || len(transfer.output.Results) != 1 {
 		t.Fatalf("sparse completion lost outcome authority: %v %+v", err, opts.installResult)
 	}
-	for _, want := range []string{"Keep healthy guidance", "OpenAI Codex", "OpenCode", "failed", "unreached", "agentplugins deps recover", "Scope: project", "Project root: /exact/project with spaces", "Manifest: " + request.intent.ManifestPath} {
+	for _, want := range []string{"Keep healthy guidance", "OpenAI Codex", "OpenCode", "failed", "unreached", "agentplugins deps recover", "setting --scope to the value shown below", "set --project-root to the exact root shown below", "Scope: project", "Project root: /exact/project with spaces", "Manifest: " + request.intent.ManifestPath} {
 		if !strings.Contains(output.String(), want) {
 			t.Fatalf("sparse completion omitted %q: %s", want, output.String())
 		}
