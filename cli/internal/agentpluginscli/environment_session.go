@@ -14,6 +14,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/adapters/atomicfile"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environmentapp"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
@@ -26,6 +27,7 @@ type environmentSnapshot struct {
 	Lock                     environment.Lock
 	ManifestPath, LockPath   string
 	ManifestBytes, LockBytes []byte
+	continuation             *domain.Installation
 }
 
 func snapshotEnvironment(cmd *cobra.Command, app App, verifyPrevious ...bool) (environmentSnapshot, error) {
@@ -102,6 +104,9 @@ func runSavedEnvironment(cmd *cobra.Command, app App, opts *options, snapshot en
 		}
 		return err
 	}
+	if request.continuation != nil {
+		defer func() { _ = request.continuation.Close() }()
+	}
 	if opts.dryRun {
 		return renderDependencySync(cmd, opts, request.prepared, true)
 	}
@@ -109,20 +114,24 @@ func runSavedEnvironment(cmd *cobra.Command, app App, opts *options, snapshot en
 }
 
 func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot environmentSnapshot, requirements environment.Requirements, locked environment.Lock, manifest []byte, aliases []string, attest *environment.Attestation, targets []string) (request dependencySyncRequest, err error) {
-	if err := validateDependencyTargets(app, requirements); err != nil {
+	aliases, err = validateSavedSyncCandidate(cmd, app, snapshot, requirements, locked, aliases)
+	if err != nil {
 		return request, err
 	}
-	if err := locked.Validate(requirements); err != nil {
+	consent := map[string]bool{}
+	continuation, err := prepareSavedContinuation(cmd, app, opts, locked, aliases, snapshot.continuation, consent)
+	if err != nil {
 		return request, err
 	}
-	if err := verifySelectedPolicyDeclarations(cmd.Context(), app, locked, aliases, cmd.Name() == "remove"); err != nil {
-		return request, err
+	if continuation != nil {
+		defer func() {
+			if err != nil {
+				err = errors.Join(err, continuation.Close())
+			}
+		}()
+		app.continuationPreview = continuation
 	}
-	aliases = savedClosureAliases(snapshot.Lock, locked, aliases)
-	if err := verifyUnselectedPins(snapshot.Lock, locked, aliases); err != nil {
-		return request, err
-	}
-	view, err := app.Installer.Inspect(cmd.Context())
+	view, err := app.inspectDependencyInstaller(cmd.Context())
 	if err != nil {
 		return request, err
 	}
@@ -139,7 +148,7 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	}
 	app, stop := continueSavedTargetActivity(cmd, app, opts, locked, aliases, targets)
 	defer stop()
-	prepared.Bindings, err = reviewedSavedAddActions(cmd, app, opts, targets, prepared.Bindings)
+	prepared.Bindings, err = reviewedSavedAddActions(cmd, app, opts, targets, reviewedSavedUpdateProjections(cmd, app, view, prepared.Bindings))
 	if err != nil {
 		return request, err
 	}
@@ -147,20 +156,44 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	if err != nil {
 		return request, err
 	}
-	consent := map[string]bool{}
 	actions, err := preflightDependencyActions(cmd, app, opts, prepared.Bindings, detected, consent)
 	if err != nil {
 		return request, err
 	}
-	body, err := snapshot.candidateLockBytes(requirements, locked)
+	intent, err := savedSyncIntent(snapshot, requirements, locked, manifest)
 	if err != nil {
 		return request, err
 	}
-	if err := validateDependencyCandidateFiles(manifest, body); err != nil {
-		return request, err
-	}
-	request = dependencySyncRequest{targets: targets, requirements: requirements, lock: locked, intent: snapshot.intent(manifest, body), prepared: actions, detected: detected, consent: consent, aliases: aliases, attestation: attest, removalOnly: cmd.Name() == "remove"}
+	request = dependencySyncRequest{targets: targets, requirements: requirements, lock: locked, intent: intent, prepared: actions, detected: detected, consent: consent, aliases: aliases, attestation: attest, removalOnly: cmd.Name() == "remove", continuation: continuation}
 	return request, nil
+}
+
+func validateSavedSyncCandidate(cmd *cobra.Command, app App, snapshot environmentSnapshot, requirements environment.Requirements, locked environment.Lock, aliases []string) ([]string, error) {
+	if err := validateDependencyTargets(app, requirements); err != nil {
+		return nil, err
+	}
+	if err := locked.Validate(requirements); err != nil {
+		return nil, err
+	}
+	if err := verifySelectedPolicyDeclarations(cmd.Context(), app, locked, aliases, cmd.Name() == "remove"); err != nil {
+		return nil, err
+	}
+	aliases = savedClosureAliases(snapshot.Lock, locked, aliases)
+	if err := verifyUnselectedPins(snapshot.Lock, locked, aliases); err != nil {
+		return nil, err
+	}
+	return aliases, nil
+}
+
+func savedSyncIntent(snapshot environmentSnapshot, requirements environment.Requirements, locked environment.Lock, manifest []byte) (environmentapp.Intent, error) {
+	body, err := snapshot.candidateLockBytes(requirements, locked)
+	if err != nil {
+		return environmentapp.Intent{}, err
+	}
+	if err := validateDependencyCandidateFiles(manifest, body); err != nil {
+		return environmentapp.Intent{}, err
+	}
+	return snapshot.intent(manifest, body), nil
 }
 
 func (snapshot environmentSnapshot) candidateLockBytes(requirements environment.Requirements, locked environment.Lock) ([]byte, error) {

@@ -133,6 +133,8 @@ Host-platform CI поэтому его не увидит, и guard test из §1
 GOOS отдельно (см. §12.1.G, инвариант 3), иначе он слеп к дрейфу за Windows-only файлом ровно так же, как
 черновик изначально был слеп к Находке 4 через тестовый импорт.
 
+**Срез native review (2026-12-06).** OpenClaw HTTP URL validation adds `golang.org/x/net/idna` through the existing `clients → adapters/nativeconfig` edge. WHATWG host parsing maps Unicode before deciding whether a host is IPv4; an ASCII-only numeric check misses fullwidth invalid IPv4 addresses. The existing `golang.org/x/text` dependency supplies IDNA tables. The explicit external-module inventory now includes `golang.org/x/net`; the internal edge/closure inventory is unchanged. The selected patched current x/net v0.63.0 requires Go 1.26. The owner aligned only the native-core, dependent root/CLI and workspace source floors to the already pinned Go 1.26.11 compiler; independent modules and generated standalone templates keep their declared floors. This is an implementation dependency, not a new independent public contract; §12.2.A's extraction must remove it with the native codec dependency.
+
 **(c) Внутримонорепные зависимости — ровно ТРИ (черновик знал две):**
 
 | # | Ребро | Место | Что тянет транзитивно | Статус в плане |

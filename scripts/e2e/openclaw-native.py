@@ -76,6 +76,10 @@ class Run:
         # The probe is a bare command on PATH, like node or uvx: the installer's
         # content guard refuses compiled binaries inside a package.
         shutil.copy2(probe, root / "bin" / "native-probe")
+        # The vendor shebang asks for node, even when the override is node22.
+        node_alias = root / "bin" / "node"
+        if node_alias.resolve() != node.resolve():
+            node_alias.symlink_to(node)
         # Assembled explicitly: no inherited credentials, proxies, profile or PATH.
         self.env = {
             "HOME": str(self.home), "TMPDIR": str(root / "tmp"), "LANG": "en_US.UTF-8", "TERM": "dumb", "NO_COLOR": "1",

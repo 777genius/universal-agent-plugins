@@ -145,6 +145,9 @@ func (adapter *dependencyInstaller) preflightUnchangedProjection(ctx context.Con
 }
 
 func (adapter *dependencyInstaller) verifyUnchangedProjection(ctx context.Context, action dependencyAction) error {
+	if continuation := adapter.app.continuationPreview; continuation != nil && continuation.RetainsBinding(action.InstallationID, action.BindingID) {
+		return nil // This exact projection was proved by the continuation.
+	}
 	traits := (domain.SelectedDelivery{}).EffectiveTraitsForScope(domain.ClientID(action.ClientID), adapter.app.scope())
 	if !traits.RequiresActiveNativeProjection {
 		return nil
@@ -154,7 +157,7 @@ func (adapter *dependencyInstaller) verifyUnchangedProjection(ctx context.Contex
 		return err
 	}
 	defer func() { _ = prepared.Close() }()
-	complete, err := adapter.app.Installer.VerifyPreparedProjection(ctx, prepared)
+	complete, err := adapter.app.verifyDependencyProjection(ctx, prepared)
 	if errors.Is(err, domain.ErrProjectionRefreshRequired) && action.Authority != nil {
 		return domain.ErrProjectionPinChangeRequired
 	}
@@ -202,6 +205,7 @@ type dependencyInstaller struct {
 	consent                    map[string]bool
 	trustAliases               []string
 	previewUpdate              *installer.PreparedOperation
+	continuation               *installer.PreparedContinuation
 	operationIDs               map[string]string
 	onResult                   func(environment.PreparedBinding, installer.Result)
 	onPrepare                  func(environment.PreparedBinding)
@@ -245,7 +249,7 @@ func (adapter *dependencyInstaller) prepare(ctx context.Context, action environm
 	if !ok || (action.Action != environment.ActionRemove && (client.Status != domain.DetectionDetected || client.DetectionError != nil)) {
 		return nil, fmt.Errorf("target %s is not detected; nothing was changed: %w", action.ClientID, installer.ErrTargetFactsUnavailable)
 	}
-	view, err := adapter.app.Installer.Inspect(ctx)
+	view, err := adapter.app.inspectDependencyInstaller(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -280,7 +284,7 @@ func (adapter *dependencyInstaller) prepare(ctx context.Context, action environm
 		return nil, err
 	}
 	if action.Action == environment.ActionRemove {
-		return adapter.app.Installer.Prepare(ctx, request)
+		return adapter.app.prepareDependencyInstaller(ctx, request)
 	}
 	recorded, err := adapter.recordedDependencyRelease(action)
 	if err != nil {
@@ -514,9 +518,12 @@ func (adapter *dependencyInstaller) prepareDependencyPackage(ctx context.Context
 	request.RequiredComponents = requiredFacadeComponents(loaded.envelope)
 	request.ProjectTrustConsent = completeEnvelopeTrustConsent(request, action, loaded.envelope)
 	if adapter.previewUpdate != nil {
+		if continuation := adapter.app.continuationPreview; continuation != nil {
+			return continuation.PreviewInstallAfterUpdate(ctx, request, adapter.previewUpdate)
+		}
 		return adapter.app.Installer.PreviewInstallAfterUpdate(ctx, request, adapter.previewUpdate)
 	}
-	return adapter.app.Installer.Prepare(ctx, request)
+	return adapter.app.prepareDependencyInstaller(ctx, request)
 }
 
 func dependencyRepairOperation(action environment.DesiredAction) bool {

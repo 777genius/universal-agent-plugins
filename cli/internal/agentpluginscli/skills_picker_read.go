@@ -62,7 +62,7 @@ func (app App) skillsTargets(ctx context.Context) ([]skillspicker.Target, error)
 		} else if !available {
 			reason := "This client is not detected; install or configure it before selecting it"
 			if client.DetectionError != nil {
-				reason = "Client configuration could not be inspected safely"
+				reason = app.detectionFailureReason(client, "Client configuration could not be inspected safely")
 			}
 			target.Reason = &reason
 		} else if app.Installer.RequiresClientExecutable(string(id)) && strings.TrimSpace(client.ExecutablePath) == "" {

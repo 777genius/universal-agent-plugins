@@ -31,6 +31,7 @@ type dependencySyncRequest struct {
 	repairOnly        bool
 	removalOnly       bool
 	policyFingerprint string
+	continuation      *installer.PreparedContinuation
 }
 
 func dependencyActions(view installer.Inspection, requirements environment.Requirements, lock environment.Lock, environmentIDs ...string) ([]dependencyAction, error) {
@@ -195,7 +196,7 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 	}
 	app, progress, stop := beginDependencyApplyProgress(cmd, app, opts, prepared)
 	defer stop()
-	adapter := &dependencyInstaller{app: app, opts: opts, detected: detected, cmd: cmd, consent: request.consent, trustAliases: explicitAddAliases(cmd, request.aliases)}
+	adapter := &dependencyInstaller{app: app, opts: opts, detected: detected, cmd: cmd, consent: request.consent, trustAliases: explicitAddAliases(cmd, request.aliases), continuation: request.continuation}
 	attachDependencyProgress(adapter, progress)
 	checked := func(ctx context.Context) error {
 		if err := request.checkInputs(); err != nil {
@@ -262,6 +263,9 @@ func requireDependencyMutationReady(app App) error {
 }
 
 func dependencySyncUnchanged(ctx context.Context, app App, request dependencySyncRequest) bool {
+	if request.continuation != nil {
+		return false
+	}
 	for _, action := range request.prepared {
 		if action.Action != environment.ActionUnchanged {
 			return false
@@ -368,7 +372,13 @@ func prepareDependencySyncCandidateContext(ctx context.Context, app App, opts *o
 func (request dependencySyncRequest) recheck(cmd *cobra.Command, app App, opts *options) ([]dependencyAction, error) {
 	var actions []dependencyAction
 	requirements, lock, detected := request.requirements, request.lock, request.detected
-	state, err := app.Installer.Inspect(cmd.Context())
+	if request.continuation != nil {
+		if err := request.continuation.Recheck(cmd.Context()); err != nil {
+			return nil, err
+		}
+		app.continuationPreview = request.continuation
+	}
+	state, err := app.inspectDependencyInstaller(cmd.Context())
 	if err != nil {
 		return nil, err
 	}
@@ -386,7 +396,7 @@ func (request dependencySyncRequest) recheck(cmd *cobra.Command, app App, opts *
 	if err != nil {
 		return nil, err
 	}
-	actions, err = reviewedSavedAddActions(cmd, app, opts, request.targets, actions)
+	actions, err = reviewedSavedAddActions(cmd, app, opts, request.targets, reviewedSavedUpdateProjections(cmd, app, state, actions))
 	if err != nil {
 		return nil, err
 	}

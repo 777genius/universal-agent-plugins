@@ -140,6 +140,7 @@ func (*Adapter) Activate(ctx context.Context, env clients.Env, req domain.Activa
 func (*Adapter) Deactivate(ctx context.Context, env clients.Env, req domain.DeactivationRequest) (domain.DeactivationOutcome, error) {
 	outcome := shared.StartedDeactivation()
 	if err := ctx.Err(); err != nil {
+		outcome.NativeEffect = domain.NativeEffectUnchanged
 		return outcome, err
 	}
 	plan := domain.DeliveryPlan{

@@ -44,6 +44,9 @@ func TestSavedDirectoryDerivedAliasPreservesResolverPriority(t *testing.T) {
 			j.run(t, "add", githubIdentity("acme/other", revision, ""), "--alias", alias, "--target", "cursor", "--format", "json")
 			j.run(t, "add", "rollout-demo", "--no-save", "--target", "cursor", "--yes", "--format", "json")
 			beforeState := j.state(t)
+			if !claimed {
+				driftUnmanagedContinuation(t, beforeState)
+			}
 			manifest, lock := j.cli.app.dependencyPaths()
 			beforeManifest, beforeLock := dependencyRead(t, manifest), dependencyRead(t, lock)
 			beforeAcquisitions, beforeNative := directory.acquirer.verifiedCalls, j.runner.calls
@@ -98,6 +101,9 @@ func TestSavedGitDerivedAliasPreservesResolverPriority(t *testing.T) {
 			source := githubIdentity("acme/demo", revision, "")
 			j.run(t, "add", source, "--no-save", "--target", "claude", "--yes", "--format", "json")
 			beforeState := j.state(t)
+			if !claimed {
+				driftUnmanagedContinuation(t, beforeState)
+			}
 			manifest, lock := j.cli.app.dependencyPaths()
 			beforeManifest, beforeLock := dependencyRead(t, manifest), dependencyRead(t, lock)
 			beforeNative := j.runner.calls
