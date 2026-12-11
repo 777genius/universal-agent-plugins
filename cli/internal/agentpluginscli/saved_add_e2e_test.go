@@ -62,10 +62,14 @@ func (s *savedJourneySource) ResolveGit(ctx context.Context, source sourcespec.G
 }
 
 type savedJourneyRunner struct {
-	inner             dependencyClaudeListing
-	calls             int
-	t                 *testing.T
-	codexRegistryRoot string
+	inner                       dependencyClaudeListing
+	calls                       int
+	t                           *testing.T
+	codexRegistryRoot           string
+	codexAdds                   int
+	failNextInstalledClaudeList bool
+	installedClaudeLists        int
+	failedClaudeLists           int
 }
 
 func (r *savedJourneyRunner) Run(ctx context.Context, command legacyports.Command) (legacyports.CommandResult, error) {
@@ -73,6 +77,20 @@ func (r *savedJourneyRunner) Run(ctx context.Context, command legacyports.Comman
 	result, err := r.inner.Run(ctx, command)
 	if err != nil || result.ExitCode != 0 {
 		return result, err
+	}
+	if len(command.Argv) >= 3 && command.Argv[1] == "plugin" && command.Argv[2] == "add" &&
+		slices.Contains(command.Env, "CODEX_HOME="+r.codexRegistryRoot) {
+		r.codexAdds++
+	}
+	if strings.Join(command.Argv[1:], " ") == "plugin list --json" &&
+		slices.Contains(command.Env, "AGENTPLUGINS_CLAUDE_PROFILE="+r.inner.root) &&
+		len(result.Stdout) > 0 && string(result.Stdout) != "[]" {
+		r.installedClaudeLists++
+		if r.failNextInstalledClaudeList {
+			r.failNextInstalledClaudeList = false
+			r.failedClaudeLists++
+			return legacyports.CommandResult{NoChildStarted: true}, errors.New("injected continuation activation failure")
+		}
 	}
 	return result, r.persistCodexRegistry(command)
 }

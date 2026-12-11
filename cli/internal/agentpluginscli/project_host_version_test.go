@@ -93,6 +93,10 @@ func TestProjectDependencyKnownFactsRetainOnlyUnselectedSiblings(t *testing.T) {
 func TestDependencySiblingRootsRequireSuccessfulDetection(t *testing.T) {
 	root := t.TempDir()
 	nativeRoot := filepath.Join(root, "native")
+	registry, err := clients.NewRegistry(windsurf.New())
+	if err != nil {
+		t.Fatal(err)
+	}
 	cases := []struct {
 		name       string
 		app        App
@@ -103,10 +107,10 @@ func TestDependencySiblingRootsRequireSuccessfulDetection(t *testing.T) {
 		{name: "missing status", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{ConfigRoot: root}},
 		{name: "not detected", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionNotDetected, ConfigRoot: root}},
 		{name: "detection error", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, DetectionError: errors.New("invalid profile"), ConfigRoot: root}},
-		{name: "native-only user", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, NativeConfigRoot: nativeRoot}, wantUsable: true},
-		{name: "native-only user missing status", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{NativeConfigRoot: nativeRoot}},
-		{name: "native-only user detection error", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, DetectionError: errors.New("invalid profile"), NativeConfigRoot: nativeRoot}},
-		{name: "native-only project", app: App{Scope: domain.ScopeProject}, client: domain.DetectedClient{Status: domain.DetectionDetected, NativeConfigRoot: nativeRoot}},
+		{name: "native-only user", app: App{Scope: domain.ScopeUser, ClientRegistry: registry}, client: domain.DetectedClient{ClientID: domain.ClientWindsurf, Status: domain.DetectionDetected, NativeConfigRoot: nativeRoot}, wantUsable: true},
+		{name: "native-only user missing status", app: App{Scope: domain.ScopeUser, ClientRegistry: registry}, client: domain.DetectedClient{ClientID: domain.ClientWindsurf, NativeConfigRoot: nativeRoot}},
+		{name: "native-only user detection error", app: App{Scope: domain.ScopeUser, ClientRegistry: registry}, client: domain.DetectedClient{ClientID: domain.ClientWindsurf, Status: domain.DetectionDetected, DetectionError: errors.New("invalid profile"), NativeConfigRoot: nativeRoot}},
+		{name: "native-only project", app: App{Scope: domain.ScopeProject, ClientRegistry: registry}, client: domain.DetectedClient{ClientID: domain.ClientWindsurf, Status: domain.DetectionDetected, NativeConfigRoot: nativeRoot}},
 		{name: "unclean config root", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, ConfigRoot: root + string(filepath.Separator) + ".."}},
 	}
 	for _, tc := range cases {

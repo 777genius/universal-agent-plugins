@@ -1,7 +1,6 @@
 package agentpluginscli
 
 import (
-	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -16,27 +15,6 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/providers"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/providerstest"
 )
-
-// savedContinuationFailingActivator injects one failure at the existing
-// client-activation boundary while retaining every optional provider capability.
-type savedContinuationFailingActivator struct {
-	providers.Activator
-	failClient domain.ClientID
-	failNext   bool
-	calls      map[domain.ClientID]int
-}
-
-func (activator *savedContinuationFailingActivator) Activate(ctx context.Context, request domain.ActivationRequest) (domain.ActivationOutcome, error) {
-	if activator.calls == nil {
-		activator.calls = make(map[domain.ClientID]int)
-	}
-	activator.calls[request.Client.ClientID]++
-	if activator.failNext && request.Client.ClientID == activator.failClient {
-		activator.failNext = false
-		return domain.ActivationOutcome{}, errors.New("injected continuation activation failure")
-	}
-	return activator.Activator.Activate(ctx, request)
-}
 
 // Use the same inert native command runner for saved and imperative paths.
 // No manager state, receipt or registration is fabricated by the test.
@@ -162,14 +140,10 @@ func TestSavedAddKeepsOldOwnerAfterNewClientActivationFailure(t *testing.T) {
 		t.Fatalf("imperative Codex seed lacks its native registration: %v", err)
 	}
 
-	base, ok := j.cli.app.Lifecycle.Activator.(providers.Activator)
-	if !ok {
-		t.Fatalf("unexpected lifecycle activator composition: %T", j.cli.app.Lifecycle.Activator)
-	}
-	activator := &savedContinuationFailingActivator{
-		Activator: base, failClient: domain.ClientClaude, failNext: true,
-	}
-	j.cli.app.Lifecycle.Activator = activator
+	// Saved add uses the SDK installer's runner, not the imperative lifecycle
+	// activator. Fail only an installed Claude listing, after delivery.
+	codexAdds := j.runner.codexAdds
+	j.runner.failNextInstalledClaudeList = true
 	_, _, err = j.cli.execute(false, "add", source, "--target", "claude", "--format", "json")
 	if err == nil || !strings.Contains(err.Error(), "injected continuation activation failure") {
 		t.Fatalf("expected Claude activation failure after continuation commit: %v", err)
@@ -180,9 +154,10 @@ func TestSavedAddKeepsOldOwnerAfterNewClientActivationFailure(t *testing.T) {
 	if claude.Activation != domain.ActivationFailed || claude.Verification != domain.VerificationFailed {
 		t.Fatalf("partial new target was not truthfully recorded as failed: %+v", claude)
 	}
-	if activator.calls[domain.ClientClaude] != 1 || activator.calls[domain.ClientCodex] != 0 {
-		t.Fatalf("continuation reactivated an old target or skipped the new target: %+v", activator.calls)
+	if j.runner.failedClaudeLists != 1 || j.runner.failNextInstalledClaudeList || j.runner.codexAdds != codexAdds {
+		t.Fatal("continuation did not reach the injected Claude failure or reactivated Codex")
 	}
+	claudeLists := j.runner.installedClaudeLists
 	if !reflect.DeepEqual(codex, savedJourneyBinding(t, partial, "codex")) ||
 		!reflect.DeepEqual(managed, savedJourneyTree(t, codex.TargetLocator)) ||
 		!reflect.DeepEqual(native, savedJourneyTree(t, codex.NativeProfileRoot)) {
@@ -200,8 +175,8 @@ func TestSavedAddKeepsOldOwnerAfterNewClientActivationFailure(t *testing.T) {
 	if claude.Activation != domain.ActivationActive || claude.Verification != domain.VerificationInstalled {
 		t.Fatalf("retry did not complete the failed Claude target: %+v", claude)
 	}
-	if activator.calls[domain.ClientClaude] != 2 || activator.calls[domain.ClientCodex] != 0 {
-		t.Fatalf("retry reinstalled a retained target instead of completing Claude only: %+v", activator.calls)
+	if j.runner.failedClaudeLists != 1 || j.runner.installedClaudeLists <= claudeLists || j.runner.codexAdds != codexAdds {
+		t.Fatal("retry did not verify Claude again or reinstalled retained Codex")
 	}
 	if !reflect.DeepEqual(codex, savedJourneyBinding(t, completed, "codex")) ||
 		!reflect.DeepEqual(managed, savedJourneyTree(t, codex.TargetLocator)) ||
@@ -328,12 +303,17 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 		t.Fatalf("cold restore did not reproduce the three-target assignment: %+v", restoredState)
 	}
 	restoredInstall := restoredState.Installations[0]
-	if restoredInstall.Source.SourceBindingID != adopted.Source.SourceBindingID ||
-		restoredInstall.Source.TreeDigest != adopted.Source.TreeDigest ||
+	// Cold import uses the canonical saved-source identity from the portable
+	// lock. The historical imperative SourceBindingID is local authority, not
+	// a portable receipt; the in-place continuation above must preserve it.
+	if restoredInstall.Source.SourceBindingID != domain.ComputeSourceBindingID(identityFromLocked(pin)) ||
+		restoredInstall.Source.Repository != pin.Source.Registry.Repository ||
+		restoredInstall.Source.PackageSubpath != pin.Source.Registry.Path ||
+		restoredInstall.Source.TreeDigest != pin.TreeDigest ||
 		restoredInstall.Source.ResolvedRevision != fixture.v1.revision ||
 		restoredInstall.Directory == nil || adopted.Directory == nil ||
 		restoredInstall.Directory.DesiredReleaseSequence != adopted.Directory.DesiredReleaseSequence {
-		t.Fatal("cold restore changed the exact signed Directory source identity or release pin")
+		t.Fatalf("cold restore changed the exact signed Directory source identity or release pin: source=%+v directory=%+v", restoredInstall.Source, restoredInstall.Directory)
 	}
 	_, restoredLock := restored.intent(t)
 	if len(restoredLock.Packages) != 1 || restoredLock.Packages[0].Source.Registry == nil ||
@@ -755,7 +735,6 @@ func TestContinuationRechecksNativeProjectionAfterInputGuard(t *testing.T) {
 		t.Fatal(err)
 	}
 }
-
 
 // The final published-input guard runs after the read-only native projection
 // proof and state recheck. A concurrent manifest edit at that boundary must
