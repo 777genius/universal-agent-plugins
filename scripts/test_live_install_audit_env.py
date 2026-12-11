@@ -5349,7 +5349,7 @@ module.exports = {
             .split("          acceptance=()", 1)[0])
         # Execute the actual prelude only: no vendor, audit, or native process.
         script = prelude + '\n[[ "$(command -v go)" == "$EXPECTED_GO" ]]\nprintf "%s\\n" "$(command -v go)"\n'
-        for version in ("go version go1.26.11 linux/amd64", "go version go1.26.10 linux/amd64"):
+        for version in ("go version go1.26.12 linux/amd64", "go version go1.26.11 linux/amd64"):
             with self.subTest(version=version), TemporaryDirectory() as temporary:
                 root = Path(temporary).resolve()
                 selected = root / "setup-go/bin/go"
@@ -5367,7 +5367,7 @@ module.exports = {
                        "TEST_GO_LOG": str(selected_log), "TEST_VENDOR_LOG": str(vendor_log)}
                 result = subprocess.run(["/bin/bash", "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", script],
                                         env=env, capture_output=True, text=True, timeout=10)
-                if version == "go version go1.26.11 linux/amd64":
+                if version == "go version go1.26.12 linux/amd64":
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(result.stdout, str(selected) + "\n")
                 else:
@@ -5501,7 +5501,7 @@ module.exports = {
         self.assertTrue(prefix.startswith('audit_go_bin=""\n'))
         self.assertIn('audit_go="$(command -v go)"', prefix)
         self.assertIn('GOTOOLCHAIN=local "$audit_go" version', prefix)
-        self.assertIn('go version go1.26.11 linux/amd64', prefix)
+        self.assertIn('go version go1.26.12 linux/amd64', prefix)
         self.assertIn('audit_go_bin="${audit_go%/*}:"', prefix)
         self.assertIn('acceptance=()\nif [[ "$AUDIT_TARGET" == kiro ]]; then\n', prefix)
         self.assertIn('test -n "$KIRO_NODE_BIN"', prefix)
@@ -5549,7 +5549,7 @@ module.exports = {
                 root = Path(temporary).resolve()
                 cache, runner = root / "cache", root / "run"
                 runner.mkdir()
-                go = cache / "go/1.26.11/arm64/bin/go"
+                go = cache / "go/1.26.12/arm64/bin/go"
                 go.parent.mkdir(parents=True)
                 go.write_bytes(b"inert fixture: must never execute")
                 go.chmod(0o700)
@@ -5557,11 +5557,11 @@ module.exports = {
                 foreign.parent.mkdir()
                 foreign.write_bytes(go.read_bytes())
                 foreign.chmod(0o700)
-                environment = dict(RUNNER_OS="macOS", RUNNER_ARCH="ARM64", KIRO_GO_VERSION="1.26.11",
+                environment = dict(RUNNER_OS="macOS", RUNNER_ARCH="ARM64", KIRO_GO_VERSION="1.26.12",
                                    RUNNER_TEMP=str(runner), RUNNER_TOOL_CACHE=str(cache),
                                    KIRO_NODE_BIN=str(root / "node/bin"), PATH=str(go.parent))
                 if variant == "version":
-                    environment["KIRO_GO_VERSION"] = "1.26.10"
+                    environment["KIRO_GO_VERSION"] = "1.26.11"
                 elif variant == "architecture":
                     environment["RUNNER_ARCH"] = "unselected"
                 elif variant == "shadow":
@@ -5677,7 +5677,7 @@ module.exports = {
                 root = Path(temporary).resolve()
                 runner, cache = root / "run", root / "cache"
                 runner.mkdir()
-                go = cache / "go/1.26.11/arm64/bin/go"
+                go = cache / "go/1.26.12/arm64/bin/go"
                 go.parent.mkdir(parents=True)
                 go.write_bytes(b"inert Go fixture: never executed")
                 go.chmod(0o700)
@@ -5686,7 +5686,7 @@ module.exports = {
                 original_parent = original_directory(destination.parent)
                 if variant == "foreign-before":
                     (destination / "foreign").write_bytes(b"original foreign output member")
-                environment = dict(RUNNER_OS="macOS", RUNNER_ARCH="ARM64", KIRO_GO_VERSION="1.26.11",
+                environment = dict(RUNNER_OS="macOS", RUNNER_ARCH="ARM64", KIRO_GO_VERSION="1.26.12",
                                    RUNNER_TEMP=str(runner), RUNNER_TOOL_CACHE=str(cache), HOME=str(root),
                                    KIRO_NODE_BIN=str(destination), PATH=str(go.parent), DOCKER_HOST="foreign")
                 seen, clock, link_changes = [], [100.0], []
@@ -5713,7 +5713,7 @@ module.exports = {
                     stdout, stderr, code = b"", b"", 0
                     if label == "docker-go-version":
                         self.assertEqual(argv, [str(go), "version"])
-                        stdout = b"wrong version\n" if variant == "version" else b"go version go1.26.11 darwin/arm64\n"
+                        stdout = b"go version go1.26.11 darwin/arm64\n" if variant == "version" else b"go version go1.26.12 darwin/arm64\n"
                     elif label == "docker-source-clone":
                         Path(argv[-1]).mkdir(parents=True)
                     elif label.endswith("identity"):

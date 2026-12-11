@@ -281,3 +281,42 @@ legitimate follow-up documentation/test commit applies it on synchronization.
 This checkpoint records actual evidence and limits; it does not call queued,
 skipped, canceled or unsupported-host cases a PASS. The PR retains the final
 run URLs, actual case results, merge identity and post-merge verification.
+
+## CI finding — patched Go toolchain
+
+The first [hosted vulnerability job](https://github.com/777genius/universal-agent-plugins/actions/runs/48810430345/job/150072051304)
+on `399aee27` failed with reachable standard
+library findings `GO-2026-7049`, `GO-2026-7051` and `GO-2026-7052` under
+Go 1.26.11. The [official Go 1.26.12 release](https://go.dev/doc/devel/release#go1.26.0)
+fixes these findings. This is an
+actual qualification failure; changing only the scanner's compiler would leave
+production builds on the affected version.
+
+Reuse the isolated version-only security change
+`03c812819b4c5640ceaadf94c0906775d7005335` from the separately owned #1192, without
+its installation-continuation implementation. Align the six module/workspace
+toolchain selections, active build/release/CI compiler pins, and exact-version
+validators. Review found additional current-source Firebase, Cline and Project
+research/runtime compiler pins plus a Qoder caller; align those too. Correct
+the existing Kiro/Windsurf admission fixtures with the new healthy version and
+keep rejection of the old compiler. No timeout, containment or admission rule
+changes are needed.
+
+Frozen VS Code source and dedicated fixtures remain untouched. Historical
+authoring baselines, the hash-bound original Devin Global distribution and its
+old-branch-only workflow, and the separately pinned Kiro ACP research capture
+retain their recorded compiler identities. They are separate evidence boundaries,
+not new release artifacts or qualification of the patched current build.
+
+Verify the exact-version Python contracts and the six-module vulnerability scan
+with the officially checksum-verified Go 1.26.12 distribution. Publish the reviewed
+patch, then qualify the actual new head with focused race/PTY journeys, relevant
+lint, package-manager E2E and hosted platform/native gates. Earlier `399aee27`
+passes remain predecessor evidence. Do not suppress vulnerability findings or
+reuse queued/skipped predecessor jobs as final-head proof.
+
+Independent review of the applied security diff found no blocking issue. The
+shared Kimi probe compiler check is not called by the frozen VS Code builder.
+All six local vulnerability scans and eight existing exact-version contract
+tests passed on the prepared Go 1.26.12 source. These are pre-publication
+checks; the new commit still requires its own final-head qualification.

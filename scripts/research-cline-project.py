@@ -127,8 +127,8 @@ def gate_environment(base, root, binary, raw, source_summary, seconds):
 
 def build_and_observe(go, root, env, raw, summary, budget):
     stdout, stderr = capture("frontend-go-version", (go, "version"), SOURCE, env, raw, summary, budget, 10)
-    if stdout != b"go version go1.26.10 linux/amd64\n" or stderr:
-        raise ValueError("exact Go1.26.10 Linux amd64 toolchain required")
+    if stdout != b"go version go1.26.12 linux/amd64\n" or stderr:
+        raise ValueError("exact Go1.26.12 Linux amd64 toolchain required")
     binary, summary["acquisition"] = cline.acquire_binary(root / "binary", budget)
     test_binary = root / "bin" / "cline-project.test"
     capture("frontend-build", (go, "test", "-p=1", "-c", "-trimpath", "-o", test_binary, "./cmd/agentplugins"),
