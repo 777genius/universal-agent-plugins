@@ -169,7 +169,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - name: Test Global lifecycle contracts
         run: python3 -m unittest discover -s scripts -p 'test_devin_*admission.py' -v
@@ -211,7 +211,7 @@ jobs:
       - id: grok_setup
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
-          go-version: 1.26.11
+          go-version: 1.26.12
           cache: false
       - name: Inert ACP framing, ownership and strict helper contracts
         id: grok_contracts
@@ -385,7 +385,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
-          go-version: 1.26.11
+          go-version: 1.26.12
           cache: false
       - name: Inert ACP framing, ownership and strict helper contracts
         run: |
@@ -465,7 +465,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
-          go-version: 1.26.11
+          go-version: 1.26.12
           cache: false
       - name: Inert ACP framing, ownership and strict helper contracts
         run: |

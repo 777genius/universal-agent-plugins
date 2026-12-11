@@ -104,6 +104,17 @@ func inspectSavedAddSelection(ctx context.Context, app App, opts *options, sourc
 			annotations[domain.ClientID(binding.ClientID)] = prompt.TargetChoice{Note: "already in your list", Info: "kept even if unchecked"}
 		}
 	}
+	candidate, err := savedContinuationCandidate(ctx, app, key)
+	if err != nil {
+		return nil, err
+	}
+	if candidate != nil {
+		for _, binding := range candidate.Clients {
+			annotations[domain.ClientID(binding.ClientID)] = prompt.TargetChoice{
+				Note: "already installed", Info: "kept at its pinned revision if continued",
+			}
+		}
+	}
 	return annotations, nil
 }
 

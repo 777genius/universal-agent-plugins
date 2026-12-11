@@ -769,6 +769,7 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                         "kimi", "kimi-not-ready", "kimi-unpinned", "kimi-bytes", "kimi-wrong-pin", "kimi-ready-numeric",
                         "kimi-windows", "kimi-windows-binary-mismatch", "kimi-windows-path-mismatch",
                         "kimi-windows-mutated", "kimi-windows-report-path",
+                        "kimi-windows-scratch-missing", "kimi-windows-scratch-file",
                         "copilot", "copilot-wrong-pin", "copilot-extra-component", "copilot-prerelease"):
             with self.subTest(problem=problem), TemporaryDirectory() as temporary:
                 root = Path(temporary)
@@ -777,9 +778,18 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                 (root / ("agentplugins-source.exe" if windows else "agentplugins-source")).write_bytes(b"inert test binary")
                 target = next((client for client in ("qoder", "kimi", "copilot") if problem and problem.startswith(client)), "cline")
                 pin = {"qoder": "1.1.81", "cline": "3.0.74", "kimi": "2.3.2", "copilot": "1.0.105"}[target]
-                env = {"RUNNER_OS": "Windows" if windows else "macOS", "RUNNER_ENVIRONMENT": "github-hosted",
+                runner_env = {"RUNNER_OS": "Windows" if windows else "macOS", "RUNNER_ENVIRONMENT": "github-hosted",
                        "GITHUB_SHA": "a" * 40, "AUDIT_PR_HEAD_SHA": "b" * 40, "GITHUB_RUN_ID": "123",
                        "TARGET": target, "RUNNER_TEMP": temporary, "AUDIT_VENDOR_OUTCOME": "success"}
+                # Keep the artifact/CLI directory separate from the audit subprocess scratch.
+                scratch = root / "native-scratch"
+                if windows:
+                    if problem == "kimi-windows-scratch-file":
+                        scratch.write_bytes(b"not a directory")
+                    else:
+                        scratch.mkdir()
+                runner_env["AUDIT_NATIVE_SCRATCH"] = "" if problem == "kimi-windows-scratch-missing" else str(scratch)
+                runner_env.update({key: temporary for key in ("TEMP", "TMP", "TMPDIR")})
                 architecture = platform.machine()
                 binary = root.resolve() / "verified-kimi/kimi.exe"
                 if windows:
@@ -793,7 +803,15 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                         binary.write_bytes(b"replaced fixture")
                 attempts = []
 
-                def audit(argv, *, check):
+                def audit(argv, *, check, env):
+                    self.assertIs(check, False)
+                    self.assertEqual(Path(argv[argv.index("--cli") + 1]).parent, root)
+                    self.assertEqual(Path(argv[argv.index("--report-dir") + 1]), root / "cross-platform-proof")
+                    for key in ("RUNNER_TEMP", "TEMP", "TMP", "TMPDIR"):
+                        self.assertEqual(env[key], str(scratch) if windows else temporary)
+                        self.assertEqual(os.environ[key], temporary)
+                    for key in ("GITHUB_SHA", "AUDIT_PR_HEAD_SHA", "GITHUB_RUN_ID", "TARGET"):
+                        self.assertEqual(env[key], runner_env[key])
                     kind = argv[argv.index("--kind") + 1]
                     attempts.append(kind)
                     path = Path(argv[argv.index("--report-dir") + 1]) / f"{target}-{kind}.json"
@@ -801,8 +819,8 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                     row = {"target": target, "kind": kind, "index": 0,
                            "source": cases[0] if kind == "plugin" else cases[0]["source"], "status": "passed",
                            "repeat_verified": True, "removal_verified": True, "sentinels_preserved": True}
-                    report = {"github_sha": env["GITHUB_SHA"], "pr_head_sha": env["AUDIT_PR_HEAD_SHA"],
-                              "github_run_id": env["GITHUB_RUN_ID"], "platform": host,
+                    report = {"github_sha": runner_env["GITHUB_SHA"], "pr_head_sha": runner_env["AUDIT_PR_HEAD_SHA"],
+                              "github_run_id": runner_env["GITHUB_RUN_ID"], "platform": host,
                               "architecture": architecture, "fixture_sha256": fixture_digest,
                               "target": target, "kind": kind, "fixture_count": len(cases),
                               "cli_version": {"status": "reported", "value": "agentplugins 0.1.115", "exit_code": 0},
@@ -862,7 +880,7 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                     path.write_text(json.dumps(report), encoding="utf-8")
                     return subprocess.CompletedProcess(argv, 0)
 
-                with (patch.dict(os.environ, env), patch.object(sys, "platform", host),
+                with (patch.dict(os.environ, runner_env), patch.object(sys, "platform", host),
                       patch("platform.machine", return_value=architecture),
                       patch("shutil.which", return_value=str(binary.with_name("other.exe") if problem == "kimi-windows-path-mismatch" else binary)),
                       patch.object(Path, "read_bytes", read_bytes),
@@ -878,8 +896,14 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                         self.assertEqual(refusal["status"], "refused")
                         self.assertEqual(refusal["check"], "kimi-windows-binary-provenance")
                         self.assertIs(refusal["binary_verified"], False)
-                        self.assertEqual(refusal["github_sha"], env["GITHUB_SHA"])
+                        self.assertEqual(refusal["github_sha"], runner_env["GITHUB_SHA"])
                         self.assertFalse((root / "cross-platform-proof/source.json").exists())
+                        continue
+                    elif problem in ("kimi-windows-scratch-missing", "kimi-windows-scratch-file"):
+                        with self.assertRaisesRegex(SystemExit, "Verified NTFS native scratch missing"):
+                            exec(compile(program, "<native-audit-workflow>", "exec"), {})
+                        self.assertEqual(attempts, [])
+                        self.assertFalse((root / "cross-platform-proof" / f"{target}-skill.json").exists())
                         continue
                     else:
                         with self.assertRaisesRegex(SystemExit, "skill:" if target == "kimi" else "plugin:"):

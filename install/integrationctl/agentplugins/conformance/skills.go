@@ -38,16 +38,7 @@ func ParseInstallerSkill(directoryName string, body []byte) (domain.Skill, error
 // ParseSkill shares the bounded normative grammar with authoring. Unknown fields
 // are opaque and Raw retains the complete original document bytes.
 func ParseSkill(ctx context.Context, directoryName string, body []byte) (domain.Skill, error) {
-	if err := ctx.Err(); err != nil {
-		return domain.Skill{}, err
-	}
-	if len(body) > DefaultLimits().SkillBytes {
-		return domain.Skill{}, &parseFailure{Code: "document_bytes_limit"}
-	}
-	if !utf8.Valid(body) {
-		return domain.Skill{}, &parseFailure{Code: "document_utf8_invalid"}
-	}
-	return parseSkill(directoryName, body, func(b []byte) (map[string]any, error) { return skillFrontmatter(ctx, b) }, true)
+	return parseBoundedSkill(ctx, directoryName, body, false)
 }
 
 func parseSkill(directoryName string, body []byte, front func([]byte) (map[string]any, error), author bool) (domain.Skill, error) {

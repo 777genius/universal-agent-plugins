@@ -98,6 +98,9 @@ func savedAddTargets(cmd *cobra.Command, app App, opts *options, source string, 
 				skipped = append(skipped, targetSkip{Client: client.ClientID, Kind: prompt.SkipNotDetected})
 			case !supportsDependencyTarget(app, string(client.ClientID)):
 				skipped = append(skipped, targetSkip{Client: client.ClientID, Kind: prompt.SkipNotSaveable})
+			case app.Installer.RequiresClientExecutable(string(client.ClientID)) && strings.TrimSpace(client.ExecutablePath) == "":
+				skipped = append(skipped, targetSkip{Client: client.ClientID, Kind: prompt.SkipManual,
+					Reason: "its command-line program was not found on PATH; install it or add it to PATH, then retry"})
 			default:
 				eligible = append(eligible, client)
 			}

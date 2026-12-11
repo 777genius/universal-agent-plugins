@@ -36,9 +36,9 @@ const registryPagesOrigin =
 const discoveryKeyID = process.env.NUXT_PUBLIC_DISCOVERY_KEY_ID || 'uap-discovery-2026-01';
 const discoveryPublicKey =
   process.env.NUXT_PUBLIC_DISCOVERY_PUBLIC_KEY || 'IxWvGuscXR9crlCrGyBQZNqroYNVPbBA1B3pnjSffhc=';
-// Public playback ID for the verified v34 product film; an empty override disables it.
+// Public playback ID for the verified v35 product film; an empty override disables it.
 const muxPlaybackId =
-  process.env.NUXT_PUBLIC_MUX_PLAYBACK_ID ?? 'yz02QRJdmL4XQp7VIyD02NTZ1PMHVQiFaYrvIkNGlL0154';
+  process.env.NUXT_PUBLIC_MUX_PLAYBACK_ID ?? '00ye3602dO8m1g37czQBiYocS02JflZll002ZlyvX02YfaPg';
 
 function resolveRegistrySnapshot(): string {
   const explicit = process.env.UAP_SIGNED_SNAPSHOT_PATH;

@@ -45,6 +45,7 @@ try:
     OPENCODE_BOOTSTRAP_AUDIT = run_path(str(ROOT / "scripts/opencode_bootstrap_audit.py"))
     CLINE_CERTIFICATE_AUDIT = run_path(str(ROOT / "scripts/cline_certificate_audit.py"))
     NATIVE_ARTIFACTS = run_path(str(ROOT / "scripts/native_client_project_artifacts.py"))
+    KIMI_WINDOWS_CACHE_EVIDENCE = run_path(str(ROOT / "scripts/kimi_windows_cache_evidence.py"))
     GROK_PROJECT_AUDIT = run_path(str(ROOT / "scripts/grok_project_skill_audit.py"))
     WINDSURF_GLOBAL_AUDIT = run_path(str(ROOT / "scripts/windsurf_global_skill_audit.py"))
     QODER_SKILL_DIAGNOSTIC = run_path(str(ROOT / "scripts/qoder_skill_diagnostic.py"))
@@ -595,6 +596,12 @@ def native_file_digest(path, *, failure_facts=None, max_bytes=None):
         return unreadable("os-error" if isinstance(error, OSError) else "value-error", error)
 
 
+def native_reparse_point(info):
+    """Windows junctions can report directory mode without being symlinks."""
+    return bool(getattr(info, "st_reparse_tag", 0)
+                or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
 def snapshot(root, *, include_directories=False, failure_facts=None, file_limit=None):
     """Record native entries; Gemini and Copilot repeat also preserve ordinary directory identities."""
     found = {}
@@ -609,11 +616,14 @@ def snapshot(root, *, include_directories=False, failure_facts=None, file_limit=
             found[f"root-kind:{target_root.name}"] = "unreadable"
             continue
         if stat.S_ISLNK(root_info.st_mode):
-            found[f"{target_root.name}/.native-root"] = "symlink"
+            found[f"root-kind:{target_root.name}"] = "symlink"
+            continue
+        if native_reparse_point(root_info):
+            found[f"root-kind:{target_root.name}"] = "unreadable"
             continue
         if not stat.S_ISDIR(root_info.st_mode):
-            if include_directories:
-                found[f"root-kind:{target_root.name}"] = "non-directory"
+            # A native root replaced by a file cannot prove an empty inventory.
+            found[f"root-kind:{target_root.name}"] = "non-directory"
             continue
         if include_directories:
             found[f"directory:{target_root.name}/."] = (
@@ -637,18 +647,22 @@ def snapshot(root, *, include_directories=False, failure_facts=None, file_limit=
         for base, dirs, files in os.walk(target_root, followlinks=False, onerror=walk_error):
             for name in dirs[:]:
                 path = Path(base) / name
-                if path.is_symlink():
-                    found[f"{target_root.name}/{path.relative_to(target_root)}"] = "symlink"
+                relative = path.relative_to(target_root)
+                try:
+                    info = path.lstat()
+                except OSError:
+                    info = None
+                if info is not None and stat.S_ISLNK(info.st_mode):
+                    found[f"{target_root.name}/{relative}"] = "symlink"
+                    dirs.remove(name)
+                elif info is None or native_reparse_point(info) or not stat.S_ISDIR(info.st_mode):
+                    # Do not descend into an unqualified directory. Preserve
+                    # negative evidence for the later native removal scan.
+                    found[f"{target_root.name}/{relative}/.walk-error"] = "unreadable"
                     dirs.remove(name)
                 elif include_directories:
-                    # An empty directory is a repeat mutation too. Ignore
-                    # timestamps: native journals may touch existing parents.
-                    try:
-                        info = path.lstat()
-                        identity = f"{info.st_mode}:{info.st_dev}:{info.st_ino}" if stat.S_ISDIR(info.st_mode) else "non-regular"
-                    except OSError:
-                        identity = "unreadable"
-                    found[f"directory:{target_root.name}/{path.relative_to(target_root).as_posix()}"] = identity
+                    found[f"directory:{target_root.name}/{relative.as_posix()}"] = (
+                        f"{info.st_mode}:{info.st_dev}:{info.st_ino}")
             for name in files:
                 path = Path(base) / name
                 relative = str(path.relative_to(target_root))
@@ -784,6 +798,8 @@ def scoped_snapshot(roots, *, snapshotter=None, file_limit=None):
             entry = path.lstat()
         except OSError as error:
             raise AssertionError("protected scope snapshot unreadable: metadata") from error
+        if native_reparse_point(entry) and not stat.S_ISLNK(entry.st_mode):
+            raise AssertionError("protected scope snapshot unreadable: reparse point")
         identity = (entry.st_mode, entry.st_dev, entry.st_ino)
         # Equal bytes and inode do not prove a peer left file timestamps alone.
         if stat.S_ISREG(entry.st_mode):
@@ -872,11 +888,23 @@ def check_copilot_snapshot_unchanged(home, case_root, before, after, stage, log_
             failure.copilot_snapshot_delta = {"diagnostic_error": type(error).__name__}
         raise failure
 
-def copilot_repeat_snapshot_unchanged(before, after):
-    """Reject unreadable evidence even when the repeat snapshots compare equal."""
+def native_snapshot_has_unsafe_root(state):
+    """An unchanged redirected or non-directory native root is not proof."""
+    return any(key.startswith("root-kind:") and value in ("symlink", "non-directory")
+               for key, value in state.items())
+
+
+def native_repeat_snapshot_unchanged(before, after, *, stage="Native public repeat"):
+    """Reject unreadable or unsafe root evidence before equality."""
     if any(value == "unreadable" for state in (before, after) for value in state.values()):
-        raise AssertionError("Copilot Skill public repeat: protected snapshot contains unreadable entries")
+        raise AssertionError(stage + ": protected snapshot contains unreadable entries")
+    if any(native_snapshot_has_unsafe_root(state) for state in (before, after)):
+        raise AssertionError(stage + ": protected snapshot contains unsafe roots")
     return before == after
+
+
+def copilot_repeat_snapshot_unchanged(before, after):
+    return native_repeat_snapshot_unchanged(before, after, stage="Copilot Skill public repeat")
 
 
 def copilot_repeat_log_name(relative, windows):
@@ -900,6 +928,8 @@ def copilot_skill_repeat_log_only(before, after, home, case_root):
     # stayed unchanged. Refuse before considering the bounded process-log delta.
     if any(value == "unreadable" for value in before.values()) or any(
             value == "unreadable" for value in after.values()):
+        return False
+    if any(native_snapshot_has_unsafe_root(state) for state in (before, after)):
         return False
     if any(key not in after or after[key] != value for key, value in before.items()):
         return False
@@ -1039,20 +1069,33 @@ def attributable_native_changes(native_roots, changes, identity, target, compone
     found = []
     identities = tuple(dict.fromkeys((identity, *component_names)))
     normalized = {name.casefold() for name in identities}
+    def ordinary_directory(path):
+        info = path.lstat()
+        return stat.S_ISDIR(info.st_mode) and not native_reparse_point(info)
+
     for root in native_roots:
-        if not root.is_dir() or root.is_symlink():
-            continue
-        for relpath, _digest in changes:
+        for relpath, digest in changes:
             prefix = root.name + "/"
-            if not relpath.startswith(prefix):
+            # A negative snapshot marker is not attributable file evidence.
+            if (not relpath.startswith(prefix) or not isinstance(digest, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", digest)):
                 continue
             relative = relpath[len(prefix):]
-            if passive_native_path(target, relative):
+            relative_path = Path(relative)
+            parts = relative_path.parts
+            if (not parts or relative_path.anchor or ".." in parts
+                    or passive_native_path(target, relative)):
                 continue
-            leaf = root / relative
-            if leaf.is_symlink() or not leaf.is_file():
-                continue
+            leaf = root / relative_path
             try:
+                # Check the root and each intermediate component before
+                # inspecting the leaf; do not follow known redirected paths.
+                if not all(ordinary_directory(root.joinpath(*parts[:depth]))
+                           for depth in range(len(parts))):
+                    continue
+                info = leaf.lstat()
+                if not stat.S_ISREG(info.st_mode) or native_reparse_point(info):
+                    continue
                 # A complete name component (or file stem) is an attributable
                 # managed native path; arbitrary substring matches are not.
                 owned_path = any(
@@ -1062,7 +1105,7 @@ def attributable_native_changes(native_roots, changes, identity, target, compone
                 )
                 # Larger files without an attributable path stay unqualified.
                 owned_content = False
-                if not owned_path and leaf.stat().st_size <= 1024 * 1024:
+                if not owned_path and info.st_size <= 1024 * 1024:
                     if target == "codex" and relative == "config.toml":
                         owned_content = codex_owned_native_config(
                             leaf, identity, root.parent.parent)
@@ -1580,7 +1623,7 @@ def _codex_system_skill_checkpoint(home, original):
 
 def native_identity_residuals(native_roots, identity, observed_paths, target,
                               component_names=(), *, client_version=None,
-                              bootstrap_proof=None):
+                              bootstrap_proof=None, bootstrap_refusals=None):
     """After remove, reject any remaining named native file/config entry.
 
     Codex may retain its downloaded source cache after its native plugin and
@@ -1606,8 +1649,24 @@ def native_identity_residuals(native_roots, identity, observed_paths, target,
 
     for root in native_roots:
         prefix = root.name + "/"
-        if root.is_symlink():
-            leftover.append(root.name + ": symlink")
+        # A failed root snapshot has no child inventory. Do not lose that
+        # negative evidence if pathname access recovers before this scan.
+        if f"root-kind:{root.name}" in observed_paths:
+            leftover.append(root.name + ": unreadable-root")
+        try:
+            root_info = root.lstat()
+            root_mode = root_info.st_mode
+            if native_reparse_point(root_info) and not stat.S_ISLNK(root_mode):
+                leftover.append(root.name + ": unreadable-root")
+                continue
+        except FileNotFoundError:
+            root_mode = None
+        except OSError:
+            leftover.append(root.name + ": unreadable-root")
+            continue
+        if root_mode is not None and not stat.S_ISDIR(root_mode):
+            leftover.append(root.name + (": symlink" if stat.S_ISLNK(root_mode)
+                                         else ": unreadable-root"))
             continue
         for observed in observed_paths:
             if not observed.startswith(prefix):
@@ -1620,14 +1679,35 @@ def native_identity_residuals(native_roots, identity, observed_paths, target,
                 continue
             file = root / relative
             try:
-                mode = file.lstat().st_mode
+                # Historical attribution can name children of a now replaced
+                # directory. Do not follow a redirected ancestor to the leaf.
+                parent = root
+                for part in Path(relative).parts[:-1]:
+                    parent = parent / part
+                    parent_info = parent.lstat()
+                    if (not stat.S_ISDIR(parent_info.st_mode)
+                            or native_reparse_point(parent_info)):
+                        leftover.append(observed + ": unreadable")
+                        break
+                else:
+                    parent = None
+                if parent is not None:
+                    continue
+                info = file.lstat()
+                mode = info.st_mode
+                if native_reparse_point(info) and not stat.S_ISLNK(mode):
+                    leftover.append(observed + ": unreadable")
+                    continue
                 if target == "opencode" and OPENCODE_BOOTSTRAP_AUDIT["candidate"](relative):
+                    refusal = {"path": relative, "reason": "path-or-empty-identity"}
                     proof = (OPENCODE_BOOTSTRAP_AUDIT["qualify"](
-                        root, relative, client_version, named_path, named_content)
+                        root, relative, client_version, named_path, named_content, refusal=refusal)
                         if all(name.strip() for name in identities) and not named_path(relative)
                         else None)
                     if proof is None:
                         leftover.append(observed + ": unverified-native-bootstrap")
+                        if bootstrap_refusals is not None and len(bootstrap_refusals) < 11:
+                            bootstrap_refusals.append(refusal)
                     elif bootstrap_proof is not None:
                         bootstrap_proof.append(proof)
                     continue
@@ -2941,7 +3021,7 @@ def kimi_workspace_lock_capture(home, case_root, scope):
     relative = ".kimi-code/.projects-write-lock"
     path = home / relative
     metadata_key = "metadata:0:" + relative
-    content_key = home.name + "/" + relative
+    content_key = home.name + "/" + str(path.relative_to(home))
     # proper-lockfile's live companion must not survive native completion.
     if "metadata:0:" + relative + ".lock" in scope:
         raise ValueError("Kimi workspace coordinator remains locked")
@@ -2970,6 +3050,19 @@ def kimi_workspace_lock_capture(home, case_root, scope):
     return identity
 
 
+def kimi_native_scope_projection(scope, home):
+    """Project home hashes into the native-root snapshot's platform path keys."""
+    prefix = home.name + "/"
+    native = {}
+    for key, value in scope.items():
+        if not key.startswith(prefix):
+            continue
+        parts = Path(key[len(prefix):]).parts
+        if len(parts) > 1 and parts[0] in NATIVE_ROOTS["kimi"]:
+            native[parts[0] + "/" + str(Path(*parts[1:]))] = value
+    return native
+
+
 def kimi_repeat_log_capture(home, project, case_root, facts=None):
     """Private bounded bytes; only hashes leave the isolated audit case."""
     path = home / ".kimi-code/logs/kimi-code.log"
@@ -2994,7 +3087,7 @@ def kimi_repeat_log_capture(home, project, case_root, facts=None):
         if identity != tuple(getattr(final, key) for key in fields):
             return kimi_log_fact(facts, "log-identity-changed")
         scope = scoped_snapshot((home, project / ".kimi-code", project / ".uap/managed"))
-        log_key = home.name + "/.kimi-code/logs/kimi-code.log"
+        log_key = home.name + "/" + str(path.relative_to(home))
         body = body.encode("utf-8")
         if scope.get(log_key) != hashlib.sha256(body).hexdigest():
             return kimi_log_fact(facts, "log-hash-mismatch")
@@ -3005,9 +3098,7 @@ def kimi_repeat_log_capture(home, project, case_root, facts=None):
             return kimi_log_fact(facts, "log-parent-after-scope-changed")
         # Derive the native comparison from the same captured bytes. A separate
         # earlier/later snapshot must match before this can explain its delta.
-        prefix = home.name + "/"
-        native = {key[len(prefix):]: value for key, value in scope.items()
-                  if any(key.startswith(prefix + root + "/") for root in NATIVE_ROOTS["kimi"])}
+        native = kimi_native_scope_projection(scope, home)
         kimi_log_fact(facts, "captured")
         if isinstance(facts, dict):
             facts["log_bytes"] = len(body)
@@ -4529,7 +4620,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                 # Only public-operation phases occurred; no native checkpoint was invoked.
                 repeat_native_phases = repeat_native_phases[:2]
         repeat_native_unchanged = (copilot_repeat_snapshot_unchanged(before_repeat_native, after_repeat_native)
-                                   if copilot_skill_case else after_repeat_native == before_repeat_native)
+                                   if copilot_skill_case else native_repeat_snapshot_unchanged(
+                                        before_repeat_native, after_repeat_native))
         if not repeat_native_unchanged:
             repeat_native_changes = snapshot_change_evidence(
                 before_repeat_native, after_repeat_native)
@@ -4824,12 +4916,15 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         assert_case_unchanged()
         codex_system_files = _codex_system_skill_checkpoint(home, codex_system_metadata)
     opencode_bootstrap_proof = []
+    opencode_bootstrap_refusals = []
+    post_cleanup_native = snapshot(native_roots) if cleanup and cleanup["exit_code"] == 0 else {}
     native_residuals = (
         native_identity_residuals(
             native_roots, identity,
-            sorted(set(snapshot(native_roots)) | set(native_attribution) | set(unsafe_paths)),
+            sorted(set(post_cleanup_native) | set(native_attribution) | set(unsafe_paths)),
             native_target, native_components, client_version=client_version,
-            bootstrap_proof=opencode_bootstrap_proof)
+            bootstrap_proof=opencode_bootstrap_proof,
+            bootstrap_refusals=opencode_bootstrap_refusals)
         if cleanup and cleanup["exit_code"] == 0 else []
     )
     codex_system_residuals_verified = False
@@ -5130,12 +5225,17 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             "post_skill_tree_delta": post_skill_tree_delta,
             "post_lock_pinned": post_lock_pinned,
             "removal_verified": removal_verified, "native_residuals": native_residuals,
+            **({"kimi_windows_cache_observation": KIMI_WINDOWS_CACHE_EVIDENCE["observe"](post_cleanup_native)}
+               if KIMI_WINDOWS_CACHE_EVIDENCE["eligible"](
+                   target, kind, sys.platform, platform.machine(), client_version) else {}),
             **({"claude_cache_retirement": claude_retirement_proof}
                if claude_retirement_proof is not None else {}),
             **({"codex_system_skill_retention": codex_system_skill_proof}
                if codex_system_skill_proof is not None else {}),
             **({"opencode_bootstrap_retention": opencode_bootstrap_proof}
                if opencode_bootstrap_proof else {}),
+            **({"opencode_bootstrap_refusals": opencode_bootstrap_refusals}
+               if opencode_bootstrap_refusals else {}),
             **({"cline_certificate_retention": cline_certificate.evidence}
                if cline_certificate is not None else {}),
             "retained_passive_native_files": sorted(set(passive_retained)),
@@ -6196,6 +6296,14 @@ def main():
                               if AGENT_BINARIES.get(name))
                 report["client_binary"] = native
                 report["client_version"] = version_evidence([native, "--version"], probe_env, probe_case)
+                if KIMI_WINDOWS_CACHE_EVIDENCE["eligible"](
+                        args.target, args.kind, sys.platform, platform.machine(), report["client_version"]):
+                    try:
+                        vendor_source = json.loads((report_dir / "source.json").read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        vendor_source = None
+                    report["kimi_windows_vendor_cache_reference"] = KIMI_WINDOWS_CACHE_EVIDENCE["capture"](
+                        native, probe_case, probe_env, call, native_file_digest, vendor_source, report)
         except POSIX_COMMAND_AUDIT["AuditCustodyError"] as error:
             run_directory["retain"] = True
             report["custody_unclosed"] = True

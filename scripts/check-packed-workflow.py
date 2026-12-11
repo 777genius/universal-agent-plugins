@@ -83,7 +83,7 @@ def check(text, runner):
         # still run after failure, as do the packed evidence checker and upload.
         step_body = body.replace('    if: always() && !cancelled()\n', '', 1) if body == aggregate else body.replace(GATE, '', 1)
         require(all(line.strip() == 'if: always()' for line in step_body.splitlines() if re.match(r'\s*if:', line)), 'skipped step')
-    require('          go-version: \'1.26.11\'' in packed and "          node-version: '22.23.2'" in packed, 'tool pins')
+    require('          go-version: \'1.26.12\'' in packed and "          node-version: '22.23.2'" in packed, 'tool pins')
     require('        run: python3 -B scripts/run-packed-ci.py "$PACKED_ROOT" "$EXPECTED_HEAD"\n' in packed and
         '        run: python3 -B scripts/check-packed-ci.py "$PACKED_ROOT" "$EXPECTED_HEAD"\n' in packed, 'runner/checker required')
     require('          python3 -B scripts/check-packed-workflow.py\n' in aggregate and

@@ -214,7 +214,7 @@ authorize publishing a new CLI or package release.
 
 ## Current native installer source prerequisite
 
-Use Go 1.26.11 or newer for this workspace, the root module, CLI, and
+Use Go 1.26.12 or newer for this workspace, the root module, CLI, and
 `install/integrationctl/agentplugins` (including its public installer SDK).
 The patched IDNA dependency used to validate native OpenClaw URLs requires
 Go 1.26; the source floor now matches the pinned release compiler.

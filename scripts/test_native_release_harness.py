@@ -26,7 +26,7 @@ class NativeHarnessTests(unittest.TestCase):
             result = subprocess.run(["node"], cwd=run.work, env=run.env, capture_output=True, timeout=10)
             self.assertEqual(result.returncode, 0)
             self.assertEqual(result.stdout, b"selected-node")
-            self.assertEqual((run.root / "bin" / "node").resolve(), node)
+            self.assertEqual((run.root / "bin" / "node").resolve(), node.resolve())
 
     def test_zed_proof_checks_real_argv_boundaries(self):
         module = load("zed_native", "zed-native.py")

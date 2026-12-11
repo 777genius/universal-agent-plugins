@@ -80,6 +80,9 @@ func rejectOpenClawName(name string) error {
 // OpenClaw reads a url without transport as SSE, so both remote transports
 // are written out.
 func projectOpenClawServer(server Server, placeholders Placeholders) (map[string]any, error) {
+	if err := rejectOpenClawServerReferences(server); err != nil {
+		return nil, err
+	}
 	transport := server.RemoteTransport
 	if strings.EqualFold(strings.TrimSpace(server.Type), "remote") {
 		if transport != "streamable-http" && transport != "sse" {
@@ -89,9 +92,6 @@ func projectOpenClawServer(server Server, placeholders Placeholders) (map[string
 	}
 	entry, err := projectBaseServer(CodecOpenClaw, server, placeholders)
 	if err != nil {
-		return nil, err
-	}
-	if err := rejectOpenClawReferences(entry); err != nil {
 		return nil, err
 	}
 	if raw, remote := entry["url"]; remote {

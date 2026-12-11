@@ -21,6 +21,7 @@ func TestOpenClawNumericURLHostsFollowWHATWG(t *testing.T) {
 		"1.2.65535": true, "1.16777215": true, "0xffffffff": true, "0x": true,
 		"127.0.0.999": false, "256.0.0.1": false, "1.2.3.256": false, "1.2.65536": false,
 		"1.16777216": false, "4294967296": false, "0x100000000": false, "0xffffffffffffffffffff": false,
+		"0x100000000g": true, "0xffffffffffffffffffffz": true, "0x1g": true,
 		"1.2.3.4.5": false, "1..2": false, "09": false, "example.123": false,
 		"１２７.０.０.１": true, "１２７.０.０.９９９": false,
 		"bücher.example": true, "-é.example": true, "foo_bar.éxample": true,
@@ -57,6 +58,31 @@ func TestOpenClawNumericURLHostsFollowWHATWG(t *testing.T) {
 			}
 			if !accepted && readOpenClawConfig(t, path) != original {
 				t.Fatal("refused URL changed config")
+			}
+		})
+	}
+}
+
+func TestOpenClawPreservesLiteralReferencesFromResolvedPaths(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "${literal}")
+	for name, server := range map[string]Server{
+		"portable paths": {Type: "stdio", Command: "node", Args: []string{"${PLUGIN_ROOT}/run.js"},
+			Env: map[string]string{"DATA": "${PLUGIN_DATA}"}, CWD: "${PLUGIN_ROOT}"},
+		"resolved stdio": {Type: "stdio", Command: root + "/node", Args: []string{root + "/run.js"},
+			Env: map[string]string{"DATA": root}, CWD: root, StdioValuesResolved: true},
+		"resolved cwd": {Type: "stdio", Command: "node", Args: []string{"${PLUGIN_ROOT}/run.js"},
+			CWD: root, CWDResolved: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			entry, err := projectOpenClawServer(server, Placeholders{PackageRoot: root, DataRoot: root})
+			if err != nil {
+				t.Fatalf("literal resolved path refused: %v", err)
+			}
+			if entry["cwd"] != root || entry["args"].([]string)[0] != root+"/run.js" {
+				t.Fatalf("resolved path changed: %+v", entry)
+			}
+			if env, ok := entry["env"].(map[string]string); ok && env["DATA"] != root {
+				t.Fatalf("resolved data path changed: %+v", env)
 			}
 		})
 	}

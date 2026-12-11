@@ -68,9 +68,20 @@ class ClineProjectFrontendTests(unittest.TestCase):
     def test_cleanup_deadline_refuses_without_broad_fallback(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary).resolve()/"scratch";root.mkdir();(root/"keep").write_bytes(b"inert");expected=root.lstat()
-            with patch.object(gate.time,"monotonic",side_effect=[0,6]):
-                with self.assertRaises(TimeoutError):gate.bounded_cleanup(root,expected)
+            with patch.object(gate.time,"monotonic",side_effect=[0,gate.CLEANUP_SECONDS+1]):
+                with self.assertRaisesRegex(TimeoutError,"cleanup deadline"):gate.bounded_cleanup(root,expected)
             self.assertEqual((root/"keep").read_bytes(),b"inert")
+
+    def test_cleanup_entry_limit_refuses_without_following_alias(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            parent=Path(temporary).resolve();foreign=parent/"foreign";foreign.mkdir();(foreign/"keep").write_bytes(b"caller owned")
+            root=parent/"scratch";root.mkdir();expected=root.lstat()
+            (root/"first").write_bytes(b"inert");(root/"second").write_bytes(b"inert")
+            (root/"alias").symlink_to(foreign,target_is_directory=True)
+            with patch.object(gate,"CLEANUP_MAX_ENTRIES",1),patch.object(gate.time,"monotonic",return_value=0):
+                with self.assertRaisesRegex(TimeoutError,"cleanup entry bound"):gate.bounded_cleanup(root,expected)
+            self.assertEqual(len(list(root.iterdir())),2)
+            self.assertEqual((foreign/"keep").read_bytes(),b"caller owned")
 
     @unittest.skipUnless(hasattr(os,"fork"),"forked preloaded publisher is Linux-only")
     def test_publication_calls_loaded_function_and_denies_late_import(self):

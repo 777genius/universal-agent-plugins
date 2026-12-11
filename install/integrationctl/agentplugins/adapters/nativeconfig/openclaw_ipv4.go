@@ -1,7 +1,6 @@
 package nativeconfig
 
 import (
-	"errors"
 	"strconv"
 	"strings"
 
@@ -45,10 +44,10 @@ func openClawEndsInNumber(label string) bool {
 	if label != "" && strings.Trim(label, "0123456789") == "" {
 		return true
 	}
-	_, err := openClawIPv4Number(label)
-	// An overflowing hex number still selects IPv4 parsing, which refuses it;
-	// treating it as an ordinary DNS label would incorrectly accept that URL.
-	return err == nil || errors.Is(err, strconv.ErrRange)
+	// Check the complete spelling before parsing its magnitude: ParseUint may
+	// report overflow before seeing a later non-hex character in a DNS label.
+	return len(label) >= 2 && strings.EqualFold(label[:2], "0x") &&
+		strings.Trim(label[2:], "0123456789abcdefABCDEF") == ""
 }
 
 func openClawIPv4Number(input string) (uint64, error) {

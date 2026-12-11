@@ -7,6 +7,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/777genius/plugin-kit-ai/cli/internal/terminalprompts"
+
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 )
 
@@ -45,4 +47,15 @@ func renderSavedTargetNotice(cmd *cobra.Command, opts *options, lock environment
 		return err
 	}
 	return nil
+}
+
+// The known notice ended the previous cursor owner. Start a fresh activity for
+// the remaining preparation; any later output still stops it normally.
+func continueSavedTargetActivity(cmd *cobra.Command, app App, opts *options, lock environment.Lock, aliases, targets []string) (App, func()) {
+	if opts.format != "human" || !app.Terminal || savedTargetNotice(lock, aliases, targets) == "" ||
+		terminalprompts.DetectMode(cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr(), opts.plain) != terminalprompts.Rich {
+		return app, func() {}
+	}
+	stop := startCommandActivity(cmd, app, opts, "Preparing saved dependency review")
+	return stopPluginActivityOnWrite(app, stop), stop
 }

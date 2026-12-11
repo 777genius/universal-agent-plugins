@@ -181,6 +181,10 @@ class IsolatedClientEnvironmentTest(
             (logs / "process-123-456.log").write_bytes(b"")
             after = audit.snapshot(roots, include_directories=True)
             self.assertTrue(audit.copilot_skill_repeat_log_only(before, after, home, case))
+            for marker in ("symlink", "non-directory"):
+                unsafe = {"root-kind:.other-native-root": marker}
+                self.assertFalse(audit.copilot_skill_repeat_log_only(
+                    {**before, **unsafe}, {**after, **unsafe}, home, case))
             key = ".copilot/config.json"
             self.assertIn(key, before)
             self.assertIn(key, after)
@@ -198,6 +202,35 @@ class IsolatedClientEnvironmentTest(
             with self.subTest(before=before, after=after):
                 with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
                     unchanged(before, after)
+
+    def test_native_repeat_unchanged_refuses_unreadable_root_walk_and_file(self):
+        unchanged = load_audit().native_repeat_snapshot_unchanged
+        for key in ("root-kind:.kimi-code", ".kimi-code/logs/.walk-error",
+                    ".kimi-code/config.json"):
+            readable = {key: hashlib.sha256(b"protected").hexdigest()}
+            unreadable = {key: "unreadable"}
+            self.assertTrue(unchanged(readable, dict(readable)))
+            self.assertFalse(unchanged(readable, {}))
+            for before, after in ((unreadable, dict(unreadable)),
+                                  (readable, unreadable), (unreadable, readable)):
+                with self.subTest(key=key, before=before, after=after):
+                    with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
+                        unchanged(before, after)
+
+    def test_native_repeat_unchanged_refuses_unsafe_root_without_rejecting_absence(self):
+        audit = load_audit()
+        absent = {"root-kind:.kimi-code": "absent"}
+        for unchanged in (audit.native_repeat_snapshot_unchanged,
+                          audit.copilot_repeat_snapshot_unchanged):
+            self.assertTrue(unchanged(absent, dict(absent)))
+            self.assertFalse(unchanged(absent, {}))
+            for marker in ("symlink", "non-directory"):
+                unsafe = {"root-kind:.kimi-code": marker}
+                for before, after in ((unsafe, dict(unsafe)),
+                                      (absent, unsafe), (unsafe, absent)):
+                    with self.subTest(marker=marker, before=before, after=after):
+                        with self.assertRaisesRegex(AssertionError, "snapshot contains unsafe roots"):
+                            unchanged(before, after)
 
     def test_copilot_snapshot_comparison_refuses_stable_unreadable_entries(self):
         audit = load_audit()
@@ -319,6 +352,267 @@ class IsolatedClientEnvironmentTest(
                                          {"root-kind:profile": "unreadable"})
                 with self.assertRaisesRegex(AssertionError, "protected scope snapshot unreadable"):
                     audit.scoped_snapshot([root])
+
+    def test_snapshot_refuses_native_reparse_root_and_child(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / "profile"
+            child = root / "child"
+            child.mkdir(parents=True)
+            (child / "sentinel").write_bytes(b"outside")
+            self.assertEqual(audit.snapshot([root]), {
+                f"profile/{Path('child/sentinel')}": hashlib.sha256(b"outside").hexdigest()})
+            original_lstat = Path.lstat
+            for redirected, marker, residual in (
+                    (root, "root-kind:profile", "profile: unreadable-root"),
+                    (child, "profile/child/.walk-error", "profile/child/.walk-error: unreadable-walk")):
+                for attrs in ({"st_reparse_tag": 0xA0000003},
+                              {"st_file_attributes": audit.stat.FILE_ATTRIBUTE_REPARSE_POINT}):
+                    def redirected_lstat(path):
+                        info = original_lstat(path)
+                        if path == redirected:
+                            return SimpleNamespace(st_mode=info.st_mode, st_dev=info.st_dev,
+                                                   st_ino=info.st_ino, **attrs)
+                        return info
+
+                    with self.subTest(redirected=redirected, attrs=attrs):
+                        with patch.object(Path, "lstat", redirected_lstat):
+                            observed = audit.snapshot([root])
+                            self.assertEqual(observed, {marker: "unreadable"})
+                            self.assertEqual(audit.snapshot([root], include_directories=True)[marker],
+                                             "unreadable")
+                            with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
+                                audit.native_repeat_snapshot_unchanged(observed, dict(observed))
+                            with self.assertRaisesRegex(AssertionError, "protected scope snapshot unreadable"):
+                                audit.scoped_snapshot([root])
+                        # Later ordinary pathname access cannot repair missing proof.
+                        self.assertEqual(audit.native_identity_residuals(
+                            [root], "sentinel", list(observed), "kimi"), [residual])
+            self.assertEqual((child / "sentinel").read_bytes(), b"outside")
+
+    def test_native_attribution_refuses_negative_snapshot_and_reparse_entries(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / "profile"
+            child = root / "child"
+            child.mkdir(parents=True)
+            named = child / "managed-plugin"
+            named.write_bytes(b"native bytes")
+            config = child / "state.json"
+            config.write_text('{"name":"managed-plugin"}', encoding="utf-8")
+            changes = sorted(audit.snapshot([root]).items())
+            self.assertEqual(len(changes), 2)
+
+            def attributed(entries):
+                return audit.attributable_native_changes([root], entries, "managed-plugin", "kimi")
+
+            self.assertEqual(attributed(changes), sorted(key for key, _ in changes))
+            for marker in ("unreadable", "symlink", "non-regular"):
+                with self.subTest(marker=marker):
+                    with patch.object(Path, "read_text", side_effect=AssertionError("unqualified read")):
+                        self.assertEqual(attributed([(key, marker) for key, _ in changes]), [])
+            original_lstat = Path.lstat
+            for redirected in (root, child, named, config):
+                for attrs in ({"st_reparse_tag": 0xA0000003},
+                              {"st_file_attributes": audit.stat.FILE_ATTRIBUTE_REPARSE_POINT}):
+                    def redirected_lstat(path):
+                        info = original_lstat(path)
+                        if path == redirected:
+                            return SimpleNamespace(st_mode=info.st_mode, **attrs)
+                        return info
+
+                    with self.subTest(redirected=redirected, attrs=attrs):
+                        # Isolate a single leaf when the other remains ordinary.
+                        affected = [(key, digest) for key, digest in changes
+                                    if redirected in (root, child) or Path(key).name == redirected.name]
+                        with patch.object(Path, "lstat", redirected_lstat), patch.object(
+                                Path, "read_text", side_effect=AssertionError("redirected read")):
+                            self.assertEqual(attributed(affected), [])
+            self.assertEqual(attributed(changes), sorted(key for key, _ in changes))
+
+    @unittest.skipUnless(sys.platform == "win32", "requires native Windows junctions")
+    def test_native_windows_junction_snapshot_refusal(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            case = Path(temporary).resolve()
+            outside = case / "outside"
+            outside.mkdir()
+            (outside / "sentinel").write_bytes(b"outside")
+            profile = case / "profile"
+            profile.mkdir()
+            for junction, root, marker in (
+                    (case / "redirected", case / "redirected", "root-kind:redirected"),
+                    (profile / "child", profile, "profile/child/.walk-error")):
+                with self.subTest(junction=junction):
+                    subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J",
+                                    str(junction), str(outside)], check=True,
+                                   capture_output=True, timeout=15)
+                    try:
+                        self.assertTrue(audit.native_reparse_point(junction.lstat()))
+                        self.assertFalse(junction.is_symlink())
+                        observed = audit.snapshot([root])
+                        self.assertEqual(observed, {marker: "unreadable"})
+                        relative = Path("child/sentinel") if root == profile else Path("sentinel")
+                        historical_attribution = f"{root.name}/{relative}"
+                        self.assertEqual(audit.attributable_native_changes(
+                            [root], [(historical_attribution, hashlib.sha256(b"outside").hexdigest())],
+                            "sentinel", "kimi"), [])
+                        if root == profile:
+                            historical = f"profile/{Path('child/sentinel')}"
+                            with patch.object(Path, "read_text",
+                                              side_effect=AssertionError("redirected leaf read")):
+                                self.assertEqual(audit.native_identity_residuals(
+                                    [root], "removed-skill", [historical], "kimi"),
+                                    [historical + ": unreadable"])
+                        with self.assertRaisesRegex(AssertionError, "protected scope snapshot unreadable"):
+                            audit.scoped_snapshot([root])
+                        with self.assertRaisesRegex(AssertionError, "snapshot contains unreadable"):
+                            audit.native_repeat_snapshot_unchanged(observed, dict(observed))
+                    finally:
+                        junction.rmdir()
+            self.assertEqual((outside / "sentinel").read_bytes(), b"outside")
+
+    def test_native_residual_scan_refuses_non_symlink_reparse_file(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / "profile"
+            file = root / "plugins/cache/vendor"
+            file.parent.mkdir(parents=True)
+            file.write_text("ordinary vendor bytes", encoding="utf-8")
+            observed = list(audit.snapshot([root]))
+            self.assertEqual(len(observed), 1)
+            original_lstat = Path.lstat
+            for target in ("kimi", "codex"):
+                self.assertEqual(audit.native_identity_residuals(
+                    [root], "removed-skill", observed, target), [])
+                for attrs in ({"st_reparse_tag": 0x8000001B},
+                              {"st_file_attributes": audit.stat.FILE_ATTRIBUTE_REPARSE_POINT}):
+                    def redirected_lstat(path):
+                        info = original_lstat(path)
+                        if path == file:
+                            return SimpleNamespace(st_mode=info.st_mode, **attrs)
+                        return info
+
+                    with self.subTest(target=target, attrs=attrs):
+                        with patch.object(Path, "lstat", redirected_lstat), patch.object(
+                                Path, "read_text", side_effect=AssertionError("redirected file read")):
+                            self.assertEqual(audit.native_identity_residuals(
+                                [root], "removed-skill", observed, target),
+                                [observed[0] + ": unreadable"])
+
+    def test_native_residual_scan_refuses_replaced_intermediate_directory(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / "profile"
+            parent = root / "plugins/cache"
+            parent.mkdir(parents=True)
+            (parent / "vendor").write_bytes(b"ordinary vendor bytes")
+            observed = list(audit.snapshot([root]))
+            self.assertEqual(len(observed), 1)
+            original_lstat = Path.lstat
+            for mode, attrs in (
+                    (audit.stat.S_IFLNK, {}),
+                    (audit.stat.S_IFDIR, {"st_reparse_tag": 0xA0000003}),
+                    (audit.stat.S_IFDIR, {"st_file_attributes": audit.stat.FILE_ATTRIBUTE_REPARSE_POINT}),
+                    (audit.stat.S_IFREG, {})):
+                def replaced_lstat(path):
+                    if path == parent:
+                        return SimpleNamespace(st_mode=mode, **attrs)
+                    if path == parent / "vendor":
+                        raise AssertionError("redirected leaf inspection")
+                    return original_lstat(path)
+
+                with self.subTest(mode=mode, attrs=attrs):
+                    with patch.object(Path, "lstat", replaced_lstat):
+                        for target in ("kimi", "codex"):
+                            self.assertEqual(audit.native_identity_residuals(
+                                [root], "removed-skill", observed, target),
+                                [observed[0] + ": unreadable"])
+
+    def test_native_residual_scan_preserves_unreadable_root_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.mkdir()
+            (root / "removed-skill").write_bytes(b"native residue")
+            with patch.object(Path, "lstat", side_effect=PermissionError("denied")):
+                observed = audit.snapshot([root])
+            self.assertEqual(observed, {"root-kind:.kimi-code": "unreadable"})
+            # Later pathname access succeeds, but the earlier root inventory
+            # is still incomplete; it cannot prove native removal.
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(audit.snapshot([root])), "kimi"),
+                [".kimi-code/removed-skill"])
+            (root / "removed-skill").unlink()
+            root.rmdir()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(audit.snapshot([root])), "kimi"), [])
+
+    def test_native_residual_scan_preserves_non_directory_root_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.write_bytes(b"native residue")
+            for include_directories in (False, True):
+                with self.subTest(include_directories=include_directories):
+                    observed = audit.snapshot([root], include_directories=include_directories)
+                    self.assertEqual(observed, {"root-kind:.kimi-code": "non-directory"})
+                    self.assertEqual(audit.native_identity_residuals(
+                        [root], "removed-skill", list(observed), "kimi"),
+                        [".kimi-code: unreadable-root"])
+            # Restoring the directory name cannot repair the incomplete snapshot.
+            root.unlink()
+            root.mkdir()
+            (root / "removed-skill").write_bytes(b"native residue")
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+            (root / "removed-skill").unlink()
+            root.rmdir()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(audit.snapshot([root])), "kimi"), [])
+
+    def test_native_residual_scan_preserves_linked_root_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.mkdir()
+            (root / "removed-skill").write_bytes(b"native residue")
+            # Model the root observed as a link before it is restored to a
+            # directory. This does not require Windows symlink privileges.
+            with patch.object(Path, "lstat", return_value=SimpleNamespace(
+                    st_mode=audit.stat.S_IFLNK)):
+                observed = audit.snapshot([root])
+            self.assertEqual(observed, {"root-kind:.kimi-code": "symlink"})
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+
+    def test_native_residual_scan_rejects_root_changed_after_snapshot(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / ".kimi-code"
+            root.mkdir()
+            observed = audit.snapshot([root])
+            self.assertEqual(observed, {})
+            root.rmdir()
+            root.write_bytes(b"unexpected replacement")
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"),
+                [".kimi-code: unreadable-root"])
+            with patch.object(Path, "lstat", side_effect=PermissionError("denied")):
+                self.assertEqual(audit.native_identity_residuals(
+                    [root], "removed-skill", list(observed), "kimi"),
+                    [".kimi-code: unreadable-root"])
+            root.unlink()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"), [])
+            root.mkdir()
+            self.assertEqual(audit.native_identity_residuals(
+                [root], "removed-skill", list(observed), "kimi"), [])
 
     def test_gemini_repeat_snapshot_tracks_ordinary_empty_directory_deltas(self):
         audit = load_audit()
@@ -5349,7 +5643,7 @@ module.exports = {
             .split("          acceptance=()", 1)[0])
         # Execute the actual prelude only: no vendor, audit, or native process.
         script = prelude + '\n[[ "$(command -v go)" == "$EXPECTED_GO" ]]\nprintf "%s\\n" "$(command -v go)"\n'
-        for version in ("go version go1.26.11 linux/amd64", "go version go1.26.10 linux/amd64"):
+        for version in ("go version go1.26.12 linux/amd64", "go version go1.26.10 linux/amd64"):
             with self.subTest(version=version), TemporaryDirectory() as temporary:
                 root = Path(temporary).resolve()
                 selected = root / "setup-go/bin/go"
@@ -5367,7 +5661,7 @@ module.exports = {
                        "TEST_GO_LOG": str(selected_log), "TEST_VENDOR_LOG": str(vendor_log)}
                 result = subprocess.run(["/bin/bash", "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", script],
                                         env=env, capture_output=True, text=True, timeout=10)
-                if version == "go version go1.26.11 linux/amd64":
+                if version == "go version go1.26.12 linux/amd64":
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(result.stdout, str(selected) + "\n")
                 else:
@@ -5501,7 +5795,7 @@ module.exports = {
         self.assertTrue(prefix.startswith('audit_go_bin=""\n'))
         self.assertIn('audit_go="$(command -v go)"', prefix)
         self.assertIn('GOTOOLCHAIN=local "$audit_go" version', prefix)
-        self.assertIn('go version go1.26.11 linux/amd64', prefix)
+        self.assertIn('go version go1.26.12 linux/amd64', prefix)
         self.assertIn('audit_go_bin="${audit_go%/*}:"', prefix)
         self.assertIn('acceptance=()\nif [[ "$AUDIT_TARGET" == kiro ]]; then\n', prefix)
         self.assertIn('test -n "$KIRO_NODE_BIN"', prefix)
@@ -5549,7 +5843,7 @@ module.exports = {
                 root = Path(temporary).resolve()
                 cache, runner = root / "cache", root / "run"
                 runner.mkdir()
-                go = cache / "go/1.26.11/arm64/bin/go"
+                go = cache / "go/1.26.12/arm64/bin/go"
                 go.parent.mkdir(parents=True)
                 go.write_bytes(b"inert fixture: must never execute")
                 go.chmod(0o700)
@@ -5557,7 +5851,7 @@ module.exports = {
                 foreign.parent.mkdir()
                 foreign.write_bytes(go.read_bytes())
                 foreign.chmod(0o700)
-                environment = dict(RUNNER_OS="macOS", RUNNER_ARCH="ARM64", KIRO_GO_VERSION="1.26.11",
+                environment = dict(RUNNER_OS="macOS", RUNNER_ARCH="ARM64", KIRO_GO_VERSION="1.26.12",
                                    RUNNER_TEMP=str(runner), RUNNER_TOOL_CACHE=str(cache),
                                    KIRO_NODE_BIN=str(root / "node/bin"), PATH=str(go.parent))
                 if variant == "version":
@@ -5677,7 +5971,7 @@ module.exports = {
                 root = Path(temporary).resolve()
                 runner, cache = root / "run", root / "cache"
                 runner.mkdir()
-                go = cache / "go/1.26.11/arm64/bin/go"
+                go = cache / "go/1.26.12/arm64/bin/go"
                 go.parent.mkdir(parents=True)
                 go.write_bytes(b"inert Go fixture: never executed")
                 go.chmod(0o700)
@@ -5686,7 +5980,7 @@ module.exports = {
                 original_parent = original_directory(destination.parent)
                 if variant == "foreign-before":
                     (destination / "foreign").write_bytes(b"original foreign output member")
-                environment = dict(RUNNER_OS="macOS", RUNNER_ARCH="ARM64", KIRO_GO_VERSION="1.26.11",
+                environment = dict(RUNNER_OS="macOS", RUNNER_ARCH="ARM64", KIRO_GO_VERSION="1.26.12",
                                    RUNNER_TEMP=str(runner), RUNNER_TOOL_CACHE=str(cache), HOME=str(root),
                                    KIRO_NODE_BIN=str(destination), PATH=str(go.parent), DOCKER_HOST="foreign")
                 seen, clock, link_changes = [], [100.0], []
@@ -5713,7 +6007,7 @@ module.exports = {
                     stdout, stderr, code = b"", b"", 0
                     if label == "docker-go-version":
                         self.assertEqual(argv, [str(go), "version"])
-                        stdout = b"wrong version\n" if variant == "version" else b"go version go1.26.11 darwin/arm64\n"
+                        stdout = b"wrong version\n" if variant == "version" else b"go version go1.26.12 darwin/arm64\n"
                     elif label == "docker-source-clone":
                         Path(argv[-1]).mkdir(parents=True)
                     elif label.endswith("identity"):
@@ -7362,6 +7656,40 @@ module.exports = {
 
 class CrossPlatformPublishedProofRegressions(unittest.TestCase):
     """Keep raw published client proofs honest on ARM and Windows runners."""
+
+    def test_kimi_native_projection_preserves_platform_snapshot_keys(self):
+        audit = load_audit()
+        for path_type in (PurePosixPath, PureWindowsPath):
+            home = path_type("home")
+            relative = path_type(".kimi-code", "logs", "kimi-code.log")
+            nested = path_type(".kimi", "config", "settings.json")
+            scope = {
+                "home/" + str(relative): "log-hash",
+                "home/" + str(nested): "config-hash",
+                "home/" + str(path_type(".kimi-code-other", "settings.json")): "foreign",
+                ".kimi-code/logs/kimi-code.log": "project-hash",
+                "metadata:0:.kimi-code/logs/kimi-code.log": (1, 2, 3, 4),
+                "home/.kimi-code": "root-entry",
+            }
+            with patch.object(audit, "Path", path_type):
+                self.assertEqual(audit.kimi_native_scope_projection(scope, home), {
+                    ".kimi-code/" + str(path_type("logs", "kimi-code.log")): "log-hash",
+                    ".kimi/" + str(path_type("config", "settings.json")): "config-hash",
+                })
+
+    def test_kimi_native_projection_does_not_reinterpret_posix_backslash(self):
+        audit = load_audit()
+        scope = {r"home/.kimi-code\logs\kimi-code.log": "literal-filename",
+                 r"home/.kimi-code/logs\kimi-code.log": "literal-child"}
+        with patch.object(audit, "Path", PurePosixPath):
+            self.assertEqual(audit.kimi_native_scope_projection(scope, PurePosixPath("home")),
+                             {r".kimi-code/logs\kimi-code.log": "literal-child"})
+
+    def test_kimi_windows_log_proof_remains_unqualified(self):
+        audit = load_audit()
+        self.assertFalse(audit.kimi_log_evidence_eligible(
+            "kimi", "skill", "win32",
+            {"status": "reported", "value": "2.3.2", "exit_code": 0}))
 
     def test_windows_qoder_cache_and_log_paths_are_passive_but_settings_are_not(self):
         audit = load_audit()

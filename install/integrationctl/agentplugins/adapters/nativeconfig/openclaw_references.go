@@ -8,9 +8,24 @@ import (
 
 var openClawPortableReference = regexp.MustCompile(`(\$?)\$\{([A-Za-z_][A-Za-z0-9_]*)(:-[^${}]*)?\}`)
 
-// Validate values, not object keys: OpenClaw expands only string values.
+// Validate authored values before expansion so literal reference-like text in
+// package/data paths is not mistaken for a portable environment reference.
+// Trusted projection readers have already expanded their stdio values.
+func rejectOpenClawServerReferences(server Server) error {
+	values := map[string]any{"url": server.URL, "headers": server.Headers}
+	if !server.StdioValuesResolved {
+		values["command"], values["args"], values["env"] = server.Command, server.Args, server.Env
+		if !server.CWDResolved {
+			values["cwd"] = server.CWD
+		}
+	}
+	return ValidateOpenClawReferences(values)
+}
+
+// ValidateOpenClawReferences checks authored values before portable expansion.
+// It validates values, not object keys: OpenClaw expands only string values.
 // Escaped references are authored literals, not requests for an env value.
-func rejectOpenClawReferences(value any) error {
+func ValidateOpenClawReferences(value any) error {
 	if text, ok := value.(string); ok {
 		for _, ref := range openClawPortableReference.FindAllStringSubmatch(text, -1) {
 			if ref[1] == "" && ref[2] != strings.ToUpper(ref[2]) {
@@ -20,7 +35,7 @@ func rejectOpenClawReferences(value any) error {
 		return nil
 	}
 	for _, child := range openClawReferenceValues(value) {
-		if err := rejectOpenClawReferences(child); err != nil {
+		if err := ValidateOpenClawReferences(child); err != nil {
 			return err
 		}
 	}

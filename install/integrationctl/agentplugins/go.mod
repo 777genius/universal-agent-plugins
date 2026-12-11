@@ -1,6 +1,8 @@
 module github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins
 
-go 1.26.11
+go 1.26.12
+
+toolchain go1.26.12
 
 replace github.com/777genius/plugin-kit-ai/install/integrationctl => ../
 

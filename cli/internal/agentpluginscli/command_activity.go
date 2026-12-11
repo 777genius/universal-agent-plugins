@@ -41,5 +41,9 @@ func startCommandActivity(cmd *cobra.Command, app App, opts *options, label stri
 		line := fmt.Sprintf("%s %s %s", theme.Text(terminaltheme.Label, mark), title, theme.Text(terminaltheme.Muted, "· "+elapsed))
 		return ansi.Truncate(line, columns-1, "…")
 	}
-	return terminalactivity.Start(writer, label, live, width, render)
+	stop := terminalactivity.Start(writer, label, live, width, render)
+	if live {
+		return stopCommandActivityOnWrite(cmd, stop)
+	}
+	return stop
 }

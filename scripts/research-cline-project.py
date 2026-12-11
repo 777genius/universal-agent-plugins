@@ -38,6 +38,8 @@ STREAM = 128 << 10
 SUMMARY = "cline-project-frontend.json"
 NATIVE_SUMMARY = cline_project_envelope.NATIVE
 LABELS = cline_project_envelope.FRONT_LABELS
+CLEANUP_MAX_ENTRIES = 100000
+CLEANUP_SECONDS = 15
 
 
 def clean_environment(root, go):
@@ -127,12 +129,12 @@ def gate_environment(base, root, binary, raw, source_summary, seconds):
 
 def build_and_observe(go, root, env, raw, summary, budget):
     stdout, stderr = capture("frontend-go-version", (go, "version"), SOURCE, env, raw, summary, budget, 10)
-    if stdout != b"go version go1.26.11 linux/amd64\n" or stderr:
-        raise ValueError("exact Go1.26.11 Linux amd64 toolchain required")
+    if stdout != b"go version go1.26.12 linux/amd64\n" or stderr:
+        raise ValueError("exact Go1.26.12 Linux amd64 toolchain required")
     binary, summary["acquisition"] = cline.acquire_binary(root / "binary", budget)
     test_binary = root / "bin" / "cline-project.test"
     capture("frontend-build", (go, "test", "-p=1", "-c", "-trimpath", "-o", test_binary, "./cmd/agentplugins"),
-            SOURCE / "cli", env, raw, summary, budget, 180)
+            SOURCE / "cli", env, raw, summary, budget, 360)
     summary["fixture_executable"] = pinned_file(test_binary, 256 << 20)
     work = min(360, int(budget.check()) - 20)
     if work < 30:
@@ -162,14 +164,18 @@ def bounded_cleanup(root, expected):
         if not os.path.samestat(os.fstat(descriptor), expected):
             raise ValueError("scratch authority changed")
         def clear(held, depth):
-            if depth > 32 or time.monotonic() - started > 5:
-                raise TimeoutError("scratch cleanup bound")
+            if depth > 32:
+                raise TimeoutError("scratch cleanup depth bound")
+            if time.monotonic() - started > CLEANUP_SECONDS:
+                raise TimeoutError("scratch cleanup deadline")
             os.fchmod(held, os.fstat(held).st_mode | 0o700)
             with os.scandir(held) as entries:
                 for entry in entries:
                     count[0] += 1
-                    if count[0] > 20000 or time.monotonic() - started > 5:
-                        raise TimeoutError("scratch cleanup entry/deadline bound")
+                    if count[0] > CLEANUP_MAX_ENTRIES:
+                        raise TimeoutError("scratch cleanup entry bound")
+                    if time.monotonic() - started > CLEANUP_SECONDS:
+                        raise TimeoutError("scratch cleanup deadline")
                     before = os.stat(entry.name, dir_fd=held, follow_symlinks=False)
                     if before.st_uid != expected.st_uid:
                         raise ValueError("foreign scratch owner")
@@ -290,7 +296,7 @@ def main():
     for name in ("utf-8", "cp437"):
         codecs.lookup(name)
     try:
-        with cline.grok.Budget(460) as budget:
+        with cline.grok.Budget(720) as budget:
             selected_go = shutil.which("go")
             if not selected_go:
                 raise ValueError("Go executable unavailable")

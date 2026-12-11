@@ -36,6 +36,8 @@ on:
       - 'scripts/test_live_install_audit_components.py'
       - 'scripts/test_live_install_audit_opencode_negative.py'
       - 'scripts/test_kimi_repeat_log_audit.py'
+      - 'scripts/kimi_windows_cache_evidence.py'
+      - 'scripts/test_kimi_windows_cache_evidence.py'
       - 'scripts/codex_runtime_audit.py'
       - 'scripts/codex_plugin_retention_audit.py'
       - 'scripts/gemini_windows_custody.py'
@@ -96,7 +98,7 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -125,6 +127,7 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_live_install_audit_components.py'
           python3 -m unittest discover -s scripts -p 'test_live_install_audit_opencode_negative.py'
           python3 -m unittest discover -s scripts -p 'test_kimi_repeat_log_audit.py'
+          python3 -m unittest discover -s scripts -p 'test_kimi_windows_cache_evidence.py'
           python3 -m unittest discover -s scripts -p 'test_gemini_windows_runtime_audit.py'
           python3 -m unittest discover -s scripts -p 'test_opencode_bootstrap_audit.py'
           python3 -m unittest discover -s scripts -p 'test_codex_runtime_audit.py'
@@ -229,7 +232,7 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -372,7 +375,7 @@ jobs:
           PY
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -390,10 +393,13 @@ jobs:
           else
             python -m unittest scripts.test_live_install_audit_env.GeminiEmptySessionRuntimeContracts -v
           fi
-      - name: Require actual Windows Copilot repeat-log custody
+      - name: Require actual Windows native-root and Copilot repeat-log custody
         if: matrix.target == 'copilot' && runner.os == 'Windows'
         shell: bash
-        run: python -m unittest scripts.test_live_install_audit_env.WindowsOwnedFileCaptureContracts.test_copilot_repeat_log_private_windows_case -v
+        run: |
+          python -m unittest \
+            scripts.test_live_install_audit_env.WindowsOwnedFileCaptureContracts.test_copilot_repeat_log_private_windows_case \
+            scripts.test_live_install_audit_env.IsolatedClientEnvironmentTest.test_native_windows_junction_snapshot_refusal -v
       - name: Build checked-out source CLI with signed Registry eligibility
         id: source-build
         shell: bash
@@ -442,6 +448,37 @@ jobs:
               fi ;;
             *) exit 2 ;;
           esac
+      - name: Prepare ordinary fixed NTFS scratch for Windows native custody
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.source-build.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {
+            throw 'Disposable GitHub-hosted Windows runner required'
+          }
+          # RUNNER_TEMP may be ReFS. Keep the original artifact and binary paths;
+          # only the isolated audit cases require a verified NTFS parent.
+          $parent = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
+          if (-not $parent -or -not [IO.Path]::IsPathFullyQualified($parent)) { throw 'Trusted scratch parent unavailable' }
+          $parent = [IO.Path]::GetFullPath($parent)
+          $item = Get-Item -LiteralPath $parent
+          if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Scratch parent must be an ordinary directory'
+          }
+          $scratch = Join-Path $parent ('uap-a-' + [guid]::NewGuid().ToString('N').Substring(0, 12))
+          New-Item -ItemType Directory -Path $scratch | Out-Null
+          $probe = Join-Path $scratch 'volume-probe.txt'
+          New-Item -ItemType File -Path $probe | Out-Null
+          try {
+            $volumes = @(Get-Volume -FilePath $probe)
+            if ($volumes.Count -ne 1 -or $volumes[0].FileSystem -ne 'NTFS' -or $volumes[0].DriveType -ne 'Fixed' -or -not $volumes[0].UniqueId) {
+              throw 'Windows native audit requires a fixed NTFS volume'
+            }
+            Write-Host ('Native scratch: ' + $scratch + ' filesystem=' + $volumes[0].FileSystem + ' volume=' + $volumes[0].UniqueId)
+          } finally {
+            Remove-Item -LiteralPath $probe
+          }
+          "AUDIT_NATIVE_SCRATCH=$scratch" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
       - name: Prove real plugin and Skill lifecycle independently on this host
         if: ${{ !cancelled() && steps.source-build.outcome == 'success' }}
         shell: bash
@@ -548,6 +585,17 @@ jobs:
                       and all(rows[0].get(key) is True for key in
                               ("repeat_verified", "removal_verified", "sentinels_preserved")))
 
+          audit_env = os.environ.copy()
+          if sys.platform == "win32":
+              scratch_value = os.environ.get("AUDIT_NATIVE_SCRATCH", "")
+              scratch = Path(scratch_value)
+              require(bool(scratch_value) and scratch.is_absolute() and scratch.is_dir()
+                      and not scratch.is_symlink(), "Verified NTFS native scratch missing")
+              # published_audit_temp_parent() selects RUNNER_TEMP. Override it
+              # only for the audit subprocess, not the CLI or artifact paths above.
+              audit_env["RUNNER_TEMP"] = str(scratch)
+              for key in ("TEMP", "TMP", "TMPDIR"):
+                  audit_env[key] = str(scratch)
           failures = []
           # Qoder Prepared Project Skills and Kimi User plugin reload remain separate.
           kinds = {"qoder": ("plugin",), "kimi": ("skill",)}.get(target, ("plugin", "skill"))
@@ -558,7 +606,8 @@ jobs:
                       continue
                   result = subprocess.run([sys.executable, "scripts/live-install-audit.py",
                                            "--cli", str(cli), "--target", target, "--kind", kind,
-                                           "--limit", "1", "--report-dir", str(proof)], check=False)
+                                           "--limit", "1", "--report-dir", str(proof)],
+                                          env=audit_env, check=False)
                   if hashlib.sha256(cli.read_bytes()).hexdigest() != digest:
                       failures.append(f"{kind}: CLI bytes changed during audit")
                       continue

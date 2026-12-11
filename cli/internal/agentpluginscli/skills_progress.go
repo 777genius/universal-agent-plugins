@@ -173,6 +173,9 @@ func bindingProgressPipeline(theme terminaltheme.Theme, row groupProgressRow) st
 	switch row.bindingState {
 	case "preparing", "installing":
 		role, mark = terminaltheme.Label, "●"
+		if row.activityMark != "" {
+			mark = row.activityMark
+		}
 	case "installed", "removed":
 		role, mark = terminaltheme.Success, "✓"
 	case "failed":

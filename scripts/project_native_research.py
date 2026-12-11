@@ -356,8 +356,8 @@ class Context:
                     "GOMAXPROCS": "2", "GOCACHE": str(self.root / "gocache"),
                     "GOMODCACHE": str(self.root / "gomodcache")})
         record, stdout, stderr = self.command("probe-go-version", [go, "version"], SOURCE, env, 10)
-        if record["exit"] != 0 or stdout != b"go version go1.26.11 linux/amd64\n" or stderr:
-            raise ValueError("exact Go1.26.11 Linux amd64 compiler required")
+        if record["exit"] != 0 or stdout != b"go version go1.26.12 linux/amd64\n" or stderr:
+            raise ValueError("exact Go1.26.12 Linux amd64 compiler required")
         self.native_probe = self.root / "native-probe"
         record, _, _ = self.command("probe-build", [go, "build", "-trimpath", "-o", self.native_probe,
                                     SOURCE / "repotests/testdata/agentplugins_native_probe/main.go"], SOURCE, env, 180)
@@ -372,7 +372,7 @@ class Context:
         probe_digest = hashlib.sha256(probe_body).hexdigest()
         self.identities[self.native_probe] = probe_digest
         verify_files(self.identities, self.budget)
-        self.summary["fixture_compiler"] = {"path": str(go), "version": "go1.26.11", "bytes": len(compiler_body), "sha256": compiler_digest}
+        self.summary["fixture_compiler"] = {"path": str(go), "version": "go1.26.12", "bytes": len(compiler_body), "sha256": compiler_digest}
         self.summary["native_probe"] = {"path": str(self.native_probe), "bytes": len(probe_body), "sha256": probe_digest}
 
     def source_and_projects(self):
