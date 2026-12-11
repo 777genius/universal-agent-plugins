@@ -2,8 +2,6 @@ module github.com/777genius/plugin-kit-ai/cli
 
 go 1.26.12
 
-toolchain go1.26.12
-
 replace github.com/777genius/plugin-kit-ai/sdk => ../sdk
 
 replace github.com/777genius/plugin-kit-ai/install/integrationctl => ../install/integrationctl

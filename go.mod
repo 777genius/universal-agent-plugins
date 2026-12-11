@@ -2,8 +2,6 @@ module github.com/777genius/plugin-kit-ai
 
 go 1.26.12
 
-toolchain go1.26.12
-
 require (
 	github.com/777genius/plugin-kit-ai/install/integrationctl v0.0.0-20260919103549-148794ac5947
 	github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins v0.0.0
