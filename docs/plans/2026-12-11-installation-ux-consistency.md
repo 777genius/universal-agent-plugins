@@ -320,3 +320,168 @@ shared Kimi probe compiler check is not called by the frozen VS Code builder.
 All six local vulnerability scans and eight existing exact-version contract
 tests passed on the prepared Go 1.26.12 source. These are pre-publication
 checks; the new commit still requires its own final-head qualification.
+
+## R6 — Pi saved-installation scope oracle
+
+The current-source Pi 72-case signed TEST-only qualification failed on both
+[Windows shard 1](https://github.com/777genius/universal-agent-plugins/actions/runs/48823942627/job/150119956750)
+and [Ubuntu shard 1](https://github.com/777genius/universal-agent-plugins/actions/runs/48823942627/job/150119957141)
+at `chrome-devtools-bridge@3/project` on `fb9f5dc0`. User scope passed first.
+The assertion compares the complete foreign Project B and User native trees,
+but reports no changed path; the complete-shard report is correctly absent
+after the failed lifecycle.
+
+Two independent source reviews traced an existing documented effect: a
+confirmed Pi Project activation records exact managed resources through UAP's
+User `extensions/agentplugins-project-trust` hook. The reviewed plan discloses
+that User-profile write. Removing the last managed project installation revokes
+its record and hook, while the native writer's lock files and empty hook
+directory remain. The production implementation and the failing assertions are
+unchanged from `01098564`; the unconditional whole-User equality does not model
+this trust lifecycle. The same stale removal assertion also exists in the upstream
+saved-installation fixture.
+
+### Scope and estimate
+
+Use one shared test-only oracle for these two saved-installation fixtures.
+Initial estimate: **230–420 test LOC, 0 production LOC**. The reviewed implementation
+is approximately **800 test LOC, 0 production LOC**: exact scope/digest ownership,
+portable hardlink checks, negative controls, and an actual public archive journey
+require more coverage than the initial helper-only estimate. Complexity **6/10**,
+reliability **9/10**, confidence **9/10** after the two-platform failure and
+independent causal reviews. Actual execution must confirm the precise observed
+delta and all supported platform lifecycles before qualification.
+
+### Acceptance
+
+1. Keep complete byte/mode equality for Project B. User-scope installation must
+   also preserve the entire other Project tree.
+2. For Project scope, preserve every foreign User entry. Admit only the exact
+   disclosed hook directory, hook, record, and the two known native writer lock
+   files, with checked file types, modes and contents. Reject extra paths.
+3. Pin the exact current hook bytes independently. Strictly validate the record's
+   schema, sole selected canonical project, every active managed artifact and
+   its exact owned resource names and digests against saved bindings and actual
+   installed bytes. Reject duplicate/unknown/trailing JSON and additional owners
+   or projects.
+4. Locked replay must preserve the complete post-install User trust state and
+   every foreign tree. Removal must revoke the selected project's hook/record
+   and leave only the precisely validated empty-directory/lock footprint.
+5. Add bounded diagnostics containing changed relative paths, modes and hashes.
+   Add negative controls for foreign mutation, extra paths, altered hook,
+   incorrect project/owner/resource digest, and incomplete revocation. Keep the
+   existing signed-source pins and whole-shard completion requirements.
+6. Review the implemented oracle independently, run its meaningful local
+   positive/negative controls and affected Pi trust contracts, then qualify all
+   nine existing Pi 72-case OS/shard cells on the new candidate. The original
+   UX/PTY, lint, security and platform/native gates also remain part of final
+   candidate verification. Earlier `fb9f5dc0` passes retain their original head.
+
+`transfer_consistency` owns the test implementation; `retry_context` reviews
+its isolation and false-PASS boundaries. Root owns integration and execution.
+The design review requires an exact validated footprint and preserves the
+complete foreign-state assertions throughout.
+
+### Implementation review and local evidence
+
+The oracle pins the exact hook digest, derives expected trust records independently
+from saved bindings and fresh installed bytes, and validates the managed-package
+receipt separately. Independent review found and corrected mode validation and
+same-byte hardlink gaps; bounded stable reads and platform-specific link-count
+checks now reject both. Locked replay compares the complete post-install tree;
+last removal permits only the existing empty directory and zero-byte lock files.
+Neither production trust code nor signed-source/report acceptance was changed.
+
+Six existing Pi trust contracts passed locally with race checks. The final local
+oracle run executed six roots and 24 subtests successfully, including actual
+production saved add from an HTTPS archive, locked replay and removal. That run
+also included the R7 Git-based fixture below, which was refused by this executor's
+process-observation guard before reaching the changed assertion. The combined
+command therefore exited 1 and is not a passing package gate. These are working
+source checks; all source/platform cases still require the published candidate.
+
+## R7 — executable authority in a positive Skills fixture
+
+Hosted Coverage, Required and Darwin Terminal jobs exposed the same positive
+Project Skills fixture: it marked Claude/Codex/Gemini detected but supplied no
+executable path. R2 correctly refuses those CLI-only targets. The fixture now
+supplies `os.Executable()` as actual executable authority; reading these choices
+does not launch that executable. Unsafe paths, unsupported ChatGPT, namespace
+guards, read-only assertions and separate missing-executable negative controls
+remain intact. The equivalent remote fix in `b87f4059` is retained verbatim.
+
+Change: **8 test LOC, 0 production LOC**. Complexity **1/10**, reliability **9/10**,
+confidence **9/10**. The local Git acquisition guard refuses this fixture on the
+restricted executor; a successful supported-host run is required. The five actual
+Darwin public PTY cases passed before the unrelated fixture failure, but that
+failed job is not qualification of the complete terminal gate.
+
+## R8 — bounded OpenCode SDK qualification lifecycle
+
+The OpenCode SDK native-contract job on `fb9f5dc0` was canceled at its 15-minute
+budget. Its retained logs show the pinned native V1 server listening, followed
+by an approximately 89-second cold project dependency bootstrap. The harness
+used a 10-second first session request and then unbounded process/provider cleanup;
+the artifact has no successful native qualification receipt. This establishes a
+harness failure, not successful native execution or a production CLI regression.
+
+Keep changes within the existing SDK qualification harness:
+
+1. Supervise only the owned detached Linux process group. Bound TERM and KILL
+   phases, confirm group/capture closure, and bound provider/request cleanup.
+   Record cleanup evidence without searching for or terminating unrelated processes.
+2. Record the original execution error before cleanup. Observe asynchronous
+   provider errors immediately and retain them; cleanup/evidence errors must not
+   replace the original cause or create a passing receipt.
+3. Add an explicit 120-second installed-fixture preparation phase inside the
+   unchanged 15-minute job. Each real V1/V2 project-context REST probe remains
+   bounded by 10 seconds and the shared phase deadline. Require the exact selected
+   directory and matching project/generation plugin-loaded evidence. Do not seed
+   dependencies, fabricate events or change the inherited native fixture flags.
+4. After preparation, keep the existing 30-second readiness/fact budgets and
+   ordinary 10-second REST budget. Replace main's temporary 60-second first V1
+   session exception with the explicit preparation phase. This qualifies a
+   prepared installed SDK fixture; it does not claim a 30-second cold startup.
+5. Exercise real child/process-group/provider cleanup and failure preservation,
+   then run the existing packed SDK contracts and native V1/V2 qualification.
+   A passing helper test cannot substitute for the native job.
+
+Initial estimate: **220–380 harness LOC and 120–220 test LOC**. The final helper
+is **138 LOC**, with approximately **60 changed caller LOC**, **181 test LOC** and
+a short harness README addition; no production SDK/client changes. Complexity
+**6/10**, reliability **8/10**, confidence **8/10**
+pending actual native execution. The shared node-or-bun contract does not own
+server supervision, streaming capture or detached descendant cleanup; this
+narrow existing-harness exception is documented at the helper. No separate
+framework or production runner is introduced.
+
+Independent review corrected unobserved asynchronous provider rejections. Root's
+integration review also found that setup before child creation could leave the
+provider listening after an error. The same cleanup scope now begins before
+listen, covers all later setup, and admits an absent child without inventing a
+native-process closure. Real provider setup-failure and occupied-port cases
+preserve the unrelated listener. The complete SDK Node suite passed **169/169**
+tests without skips or cancellations; the log digest is
+`7ebd6396c6439cbf553c5db3922ab9723324bf5327f03ce4a0390157b021a62a`.
+Native V1/V2 execution and hosted TypeScript checking remain required.
+
+## Integration checkpoint
+
+Main advanced through #1192 and the native validation fixes in #1182. The normal
+merge `1b7d4baa85befae843afb86f22bda5c5fff50b36` integrates
+`53b848e882afd8f0b95b295fab1740c828e69e01`, preserving
+existing-installation continuation, native ownership and detection advice. The
+only textual conflict concerns old-compiler negative fixtures: retain current
+1.26.12 acceptance and explicit rejection of both 1.26.11 and 1.26.10.
+
+Independent overlap review found no conflicting owner for R1/R3/R5. The shared
+saved dependency preparation and result paths still need actual integrated
+tests. Previously successful `fb9f5dc0` checks remain predecessor evidence;
+the merged source, R6/R7/R8 changes and final commit need their own results.
+
+The integrated local Go attempt was terminated with `compile: signal: killed`;
+the archive case in that same command was also killed. A sequential retry with
+a lower compiler memory target was killed before tests. These attempts provide
+no passing Go gate and do not change the required race/platform checks. The two
+conflict-resolution compiler-version tests passed locally; supported-host CI
+must execute the complete integrated CLI and native cases on the final commit.
