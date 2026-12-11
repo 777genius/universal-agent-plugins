@@ -872,7 +872,7 @@ try {
         name: standalone.record.skill_name,
       });
       if (daisyuiE2E) {
-        assert.equal(standaloneAssessment.status, 'partial');
+        assert.equal(standaloneAssessment.status, 'incomplete');
         assert.ok(standaloneAssessment.records.some((record) =>
           record.id === standalone.record.id && record.report_digest === standalone.record.report_digest),
         'Browser assessment must include the exact digest-verified DaisyUI record');
