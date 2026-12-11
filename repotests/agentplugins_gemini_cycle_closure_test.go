@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/statev2"
 )
 
 func geminiCycleKeys(before, after map[string]geminiCycleRecord) map[string]bool {
@@ -66,6 +68,17 @@ func geminiCycleStateClosure(before, after map[string]geminiCycleRecord, r *gemi
 		}
 		if strings.HasPrefix(name, "installer-tmp/") {
 			return fmt.Errorf("Gemini installer temporary residue")
+		}
+		// The settled attempt removes its plan file, not the private parent.
+		// Even unchanged descendants are residue in this successful cycle.
+		if name == statev2.AttemptPlansDirName {
+			if !geminiCycleParent(a, b, had, has) {
+				return fmt.Errorf("Gemini native attempt plan parent identity")
+			}
+			continue
+		}
+		if strings.HasPrefix(name, statev2.AttemptPlansDirName+"/") {
+			return fmt.Errorf("Gemini native attempt plan residue")
 		}
 		if had && has && a == b {
 			continue
