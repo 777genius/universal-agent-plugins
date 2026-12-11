@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"strings"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/nativeconfig"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
@@ -52,7 +53,7 @@ func failureKindOf(err error) failureKind {
 		return failureRecovery
 	case errors.Is(err, installer.ErrAssessmentRejected):
 		return failureSecurityBlocked
-	case errors.Is(err, installer.ErrForeignSkillDestination), errors.Is(err, nativeconfig.ErrCollision), errors.Is(err, nativeconfig.ErrNotOwned):
+	case errors.Is(err, domain.ErrForeignNativeIdentity), errors.Is(err, installer.ErrForeignSkillDestination), errors.Is(err, nativeconfig.ErrCollision), errors.Is(err, nativeconfig.ErrNotOwned):
 		return failureForeignTarget
 	case errors.Is(err, installer.ErrManagedSkillChanged):
 		return failureManagedChanged
@@ -163,11 +164,8 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 	if outcome.Ok() {
 		return nil
 	}
-	failure := installFailure{Kind: failureKindOf(outcome.Err), Detail: errorText(outcome.Err)}
+	failure := installFailure{Kind: failureKindOf(outcome.Err), Detail: bindingFailureDetail(outcome)}
 	if outcome.Result != nil {
-		if failure.Detail == "" {
-			failure.Detail = outcome.Result.Reason
-		}
 		if failure.Kind == failureUnknown {
 			failure.Kind = failureKindOfOutcome(outcome.Result.Outcome)
 		}
@@ -178,12 +176,47 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 		failure.Kind = failureSkipped
 	}
 	failure.Summary, failure.Next, failure.Retryable = applyFailureWording(failure.Kind)
+	explainProbeTimeout(&failure, outcome.Err)
 	if failure.Kind == failureSkipped {
 		// A skipped agent is only worth retrying when what stopped the run can be fixed by retrying.
 		_, _, failure.Retryable = applyFailureWording(cause)
 	}
+	explainForeignNativeIdentity(&failure, cause, outcome.Err)
 	explainRetainedRevision(&failure, cause, outcome.Err)
 	return &failure
+}
+
+// Native failure instructions belong beside the error chain in the private
+// diagnostic. Human projection can then stay classified without losing them.
+func bindingFailureDetail(outcome environment.BindingOutcome) string {
+	detail := errorText(outcome.Err)
+	parts := []string{}
+	if detail != "" {
+		parts = append(parts, detail)
+	}
+	if outcome.Result != nil {
+		if reason := outcome.Result.Reason; reason != "" && reason != detail {
+			parts = append(parts, reason)
+		}
+		for _, action := range outcome.Result.ManualActions {
+			if action != "" {
+				parts = append(parts, "Manual: "+action)
+			}
+		}
+		for _, action := range outcome.Result.NextActions {
+			next := action.Kind
+			if action.Reason != "" {
+				if next != "" {
+					next += ": "
+				}
+				next += action.Reason
+			}
+			if next != "" {
+				parts = append(parts, "Next: "+next)
+			}
+		}
+	}
+	return strings.Join(parts, "\n")
 }
 
 // describeSyncFailure explains a failure that happened before any binding ran,
@@ -191,8 +224,29 @@ func describeBindingFailure(outcome environment.BindingOutcome) *installFailure 
 func describeSyncFailure(err error) *installFailure {
 	failure := installFailure{Kind: failureKindOf(err), Detail: errorText(err)}
 	failure.Summary, failure.Next, failure.Retryable = applyFailureWording(failure.Kind)
+	explainProbeTimeout(&failure, err)
+	explainForeignNativeIdentity(&failure, failure.Kind, err)
 	explainRetainedRevision(&failure, failure.Kind, err)
 	return &failure
+}
+
+func explainForeignNativeIdentity(failure *installFailure, cause failureKind, err error) {
+	if cause != failureForeignTarget || !errors.Is(err, domain.ErrForeignNativeIdentity) {
+		return
+	}
+	if failure.Kind != failureSkipped {
+		failure.Summary = "A requested native entry already exists and is not owned by UAP."
+	}
+	failure.Next = "Inspect the existing entry in its owning agent. Keep using it, or remove it through its owning client or installer before running this command again."
+	failure.Retryable = false
+}
+
+func explainProbeTimeout(failure *installFailure, err error) {
+	if failure.Kind != failureTimeout || !domain.IsIsolatedProbeTimeout(err) {
+		return
+	}
+	failure.Summary = "The agent's verification check timed out."
+	failure.Next = "Open the agent and check its startup or sign-in, then retry this agent."
 }
 
 const retainedRevisionSummary = "This Directory installation has no installed targets."

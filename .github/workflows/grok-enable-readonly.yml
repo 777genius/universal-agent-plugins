@@ -61,7 +61,7 @@ jobs:
           python3 -B -m unittest discover -s scripts -p 'test_grok_bubblewrap_fetch.py' -v
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - name: Provision a signature-verified minimal Ubuntu runtime
         id: grok_runtime_setup
@@ -153,7 +153,7 @@ jobs:
           CGO_ENABLED: '0'
           GOWORK: ${{ github.workspace }}/go.work
         run: |
-          test "$(go env GOVERSION)" = go1.26.11
+          test "$(go env GOVERSION)" = go1.26.12
           go version
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           git diff --exit-code HEAD --

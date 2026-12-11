@@ -89,7 +89,7 @@
   },
   "continue": {
     "Commands": [],
-    "Error": "continue config directory must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
@@ -97,7 +97,9 @@
       "LocalActions": null,
       "NativeEffect": "",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "Only exact-owned Continue MCP servers and Skills will be removed; foreign config.yaml settings remain unchanged"
+      ]
     }
   },
   "copilot": {
@@ -145,7 +147,7 @@
   },
   "goose": {
     "Commands": [],
-    "Error": "goose config directory must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
@@ -153,7 +155,9 @@
       "LocalActions": null,
       "NativeEffect": "",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "Only exact-owned Goose extensions and Skills will be removed; foreign config.yaml settings remain unchanged"
+      ]
     }
   },
   "grok": {
@@ -173,7 +177,7 @@
   },
   "hermes": {
     "Commands": [],
-    "Error": "hermes native root must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
@@ -181,7 +185,9 @@
       "LocalActions": null,
       "NativeEffect": "",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "Only exact-owned Hermes Skills will be removed; foreign Skills and project trust remain unchanged"
+      ]
     }
   },
   "kimi": {
@@ -214,7 +220,7 @@
   },
   "openclaw": {
     "Commands": [],
-    "Error": "openclaw config directory must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
@@ -222,7 +228,9 @@
       "LocalActions": null,
       "NativeEffect": "",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "Only exact-owned OpenClaw MCP servers and Skills will be removed; foreign openclaw.json settings remain unchanged"
+      ]
     }
   },
   "opencode": {
@@ -315,7 +323,7 @@
   },
   "zed": {
     "Commands": [],
-    "Error": "zed config directory must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
@@ -323,7 +331,9 @@
       "LocalActions": null,
       "NativeEffect": "",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "only exact-owned Zed MCP servers will be removed; other settings.json content stays unchanged"
+      ]
     }
   }
 }

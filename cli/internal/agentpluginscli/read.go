@@ -145,7 +145,7 @@ func doctorFindings(ctx context.Context, app App, detected []domain.DetectedClie
 	for _, client := range detected {
 		detectedByID[string(client.ClientID)] = client
 		if client.DetectionError != nil {
-			findings = append(findings, doctorFinding{Status: "unknown", Code: "client_detection_failed", ClientID: string(client.ClientID), Message: "client configuration could not be inspected safely", RecoveryAction: "correct the client profile configuration and rerun doctor"})
+			findings = append(findings, doctorFinding{Status: "unknown", Code: "client_detection_failed", ClientID: string(client.ClientID), Message: app.detectionFailureReason(client, "client configuration could not be inspected safely"), RecoveryAction: "correct the client profile configuration and rerun doctor"})
 		}
 	}
 	unresolved := unresolvedNativeAttempts(app, state)

@@ -1,9 +1,9 @@
-.PHONY: lint lint-fix lint-baseline-check test-core test-agentplugins-resilience test test-required test-agentplugins-native-install test-plugin-manifest-workflow test-install-compat test-extended test-polyglot-smoke test-live test-live-cli test-install-live test-gemini-live test-gemini-runtime test-gemini-runtime-live test-opencode-live test-opencode-cli-live test-opencode-tools-live test-opencode-mcp-live test-opencode-e2e-live test-cursor-live test-qoder-live test-portable-mcp-live test-context7-live test-chrome-devtools-live test-atlassian-live test-cloudflare-live test-cloudflare-bindings-live test-cloudflare-docs-live test-cloudflare-observability-live test-cloudflare-radar-live test-heroku-live test-hubspot-crm-live test-hubspot-developer-live test-neon-live test-docker-hub-live test-notion-live test-e2e-live test-govulncheck-local test-security generated-check version-sync-check removed-contract-boundary-check release-gate release-rehearsal build-plugin-kit-ai vet
+.PHONY: prepare-authoring-fixture-cache lint lint-fix lint-baseline-check test-core test-agentplugins-resilience test test-required test-agentplugins-native-install test-plugin-manifest-workflow test-install-compat test-extended test-polyglot-smoke test-live test-live-cli test-install-live test-gemini-live test-gemini-runtime test-gemini-runtime-live test-opencode-live test-opencode-cli-live test-opencode-tools-live test-opencode-mcp-live test-opencode-e2e-live test-cursor-live test-qoder-live test-portable-mcp-live test-context7-live test-chrome-devtools-live test-atlassian-live test-cloudflare-live test-cloudflare-bindings-live test-cloudflare-docs-live test-cloudflare-observability-live test-cloudflare-radar-live test-heroku-live test-hubspot-crm-live test-hubspot-developer-live test-neon-live test-docker-hub-live test-notion-live test-e2e-live test-govulncheck-local test-security generated-check version-sync-check removed-contract-boundary-check release-gate release-rehearsal build-plugin-kit-ai vet
 
 GOCACHE ?= /tmp/plugin-kit-ai-gocache
 export GOCACHE
 
-SECURITY_GOTOOLCHAIN ?= go1.26.11
+SECURITY_GOTOOLCHAIN ?= go1.26.12
 
 EXTENDED_TEST_ARGS ?=
 REQUIRED_TEST_TIMEOUT ?= 20m
@@ -62,7 +62,12 @@ test-agentplugins-resilience:
 test:
 	$(MAKE) test-required
 
-test-required:
+# Historical fixtures retain an independent module graph. Prepare it once
+# before the ordinary tests verify effective dependency selection offline.
+prepare-authoring-fixture-cache:
+	AUTHORING_DOCS_PREPARE_FIXTURE_CACHE=1 go test -count=1 -timeout=5m -run '^TestPrepareOfflineFixtureCache$$' ./cli/tools/authoring-docs
+
+test-required: prepare-authoring-fixture-cache
 	go test -count=1 -timeout=$(REQUIRED_TEST_TIMEOUT) ./...
 	go test -count=1 -timeout=$(REQUIRED_TEST_TIMEOUT) ./cli/...
 	go test -count=1 -timeout=$(REQUIRED_TEST_TIMEOUT) ./install/integrationctl/...

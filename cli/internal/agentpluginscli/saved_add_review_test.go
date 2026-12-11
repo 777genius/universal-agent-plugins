@@ -1,0 +1,144 @@
+package agentpluginscli
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"io"
+	"strings"
+	"testing"
+
+	"github.com/spf13/cobra"
+
+	"github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli/prompt"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
+)
+
+type savedReviewPrompter struct {
+	confirm func(prompt.ConfirmationRequest) (prompt.ConfirmationResult, error)
+}
+
+func (savedReviewPrompter) RichReview() bool { return true }
+func (savedReviewPrompter) SelectTargets(context.Context, prompt.TargetSelectionRequest) (prompt.TargetSelectionResult, error) {
+	return prompt.TargetSelectionResult{}, errors.New("unexpected selection")
+}
+func (p savedReviewPrompter) Confirm(_ context.Context, r prompt.ConfirmationRequest) (prompt.ConfirmationResult, error) {
+	return p.confirm(r)
+}
+
+func savedReviewFixture(t *testing.T) (*cobra.Command, *options, dependencySyncRequest, *bytes.Buffer) {
+	t.Helper()
+	var out bytes.Buffer
+	cmd := &cobra.Command{Use: "add"}
+	cmd.SetContext(t.Context())
+	cmd.SetOut(&out)
+	opts := &options{format: "human", scope: "project"}
+	adapter := &dependencyInstaller{cmd: cmd, opts: opts}
+	envelope := domain.PackageEnvelope{Manifest: domain.PluginManifest{Name: "playwright", Version: "1.2"}, SnapshotRoot: "/private/snapshot", Source: domain.SourceIdentity{Repository: "https://github.com/owner/playwright", ResolvedRevision: strings.Repeat("a", 40)}, MCP: domain.MCPComponent{Servers: map[string]domain.MCPServer{"browser": {Type: "stdio", Decoded: map[string]any{"token": "secret"}}}}}
+	actions := []dependencyAction{{Alias: "browser-tools", ClientID: "codex", Action: environment.ActionInstall}, {Alias: "browser-tools", ClientID: "opencode", Action: environment.ActionInstall}}
+	for _, action := range actions {
+		adapter.recordSavedAddEnvelope(action, envelope)
+		plan := installer.Plan{ClientID: action.ClientID, Scope: "project", TargetPath: "/exact/" + action.ClientID, Delivery: installer.DeliveryPlan{Status: "ready", PackageMode: "projected", UserActions: []string{"Trust project /exact/workspace before native activation"}, Warnings: []string{"Review selected MCP startup"}, Components: []installer.ComponentDecision{{Kind: "mcp_server", Name: "browser", Support: "projected", Detail: "npx playwright"}}}}
+		adapter.recordDependencyReview(action, plan)
+		plan.Delivery.UserActions[0] = "mutated original"
+	}
+	return cmd, opts, dependencySyncRequest{prepared: actions}, &out
+}
+
+func TestSavedAddReviewReusesNativeCardsBeforeDefaultYesConsent(t *testing.T) {
+	cmd, opts, request, out := savedReviewFixture(t)
+	factoryCalls, confirmations := 0, 0
+	app := App{Terminal: true, PromptFactory: func(io.Reader, io.Writer, io.Writer, bool, bool) (prompt.Prompter, io.Writer, error) {
+		factoryCalls++
+		return savedReviewPrompter{confirm: func(r prompt.ConfirmationRequest) (prompt.ConfirmationResult, error) {
+			confirmations++
+			if r.Title != "Apply this plan?" || !r.Default {
+				t.Fatalf("lost old Yes-default consent: %+v", r)
+			}
+			for _, want := range []string{"Install plan", "playwright 1.2", "OpenAI Codex", "OpenCode", "Trust project /exact/workspace", "Review selected MCP startup", "Runs:", "npx playwright"} {
+				if !strings.Contains(out.String(), want) {
+					t.Fatalf("missing reviewed fact %q before consent:\n%s", want, out.String())
+				}
+			}
+			return prompt.ConfirmationResult{Accepted: true}, nil
+		}}, out, nil
+	}}
+	selected, rich, err := savedAddReviewApp(cmd, app, opts, false)
+	if err != nil || !rich {
+		t.Fatalf("review unavailable: rich=%v err=%v", rich, err)
+	}
+	if err := renderDependencyApplyReview(cmd, selected, opts, request, rich); err != nil {
+		t.Fatal(err)
+	}
+	accepted, err := confirmDependencyApply(cmd, selected, opts, false, rich)
+	if err != nil || !accepted || confirmations != 1 || factoryCalls != 1 {
+		t.Fatalf("consent result accepted=%v err=%v prompts=%d factories=%d", accepted, err, confirmations, factoryCalls)
+	}
+	if strings.Contains(out.String(), "Install browser-tools for") || strings.Contains(out.String(), "mutated original") || strings.Contains(out.String(), "secret") {
+		t.Fatalf("duplicate flat plan or mutable/private facts leaked: %s", out.String())
+	}
+	for _, review := range opts.dependencyReviews {
+		if review.envelope.SnapshotRoot != "" || review.envelope.MCP.Servers["browser"].Decoded != nil {
+			t.Fatal("preview retained authority/configuration")
+		}
+	}
+}
+
+func TestSavedAddReviewKeepsExplicitAndAutomationConsent(t *testing.T) {
+	for _, mode := range []string{"target", "yes", "json", "plain", "nonterminal", "dry-run", "sync"} {
+		t.Run(mode, func(t *testing.T) {
+			cmd, opts, _, _ := savedReviewFixture(t)
+			app := App{Terminal: true, PromptFactory: func(io.Reader, io.Writer, io.Writer, bool, bool) (prompt.Prompter, io.Writer, error) {
+				t.Fatal("unexpected TUI factory")
+				return nil, nil, nil
+			}}
+			yes := false
+			switch mode {
+			case "target":
+				opts.target = "codex"
+				yes = mutationConfirmed(app, opts)
+			case "yes":
+				opts.yes = true
+				yes = true
+			case "json":
+				opts.format = "json"
+			case "plain":
+				opts.plain = true
+			case "nonterminal":
+				app.Terminal = false
+			case "dry-run":
+				opts.dryRun = true
+			case "sync":
+				cmd.Use = "sync"
+			}
+			_, rich, err := savedAddReviewApp(cmd, app, opts, yes)
+			if err != nil || rich {
+				t.Fatalf("mode=%s rich=%v err=%v", mode, rich, err)
+			}
+			if mode == "target" || mode == "yes" {
+				accepted, err := confirmDependencyApply(cmd, app, opts, yes, false)
+				if err != nil || !accepted {
+					t.Fatalf("explicit consent changed: %v %v", accepted, err)
+				}
+			}
+		})
+	}
+}
+
+func TestSavedAddReviewDeclineAndOutputFailurePreventAcceptance(t *testing.T) {
+	cmd, opts, request, _ := savedReviewFixture(t)
+	app := App{Terminal: true, Prompter: savedReviewPrompter{confirm: func(r prompt.ConfirmationRequest) (prompt.ConfirmationResult, error) {
+		return prompt.ConfirmationResult{}, nil
+	}}}
+	accepted, err := confirmDependencyApply(cmd, app, opts, false, true)
+	if accepted || err != nil {
+		t.Fatalf("decline accepted=%v err=%v", accepted, err)
+	}
+	failure := errors.New("review output closed")
+	cmd.SetOut(targetNoticeWriter{err: failure})
+	if err := renderDependencyApplyReview(cmd, app, opts, request, true); !errors.Is(err, failure) {
+		t.Fatalf("lost review write failure: %v", err)
+	}
+}

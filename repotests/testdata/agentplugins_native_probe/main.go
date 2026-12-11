@@ -117,7 +117,11 @@ func event(method string, f *facts) error {
 	if stat.Size() > 2<<20 {
 		return errors.New("fixture event limit")
 	}
-	return json.NewEncoder(file).Encode(map[string]any{"method": method, "pid": os.Getpid(), "session": session, "nonce": os.Getenv("UAP_TEST_NONCE"), "timestamp": time.Now().UTC().Format(time.RFC3339Nano), "facts": value})
+	record := map[string]any{"method": method, "pid": os.Getpid(), "session": session, "nonce": os.Getenv("UAP_TEST_NONCE"), "timestamp": time.Now().UTC().Format(time.RFC3339Nano), "facts": value}
+	if method == "initialize" && os.Getenv("UAP_TEST_REPORT_ARGV") == "1" {
+		record["argv"] = append([]string{}, os.Args[1:]...)
+	}
+	return json.NewEncoder(file).Encode(record)
 }
 func inspect(params json.RawMessage) (any, error) {
 	var p struct {

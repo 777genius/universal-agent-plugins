@@ -3,6 +3,7 @@ package amp
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -316,8 +317,8 @@ func TestDetectionRefusesRelocatedSettings(t *testing.T) {
 		}
 	}
 	for _, env := range relocated {
-		if got := detect(env); got.Err == nil {
-			t.Fatalf("%v: relocated settings accepted as %q", env, got.ConfigRoot)
+		if got := detect(env); !errors.Is(got.Err, domain.ErrClientSettingsRelocated) || got.ConfigRoot != "" {
+			t.Fatalf("%v: missing typed refusal or retained profile: %q %v", env, got.ConfigRoot, got.Err)
 		}
 	}
 }

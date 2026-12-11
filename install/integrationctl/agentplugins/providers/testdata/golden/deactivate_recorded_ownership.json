@@ -104,15 +104,17 @@
   },
   "continue": {
     "Commands": [],
-    "Error": "continue config directory must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
-      "ExternalRemovalComplete": false,
+      "ExternalRemovalComplete": true,
       "LocalActions": null,
-      "NativeEffect": "",
+      "NativeEffect": "committed",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "Start a new cn session, or reload Continue in your editor, to stop using the removed MCP servers and Skills"
+      ]
     }
   },
   "copilot": {
@@ -170,15 +172,17 @@
   },
   "goose": {
     "Commands": [],
-    "Error": "goose config directory must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
-      "ExternalRemovalComplete": false,
+      "ExternalRemovalComplete": true,
       "LocalActions": null,
-      "NativeEffect": "",
+      "NativeEffect": "committed",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "Start a new Goose session to stop using the removed extensions and Skills"
+      ]
     }
   },
   "grok": {
@@ -216,15 +220,17 @@
   },
   "hermes": {
     "Commands": [],
-    "Error": "hermes native root must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
-      "ExternalRemovalComplete": false,
+      "ExternalRemovalComplete": true,
       "LocalActions": null,
-      "NativeEffect": "",
+      "NativeEffect": "committed",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "Restart Hermes to clear previously loaded Skills"
+      ]
     }
   },
   "kimi": {
@@ -259,15 +265,17 @@
   },
   "openclaw": {
     "Commands": [],
-    "Error": "openclaw config directory must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
-      "ExternalRemovalComplete": false,
+      "ExternalRemovalComplete": true,
       "LocalActions": null,
-      "NativeEffect": "",
+      "NativeEffect": "committed",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "Start a new OpenClaw session to stop using the removed MCP servers and Skills"
+      ]
     }
   },
   "opencode": {
@@ -393,15 +401,17 @@
   },
   "zed": {
     "Commands": [],
-    "Error": "zed config directory must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
-      "ExternalRemovalComplete": false,
+      "ExternalRemovalComplete": true,
       "LocalActions": null,
-      "NativeEffect": "",
+      "NativeEffect": "committed",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "Zed stops the removed MCP servers when it reloads settings.json"
+      ]
     }
   }
 }
