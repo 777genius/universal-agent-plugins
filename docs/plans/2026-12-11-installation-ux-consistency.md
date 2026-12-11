@@ -1,0 +1,174 @@
+# Installation UX consistency: selection, retry and final results
+
+## Goal and authority
+
+The owner requested a Markdown plan, three review-and-improvement passes,
+implementation, end-to-end qualification and merge. This follows the completed
+TUI work in #1193/#1194 and the subsequent audit of adjacent installation paths.
+The inspected base is `0109856404274b2c99cea9fbc3f7fd61827b8cee` (tree
+`63a90a0c6bae10ac60c2301eb00ce37f8572bb51`).
+
+Deliver one focused PR covering the four reproduced defects below and consistent
+saved-add plan cards when targets are explicit. Preserve the established consent
+defaults: automatic interactive add defaults to Yes; explicit-target add retains
+its existing default No. Selecting a target is not installation consent.
+
+Release publication is outside this request. Existing-installation continuation
+belongs to the independently active #1192. Inspect its current changes and main
+before integration; do not duplicate its ownership/continuation work.
+
+## Reproduced baseline
+
+| ID | Observed behavior on the base | Evidence boundary |
+| --- | --- | --- |
+| R1 | Active-failure retry advice reconstructs only source and target. Parsing it loses `--no-save`, project scope and project root. | Actual failure renderer and actual root flag parser; execution stopped before apply. |
+| R2 | Skills advertises configuration-only Copilot as available and selected. Shared preflight rejects its absent required executable, blocking healthy Cursor. | Actual Skills availability/selection and shared SDK preflight with immutable cached bytes; fresh Cursor-only control succeeds. |
+| R3 | Import with installation discards binding provenance, omits common attention/logging, prints an installation ID instead of the alias and exposes the provider error. Final output repeats a pre-transfer missing-manifest diagnostic. | Public import command, real installer commit and controlled committed-binding handoff refusal; agreement bytes remain saved; native outcome is conflict, not success. |
+| R4 | After two Skills failures, retrying only Codex successfully prints an unqualified successful/verified final block while Claude remains unresolved. | Real loopback HTTPS acquisition, installer state and recovery loop; Codex exists, Claude does not, overall error remains nonzero. |
+| R5 | Saved-add plan cards are restricted to automatic target selection. Explicit `--target` uses different presentation. | Deliberate current predicate/consent tests; presentation consistency is the requested improvement, not permission to change consent. |
+
+The audit probes deliberately asserted the observed bad behavior. They are not
+product acceptance tests. Convert them into desired-behavior regressions using
+the maintained fixtures. A host Git-containment refusal prevented one earlier
+probe from reaching Skills selection; that attempt is not product evidence and
+does not authorize disabling the guard.
+
+## Design and ownership
+
+### R1: preserve the context of a manual retry
+
+Keep retry eligibility and typed stop conditions with their current owners.
+Do not reconstruct an executable command unless its source, scope, project root,
+saving choice and other relevant invocation semantics can be preserved safely.
+Prefer the existing instruction to rerun the original command with the selected
+`--target` when reconstruction would be incomplete. This also avoids inventing
+cross-shell quoting or exposing credential-bearing arguments.
+
+The optional `retry_command` JSON member must never contain context-changing
+advice. Keep the schema and its existing optionality; document and test omission
+when no faithful command is available. Preserve healthy/excluded rows and avoid
+retry suggestions for uncertain cleanup, persistence, foreign ownership or
+nonretryable failures. Interactive retry execution must retain its current
+package pin and selection authority.
+
+### R2: use the installer executable policy in Skills availability
+
+Reuse `Installer.RequiresClientExecutable` for the current scope. A detected
+configuration without a required executable is unavailable, has a useful reason,
+and is not selected by default. File-only clients and supported project surfaces
+remain eligible. Explicit selection still goes through authoritative SDK
+admission; detection itself and native containment are unchanged.
+
+Terminal and browser Skills selection already consume the same availability
+projection. Fix that shared projection rather than adding client-ID exceptions
+or a separate list of supported clients.
+
+### R3: retain binding truth through import/copy installation
+
+Carry `environment.BindingOutcome` through the transfer completion boundary.
+Reuse `appliedAgentItems`, `finishInstall`, the binding-aware human projection,
+the attention renderer and human apply-error classification. Preparation failures
+without a native result and later unattempted agents must remain explainable.
+Private detail stays in the existing sanitized log, including disabled or
+unwritable-log guidance.
+
+Keep the transfer JSON schema, original native result facts and historical
+destination diagnostic. The human final result must distinguish the destination
+state before transfer from the agreement now saved. Publication failure must
+not be presented as successful publication. An installation failure after
+publication continues to retain the requested agreement.
+
+Recovery advice must describe a command that exists and preserve scope/project
+root. An import/copy retry must not be described as a selective `--target` retry
+if that command converges the complete environment. Do not replay publication
+implicitly or add another transaction/recovery owner.
+
+### R4: distinguish a successful retry from overall completion
+
+Use the recovery loop's existing outstanding-agent information. Human output
+must name remaining unresolved agents and avoid an unqualified whole-operation
+success/verification claim after only a subset succeeds. Keep the latest attempt's
+native facts, machine output, original failures, retry limit and final exit status.
+Do not automatically reselect an agent the person deliberately left out.
+
+### R5: consistent cards with unchanged consent
+
+Separate eligibility for rich saved-add presentation from the confirmation
+default. Reuse the existing preflight display facts, renderer and shared
+prompter for explicit-target interactive add. Automatic add retains default Yes;
+explicit target retains default No. Preserve plain/redirected/JSON/dry-run/yes
+contracts and the stale-input boundary between choosing targets and consenting.
+No expansion of rich review to unrelated commands is required.
+
+## Implementation boundaries
+
+- CLI presentation/admission projection only. Do not introduce another installer,
+  resolver, state ledger, renderer framework or client registry.
+- Preserve source pins, ownership, process cleanup, locks, receipts, rollback,
+  recovery, original public JSON facts and exit codes.
+- Do not modify frozen VS Code implementation or dedicated fixtures.
+- Avoid #1192-owned files where possible. Any overlapping call-site change must
+  be minimal and rechecked against its actual final integration base.
+- Preserve Go file/function limits and the shrink-only lint baseline.
+- Use the repository's qualified process runners; this work needs no new JS/TS
+  command launch or new runtime dependency.
+
+## Acceptance matrix
+
+| ID | Required checks |
+| --- | --- |
+| R1 | Active failure under User and Project, explicit project root including spaces, `--no-save`, safe remote source and unsupported reconstruction; actual displayed advice; optional JSON field; excluded/nonretryable/cleanup cases; no state mutation from inspecting advice. |
+| R2 | Configuration-only Copilot plus Cursor; Cursor-only control; no default selection of unavailable targets; useful reason; scope-specific executable policy; explicit target refusal; terminal/browser shared projection; no writes on refused preparation. |
+| R3 | Public import and copy installation failure, sparse/no native result, healthy peer and unattempted peer where applicable; correct aliases and labels; saved/disabled/unwritable logs; classified public error; original agreement and native JSON facts preserved; before-transfer diagnostic clearly labelled; cancellation/output failure. |
+| R4 | Two initial failures followed by one successful selected retry; final unresolved agent visible and exit nonzero; all agents recovered; retry declined/canceled; no retry after unclosed process; machine output/native result unchanged. |
+| R5 | Actual terminal cards for explicit targets; default-No Enter decline and explicit acceptance; automatic default-Yes behavior retained; no mutation before consent; stale queued Enter, cancellation, plain/JSON/nonterminal/yes/dry-run regressions. |
+
+Use real command/installer composition and maintained PTY/HTTPS fixtures for the
+user journeys. Label controlled vendor/source seams. A fixture, compiled binary
+or successful job header does not prove that a genuine native case executed.
+
+## Verification and integration sequence
+
+1. Complete and record three successive plan reviews, revising the plan after
+   each substantive finding before implementation begins.
+2. Implement the independent slices with disjoint file ownership; review the
+   integrated diff and test their shared output/consent boundaries.
+3. Run focused regression journeys and race checks with the pinned Go toolchain,
+   then the relevant lint/core/full-CLI gates. Keep the repository clean outside
+   the intended changes. Report unsupported local host prerequisites separately.
+4. Inspect actual final-head Required/Core, Terminal UI on Linux/macOS/Windows,
+   package-manager E2E on all four platforms and affected genuine native jobs.
+   Close independent review findings and fix actual failures without weakening
+   checks or retrying a queued/running job.
+5. Merge the qualified exact head using an expected-head check. Verify the merged
+   commit/tree and applicable post-merge checks. Record final evidence in the PR;
+   parent-head passes and skipped/queued/canceled jobs are not final qualification.
+
+## Estimate
+
+| Slice | Production LOC | Test LOC | Complexity / 10 | Expected reliability / 10 | Design confidence / 10 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Retry context | 20–45 | 70–120 | 3 | 9 | 8 |
+| Skills availability | 15–35 | 60–100 | 3 | 9 | 9 |
+| Transfer results | 60–100 | 120–190 | 5 | 8 | 8 |
+| Retry summary | 30–60 | 70–120 | 4 | 9 | 8 |
+| Explicit-target cards | 10–25 | 70–120 | 4 | 9 | 8 |
+| Total | 135–265 | 390–650 | 4 | 8 | 8 |
+
+Estimates describe cohesive changes, not quotas. Reuse existing tests/owners where
+they already prove a contract; add checks only for the demonstrated gaps.
+
+## Plan review ledger
+
+### Pass 1 — architecture and public contracts
+
+Pending independent review of this initial plan.
+
+### Pass 2 — user journeys and failure boundaries
+
+Pending; review the revised plan after pass 1.
+
+### Pass 3 — acceptance and implementation readiness
+
+Pending; review the revised plan after pass 2. Implementation begins only after
+the three passes and their required corrections are recorded here.
