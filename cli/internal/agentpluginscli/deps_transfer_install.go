@@ -79,11 +79,11 @@ func commitDependencyTransferInstall(cmd *cobra.Command, original App, staged Ap
 	}
 	request.intent.ManifestBytes, request.intent.LockBytes = transfer.source.files[0].body, transfer.source.files[1].body
 	if err := cmd.Context().Err(); err != nil {
-		return finishDependencyTransferInstall(cmd, opts, transfer, request, nil, err)
+		return finishDependencyTransferInstall(cmd, original, opts, transfer, request, nil, err)
 	}
 	if original.CommitDirectoryPreview != nil {
 		if err := original.CommitDirectoryPreview(staged.DirectoryClient); err != nil {
-			return finishDependencyTransferInstall(cmd, opts, transfer, request, nil, err)
+			return finishDependencyTransferInstall(cmd, original, opts, transfer, request, nil, err)
 		}
 	}
 	staged.DirectoryClient, staged.SecurityEvaluator = original.DirectoryClient, original.SecurityEvaluator
@@ -119,7 +119,7 @@ func prepareDependencyTransferInstall(cmd *cobra.Command, app App, opts *options
 func applyDependencyTransferInstall(cmd *cobra.Command, app App, opts *options, transfer *dependencyTransfer, request dependencySyncRequest, actions []dependencyAction) error {
 	// Once saved, this pair is desired state; later installation failures retain it.
 	if err := ensureDependencyStore(cmd.Context(), app, request.selectedLock()); err != nil {
-		return finishDependencyTransferInstall(cmd, opts, transfer, request, nil, err)
+		return finishDependencyTransferInstall(cmd, app, opts, transfer, request, nil, err)
 	}
 	app, progress, stop := beginDependencyApplyProgress(cmd, app, opts, actions)
 	defer stop()
@@ -129,15 +129,17 @@ func applyDependencyTransferInstall(cmd *cobra.Command, app App, opts *options, 
 	outcomes, applyErr := (environment.Coordinator{EnvironmentID: app.environmentID(), Mutator: adapter}).ApplySync(cmd.Context(), environment.PreparedSync{EnvironmentID: app.environmentID(), ManifestDigest: request.lock.ManifestDigest, Bindings: actions}, true)
 	finishDependencyProgress(progress, actions, outcomes, applyErr)
 	stop()
-	return finishDependencyTransferInstall(cmd, opts, transfer, request, environment.Results(outcomes), applyErr)
+	return finishDependencyTransferInstall(cmd, app, opts, transfer, request, outcomes, applyErr)
 }
 
-func finishDependencyTransferInstall(cmd *cobra.Command, opts *options, transfer *dependencyTransfer, request dependencySyncRequest, results []installer.Result, applyErr error) error {
-	renderErr := renderDependencyTransferResults(cmd, opts, transfer, request, results, applyErr)
+func finishDependencyTransferInstall(cmd *cobra.Command, app App, opts *options, transfer *dependencyTransfer, request dependencySyncRequest, outcomes []environment.BindingOutcome, applyErr error) error {
+	app.finishInstall(opts, cmd.CommandPath(), appliedAgentItems(request.prepared, outcomes, applyErr))
+	renderErr := renderDependencyTransferResults(cmd, app, opts, transfer, request, outcomes, applyErr)
 	if applyErr != nil {
-		return errors.Join(fmt.Errorf("agreement saved; locked installation stopped; inspect results, use deps recover if required, then retry agentplugins install --locked: %w", applyErr), renderErr)
+		cause := fmt.Errorf("agreement saved; locked installation stopped; inspect results, use deps recover if required, then retry agentplugins install --locked: %w", applyErr)
+		return errors.Join(humanInstallApplyError(opts.format, opts.installResult, cause), installOutputError(renderErr))
 	}
-	return renderErr
+	return installOutputError(renderErr)
 }
 
 // The existing environment lock creates its parent. Adopt only that newly

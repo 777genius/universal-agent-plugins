@@ -57,9 +57,9 @@ package pin and selection authority.
 ### R2: use the installer executable policy in Skills availability
 
 Reuse `Installer.RequiresClientExecutable` on the current scope-bound installer.
-If no installer is available, preserve `supportsDependencyTarget == false`: no
-eligible User targets, or unavailable Project targets with existing reasons.
-Never infer availability when the executable policy owner is missing.
+If no installer is available, preserve the actual context guards: User returns no
+eligible targets; Project refuses through `checkProjectNamespacePaths` before
+building target rows. Never infer availability when the policy owner is missing.
 Keep support, detection and safe-inspection refusals ahead of executable/path
 probing. A detected
 configuration without a required executable is unavailable, has a useful reason,
@@ -218,3 +218,34 @@ explicit `--yes`, with authority checked before a rich prompt. The existing
 Transfer acceptance can reuse the committed-binding diagnostic fixture and the
 public full-graph import/locked-convergence journey. All three sequential passes
 and required corrections are recorded; implementation may begin.
+
+### Implementation clarification
+
+Tracing R2's Project entrypoint found an earlier namespace guard: a nil installer
+returns a context error before availability projection. Preserve that refusal,
+rather than assuming unavailable Project rows can be produced. This narrows the
+test expectation and does not weaken the guard or change the approved design.
+
+## Implementation and independent review
+
+The five slices are implemented through the existing owners described above.
+R1 removes the incomplete command reconstruction helpers; the public optional
+field remains compatible and unset. R2 applies scoped executable policy only
+after existing support/detection guards. R3 keeps binding provenance private to
+the shared human projection, with unchanged native JSON. R4 forwards the existing
+outstanding-agent labels only to human presentation. R5 extends detached plan
+facts/cards without changing confirmation authority, and the existing public PTY
+journey now also builds on Darwin.
+
+Independent cross-review found no blocking production issues: `retry_context`
+reviewed R3/R4; `transfer_consistency` reviewed R1/R5; `skills_consistency` reviewed
+R1/R3. These are independent agent reviews, not a claim of a submitted GitHub
+APPROVED review. Root owns integration, actual execution and final qualification.
+
+Initial focused executions exposed test-fixture assumptions, corrected before
+qualification: a missing explicit package subpath invoked Git discovery; a
+pre-consent plan row was mistaken for a final native result; a Project test kept
+its managed directory outside the project; and a failed-retry test declined the
+changed-plan review before the intended failure. No production containment or
+consent rule was relaxed to pass these tests. Final verification evidence belongs
+in the PR, tied to the actual qualified head and merge tree.

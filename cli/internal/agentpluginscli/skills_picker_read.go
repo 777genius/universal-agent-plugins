@@ -3,6 +3,7 @@ package agentpluginscli
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli/skillspicker"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
@@ -64,6 +65,9 @@ func (app App) skillsTargets(ctx context.Context) ([]skillspicker.Target, error)
 				reason = "Client configuration could not be inspected safely"
 			}
 			target.Reason = &reason
+		} else if app.Installer.RequiresClientExecutable(string(id)) && strings.TrimSpace(client.ExecutablePath) == "" {
+			reason := "Its command-line program was not found on PATH; install it or add it to PATH, then retry"
+			target.Available, target.Reason = false, &reason
 		} else {
 			path, err := app.skillsTargetPath(client)
 			if err != nil {

@@ -118,7 +118,7 @@ func TestGroupAddInstallsPeersWhenOneAgentCannotBePrepared(t *testing.T) {
 			}
 			label := reviewClientName(failing)
 			if !strings.Contains(stdout, "installation finished with issues") ||
-				!strings.Contains(stdout, "Retry: run the same command with --target "+publicCLITargetName(failing)) ||
+				!strings.Contains(stdout, "Retry: rerun the original command, replacing its target selection with --target "+publicCLITargetName(failing)) ||
 				strings.Contains(stdout, "/project/.") {
 				t.Fatalf("partial report for %s:\n%s", label, stdout)
 			}

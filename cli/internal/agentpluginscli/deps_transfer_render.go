@@ -11,7 +11,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
+	"github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli/prompt"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 )
 
 type dependencyTransferIdentity struct {
@@ -143,7 +145,11 @@ func renderDependencyTransfer(cmd *cobra.Command, opts *options, out dependencyT
 		return err
 	}
 	if out.DestinationDiagnostic != "" {
-		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Destination agreement is invalid/incomplete: %s\n", out.DestinationDiagnostic); err != nil {
+		label := "Destination agreement is invalid/incomplete"
+		if out.AgreementSaved {
+			label = "Destination agreement before transfer was invalid/incomplete"
+		}
+		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s: %s\n", label, out.DestinationDiagnostic); err != nil {
 			return err
 		}
 	}
@@ -166,9 +172,9 @@ func renderDependencyTransfer(cmd *cobra.Command, opts *options, out dependencyT
 	return nil
 }
 
-func renderDependencyTransferResults(cmd *cobra.Command, opts *options, transfer *dependencyTransfer, request dependencySyncRequest, results []installer.Result, applyErr error) error {
+func renderDependencyTransferResults(cmd *cobra.Command, app App, opts *options, transfer *dependencyTransfer, request dependencySyncRequest, outcomes []environment.BindingOutcome, applyErr error) error {
 	transfer.output.Actions = dependencyActionOutput(request.prepared, opts.dependencyComponents)
-	transfer.output.Results = dependencyResultOutput(results)
+	transfer.output.Results = dependencyBindingResultOutput(outcomes)
 	transfer.output.Outcome = "completed"
 	if applyErr != nil {
 		transfer.output.Outcome = "partial"
@@ -179,7 +185,43 @@ func renderDependencyTransferResults(cmd *cobra.Command, opts *options, transfer
 	if err := renderDependencyTransfer(cmd, opts, transfer.output); err != nil {
 		return err
 	}
-	return renderDependencyHumanResults(cmd, opts, request.prepared, transfer.output.Results)
+	if err := renderDependencyHumanResults(cmd, opts, request.prepared, transfer.output.Results); err != nil {
+		return err
+	}
+	if err := renderDependencyTransferAttention(cmd, opts); err != nil {
+		return err
+	}
+	if applyErr != nil && transfer.output.AgreementSaved {
+		return renderDependencyTransferRecovery(cmd, app, request)
+	}
+	return nil
+}
+
+// Import has already saved desired state. Do not suggest replaying publication
+// or borrowing the selective-target retry advice of an add command.
+func renderDependencyTransferAttention(cmd *cobra.Command, opts *options) error {
+	result := opts.installResult
+	if result == nil || len(result.failedAgents()) == 0 {
+		return nil
+	}
+	if err := renderAgentAttention(cmd.OutOrStdout(), result.Agents, result.LogFile, ""); err != nil {
+		return err
+	}
+	if result.LogFile == "" {
+		return renderInstallDiagnostic(cmd.OutOrStdout(), installDiagnostic{WriteErr: result.logWriteErr}, result.Agents)
+	}
+	return nil
+}
+
+func renderDependencyTransferRecovery(cmd *cobra.Command, app App, request dependencySyncRequest) error {
+	writer := &planWriter{writer: cmd.OutOrStdout()}
+	_, _ = fmt.Fprintln(writer, "The imported agreement is saved. Follow the per-agent results and next actions; use agentplugins deps recover if required. Then run agentplugins install --locked to converge the complete saved environment using the same scope and project root shown below.")
+	_, _ = fmt.Fprintf(writer, "Scope: %s\n", app.scope())
+	if app.scope() == domain.ScopeProject {
+		_, _ = fmt.Fprintf(writer, "Project root: %s\n", prompt.SafeText(app.ProjectRoot))
+	}
+	_, _ = fmt.Fprintf(writer, "Manifest: %s\nLock: %s\n", prompt.SafeText(request.intent.ManifestPath), prompt.SafeText(request.intent.LockPath))
+	return writer.err
 }
 
 func renderDependencyTransferInstallPlan(cmd *cobra.Command, opts *options, transfer *dependencyTransfer) error {

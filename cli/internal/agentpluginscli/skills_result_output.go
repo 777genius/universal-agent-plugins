@@ -3,6 +3,7 @@ package agentpluginscli
 import (
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli/prompt"
 	"github.com/777genius/plugin-kit-ai/cli/internal/terminaltheme"
@@ -10,17 +11,21 @@ import (
 )
 
 // The returned transaction result, not the live animation, owns final truth.
-func renderHumanSkillsResult(writer io.Writer, result SkillsBatchResult) error {
+func renderHumanSkillsResult(writer io.Writer, result SkillsBatchResult, outstanding ...string) error {
 	readiness, _ := deriveSkillsReadiness(result.Status, result.Items...)
 	status := result.Status
-	if status == "succeeded" && readiness == "needs_action" {
+	if status == "succeeded" && (readiness == "needs_action" || len(outstanding) > 0) {
 		status = "needs attention"
 	}
 	if _, err := fmt.Fprintf(writer, "Skills installation %s\n", prompt.SafeText(status)); err != nil {
 		return err
 	}
 	if result.Status == "succeeded" {
-		if _, err := fmt.Fprintln(writer, "Files: installed or already up to date."); err != nil {
+		message := "Files: installed or already up to date."
+		if len(outstanding) > 0 {
+			message = "Files for the selected retry agents: installed or already up to date."
+		}
+		if _, err := fmt.Fprintln(writer, message); err != nil {
 			return err
 		}
 	}
@@ -32,10 +37,8 @@ func renderHumanSkillsResult(writer io.Writer, result SkillsBatchResult) error {
 		return err
 	}
 	manual = append(manual, result.RepairInstructions...)
-	if readiness == "ready" {
-		if _, err := fmt.Fprintln(writer, skillsReadyMessage); err != nil {
-			return err
-		}
+	if err := renderSkillsCompletion(writer, readiness, outstanding); err != nil {
+		return err
 	}
 	if readiness == "needs_action" && len(manual) == 0 {
 		manual = append(manual, "Run agentplugins doctor to verify the installed Skills and see any remaining setup steps.")
@@ -49,6 +52,23 @@ func renderHumanSkillsResult(writer io.Writer, result SkillsBatchResult) error {
 				return err
 			}
 		}
+	}
+	return nil
+}
+
+func renderSkillsCompletion(writer io.Writer, readiness string, outstanding []string) error {
+	if readiness == "ready" {
+		message := skillsReadyMessage
+		if len(outstanding) > 0 {
+			message = "Installation verified for the selected retry agents."
+		}
+		if _, err := fmt.Fprintln(writer, message); err != nil {
+			return err
+		}
+	}
+	if len(outstanding) > 0 {
+		_, err := fmt.Fprintf(writer, "Still need attention: %s. Follow their per-agent results and next steps.\n", prompt.SafeText(strings.Join(outstanding, ", ")))
+		return err
 	}
 	return nil
 }

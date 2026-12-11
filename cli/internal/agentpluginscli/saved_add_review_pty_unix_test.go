@@ -1,4 +1,4 @@
-//go:build linux
+//go:build darwin || linux
 
 package agentpluginscli
 
@@ -29,13 +29,14 @@ import (
 func TestSavedAddRichReviewPTYPublicJourney(t *testing.T) {
 	t.Setenv("TERM", "xterm-256color")
 	for _, answer := range []struct {
-		name, keys            string
-		apply, cancel, queued bool
+		name, keys                      string
+		apply, cancel, queued, explicit bool
 	}{
 		{name: "enter-default-yes", keys: "\r", apply: true},
 		{name: "right-enter-no", keys: "\x1b[C\r"},
 		{name: "escape", keys: "\x1b", cancel: true},
 		{name: "picker-queued-double-enter", queued: true},
+		{name: "explicit-target-cards-without-prompt", explicit: true, apply: true},
 	} {
 		t.Run(answer.name, func(t *testing.T) {
 			client := fixtureClient(t, domain.ClientCursor)
@@ -64,7 +65,11 @@ func TestSavedAddRichReviewPTYPublicJourney(t *testing.T) {
 			app.Terminal, app.Input, app.Output, app.ErrorOutput = true, slave, slave, slave
 			app.PromptFactory = terminalprompts.New
 			root := NewRoot(app)
-			root.SetArgs([]string{"add", "github:acme/demo@" + strings.Repeat("a", 40) + "//plugin", "--no-color"})
+			args := []string{"add", "github:acme/demo@" + strings.Repeat("a", 40) + "//plugin", "--no-color"}
+			if answer.explicit {
+				args = append(args, "--target", "cursor")
+			}
+			root.SetArgs(args)
 			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 			defer cancel()
 			done := make(chan error, 1)
@@ -102,13 +107,13 @@ func TestSavedAddRichReviewPTYPublicJourney(t *testing.T) {
 			for {
 				transcript.WriteString(readCommandProgressOutput(t, master))
 				visible := ansi.Strip(transcript.String())
-				if !answer.queued && strings.Contains(visible, "Apply this plan?") && strings.Contains(visible, "✓ Yes") && strings.Contains(visible, "No") {
+				if !answer.queued && !answer.explicit && strings.Contains(visible, "Apply this plan?") && strings.Contains(visible, "✓ Yes") && strings.Contains(visible, "No") {
 					break
 				}
 				select {
 				case err := <-done:
 					joined = true
-					if answer.queued {
+					if answer.queued || answer.explicit {
 						commandErr = err
 						break reviewLoop
 					}
@@ -120,19 +125,24 @@ func TestSavedAddRichReviewPTYPublicJourney(t *testing.T) {
 			}
 			visible := ansi.Strip(transcript.String())
 			for _, want := range []string{"Install plan", "demo 1.0.0", "Cursor", "MCP server"} {
-				if index := strings.Index(visible, want); index < 0 || index > strings.Index(visible, "Apply this plan?") {
+				if index := strings.Index(visible, want); index < 0 || (!answer.explicit && index > strings.Index(visible, "Apply this plan?")) {
 					t.Fatalf("preview %q missing before consent:\n%s", want, visible)
 				}
 			}
 			if strings.Contains(visible, "Apply these changes? [y/N]") {
 				t.Fatal("saved add used legacy raw prompt")
 			}
-			current, err := fixture.store.Load()
-			if err != nil || !reflect.DeepEqual(current, stateBefore) {
-				t.Fatalf("state changed before consent: %v", err)
+			if answer.explicit && strings.Contains(visible, "Apply this plan?") {
+				t.Fatal("explicit saved add introduced another confirmation")
 			}
-			requireSavedReviewIntentAbsent(t, manifest, lock)
-			if !answer.queued {
+			if !answer.explicit {
+				current, err := fixture.store.Load()
+				if err != nil || !reflect.DeepEqual(current, stateBefore) {
+					t.Fatalf("state changed before consent: %v", err)
+				}
+				requireSavedReviewIntentAbsent(t, manifest, lock)
+			}
+			if !answer.queued && !answer.explicit {
 				if _, err := io.WriteString(master, answer.keys); err != nil {
 					t.Fatal(err)
 				}

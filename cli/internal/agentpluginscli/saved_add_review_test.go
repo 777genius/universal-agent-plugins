@@ -87,7 +87,7 @@ func TestSavedAddReviewReusesNativeCardsBeforeDefaultYesConsent(t *testing.T) {
 }
 
 func TestSavedAddReviewKeepsExplicitAndAutomationConsent(t *testing.T) {
-	for _, mode := range []string{"target", "yes", "json", "plain", "nonterminal", "dry-run", "sync"} {
+	for _, mode := range []string{"yes", "target-yes", "json", "plain", "nonterminal", "dry-run", "sync"} {
 		t.Run(mode, func(t *testing.T) {
 			cmd, opts, _, _ := savedReviewFixture(t)
 			app := App{Terminal: true, PromptFactory: func(io.Reader, io.Writer, io.Writer, bool, bool) (prompt.Prompter, io.Writer, error) {
@@ -96,12 +96,12 @@ func TestSavedAddReviewKeepsExplicitAndAutomationConsent(t *testing.T) {
 			}}
 			yes := false
 			switch mode {
-			case "target":
-				opts.target = "codex"
-				yes = mutationConfirmed(app, opts)
 			case "yes":
 				opts.yes = true
 				yes = true
+			case "target-yes":
+				opts.target, opts.yes = "codex", true
+				yes = mutationConfirmed(app, opts)
 			case "json":
 				opts.format = "json"
 			case "plain":
@@ -117,13 +117,45 @@ func TestSavedAddReviewKeepsExplicitAndAutomationConsent(t *testing.T) {
 			if err != nil || rich {
 				t.Fatalf("mode=%s rich=%v err=%v", mode, rich, err)
 			}
-			if mode == "target" || mode == "yes" {
+			if mode == "target-yes" || mode == "yes" {
 				accepted, err := confirmDependencyApply(cmd, app, opts, yes, false)
 				if err != nil || !accepted {
 					t.Fatalf("explicit consent changed: %v %v", accepted, err)
 				}
 			}
 		})
+	}
+}
+
+func TestSavedAddExplicitTargetsGetCardsWithoutAnotherConfirmation(t *testing.T) {
+	cmd, opts, request, out := savedReviewFixture(t)
+	opts.target = "codex,opencode"
+	// Collect facts with the explicit option set, as the public command does.
+	opts.dependencyReviews = nil
+	adapter := &dependencyInstaller{cmd: cmd, opts: opts}
+	for _, action := range request.prepared {
+		adapter.recordSavedAddEnvelope(action, domain.PackageEnvelope{Manifest: domain.PluginManifest{Name: "playwright", Version: "1.2"}})
+		adapter.recordDependencyReview(action, installer.Plan{ClientID: action.ClientID, Scope: "project", TargetPath: "/exact/" + action.ClientID})
+	}
+	app := App{Terminal: true, Prompter: savedReviewPrompter{confirm: func(prompt.ConfirmationRequest) (prompt.ConfirmationResult, error) {
+		t.Fatal("explicit saved-add consent was changed")
+		return prompt.ConfirmationResult{}, nil
+	}}}
+	yes := mutationConfirmed(app, opts)
+	selected, rich, err := savedAddReviewApp(cmd, app, opts, yes)
+	if err != nil || !rich || !yes {
+		t.Fatalf("explicit review unavailable: rich=%v yes=%v err=%v", rich, yes, err)
+	}
+	if err := renderDependencyApplyReview(cmd, selected, opts, request, rich); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Install plan", "playwright 1.2", "OpenAI Codex", "OpenCode"} {
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("explicit preview missing %q:\n%s", want, out.String())
+		}
+	}
+	if accepted, err := confirmDependencyApply(cmd, selected, opts, yes, rich); err != nil || !accepted {
+		t.Fatalf("explicit consent changed: accepted=%v err=%v", accepted, err)
 	}
 }
 
