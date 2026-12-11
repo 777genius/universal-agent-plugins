@@ -3,7 +3,6 @@ package app
 import (
 	"fmt"
 	"path/filepath"
-	"sort"
 	"strings"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/skills/adapters/filesystem"
@@ -25,36 +24,25 @@ func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
 	if err != nil {
 		return RenderResult{}, err
 	}
-	docs := make(map[string]domain.SkillDocument, len(names))
-	var failures []ValidationFailure
-	for _, name := range names {
-		doc, err := s.Repo.LoadSkill(opts.Root, name)
-		if err != nil {
-			failures = append(failures, ValidationFailure{Path: filepath.Join("skills", name, "SKILL.md"), Message: err.Error()})
-			continue
-		}
-		docs[name] = doc
-		failures = append(failures, validateDoc(opts.Root, name, doc)...)
-	}
-	if len(failures) > 0 {
-		return RenderResult{}, formatValidationError("cannot generate invalid skills", failures)
+	docs, err := s.loadGenerationDocs(opts.Root, names)
+	if err != nil {
+		return RenderResult{}, err
 	}
 	var out []domain.Artifact
+	// Only observed inventory entries are stale candidates. A possible output
+	// path derived from a source skill does not establish ownership.
 	managed := make(map[string]struct{})
 	existingManaged, err := s.Repo.ListManagedArtifacts(opts.Root, selectedTargets)
 	if err != nil {
 		return RenderResult{}, err
 	}
 	for _, path := range existingManaged {
-		managed[path] = struct{}{}
+		managed[filepath.ToSlash(path)] = struct{}{}
 	}
 	for _, name := range names {
 		doc := docs[name]
 		supportedRenderers := renderersForSkill(doc.Spec, renderers)
 		if len(supportedRenderers) == 0 {
-			for path := range managedPathsForSkill(name, selectedTargets) {
-				managed[path] = struct{}{}
-			}
 			continue
 		}
 		for _, r := range supportedRenderers {
@@ -82,23 +70,26 @@ func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
 				Content: cmdBody,
 			})
 		}
-		for path := range managedPathsForSkill(name, selectedTargets) {
-			managed[path] = struct{}{}
+	}
+	return finalizeArtifacts(out, managed)
+}
+
+func (s Service) loadGenerationDocs(root string, names []string) (map[string]domain.SkillDocument, error) {
+	docs := make(map[string]domain.SkillDocument, len(names))
+	var failures []ValidationFailure
+	for _, name := range names {
+		doc, err := s.Repo.LoadSkill(root, name)
+		if err != nil {
+			failures = append(failures, ValidationFailure{Path: filepath.Join("skills", name, "SKILL.md"), Message: err.Error()})
+			continue
 		}
+		docs[name] = doc
+		failures = append(failures, validateDoc(root, name, doc)...)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].RelPath < out[j].RelPath })
-	keep := make(map[string]struct{}, len(out))
-	for _, artifact := range out {
-		keep[artifact.RelPath] = struct{}{}
+	if len(failures) > 0 {
+		return nil, formatValidationError("cannot generate invalid skills", failures)
 	}
-	var stale []string
-	for path := range managed {
-		if _, ok := keep[path]; !ok {
-			stale = append(stale, path)
-		}
-	}
-	sort.Strings(stale)
-	return RenderResult{Artifacts: out, StalePaths: stale}, nil
+	return docs, nil
 }
 
 func renderTargets(target string) ([]renderer, map[string]struct{}, error) {
@@ -130,17 +121,5 @@ func renderersForSkill(spec domain.SkillSpec, candidates []renderer) []renderer 
 			out = append(out, candidate)
 		}
 	}
-	return out
-}
-
-func managedPathsForSkill(name string, selectedTargets map[string]struct{}) map[string]struct{} {
-	out := make(map[string]struct{})
-	if _, ok := selectedTargets["claude"]; ok {
-		out[filepath.Join("generated", "skills", "claude", name, "SKILL.md")] = struct{}{}
-	}
-	if _, ok := selectedTargets["codex"]; ok {
-		out[filepath.Join("generated", "skills", "codex", name, "SKILL.md")] = struct{}{}
-	}
-	out[filepath.Join("commands", name+".md")] = struct{}{}
 	return out
 }

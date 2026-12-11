@@ -10,6 +10,9 @@ import (
 )
 
 func (Repository) LoadSkill(root, name string) (domain.SkillDocument, error) {
+	if err := domain.ValidateSkillName(name); err != nil {
+		return domain.SkillDocument{}, err
+	}
 	full := filepath.Join(root, "skills", name, "SKILL.md")
 	body, err := os.ReadFile(full)
 	if err != nil {
