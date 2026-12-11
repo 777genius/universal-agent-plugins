@@ -461,6 +461,71 @@ class InertLifecycle:
         return row
 
 
+class NativeFrameFailureDiagnosticTest(unittest.TestCase):
+    def observer(self, before, after):
+        observer = installation.PiQoderInstallationAudit.__new__(installation.PiQoderInstallationAudit)
+        observer.home, observer.native_root = Path("/private-home"), Path("/private-project/.pi")
+        observer.current = before
+        observer._image = unittest.mock.Mock(return_value=after)
+        return observer
+
+    def test_unchanged_image_has_no_failure_evidence_and_one_observation(self):
+        image = {str(Path("/private-home")): {"": {"kind": "dir", "inode": 1}}}
+        observer = self.observer(image, copy.deepcopy(image))
+        observer._require_unchanged_native_image()
+        observer._image.assert_called_once_with()
+        self.assertFalse(hasattr(observer, "read_repeat_delta"))
+
+    def test_changed_image_remains_refused_with_bounded_redacted_union(self):
+        home, native = str(Path("/private-home")), str(Path("/private-project/.pi"))
+        before = {home: {".pi/agent": {"kind": "dir", "changed_ns": 1},
+                         "removed-secret": {"kind": "file", "sha256": "old-secret"}},
+                  native: {"modified-secret": {"kind": "file", "private-field": "old-secret"}}}
+        after = copy.deepcopy(before)
+        after[home][".pi/agent"]["changed_ns"] = 2
+        del after[home]["removed-secret"]
+        after[native]["modified-secret"]["private-field"] = "new-secret"
+        for index in range(10):
+            after[native]["created-secret-" + str(index)] = {"kind": "file", "sha256": "body-secret"}
+        observer = self.observer(before, after)
+        with self.assertRaisesRegex(ValueError, "read/repeat changed the native profile's bytes or identity"):
+            observer._require_unchanged_native_image()
+        observer._image.assert_called_once_with()
+        self.assertIs(observer.current, before)
+        delta = observer.read_repeat_delta
+        self.assertEqual((delta["total"], len(delta["delta"]), delta["omitted"]), (13, 8, 5))
+        self.assertEqual(delta["delta"][0]["known_path"], "pi-agent-directory")
+        self.assertEqual(delta["delta"][0]["fields"], ["changed_ns"])
+        self.assertEqual(delta["delta"][1]["change"], "removed")
+        self.assertEqual(delta["delta"][2]["change"], "created")
+        encoded = json.dumps(delta)
+        for secret in (home, native, "removed-secret", "created-secret", "private-field", "body-secret", "old-secret", "new-secret"):
+            self.assertNotIn(secret, encoded)
+        self.assertTrue(all(re.fullmatch(r"[0-9a-f]{64}", r["path_sha256"]) for r in delta["delta"]))
+        small = installation.native_frame_delta(before, {home: before[home], native: {"modified-secret": after[native]["modified-secret"]}}, Path(home), Path(native))
+        self.assertEqual(small["delta"][0]["fields"], ["unknown_field"])
+        self.assertEqual(small["delta"][0]["change"], "modified")
+
+    def test_added_and_removed_roots_use_fixed_categories_and_relative_hashes(self):
+        before = {str(Path("/private-home")): {"removed-entry": {"kind": "file", "bytes": 3}}}
+        after = {str(Path("/private-project/.pi")): {"created-entry": {"kind": "file", "bytes": 4}}}
+        result = installation.native_frame_delta(before, after, Path("/private-home"), Path("/private-project/.pi"))
+        self.assertEqual((result["total"], result["omitted"]), (2, 0))
+        self.assertEqual([(r["root"], r["change"], r["path_sha256"]) for r in result["delta"]],
+                         [("home", "removed", digest(b"removed-entry")),
+                          ("project-native", "created", digest(b"created-entry"))])
+        self.assertEqual(result, installation.native_frame_delta(before, after, Path("/private-home"), Path("/private-project/.pi")))
+
+    def test_diagnostic_failure_does_not_replace_original_refusal(self):
+        for error in (ValueError("private-secret"), RuntimeError("private-secret")):
+            with self.subTest(error=type(error).__name__):
+                observer = self.observer({}, {"unexpected": {}})
+                with patch.object(installation, "native_frame_delta", side_effect=error):
+                    with self.assertRaisesRegex(ValueError, "read/repeat changed the native profile's bytes or identity"):
+                        observer._require_unchanged_native_image()
+                self.assertEqual(observer.read_repeat_delta, {"status": "diagnostic_unavailable"})
+
+
 @unittest.skipUnless(sys.platform == "linux" and platform.machine() == "x86_64", "Explicit Linux x86_64 installation routes")
 class PiQoderInstallationAuditTest(unittest.TestCase):
     @classmethod
@@ -483,8 +548,33 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
             finally:
                 observer.close()
 
+    def witness_clean_pi_catalog(self, fixture, observer):
+        """Exercise the independent after-add RPC seam before a repeat allowance."""
+        agent = fixture.home / ".pi/agent"
+        argv = ["/unit/pi", "--mode", "rpc", "--no-session", "--offline"]
+        env = {"PI_CODING_AGENT_DIR": str(agent), "PI_OFFLINE": "1"}
+
+        def probe(command, cwd, native_env, output, label, **kwargs):
+            original = agent.stat()
+            for _ in range(4096):
+                for name in ("auth.json.lock", "models-store.json.lock"):
+                    lock = agent / name
+                    lock.mkdir()
+                    lock.rmdir()
+                if agent.stat().st_mtime_ns != original.st_mtime_ns:
+                    break
+            else:
+                self.fail("filesystem did not expose the witness lock timestamp change")
+            return {"argv": command, "cwd": str(cwd), "error": None, "exit": 0,
+                    "stdin_written": True, "stdin_response_confirmed": True}, b"{}\n", b""
+
+        with patch.dict(observer.audit, {"AGENT_BINARIES": {"pi": "/unit/pi"}}):
+            observer.native_catalog_probe(
+                probe, argv, fixture.project, env, fixture.case, "pi-after-add",
+                memory_only=True, input_complete=lambda _: True)
+
     def exercise_main_project(self, acceptance, index=0, *, phase=None, mutate=None, row_mutation=None,
-                              metadata_mutation=None, skip_metadata=False):
+                              metadata_mutation=None, skip_metadata=False, catalog_witness=False):
         target, kind = installation.PROJECT_ACCEPTANCES[acceptance]
         with TemporaryDirectory(prefix="pi-qoder-main-cohort-unit-") as temporary:
             fixture = InertLifecycle(self.audit, self.fixtures, target, kind, index, acceptance=acceptance)
@@ -494,6 +584,8 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                     fixture.step(observer, current, mutate if current == phase else None)
                     if current == "list" and fixture.clean_pi and not skip_metadata:
                         fixture.metadata(observer, metadata_mutation)
+                        if catalog_witness:
+                            self.witness_clean_pi_catalog(fixture, observer)
                 row = fixture.row()
                 if row_mutation:
                     row_mutation(row)
@@ -1161,7 +1253,8 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                     return
             self.fail("filesystem did not expose the real transient-lock timestamp change")
         row, _ = self.exercise_main_project(
-            "pi-clean-native-skills", phase="repeat_add", mutate=transient_store_locks)
+            "pi-clean-native-skills", phase="repeat_add", mutate=transient_store_locks,
+            catalog_witness=True)
         proof = row["pi_qoder_installation_audit"]["public_repeat_catalog_frame"]
         self.assertEqual(proof["phase"], "repeat_add")
         self.assertEqual(proof["allowed_fields"], ["modified_ns", "changed_ns"])
@@ -1201,7 +1294,8 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                     lock.mkdir()
                     lock.rmdir()
             with self.subTest(fault=fault), self.assertRaises((ValueError, OSError)):
-                self.exercise_main_project("pi-clean-native-skills", phase="repeat_add", mutate=mutate)
+                self.exercise_main_project("pi-clean-native-skills", phase="repeat_add",
+                                           mutate=mutate, catalog_witness=True)
 
     def test_clean_pi_public_repeat_rejects_agent_clock_regression(self):
         with TemporaryDirectory() as temporary:
@@ -1212,6 +1306,7 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                 fixture.step(observer, "install")
                 fixture.step(observer, "list")
                 fixture.metadata(observer)
+                self.witness_clean_pi_catalog(fixture, observer)
                 observer.guard()
                 argv = fixture.argv("repeat_add")
                 outcome = fixture.outcome(fixture.document("repeat_add"))
@@ -1246,7 +1341,9 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                           mutate=lambda fixture, _outcome: touch(fixture.profile))
 
     def test_clean_pi_native_catalog_admits_only_transient_agent_lock_directory(self):
-        for fault in (None, "residue", "store-mode", "foreign", "other-directory", "wrong-phase", "failed-response"):
+        for fault in (None, "residue", "store-mode", "foreign", "other-directory", "wrong-phase", "failed-response",
+                      "repeat-residue", "repeat-store-mode", "repeat-foreign", "repeat-other-directory",
+                      "repeat-not-ready", "repeat-list"):
             with self.subTest(fault=fault), TemporaryDirectory() as temporary:
                 fixture = InertLifecycle(self.audit, self.fixtures, "pi", "skill", 0,
                                          acceptance="pi-clean-native-skills")
@@ -1258,11 +1355,19 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                     agent = fixture.home / ".pi/agent"
                     argv = ["/unit/pi", "--mode", "rpc", "--no-session", "--offline"]
                     env = {"PI_CODING_AGENT_DIR": str(agent), "PI_OFFLINE": "1"}
-                    def probe(command, cwd, native_env, output, label, **kwargs):
+                    def lock_roundtrip(*, leave=False):
+                        before = agent.stat()
                         lock = agent / "auth.json.lock"
                         lock.mkdir()
-                        if fault != "residue":
+                        if not leave:
                             lock.rmdir()
+                        # Coarse filesystem clocks must not turn the intended
+                        # timestamp-only synthetic fixture into an equal frame.
+                        after = agent.stat()
+                        if after.st_mtime_ns <= before.st_mtime_ns:
+                            os.utime(agent, ns=(after.st_atime_ns, before.st_mtime_ns + 1))
+                    def probe(command, cwd, native_env, output, label, **kwargs):
+                        lock_roundtrip(leave=fault == "residue")
                         if fault == "store-mode":
                             (agent / "auth.json").chmod(0o644)
                         elif fault == "foreign":
@@ -1280,18 +1385,55 @@ class PiQoderInstallationAuditTest(unittest.TestCase):
                                 probe, argv, fixture.project, env, fixture.case,
                                 "pi-repeat-add" if fault == "wrong-phase" else "pi-after-add",
                                 memory_only=True, input_complete=lambda _: True)
-                        if fault is None:
+                        if fault is None or fault.startswith("repeat-"):
                             run()
                             observer.guard()
                             self.assertEqual(set(observer.native_catalog_frames), {"pi-after-add"})
-                            fixture.step(observer, "repeat_add")
-                            fixture.step(observer, "repeat_list")
+                            def repeat_delta(fixture, outcome):
+                                lock_roundtrip(leave=fault == "repeat-residue")
+                                if fault == "repeat-store-mode":
+                                    (agent / "auth.json").chmod(0o644)
+                                elif fault == "repeat-foreign":
+                                    atomic(fixture.home / "foreign-untouched.txt", b"changed")
+                                elif fault == "repeat-other-directory":
+                                    extra = fixture.project / ".pi/extensions/temporary"
+                                    extra.mkdir()
+                                    extra.rmdir()
+                                elif fault == "repeat-not-ready":
+                                    document = json.loads(outcome["stdout_full"])
+                                    document["readiness"] = "needs_action"
+                                    outcome.update(fixture.outcome(document))
+                            if fault is None:
+                                fixture.step(observer, "repeat_add", repeat_delta)
+                                evidence = observer.observations[2]["repeat_catalog_directory"]
+                                self.assertNotEqual(evidence["agent_before"], evidence["agent_after"])
+                                fixture.step(observer, "repeat_list")
+                                self.assertNotIn("repeat_catalog_directory", observer.observations[3])
+                            else:
+                                if fault == "repeat-list":
+                                    fixture.step(observer, "repeat_add")
+                                with self.assertRaises(ValueError):
+                                    fixture.step(observer, "repeat_list" if fault == "repeat-list" else "repeat_add",
+                                                 repeat_delta)
                         else:
                             with self.assertRaises(ValueError):
                                 run()
                             self.assertFalse(observer.native_catalog_frames)
                 finally:
                     observer.close()
+
+    def test_clean_pi_repeat_cannot_admit_lock_roundtrip_without_independent_witness(self):
+        def delta(fixture, _outcome):
+            agent = fixture.home / ".pi/agent"
+            before = agent.stat()
+            lock = agent / "auth.json.lock"
+            lock.mkdir()
+            lock.rmdir()
+            after = agent.stat()
+            if after.st_mtime_ns <= before.st_mtime_ns:
+                os.utime(agent, ns=(after.st_atime_ns, before.st_mtime_ns + 1))
+        with self.assertRaisesRegex(ValueError, "read/repeat changed"):
+            self.exercise_main_project(installation.PI_CLEAN_ACCEPTANCE, phase="repeat_add", mutate=delta)
 
     def test_main_project_summaries_join_thirty_real_receipts_and_keep_native_verdict_separate(self):
         for acceptance, (target, kind) in installation.PROJECT_ACCEPTANCES.items():
