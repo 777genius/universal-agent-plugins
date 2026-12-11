@@ -12,23 +12,23 @@ export async function extractNodeRuntime() {
   const runtimePackage = JSON.parse(
     await fs.readFile(path.join(repoRootForNodeRuntime(), "package.json"), "utf8")
   );
+  // Infer the public entry point from the runtime package's exports.types.
+  // TypeDoc 0.28's explicit-entry glob walker uses a private minimatch API
+  // removed in v11; inference of this literal export needs no glob walk.
   await run(
-    "pnpm",
+    process.execPath,
     [
-      "exec",
-      "typedoc",
+      path.join(websiteRoot, "node_modules", "typedoc", "bin", "typedoc"),
       "--plugin",
       "typedoc-plugin-markdown",
-      "--entryPoints",
-      "../npm/plugin-kit-ai-runtime/index.d.ts",
       "--tsconfig",
-      "../npm/plugin-kit-ai-runtime/tsconfig.docs.json",
+      "tsconfig.docs.json",
       "--readme",
       "none",
       "--out",
       root
     ],
-    { cwd: websiteRoot }
+    { cwd: repoRootForNodeRuntime() }
   );
 
   const markdownFiles = await listMarkdownFiles(root);
