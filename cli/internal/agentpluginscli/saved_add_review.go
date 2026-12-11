@@ -1,6 +1,7 @@
 package agentpluginscli
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -54,6 +55,10 @@ func savedAddReviewApp(cmd *cobra.Command, app App, opts *options, yes bool) (Ap
 	}
 	selected, err := withPrompter(cmd, app, opts)
 	if err != nil {
+		if yes && errors.Is(err, prompt.ErrPromptUnavailable) {
+			// Rich review is optional once the caller has established consent.
+			return app, false, nil
+		}
 		return app, false, err
 	}
 	rich, ok := selected.Prompter.(interface{ RichReview() bool })

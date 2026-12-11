@@ -485,3 +485,36 @@ a lower compiler memory target was killed before tests. These attempts provide
 no passing Go gate and do not change the required race/platform checks. The two
 conflict-resolution compiler-version tests passed locally; supported-host CI
 must execute the complete integrated CLI and native cases on the final commit.
+
+## R9: review corrections at the final qualification boundary
+
+Three review findings on the integrated implementation require small corrections
+before merge. Keep the original scope and all existing acceptance gates.
+
+1. When saved add already has consent through explicit targets, an unavailable
+   optional rich-review factory must fall back to the ordinary plan. Suppress
+   only `ErrPromptUnavailable` with established consent; preserve mandatory
+   confirmation, native-enable consent, cancellation and all other errors.
+   Validate the public command with the real prompt factory on redirected
+   streams: accepted explicit targets persist the real disposable installation
+   and saved intent; missing consent leaves both unchanged and input unread.
+2. Join the PTY command and then drain its final output before asserting the
+   preview in queued-input and explicit-target journeys. Reuse the existing
+   capture helper. Preserve all five keyboard journeys, preview-before-consent,
+   no-write-before-consent and terminal-restoration assertions.
+3. Decode carriage returns in the Pi test fixture as Go raw-string literals do.
+   Normalize only the extracted source literal and retain the fixed hook digest.
+   Test LF, CRLF and raw carriage returns against that pin; an installed hook
+   containing CRLF must still be rejected by the unchanged byte-exact oracle.
+
+Expected change: **5 production LOC and about 170 test LOC**, with no new
+production abstraction. Complexity **2/10**, reliability **9/10**, confidence
+**9/10** pending serial race/PTTY tests, full lint and final hosted gates.
+Cross-review the corrections independently, then publish them together.
+
+The later `cdc348ac` source passed the complete unchanged lint gate, focused Go
+race/PTTY suite (42 root tests plus 113 subtests), all 169 SDK Node tests and
+native TypeScript checking. The `cacf568a` macOS Intel package-manager report
+also passed all 23 phases, with no exclusions; it explicitly does not qualify
+native agent runtime execution. These results remain predecessor evidence once
+R9 is published. The new candidate still needs its own applicable qualification.

@@ -115,6 +115,7 @@ func TestSavedAddRichReviewPTYPublicJourney(t *testing.T) {
 					joined = true
 					if answer.queued || answer.explicit {
 						commandErr = err
+						transcript.WriteString(readCommandProgressOutput(t, master))
 						break reviewLoop
 					}
 					t.Fatalf("saved add stopped before real rich consent: %v\n%s", err, transcript.String())
