@@ -251,3 +251,33 @@ its managed directory outside the project; and a failed-retry test declined the
 changed-plan review before the intended failure. No production containment or
 consent rule was relaxed to pass these tests. Final verification evidence belongs
 in the PR, tied to the actual qualified head and merge tree.
+
+## Qualification checkpoint — 2026-12-11
+
+The complete focused race selection on implementation commit
+`f609ed1536dc5a26cf153d603664348a39434904` passed: 26 top-level tests and 64
+subtests, no failures, skips or races; package execution took 27.343 seconds.
+The JSONL evidence digest is
+`9630fc0b4d0a64628027c85cf766889b995637d1c44a3553e6f379abd4268d64`.
+Commit `be6cfa934a1a8191e62c4cf2a9d7b7a5b7ad7277` subsequently clarified
+the import recovery flags and its assertion; independent final diff review
+approved that clarification. Final-head execution remains a separate gate.
+
+The broad local core attempt is not qualification. This executor lacks the
+procfs child-observation interface required by guarded Git acquisition and
+denies Unix-domain socket creation. Temporary Project profiles also inherited
+an unrelated ancestor repository when placed under the workspace; subsequent
+local runs use a task-specific directory under `/tmp`. An existing OpenCode
+wall-clock deadline check overran during observed host load 31 with only 1.5 GB
+available memory. Parallel lint was stopped, and further local gates run
+sequentially. None of these observations changes a product guard, assertion,
+timeout or supported-host acceptance criterion.
+
+Use the repository's documented `ci:github-hosted` PR route for final hosted
+qualification, as for #1194. The existing
+[package-manager E2E instructions](../testing/package-manager-e2e.md#ci-and-local-macos-execution)
+explain that label selection is captured by the triggering event and that a
+legitimate follow-up documentation/test commit applies it on synchronization.
+This checkpoint records actual evidence and limits; it does not call queued,
+skipped, canceled or unsupported-host cases a PASS. The PR retains the final
+run URLs, actual case results, merge identity and post-merge verification.
