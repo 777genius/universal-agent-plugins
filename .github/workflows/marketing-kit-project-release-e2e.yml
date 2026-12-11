@@ -290,8 +290,8 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_marketing_kit_copilot_refusal.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
           python3 -m unittest discover -s scripts -p 'test_marketing_kit_peer_initialization.py' 2>&1 | tee -a "$RUNNER_TEMP/marketing-kit-project/regressions.log"
           (
-            # Claude usage files and Codex arg0 tempdirs must be private at creation.
-            # Codex uses tempfile::Builder with default directory mode, masked by umask.
+            # Claude usage files and Codex arg0 session directories must be private.
+            # Codex's pinned tempfile builder uses 0777 masked by the child umask.
             if [[ "$TARGET" == claude || "$TARGET" == codex ]]; then umask 077; fi
             python3 scripts/marketing-kit-project-release-e2e.py             --target "$TARGET" --cli "$(command -v agentplugins)" --cli-version 0.1.116             --report "$RUNNER_TEMP/marketing-kit-project/report.json"
           )

@@ -21,6 +21,9 @@ func TestPluginActivityStopsBeforeWarningsAndPreservesTheme(t *testing.T) {
 	if !terminaltheme.For(app.errorOutput()).Enabled {
 		t.Fatal("acquisition warning writer lost its theme")
 	}
+	if terminaltheme.Unwrap(app.errorOutput()) != &output {
+		t.Fatal("acquisition warning writer lost the underlying terminal")
+	}
 	const warnings = "WARNING [revoked]: review this source\nWARNING [unreviewed]: static checks only\n"
 	for _, line := range strings.SplitAfter(warnings, "\n") {
 		if line != "" {

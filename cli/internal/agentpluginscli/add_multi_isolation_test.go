@@ -752,23 +752,28 @@ func TestMachineProblemsStayWithTheAgent(t *testing.T) {
 	}
 }
 
-// The group usecase's sentinels are used only for the group decision. Every
-// other path classifies these errors exactly as before: a generic, retryable
-// failure.
+// Managed-package and unsupported-target sentinels retain their generic,
+// retryable classification. A foreign native identity requires an ownership
+// decision before retrying and has its own explicit classification.
 func TestGroupSentinelsDoNotChangeTheSharedClassification(t *testing.T) {
 	t.Parallel()
 	verification := &ports.VerificationError{Kind: ports.VerificationDigestMismatch, Err: errors.New("artifact digest mismatch")}
 	for name, err := range map[string]error{
-		"edited copy":      &domain.TypedError{Text: "managed package was changed or is missing; refusing silent add and retaining state: artifact digest mismatch", Kind: domain.ErrManagedPackageChanged, Cause: verification},
-		"identity absent":  &domain.TypedError{Text: "managed native identity is unexpectedly absent", Kind: domain.ErrManagedPackageChanged},
-		"foreign identity": &domain.TypedError{Text: "native identity is unmanaged; remove it through its owning client or choose a distinct identity", Kind: domain.ErrForeignNativeIdentity},
-		"unsupported":      &domain.TypedError{Text: "target codex is unsupported; group preflight caused no mutation", Kind: domain.ErrTargetUnsupported},
+		"edited copy":     &domain.TypedError{Text: "managed package was changed or is missing; refusing silent add and retaining state: artifact digest mismatch", Kind: domain.ErrManagedPackageChanged, Cause: verification},
+		"identity absent": &domain.TypedError{Text: "managed native identity is unexpectedly absent", Kind: domain.ErrManagedPackageChanged},
+		"unsupported":     &domain.TypedError{Text: "target codex is unsupported; group preflight caused no mutation", Kind: domain.ErrTargetUnsupported},
 	} {
 		summary, next, retryable := applyFailureWording(failureUnknown)
 		want := installFailure{Kind: failureUnknown, Summary: summary, Next: next, Retryable: retryable, Detail: err.Error()}
 		if got := describeSyncFailure(err); *got != want || failureKindOf(err) != failureUnknown || !got.Retryable {
 			t.Errorf("%s: shared classification changed: %+v", name, *got)
 		}
+	}
+	foreign := &domain.TypedError{Text: "native identity is unmanaged; remove it through its owning client or choose a distinct identity", Kind: domain.ErrForeignNativeIdentity}
+	got := describeSyncFailure(foreign)
+	if failureKindOf(foreign) != failureForeignTarget || got.Kind != failureForeignTarget || got.Retryable ||
+		got.Detail != foreign.Error() || !strings.Contains(got.Next, "owning client or installer") {
+		t.Errorf("foreign native identity lost its ownership decision or retained a pointless retry: %+v", *got)
 	}
 }
 

@@ -3,7 +3,10 @@ package agentpluginscli
 import (
 	"context"
 	"fmt"
+	"path/filepath"
 	"slices"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
@@ -26,7 +29,10 @@ func (adapter *dependencyInstaller) ensureDependencySiblingVersions(ctx context.
 				continue
 			}
 			sibling, ok := adapter.detected[domain.ClientID(binding.ClientID)]
-			if !ok {
+			if !ok || !dependencySiblingRootsUsable(adapter.app, sibling) {
+				if adapter.retainsUndetectedInstallSibling(installationID, binding.BindingID, operation) {
+					continue
+				}
 				return fmt.Errorf("installed sibling %s is not detected", binding.ClientID)
 			}
 			if dependencyNativeConfigRoot(adapter.app, sibling) != "" {
@@ -50,11 +56,51 @@ func (adapter *dependencyInstaller) populateDependencyTargets(view installer.Ins
 				continue
 			}
 			sibling, ok := adapter.detected[domain.ClientID(binding.ClientID)]
-			if !ok {
+			if !ok || !dependencySiblingRootsUsable(adapter.app, sibling) {
+				if adapter.retainsUndetectedInstallSibling(installationID, binding.BindingID, request.Operation) {
+					continue
+				}
 				return fmt.Errorf("installed sibling %s is not detected", binding.ClientID)
 			}
 			request.KnownTargets = append(request.KnownTargets, installer.TargetFacts{ClientID: binding.ClientID, BindingID: binding.BindingID, ConfigRoot: sibling.ConfigRoot, NativeConfigRoot: dependencyNativeConfigRoot(adapter.app, sibling), Executable: backendExecutable(sibling, adapter.detected, adapter.app.scope()), Version: sibling.Version, Surfaces: slices.Clone(sibling.Surfaces), ManagedPolicy: slices.Clone(sibling.ManagedPolicy)})
 		}
 	}
 	return nil
+}
+
+// dependencySiblingRootsUsable mirrors the root admission rules used by
+// installer.TargetFacts. A failed detection row is not ambient authority; a
+// retained binding can instead be proven from its sealed recorded profile.
+func dependencySiblingRootsUsable(app App, sibling domain.DetectedClient) bool {
+	if sibling.Status != domain.DetectionDetected || sibling.DetectionError != nil {
+		return false
+	}
+	if dependencyRootUsable(sibling.ConfigRoot) {
+		return true
+	}
+	return sibling.ConfigRoot == "" && app.scope() == domain.ScopeUser &&
+		dependencyRootUsable(dependencyNativeConfigRoot(app, sibling))
+}
+
+func dependencyRootUsable(root string) bool {
+	if root == "" || !utf8.ValidString(root) || len(root) > 4096 ||
+		!filepath.IsAbs(root) || filepath.Clean(root) != root || strings.ContainsRune(root, 0) {
+		return false
+	}
+	volume := filepath.VolumeName(root)
+	return !strings.HasPrefix(volume, "\\\\") && !strings.HasPrefix(volume, "//")
+}
+
+// Adding a target at the exact continuation pin does not update an existing
+// sibling. Only the sealed continuation proof can authorize omitting missing
+// ambient User facts; update, repair and ordinary install keep their fences.
+func (adapter *dependencyInstaller) retainsUndetectedInstallSibling(installationID, bindingID string, operation installer.Operation) bool {
+	if operation != installer.OpInstall || adapter.app.scope() != domain.ScopeUser {
+		return false
+	}
+	continuation := adapter.continuation
+	if continuation == nil {
+		continuation = adapter.app.continuationPreview
+	}
+	return continuation != nil && continuation.RetainsBinding(installationID, bindingID)
 }

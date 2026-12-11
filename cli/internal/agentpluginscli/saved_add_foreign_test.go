@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -225,7 +226,7 @@ func TestSavedAddInputErrorsPrecedeOwnershipInspection(t *testing.T) {
 	}
 }
 
-// An unmanaged installation must remain unchanged after a saved-add refusal.
+// An unmanaged installation with unproved bytes must remain unchanged after a saved-add refusal.
 // Ownership advice names the client and inspection command without promising
 // automatic ownership transfer.
 func TestSavedAddNamesTheClientAndInspectionForAnUnmanagedInstallation(t *testing.T) {
@@ -244,6 +245,7 @@ func TestSavedAddNamesTheClientAndInspectionForAnUnmanagedInstallation(t *testin
 		t.Fatalf("fixture must hold exactly one unmanaged installation: %+v %v", state, err)
 	}
 	id := state.Installations[0].InstallationID
+	driftUnmanagedContinuation(t, state)
 
 	_, _, err = f.execute(false, "add", source, "--target", "codex", "--yes")
 	if err == nil {
@@ -279,4 +281,20 @@ func TestEarlyForeignBindingLeavesOtherErrorsAlone(t *testing.T) {
 	if earlyForeignBinding(App{}, nil) != nil {
 		t.Fatal("nil error invented")
 	}
+}
+
+// Keep the recorded installation and its ownership facts intact, but make the
+// actual managed projection differ. This must never be adopted automatically.
+func driftUnmanagedContinuation(t *testing.T, state domain.StateFileV2) {
+	t.Helper()
+	for _, installation := range state.Installations {
+		if installation.DeclaredName != "demo" {
+			continue
+		}
+		for _, binding := range installation.Clients {
+			dependencyWrite(t, filepath.Join(binding.TargetLocator, "continuation-drift"), "unreviewed local change")
+			return
+		}
+	}
+	t.Fatal("missing unmanaged test installation")
 }

@@ -116,9 +116,18 @@ func TestAgentpluginsCodexClaudeNativeDirectoryPluginLifecycle(t *testing.T) {
 	var result map[string]any
 	var err error
 	var terminalInstallationID string
+	var seed domain.Installation
+	var seedBinding domain.ClientBinding
+	var seedTree string
 	if terminalInstall {
 		terminalInstallationID = nativeTerminalDirectoryPluginInstall(t, f, env, installer)
 	} else {
+		// Exercise the reported transition with the real signed Directory,
+		// Codex CLI, and Claude CLI in the existing disposable native lane.
+		// The terminal lane above still tests fresh installation unchanged.
+		seed, seedBinding = directorySiteSeedContinuation(t, f, env, installer, statePath)
+		directorySiteCodexInventory(t, f, codexBin, seedBinding, true, "site-imperative-seed")
+		seedTree = nativeTreeDigest(t, seedBinding.TargetLocator)
 		result, err = commandsRunInstaller(t, f.Root, f.Project, env, installer, "site-add", args...)
 		if err != nil || result["result"] != "success" {
 			t.Fatalf("site Directory command failed: %v %+v", err, result)
@@ -136,6 +145,9 @@ func TestAgentpluginsCodexClaudeNativeDirectoryPluginLifecycle(t *testing.T) {
 	}
 	codexBinding := bindings["codex"]
 	claudeBinding := bindings["claude"]
+	if !terminalInstall {
+		directorySiteAssertContinuation(t, statePath, seed, seedBinding, codexBinding, seedTree)
+	}
 	codexCheck := func(label string, present bool) {
 		directorySiteCodexInventory(t, f, codexBin, codexBinding, present, label)
 	}
@@ -279,4 +291,63 @@ func TestAgentpluginsCodexClaudeNativeDirectoryPluginLifecycle(t *testing.T) {
 			"mcp_readiness_verified":    false,
 		})
 	}
+}
+
+// Seed through the public imperative command, not by editing state or
+// manufacturing ownership evidence. This native lane does not require a
+// Cursor executable; the three-target union has separate CLI fixture coverage.
+func directorySiteSeedContinuation(t *testing.T, f *nativeFixture, env []string, installer, statePath string) (domain.Installation, domain.ClientBinding) {
+	t.Helper()
+	result, err := commandsRunInstaller(t, f.Root, f.Project, env, installer, "site-seed", "add", directorySitePlugin, "--no-save", "--target", "codex")
+	if err != nil || result["result"] != "success" {
+		t.Fatalf("imperative Directory seed failed: %v %+v", err, result)
+	}
+	state := directorySiteReadContinuationState(t, statePath)
+	if len(state.Installations) != 1 || len(state.EnvironmentReceipts) != 0 {
+		t.Fatalf("expected one imperative installation without environment receipts: %+v", state)
+	}
+	seed := state.Installations[0]
+	if seed.OriginMode != domain.OriginModeDirectory || seed.Directory == nil ||
+		seed.Directory.ProductID != directorySitePlugin || seed.Directory.DistributionID != directorySiteDistribution ||
+		seed.Source.ResolvedRevision != directorySiteRevision || len(seed.Clients) != 1 {
+		t.Fatalf("incorrect signed Directory seed: %+v", seed)
+	}
+	for _, binding := range seed.Clients {
+		if binding.ClientID != "codex" || binding.NativeProfileRoot != f.CodexHome || binding.Verification != domain.VerificationInstalled {
+			t.Fatalf("incorrect real Codex seed: %+v", binding)
+		}
+		nativeRequireContained(t, f.Root, binding.TargetLocator)
+		return seed, binding
+	}
+	t.Fatal("missing Codex seed binding")
+	return domain.Installation{}, domain.ClientBinding{}
+}
+
+func directorySiteAssertContinuation(t *testing.T, statePath string, seed domain.Installation, old, current domain.ClientBinding, oldTree string) {
+	t.Helper()
+	state := directorySiteReadContinuationState(t, statePath)
+	if len(state.Installations) != 1 || len(state.EnvironmentReceipts) != 2 {
+		t.Fatal("continuation did not publish both native ownership receipts")
+	}
+	install := state.Installations[0]
+	if install.InstallationID != seed.InstallationID || install.Source.SourceBindingID != seed.Source.SourceBindingID ||
+		install.Source.ResolvedRevision != seed.Source.ResolvedRevision || install.Source.TreeDigest != seed.Source.TreeDigest ||
+		install.Directory == nil || install.Directory.DesiredReleaseSequence != seed.Directory.DesiredReleaseSequence ||
+		old.ClientBindingID != current.ClientBindingID || old.TargetLocator != current.TargetLocator ||
+		old.PhysicalArtifact != current.PhysicalArtifact || nativeTreeDigest(t, current.TargetLocator) != oldTree {
+		t.Fatal("saved add replaced the imperative installation, native binding or exact Directory pin")
+	}
+}
+
+func directorySiteReadContinuationState(t *testing.T, path string) domain.StateFileV2 {
+	t.Helper()
+	body, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var state domain.StateFileV2
+	if err := json.Unmarshal(body, &state); err != nil {
+		t.Fatal(err)
+	}
+	return state
 }

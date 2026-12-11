@@ -31,6 +31,7 @@ type dependencySyncRequest struct {
 	repairOnly        bool
 	removalOnly       bool
 	policyFingerprint string
+	continuation      *installer.PreparedContinuation
 }
 
 func dependencyActions(view installer.Inspection, requirements environment.Requirements, lock environment.Lock, environmentIDs ...string) ([]dependencyAction, error) {
@@ -160,18 +161,8 @@ func renderDependencySync(cmd *cobra.Command, opts *options, actions []dependenc
 	if err := renderDependencyTransitions(cmd, actions); err != nil {
 		return err
 	}
-	if selected := opts.installSelection; selected != nil {
-		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Scope: %s\n", selected.Scope); err != nil {
-			return err
-		}
-		if selected.ProjectRoot != "" {
-			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Project: %s\n", selected.ProjectRoot); err != nil {
-				return err
-			}
-		}
-		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Manifest: %s\nLock: %s\n", selected.ManifestPath, selected.LockPath); err != nil {
-			return err
-		}
+	if err := renderDependencySelection(cmd, opts); err != nil {
+		return err
 	}
 	for _, action := range actions {
 		if _, err := fmt.Fprintln(cmd.OutOrStdout(), humanDependencyPlanLine(action)); err != nil {
@@ -184,13 +175,17 @@ func renderDependencySync(cmd *cobra.Command, opts *options, actions []dependenc
 func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dependencySyncRequest, yes bool) error {
 	prepared, detected := request.prepared, request.detected
 	var actions []dependencyAction
-	if err := renderDependencyConfirmation(cmd, opts, prepared); err != nil {
+	app, richReview, err := savedAddReviewApp(cmd, app, opts, yes)
+	if err != nil {
+		return err
+	}
+	if err := renderDependencyApplyReview(cmd, app, opts, request, richReview); err != nil {
 		return err
 	}
 	if dependencySyncUnchanged(cmd.Context(), app, request) {
 		return renderDependencyResults(cmd, opts, prepared, nil, nil)
 	}
-	confirmed, err := confirmDependencySync(cmd, app, opts, yes)
+	confirmed, err := confirmDependencyApply(cmd, app, opts, yes, richReview)
 	if err != nil || !confirmed {
 		return err
 	}
@@ -199,10 +194,10 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 			return err
 		}
 	}
-	stop := startCommandActivity(cmd, app, opts, "Applying changes")
+	app, progress, stop := beginDependencyApplyProgress(cmd, app, opts, prepared)
 	defer stop()
-	app = stopPluginActivityOnWrite(app, stop)
-	adapter := &dependencyInstaller{app: app, opts: opts, detected: detected, cmd: cmd, consent: request.consent, trustAliases: explicitAddAliases(cmd, request.aliases)}
+	adapter := &dependencyInstaller{app: app, opts: opts, detected: detected, cmd: cmd, consent: request.consent, trustAliases: explicitAddAliases(cmd, request.aliases), continuation: request.continuation}
+	attachDependencyProgress(adapter, progress)
 	checked := func(ctx context.Context) error {
 		if err := request.checkInputs(); err != nil {
 			return err
@@ -217,6 +212,7 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 		return err
 	}
 	applied, applyErr := applyPreparedDependencies(cmd.Context(), app, &request, adapter, checked)
+	finishDependencyProgress(progress, prepared, applied.Outcomes, applyErr)
 	stop()
 	app.finishInstall(opts, cmd.CommandPath(), appliedAgentItems(prepared, applied.Outcomes, applyErr))
 	renderErr := renderDependencyAppliedResults(cmd, app, opts, request, applied, applyErr)
@@ -267,6 +263,9 @@ func requireDependencyMutationReady(app App) error {
 }
 
 func dependencySyncUnchanged(ctx context.Context, app App, request dependencySyncRequest) bool {
+	if request.continuation != nil {
+		return false
+	}
 	for _, action := range request.prepared {
 		if action.Action != environment.ActionUnchanged {
 			return false
@@ -373,7 +372,13 @@ func prepareDependencySyncCandidateContext(ctx context.Context, app App, opts *o
 func (request dependencySyncRequest) recheck(cmd *cobra.Command, app App, opts *options) ([]dependencyAction, error) {
 	var actions []dependencyAction
 	requirements, lock, detected := request.requirements, request.lock, request.detected
-	state, err := app.Installer.Inspect(cmd.Context())
+	if request.continuation != nil {
+		if err := request.continuation.Recheck(cmd.Context()); err != nil {
+			return nil, err
+		}
+		app.continuationPreview = request.continuation
+	}
+	state, err := app.inspectDependencyInstaller(cmd.Context())
 	if err != nil {
 		return nil, err
 	}

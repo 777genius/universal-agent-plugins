@@ -74,10 +74,16 @@ type writer struct {
 
 func Wrap(w io.Writer, p *Policy, format *string) io.Writer { return &writer{w, p, format} }
 func Unwrap(w io.Writer) io.Writer {
-	if v, ok := w.(*writer); ok {
-		return v.Writer
+	for {
+		switch v := w.(type) {
+		case *writer:
+			w = v.Writer
+		case interface{ UnwrapWriter() io.Writer }:
+			w = v.UnwrapWriter()
+		default:
+			return w
+		}
 	}
-	return w
 }
 func For(w io.Writer) Theme {
 	if v, ok := w.(interface{ SemanticTheme() Theme }); ok {
