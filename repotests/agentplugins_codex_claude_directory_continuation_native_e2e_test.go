@@ -13,10 +13,12 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 )
 
-// This is the complete A01 transition on the real signed Context7 release.
+// This is the A01 transition on the real signed Context7 release.
 // Codex and Claude use the actual pinned binaries and scanner. Cursor's User
 // lane prepares files only: a disposable editor-presence fixture admits the
 // old install, then disappears. No Cursor executable or runtime is supplied.
+// This HTTP-only release has no owned plugin data; the package-manager
+// existing-source-continuation journey proves actual stdio data preservation.
 func TestAgentpluginsCodexClaudeNativeDirectoryContinuationWithRetainedCursor(t *testing.T) {
 	if os.Getenv("AGENTPLUGINS_DUAL_CODEX_CLAUDE_NATIVE_E2E") != "1" {
 		t.Skip("opt-in real pinned Codex and Claude Directory continuation E2E")
@@ -59,6 +61,9 @@ func TestAgentpluginsCodexClaudeNativeDirectoryContinuationWithRetainedCursor(t 
 	}
 	seedState := directorySiteReadContinuationState(t, statePath)
 	seed := directoryContinuationInstallation(t, seedState, 2, 0)
+	if len(seed.DataReceipts) != 0 {
+		t.Fatal("the pinned HTTP-only Context7 fixture unexpectedly owns plugin data")
+	}
 	codex := directoryContinuationBinding(t, seed, "codex")
 	cursor := directoryContinuationBinding(t, seed, "cursor")
 	if codex.Verification != domain.VerificationInstalled || codex.NativeProfileRoot != f.CodexHome {
@@ -76,12 +81,6 @@ func TestAgentpluginsCodexClaudeNativeDirectoryContinuationWithRetainedCursor(t 
 	directorySiteCodexInventory(t, f, codexBin, codex, true, "three-target-seed")
 	codexTree := nativeTreeDigest(t, codex.TargetLocator)
 	cursorTree := nativeTreeDigest(t, cursorRoot)
-	dataTrees := map[string]string{}
-	for id, receipt := range seed.DataReceipts {
-		nativeRequireContained(t, f.Root, receipt.Locator)
-		nativeWrite(t, filepath.Join(receipt.Locator, "continuation-data-sentinel.txt"), []byte("retained Context7 data\n"), 0600)
-		dataTrees[id] = nativeTreeDigest(t, receipt.Locator)
-	}
 	nativeRequireContained(t, f.Root, marker)
 	if err := os.RemoveAll(marker); err != nil {
 		t.Fatal(err)
@@ -92,7 +91,7 @@ func TestAgentpluginsCodexClaudeNativeDirectoryContinuationWithRetainedCursor(t 
 	if err != nil || result["result"] != "success" {
 		t.Fatalf("ordinary Context7 continuation failed: %v %+v", err, result)
 	}
-	assertDirectoryContinuationUnion(t, statePath, lockPath, seed, codex, cursor, codexTree, cursorRoot, cursorTree, dataTrees)
+	assertDirectoryContinuationUnion(t, statePath, lockPath, seed, codex, cursor, codexTree, cursorRoot, cursorTree)
 	current := directoryContinuationInstallation(t, directorySiteReadContinuationState(t, statePath), 3, 3)
 	claudeBinding := directoryContinuationBinding(t, current, "claude")
 	if claudeBinding.Verification != domain.VerificationInstalled || filepath.Dir(claudeBinding.TargetLocator) != filepath.Join(claudeHome, "skills") {
@@ -111,7 +110,7 @@ func TestAgentpluginsCodexClaudeNativeDirectoryContinuationWithRetainedCursor(t 
 	if err != nil {
 		t.Fatalf("locked sync lost the retained Cursor target: %v %+v", err, result)
 	}
-	assertDirectoryContinuationUnion(t, statePath, lockPath, seed, codex, cursor, codexTree, cursorRoot, cursorTree, dataTrees)
+	assertDirectoryContinuationUnion(t, statePath, lockPath, seed, codex, cursor, codexTree, cursorRoot, cursorTree)
 	if nativeSHA(t, manifestPath) != manifestSHA || nativeSHA(t, lockPath) != lockSHA {
 		t.Fatal("repeat/sync changed accepted portable intent")
 	}
@@ -121,6 +120,7 @@ func TestAgentpluginsCodexClaudeNativeDirectoryContinuationWithRetainedCursor(t 
 		"targets": []string{"claude", "codex", "cursor"}, "tree_digest": seed.Source.TreeDigest,
 		"genuine_codex_claude_discovery": true, "cursor_prepared_files_preserved": true,
 		"cursor_runtime_provisioned": false, "cursor_runtime_qualified": false,
+		"owned_data_receipts": len(seed.DataReceipts), "owned_data_preservation_qualified": false,
 	})
 }
 
@@ -180,7 +180,7 @@ func directoryContinuationBinding(t *testing.T, installation domain.Installation
 	return out
 }
 
-func assertDirectoryContinuationUnion(t *testing.T, statePath, lockPath string, seed domain.Installation, codex, cursor domain.ClientBinding, codexTree, cursorRoot, cursorTree string, dataTrees map[string]string) {
+func assertDirectoryContinuationUnion(t *testing.T, statePath, lockPath string, seed domain.Installation, codex, cursor domain.ClientBinding, codexTree, cursorRoot, cursorTree string) {
 	t.Helper()
 	state := directorySiteReadContinuationState(t, statePath)
 	current := directoryContinuationInstallation(t, state, 3, 3)
@@ -195,13 +195,8 @@ func assertDirectoryContinuationUnion(t *testing.T, statePath, lockPath string, 
 		nativeTreeDigest(t, codex.TargetLocator) != codexTree || nativeTreeDigest(t, cursorRoot) != cursorTree {
 		t.Fatal("continuation changed old bindings, lifecycle facts or prepared bytes")
 	}
-	for id, digest := range dataTrees {
-		previous := seed.DataReceipts[id]
-		retained, ok := current.DataReceipts[id]
-		if !ok || retained.DataReceiptID != previous.DataReceiptID || retained.Locator != previous.Locator ||
-			retained.OwnershipDigest != previous.OwnershipDigest || nativeTreeDigest(t, retained.Locator) != digest {
-			t.Fatalf("old owned plugin data changed: %s", id)
-		}
+	if len(current.DataReceipts) != 0 {
+		t.Fatal("continuation created unexpected owned data for HTTP-only Context7")
 	}
 	body, err := os.ReadFile(lockPath)
 	if err != nil {
