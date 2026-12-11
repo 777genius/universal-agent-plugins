@@ -13,3 +13,19 @@ SHA-256: `1d175905b7ede8f78b0ee3448924ab2265684f289ab2698bce6f0d816583ea62`.
 The Antigravity mark in `antigravity.svg` is the unmodified [official full-color SVG](https://antigravity.google/assets/image/brand/antigravity-icon__full-color.svg) published in the [Google Antigravity press assets](https://antigravity.google/press), retrieved on 2026-11-10. SHA-256: `d775965ea1f8060538c15f758a3e22487317211fcb6051333b5e023f35aa726f`.
 
 Hermes and Antigravity names and marks remain the property of their owners. These marks identify supported clients and do not imply endorsement.
+
+## Released 0.1.119 client artwork
+
+The `qwen.svg` mark comes from the [official qwen source](https://github.com/QwenLM/qwen-code/blob/df5fbc2cd0a08dbf7051427933b723446d930550/packages/desktop/bootstrap/qwen-code-logo.svg). The SVG is unmodified.
+SHA-256: `24156c849c9124505e13b38c6583a9d5d85a1f57d996c324d967f480a4d88696`.
+
+The `goose.svg` mark comes from the [official goose source](https://github.com/aaif-goose/goose/blob/fa09753f35bfbfc42686c79b2f7e59268ceb9e56/ui/desktop/src/components/icons/Goose.tsx). Extracted only the first official Goose SVG, removed its React className binding, and converted clipPath to SVG clip-path. Geometry and currentColor are unchanged. The dark README variant changes currentColor to white; Rain is not part of the mark.
+SHA-256: `58f752f29f0675ef37d9c1e89478ec7bd198894a1e25eca78d5be54043a9b6d5`.
+
+The `continue.svg` mark comes from the [official continue source](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/docs/logo/light.svg). The SVG is unmodified. The README dark variant is the matching official docs/logo/dark.svg.
+SHA-256: `1bc34eaf4ebc596014c69f43ad40b2514cce84afa09dfadeae7d692702c34f83`.
+
+The `amp.svg` mark comes from the [official amp source](https://ampcode.com/app-icon.svg). The SVG is unmodified. Published by the official https://ampcode.com/press-kit.
+SHA-256: `40c79d8c7baa04c2fee214cc1c66a9797eb6aa96bec6c5b20c7d12cd66490696`.
+
+Qwen Code and Goose source repositories publish Apache-2.0 licenses. Brand names and marks remain the property of their owners; use identifies supported clients and does not imply endorsement. Amp distributes its app icon in its [official press kit](https://ampcode.com/press-kit). Continue publishes paired logo files in its official documentation repository. Retrieved 2026-12-05.

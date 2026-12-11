@@ -52,8 +52,8 @@ project scope when the exact current folder contains a regular `uap.toml`.
 Explicit scope wins; parent folders are not searched. Existing locks
 are checked strictly even without `--locked`. Explicit project delivery was
 introduced in 0.1.93. This installer release evidence does not qualify every native agent
-runtime or the standard authoring executable. The current npm/native installer
-excludes `agentplugins author`; see the [Build guide](../build/) for source tools.
+runtime. `agentplugins author` is included in the stable CLI since 0.1.114; see the
+[Build guide](../build/) for its availability and limits.
 
 Read compatibility as several separate questions:
 
@@ -79,9 +79,9 @@ certification or a claim of universal production readiness.
 
 ## Hermes and Antigravity: released installer support {#hermes-antigravity-source}
 
-Native CLI **0.1.110** includes Hermes and Antigravity. UAP configures supported components automatically; follow the remaining actions printed for your client. Signed Directory package eligibility remains separate. Installation does not establish vendor authentication or runtime activation.
+Native CLI **0.1.110 and later** (current stable: [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) include Hermes and Antigravity. UAP configures supported components automatically; follow the remaining actions printed for your client. Signed Directory package eligibility remains separate. Installation does not establish vendor authentication or runtime activation.
 
-[0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
+First released in [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
 Hermes Project MCP is **Prepared** only with a standalone Hermes host distribution whose bundle manifest UAP verifies, followed by an explicitly confirmed UAP project session. Ordinary Hermes startup does not select this MCP configuration. A Hermes host installed from source cannot use Project MCP; use User MCP or Project Skills only. This host requirement does not restrict installing plugins from Git. Project Skills still require trust and a new session. The dated observations below retain their historical scope.
 
@@ -406,3 +406,7 @@ This is metadata evidence; the adapter reports Prepared and installed-file
 verification, without claiming MCP startup, tool calls or model execution.
 
 [Project installation guide](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) · [Current project support and limitations](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## Qwen Code, Goose, Continue and Amp in CLI 0.1.119 {#clients-0119}
+
+CLI 0.1.119 adds these four clients. All support User Skills and MCP. Qwen also installs Project Skills and prepares Project MCP pending approval; Amp prepares Project MCP pending approval and does not install Project Skills. Goose and Continue support User scope only. Native observations cover macOS arm64 only; Linux and Windows native runtime are not qualified by those observations. Continue evidence covers the cn CLI, not its editor extensions. Installation does not prove authentication, a model session or live tools/call. Amp default-form environment references are withheld. Signed Directory eligibility remains package- and scope-specific.

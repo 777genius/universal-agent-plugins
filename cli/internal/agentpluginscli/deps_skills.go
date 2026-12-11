@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"path"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli/prompt"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/packagedigest"
@@ -45,9 +44,6 @@ func (resolver dependencyResolver) resolveSkill(ctx context.Context, requirement
 	if err != nil {
 		return environment.LockedPackage{}, err
 	}
-	if skillDirectoryMismatch(source.Skill, resolved) {
-		return environment.LockedPackage{}, errors.New("skill name differs from source directory")
-	}
 	var raw domain.PackageSnapshot
 	var ok bool
 	if prefetched != nil && resolved == source.Path {
@@ -82,8 +78,6 @@ func (resolver dependencyResolver) resolveSkill(ctx context.Context, requirement
 	return pin, resolver.finishLoaded(ctx, loaded, pin)
 }
 
-// skillDirectoryMismatch reports a selected Skill folder whose name differs from
-// the Skill. An empty folder is the repository root and is never rejected here.
 func (resolver dependencyResolver) resolveSkillPath(ctx context.Context, source environment.GitSource, commit string, previous *environment.LockedPackage) (string, error) {
 	if previous == nil {
 		return source.Path, nil
@@ -93,10 +87,6 @@ func (resolver dependencyResolver) resolveSkillPath(ctx context.Context, source 
 		last = previous.Source.Git.ResolvedSkillPath
 	}
 	return resolver.app.resolveRawSkillPath(ctx, source, commit, last)
-}
-
-func skillDirectoryMismatch(skill, directory string) bool {
-	return directory != "" && path.Base(directory) != skill
 }
 
 func skillSnapshotSource(pin environment.LockedPackage) domain.SourceIdentity {
@@ -114,9 +104,6 @@ func (app App) acquireLockedSkill(ctx context.Context, pin environment.LockedPac
 	source := pin.Source.Git
 	if source.Normalizer != environment.SkillNormalizerV1 {
 		return domain.PackageSnapshot{}, errors.New("unsupported locked Skill normalizer")
-	}
-	if skillDirectoryMismatch(source.Skill, source.ResolvedSkillPath) {
-		return domain.PackageSnapshot{}, errors.New("locked Skill name differs from source directory")
 	}
 	raw, err := app.acquireRawGitSkill(ctx, environment.GitSource{Repository: source.Repository, URL: source.URL, Path: source.ResolvedSkillPath}, source.Commit, source.RawTreeDigest)
 	if err != nil {

@@ -73,13 +73,13 @@ behind versioned native observations.
 
 Start with [Build plugins](../build/). The shared handoff is a directory with
 root `plugin.json` and its components. It does not require the installer user to
-run source-build authoring tools.
+run `agentplugins author`.
 
 | Command | Purpose |
 | --- | --- |
 | `agentplugins validate ./my-plugin` | Read and validate a local package for installation. |
 | `agentplugins doctor` | Diagnose installer-managed state. |
-| `agentplugins author validate ./my-plugin` | Check authoring conformance and readiness in an authoring-enabled source build. |
-| `agentplugins author doctor ./my-plugin` | Inspect project and toolchain evidence in that source build. |
+| `agentplugins author validate ./my-plugin` | Check authoring conformance and readiness (CLI 0.1.114+). |
+| `agentplugins author doctor ./my-plugin` | Inspect project and toolchain evidence (CLI 0.1.114+). |
 
-The current npm and native installer release does not include `agentplugins author`.
+`agentplugins author` is included in the stable native CLI since 0.1.114 and in the npm package; package-manager channels can lag, so check `agentplugins version`.

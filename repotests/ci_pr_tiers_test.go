@@ -38,6 +38,8 @@ var heavyPRLaneConditions = []string{
 	// Native audits retain classifier-failure fallback while still refusing
 	// cancellation and carrying the complete tier gate themselves.
 	heavyPRNativePilot,
+	heavyPRAuditDefaultChanges,
+	heavyPRAuditDefaultPilot,
 	heavyPRRemainingSelection,
 	// Published audits also wait for a successful npm publish run.
 	"${{ (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (" + heavyPRLaneGate + ") }}",
@@ -49,6 +51,12 @@ const tierCanceledContext = "status.cancelled"
 
 var tierCanceledName = strings.TrimPrefix(tierCanceledContext, "status.")
 var tierNotCanceled = "!" + tierCanceledName + "()"
+
+// The only selector exception suppresses unrelated jobs on an explicit manual run.
+const auditDefaultLane = "(github.event_name != 'workflow_dispatch' || inputs.current_source_lane != 'cline-windows')"
+
+var heavyPRAuditDefaultChanges = "${{ " + auditDefaultLane + " && (" + heavyPRLaneGate + ") }}"
+var heavyPRAuditDefaultPilot = "${{ " + tierNotCanceled + " && " + auditDefaultLane + " && (" + heavyPRLaneGate + ") }}"
 
 var heavyPRNativePilot = "${{ " + tierNotCanceled + " && (" + heavyPRLaneGate + ") }}"
 var heavyPRRemainingSelection = "${{ " + tierNotCanceled + " && " +
@@ -455,7 +463,7 @@ func exactTierConditions(w tierWorkflow, expected map[string]string) bool {
 }
 
 var nativeAuditConditions = map[string]string{
-	"native-pilot": heavyPRNativePilot, "real-native-cli-matrix": heavyPRNativeMatrix,
+	"native-pilot": heavyPRAuditDefaultPilot, "real-native-cli-matrix": heavyPRNativeMatrix,
 	"cross-platform-native": heavyPRNativePilot,
 }
 
@@ -494,7 +502,7 @@ func TestCITiers_NativeClassifierAndCancellationConditions(t *testing.T) {
 				// A job's own future result cannot alter its admission.
 				"changes":                !tc.canceled,
 				"native-pilot":           !tc.canceled,
-				"cross-platform-native": !tc.canceled,
+				"cross-platform-native":  !tc.canceled,
 				"published-cli-smoke":    tc.smoke,
 				"real-native-cli-matrix": tc.selection && tc.pilot == "success",
 			}
@@ -748,6 +756,8 @@ func evalExpression(t *testing.T, source string, ctx map[string]any) any {
 			needle := or()
 			expect(")")
 			return expressionContains(haystack, needle)
+		case token == "inputs.current_source_lane":
+			return ctx[token] // GitHub exposes absent event inputs as an empty value.
 		case strings.HasPrefix(token, "'"):
 			return strings.Trim(token, "'")
 		case token == "true" || token == "false":
@@ -803,4 +813,23 @@ func evalExpression(t *testing.T, source string, ctx map[string]any) any {
 		t.Fatalf("trailing tokens in %q", source)
 	}
 	return value
+}
+
+func TestCITiers_ClineWindowsDispatchRunsOnlyExistingSourceLane(t *testing.T) {
+	w := readTierWorkflow(t, "live-install-audit.yml")
+	for _, canceled := range []bool{false, true} {
+		ctx := map[string]any{
+			tierCanceledContext: canceled, "github.event_name": "workflow_dispatch",
+			"inputs.current_source_lane": "cline-windows", "github.event.action": nil,
+			"github.event.label.name": nil, "github.event.pull_request.draft": nil,
+			"github.event.pull_request.labels.*.name": nil,
+			"needs.changes.result":                    "skipped", "needs.native-pilot.result": "skipped",
+			"needs.changes.outputs.live_clients": nil,
+		}
+		for job := range w.Jobs {
+			if got := evalTierJob(t, w, job, ctx); got != (job == "cross-platform-native" && !canceled) {
+				t.Errorf("selected dispatch job %s admitted=%v, canceled=%v", job, got, canceled)
+			}
+		}
+	}
 }

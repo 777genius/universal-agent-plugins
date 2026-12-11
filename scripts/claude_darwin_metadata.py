@@ -1,5 +1,7 @@
 """Darwin held-FD metadata refusal; no writer-closure or ACL repair claim."""
 import ctypes
+import hashlib
+import json
 import os
 import platform
 import sys
@@ -10,6 +12,9 @@ FILESEC_UUID, FILESEC_ACL, FILESEC_GRPUUID = 3, 5, 6
 # Reserve opaque aligned storage; no returned stat bytes are interpreted.
 STAT_WORDS, STAT_BYTES = 128, 1024
 ENOATTR = 93
+PROVENANCE_NAME = b'com.apple.provenance'
+MAX_PROVENANCE_BYTES = 64
+MAX_RETIREMENT_OBJECTS = 20032  # Two bounded 10000-entry trees plus held parents.
 
 
 def require(value):
@@ -36,7 +41,7 @@ def presence_diagnostic(error):
         current = current.tb_next
     else:
         return None
-    if terminal is not Metadata.check.__code__:
+    if terminal is not Metadata._check.__code__:
         return None
     presence = error.presence
     if (type(presence) is not tuple or len(presence) != 3
@@ -75,7 +80,32 @@ class Metadata:
                              ctypes.c_size_t, ctypes.c_uint32, ctypes.c_int]
         self.get.restype = ctypes.c_ssize_t
 
+    def provenance(self, fd):
+        """Read one finite opaque attribute twice; never interpret it as authority."""
+        names = PROVENANCE_NAME + b'\0'
+        size = self.list(fd, None, 0, 0)
+        require(size in (0, len(names)))
+        if size == 0:
+            require(self.list(fd, None, 0, 0) == 0)
+            return None
+        storage = ctypes.create_string_buffer(size)
+        require(self.list(fd, storage, size, 0) == size and storage.raw == names)
+        count = self.get(fd, PROVENANCE_NAME, None, 0, 0, 0)
+        require(0 < count <= MAX_PROVENANCE_BYTES)
+        first, second = ctypes.create_string_buffer(count), ctypes.create_string_buffer(count)
+        require(self.get(fd, PROVENANCE_NAME, first, count, 0, 0) == count
+                and self.get(fd, PROVENANCE_NAME, second, count, 0, 0) == count
+                and first.raw == second.raw)
+        require(self.list(fd, storage, size, 0) == size and storage.raw == names)
+        return first.raw
+
     def check(self, fd):
+        self._check(fd, False)
+
+    def retirement_fingerprint(self, fd):
+        return self._check(fd, True)
+
+    def _check(self, fd, retirement):
         # os.fstat supplies identity independently of the opaque public-stat ABI.
         before = os.fstat(fd)
         storage = (ctypes.c_uint64 * STAT_WORDS)()
@@ -111,7 +141,9 @@ class Metadata:
                 except Exception:
                     pass
                 raise PresenceRefusal(presence)
-            require(self.list(fd, None, 0, 0) == 0)
+            provenance = self.provenance(fd) if retirement else None
+            if not retirement:
+                require(self.list(fd, None, 0, 0) == 0)
             ctypes.set_errno(0)
             size = self.get(fd, b'com.apple.ResourceFork', None, 0, 0, 0)
             error = ctypes.get_errno()
@@ -123,8 +155,38 @@ class Metadata:
                     == (after.st_dev, after.st_ino, after.st_mode, after.st_uid,
                         after.st_gid, after.st_nlink, after.st_size, after.st_mtime_ns,
                         after.st_ctime_ns))
+            return provenance
         finally:
             self.free(section)
+
+
+class RetirementMetadata:
+    """Per-retirement equality of held-object metadata; no global admission cache."""
+    def __init__(self):
+        self.native = Metadata()
+        self.observed = {}
+
+    def check(self, fd):
+        before = os.fstat(fd)
+        value = self.native.retirement_fingerprint(fd)
+        after = os.fstat(fd)
+        key = (before.st_dev, before.st_ino)
+        require(key == (after.st_dev, after.st_ino))
+        if key in self.observed:
+            require(self.observed[key] == value)
+        else:
+            require(len(self.observed) < MAX_RETIREMENT_OBJECTS)
+            self.observed[key] = value
+
+    def evidence(self):
+        rows = [(device, inode, hashlib.sha256(value).hexdigest() if value is not None else None)
+                for (device, inode), value in sorted(self.observed.items())]
+        return {'policy': 'held-fd-stable-provenance', 'observed_objects': len(rows),
+                'provenance_objects': sum(row[2] is not None for row in rows),
+                'metadata_sha256': hashlib.sha256(json.dumps(rows).encode()).hexdigest()}
+
+    def close(self):
+        self.observed.clear()
 
 
 _METADATA = None

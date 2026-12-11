@@ -154,7 +154,7 @@ func renderIncompleteUpdateState(writer io.Writer, activation domain.ActivationO
 	} else if activation.Authentication == domain.AuthenticationNotChecked && activation.Activation == domain.ActivationActive {
 		_, _ = fmt.Fprintln(writer, "Package updated and client activation verified. Authentication requirements have not been checked.")
 	} else {
-		_, _ = fmt.Fprintln(writer, "Package updated. Activation is not complete yet.")
+		_, _ = fmt.Fprintln(writer, "Package updated: files are installed, but the client has not confirmed them yet.")
 	}
 }
 

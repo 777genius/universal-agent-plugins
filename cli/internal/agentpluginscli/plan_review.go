@@ -107,7 +107,7 @@ func (r installReviewRenderer) render(envelope domain.PackageEnvelope, results [
 
 	for _, result := range results {
 		b.WriteString("\n\n")
-		b.WriteString(r.card(result))
+		b.WriteString(r.card(result, envelope.MCP.Servers))
 	}
 	if note := r.sharedNote(shared); note != "" {
 		b.WriteString("\n\n")
@@ -145,7 +145,7 @@ func (r installReviewRenderer) labeledLine(label, value string) string {
 	return strings.Join(lines, "\n")
 }
 
-func (r installReviewRenderer) card(result usecase.AddResult) string {
+func (r installReviewRenderer) card(result usecase.AddResult, servers map[string]domain.MCPServer) string {
 	plan := result.Plan
 	outerWidth := r.width
 	styleWidth := max(22, outerWidth-2)
@@ -162,7 +162,7 @@ func (r installReviewRenderer) card(result usecase.AddResult) string {
 	lines := make([]string, 0, 5+len(plan.Components)*2+len(plan.Diagnostics)*2+len(plan.Warnings)+len(plan.UserActions)+len(plan.LocalActions))
 	lines = append(lines, headerName+strings.Repeat(" ", headerGap)+statusStyle.Render(status))
 	lines = append(lines, r.cardSummaryRows(plan, innerWidth)...)
-	lines = append(lines, r.cardComponentRows(plan.Components, innerWidth)...)
+	lines = append(lines, r.cardComponentRows(plan.Components, servers, innerWidth)...)
 	lines = append(lines, r.cardDiagnosticRows(plan, innerWidth)...)
 
 	body := strings.Join(lines, "\n")
@@ -187,11 +187,15 @@ func (r installReviewRenderer) cardSummaryRows(plan domain.DeliveryPlan, width i
 	return lines
 }
 
-func (r installReviewRenderer) cardComponentRows(components []domain.ComponentDecision, width int) []string {
+func (r installReviewRenderer) cardComponentRows(components []domain.ComponentDecision, servers map[string]domain.MCPServer, width int) []string {
 	var lines []string
 	for _, component := range components {
 		componentLine := prompt.SafeText(component.Name) + "  ·  " + reviewSupport(component.Support)
 		lines = append(lines, r.cardLabeledRows(reviewComponentKind(component.Kind), componentLine, width)...)
+		// An unsupported component is not installed, so it runs nothing here.
+		if detail := prompt.SafeText(component.Detail); detail != "" && component.Support != domain.SupportUnsupported {
+			lines = append(lines, r.cardLabeledRows(reviewDetailLabel(component, servers), detail, width)...)
+		}
 		if component.Reason != "" {
 			lines = append(lines, r.cardLabeledRows("Reason", prompt.SafeText(component.Reason), width)...)
 		}

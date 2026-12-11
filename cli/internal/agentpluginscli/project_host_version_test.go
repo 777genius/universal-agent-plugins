@@ -70,7 +70,8 @@ func TestProjectHostEvidenceCrossesExistingInstallerBoundaries(t *testing.T) {
 
 func TestProjectDependencyKnownFactsRetainOnlyUnselectedSiblings(t *testing.T) {
 	root := t.TempDir()
-	sibling := domain.DetectedClient{ClientID: domain.ClientGemini, ConfigRoot: filepath.Join(root, "gemini"), ExecutablePath: filepath.Join(root, "gemini-cli")}
+	sibling := domain.DetectedClient{ClientID: domain.ClientGemini, Status: domain.DetectionDetected,
+		ConfigRoot: filepath.Join(root, "gemini"), ExecutablePath: filepath.Join(root, "gemini-cli")}
 	adapter := dependencyInstaller{app: App{Scope: domain.ScopeProject, ProjectRoot: root}, detected: map[domain.ClientID]domain.DetectedClient{domain.ClientGemini: sibling}}
 	view := installer.Inspection{Installations: []installer.InspectedInstallation{{InstallationID: "selected", Bindings: []installer.InspectedBinding{{ClientID: "windsurf", BindingID: "selected-binding"}, {ClientID: "gemini", BindingID: "sibling-binding"}}}}}
 	request := installer.Request{ClientID: "windsurf", ClientVersion: "3000.11.205"}
@@ -89,13 +90,45 @@ func TestProjectDependencyKnownFactsRetainOnlyUnselectedSiblings(t *testing.T) {
 	}
 }
 
+func TestDependencySiblingRootsRequireSuccessfulDetection(t *testing.T) {
+	root := t.TempDir()
+	nativeRoot := filepath.Join(root, "native")
+	registry, err := clients.NewRegistry(windsurf.New())
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name       string
+		app        App
+		client     domain.DetectedClient
+		wantUsable bool
+	}{
+		{name: "detected", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, ConfigRoot: root}, wantUsable: true},
+		{name: "missing status", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{ConfigRoot: root}},
+		{name: "not detected", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionNotDetected, ConfigRoot: root}},
+		{name: "detection error", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, DetectionError: errors.New("invalid profile"), ConfigRoot: root}},
+		{name: "native-only user", app: App{Scope: domain.ScopeUser, ClientRegistry: registry}, client: domain.DetectedClient{ClientID: domain.ClientWindsurf, Status: domain.DetectionDetected, NativeConfigRoot: nativeRoot}, wantUsable: true},
+		{name: "native-only user missing status", app: App{Scope: domain.ScopeUser, ClientRegistry: registry}, client: domain.DetectedClient{ClientID: domain.ClientWindsurf, NativeConfigRoot: nativeRoot}},
+		{name: "native-only user detection error", app: App{Scope: domain.ScopeUser, ClientRegistry: registry}, client: domain.DetectedClient{ClientID: domain.ClientWindsurf, Status: domain.DetectionDetected, DetectionError: errors.New("invalid profile"), NativeConfigRoot: nativeRoot}},
+		{name: "native-only project", app: App{Scope: domain.ScopeProject, ClientRegistry: registry}, client: domain.DetectedClient{ClientID: domain.ClientWindsurf, Status: domain.DetectionDetected, NativeConfigRoot: nativeRoot}},
+		{name: "unclean config root", app: App{Scope: domain.ScopeUser}, client: domain.DetectedClient{Status: domain.DetectionDetected, ConfigRoot: root + string(filepath.Separator) + ".."}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := dependencySiblingRootsUsable(tc.app, tc.client); got != tc.wantUsable {
+				t.Fatalf("dependencySiblingRootsUsable() = %t, want %t", got, tc.wantUsable)
+			}
+		})
+	}
+}
+
 func TestDependencyKnownFactsRetainNativeOnlyUserSibling(t *testing.T) {
 	root := t.TempDir()
 	registry, err := clients.NewRegistry(windsurf.New())
 	if err != nil {
 		t.Fatal(err)
 	}
-	sibling := domain.DetectedClient{ClientID: domain.ClientWindsurf,
+	sibling := domain.DetectedClient{ClientID: domain.ClientWindsurf, Status: domain.DetectionDetected,
 		NativeConfigRoot: filepath.Join(root, "original", "devin"),
 		ExecutablePath:   filepath.Join(root, "bin", "devin"), Version: "3000.12.57"}
 	adapter := dependencyInstaller{app: App{Scope: domain.ScopeUser, ClientRegistry: registry},

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Live, non-mocked UAP install/remove evidence. Runs only on disposable profiles."""
+"""Live UAP install/remove evidence on disposable profiles.
+
+macOS operator audits require Python 3.13+ for unreaped os.waitid/WNOWAIT
+custody; this harness requirement does not change client CLI/runtime support.
+"""
 import argparse
 import base64
 from contextlib import ExitStack
@@ -39,10 +43,12 @@ try:
     CLAUDE_RETIREMENT_AUDIT = run_path(str(ROOT / "scripts/claude_cache_retirement_audit.py"))
     GEMINI_RUNTIME_AUDIT = run_path(str(ROOT / "scripts/gemini_runtime_audit.py"))
     OPENCODE_BOOTSTRAP_AUDIT = run_path(str(ROOT / "scripts/opencode_bootstrap_audit.py"))
+    CLINE_CERTIFICATE_AUDIT = run_path(str(ROOT / "scripts/cline_certificate_audit.py"))
     NATIVE_ARTIFACTS = run_path(str(ROOT / "scripts/native_client_project_artifacts.py"))
     GROK_PROJECT_AUDIT = run_path(str(ROOT / "scripts/grok_project_skill_audit.py"))
     WINDSURF_GLOBAL_AUDIT = run_path(str(ROOT / "scripts/windsurf_global_skill_audit.py"))
     QODER_SKILL_DIAGNOSTIC = run_path(str(ROOT / "scripts/qoder_skill_diagnostic.py"))
+    POSIX_COMMAND_AUDIT = run_path(str(ROOT / "scripts/live_install_audit_posix.py"))
     NATIVE_RESEARCH = run_path(str(ROOT / "scripts/native_client_research.py"))
     PREPARED_INSTALLATION = run_path(str(ROOT / "scripts/prepared_installation_audit.py"))
     WINDSURF_INSTALLATION = run_path(str(ROOT / "scripts/windsurf_installation_audit.py"))
@@ -368,29 +374,39 @@ def _windows_owned_file_command(argv):
     return subprocess.call(command, stdin=subprocess.DEVNULL)
 
 
+_posix_file_call = POSIX_COMMAND_AUDIT["run_file"]
+
+
 def call(argv, env, cwd, timeout=105, capture_files=False, capture_full=False):
     try:
-        if capture_files or capture_full:
+        if capture_files or capture_full or os.name == "posix":
             # A Windows native client may spawn a child which inherits stdout
             # or stderr. Pipes stay open after the UAP process exits, causing
             # subprocess.run(capture_output=True) to time out after a real add.
             # Capture in private regular files so the parent exit is observed.
             scratch = Path(env.get("TEMP", ""))
-            if not scratch.is_absolute() or not scratch.is_dir() or scratch.is_symlink():
+            if ((capture_files or capture_full) and
+                    (not scratch.is_absolute() or not scratch.is_dir() or scratch.is_symlink())):
                 raise OSError("private output capture root unavailable")
-            with (tempfile.TemporaryDirectory(prefix="uap-harness-capture-") as capture_root,
-                  tempfile.TemporaryFile(mode="w+b", dir=capture_root) as stdout_file,
-                  tempfile.TemporaryFile(mode="w+b", dir=capture_root) as stderr_file):
-                runner = _windows_file_call if sys.platform == "win32" else subprocess.run
+            with (POSIX_COMMAND_AUDIT["retained_directory"](
+                    prefix="uap-harness-capture-") as capture,
+                  tempfile.NamedTemporaryFile(mode="w+b", dir=capture["path"],
+                                              prefix="stdout-", delete=False) as stdout_file,
+                  tempfile.NamedTemporaryFile(mode="w+b", dir=capture["path"],
+                                              prefix="stderr-", delete=False) as stderr_file):
+                runner = _windows_file_call if sys.platform == "win32" else _posix_file_call
                 try:
                     p = runner(argv, cwd=cwd, env=env, stdout=stdout_file,
                                stderr=stderr_file, stdin=subprocess.DEVNULL,
                                timeout=timeout, check=False)
+                except POSIX_COMMAND_AUDIT["AuditCustodyError"] as error:
+                    error.capture_evidence = {"root": capture["path"],
+                                              "stdout": stdout_file.name,
+                                              "stderr": stderr_file.name}
+                    raise
                 except subprocess.TimeoutExpired as error:
                     # A timed-out command is never qualifying, but its bounded
                     # private-file tails are useful on Linux and Windows alike.
-                    if capture_full:
-                        raise
                     stdout_file.seek(0)
                     stderr_file.seek(0)
                     output, errors = stdout_file.read((1 << 20) + 1), stderr_file.read((1 << 20) + 1)
@@ -444,15 +460,13 @@ def call(argv, env, cwd, timeout=105, capture_files=False, capture_full=False):
 
 
 def install_case_timeout(target, kind, item, *, repeat=False):
-    if (sys.platform == "win32" and kind == "plugin"
-            and item == "firebase"):
-        # A fresh Claude installation includes runLockedNPM's existing
-        # 10-minute npm deadline and sequential native probes. Use a bounded
-        # cold-install window; expiration still fails the lifecycle and kills
-        # the owned job. The warm repeat retains the original bound.
-        if target == "claude" and not repeat:
+    if kind == "plugin" and item == "firebase":
+        # runLockedNPM already permits ten minutes on every platform. Allow
+        # the existing cold-install/probe window without changing warm bounds.
+        if not repeat and target != "vscode":
             return 900
-        return 180
+        if sys.platform == "win32":
+            return 180
     return 105
 
 
@@ -3908,6 +3922,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     qoder_skill_diagnostic = None
     codex_runtime = None
     gemini_runtime = None
+    cline_certificate = None
     gemini_native_baseline = None
     gemini_settings = gemini_settings_identity = None
     gemini_settings_text = '{"context":{"includeDirectoryTree":false}}\n'
@@ -3961,6 +3976,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                 grok_runtime.guard()
             if codex_runtime is not None:
                 codex_runtime.guard()
+            if cline_certificate is not None:
+                cline_certificate.guard()
             if kiro_installation is not None:
                 kiro_installation.guard()
             if windsurf_runtime is not None:
@@ -4094,11 +4111,23 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             home, project, data, env, client_version, globals(), source=item, index=index)
         pi_catalog.checked("checkpoint", "before-add")
         assert_case_unchanged()
+    if ((target, kind, sys.platform) == ("cline", "skill", "win32")
+            and client_version == {"status": "reported", "value": "3.0.74", "exit_code": 0}):
+        # The pinned wrapper harvests the OS CA store even for --version. Bind
+        # this vendor bootstrap before UAP can add the selected source.
+        if env.get("NODE_EXTRA_CA_CERTS") or env.get("CLINE_DIR"):
+            raise ValueError("Cline bootstrap requires its isolated default profile")
+        native = AGENT_BINARIES.get("cline")
+        if not native or not Path(native).is_absolute():
+            raise ValueError("Cline bootstrap executable is unavailable")
+        cline_certificate = CLINE_CERTIFICATE_AUDIT["ClineCertificateAudit"](
+            case_root, home, (sentinel, user_sentinel, native_foreign, project_foreign),
+            lambda: audited_call([native, "--version"], env, project, 30, capture_full=True))
     native_snapshot = scoped_snapshot if historical_baseline and kind == "plugin" else snapshot
     before = native_snapshot(native_roots)
     claude_before = (scoped_snapshot(native_roots)
                      if (target, kind) == ("claude", "skill")
-                     and sys.platform in ("linux", "win32") else None)
+                     and sys.platform in ("linux", "darwin", "win32") else None)
     if qoder_skill_case:
         native = next((AGENT_BINARIES[name] for name in EXECUTABLE["qoder"] if AGENT_BINARIES.get(name)), None)
         qoder_skill_diagnostic = QODER_SKILL_DIAGNOSTIC["QoderSkillDiagnostic"](
@@ -4854,6 +4883,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         claude_retirement_proof = claude_retirement.finish(native_residuals, cleanup_json)
         claude_retired_residuals_verified = (
             claude_retirement_proof["status"] == "verified-cache-retirement-at-checkpoint")
+    cline_certificate_verified = (cline_certificate.finish(native_residuals)
+                                  if cline_certificate is not None else False)
     removal_verified = bool(
         cleanup and cleanup["exit_code"] == 0 and post_list and post_list["exit_code"] == 0
         and post_list_schema_valid and old_ids.isdisjoint(remaining_ids)
@@ -4873,7 +4904,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                  and copilot_native_after_remove["status"] == "absent"))
         and not post_remove_identity_registered
         and (not native_residuals or copilot_disabled_setting_retained
-             or claude_retired_residuals_verified or codex_system_residuals_verified)
+             or claude_retired_residuals_verified or codex_system_residuals_verified
+             or cline_certificate_verified)
         and (kind != "skill" or (post_removal_skill is None
                                   and not post_removal_leftovers and not post_lock_pinned
                                   and not post_skill_tree_delta))
@@ -5104,6 +5136,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                if codex_system_skill_proof is not None else {}),
             **({"opencode_bootstrap_retention": opencode_bootstrap_proof}
                if opencode_bootstrap_proof else {}),
+            **({"cline_certificate_retention": cline_certificate.evidence}
+               if cline_certificate is not None else {}),
             "retained_passive_native_files": sorted(set(passive_retained)),
             "qoder_passive_log_link_verified": qoder_passive_log_link_verified,
             "qoder_native_after_repeat": qoder_native_before_remove,
@@ -6145,8 +6179,9 @@ def main():
     # Resolve only the selected parent before creating any owned case; strict
     # profile/foreign-path checks still reject redirected existing directories.
     physical_parent = Path(temp_parent or tempfile.gettempdir()).resolve(strict=True)
-    with tempfile.TemporaryDirectory(prefix="uap-live-30x30-", dir=physical_parent) as temp:
-        runroot = Path(temp)
+    with POSIX_COMMAND_AUDIT["retained_directory"](
+            prefix="uap-live-30x30-", dir=physical_parent) as run_directory:
+        runroot = Path(run_directory["path"])
         probe_case = runroot / "version-probe"
         probe_home, probe_data = probe_case / "home", probe_case / "uap-data"
         probe_home.mkdir(parents=True)
@@ -6154,12 +6189,21 @@ def main():
         probe_env = isolated_client_env(probe_home, probe_case, probe_data)
         if grok_pretrusted:
             probe_env["GROK_DISABLE_AUTOUPDATER"] = "1"
-        report["cli_version"] = version_evidence([cli, "version"], probe_env, probe_case)
-        if eligible_binaries:
-            native = next(AGENT_BINARIES[name] for name in eligible_binaries
-                          if AGENT_BINARIES.get(name))
-            report["client_binary"] = native
-            report["client_version"] = version_evidence([native, "--version"], probe_env, probe_case)
+        try:
+            report["cli_version"] = version_evidence([cli, "version"], probe_env, probe_case)
+            if eligible_binaries:
+                native = next(AGENT_BINARIES[name] for name in eligible_binaries
+                              if AGENT_BINARIES.get(name))
+                report["client_binary"] = native
+                report["client_version"] = version_evidence([native, "--version"], probe_env, probe_case)
+        except POSIX_COMMAND_AUDIT["AuditCustodyError"] as error:
+            run_directory["retain"] = True
+            report["custody_unclosed"] = True
+            report["retained_runroot"] = str(runroot)
+            report["retained_capture"] = getattr(error, "capture_evidence", None)
+            report["blocker"] = "version-probe command custody unclosed: " + str(error)
+            save()
+            return 1
         if qoder_prepared and any(
                 report[field] != {"status": "reported", "value": expected, "exit_code": 0}
                 or type(report[field].get("exit_code")) is not int
@@ -6170,6 +6214,7 @@ def main():
             return 2
         save()
         for i, item in enumerate(selected):
+            custody_unclosed = False
             try:
                 result = do_case(cli, args.target, args.kind, item, i, runroot,
                                  doc["plugin_declared_names"],
@@ -6178,7 +6223,7 @@ def main():
                                  **({"pi_skills": pi_mode} if pi_mode is not None else {}),
                                  **({"pi_registration": True} if pi_registration else {}),
                                  **({"client_version": report.get("client_version")}
-                                    if (args.target, args.kind) in (("gemini", "skill"), ("kimi", "skill"))
+                                    if (args.target, args.kind) in (("gemini", "skill"), ("kimi", "skill"), ("cline", "skill"))
                                     or args.target in ("opencode", "qoder") or pi_mode is not None or pi_registration or grok_pretrusted
                                     or ((args.target, args.kind) == ("windsurf", "plugin")
                                         and isinstance(item, str) and item in WINDSURF_GLOBAL_AUDIT["CASES"]) else {}),
@@ -6193,6 +6238,10 @@ def main():
                                     if ((args.target, args.kind) == ("windsurf", "plugin")
                                         and isinstance(item, str) and item in WINDSURF_GLOBAL_AUDIT["CASES"]) else {}))
             except Exception as e:
+                custody_unclosed = isinstance(e, POSIX_COMMAND_AUDIT["AuditCustodyError"])
+                if custody_unclosed:
+                    run_directory["retain"] = True
+                    retained_capture = getattr(e, "capture_evidence", None)
                 result = {"kind": args.kind, "target": args.target, "index": i,
                           "source": item if args.kind == "plugin" else item["source"],
                           "identity": (doc["plugin_declared_names"].get(item, item)
@@ -6220,6 +6269,10 @@ def main():
                     result["qoder_prepared_skill_proof"] = e.qoder_prepared_skill_proof
                 if historical_plugin_archive and isinstance(e, HISTORICAL_CODEX["ArchiveUnavailable"]):
                     result["historical_plugin_feed"] = e.observation
+            if custody_unclosed:
+                result["custody_unclosed"] = True
+                result["retained_runroot"] = str(runroot)
+                result["retained_capture"] = retained_capture
             report["results"].append(result)
             report["cases_attempted"] += 1
             save()
@@ -6232,6 +6285,11 @@ def main():
                 line["expected_signed_release"] = signed_release_pins.get(item)
             line["observation"] = case_observation(result)
             print(json.dumps(line), flush=True)
+            if custody_unclosed:
+                report["custody_unclosed"] = True
+                report["retained_runroot"] = str(runroot)
+                save()
+                return 1
     passed = sum(r["status"] == "passed" for r in report["results"])
     report["passed"] = passed
     report["prepared_lifecycle_passed"] = sum(

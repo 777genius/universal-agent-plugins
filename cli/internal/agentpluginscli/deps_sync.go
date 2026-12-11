@@ -8,6 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/contentguard"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/environmentstore"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/packagedigest"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
@@ -30,6 +31,11 @@ func loadStoredDependencySnapshot(ctx context.Context, app App, snapshot domain.
 }
 
 func loadStoredDependency(ctx context.Context, app App, pkg environmentstore.Package, locked environment.LockedPackage, recorded *domain.RecordedDirectoryRelease, operation ...domain.DirectoryOperation) (loadedPackage, error) {
+	// A stored snapshot may predate the content guard, so a cache hit is checked
+	// like a fresh acquisition. Removal never reaches this loader.
+	if err := contentguard.Check(pkg.Root); err != nil {
+		return loadedPackage{}, err
+	}
 	pkg.Metadata.Source = identityFromLocked(locked)
 	input := domain.LoadInput{SnapshotRoot: pkg.Root, TreeDigest: pkg.Metadata.TreeDigest,
 		ExecutableFiles: append([]string{}, pkg.Metadata.ExecutableFiles...), Source: pkg.Metadata.Source}
@@ -47,7 +53,7 @@ func loadStoredDependency(ctx context.Context, app App, pkg environmentstore.Pac
 	if app.SecurityEvaluator != nil {
 		result, securityErr := app.SecurityEvaluator.Evaluate(ctx, domain.SecurityEvaluationInput{
 			SnapshotRoot: pkg.Root, TreeDigest: envelope.TreeDigest, ManifestDigest: envelope.ManifestDigest,
-			Commands: envelope.Commands, PluginName: envelope.Manifest.Name,
+			Commands: envelope.Commands, PluginName: envelope.Manifest.Name, FormatID: envelope.FormatID,
 		})
 		if securityErr != nil {
 			return loadedPackage{}, fmt.Errorf("security assessment failed before dependency sync: %w", securityErr)
@@ -59,6 +65,7 @@ func loadStoredDependency(ctx context.Context, app App, pkg environmentstore.Pac
 }
 
 func preflightDependencyActions(cmd *cobra.Command, app App, opts *options, actions []dependencyAction, detected map[domain.ClientID]domain.DetectedClient, consent ...map[string]bool) ([]dependencyAction, error) {
+	opts.dependencyReviews = nil
 	adapter := &dependencyInstaller{app: app, opts: opts, detected: detected, cmd: cmd, trustAliases: explicitAddAliases(cmd, dependencyActionAliases(actions)), removalOnly: cmd != nil && cmd.Name() == "remove", repairOnly: cmd != nil && cmd.Name() == "repair"}
 	if err := adapter.preflightProjectVersions(cmd.Context(), actions); err != nil {
 		return nil, err
@@ -138,6 +145,9 @@ func (adapter *dependencyInstaller) preflightUnchangedProjection(ctx context.Con
 }
 
 func (adapter *dependencyInstaller) verifyUnchangedProjection(ctx context.Context, action dependencyAction) error {
+	if continuation := adapter.app.continuationPreview; continuation != nil && continuation.RetainsBinding(action.InstallationID, action.BindingID) {
+		return nil // This exact projection was proved by the continuation.
+	}
 	traits := (domain.SelectedDelivery{}).EffectiveTraitsForScope(domain.ClientID(action.ClientID), adapter.app.scope())
 	if !traits.RequiresActiveNativeProjection {
 		return nil
@@ -147,7 +157,7 @@ func (adapter *dependencyInstaller) verifyUnchangedProjection(ctx context.Contex
 		return err
 	}
 	defer func() { _ = prepared.Close() }()
-	complete, err := adapter.app.Installer.VerifyPreparedProjection(ctx, prepared)
+	complete, err := adapter.app.verifyDependencyProjection(ctx, prepared)
 	if errors.Is(err, domain.ErrProjectionRefreshRequired) && action.Authority != nil {
 		return domain.ErrProjectionPinChangeRequired
 	}
@@ -181,30 +191,6 @@ func (adapter *dependencyInstaller) preflightProjectVersions(ctx context.Context
 	return ensureSelectedProjectVersions(ctx, adapter.app, adapter.opts, targets, adapter.detected)
 }
 
-func (adapter *dependencyInstaller) recordDependencyReview(action dependencyAction, plan installer.Plan) {
-	if adapter.previewWarnings != nil {
-		for _, warning := range plan.Delivery.Warnings {
-			switch warning {
-			case catalogSchemaOnlyWarning, catalogNotTestedWarning, catalogRuntimeNotTestedWarning:
-				continue
-			}
-			message := reviewWarningText(warning)
-			if !slices.Contains(*adapter.previewWarnings, message) {
-				*adapter.previewWarnings = append(*adapter.previewWarnings, message)
-			}
-		}
-	}
-	opts := adapter.opts
-	if opts.dependencyComponents == nil {
-		opts.dependencyComponents = map[string][]domain.ComponentDecision{}
-	}
-	components := make([]domain.ComponentDecision, 0, len(plan.Delivery.Components))
-	for _, component := range plan.Delivery.Components {
-		components = append(components, domain.ComponentDecision{Kind: domain.ComponentKind(component.Kind), Name: component.Name, Support: domain.SupportLevel(component.Support), Reason: component.Reason, Source: component.Source, SourceName: component.SourceName})
-	}
-	opts.dependencyComponents[action.Alias+"\x00"+action.ClientID] = components
-}
-
 type dependencyInstaller struct {
 	removalOnly                bool
 	repairOnly                 bool
@@ -219,10 +205,13 @@ type dependencyInstaller struct {
 	consent                    map[string]bool
 	trustAliases               []string
 	previewUpdate              *installer.PreparedOperation
+	continuation               *installer.PreparedContinuation
 	operationIDs               map[string]string
 	onResult                   func(environment.PreparedBinding, installer.Result)
 	onPrepare                  func(environment.PreparedBinding)
+	onPrepareFailure           func(environment.PreparedBinding, error)
 	onApply                    func(environment.PreparedBinding)
+	onPreparationWork          func()
 	currentAction              environment.PreparedBinding
 }
 
@@ -239,6 +228,14 @@ func (adapter *dependencyInstaller) Prepare(ctx context.Context, action environm
 	if adapter.onPrepare != nil {
 		adapter.onPrepare(action)
 	}
+	prepared, err := adapter.prepare(ctx, action)
+	if err != nil && adapter.onPrepareFailure != nil {
+		adapter.onPrepareFailure(action, err)
+	}
+	return prepared, err
+}
+
+func (adapter *dependencyInstaller) prepare(ctx context.Context, action environment.PreparedBinding) (*installer.PreparedOperation, error) {
 	if adapter.beforeApply != nil {
 		if err := adapter.beforeApply(); err != nil {
 			return nil, environment.Stop(err)
@@ -252,7 +249,7 @@ func (adapter *dependencyInstaller) Prepare(ctx context.Context, action environm
 	if !ok || (action.Action != environment.ActionRemove && (client.Status != domain.DetectionDetected || client.DetectionError != nil)) {
 		return nil, fmt.Errorf("target %s is not detected; nothing was changed: %w", action.ClientID, installer.ErrTargetFactsUnavailable)
 	}
-	view, err := adapter.app.Installer.Inspect(ctx)
+	view, err := adapter.app.inspectDependencyInstaller(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -274,6 +271,7 @@ func (adapter *dependencyInstaller) Prepare(ctx context.Context, action environm
 	}
 	adapter.currentAction = action
 	request := installer.Request{Scope: adapter.app.scope(), ProjectRoot: adapter.app.ProjectRoot, OperationID: operationID, Operation: installer.Operation(action.Action), ClientID: action.ClientID, ClientConfigRoot: client.ConfigRoot, ClientSurfaces: slices.Clone(client.Surfaces),
+		ClientManagedPolicy:    slices.Clone(client.ManagedPolicy),
 		ConfirmPluginEnable:    adapter.opts.confirmPluginEnable && action.Action == "repair",
 		ClientNativeConfigRoot: dependencyNativeConfigRoot(adapter.app, client),
 		ClientExecutable:       backendExecutable(client, adapter.detected, adapter.app.scope()), ClientVersion: client.Version, InstallationID: action.InstallationID,
@@ -286,7 +284,7 @@ func (adapter *dependencyInstaller) Prepare(ctx context.Context, action environm
 		return nil, err
 	}
 	if action.Action == environment.ActionRemove {
-		return adapter.app.Installer.Prepare(ctx, request)
+		return adapter.app.prepareDependencyInstaller(ctx, request)
 	}
 	recorded, err := adapter.recordedDependencyRelease(action)
 	if err != nil {
@@ -507,6 +505,10 @@ func (adapter *dependencyInstaller) prepareDependencyPackage(ctx context.Context
 	if adapter.consent != nil {
 		adapter.consent[loaded.envelope.TreeDigest] = loaded.securityAuthorized
 	}
+	adapter.recordSavedAddEnvelope(action, loaded.envelope)
+	if adapter.onPreparationWork != nil {
+		adapter.onPreparationWork()
+	}
 	request.PackageRoot = loaded.envelope.SnapshotRoot
 	request.ExecutableFiles = canonicalDependencyExecutables(action.Package.ExecutableFiles)
 	request.AcquiredSnapshot = &domain.AcquiredSnapshot{Source: loaded.envelope.Source, TreeDigest: action.Package.TreeDigest,
@@ -516,9 +518,12 @@ func (adapter *dependencyInstaller) prepareDependencyPackage(ctx context.Context
 	request.RequiredComponents = requiredFacadeComponents(loaded.envelope)
 	request.ProjectTrustConsent = completeEnvelopeTrustConsent(request, action, loaded.envelope)
 	if adapter.previewUpdate != nil {
+		if continuation := adapter.app.continuationPreview; continuation != nil {
+			return continuation.PreviewInstallAfterUpdate(ctx, request, adapter.previewUpdate)
+		}
 		return adapter.app.Installer.PreviewInstallAfterUpdate(ctx, request, adapter.previewUpdate)
 	}
-	return adapter.app.Installer.Prepare(ctx, request)
+	return adapter.app.prepareDependencyInstaller(ctx, request)
 }
 
 func dependencyRepairOperation(action environment.DesiredAction) bool {

@@ -12,9 +12,9 @@ translationRequired: true
 
 # Adicionar mais Skills {#add-extra-skills}
 
-**Criação a partir do código-fonte:** os comandos desta página exigem a
-[compilação do código-fonte com criação habilitada](./#build-from-source).
-A versão atual do instalador não inclui `agentplugins author`.
+**CLI de criação:** os comandos desta página usam `agentplugins author`,
+incluído na CLI estável desde a versão 0.1.114 e no pacote npm (consulte a
+[disponibilidade](./#availability)).
 
 Use a operação `skills init` para adicionar uma Skill a um pacote padrão
 existente. Ela funciona em pacotes Skill, MCP e híbridos. Selecione a raiz do
@@ -26,7 +26,7 @@ pacote que contém `plugin.json`, não o diretório `skills/` nem um arquivo
 Suponha que `./review-helper` seja o pacote do [caminho de Skill independente](./skill)
 e que `skills/release-notes/` ainda não exista.
 
-Com a compilação do código-fonte com criação habilitada:
+Com `agentplugins author`:
 
 ```bash
 agentplugins author skills init release-notes ./review-helper \

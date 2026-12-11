@@ -111,8 +111,9 @@ func TestInstallConvergesDependencyEnvironment(t *testing.T) {
 		t.Fatal("repeat install changed state or environment bytes")
 	}
 
-	// c) Drift repair: deleting the installed item out of band is restored
-	// exactly, and a modified projection is repaired, both from the recorded pin.
+	// c) Drift: deleting the installed item out of band is restored exactly from
+	// the recorded pin. A user-edited projection is kept: install refuses and
+	// names the explicit repair, which then restores the recorded pin.
 	projection := binding.ProjectionDigest
 	if err := os.RemoveAll(binding.TargetPath); err != nil {
 		t.Fatal(err)
@@ -129,10 +130,18 @@ func TestInstallConvergesDependencyEnvironment(t *testing.T) {
 	if source.downloads != downloads || source.lookups != lookups {
 		t.Fatal("restore re-acquired instead of restoring the recorded pin")
 	}
-	dependencyWrite(t, filepath.Join(restored.TargetPath, "user-edit.txt"), "user edit")
-	run("install", "--yes", "--format", "json")
+	edit := filepath.Join(restored.TargetPath, "user-edit.txt")
+	dependencyWrite(t, edit, "user edit")
+	beforeState = dependencyRead(t, f.store.Path)
+	if _, _, err := f.execute(false, "install", "--yes", "--format", "json"); err == nil || !strings.Contains(err.Error(), "agentplugins repair "+restored.Owner.InstallationID+" --target codex") {
+		t.Fatalf("install --yes did not refuse the edited item with its repair command: %v", err)
+	}
+	if dependencyRead(t, edit) != "user edit" || dependencyRead(t, f.store.Path) != beforeState {
+		t.Fatal("refused install changed the edited item or state")
+	}
+	run("repair", restored.Owner.InstallationID, "--target", "codex", "--format", "json")
 	if healed := dependencyBinding(t, f); healed.ProjectionStatus != "" || healed.ProjectionDigest != projection {
-		t.Fatalf("install did not repair the drifted item: %+v", healed)
+		t.Fatalf("explicit repair did not restore the edited item: %+v", healed)
 	}
 
 	// d) --locked with a missing or changed lock fails closed without writes.
@@ -484,11 +493,19 @@ func TestInstallDependencyGraphLifecycle(t *testing.T) {
 	if source.downloads != downloads || source.lookups != lookups || !reflect.DeepEqual(before, snapshot(paths...)) {
 		t.Fatal("repeat install acquired source or changed bytes/mtime")
 	}
-	// 4. Repair from the store. A later lower version cannot downgrade A;
-	// an eligible higher version then advances A and the shared C closure.
+	// 4. Repair from the store. Install keeps the edited shared C and names the
+	// explicit repair, which restores it without acquiring source. A later lower
+	// version cannot downgrade A; an eligible higher version then advances A
+	// and the shared C closure.
 	drift := filepath.Join(installed["c"].TargetPath, "user-edit.txt")
 	dependencyWrite(t, drift, "drift")
-	run("install", "--locked", "--yes", "--format", "json")
+	if _, _, err := f.execute(false, "install", "--locked", "--yes", "--format", "json"); err == nil || !strings.Contains(err.Error(), "agentplugins repair "+installed["c"].Owner.InstallationID) {
+		t.Fatalf("install --yes did not refuse the edited shared package: %v", err)
+	}
+	if dependencyRead(t, drift) != "drift" {
+		t.Fatal("refused install removed the edit")
+	}
+	run("repair", installed["c"].Owner.InstallationID, "--target", "codex", "--format", "json")
 	repaired := checkBindings(locked)
 	if repaired["c"].ProjectionDigest != installed["c"].ProjectionDigest || source.downloads != downloads || source.lookups != lookups {
 		t.Fatal("repair changed the pinned projection or acquired source")

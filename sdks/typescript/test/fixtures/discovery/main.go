@@ -79,6 +79,7 @@ func fixtureTargets(mode string, target map[string]any) []any {
 			{client: "hermes", locator: "HERMES_HOME", labelSuffix: "HERMES_DATA_DIR_SUFFIX"},
 			{client: "pi", locator: "PI_CODING_AGENT_DIR"},
 			{client: "qoder", locator: "QODER_CONFIG_DIR"},
+			{client: "qwen", locator: "QWEN_HOME"},
 		} {
 			targets = append(targets, map[string]any{
 				"client": profile.client, "label": profile.client + os.Getenv(profile.labelSuffix), "available": true, "detectionStatus": "detected",

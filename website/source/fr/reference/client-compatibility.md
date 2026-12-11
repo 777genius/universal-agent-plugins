@@ -40,7 +40,7 @@ La prise en charge des portées utilisateur et projet, la configuration et les �
 
 [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest) ajoute une API de gestion locale dont l’hôte gère le cycle de vie, la découverte en lecture seule des clients et profils, ainsi que les extensions Pi, Skills et MCP stdio/Streamable HTTP en portée utilisateur et projet admissible. Consultez [la gestion locale](../use/manage#local-management-api). Les versions des gestionnaires de paquets peuvent être antérieures ; vérifiez `agentplugins version`.
 
-Depuis CLI 0.1.94, `install` sans argument de source sélectionne le projet si le dossier courant exact contient un fichier `uap.toml` ordinaire. Une portée explicite reste prioritaire et les dossiers parents ne sont pas parcourus. Les verrouillages existants sont strictement validés, même sans `--locked`. La portée projet explicite est disponible depuis 0.1.93. Les preuves de publication de l’installateur ne qualifient ni l’exécution de tous les clients natifs ni l’exécutable standard de création. L’installateur actuel npm ou natif n’inclut pas `agentplugins author` ; consultez [Créer des plugins](../build/) pour les outils source.
+Depuis CLI 0.1.94, `install` sans argument de source sélectionne le projet si le dossier courant exact contient un fichier `uap.toml` ordinaire. Une portée explicite reste prioritaire et les dossiers parents ne sont pas parcourus. Les verrouillages existants sont strictement validés, même sans `--locked`. La portée projet explicite est disponible depuis 0.1.93. Les preuves de publication de l’installateur ne qualifient pas l’exécution de tous les clients natifs. `agentplugins author` est inclus dans la CLI stable depuis 0.1.114 ; consultez [Créer des plugins](../build/) pour sa disponibilité et ses limites.
 
 Interprétez la compatibilité comme des vérifications distinctes :
 
@@ -56,9 +56,9 @@ La livraison de projet reste souvent **Prepared** tant que confiance, rechargeme
 
 ## Hermes et Antigravity : prise en charge dans la CLI publiée {#hermes-antigravity-source}
 
-Le CLI natif **0.1.110** inclut Hermes et Antigravity. UAP configure automatiquement les composants compatibles ; effectuez les actions restantes indiquées pour votre client. L’admissibilité des paquets du Directory signé reste indépendante. L’installation ne démontre ni authentification du fournisseur ni activation à l’exécution.
+Le CLI natif **0.1.110 et les versions ultérieures** (version stable actuelle : [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) incluent Hermes et Antigravity. UAP configure automatiquement les composants compatibles ; effectuez les actions restantes indiquées pour votre client. L’admissibilité des paquets du Directory signé reste indépendante. L’installation ne démontre ni authentification du fournisseur ni activation à l’exécution.
 
-[0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
+Première publication : [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
 Project MCP de Hermes reste **Prepared** uniquement avec une distribution autonome de l’hôte Hermes dont UAP vérifie le manifeste, puis une session de projet UAP explicitement confirmée. Le démarrage ordinaire de Hermes ne sélectionne pas cette configuration MCP. Un hôte Hermes installé depuis son code source ne peut pas utiliser Project MCP ; utilisez User MCP ou seulement Project Skills. Cette exigence concernant l’hôte ne limite pas l’installation de plugins depuis Git. Project Skills nécessite toujours la confiance et une nouvelle session. Les observations datées ci-dessous conservent leur portée historique.
 
@@ -114,3 +114,7 @@ La livraison de projet explicite a été publiée dans CLI 0.1.93. Propriété d
 L’[observation épinglée de VS Code 1.143.1](https://github.com/777genius/universal-agent-plugins/actions/runs/40188310034) a vérifié les métadonnées dans des dossiers A/B séparés, un nouveau lancement de A et la suppression, sans accorder la confiance à l’espace de travail. L’adaptateur prépare `.github/skills` et `.vscode/mcp.json`, garde le résultat Prepared et vérifie les fichiers installés. Il ne revendique ni démarrage MCP, ni appels d’outils, ni exécution de modèle.
 
 [Guide d’installation par projet](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) · [Compatibilité et limites par projet](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## Qwen Code, Goose, Continue et Amp dans CLI 0.1.119 {#clients-0119}
+
+CLI 0.1.119 ajoute ces quatre clients. Tous prennent en charge Skills et MCP utilisateur. Qwen installe aussi les Skills du projet et prépare son MCP en attente d’approbation ; Amp prépare le MCP du projet en attente d’approbation, sans Skills du projet. Goose et Continue prennent uniquement en charge la portée utilisateur. Les observations natives couvrent seulement macOS arm64 ; elles ne qualifient pas l’exécution native sous Linux ou Windows. Pour Continue, les preuves concernent le CLI cn, pas les extensions d’éditeur. L’installation ne prouve ni authentification, ni session de modèle, ni tools/call en direct. Les références d’environnement avec valeur par défaut sont omises pour Amp. L’éligibilité du Directory signé dépend du paquet et de la portée.

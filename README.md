@@ -1,4 +1,4 @@
-<img width="2172" height="948" alt="Universal Agent Plugins — 1,500+ plugins, supporting Codex, ChatGPT, Cursor, Copilot, Kiro, Claude, Gemini, OpenCode, Cline, Windsurf, Grok, Kimi, Qoder, Hermes, Antigravity and Pi" src="assets/readme-banner.svg" />
+<img width="2172" height="948" alt="Universal Agent Plugins — 1,500+ plugins, supporting Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp" src="assets/readme-banner.svg" />
 
 [![Required](https://github.com/777genius/universal-agent-plugins/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/777genius/universal-agent-plugins/actions/workflows/ci.yml)
 [![Codecov](https://codecov.io/gh/777genius/universal-agent-plugins/graph/badge.svg)](https://codecov.io/gh/777genius/universal-agent-plugins)
@@ -44,7 +44,7 @@ setup on another computer or with your team.
 - [Contributing](#contributing)
 - [License](#license)
 
-**Build plugins:** [authoring guide](website/source/en/build/index.md) · [package layout](website/source/en/build/layout.md) · [validate package](website/source/en/build/checks.md). Source-built `agentplugins author` supports scaffolding and diagnostics, but **native CLI 0.1.110 does not ship it yet**. Standard-first bundle export and marketplace publication are not part of the current `author` command.
+**Build plugins:** [authoring guide](website/source/en/build/index.md) · [package layout](website/source/en/build/layout.md) · [validate package](website/source/en/build/checks.md). `agentplugins author` (scaffolding, validation, inspection, static and MCP tests) ships in the stable CLI since 0.1.114 and in the npm package. Standard-first bundle export and marketplace publication are not part of the `author` command yet.
 
 ## Use plugins
 
@@ -122,7 +122,7 @@ Code in `main` may not be released yet.
 
 ## More capabilities
 
-For AI-agent / headless installation, see the [agent-first CLI guide](docs/AGENT_CLI.md): explicit targets and scope, read-only Skills discovery, JSON results, and lifecycle verification. New source-only commands are labelled separately from released CLI behavior.
+For AI-agent / headless installation, see the [agent-first CLI guide](docs/AGENT_CLI.md): explicit targets and scope, read-only Skills discovery, JSON results, and lifecycle verification. Features added after a release are labelled with the CLI version that includes them.
 
 | Need | How UAP helps |
 | --- | --- |
@@ -130,8 +130,8 @@ For AI-agent / headless installation, see the [agent-first CLI guide](docs/AGENT
 | Standalone Skills | `skills add` with a browser picker or explicit `--skill` selections; see [Skills installation](https://universal-agent-plugins.com/docs/en/use/install.html#install-agent-skills). |
 | Sources outside the registry | Reviewed local package directories, Git/SSH sources and complete ZIP/TAR archives; see [source formats](docs/DIRECT_PACKAGE_SOURCES.md). |
 | Team/project reproducibility | Commit `uap.toml` and `uap.lock`, then run `install --locked --scope project`; see [dependency environments](docs/UAP_DEPENDENCIES.md). |
-| Package creation and checks | [Authoring guide](website/source/en/build/index.md) for source-build templates, validation and compatibility checks (not in 0.1.110 native CLI). |
-| Development-only roots | `[dev-dependencies]` in `uap.toml` with explicit targets, omitted from consumers; requires a release containing this feature. |
+| Package creation and checks | `agentplugins author` (CLI 0.1.114+): [authoring guide](website/source/en/build/index.md) for templates, validation, inspection and compatibility checks. |
+| Development-only roots | `[dev-dependencies]` in `uap.toml` with explicit targets, omitted from consumers (CLI 0.1.114+). |
 | Moving a user setup | `deps export` and `deps import --install`; no credentials or live data are exported. |
 | Maintenance | `doctor`, `outdated`, `update --dry-run`, `repair --dry-run`, explicit remove and scope flags. |
 | Application integration | [Go Installer](https://universal-agent-plugins.com/docs/en/sdk/go-installer.html) or [TypeScript Management SDK](https://universal-agent-plugins.com/docs/en/sdk/typescript-management.html). |
@@ -236,8 +236,8 @@ Use `agentplugins policy init` to create a commented template, `policy validate`
 to check it and `policy status` to see which rules apply. The
 [installation policy guide](docs/ENTERPRISE_POLICY.md) covers deployment,
 read-only checks, CI and compatibility with existing `--policy` files. These
-commands describe the current source; check `agentplugins policy --help` for
-availability in your installed release.
+commands are included in CLI 0.1.117 and later; check `agentplugins policy --help`
+for availability in your installed release.
 
 <a id="any-agent-plugins-10-package"></a>
 
@@ -259,7 +259,8 @@ tools. Both work across supported clients; hooks depend on the client.
 See [source formats and credentials](docs/DIRECT_PACKAGE_SOURCES.md).
 
 Standalone `SKILL.md` files use `agentplugins skills add`, not `agentplugins add`.
-It accepts GitHub repositories and HTTPS publishers with a Skills index.
+It accepts GitHub repositories, private HTTPS/SSH Git sources and local Skill folders
+(CLI 0.1.117+), and HTTPS publishers with a Skills index.
 Publisher installs need an exact `--skill` name; see the
 [Skills guide](docs/AGENT_SKILLS_INSTALLER.md).
 
@@ -281,7 +282,7 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 | <img src="landing/public/client-icons/claude.svg" width="24" height="24" alt="" align="middle"> **Claude Code** | Plugins, Skills, MCP | Skills, MCP | Automatic | Trust the workspace and reload Claude Code if prompted. |
 | <img src="landing/public/client-icons/openai.svg" width="24" height="24" alt="" align="middle"> **Codex CLI** | Skills, MCP | Skills, MCP | Automatic | Open a new session; approve project MCP access if prompted. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/opencode-dark.svg"><img src="landing/public/client-icons/opencode.svg" width="24" height="24" alt="" align="middle"></picture> **OpenCode** | Skills, MCP | Skills, MCP | Automatic | Start a new session and review effective project settings. |
-| <img src="landing/public/client-icons/cursor.svg" width="24" height="24" alt="" align="middle"> **Cursor** | Plugins, Skills, MCP | Skills, MCP | Prepared | Reload Cursor; enable plugins or MCP servers if requested. |
+| <img src="landing/public/client-icons/cursor.svg" width="24" height="24" alt="" align="middle"> **Cursor** | Plugins, Skills, MCP | Skills, MCP | Automatic | Reload Cursor; enable plugins or MCP servers if requested. |
 | <img src="landing/public/client-icons/github-copilot.svg" width="24" height="24" alt="" align="middle"> **GitHub Copilot CLI** | Plugins, Skills, MCP | Plugins, Skills, MCP (prepared) | Automatic | Restart Copilot CLI if requested. |
 | <img src="landing/public/client-icons/gemini.svg" width="24" height="24" alt="" align="middle"> **Gemini CLI** | Skills, MCP | Skills, MCP | Automatic | Reload Gemini CLI and approve tool access if prompted. |
 | <img src="landing/public/client-icons/qoder.svg" width="24" height="24" alt="" align="middle"> **Qoder** | Plugins, Skills, MCP, hooks | Skills, MCP | Automatic | Restart Qoder and review MCP permissions. |
@@ -289,11 +290,15 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/windsurf-dark.svg"><img src="landing/public/client-icons/windsurf.svg" width="24" height="24" alt="" align="middle"></picture> **Windsurf / Devin** | Skills, MCP | Skills, MCP | Automatic | Open or restart Devin in the selected project; review access. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/kimi-dark.svg"><img src="landing/public/client-icons/kimi.svg" width="24" height="24" alt="" align="middle"></picture> **Kimi Code** | Skills, MCP | Skills, MCP | Automatic | Run /reload or /new and review MCP permissions. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/cline-dark.svg"><img src="landing/public/client-icons/cline.svg" width="24" height="24" alt="" align="middle"></picture> **Cline** | Skills, MCP | Skills, MCP (prepared) | Automatic | Select the project MCP settings path and reload Cline. |
-| <img src="landing/public/client-icons/kiro.svg" width="24" height="24" alt="" align="middle"> **Kiro** | Skills, MCP | Skills, MCP | Guided | The CLI configures supported Skills and MCP automatically; sign in, approve access, and restart if prompted. |
+| <img src="landing/public/client-icons/kiro.svg" width="24" height="24" alt="" align="middle"> **Kiro** | Skills, MCP | Skills, MCP | Automatic | The CLI configures supported Skills and MCP automatically; sign in, approve access, and restart if prompted. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/grok-dark.svg"><img src="landing/public/client-icons/grok.svg" width="24" height="24" alt="" align="middle"></picture> **Grok Build** | Skills, MCP | Skills, MCP (prepared) | Automatic | Open the selected project in Grok, review trust, and follow any remaining enablement or reload steps; verify Skills and MCP. |
 | <img src="landing/public/client-icons/hermes.webp" width="24" height="24" alt="" align="middle"> **Hermes Agent** | Skills, MCP | Skills, MCP (prepared) | Automatic | Restart Hermes and trust the project; Project MCP requires a verified standalone Hermes bundle and an explicitly confirmed UAP project session. |
 | <img src="landing/public/client-icons/antigravity.svg" width="24" height="24" alt="" align="middle"> **Google Antigravity** | Plugins, Skills, MCP | Plugins, Skills, MCP | Prepared | Open or reload Antigravity; review trust and verify the prepared plugin is discovered and enabled in the selected scope. |
 | <img src="landing/public/client-icons/openai.svg" width="24" height="24" alt="" align="middle"> **ChatGPT** | Desktop local plugins; Web connected apps | Not supported | Guided | Desktop: local install via Codex CLI; Web: connect or install in ChatGPT. |
+| <img src="landing/public/client-icons/qwen.svg" width="24" height="24" alt="" align="middle"> **Qwen Code** | Skills, MCP | Skills, MCP (prepared) | Automatic | Approve project MCP servers with qwen mcp approve SERVER_NAME before starting a new interactive Qwen Code session; then restart Qwen Code or run /mcp. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/goose-dark.svg"><img src="landing/public/client-icons/goose.svg" width="24" height="24" alt="" align="middle"></picture> **Goose** | Skills, MCP | Not supported | Automatic | Start a new Goose session to load the installed extensions and Skills. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/client-icons/continue-dark.svg"><img src="landing/public/client-icons/continue.svg" width="24" height="24" alt="" align="middle"></picture> **Continue** | Skills, MCP | Not supported | Automatic | Start a new cn session after Continue has created config.yaml; configure the model in Continue. |
+| <img src="landing/public/client-icons/amp.svg" width="24" height="24" alt="" align="middle"> **Amp** | Skills, MCP | MCP (prepared) | Automatic | Start a new Amp thread; approve project MCP servers with amp mcp approve SERVER_NAME. |
 
 <!-- AGENT_SUPPORT_MATRIX_END -->
 
@@ -301,8 +306,10 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 client prompts; Prepared = files are ready but need activation; Manual = complete
 setup in the app. After confirmation, UAP completes supported native setup and
 reports remaining trust, sign-in or reload steps. This matrix
-describes the released installer capabilities of [native CLI 0.1.115](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.115)
+describes the released installer capabilities of [native CLI 0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)
 for every agent above; signed Directory packages still need an eligible target. Installation does not prove native runtime activation or vendor authentication.
+
+For Qwen Code, Goose, Continue and Amp, native observations cover macOS arm64 only; Linux and Windows native runtime are not qualified by that evidence. Continue observations cover the cn CLI, not editor extensions. Project MCP approval is still required for Qwen and Amp.
 
 See the [compatibility reference](https://universal-agent-plugins.com/docs/en/reference/client-compatibility.html)
 for tested versions, platforms, and setup steps.
@@ -454,10 +461,10 @@ Skills and MCP packages; start with the
 [Use / Build quickstart](https://universal-agent-plugins.com/docs/en/guide/quickstart.html).
 
 <details>
-<summary>Authoring commands (qualified authoring or source build required)</summary>
+<summary>Authoring commands (CLI 0.1.114 or later)</summary>
 
-The current npm and native installer releases do not include `agentplugins author`.
-In qualified authoring builds, `agentplugins author` is the public authoring entrypoint.
+`agentplugins author` is the public authoring entrypoint in the stable native CLI
+and the npm package. Homebrew can lag; check `agentplugins version`.
 For example:
 
 ```bash
@@ -467,14 +474,16 @@ agentplugins author inspect ./my-plugin
 agentplugins author test ./my-plugin
 ```
 
-In qualified/source builds, MCP execution is available through `author test` and `author dev`.
+Other commands: `bootstrap`, `compat`, `dev`, `doctor`, `normalize`, `import native`,
+`skills init`, `skills validate` and `capabilities`.
+MCP execution is available through `author test` and `author dev`.
 Dependency bootstrap apply currently requires Linux; dry-run planning can be used on other platforms.
 Local stdio development requires Linux, successful process-containment and bubblewrap preflights, and a supported system Node path.
 See the [stdio guide](https://universal-agent-plugins.com/docs/en/build/mcp-stdio.html).
-Client projection, export/bundle, and publication are not exposed by the current authoring CLI.
+Client projection, export/bundle, and publication are not exposed by the authoring CLI.
 
 Native installer [releases](https://github.com/777genius/universal-agent-plugins/releases)
-use `agentplugins-v*` tags; they do not include these authoring commands.
+use `agentplugins-v*` tags.
 
 </details>
 

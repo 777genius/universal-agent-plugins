@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - name: Require real OpenSSH tooling
         timeout-minutes: 5
@@ -109,10 +109,10 @@ jobs:
         run: |
           set -euo pipefail
           go test -count=1 -timeout=3m -json ./adapters/sourceacquisition \
-            -run '^(TestNativeSkillTreeFetchesCompleteAuthenticatedCommit|TestNativeRawSkillRejectsRootAndSelectedSubmodules)$' | tee raw-skill-transport.json
+            -run '^(TestNativeSkillTreeFetchesAuthenticatedFilteredCommit|TestNativePartialObjectsPreserveAuthenticationAndIsolatedCheckout|TestNativeRootAcquisitionKeepsCompleteSingleFetch|TestNativeRawSkillRejectsRootAndSelectedSubmodules)$' | tee raw-skill-transport.json
           jq -s -e '
             . as $events
-            | all(["TestNativeSkillTreeFetchesCompleteAuthenticatedCommit", "TestNativeRawSkillRejectsRootAndSelectedSubmodules"][];
+            | all(["TestNativeSkillTreeFetchesAuthenticatedFilteredCommit", "TestNativePartialObjectsPreserveAuthenticationAndIsolatedCheckout", "TestNativeRootAcquisitionKeepsCompleteSingleFetch", "TestNativeRawSkillRejectsRootAndSelectedSubmodules"][];
                 . as $name
                 | any($events[]; .Action == "run" and .Test == $name)
                 and any($events[]; .Action == "pass" and .Test == $name))

@@ -726,3 +726,21 @@ func hasDiagnostic(diagnostics []domain.Diagnostic, code string) bool {
 	}
 	return false
 }
+
+func TestMCPServerNameThatCannotBeAConfigKeyIsSkipped(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	writeMinimalPlugin(t, root, "bad-server-name")
+	writeLoaderFile(t, filepath.Join(root, "mcp.json"), `{"$schema":"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json","mcpServers":{"ok":{"type":"stdio","command":"node"},"evil\u202ename":{"type":"stdio","command":"node"}}}`)
+	envelope, err := testLoader(t).Load(context.Background(), domain.LoadInput{SnapshotRoot: root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, exists := envelope.MCP.Servers["ok"]; !exists {
+		t.Fatalf("valid server was dropped: %+v", envelope.MCP)
+	}
+	const bad = "evil\u202ename"
+	if _, exists := envelope.MCP.Servers[bad]; exists || envelope.MCP.InvalidServer[bad].Code != "mcp_server_invalid" {
+		t.Fatalf("server with a bidi override in its name was accepted: %+v", envelope.MCP)
+	}
+}

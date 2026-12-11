@@ -2727,11 +2727,21 @@ class IsolatedClientEnvironmentTest(
 
     @unittest.skipUnless(os.name == "posix", "published Ubuntu cold-cache descriptor custody")
     def test_marketing_kit_cold_copilot_cache_allowance_is_exact_and_source_bound(self):
+        if __package__:
+            from .live_install_audit_env_copilot import synthetic_copilot_xattr_census
+        else:
+            from live_install_audit_env_copilot import synthetic_copilot_xattr_census
         mutations = (None, "source-bytes", "metadata", "executables", "state-in-entry", "unknown-entry",
                      "nonempty-staging", "lock", "source-mode", "hardlink", "symlink", "fifo",
                      "existing-addition", "existing-rewrite")
         for mutation in mutations:
-            with self.subTest(mutation=mutation), self._cold_copilot_data_case() as (runner, env, project, data):
+            with (
+                self.subTest(mutation=mutation),
+                self._cold_copilot_data_case() as (runner, env, project, data),
+                synthetic_copilot_xattr_census(runner["audit"]["CLAUDE_RETIREMENT_AUDIT"]["metadata"]),
+                synthetic_copilot_xattr_census(
+                    runner["audit"]["WINDSURF_GLOBAL_AUDIT"]["frame"].__globals__["custody"].metadata),
+            ):
                 verify = runner["verify_copilot_cold_project_refusal"]
                 helpers = runner["audit"]["WINDSURF_GLOBAL_AUDIT"]
                 custody = runner["audit"]["CLAUDE_RETIREMENT_AUDIT"]
@@ -7650,7 +7660,7 @@ class CrossPlatformPublishedProofRegressions(unittest.TestCase):
     def test_scoped_file_capture_reads_native_json_without_pipe_wait(self):
         audit = load_audit()
         runner_owner, runner_name = ((audit, "_windows_file_call") if sys.platform == "win32"
-                                     else (audit.subprocess, "run"))
+                                     else (audit, "_posix_file_call"))
         with TemporaryDirectory() as scratch:
             result_json = {"schema_version": 1, "result": "success"}
             def completed(*_args, **kwargs):
@@ -7703,19 +7713,24 @@ class CrossPlatformPublishedProofRegressions(unittest.TestCase):
                                     capture_files=True)
             self.assertEqual(actual["exit_code"], 1)
             self.assertEqual(actual["stderr_tail"], "provider refused immutable source")
-        with patch.object(audit.subprocess, "run",
-                          return_value=subprocess.CompletedProcess(
-                              ["agentplugins"], 0, stdout='{"result":"success"}',
-                              stderr="")) as run:
-            actual = audit.call(["agentplugins"], {}, ".", timeout=7)
-            self.assertEqual(actual["_json"], {"result": "success"})
-            self.assertTrue(run.call_args.kwargs["capture_output"])
+        if os.name == "posix":
+            with patch.object(audit, "_posix_file_call", side_effect=completed):
+                actual = audit.call(["agentplugins"], {}, ".", timeout=7)
+                self.assertEqual(actual["_json"], result_json)
+        else:
+            with patch.object(audit.subprocess, "run",
+                              return_value=subprocess.CompletedProcess(
+                                  ["agentplugins"], 0, stdout='{"result":"success"}',
+                                  stderr="")) as run:
+                actual = audit.call(["agentplugins"], {}, ".", timeout=7)
+                self.assertEqual(actual["_json"], {"result": "success"})
+                self.assertTrue(run.call_args.kwargs["capture_output"])
 
     def test_scoped_file_capture_preserves_partial_timeout_without_success_authority(self):
         audit = load_audit()
         output = b"o" * 2100 + b'{"result":"success"}\n'
         errors = b"e" * 2100 + b"partial\xff stderr\n"
-        child = ("import os,time;"
+        child = ("import os,time,signal,sys;signal.signal(signal.SIGINT,lambda *_:sys.exit(0));"
                  f"os.write(1,{output!r});os.write(2,{errors!r});"
                  "time.sleep(30)")
         with TemporaryDirectory() as scratch:
@@ -7741,7 +7756,7 @@ class CrossPlatformPublishedProofRegressions(unittest.TestCase):
             for target in ("codex", "claude", "opencode", "gemini",
                            "copilot", "cline", "kimi", "qoder", "pi"):
                 for repeat in (False, True):
-                    expected = 900 if target == "claude" and not repeat else 180
+                    expected = 900 if not repeat else 180
                     self.assertEqual(audit.install_case_timeout(
                         target, "plugin", "firebase", repeat=repeat), expected)
                     self.assertEqual(audit.install_case_timeout(
@@ -7752,7 +7767,7 @@ class CrossPlatformPublishedProofRegressions(unittest.TestCase):
             with patch.object(audit.sys, "platform", platform):
                 for repeat in (False, True):
                     self.assertEqual(audit.install_case_timeout(
-                        "claude", "plugin", "firebase", repeat=repeat), 105)
+                        "claude", "plugin", "firebase", repeat=repeat), 105 if repeat else 900)
 
 
     def test_current_opencode_exact_direct_sources_remain_only_verified_negatives(self):
@@ -9947,7 +9962,7 @@ class LiveAuditImportBoundaryTests(unittest.TestCase):
             CopilotProjectSkillRegistrationTests: sys.platform != "linux",
             QoderSkillDiagnosticTests: not (sys.platform == "linux" and platform.machine() == "x86_64"),
             LiveAuditKiroNativeEvidenceTests: False,
-            ClaudeCacheRetirementAuditContracts: sys.platform != "linux",
+            ClaudeCacheRetirementAuditContracts: sys.platform not in ("linux", "darwin"),
             ClaudeWindowsCacheRetirementContracts: sys.platform != "win32",
             ClaudeRetirementDiagnosticContracts: False,
             ClaudeWindowsStreamParserContracts: False,
@@ -10342,7 +10357,359 @@ class KiroDirectPreparedLifecycleTests(unittest.TestCase):
                     self.assertFalse(result[gate], (mode, gate))
 
 
+
+
+@unittest.skipUnless(os.name == "posix", "POSIX census contracts")
+class PosixCensusFailureContracts(unittest.TestCase):
+    class Child:
+        def __init__(self, pid):
+            self.pid, self.returncode, self.waits = pid, None, 0
+        def wait(self, timeout=0):
+            self.waits += 1
+            self.returncode = 0
+            return 0
+
+    def census_factory(self, bodies, children):
+        values = iter(bodies)
+        def popen(argv, **kwargs):
+            self.assertEqual(argv, ["/bin/ps", "-axo", "uid=,pid=,stat="])
+            child = self.Child(424243 + len(children))
+            kwargs["stdout"].write(next(values).encode())
+            kwargs["stdout"].flush()
+            children.append(child)
+            return child
+        return popen
+
+    def test_ps_failures_retain_captures_root_and_halt_main(self):
+        from io import StringIO
+        import shutil
+        for fault in (OSError("mock ps launch failure"),
+                      subprocess.TimeoutExpired(["/bin/ps"], 2)):
+            with self.subTest(fault=type(fault).__name__), TemporaryDirectory() as temporary:
+                audit = load_audit()
+                helper = audit.POSIX_COMMAND_AUDIT
+                captures, roots = [], []
+                def popen(argv, **kwargs):
+                    if argv[0] == "/bin/ps":
+                        if isinstance(fault, OSError):
+                            raise fault
+                        return self.Child(424243)
+                    captures.append(Path(kwargs["stdout"].name).parent)
+                    kwargs["stdout"].write(b'{"result":"success"}\n')
+                    kwargs["stdout"].flush()
+                    kwargs["stderr"].write(b"mock capture retained\n")
+                    kwargs["stderr"].flush()
+                    return self.Child(424242)
+                def case(*args, **kwargs):
+                    root = args[5]
+                    roots.append(root)
+                    (root / "TEST-retain").write_text("owned fixture")
+                    scratch = root / ("mock-" + str(len(roots)))
+                    scratch.mkdir(mode=0o700)
+                    recovered = audit.call(["NEVER-EXECUTED"], {"TEMP": str(scratch)},
+                                           scratch, capture_full=True)
+                    return {"kind": "plugin", "target": "opencode", "status": "harness-error",
+                            "unexpected_recovery": recovered}
+                argv = ["live-install-audit.py", "--cli", sys.executable, "--target", "opencode",
+                        "--kind", "plugin", "--limit", "2", "--report-dir", temporary]
+                version = {"status": "reported", "exit_code": 0, "value": "mock"}
+                await_exit = lambda child, *_: child.pid != 424243 or not isinstance(fault, subprocess.TimeoutExpired)
+                try:
+                    with (patch.object(sys, "argv", argv), patch.object(sys, "stdout", StringIO()),
+                          patch.dict(audit.AGENT_BINARIES, {"opencode": sys.executable}, clear=True),
+                          patch.object(audit, "vendor_bootstrap_attested", return_value=True),
+                          patch.object(audit, "version_evidence", return_value=version),
+                          patch.object(audit, "do_case", side_effect=case) as cases,
+                          patch.dict(helper["run_file"].__globals__,
+                                     {"_await_exit": await_exit, "_exited": lambda *_: True}),
+                          patch.object(helper["subprocess"], "Popen", side_effect=popen),
+                          patch.object(helper["subprocess"], "run", side_effect=fault),
+                          patch.object(helper["os"], "kill", side_effect=AssertionError("no real signal")),
+                          patch.object(helper["os"], "killpg", side_effect=AssertionError("no real signal"))):
+                        self.assertEqual(audit.main(), 1)
+                    self.assertEqual(cases.call_count, 1, "unknown custody must prevent case two")
+                    report = json.loads((Path(temporary) / "opencode-plugin.json").read_text())
+                    row = report["results"][0]
+                    self.assertTrue(row["custody_unclosed"])
+                    self.assertEqual(row["status"], "harness-error")
+                    self.assertEqual((roots[0] / "TEST-retain").read_text(), "owned fixture")
+                    evidence = row["retained_capture"]
+                    self.assertEqual(Path(evidence["root"]), captures[0])
+                    self.assertEqual(Path(evidence["stdout"]).read_text(), '{"result":"success"}\n')
+                    self.assertEqual(Path(evidence["stderr"]).read_text(), "mock capture retained\n")
+                    for key in ("stdout", "stderr"):
+                        self.assertEqual(Path(evidence[key]).stat().st_mode & 0o777, 0o600)
+                finally:
+                    for root in {*captures, *roots}:
+                        if root.exists():
+                            shutil.rmtree(root)
+
+    def test_owned_census_pid_is_held_until_identity_queries_finish(self):
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        children = []
+        def session(pid):
+            self.assertEqual(pid, 101, "only the exact held census PID may be excluded")
+            self.assertIsNone(children[0].returncode, "do not reap before identity queries")
+            return 99
+        with (patch.object(helper["subprocess"], "Popen",
+                           side_effect=self.census_factory(["7 424243 S\n7 101 S\n"], children)),
+              patch.object(helper["subprocess"], "run", side_effect=AssertionError("no reaping run")),
+              patch.dict(helper["run_file"].__globals__,
+                         {"_await_exit": lambda *_: True, "_exited": lambda *_: True}),
+              patch.object(helper["os"], "getuid", return_value=7),
+              patch.object(helper["os"], "getsid", side_effect=session),
+              patch.object(helper["os"], "getpgid", return_value=88)):
+            self.assertEqual(helper["_session_members"](99), ((101, 88),))
+        self.assertEqual(children[0].waits, 1)
+        self.assertEqual(children[0].returncode, 0)
+
+    def test_census_startup_does_not_extend_shared_deadline(self):
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        children, observed = [], []
+        with (patch.object(helper["subprocess"], "Popen",
+                           side_effect=self.census_factory(["7 424243 S\n"], children)),
+              patch.dict(helper["run_file"].__globals__,
+                         {"_await_exit": lambda child, deadline: observed.append(deadline) or True,
+                          "_exited": lambda *_: True}),
+              patch.object(helper["os"], "getuid", return_value=7),
+              patch.object(helper["time"], "monotonic", side_effect=[0, 4, 4, 4])):
+            self.assertEqual(helper["_session_members"](99, deadline=5), ())
+        self.assertEqual(observed, [5], "startup latency must not extend the shared deadline")
+        self.assertEqual(children[0].waits, 1)
+
+    def test_dirty_scan_discards_partial_members_and_rescans(self):
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        children = []
+        with (patch.object(helper["subprocess"], "Popen",
+                           side_effect=self.census_factory(["7 100 S\n7 101 S\n", "7 102 S\n"], children)),
+              patch.object(helper["subprocess"], "run", side_effect=AssertionError("no reaping run")),
+              patch.dict(helper["run_file"].__globals__,
+                         {"_await_exit": lambda *_: True, "_exited": lambda *_: True}),
+              patch.object(helper["os"], "getuid", return_value=7),
+              patch.object(helper["os"], "getsid", side_effect=[99, ProcessLookupError(), 12]),
+              patch.object(helper["os"], "getpgid", return_value=77),
+              patch.object(helper["time"], "monotonic", return_value=0),
+              patch.object(helper["time"], "sleep")):
+            self.assertEqual(helper["_session_members"](99, deadline=5), ())
+        self.assertEqual(len(children), 2, "a dirty snapshot cannot prove empty")
+        self.assertTrue(all(c.waits == 1 for c in children))
+
+    def test_dirty_scan_at_deadline_is_fatal(self):
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        children = []
+        with (patch.object(helper["subprocess"], "Popen",
+                           side_effect=self.census_factory(["7 101 S\n"], children)),
+              patch.dict(helper["run_file"].__globals__,
+                         {"_await_exit": lambda *_: True, "_exited": lambda *_: True}),
+              patch.object(helper["os"], "getuid", return_value=7),
+              patch.object(helper["os"], "getsid", side_effect=ProcessLookupError()),
+              patch.object(helper["time"], "monotonic", side_effect=[0, 0, 0, 2]),
+              patch.object(helper["time"], "sleep")):
+            with self.assertRaises(helper["AuditCustodyError"]):
+                helper["_session_members"](99, deadline=1)
+        self.assertEqual(children[0].waits, 1)
+
+    def test_dirty_scan_without_retry_budget_never_claims_empty(self):
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        children = []
+        snapshot = subprocess.CompletedProcess([], 0, "7 101 S\n", "")
+        with (patch.object(helper["subprocess"], "Popen",
+                           side_effect=self.census_factory(["7 101 S\n"], children)),
+              patch.object(helper["subprocess"], "run", return_value=snapshot),
+              patch.dict(helper["run_file"].__globals__,
+                         {"_await_exit": lambda *_: True, "_exited": lambda *_: True}),
+              patch.object(helper["os"], "getuid", return_value=7),
+              patch.object(helper["os"], "getsid", side_effect=ProcessLookupError())):
+            with self.assertRaises(helper["AuditCustodyError"]):
+                helper["_session_members"](99)
+        self.assertEqual(children[0].waits, 1)
+
 class PrivateLiveHarnessRegressionTests(unittest.TestCase):
+
+    def test_retained_directory_cleans_readonly_closed_work_and_keeps_unclosed_tree(self):
+        import gc
+        import shutil
+        audit = load_audit()
+        helper = audit.POSIX_COMMAND_AUDIT
+        for unclosed in (False, True):
+            with self.subTest(unclosed=unclosed):
+                root = None
+                try:
+                    try:
+                        with helper["retained_directory"](prefix="uap-readonly-fixture-") as state:
+                            root = Path(state["path"])
+                            nested = root / "owned" / "snapshot"
+                            nested.mkdir(parents=True)
+                            leaf = nested / "source"
+                            leaf.write_text("owned immutable source")
+                            leaf.chmod(0o444)
+                            nested.chmod(0o555)
+                            nested.parent.chmod(0o555)
+                            if unclosed:
+                                raise helper["AuditCustodyError"]("fixture still owned")
+                    except helper["AuditCustodyError"]:
+                        self.assertTrue(unclosed)
+                    gc.collect()
+                    if unclosed:
+                        self.assertEqual(leaf.read_text(), "owned immutable source")
+                        if os.name == "posix":
+                            self.assertEqual(leaf.stat().st_mode & 0o777, 0o444)
+                            self.assertEqual(nested.stat().st_mode & 0o777, 0o555)
+                    else:
+                        self.assertFalse(root.exists(), "closed readonly work must clean normally")
+                finally:
+                    if root is not None and root.exists():
+                        for path in (root, root / "owned", root / "owned" / "snapshot"):
+                            if path.exists():
+                                path.chmod(0o700)
+                        if (root / "owned/snapshot/source").exists():
+                            (root / "owned/snapshot/source").chmod(0o600)
+                        shutil.rmtree(root)
+
+
+    def test_unclosed_version_probe_retains_its_root_and_never_starts_cases(self):
+        from io import StringIO
+        import shutil
+        audit = load_audit()
+        roots = []
+        def refused(command, env, cwd):
+            roots.append(cwd.parent)
+            (cwd / "TEST-retain").write_text("owned probe")
+            raise audit.POSIX_COMMAND_AUDIT["AuditCustodyError"]("probe still owned")
+        with TemporaryDirectory() as temporary:
+            argv = ["live-install-audit.py", "--cli", sys.executable, "--target", "opencode",
+                    "--kind", "plugin", "--limit", "2", "--report-dir", temporary]
+            try:
+                with (patch.object(sys, "argv", argv), patch.object(sys, "stdout", StringIO()),
+                      patch.dict(audit.AGENT_BINARIES, {"opencode": sys.executable}, clear=True),
+                      patch.object(audit, "vendor_bootstrap_attested", return_value=True),
+                      patch.object(audit, "version_evidence", side_effect=refused),
+                      patch.object(audit, "do_case") as case):
+                    self.assertEqual(audit.main(), 1)
+                case.assert_not_called()
+                report = json.loads((Path(temporary) / "opencode-plugin.json").read_text())
+                self.assertTrue(report["custody_unclosed"])
+                self.assertEqual(report["retained_runroot"], str(roots[0]))
+                self.assertEqual((roots[0] / "version-probe/TEST-retain").read_text(), "owned probe")
+            finally:
+                if roots and roots[0].exists():
+                    shutil.rmtree(roots[0])
+
+
+    @unittest.skipUnless(os.name == "posix", "POSIX command custody")
+    def test_posix_launcher_exit_cannot_leave_writing_child(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            late = Path(temporary) / "late"
+            leaf = ("import os,sys,time;from pathlib import Path;"
+                    "os.write(1,b'R');time.sleep(10);Path(sys.argv[1]).write_text('late')")
+            parent = ("import subprocess,sys;"
+                      "child=subprocess.Popen([sys.executable,'-c',sys.argv[1],sys.argv[2]],stdout=subprocess.PIPE);"
+                      "assert child.stdout.read(1)==b'R';print('success',flush=True)")
+            try:
+                actual = audit.call([sys.executable, "-c", parent, leaf, str(late)],
+                                    {**os.environ, "TEMP": temporary}, temporary, timeout=25)
+                self.assertIsNone(actual["exit_code"])
+                self.assertIn("descendants remained", actual["stderr_tail"])
+            finally:
+                # Let an old-runner counterfactual child exit naturally too.
+                time.sleep(10.1)
+            self.assertFalse(late.exists())
+
+
+    def test_main_persists_unclosed_custody_and_never_starts_next_case(self):
+        from io import StringIO
+        import shutil
+        for unclosed in (False, True):
+            with self.subTest(unclosed=unclosed), TemporaryDirectory() as temporary:
+                audit = load_audit()
+                error = (audit.POSIX_COMMAND_AUDIT["AuditCustodyError"]("owned descendants unclosed")
+                         if unclosed else RuntimeError("ordinary case refusal"))
+                roots = []
+                def refusing(*args, **kwargs):
+                    root = args[5]
+                    roots.append(root)
+                    (root / "TEST-retain").write_text("owned fixture")
+                    raise error
+                argv = ["live-install-audit.py", "--cli", sys.executable, "--target", "opencode",
+                        "--kind", "plugin", "--limit", "2", "--report-dir", temporary]
+                version = {"status": "reported", "exit_code": 0, "value": "test"}
+                try:
+                    with (patch.object(sys, "argv", argv), patch.object(sys, "stdout", StringIO()),
+                          patch.dict(audit.AGENT_BINARIES, {"opencode": sys.executable}, clear=True),
+                          patch.object(audit, "vendor_bootstrap_attested", return_value=True),
+                          patch.object(audit, "version_evidence", return_value=version),
+                          patch.object(audit, "do_case", side_effect=refusing) as case):
+                        self.assertNotEqual(audit.main(), 0)
+                    self.assertEqual(case.call_count, 1 if unclosed else 2)
+                    report = json.loads((Path(temporary) / "opencode-plugin.json").read_text())
+                    self.assertEqual(len(report["results"]), 1 if unclosed else 2)
+                    self.assertEqual(report["results"][0].get("custody_unclosed", False), unclosed)
+                    if unclosed:
+                        self.assertTrue(roots[0].is_dir(), "unclosed work must retain its audit root")
+                        self.assertEqual(report["retained_runroot"], str(roots[0]))
+                        self.assertEqual(report["results"][0]["retained_runroot"], str(roots[0]))
+                        self.assertEqual((roots[0] / "TEST-retain").read_text(), "owned fixture")
+                    else:
+                        self.assertFalse(roots[0].exists(), "ordinary failed cases still clean their root")
+                finally:
+                    if roots and roots[0].exists():
+                        shutil.rmtree(roots[0])
+
+
+    @unittest.skipUnless(os.name == "posix", "POSIX command custody")
+    def test_posix_timeout_cancels_without_success_authority(self):
+        audit = load_audit()
+        with TemporaryDirectory() as temporary:
+            marker = Path(temporary) / "cancelled"
+            program = ("import signal,time,sys;from pathlib import Path;"
+                       "signal.signal(signal.SIGINT,lambda *_:(Path(sys.argv[1]).write_text('yes'),sys.exit(0)));"
+                       "print('success',flush=True);time.sleep(30)")
+            actual = audit.call([sys.executable, "-c", program, str(marker)],
+                                {**os.environ, "TEMP": temporary}, temporary,
+                                timeout=.5, capture_full=True)
+            self.assertTrue(marker.is_file(), "owned CLI must receive graceful cancellation")
+            self.assertTrue(actual["timeout"])
+            self.assertIsNone(actual["exit_code"])
+            self.assertIsNone(actual["_json"])
+            self.assertIn("success", actual["stdout_tail"])
+
+    @unittest.skipUnless(os.name == "posix", "POSIX command custody")
+    def test_posix_unclosed_custody_stops_harness(self):
+        audit = load_audit()
+        import shutil
+        helper = audit.POSIX_COMMAND_AUDIT
+        capture = None
+        try:
+            with TemporaryDirectory() as temporary, patch.dict(helper["run_file"].__globals__, {
+                    "_session_members": lambda leader, **_: ((leader + 1, leader + 1),),
+                    "CLEANUP_SECONDS": 0}):
+                with self.assertRaises(helper["AuditCustodyError"]) as observed:
+                    audit.call([sys.executable, "-c", "print('success')"],
+                               {**os.environ, "TEMP": temporary}, temporary, timeout=5)
+                self.assertTrue(hasattr(observed.exception, "capture_evidence"),
+                                "unclosed capture paths must survive for the caller")
+                capture = observed.exception.capture_evidence
+                root = Path(capture["root"])
+                self.assertEqual(root.stat().st_mode & 0o777, 0o700)
+                self.assertFalse(root.is_relative_to(Path(temporary)))
+                for key in ("stdout", "stderr"):
+                    path = Path(capture[key])
+                    self.assertEqual(path.parent, root)
+                    self.assertFalse(path.is_symlink())
+                    self.assertTrue(path.is_file())
+                    self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                self.assertEqual(Path(capture["stdout"]).read_text(), "success\n")
+                self.assertEqual(Path(capture["stderr"]).read_bytes(), b"")
+        finally:
+            if capture:
+                shutil.rmtree(capture["root"])
+
     def test_full_capture_fallback_never_touches_checked_child_temp(self):
         audit = load_audit()
         import tempfile
@@ -10350,13 +10717,21 @@ class PrivateLiveHarnessRegressionTests(unittest.TestCase):
             child_tmp = Path(temporary) / "child-tmp"
             child_tmp.mkdir(mode=0o700)
             original = child_tmp.stat()
-            # Force the ordinary named-file fallback, including create/unlink.
+            # Named captures stay private and disappear after closed work.
+            original_named = audit.tempfile.NamedTemporaryFile
+            created = []
             def named_capture(*args, **kwargs):
-                return tempfile.NamedTemporaryFile(*args, **kwargs)
-            with patch.object(audit.tempfile, "TemporaryFile", side_effect=named_capture):
+                handle = original_named(*args, **kwargs)
+                created.append(Path(handle.name))
+                if os.name == "posix":
+                    self.assertEqual(created[-1].stat().st_mode & 0o777, 0o600)
+                return handle
+            with patch.object(audit.tempfile, "NamedTemporaryFile", side_effect=named_capture):
                 result = audit.call([sys.executable, "-c", "print('capture')"],
                                     {**os.environ, "TEMP": str(child_tmp)}, child_tmp,
                                     capture_full=True)
+            self.assertEqual(len(created), 2)
+            self.assertTrue(all(not path.exists() and not path.parent.exists() for path in created))
             self.assertEqual(result["exit_code"], 0)
             after = child_tmp.stat()
             self.assertEqual((original.st_mtime_ns, original.st_ctime_ns),

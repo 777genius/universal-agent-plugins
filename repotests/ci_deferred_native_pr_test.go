@@ -9,6 +9,7 @@ import (
 )
 
 const draftDeferredNativeGate = "${{ github.event_name != 'pull_request' || github.event.pull_request.draft != true }}"
+const draftTransactionOptInGate = "${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}"
 
 type draftDeferredWorkflow struct {
 	On   map[string]yaml.Node `yaml:"on"`
@@ -55,6 +56,9 @@ func TestCIDeferredNativePR_ReadyAndReleaseBoundary(t *testing.T) {
 			}
 			slices.Sort(pr.Types)
 			expected := []string{"opened", "ready_for_review", "reopened", "synchronize"}
+			if tc.file == "transaction-recovery-e2e.yml" {
+				expected = append([]string{"labeled"}, expected...)
+			}
 			if !slices.Equal(pr.Types, expected) {
 				t.Fatalf("must re-run real E2E on Ready: %v", pr.Types)
 			}
@@ -77,8 +81,12 @@ func TestCIDeferredNativePR_ReadyAndReleaseBoundary(t *testing.T) {
 			if !slices.Equal(actualJobs, tc.jobs) {
 				t.Fatalf("changed native/release job closure: got %v, want %v", actualJobs, tc.jobs)
 			}
+			gate := draftDeferredNativeGate
+			if tc.file == "transaction-recovery-e2e.yml" {
+				gate = draftTransactionOptInGate
+			}
 			for _, job := range tc.gated {
-				if w.Jobs[job].If != draftDeferredNativeGate {
+				if w.Jobs[job].If != gate {
 					t.Errorf("%s: missing exact PR-only Draft gate", job)
 				}
 			}

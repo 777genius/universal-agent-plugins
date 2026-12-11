@@ -14,20 +14,20 @@ An Agent Plugins 1.0 package is a directory with root `plugin.json` and Skills,
 MCP configuration, or both. Start with the smallest component that solves your
 users' task. A Skill supplies instructions; MCP supplies a connection to tools.
 
-## Availability
+## Availability {#availability}
 
-The current native installer release,
-[CLI](https://github.com/777genius/universal-agent-plugins/releases/latest),
-can validate and install standard packages. Package-manager channels can lag;
-check `agentplugins version` for the installed version. It does **not** include
-`agentplugins author`. The authoring commands in this Build journey describe
-**current source builds** with authoring enabled. Historical 0.1.65 authoring
-release evidence remains version-specific and does not describe today's installer.
+`agentplugins author` is included in the stable native CLI since
+[0.1.114](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.114),
+including the current
+[release](https://github.com/777genius/universal-agent-plugins/releases/latest),
+and in the npm package `universal-agent-plugins`. Homebrew and other
+package-manager channels can lag; check `agentplugins version` and
+`agentplugins author --help` for your installed CLI. On Intel macOS, authoring
+needs 0.1.117 or later; earlier releases fail closed there.
 
-You can write the files by hand and use the released installer, or build the
-source tools below for scaffolding, static checks and an explicit MCP runtime
-loop. A passing static check does not prove native client activation or a working
-service connection.
+You can write the files by hand, or use `author` for scaffolding, static checks and
+an explicit MCP runtime loop. A passing static check does not prove native client
+activation or a working service connection.
 
 ## Make a small package by hand
 
@@ -78,28 +78,17 @@ agentplugins add ./review-helper --target codex --dry-run
 Review the plan and use [Use plugins](../use/install) when ready to apply it.
 See [package layout](./layout) for the responsibility of each file.
 
-## Build from source {#build-from-source}
+## Scaffold with the CLI {#scaffold-with-the-cli}
 
-The following commands build the current CLI from source with authoring enabled.
-They require Git and the Go toolchain declared by the repository
-(currently Go 1.26.11). Record the checked-out commit when sharing results.
+With the installed CLI, create a package in an absent destination:
 
 ```bash
-git clone https://github.com/777genius/universal-agent-plugins.git
-cd universal-agent-plugins/cli
-mkdir -p ../bin
-authoring_module=$(go list -f '{{.Module.Path}}' ./cmd/agentplugins)
-authoring_revision=$(git rev-parse HEAD)
-go build -ldflags "-X ${authoring_module}/internal/authoring/commands.Enabled=release-cli-contract-v1 -X ${authoring_module}/internal/authoring/commands.Revision=${authoring_revision}" \
-  -o ../bin/agentplugins ./cmd/agentplugins
-export PATH="$(cd ../bin && pwd):$PATH"
 agentplugins author --help
+agentplugins author init ./review-helper --template skill --name review-helper
 ```
 
-Use a separate working directory for the tutorial packages. This source binary
-is a development build. Its existence is not a qualified public authoring release.
-Check your executable path if the installed manager still reports an unknown
-`author` command.
+Use a separate working directory for the tutorial packages. The sections below show
+the template inputs for each kind of package.
 
 ## Choose a package to scaffold
 
@@ -118,10 +107,10 @@ Skills from another repository is a separate [installer operation](../use/instal
 1. Create a package in an absent destination, then edit the generated files.
 2. Run [validate, inspect and static test](./checks) on the exact package root.
 3. Check the intended clients with `compat` and inspect `doctor` evidence.
-4. For MCP, evaluate runtime separately with explicit source-build execution.
+4. For MCP, evaluate runtime separately with explicit `author test` or `author dev` execution.
 5. Share the package and its evidence through the [installer handoff](./handoff).
 
-Current source also provides lockfile-based `bootstrap`, continuous `dev`, JSON
+The CLI also provides lockfile-based `bootstrap`, continuous `dev`, JSON
 `normalize` and explicit Claude MCP `import native`. See [checks](./checks) and
 [stdio MCP](./mcp-stdio). Client projection, bundle export and package publication
 are outside this current authoring command surface. Client-specific hooks remain

@@ -288,7 +288,7 @@
       "quickstartTitle": "打开快速入门",
       "quickstartBody": "从安装到经过验证的存储库的最短受支持路径。",
       "buildTitle": "打开构建指南",
-      "buildBody": "手动编写 plugin.json 包，或使用源码创作工具，再通过已发布管理器验证和安装。",
+      "buildBody": "手动编写 plugin.json 包，或用 agentplugins author 生成骨架并检查，再通过已发布管理器验证和安装。",
       "useTitle": "打开使用指南",
       "useBody": "使用 agentplugins 查找、预览、安装和维护插件。"
     }
@@ -340,8 +340,8 @@
     "compatibilityLink": "客户端兼容性（英文）",
     "limitations": "兼容性取决于包。通过模式验证并不证明运行、OAuth 或激活成功。Codex 不支持声明的 MCP SSE；stdio 和 Streamable HTTP 保留现有适配器支持。",
     "versions": "最新稳定版原生安装器：GitHub Releases；npm 包名：universal-agent-plugins；GitHub 发行标签：agentplugins-v*。",
-    "availability": "手动编写包，或使用源码创作工具",
-    "releaseScope": "GitHub Releases 提供最新稳定版 CLI，包含本地管理 API 和受支持的 Pi 原生扩展，但不包含 agentplugins author。npm 与 Homebrew 的版本可能滞后；请用 agentplugins version 确认。构建指南中的 author 命令需要支持创作功能的源码构建。生成的 API 参考保留历史 0.1.65 来源，不代表当前安装器的功能。",
+    "availability": "手动编写包，或使用 author CLI",
+    "releaseScope": "GitHub Releases 提供最新稳定版 CLI，包含本地管理 API、受支持的 Pi 原生扩展以及 agentplugins author（自 0.1.114 起）。npm 与 Homebrew 的版本可能滞后；请用 agentplugins version 确认。生成的 API 参考保留历史 0.1.65 来源，不代表当前安装器的功能。",
     "buildGuideLink": "打开构建指南"
   },
   "shell": {
@@ -359,7 +359,7 @@
         "nextStep": "安装后操作"
       },
       "scrollHint": "横向滚动以查看所有列。",
-      "note": "自动：UAP 安装受支持的组件。引导：按智能体提示完成操作。已准备：激活准备好的文件。手动：在应用中完成设置。经确认后，UAP 会完成受支持的原生设置，并提示剩余的信任、登录或重新加载步骤。可用性取决于插件及智能体版本。 基准版本：原生 CLI 0.1.115。npm 单独发布，可能有所延迟。支持某个代理并不保证每个插件和安装范围都有兼容的已签名目录版本。",
+      "note": "自动：UAP 安装受支持的组件。引导：按智能体提示完成操作。已准备：激活准备好的文件。手动：在应用中完成设置。经确认后，UAP 会完成受支持的原生设置，并提示剩余的信任、登录或重新加载步骤。可用性取决于插件及智能体版本。 基准版本：原生 CLI 0.1.119。npm 单独发布，可能有所延迟。支持某个代理并不保证每个插件和安装范围都有兼容的已签名目录版本。",
       "details": "查看兼容性详情",
       "capabilities": {
         "pluginsSkillsMcp": "插件、技能、MCP",
@@ -370,9 +370,11 @@
         "desktopLocalPluginsWebConnectedApps": "桌面端本地插件；网页版已连接应用",
         "personalAppSetup": "个人应用设置",
         "skillsOnly": "仅技能",
+        "mcpOnly": "仅 MCP",
         "skillsMcpPrepared": "技能、MCP（已准备）",
         "pluginsSkillsMcpPrepared": "插件、技能、MCP（已准备）",
-        "notSupported": "不支持"
+        "notSupported": "不支持",
+        "mcpPrepared": "MCP（已准备）"
       },
       "setup": {
         "automatic": "自动",
@@ -397,7 +399,11 @@
         "vscode": "打开并信任文件夹；检查并启用 MCP 服务器。",
         "chatgpt": "桌面端：通过 Codex CLI 在本地安装；网页版：在 ChatGPT 中连接或安装应用。",
         "hermes": "重启 Hermes 并信任项目；项目 MCP 需要经过验证的 Hermes 独立发行包，以及明确确认的 UAP 项目会话。",
-        "antigravity": "打开或重新加载 Antigravity；检查信任设置，并确认已准备的插件在所选范围内被发现并启用。"
+        "antigravity": "打开或重新加载 Antigravity；检查信任设置，并确认已准备的插件在所选范围内被发现并启用。",
+        "qwen": "启动新的 Qwen Code 交互会话之前，先用 qwen mcp approve SERVER_NAME 批准项目 MCP 服务器；然后重启 Qwen Code 或运行 /mcp。",
+        "goose": "启动新的 Goose 会话以加载 Skills 和 MCP 扩展。",
+        "continue": "Continue 创建 config.yaml 后启动新的 cn 会话；在 Continue 中配置模型。",
+        "amp": "启动新的 Amp 会话；使用 amp mcp approve SERVER_NAME 批准项目 MCP。"
       }
     },
     "dependencies": {
@@ -505,7 +511,7 @@
       "items": {
         "0": {
           "question": "支持哪些人工智能代理？",
-          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi：各客户端有自己的安装或准备流程。兼容性取决于包的组件、安装范围和激活要求。"
+          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp：各客户端有自己的安装或准备流程。兼容性取决于包的组件、安装范围和激活要求。"
         },
         "1": {
           "question": "一个命令就能为所有智能体安装插件吗？",
@@ -946,7 +952,7 @@
       },
       "cursor": {
         "note": "原生 Agent Plugin 软件包",
-        "status": "已由 CLI 准备",
+        "status": "支持",
         "intro": "将 Agent Plugins 1.0 安装到 Cursor 项目中，无需逐个手动转换插件。CLI 会在修改文件前规划原生软件包。",
         "delivery": "CLI 按所选范围准备 Cursor 支持的插件、 Skill 和 MCP 组件。add 默认使用用户范围；通过 add 安装到项目时需要显式选择项目范围。",
         "activation": "按提示重新加载 Cursor，然后确认插件已被发现。"
@@ -1048,6 +1054,34 @@
         "intro": "可在用户或项目范围安装兼容的 Pi 扩展、Skills 和 MCP（stdio/Streamable HTTP）。目录包需要兼容的已签名发行版本；CLI 会单独验证直接来源。",
         "delivery": "CLI 将合格组件安装到选定的 Pi 用户配置或项目中，并管理更新、修复和移除。",
         "activation": "重新加载 Pi 资源或重启 Pi；如有提示，请检查项目信任及 MCP 权限。"
+      },
+      "qwen": {
+        "note": "用户 Skills/MCP；项目 Skills 和已准备的 MCP",
+        "status": "支持",
+        "intro": "使用 UAP 安装受支持的 Skills 和 MCP 组件。",
+        "delivery": "UAP 管理自己的文件，并保留其他设置。 原生观察仅覆盖 macOS arm64；Linux、Windows 和编辑器运行尚未验证。",
+        "activation": "启动新的 Qwen Code 交互会话之前，先用 qwen mcp approve SERVER_NAME 批准项目 MCP 服务器；然后重启 Qwen Code 或运行 /mcp。"
+      },
+      "goose": {
+        "note": "用户 Skills 和 MCP",
+        "status": "支持",
+        "intro": "使用 UAP 安装受支持的 Skills 和 MCP 组件。",
+        "delivery": "UAP 管理自己的文件，并保留其他设置。 原生观察仅覆盖 macOS arm64；Linux、Windows 和编辑器运行尚未验证。",
+        "activation": "启动新的 Goose 会话以加载 Skills 和 MCP 扩展。"
+      },
+      "continue": {
+        "note": "用户 Skills 和 MCP",
+        "status": "支持",
+        "intro": "使用 UAP 安装受支持的 Skills 和 MCP 组件。",
+        "delivery": "UAP 管理自己的文件，并保留其他设置。 原生观察仅覆盖 macOS arm64；Linux、Windows 和编辑器运行尚未验证。",
+        "activation": "Continue 创建 config.yaml 后启动新的 cn 会话；在 Continue 中配置模型。"
+      },
+      "amp": {
+        "note": "用户 Skills/MCP；已准备的项目 MCP",
+        "status": "支持",
+        "intro": "使用 UAP 安装受支持的 Skills 和 MCP 组件。",
+        "delivery": "UAP 管理自己的文件，并保留其他设置。 原生观察仅覆盖 macOS arm64；Linux、Windows 和编辑器运行尚未验证。",
+        "activation": "启动新的 Amp 会话；使用 amp mcp approve SERVER_NAME 批准项目 MCP。"
       }
     },
     "directoryPage": {
@@ -1181,9 +1215,9 @@
       "cta": "打开使用指南"
     },
     "build": {
-      "badge": "手动编写或源码构建",
+      "badge": "稳定版 CLI",
       "title": "构建插件",
-      "description": "编写包含根目录 plugin.json 以及可选 skills/ 和 mcp.json 的标准包，再用已发布安装器验证和安装。骨架和创作检查需要构建指南中的源码构建。静态检查不能证明运行或激活成功。",
+      "description": "编写包含根目录 plugin.json 以及可选 skills/ 和 mcp.json 的标准包，再用已发布安装器验证和安装。可用 agentplugins author（稳定版 CLI 0.1.114 或更高）生成骨架并检查。静态检查不能证明运行或激活成功。",
       "cta": "打开构建指南"
     }
   }

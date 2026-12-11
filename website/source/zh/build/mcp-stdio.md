@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # 构建 stdio MCP 包
 
-**源码创作：** 以下命令要求[启用创作功能的源码构建](./#build-from-source)。当前安装器版本不包含 `agentplugins author`。
+**创作 CLI：** 以下命令使用 `agentplugins author`，自 0.1.114 起包含在稳定版 CLI 中，npm 包中也包含（参见[可用性](./#availability)）。
 
 包提供通过标准输入输出通信的本地进程时，选择 stdio。骨架支持 Node.js 22 或更高版本，使用官方 MCP SDK。
 创建骨架不会安装依赖或启动服务器。
@@ -68,7 +68,7 @@ agentplugins author doctor ./local-tools
 **当前平台限制：** bootstrap 的实际应用仅支持 Linux；其他平台可以先用 `--dry-run` 检查计划。
 非 Linux 主机会拒绝应用，并报告 `bootstrap_platform_unsupported`。
 
-当前源码可为具有匹配锁文件的生成 Node 布局预览并安装依赖：
+`author bootstrap` 可为具有匹配锁文件的生成 Node 布局预览并安装依赖：
 
 ```bash
 agentplugins author bootstrap ./local-tools --dry-run

@@ -174,7 +174,7 @@ func (s *Session) readCandidate(ctx context.Context, e sourceacquisition.TreeEnt
 		c.Diagnostics = append(c.Diagnostics, "skill_document_unavailable")
 		return c, nil
 	}
-	skill, err := conformance.ParseSkill(ctx, s.name(c.Path), body)
+	skill, err := conformance.ParseImportedSkill(ctx, body)
 	if err != nil {
 		code, unavailable := conformance.SkillErrorCode(err)
 		c.Status = "invalid"
@@ -405,7 +405,7 @@ func (s *Session) Preview(ctx context.Context, p string) (Preview, error) {
 	if c.Status != "available" {
 		return preview, fmt.Errorf("selected Skill metadata is unavailable or invalid")
 	}
-	skill, err := conformance.ParseSkill(ctx, s.name(p), body)
+	skill, err := conformance.ParseImportedSkill(ctx, body)
 	if err != nil {
 		return preview, err
 	}

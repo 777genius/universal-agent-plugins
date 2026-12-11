@@ -3,6 +3,48 @@
     "Capabilities": {
       "ActivationMode": "manual",
       "AppSupport": "unsupported",
+      "ClientID": "amp",
+      "ExtensionSupport": "unsupported",
+      "MCPTransports": {
+        "sse": "native",
+        "stdio": "native",
+        "streamable-http": "native"
+      },
+      "PackageMode": "native",
+      "Scopes": [
+        "user",
+        "project"
+      ],
+      "SkillSupport": "native"
+    },
+    "ClientID": "amp",
+    "Components": [
+      {
+        "Index": 1,
+        "Kind": "skill",
+        "Limitations": [
+          "component_not_supported_by_client",
+          "invalid_component"
+        ],
+        "Source": "",
+        "Support": "unsupported"
+      }
+    ],
+    "Limitations": [
+      "authentication_not_checked",
+      "catalog_publication_not_checked",
+      "client_version_not_checked",
+      "input_has_errors",
+      "installation_not_checked",
+      "manual_activation_required",
+      "runtime_not_checked",
+      "static_adapter_support_only"
+    ]
+  },
+  {
+    "Capabilities": {
+      "ActivationMode": "manual",
+      "AppSupport": "unsupported",
       "ClientID": "antigravity",
       "ExtensionSupport": "unsupported",
       "MCPTransports": {
@@ -212,6 +254,47 @@
     "Capabilities": {
       "ActivationMode": "manual",
       "AppSupport": "unsupported",
+      "ClientID": "continue",
+      "ExtensionSupport": "unsupported",
+      "MCPTransports": {
+        "sse": "native",
+        "stdio": "native",
+        "streamable-http": "native"
+      },
+      "PackageMode": "native",
+      "Scopes": [
+        "user"
+      ],
+      "SkillSupport": "native"
+    },
+    "ClientID": "continue",
+    "Components": [
+      {
+        "Index": 1,
+        "Kind": "skill",
+        "Limitations": [
+          "component_not_supported_by_client",
+          "invalid_component"
+        ],
+        "Source": "",
+        "Support": "unsupported"
+      }
+    ],
+    "Limitations": [
+      "authentication_not_checked",
+      "catalog_publication_not_checked",
+      "client_version_not_checked",
+      "input_has_errors",
+      "installation_not_checked",
+      "manual_activation_required",
+      "runtime_not_checked",
+      "static_adapter_support_only"
+    ]
+  },
+  {
+    "Capabilities": {
+      "ActivationMode": "manual",
+      "AppSupport": "unsupported",
       "ClientID": "copilot",
       "ExtensionSupport": "native",
       "MCPTransports": {
@@ -311,6 +394,47 @@
       "SkillSupport": "native"
     },
     "ClientID": "gemini",
+    "Components": [
+      {
+        "Index": 1,
+        "Kind": "skill",
+        "Limitations": [
+          "component_not_supported_by_client",
+          "invalid_component"
+        ],
+        "Source": "",
+        "Support": "unsupported"
+      }
+    ],
+    "Limitations": [
+      "authentication_not_checked",
+      "catalog_publication_not_checked",
+      "client_version_not_checked",
+      "input_has_errors",
+      "installation_not_checked",
+      "manual_activation_required",
+      "runtime_not_checked",
+      "static_adapter_support_only"
+    ]
+  },
+  {
+    "Capabilities": {
+      "ActivationMode": "manual",
+      "AppSupport": "unsupported",
+      "ClientID": "goose",
+      "ExtensionSupport": "unsupported",
+      "MCPTransports": {
+        "sse": "unsupported",
+        "stdio": "native",
+        "streamable-http": "native"
+      },
+      "PackageMode": "native",
+      "Scopes": [
+        "user"
+      ],
+      "SkillSupport": "native"
+    },
+    "ClientID": "goose",
     "Components": [
       {
         "Index": 1,
@@ -504,6 +628,47 @@
   },
   {
     "Capabilities": {
+      "ActivationMode": "manual",
+      "AppSupport": "unsupported",
+      "ClientID": "openclaw",
+      "ExtensionSupport": "unsupported",
+      "MCPTransports": {
+        "sse": "native",
+        "stdio": "native",
+        "streamable-http": "native"
+      },
+      "PackageMode": "native",
+      "Scopes": [
+        "user"
+      ],
+      "SkillSupport": "native"
+    },
+    "ClientID": "openclaw",
+    "Components": [
+      {
+        "Index": 1,
+        "Kind": "skill",
+        "Limitations": [
+          "component_not_supported_by_client",
+          "invalid_component"
+        ],
+        "Source": "",
+        "Support": "unsupported"
+      }
+    ],
+    "Limitations": [
+      "authentication_not_checked",
+      "catalog_publication_not_checked",
+      "client_version_not_checked",
+      "input_has_errors",
+      "installation_not_checked",
+      "manual_activation_required",
+      "runtime_not_checked",
+      "static_adapter_support_only"
+    ]
+  },
+  {
+    "Capabilities": {
       "ActivationMode": "automatic",
       "AppSupport": "unsupported",
       "ClientID": "opencode",
@@ -630,6 +795,48 @@
     "Capabilities": {
       "ActivationMode": "manual",
       "AppSupport": "unsupported",
+      "ClientID": "qwen",
+      "ExtensionSupport": "unsupported",
+      "MCPTransports": {
+        "sse": "native",
+        "stdio": "native",
+        "streamable-http": "native"
+      },
+      "PackageMode": "native",
+      "Scopes": [
+        "user",
+        "project"
+      ],
+      "SkillSupport": "native"
+    },
+    "ClientID": "qwen",
+    "Components": [
+      {
+        "Index": 1,
+        "Kind": "skill",
+        "Limitations": [
+          "component_not_supported_by_client",
+          "invalid_component"
+        ],
+        "Source": "",
+        "Support": "unsupported"
+      }
+    ],
+    "Limitations": [
+      "authentication_not_checked",
+      "catalog_publication_not_checked",
+      "client_version_not_checked",
+      "input_has_errors",
+      "installation_not_checked",
+      "manual_activation_required",
+      "runtime_not_checked",
+      "static_adapter_support_only"
+    ]
+  },
+  {
+    "Capabilities": {
+      "ActivationMode": "manual",
+      "AppSupport": "unsupported",
       "ClientID": "vscode",
       "ExtensionSupport": "prepared",
       "MCPTransports": {
@@ -710,6 +917,47 @@
       "static_adapter_support_only",
       "windsurf_channel_selection_required",
       "windsurf_skills_prepared_only"
+    ]
+  },
+  {
+    "Capabilities": {
+      "ActivationMode": "manual",
+      "AppSupport": "unsupported",
+      "ClientID": "zed",
+      "ExtensionSupport": "unsupported",
+      "MCPTransports": {
+        "sse": "unsupported",
+        "stdio": "native",
+        "streamable-http": "native"
+      },
+      "PackageMode": "native",
+      "Scopes": [
+        "user"
+      ],
+      "SkillSupport": "unsupported"
+    },
+    "ClientID": "zed",
+    "Components": [
+      {
+        "Index": 1,
+        "Kind": "skill",
+        "Limitations": [
+          "component_not_supported_by_client",
+          "invalid_component"
+        ],
+        "Source": "",
+        "Support": "unsupported"
+      }
+    ],
+    "Limitations": [
+      "authentication_not_checked",
+      "catalog_publication_not_checked",
+      "client_version_not_checked",
+      "input_has_errors",
+      "installation_not_checked",
+      "manual_activation_required",
+      "runtime_not_checked",
+      "static_adapter_support_only"
     ]
   }
 ]

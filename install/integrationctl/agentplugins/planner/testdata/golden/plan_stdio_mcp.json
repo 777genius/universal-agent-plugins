@@ -1,4 +1,66 @@
 {
+  "amp": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/amp/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "amp",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "demo-server",
+          "Kind": "mcp_server",
+          "Name": "local",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/amp",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/amp",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/amp"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/amp",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "start a new Amp thread, or reload MCP and Skills in a running one, to load the installed Skills and MCP servers"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
+      ]
+    }
+  },
   "antigravity": {
     "Error": "",
     "Plan": {
@@ -8,6 +70,7 @@
       "ClientID": "antigravity",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -16,6 +79,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -68,6 +132,7 @@
       "ClientID": "chatgpt",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -76,6 +141,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "component_not_supported_by_client",
@@ -128,6 +194,7 @@
       "ClientID": "claude",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -136,6 +203,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -189,6 +257,7 @@
       "ClientID": "cline",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -197,6 +266,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -249,6 +319,7 @@
       "ClientID": "codex",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -257,6 +328,7 @@
           "Support": "projected"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -300,6 +372,68 @@
       ]
     }
   },
+  "continue": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/continue/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "continue",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "demo-server",
+          "Kind": "mcp_server",
+          "Name": "local",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/continue",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/continue",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/continue"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/continue",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "Start a new cn session, or reload Continue in your editor, to load the installed MCP servers and Skills; running sessions keep what they started with"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
+      ]
+    }
+  },
   "copilot": {
     "Error": "",
     "Plan": {
@@ -309,6 +443,7 @@
       "ClientID": "copilot",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -317,6 +452,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -369,6 +505,7 @@
       "ClientID": "cursor",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -377,6 +514,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -430,6 +568,7 @@
       "ClientID": "gemini",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -438,6 +577,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -481,6 +621,68 @@
       ]
     }
   },
+  "goose": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/goose/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "goose",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "demo-server",
+          "Kind": "mcp_server",
+          "Name": "local",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/goose",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/goose",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/goose"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/goose",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "Start a new Goose session to load the installed extensions and Skills; running sessions keep what they started with"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
+      ]
+    }
+  },
   "grok": {
     "Error": "",
     "Plan": {
@@ -490,6 +692,7 @@
       "ClientID": "grok",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -498,6 +701,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -550,6 +754,7 @@
       "ClientID": "hermes",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -558,6 +763,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -610,6 +816,7 @@
       "ClientID": "kimi",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -618,6 +825,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -670,6 +878,7 @@
       "ClientID": "kiro",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -678,6 +887,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -721,6 +931,68 @@
       ]
     }
   },
+  "openclaw": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/openclaw/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "openclaw",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "demo-server",
+          "Kind": "mcp_server",
+          "Name": "local",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/openclaw",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/openclaw",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/openclaw"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/openclaw",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "Start a new OpenClaw session to load the installed MCP servers and Skills; running sessions keep the Skills they started with"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
+      ]
+    }
+  },
   "opencode": {
     "Error": "",
     "Plan": {
@@ -730,6 +1002,7 @@
       "ClientID": "opencode",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -738,6 +1011,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -791,6 +1065,7 @@
       "ClientID": "pi",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -799,6 +1074,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -851,6 +1127,7 @@
       "ClientID": "qoder",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -859,6 +1136,7 @@
           "Support": "native"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -902,6 +1180,68 @@
       ]
     }
   },
+  "qwen": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/qwen/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "qwen",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        },
+        {
+          "Detail": "demo-server",
+          "Kind": "mcp_server",
+          "Name": "local",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/qwen",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/qwen",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/qwen"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/qwen",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "restart Qwen Code, or run /mcp in a running session, to load the installed Skills and MCP servers"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
+      ]
+    }
+  },
   "vscode": {
     "Error": "",
     "Plan": {
@@ -911,6 +1251,7 @@
       "ClientID": "vscode",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -919,6 +1260,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -971,6 +1313,7 @@
       "ClientID": "windsurf",
       "Components": [
         {
+          "Detail": "",
           "Kind": "skill",
           "Name": "docs",
           "Reason": "",
@@ -979,6 +1322,7 @@
           "Support": "prepared"
         },
         {
+          "Detail": "demo-server",
           "Kind": "mcp_server",
           "Name": "local",
           "Reason": "",
@@ -1021,6 +1365,68 @@
       "Warnings": [
         "authentication_not_catalog_verified",
         "windsurf_skills_prepared_only"
+      ]
+    }
+  },
+  "zed": {
+    "Error": "",
+    "Plan": {
+      "Activation": "prepared",
+      "ActivePath": "\u003croot\u003e/managed/clients/zed/demo-0123456789ab",
+      "Authentication": "not_checked",
+      "ClientID": "zed",
+      "Components": [
+        {
+          "Detail": "",
+          "Kind": "skill",
+          "Name": "docs",
+          "Reason": "component_not_supported_by_client",
+          "Source": "",
+          "SourceName": "",
+          "Support": "unsupported"
+        },
+        {
+          "Detail": "demo-server",
+          "Kind": "mcp_server",
+          "Name": "local",
+          "Reason": "",
+          "Source": "",
+          "SourceName": "",
+          "Support": "native"
+        }
+      ],
+      "DeclaredName": "demo",
+      "DeclaredVersion": "1.0.0",
+      "Diagnostics": null,
+      "InstallIntent": "",
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "LocalPreparationAuthorized": false,
+      "NativeRegistryExecutable": "\u003croot\u003e/bin/zed",
+      "NativeRegistryRoot": "\u003croot\u003e/clients/zed",
+      "OpenCodeHost": null,
+      "PackageMode": "native",
+      "PersonalChatGPTPreparation": false,
+      "PhysicalArtifactID": "demo-0123456789ab",
+      "Policy": "allowed",
+      "PreviousNativeObjects": null,
+      "Scope": "user",
+      "SelectedDelivery": {},
+      "Status": "ready",
+      "TargetAnchor": "\u003croot\u003e/managed",
+      "TargetContext": {
+        "ProjectRoot": "",
+        "Scope": "user",
+        "UserConfigRoot": "\u003croot\u003e/clients/zed"
+      },
+      "TargetRoot": "\u003croot\u003e/managed/clients/zed",
+      "UserActions": [
+        "verify the plugin's authentication requirements before using it",
+        "Zed reloads settings.json while running and starts the installed MCP servers; check Agent settings, MCP Servers: a green dot means the server is active"
+      ],
+      "Verification": "package_validated",
+      "Warnings": [
+        "authentication_not_catalog_verified"
       ]
     }
   }

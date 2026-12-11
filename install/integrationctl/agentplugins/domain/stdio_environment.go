@@ -2,6 +2,11 @@ package domain
 
 import "strings"
 
+// reservedPluginVariables are the client-managed variables: the installer
+// resolves ${PLUGIN_ROOT} and ${PLUGIN_DATA} and sets both in a stdio
+// server's environment.
+var reservedPluginVariables = [...]string{"PLUGIN_ROOT", "PLUGIN_DATA"}
+
 // ReservedStdioEnvKey identifies the client-managed environment keys.
 // Windows compares environment variable names without regard to case;
 // other platforms may use distinct lowercase names.
@@ -23,7 +28,7 @@ func ReservedStdioEnvKey(env any, windows bool) string {
 		}
 		return false
 	}
-	for _, reserved := range []string{"PLUGIN_ROOT", "PLUGIN_DATA"} {
+	for _, reserved := range reservedPluginVariables {
 		if present(reserved) {
 			return reserved
 		}

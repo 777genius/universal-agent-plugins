@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 )
 
-func extractBundleArchiveToDir(archivePath, dest string) error {
+func extractBundleArchiveToDir(archivePath string, dest *os.Root) error {
 	tr, closer, err := openBundleArchive(archivePath)
 	if err != nil {
 		return err
@@ -17,7 +17,7 @@ func extractBundleArchiveToDir(archivePath, dest string) error {
 	return extractBundleArchive(tr, dest)
 }
 
-func extractBundleArchiveEntry(tr *tar.Reader, dest string, hdr *tar.Header, policy *bundleArchivePolicy) error {
+func extractBundleArchiveEntry(tr *tar.Reader, dest *os.Root, hdr *tar.Header, policy *bundleArchivePolicy) error {
 	name, err := policy.validate(hdr)
 	if err != nil {
 		return err
@@ -26,19 +26,18 @@ func extractBundleArchiveEntry(tr *tar.Reader, dest string, hdr *tar.Header, pol
 	if !filepath.IsLocal(localName) {
 		return fmt.Errorf("bundle install refuses non-local archive path %q", name)
 	}
-	target := filepath.Join(dest, localName)
 	switch hdr.Typeflag {
 	case tar.TypeDir:
-		return os.MkdirAll(target, 0o755)
+		return dest.MkdirAll(localName, 0o755)
 	case tar.TypeReg:
-		return writeBundleArchiveFile(tr, target, hdr.Size, hdr.Mode)
+		return writeBundleArchiveFile(tr, dest, localName, hdr.Size, hdr.Mode)
 	default:
 		return fmt.Errorf("bundle install refuses unsupported archive entry %s", name)
 	}
 }
 
-func writeBundleArchiveFile(tr *tar.Reader, target string, expectedSize, archiveMode int64) error {
-	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+func writeBundleArchiveFile(tr *tar.Reader, root *os.Root, target string, expectedSize, archiveMode int64) error {
+	if err := root.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 		return err
 	}
 	body, err := io.ReadAll(io.LimitReader(tr, expectedSize+1))
@@ -52,11 +51,15 @@ func writeBundleArchiveFile(tr *tar.Reader, target string, expectedSize, archive
 	if archiveMode&0o111 != 0 {
 		mode = 0o755
 	}
-	file, err := os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
+	file, err := root.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 	if err != nil {
 		return err
 	}
 	if _, err := file.Write(body); err != nil {
+		_ = file.Close()
+		return err
+	}
+	if err := file.Sync(); err != nil {
 		_ = file.Close()
 		return err
 	}

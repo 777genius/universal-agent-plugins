@@ -35,6 +35,7 @@ type groupProgressRow struct {
 	prepared, configured             bool
 	bindingsTotal, bindingsCompleted int
 	bindingState, bindingAlias       string
+	activityMark                     string
 }
 
 // groupProgressBoard owns only terminal presentation. The use case emits
@@ -50,6 +51,7 @@ type groupProgressBoard struct {
 	columns, height int
 	live            bool
 	forcePlain      bool
+	suspended       bool
 	resized         func() bool
 	stopResize      func()
 }
@@ -186,6 +188,9 @@ func (board *groupProgressBoard) fits(columns, height int) bool {
 }
 
 func (board *groupProgressBoard) redrawLocked() {
+	if board.suspended {
+		return
+	}
 	defer func() {
 		if recover() != nil {
 			board.live, board.painted = false, 0

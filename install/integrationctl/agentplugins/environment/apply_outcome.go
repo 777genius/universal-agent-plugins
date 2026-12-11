@@ -128,12 +128,14 @@ func stopsSync(ctx context.Context, err error, result *installer.Result) bool {
 	var marked stopError
 	switch {
 	case errors.As(err, &marked), domain.IsUnclosedClientProbe(err),
-		errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded),
+		errors.Is(err, context.Canceled),
 		errors.Is(err, installer.ErrCancelled), errors.Is(err, installer.ErrRecoveryRequired),
 		errors.Is(err, installer.ErrPlanChanged), errors.Is(err, ErrSourceChange),
 		errors.Is(err, installer.ErrStateCorrupt), errors.Is(err, installer.ErrMigrationRequired),
 		errors.Is(err, installer.ErrUnsupportedStateSchema), errors.Is(err, installer.ErrInvalidConfig):
 		return true
 	}
-	return false
+	// A proven closed, read-only query can exhaust its own budget while this
+	// operation remains usable. Unclassified deadlines retain the stop behavior.
+	return errors.Is(err, context.DeadlineExceeded) && !domain.IsIsolatedProbeTimeout(err)
 }

@@ -121,9 +121,14 @@ func applyDependencyTransferInstall(cmd *cobra.Command, app App, opts *options, 
 	if err := ensureDependencyStore(cmd.Context(), app, request.selectedLock()); err != nil {
 		return finishDependencyTransferInstall(cmd, opts, transfer, request, nil, err)
 	}
+	app, progress, stop := beginDependencyApplyProgress(cmd, app, opts, actions)
+	defer stop()
 	guard := enterprisePolicyApplyGuard(cmd.Context(), app, &request, request.checkInputs)
 	adapter := &dependencyInstaller{app: app, opts: opts, detected: request.detected, cmd: cmd, consent: request.consent, beforeApply: guard}
+	attachDependencyProgress(adapter, progress)
 	outcomes, applyErr := (environment.Coordinator{EnvironmentID: app.environmentID(), Mutator: adapter}).ApplySync(cmd.Context(), environment.PreparedSync{EnvironmentID: app.environmentID(), ManifestDigest: request.lock.ManifestDigest, Bindings: actions}, true)
+	finishDependencyProgress(progress, actions, outcomes, applyErr)
+	stop()
 	return finishDependencyTransferInstall(cmd, opts, transfer, request, environment.Results(outcomes), applyErr)
 }
 

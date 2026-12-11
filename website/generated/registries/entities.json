@@ -5,7 +5,7 @@
     "surface": "build",
     "localeStrategy": "canonical-en",
     "title": "Check a package and its evidence",
-    "summary": "Separate static checks, explicit source-build MCP execution and client activation evidence.",
+    "summary": "Separate static checks, explicit MCP execution and client activation evidence.",
     "stability": "public-stable",
     "maturity": "stable",
     "publicVisibility": "public",
@@ -14,7 +14,9 @@
     "sourceKind": "hand-authored",
     "sourceRef": "build/checks.md",
     "anchorsByLocale": {
-      "en": [],
+      "en": [
+        "iterate-with-the-source-development-loop"
+      ],
       "ru": [
         "evaluate-mcp-runtime-explicitly"
       ],
@@ -101,12 +103,14 @@
     "sourceKind": "hand-authored",
     "sourceRef": "build/handoff.md",
     "anchorsByLocale": {
-      "en": [],
+      "en": [
+        "finish-the-authoring-checks"
+      ],
       "ru": [],
       "uk": [
         "hand-a-package-to-the-installer-planner",
         "prepare-the-package-and-evidence",
-        "finish-source-authoring-checks-when-available",
+        "finish-the-authoring-checks",
         "ask-the-released-installer-to-plan",
         "share-a-reproducible-source",
         "explain-what-remains"
@@ -116,7 +120,7 @@
       "hi": [
         "hand-a-package-to-the-installer-planner",
         "prepare-the-package-and-evidence",
-        "finish-source-authoring-checks-when-available",
+        "finish-the-authoring-checks",
         "ask-the-released-installer-to-plan",
         "share-a-reproducible-source",
         "explain-what-remains"
@@ -124,7 +128,7 @@
       "ar": [
         "hand-a-package-to-the-installer-planner",
         "prepare-the-package-and-evidence",
-        "finish-source-authoring-checks-when-available",
+        "finish-the-authoring-checks",
         "ask-the-released-installer-to-plan",
         "share-a-reproducible-source",
         "explain-what-remains"
@@ -132,7 +136,7 @@
       "pt": [
         "hand-a-package-to-the-installer-planner",
         "prepare-the-package-and-evidence",
-        "finish-source-authoring-checks-when-available",
+        "finish-the-authoring-checks",
         "ask-the-released-installer-to-plan",
         "share-a-reproducible-source",
         "explain-what-remains"
@@ -232,30 +236,31 @@
     "sourceRef": "build/index.md",
     "anchorsByLocale": {
       "en": [
-        "build-from-source"
+        "availability",
+        "scaffold-with-the-cli"
       ],
       "ru": [
-        "build-from-source"
+        "availability"
       ],
       "uk": [
         "build-plugins",
         "availability",
         "make-a-small-package-by-hand",
-        "build-from-source",
+        "scaffold-with-the-cli",
         "choose-a-package-to-scaffold",
         "follow-the-authoring-loop"
       ],
       "zh": [
-        "build-from-source"
+        "availability"
       ],
       "es": [
-        "build-from-source"
+        "availability"
       ],
       "hi": [
         "build-plugins",
         "availability",
         "make-a-small-package-by-hand",
-        "build-from-source",
+        "scaffold-with-the-cli",
         "choose-a-package-to-scaffold",
         "follow-the-authoring-loop"
       ],
@@ -263,7 +268,7 @@
         "build-plugins",
         "availability",
         "make-a-small-package-by-hand",
-        "build-from-source",
+        "scaffold-with-the-cli",
         "choose-a-package-to-scaffold",
         "follow-the-authoring-loop"
       ],
@@ -271,12 +276,12 @@
         "build-plugins",
         "availability",
         "make-a-small-package-by-hand",
-        "build-from-source",
+        "scaffold-with-the-cli",
         "choose-a-package-to-scaffold",
         "follow-the-authoring-loop"
       ],
       "fr": [
-        "build-from-source"
+        "availability"
       ]
     },
     "pathEn": "/en/build/",
@@ -796,12 +801,14 @@
       "en": [
         "supported-agents",
         "hermes-antigravity-source",
-        "pi-native-extensions"
+        "pi-native-extensions",
+        "clients-0119"
       ],
       "ru": [
         "supported-agents",
         "hermes-antigravity-source",
-        "pi-native-extensions"
+        "pi-native-extensions",
+        "clients-0119"
       ],
       "uk": [
         "uap-client-compatibility-evidence",
@@ -818,17 +825,20 @@
         "historical-limitations-and-narrower-proofs",
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
-        "project-scope-evidence"
+        "project-scope-evidence",
+        "clients-0119"
       ],
       "zh": [
         "supported-agents",
         "hermes-antigravity-source",
-        "pi-native-extensions"
+        "pi-native-extensions",
+        "clients-0119"
       ],
       "es": [
         "supported-agents",
         "hermes-antigravity-source",
-        "pi-native-extensions"
+        "pi-native-extensions",
+        "clients-0119"
       ],
       "hi": [
         "uap-client-compatibility-evidence",
@@ -845,7 +855,8 @@
         "historical-limitations-and-narrower-proofs",
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
-        "project-scope-evidence"
+        "project-scope-evidence",
+        "clients-0119"
       ],
       "ar": [
         "uap-client-compatibility-evidence",
@@ -862,7 +873,8 @@
         "historical-limitations-and-narrower-proofs",
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
-        "project-scope-evidence"
+        "project-scope-evidence",
+        "clients-0119"
       ],
       "pt": [
         "uap-client-compatibility-evidence",
@@ -879,12 +891,14 @@
         "historical-limitations-and-narrower-proofs",
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
-        "project-scope-evidence"
+        "project-scope-evidence",
+        "clients-0119"
       ],
       "fr": [
         "supported-agents",
         "hermes-antigravity-source",
-        "pi-native-extensions"
+        "pi-native-extensions",
+        "clients-0119"
       ]
     },
     "pathEn": "/en/reference/client-compatibility",

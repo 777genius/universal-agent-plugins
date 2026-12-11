@@ -151,7 +151,7 @@
       "quickstartTitle": "Abrir início rápido",
       "quickstartBody": "O caminho compatível mais curto da instalação a um repositório validado.",
       "buildTitle": "Abrir o guia de criação",
-      "buildBody": "Escreva pacotes plugin.json manualmente ou use as ferramentas compiladas do código-fonte; depois valide e instale com o gerenciador publicado.",
+      "buildBody": "Escreva pacotes plugin.json manualmente ou gere a estrutura e verifique-os com agentplugins author; depois valide e instale com o gerenciador publicado.",
       "useTitle": "Abrir o guia de uso",
       "useBody": "Encontre, visualize, instale e mantenha plugins com agentplugins."
     }
@@ -203,8 +203,8 @@
     "compatibilityLink": "Compatibilidade de clientes (em inglês)",
     "limitations": "A compatibilidade é específica de cada pacote. A validação de esquema não comprova execução, OAuth nem ativação. O Codex não oferece suporte a MCP SSE declarado; stdio e Streamable HTTP mantêm o suporte existente por adaptador.",
     "versions": "Último instalador nativo estável: GitHub Releases; pacote npm: universal-agent-plugins; tags do GitHub: agentplugins-v*.",
-    "availability": "Pacotes manuais e ferramentas compiladas do código-fonte",
-    "releaseScope": "O GitHub Releases oferece a CLI estável mais recente, com API local de gerenciamento e extensões nativas do Pi compatíveis; não inclui agentplugins author. As versões no npm e Homebrew podem atrasar; confira agentplugins version. Os comandos author do guia exigem uma compilação de código-fonte com criação habilitada. A referência API gerada preserva sua origem histórica de 0.1.65 e não descreve o instalador atual.",
+    "availability": "Pacotes manuais e a CLI de criação",
+    "releaseScope": "O GitHub Releases oferece a CLI estável mais recente, com API local de gerenciamento, extensões nativas do Pi compatíveis e agentplugins author (desde a 0.1.114). As versões no npm e Homebrew podem atrasar; confira agentplugins version. A referência API gerada preserva sua origem histórica de 0.1.65 e não descreve o instalador atual.",
     "buildGuideLink": "Abrir o guia de criação"
   },
   "shell": {
@@ -222,7 +222,7 @@
         "nextStep": "Após a instalação"
       },
       "scrollHint": "Role a tabela para os lados para ver todas as colunas.",
-      "note": "Automático: o UAP instala os componentes compatíveis. Guiado: siga as instruções do agente. Preparado: ative os arquivos preparados. Manual: conclua a configuração no aplicativo. Após a confirmação, o UAP conclui a configuração nativa compatível e informa as etapas restantes de confiança, login ou recarga. A disponibilidade depende do plugin e da versão do agente. Referência: CLI nativo 0.1.115. A publicação no npm é independente e pode atrasar. O suporte a um agente não garante uma versão assinada do catálogo compatível com cada plugin e escopo.",
+      "note": "Automático: o UAP instala os componentes compatíveis. Guiado: siga as instruções do agente. Preparado: ative os arquivos preparados. Manual: conclua a configuração no aplicativo. Após a confirmação, o UAP conclui a configuração nativa compatível e informa as etapas restantes de confiança, login ou recarga. A disponibilidade depende do plugin e da versão do agente. Referência: CLI nativo 0.1.119. A publicação no npm é independente e pode atrasar. O suporte a um agente não garante uma versão assinada do catálogo compatível com cada plugin e escopo.",
       "details": "Ver detalhes de compatibilidade",
       "capabilities": {
         "pluginsSkillsMcp": "Plugins, habilidades, MCP",
@@ -233,9 +233,11 @@
         "desktopLocalPluginsWebConnectedApps": "Plugins locais no desktop; aplicativos conectados na Web",
         "personalAppSetup": "Configuração de aplicativo pessoal",
         "skillsOnly": "Somente habilidades",
+        "mcpOnly": "Somente MCP",
         "skillsMcpPrepared": "Habilidades, MCP (preparado)",
         "pluginsSkillsMcpPrepared": "Plugins, habilidades, MCP (preparado)",
-        "notSupported": "Não suportado"
+        "notSupported": "Não suportado",
+        "mcpPrepared": "MCP (preparado)"
       },
       "setup": {
         "automatic": "Automático",
@@ -260,7 +262,11 @@
         "vscode": "Abra a pasta, confie nela e revise e habilite os servidores MCP.",
         "chatgpt": "Desktop: instalação local via Codex CLI; Web: conecte ou instale o aplicativo no ChatGPT.",
         "hermes": "Reinicie o Hermes e confie no projeto; o MCP de projeto exige um pacote autônomo verificado do Hermes e uma sessão de projeto UAP confirmada explicitamente.",
-        "antigravity": "Abra ou recarregue o Antigravity; revise a confiança e verifique se o plugin preparado foi descoberto e ativado no escopo selecionado."
+        "antigravity": "Abra ou recarregue o Antigravity; revise a confiança e verifique se o plugin preparado foi descoberto e ativado no escopo selecionado.",
+        "qwen": "Aprove os servidores MCP do projeto com qwen mcp approve SERVER_NAME antes de uma nova sessão interativa do Qwen Code; depois reinicie o Qwen Code ou execute /mcp.",
+        "goose": "Inicie uma sessão do Goose para carregar Skills e extensões MCP.",
+        "continue": "Inicie uma sessão cn após o Continue criar config.yaml; configure o modelo no Continue.",
+        "amp": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve SERVER_NAME."
       }
     },
     "dependencies": {
@@ -368,7 +374,7 @@
       "items": {
         "0": {
           "question": "Quais agentes de IA são compatíveis?",
-          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi: cada cliente tem seu próprio caminho de instalação ou preparação. A compatibilidade depende dos componentes, do escopo e dos requisitos de ativação."
+          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp: cada cliente tem seu próprio caminho de instalação ou preparação. A compatibilidade depende dos componentes, do escopo e dos requisitos de ativação."
         },
         "1": {
           "question": "Um comando instala em todos os agentes?",
@@ -946,7 +952,7 @@
       },
       "cursor": {
         "note": "Pacote nativo de Agent Plugin",
-        "status": "Preparado pela CLI",
+        "status": "Compatível",
         "intro": "Instale Agent Plugins 1.0 em projetos do Cursor sem adaptar cada plugin manualmente. A CLI planeja o pacote nativo antes de alterar arquivos.",
         "delivery": "A CLI prepara os componentes de plugin, skills e MCP compatíveis com Cursor no escopo escolhido. O comando add usa o escopo de usuário por padrão; selecione explicitamente o escopo de projeto para add.",
         "activation": "Recarregue o Cursor quando solicitado e verifique se o plugin foi detectado."
@@ -1048,6 +1054,34 @@
         "intro": "Instale extensões, Skills e MCP (stdio/Streamable HTTP) compatíveis com Pi no usuário ou projeto. Pacotes do catálogo exigem uma versão assinada compatível; a CLI valida as fontes diretas separadamente.",
         "delivery": "A CLI instala componentes elegíveis no perfil ou projeto Pi escolhido e gerencia atualização, reparo e remoção.",
         "activation": "Recarregue os recursos ou reinicie o Pi. Revise a confiança no projeto e as permissões MCP, se necessário."
+      },
+      "qwen": {
+        "note": "Skills/MCP do usuário; Skills e MCP preparado do projeto",
+        "status": "Compatível",
+        "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
+        "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
+        "activation": "Aprove os servidores MCP do projeto com qwen mcp approve SERVER_NAME antes de uma nova sessão interativa do Qwen Code; depois reinicie o Qwen Code ou execute /mcp."
+      },
+      "goose": {
+        "note": "Skills e MCP do usuário",
+        "status": "Compatível",
+        "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
+        "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
+        "activation": "Inicie uma sessão do Goose para carregar Skills e extensões MCP."
+      },
+      "continue": {
+        "note": "Skills e MCP do usuário",
+        "status": "Compatível",
+        "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
+        "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
+        "activation": "Inicie uma sessão cn após o Continue criar config.yaml; configure o modelo no Continue."
+      },
+      "amp": {
+        "note": "Skills/MCP do usuário; MCP do projeto preparado",
+        "status": "Compatível",
+        "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
+        "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
+        "activation": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve SERVER_NAME."
       }
     },
     "directoryPage": {
@@ -1181,9 +1215,9 @@
       "cta": "Abrir o guia de uso"
     },
     "build": {
-      "badge": "Manualmente ou do código-fonte",
+      "badge": "CLI estável",
       "title": "Criar plugins",
-      "description": "Escreva um pacote padrão com plugin.json na raiz e skills/ e mcp.json opcionais. O instalador publicado valida e instala esse pacote. Os modelos e as verificações de criação exigem a compilação do código-fonte descrita no guia. Verificações estáticas não comprovam execução nem ativação.",
+      "description": "Escreva um pacote padrão com plugin.json na raiz e skills/ e mcp.json opcionais. O instalador publicado valida e instala esse pacote. Gere a estrutura e verifique o pacote com agentplugins author (CLI estável 0.1.114 ou posterior); verificações estáticas não comprovam execução nem ativação.",
       "cta": "Abrir o guia de criação"
     }
   }

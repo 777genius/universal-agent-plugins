@@ -408,17 +408,23 @@ func TestPrepareSkillsPrefetchCleansUpOnCancel(t *testing.T) {
 	assertEmptyDir(t, j.source.TempRoot)
 }
 
-func TestPrepareSkillsPrefetchSkipsSelectionRejectedBeforeDownload(t *testing.T) {
+func TestPrepareSkillsPrefetchRejectsDifferentDeclaredName(t *testing.T) {
 	j, source, sha := multiSkillJourney(t, []string{"alpha", "beta", "gamma", "delta"})
 	selections := skillSelections("acme/tools", sha, "alpha", "gamma", "delta")
 	selections[0].Path = "skills/beta"
-	if _, err := j.cli.app.PrepareSkills(t.Context(), SkillsBatchRequest{Selections: selections, TargetIDs: []string{"codex"}}); err == nil {
-		t.Fatal("expected a Skill name that differs from its directory to be rejected")
+	_, err := j.cli.app.PrepareSkills(t.Context(), SkillsBatchRequest{Selections: selections, TargetIDs: []string{"codex"}})
+	var selection *SkillsSelectionError
+	if !errors.As(err, &selection) || selection.Cause == nil || !strings.Contains(selection.Cause.Error(), "frontmatter name") {
+		t.Fatalf("expected acquired frontmatter to refuse the wrong selected name: %v", err)
 	}
+	reads := 0
 	for _, key := range source.keys() {
 		if key.path == "skills/beta" {
-			t.Fatal("prefetch downloaded a selection that is rejected before download")
+			reads++
 		}
+	}
+	if reads != 1 {
+		t.Fatalf("selected raw tree fetched %d times, want once", reads)
 	}
 	assertEmptyDir(t, j.source.TempRoot)
 }
