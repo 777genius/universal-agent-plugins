@@ -215,7 +215,7 @@ func TestSavedAddReviewFactoryFallbackRequiresEstablishedConsent(t *testing.T) {
 				t.Fatalf("failed factory retained interaction: rich=%v factories=%d unread=%d", rich, factories, input.Len())
 			}
 			if !test.fallback {
-				if err != test.cause {
+				if !errors.Is(err, test.cause) || !reflect.DeepEqual(err, test.cause) {
 					t.Fatalf("lost refusal: got %v, want %v", err, test.cause)
 				}
 				return
