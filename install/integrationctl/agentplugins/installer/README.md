@@ -1,5 +1,11 @@
 # UAP installer SDK
 
+Building or importing the current installer module requires Go 1.26.11 or newer.
+This source prerequisite covers the native-core module and its dependent CLI/root
+modules. The separate runtime SDK module and generated standalone Go plugin
+templates retain their own declared Go requirements. Published historical
+installer versions keep their recorded prerequisites.
+
 Public process-local installer API for a standard local Agent Plugins package
 (`plugin.json` + MCP/skills). Constructor, inspect, Recover, and prepare/apply
 for **install**, **update**, **repair**, **refresh_projection**, and **remove** are published. One

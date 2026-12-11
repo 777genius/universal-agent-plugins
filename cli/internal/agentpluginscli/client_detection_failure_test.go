@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/clientdetect"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	clientregistry "github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/all"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
@@ -55,7 +56,7 @@ func TestCLIContinuesWhenUnselectedCodexDetectionFails(t *testing.T) {
 			}
 			return "", exec.ErrNotFound
 		},
-		Lstat:    os.Lstat, ReadDir: os.ReadDir, EvalSymlinks: filepath.EvalSymlinks,
+		Lstat: os.Lstat, ReadDir: os.ReadDir, EvalSymlinks: filepath.EvalSymlinks,
 		Registry: clientregistry.Default(),
 	}
 	plugin := writeCLIPlugin(t)
@@ -75,5 +76,61 @@ func TestCLIContinuesWhenUnselectedCodexDetectionFails(t *testing.T) {
 	}
 	if !strings.Contains(output, `"client_id":"cursor"`) && !strings.Contains(output, `"target":"cursor"`) {
 		t.Fatalf("Cursor dry-run output omitted target: %s", output)
+	}
+}
+
+func TestDetectionFailureReasonAllowsOnlyTypedAmpRelocation(t *testing.T) {
+	app := App{ClientRegistry: clientregistry.Default()}
+	private := "private-provider-secret /private/home"
+	typed := &domain.TypedError{Kind: domain.ErrClientSettingsRelocated, Text: private}
+	for _, tc := range []struct {
+		name   string
+		client domain.ClientID
+		err    error
+		safe   bool
+	}{
+		{"typed", domain.ClientAmp, typed, true},
+		{"wrapped", domain.ClientAmp, errors.Join(errors.New(private), typed), true},
+		{"forged-text", domain.ClientAmp, errors.New(domain.ErrClientSettingsRelocated.Error()), false},
+		{"unknown", domain.ClientAmp, errors.New(private), false},
+		{"other-client", domain.ClientCodex, typed, false},
+		{"nil", domain.ClientAmp, nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := app.detectionFailureReason(domain.DetectedClient{ClientID: tc.client, DetectionError: tc.err}, "generic refusal")
+			want := "generic refusal"
+			if tc.safe {
+				want = reasonAmpSettingsRelocated
+			}
+			if got != want || strings.Contains(got, private) {
+				t.Fatalf("unsafe detection guidance: %q", got)
+			}
+		})
+	}
+}
+
+type fixedDetectionAdvisor struct{ advice clients.DetectionAdvice }
+
+func (fixedDetectionAdvisor) ID() domain.ClientID { return domain.ClientAmp }
+func (advisor fixedDetectionAdvisor) DetectionFailureAdvice(error) clients.DetectionAdvice {
+	return advisor.advice
+}
+
+func TestDetectionFailureReasonRejectsMissingAndUnknownAdvice(t *testing.T) {
+	unknown, err := clients.NewRegistry(fixedDetectionAdvisor{advice: clients.DetectionAdvice(255)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	empty, err := clients.NewRegistry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	private := "private-provider-secret /private/home"
+	client := domain.DetectedClient{ClientID: domain.ClientAmp, DetectionError: &domain.TypedError{Kind: domain.ErrClientSettingsRelocated, Text: private}}
+	for _, registry := range []*clients.Registry{nil, empty, unknown} {
+		app := App{ClientRegistry: registry}
+		if got := app.detectionFailureReason(client, "generic refusal"); got != "generic refusal" || strings.Contains(got, private) {
+			t.Fatalf("unregistered or unknown advice escaped its closed renderer: %q", got)
+		}
 	}
 }

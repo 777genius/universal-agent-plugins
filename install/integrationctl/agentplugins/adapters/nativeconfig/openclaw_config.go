@@ -69,7 +69,7 @@ func parseOpenClawDocument(body []byte) (*document, error) {
 // rejectOpenClawName refuses the server name that makes OpenClaw reject the
 // whole openclaw.json.
 func rejectOpenClawName(name string) error {
-	if name == openClawReservedName {
+	if name == openClawReservedName || name == openClawInclude {
 		return fmt.Errorf("MCP server name %q is reserved by OpenClaw, which would reject the whole openclaw.json; rename the server", name)
 	}
 	return nil
@@ -80,6 +80,9 @@ func rejectOpenClawName(name string) error {
 // OpenClaw reads a url without transport as SSE, so both remote transports
 // are written out.
 func projectOpenClawServer(server Server, placeholders Placeholders) (map[string]any, error) {
+	if err := rejectOpenClawServerReferences(server); err != nil {
+		return nil, err
+	}
 	transport := server.RemoteTransport
 	if strings.EqualFold(strings.TrimSpace(server.Type), "remote") {
 		if transport != "streamable-http" && transport != "sse" {
@@ -133,6 +136,9 @@ func openClawHost(parsed *url.URL) bool {
 		if addr, err := netip.ParseAddr(host); err != nil || !addr.Is6() || addr.Zone() != "" {
 			return false
 		}
+	}
+	if !strings.HasPrefix(parsed.Host, "[") && !openClawIPv4Host(host) {
+		return false
 	}
 	if port := parsed.Port(); port != "" {
 		if number, err := strconv.Atoi(port); err != nil || number > 65535 {

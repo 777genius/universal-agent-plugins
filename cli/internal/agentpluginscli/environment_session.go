@@ -148,7 +148,7 @@ func prepareSavedSync(cmd *cobra.Command, app App, opts *options, snapshot envir
 	}
 	app, stop := continueSavedTargetActivity(cmd, app, opts, locked, aliases, targets)
 	defer stop()
-	prepared.Bindings, err = reviewedSavedAddActions(cmd, app, opts, targets, prepared.Bindings)
+	prepared.Bindings, err = reviewedSavedAddActions(cmd, app, opts, targets, reviewedSavedUpdateProjections(cmd, app, view, prepared.Bindings))
 	if err != nil {
 		return request, err
 	}

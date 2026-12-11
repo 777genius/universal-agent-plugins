@@ -39,7 +39,7 @@ func runManagementDiscovery(ctx context.Context, app App, output io.Writer) erro
 		case !installer.ClientScopeSupported(app.ClientRegistry, target.Client, domain.ScopeUser):
 			target.Reason = "This client is not qualified for managed user-scope installation"
 		case client.DetectionError != nil:
-			target.Reason = "Client configuration could not be inspected safely"
+			target.Reason = app.detectionFailureReason(client, "Client configuration could not be inspected safely")
 		default:
 			profile := management.StartupTarget{Id: target.Client, Client: target.Client, DetectionStatus: target.DetectionStatus}
 			profile.ConfigRoot, err = managementAbsolute(client.ConfigRoot)

@@ -396,7 +396,7 @@ func (request dependencySyncRequest) recheck(cmd *cobra.Command, app App, opts *
 	if err != nil {
 		return nil, err
 	}
-	actions, err = reviewedSavedAddActions(cmd, app, opts, request.targets, actions)
+	actions, err = reviewedSavedAddActions(cmd, app, opts, request.targets, reviewedSavedUpdateProjections(cmd, app, state, actions))
 	if err != nil {
 		return nil, err
 	}

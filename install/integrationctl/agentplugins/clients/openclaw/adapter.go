@@ -139,7 +139,7 @@ func openClawHome(host clients.Host) (string, error) {
 	if value == "" || value == "undefined" || value == "null" {
 		return host.HomeDir(), nil
 	}
-	return absolute("OPENCLAW_HOME", expandHome(value, host.HomeDir()))
+	return absolute("OPENCLAW_HOME", expandHome(value, host.HomeDir(), host.GOOS()))
 }
 
 func explicitPath(host clients.Host, name, home string) (string, error) {
@@ -147,12 +147,15 @@ func explicitPath(host clients.Host, name, home string) (string, error) {
 	if value == "" {
 		return "", nil
 	}
-	return absolute(name, expandHome(value, home))
+	return absolute(name, expandHome(value, home, host.GOOS()))
 }
 
-func expandHome(value, home string) string {
+func expandHome(value, home, goos string) string {
 	if value == "~" {
 		return home
+	}
+	if goos == "windows" && strings.HasPrefix(value, "~\\") {
+		return filepath.Join(home, value[2:])
 	}
 	if rest, ok := strings.CutPrefix(value, "~/"); ok {
 		return filepath.Join(home, rest)
