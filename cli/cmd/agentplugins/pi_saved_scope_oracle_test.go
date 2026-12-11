@@ -233,7 +233,7 @@ func TestPiSavedScopeOracleRejectsRetainedTrustAfterRemoval(t *testing.T) {
 
 func TestPiSavedScopeChangedPathDiagnosticsAreBounded(t *testing.T) {
 	before, after := map[string]string{}, map[string]string{}
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		after[strings.Repeat("x", i+1)] = "-rw-------/0123456789"
 	}
 	got := piSavedTreeChanges(before, after)
