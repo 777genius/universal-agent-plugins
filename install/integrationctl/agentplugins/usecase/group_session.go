@@ -124,7 +124,7 @@ func (session *groupSession) validateExistingGroupInstallation(sticky bool) erro
 	baseline := installation
 	session.lifecycleBaseline = &baseline
 	session.installationID = installation.InstallationID
-	session.retainGroupAddSource(installation)
+	session.retainGroupSamePinSource(installation)
 	if err := session.validateStickySource(installation, sticky); err != nil {
 		return err
 	}
@@ -147,11 +147,12 @@ func (session *groupSession) validateExistingGroupInstallation(sticky bool) erro
 }
 
 // Ordinary saved add may address an environment-owned installation with its
-// historical imperative source ID. Keep the local owner separate from the
-// acquired package identity, and require the existing receipt proof for every
-// target before retaining it. Update, switch and repair keep their own policy.
-func (session *groupSession) retainGroupAddSource(installation domain.Installation) {
-	if session.replace || session.input.Switch || session.input.Repair ||
+// historical imperative source ID. Incomplete owned bindings are retried by
+// the environment coordinator through Update, even at the same exact pin.
+// Require the existing receipt proof for every mutating target; never use this
+// bridge for a changed pin, switch or repair.
+func (session *groupSession) retainGroupSamePinSource(installation domain.Installation) {
+	if session.input.Switch || session.input.Repair ||
 		installation.Source.SourceBindingID == session.sourceID || installation.Source.ResolvedRevision == "" {
 		return
 	}
