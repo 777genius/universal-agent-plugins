@@ -327,17 +327,25 @@ func TestSavedAddContinuesExistingDirectoryInstallation(t *testing.T) {
 	for _, receipt := range restoredState.EnvironmentReceipts {
 		binding, ok := restoredInstall.Clients[receipt.ClientBindingID]
 		if !ok || receipt.InstallationID != restoredInstall.InstallationID ||
-			binding.ClientID != receipt.ClientID || receipt.EnvironmentID != restored.cli.app.environmentID() {
+			binding.ClientID != receipt.ClientID || receipt.EnvironmentID != restored.cli.app.environmentID() ||
+			receipt.Phase != "committed" || receipt.PackageDigest != pin.TreeDigest || receipt.SourceKey != pin.SourceKey {
 			t.Fatalf("cold restore did not create a local receipt for its restored binding: %+v", receipt)
 		}
 	}
-	for _, client := range []string{"codex", "cursor", "claude"} {
+	for _, client := range []string{"codex", "claude"} {
 		binding := savedJourneyBinding(t, restoredState, client)
 		if binding.Scope != string(domain.ScopeUser) || binding.Verification != domain.VerificationInstalled {
 			t.Fatalf("cold restore lost the %s installed assignment: %+v", client, binding)
 		}
 	}
 	restoredCursor := savedJourneyBinding(t, restoredState, "cursor")
+	// Cursor's fixture proves materialized delivery, not native activation.
+	if restoredCursor.Scope != string(domain.ScopeUser) ||
+		restoredCursor.Materialization != domain.MaterializationMaterialized ||
+		restoredCursor.Activation != domain.ActivationManual ||
+		restoredCursor.Verification != domain.VerificationPackageValid || restoredCursor.Policy != domain.PolicyAllowed {
+		t.Fatalf("cold restore lost Cursor's prepared assignment: %+v", restoredCursor)
+	}
 	if restoredCursor.TargetLocator != filepath.Join(restoredCursorClient.ConfigRoot, "plugins", "local", restoredCursor.PhysicalArtifact) ||
 		(restoredCursor.NativeProfileRoot != "" && restoredCursor.NativeProfileRoot != restoredCursorClient.ConfigRoot) {
 		t.Fatalf("cold restore did not rebind Cursor to the new profile: %+v", restoredCursor)

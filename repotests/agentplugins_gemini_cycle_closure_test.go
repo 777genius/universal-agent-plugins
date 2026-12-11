@@ -99,7 +99,7 @@ func geminiCycleStateClosure(before, after map[string]geminiCycleRecord, r *gemi
 			}
 			return fmt.Errorf("Gemini unproved new data child")
 		default:
-			return fmt.Errorf("Gemini public mutation escaped exact state closure")
+			return fmt.Errorf("Gemini public mutation escaped exact state closure: relative path %q, before present=%t mode=%#o size=%d, after present=%t mode=%#o size=%d", name, had, a.Mode, a.Size, has, b.Mode, b.Size)
 		}
 	}
 	return nil
