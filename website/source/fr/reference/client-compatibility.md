@@ -32,6 +32,8 @@ UAP installe ou prépare des paquets pour ces agents. Indiquez la valeur de `--t
 | Grok Build | `grok` |
 | Hermes Agent | `hermes` |
 | Google Antigravity | `antigravity` |
+| OpenClaw | `openclaw` |
+| Zed | `zed` |
 | ChatGPT | `chatgpt` (Desktop), `chatgptweb` (Web) |
 
 La prise en charge des portées utilisateur et projet, la configuration et les étapes restantes après l’installation varient selon l’agent ; consultez le [tableau de prise en charge des agents](https://universal-agent-plugins.com/fr/#agent-support). La prise en charge d’un agent ne signifie pas que chaque paquet, composant, version ou portée y fonctionne.
@@ -131,3 +133,5 @@ Le [CLI stable actuel](https://github.com/777genius/universal-agent-plugins/rele
 | Zed | MCP stdio ou Streamable HTTP ; sans Skills ni SSE | Non pris en charge |
 
 OpenClaw utilise le profil utilisateur choisi ; ouvrez une nouvelle session après installation. Zed recharge les réglages utilisateur pendant son exécution ; consultez Agent settings, MCP Servers. UAP conserve les autres réglages. Le modèle, Gateway, l’authentification du fournisseur et l’activation de l’éditeur restent configurés dans le client. L’éligibilité du Directory signé dépend du paquet, de la cible et de la portée ; le CLI publié valide les sources Git explicites.
+
+Cette intégration ne prend pas en charge Zed dans Flatpak : son répertoire de configuration propre à Flatpak n’est pas détecté automatiquement. Les serveurs MCP contenant des références à des variables d’environnement, par exemple `${API_KEY}`, sont exclus de l’installation.

@@ -32,6 +32,8 @@ translationRequired: false
 | Grok Build | `grok` |
 | Hermes Agent | `hermes` |
 | Google Antigravity | `antigravity` |
+| OpenClaw | `openclaw` |
+| Zed | `zed` |
 | ChatGPT | `chatgpt` (Desktop)، `chatgptweb` (Web) |
 
 يختلف دعم نطاقي المستخدم والمشروع وطريقة الإعداد والخطوات المتبقية بعد التثبيت من وكيل إلى آخر؛ راجع [جدول دعم الوكلاء](https://universal-agent-plugins.com/ar/#agent-support). لا يعني دعم وكيل ما أن كل حزمة أو مكوّن أو إصدار أو نطاق يعمل فيه.
@@ -229,3 +231,5 @@ translationRequired: false
 | Zed | MCP عبر stdio أو Streamable HTTP؛ بلا Skills أو SSE | غير مدعوم |
 
 يستخدم OpenClaw ملف المستخدم المحدد؛ ابدأ جلسة جديدة بعد التثبيت. يعيد Zed تحميل إعدادات المستخدم أثناء التشغيل؛ تحقق من Agent settings وMCP Servers. يحفظ UAP الإعدادات الأخرى. تُضبط النماذج وGateway ومصادقة المزود وتفعيل المحرر داخل العميل. تعتمد أهلية Directory الموقّع على الحزمة والهدف والنطاق؛ ويتحقق CLI المنشور من مصادر Git الصريحة.
+
+لا يدعم هذا التكامل Zed عبر Flatpak، إذ لا يكتشف تلقائيًا مجلد الإعدادات الخاص بـ Flatpak. تُستبعد من التثبيت خوادم MCP التي تحتوي على مراجع لمتغيرات البيئة مثل `${API_KEY}`.

@@ -35,6 +35,8 @@ agentes detectados no seu computador.
 | Grok Build | `grok` |
 | Hermes Agent | `hermes` |
 | Google Antigravity | `antigravity` |
+| OpenClaw | `openclaw` |
+| Zed | `zed` |
 | ChatGPT | `chatgpt` (Desktop), `chatgptweb` (Web) |
 
 O suporte aos escopos de usuário e de projeto, a configuração e as etapas que
@@ -425,3 +427,5 @@ A [CLI estável atual](https://github.com/777genius/universal-agent-plugins/rele
 | Zed | MCP stdio ou Streamable HTTP; sem Skills ou SSE | Não suportado |
 
 O OpenClaw usa o perfil do usuário selecionado; inicie uma nova sessão após instalar. O Zed recarrega as configurações do usuário durante a execução; confira Agent settings, MCP Servers. O UAP preserva as demais configurações. Modelo, Gateway, autenticação do provedor e ativação do editor são configurados no cliente. A elegibilidade do Directory assinado depende do pacote, destino e escopo; a CLI publicada valida fontes Git explícitas.
+
+Esta integração não oferece suporte ao Zed no Flatpak: seu diretório de configuração específico do Flatpak não é detectado automaticamente. Servidores MCP com referências a variáveis de ambiente, como `${API_KEY}`, são excluídos da instalação.

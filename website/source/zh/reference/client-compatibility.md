@@ -32,6 +32,8 @@ UAP 为以下智能体安装或准备软件包。使用 `--target` 的值可显�
 | Grok Build | `grok` |
 | Hermes Agent | `hermes` |
 | Google Antigravity | `antigravity` |
+| OpenClaw | `openclaw` |
+| Zed | `zed` |
 | ChatGPT | `chatgpt`（桌面版）、`chatgptweb`（网页版） |
 
 各智能体对用户范围和项目范围的支持、设置方式以及安装后仍需完成的步骤各不相同，请参阅[智能体支持表](https://universal-agent-plugins.com/zh/#agent-support)。支持某个智能体并不意味着每个软件包、组件、版本或范围都能在其中使用。
@@ -156,3 +158,5 @@ CLI 0.1.119 新增这四个客户端，均支持用户范围的 Skills 和 MCP�
 | Zed | stdio 或 Streamable HTTP MCP；不支持 Skills 或 SSE | 不支持 |
 
 OpenClaw 使用所选用户配置；安装后启动新会话。Zed 在运行时重新加载用户设置；请检查 Agent settings、MCP Servers。UAP 保留其他配置。模型、Gateway、提供方身份验证和编辑器激活仍由客户端完成。签名 Directory 的适用性仍取决于包、目标和范围；显式 Git 来源由已发布的 CLI 验证。
+
+此集成不支持 Flatpak 版 Zed：不会自动发现 Flatpak 专用配置目录。包含 `${API_KEY}` 等环境变量引用的 MCP 服务器不会被安装。
