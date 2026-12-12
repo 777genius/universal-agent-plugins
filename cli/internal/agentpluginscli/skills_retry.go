@@ -36,7 +36,7 @@ func applySkillsWithRecovery(cmd *cobra.Command, app App, opts *options, prepare
 		diagnostic := app.recordInstallRun("skills add", attempt, agentLogEntries(skillsAgentItems(result.Items)))
 		logPath := diagnostic.Path
 		err = humanSkillsApplyError(opts.format, result.Items, err, logPath)
-		if writeErr := renderSkillsResult(cmd, opts, result, logPath); writeErr != nil {
+		if writeErr := renderSkillsResult(cmd, opts, result, logPath, sortedValues(outstanding)...); writeErr != nil {
 			return errors.Join(err, installOutputError(writeErr))
 		}
 		if opts.format == "human" && logPath == "" {

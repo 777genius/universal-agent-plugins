@@ -20,8 +20,9 @@ permissions:
 jobs:
   terminal:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
-    # Allow Windows build/setup overhead around the serial CLI test limits.
-    timeout-minutes: ${{ matrix.os == 'windows-2025' && 50 || 35 }}
+    # Windows runs the broad CLI packages serially, each retaining its 25m timeout.
+    # Leave room for cold compilation and setup around those test budgets.
+    timeout-minutes: ${{ matrix.os == 'windows-2025' && 65 || 35 }}
     strategy:
       fail-fast: false
       matrix:

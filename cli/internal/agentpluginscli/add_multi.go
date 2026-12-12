@@ -179,7 +179,6 @@ func runAddManyLoaded(ctx context.Context, cmd *cobra.Command, app App, opts *op
 	groupInput := usecase.GroupInput{DryRun: true, OnlinePreview: !opts.dryRun}
 	planned, err := isolation.addGroup(ctx, service, groupInput)
 	combined.OperationID = isolation.operationID
-	sourceArg := batchRetrySource(loaded.envelope, loaded.origin, combined.Source)
 	combined.Targets = combined.Targets[:0]
 	for position, result := range planned.Targets {
 		index := isolation.active[position]
@@ -300,9 +299,6 @@ func runAddManyLoaded(ctx context.Context, cmd *cobra.Command, app App, opts *op
 			Target: string(selected[index].ClientID), Status: groupTargetStatus(result), Output: output,
 			NextAction: nextLifecycleAction(result), displayName: clientDisplayName(selected[index]),
 			Error: result.Failure,
-		}
-		if retry := batchRetryCommandFor(entry, sourceArg); retry != "" {
-			entry.RetryCommand = retry
 		}
 		combined.Targets = append(combined.Targets, entry)
 		combined.setTargetProof(selected[index].ClientID, addTargetProofOutcome(result))
@@ -431,17 +427,8 @@ func renderAddMultiApplySummary(writer io.Writer, result addMultiResult, envelop
 				}
 			}
 		}
-		if target.RetryCommand != "" {
-			if _, err := fmt.Fprintln(writer, "  Retry:"); err != nil {
-				return err
-			}
-			if _, err := fmt.Fprintf(writer, "    %s\n", prompt.SafeText(target.RetryCommand)); err != nil {
-				return err
-			}
-		} else if excludedRetryOffered(target, result.DryRun) {
-			// An agent left out of its group is retried with the person's own
-			// command, which keeps scope, project root and saving.
-			if _, err := fmt.Fprintf(writer, "  Retry: run the same command with --target %s\n", prompt.SafeText(publicCLITargetName(domain.ClientID(target.Target)))); err != nil {
+		if batchRetryOffered(target, result.DryRun) {
+			if _, err := fmt.Fprintf(writer, "  Retry: rerun the original command, replacing its target selection with --target %s; keep every other flag and the same working directory.\n", prompt.SafeText(publicCLITargetName(domain.ClientID(target.Target)))); err != nil {
 				return err
 			}
 		}

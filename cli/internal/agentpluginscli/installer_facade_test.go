@@ -63,7 +63,7 @@ func TestInstallerFacadeApplyFailurePresentation(t *testing.T) {
 			if batchFailureNeedsDoctor(target) != tc.doctor {
 				t.Fatalf("unexpected doctor decision: %+v", target)
 			}
-			if tc.doctor && (target.RetryCommand != "" || batchRetryCommandFor(target, "/tmp/test-plugin") != "" || !strings.Contains(strings.Join(batchAttentionLines(target), " "), "doctor before retrying")) {
+			if tc.doctor && (target.RetryCommand != "" || batchRetryOffered(target, false) || !strings.Contains(strings.Join(batchAttentionLines(target), " "), "doctor before retrying")) {
 				t.Fatalf("persistence uncertainty must require doctor without retry: %+v", target)
 			}
 		})
