@@ -7685,11 +7685,14 @@ class CrossPlatformPublishedProofRegressions(unittest.TestCase):
             self.assertEqual(audit.kimi_native_scope_projection(scope, PurePosixPath("home")),
                              {r".kimi-code/logs\kimi-code.log": "literal-child"})
 
-    def test_kimi_windows_log_proof_remains_unqualified(self):
+    def test_kimi_windows_log_proof_requires_the_observed_version(self):
         audit = load_audit()
-        self.assertFalse(audit.kimi_log_evidence_eligible(
+        self.assertTrue(audit.kimi_log_evidence_eligible(
             "kimi", "skill", "win32",
             {"status": "reported", "value": "2.3.2", "exit_code": 0}))
+        for version in ("2.3.1", "2.5.2", "2.5.3"):
+            self.assertFalse(audit.kimi_log_evidence_eligible(
+                "kimi", "skill", "win32", {"status": "reported", "value": version, "exit_code": 0}))
 
     def test_windows_qoder_cache_and_log_paths_are_passive_but_settings_are_not(self):
         audit = load_audit()

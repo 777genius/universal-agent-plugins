@@ -18,6 +18,11 @@ health and project readiness share the existing 30-second deadline; V1 session
 requests remain bounded to 10 seconds and scenario facts retain their 30-second
 budget. The workflow's 15-minute limit is unchanged.
 
+The native child uses the same task-local `ROOT/cache` npm download cache as the
+documented dependency installation. Its HOME/XDG directories and native project
+remain fresh, and the real host still installs and loads its dependencies. The
+cache path comes from the explicit TEST root, not ambient npm configuration.
+
 The existing Linux detached native server and live log/provider lifecycle stays
 with this harness: node-or-bun's finite-command/direct-child contract does not
 provide process-group supervision or HTTP service custody. Cleanup signals only

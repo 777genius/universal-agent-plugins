@@ -68,7 +68,9 @@ const config = generation === 'v1' ? {
 await writeFile(join(project,'opencode.json'),JSON.stringify(config,null,2));
 const port=await new Promise<number>((ok,reject)=>{const reservation=createServer();reservation.once('error',reject);reservation.listen(0,'127.0.0.1',()=>{const selected=(reservation.address() as {port:number}).port;reservation.close((error)=>error?reject(error):ok(selected));});});
 const command = generation === 'v1' ? join(tools,'opencode-ai/bin/opencode.exe') : join(tools,'@opencode/cli/bin/opencode.exe');
-const env = {PATH:process.env.PATH,HOME:home,XDG_CONFIG_HOME:join(home,'config'),XDG_DATA_HOME:join(home,'data'),XDG_CACHE_HOME:join(home,'cache'),XDG_STATE_HOME:join(home,'state'),TMPDIR:join(root,'tmp'),OPENCODE_SERVER_PASSWORD:'TEST-native-qualification',NATIVE_AUTHORITY:join(run,'authority.json'),NATIVE_CONTROL:join(run,'control.json'),NATIVE_EVIDENCE:evidence,NATIVE_SDK:join(tools,'universal-agent-plugins-opencode-events'),NATIVE_TOOLS:tools,OPENCODE_DISABLE_DEFAULT_PLUGINS:'true',OPENCODE_DISABLE_UPDATE_CHECK:'true',OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER:'true'};
+// Share only this fixture's npm download cache with its real native bootstrap.
+// HOME/XDG stay fresh; ambient npm configuration and credentials stay excluded.
+const env = {PATH:process.env.PATH,HOME:home,XDG_CONFIG_HOME:join(home,'config'),XDG_DATA_HOME:join(home,'data'),XDG_CACHE_HOME:join(home,'cache'),XDG_STATE_HOME:join(home,'state'),TMPDIR:join(root,'tmp'),npm_config_cache:join(root,'cache'),OPENCODE_SERVER_PASSWORD:'TEST-native-qualification',NATIVE_AUTHORITY:join(run,'authority.json'),NATIVE_CONTROL:join(run,'control.json'),NATIVE_EVIDENCE:evidence,NATIVE_SDK:join(tools,'universal-agent-plugins-opencode-events'),NATIVE_TOOLS:tools,OPENCODE_DISABLE_DEFAULT_PLUGINS:'true',OPENCODE_DISABLE_UPDATE_CHECK:'true',OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER:'true'};
 assert.equal(spawnSync('git',['init','--quiet',project],{env,encoding:'utf8'}).status,0);
 const measured=spawnSync(command,['--version'],{cwd:project,env,encoding:'utf8'});
 assert.equal(measured.status,0);

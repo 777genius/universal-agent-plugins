@@ -518,3 +518,67 @@ native TypeScript checking. The `cacf568a` macOS Intel package-manager report
 also passed all 23 phases, with no exclusions; it explicitly does not qualify
 native agent runtime execution. These results remain predecessor evidence once
 R9 is published. The new candidate still needs its own applicable qualification.
+
+## R10 — finish current-source qualification without hiding flaky failures
+
+On `b7c1fd3b`, 182 checks succeeded, seven conditional checks were skipped and
+one Windows Kimi audit failed. The shared build/security repair #1197 is now in
+main as `d46ddae4`; merging that base with the candidate produces the unchanged
+candidate tree `1088c043`. No extra integration commit is needed for those bytes.
+
+Review pass 1 inspected actual failed attempts and retained artifacts rather
+than only the final badges. It found three bounded qualification defects:
+
+1. Windows Kimi 2.3.2 completes add, repeat and removal, but its audit refuses
+   the changed vendor log and three large vendor cache members. Admit the log
+   only through the existing held-file append proof, including unchanged
+   protected scope and post-list checks. Extend the existing pinned SEA asset
+   evidence owner to scan only its three independently verified cache members
+   with bounded held reads. Preserve the generic 1 MiB limit, exact source,
+   Skill/lock bytes, foreign sentinels, ownership and removal assertions. Unknown
+   or altered cache content must still fail; never exempt the cache directory.
+2. Windows Terminal attempts 1 and 2 exhaust the 50-minute outer job after their
+   focused/ConPTY tests and the two long CLI packages pass. Attempt 3 passes on
+   identical source. Increase only the Windows job envelope to 65 minutes for
+   serial package tests plus cold compilation; retain every inner deadline and
+   command. Linux/macOS job budgets remain unchanged.
+3. OpenCode SDK V1 first preparation exceeds 120 seconds; a second attempt takes
+   104 seconds. The workflow prepares an isolated npm cache, but the native host
+   environment drops its location. Give the host that same task-owned cache,
+   preserving a fresh home, real vendor bootstrap, the environment allowlist,
+   120-second preparation, 30-second readiness and 10-second request budgets.
+   This fixes a demonstrated configuration mismatch; the old timeout log does
+   not establish that it was the sole cause of the delay.
+
+Review pass 2 checks the proposed changes against the existing owners and
+negative controls: no blanket vendor-file exclusions, environment inheritance,
+timeout suppression, new runner or fabricated readiness. Review pass 3 must
+independently inspect the implemented diff and test results before publication.
+
+Estimate: **150–250 audit/harness LOC and 150–250 regression-test LOC**, plus
+the outer job budget and a strict Windows Kimi contract step. Complexity **5/10**, reliability **8/10**,
+confidence **8/10**, pending genuine Windows Kimi and SDK qualification.
+Run the existing Python audit suites and SDK tests, then publish one reviewed
+candidate and verify its affected hosted gates. Failed predecessor attempts
+remain failures; a report-only artifact is not successful native execution.
+
+Pass 3 independently reviewed the complete implemented audit and workflow diff.
+Root review caught a Windows fixture that used all-backslash paths while the
+real snapshot uses `root.name + "/" + platform_relative_path`; the fixture now
+matches the real contract. A second negative control changes the first asset
+while reading the second and verifies that the final metadata check refuses it.
+Six controlled `do_case` journeys use the real cache qualifier: only complete
+cleanup passes; failed cleanup, retained Skill/lock/registration and wrong source
+remain failures. The original content-identity predicate is preserved verbatim
+in its shared helper, and the `0600` workspace-lock guard is unchanged.
+
+Local checks on this working candidate: the complete three Python suites finish
+with 506 PASS and 20 platform skips out of 526 tests, without failures or errors
+(251.592 seconds). The exact Windows contract selection passes 18 tests on Linux
+(not Windows qualification); SDK checks pass 169 tests,
+native TypeScript checking and all four packed compatibility cells. A real
+OpenCode V2 2.0.32 run passes all nine scenarios and closes its owned process.
+The real V1 1.19.3 attempt remains FAIL: eight scenarios complete, but registry
+`ECONNREFUSED` during native dependency bootstrap causes reload to miss its
+unchanged deadline. Its failed result and successful cleanup are retained;
+hosted V1 and Windows execution remain required on the published commit.
