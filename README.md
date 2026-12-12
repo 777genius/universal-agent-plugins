@@ -1,4 +1,9 @@
-<img width="2172" height="948" alt="Universal Agent Plugins — 1,500+ plugins, supporting Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp, OpenClaw, Zed" src="assets/readme-banner.svg" />
+<img width="2172" height="948" alt="Universal Agent Plugins — 1,500+ plugins, client integrations for Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp, OpenClaw, Zed" src="assets/readme-banner.svg" />
+
+**Release preparation:** OpenClaw and Zed support, artwork and documentation in
+`main` are prepared for a future qualified CLI release. These two clients are
+not included in [native CLI 0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119).
+The published website remains on its separately qualified release baseline.
 
 [![Required](https://github.com/777genius/universal-agent-plugins/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/777genius/universal-agent-plugins/actions/workflows/ci.yml)
 [![Codecov](https://codecov.io/gh/777genius/universal-agent-plugins/graph/badge.svg)](https://codecov.io/gh/777genius/universal-agent-plugins)
@@ -307,14 +312,16 @@ workspace. Agents may still ask you to trust the project, sign in, or restart.
 **Setup terms:** Automatic = UAP installs supported components; Guided = follow
 client prompts; Prepared = files are ready but need activation; Manual = complete
 setup in the app. After confirmation, UAP completes supported native setup and
-reports remaining trust, sign-in or reload steps. This matrix
-describes the installer capabilities of the [current stable native CLI](https://github.com/777genius/universal-agent-plugins/releases/latest)
-for every agent above; signed Directory packages still need an eligible target. Installation does not prove native runtime activation or vendor authentication.
+reports remaining trust, sign-in or reload steps. This matrix describes released
+installer capabilities except for OpenClaw and Zed, whose rows describe
+unreleased support prepared in `main`. See [native CLI 0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)
+for the current released baseline; signed Directory packages still need an
+eligible target. Installation does not prove native runtime activation or vendor authentication.
 
 For Qwen Code, Goose, Continue and Amp, native observations cover macOS arm64 only; Linux and Windows native runtime are not qualified by that evidence. Continue observations cover the cn CLI, not editor extensions. Project MCP approval is still required for Qwen and Amp.
 
-OpenClaw supports User Skills and stdio, Streamable HTTP or SSE MCP servers.
-Zed supports User stdio or Streamable HTTP MCP servers, without Skills or SSE.
+The unreleased OpenClaw integration supports User Skills and stdio, Streamable HTTP or SSE MCP servers.
+The unreleased Zed integration supports User stdio or Streamable HTTP MCP servers, without Skills or SSE.
 Neither supports Project scope. Installation preserves unrelated settings;
 model, Gateway and editor activation remain separate client steps.
 
