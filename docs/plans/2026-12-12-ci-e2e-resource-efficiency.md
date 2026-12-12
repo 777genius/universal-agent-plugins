@@ -344,6 +344,17 @@ the corrected extension-only case tests empty Skill/MCP sets without changing
 production installation behavior. The correction is published once as a complete
 candidate; `#1195`'s running head remains untouched.
 
+The complete classifier-reference scan after `436a8246` found one further existing
+consumer in `test_marketing_kit_claude_discovery.py` that still emitted plain
+filenames and omitted revision metadata. A seven-line fixture correction gives
+it the same snapshot/JSON transport as the actual classifier, preserving its
+Claude-only selection assertions. The full workflow Python selection passed
+**88 tests, with one existing native-only skip** because the pinned Claude binary
+is unavailable locally, and zero failures/errors. That skip is not native PASS;
+the hosted Marketing Kit job retains its genuine native requirement. The other
+direct classifier consumers were inspected and already use the current contract.
+Root independently reviewed this test-only follow-up before publication.
+
 ## Publication and merge
 
 The owner now requested this branch's merge into main. Publish the preparation
