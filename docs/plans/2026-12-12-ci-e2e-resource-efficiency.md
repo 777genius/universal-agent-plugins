@@ -355,6 +355,35 @@ the hosted Marketing Kit job retains its genuine native requirement. The other
 direct classifier consumers were inspected and already use the current contract.
 Root independently reviewed this test-only follow-up before publication.
 
+### Shared Coverage launcher fixture repair
+
+The current `8eae90dd` [Coverage job 150741691083](https://github.com/777genius/universal-agent-plugins/actions/runs/49008496664/job/150741691083)
+failed while starting `TestShellLauncherPassthrough`'s newly written executable:
+Linux returned `ETXTBSY` (`text file busy`) before any launcher output assertion.
+The entire `cli/internal/validate` subtree and Coverage workflow are identical
+on `8eae90dd`, main `d46ddae4` and `#1195`'s `a4988604`; the Pi coverage package
+passed in that same run. This is a shared test/process-start failure, not a new
+Pi-oracle or coverage-percentage failure.
+
+Remove only this test's `t.Parallel()` to isolate fresh executable creation and
+direct execution from the package's other process-launching tests. A concurrent
+fork briefly retaining a writable descriptor is consistent with the error; the
+retained log does not identify the competing process, so that mechanism is not
+claimed as directly observed. Keep both direct launcher invocations, stdin,
+stdout, stderr and exit-code assertions, plus the existing platform boundary.
+No retry loop, coverage exclusion, timeout or production change is introduced.
+
+On Go 1.26.12 with atomic coverage, the launcher passed **100 iterations** with
+zero failures/skips. The complete affected package passed **85 tests/subtests**,
+with two existing Windows-only skips and zero failures. JSONL SHA-256 values:
+`faccf5b5e597f1ffd1da44912c75cbd73643c633d447302334899403c765b82d`
+and `7658d7bce024419f6867835979e25a4862dd4324c0c9972b086053bbffc2a235`.
+Root independently reviewed the minimal diff; gofmt and whitespace checks passed.
+The failed original log is retained (SHA-256
+`1068471e09e68ed70ac031cf1a36c59ffeebcc158f3512f0b89a07d4614aa1de`).
+This follow-up requires a fresh successful hosted Coverage result; the old failure
+is not relabeled as a pass.
+
 ## Publication and merge
 
 The owner now requested this branch's merge into main. Publish the preparation
