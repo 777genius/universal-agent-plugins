@@ -4,7 +4,6 @@ import { docsToolsRoot, repoBrowserUrl, sourceRefs, websiteRoot } from "../confi
 import { normalizeGeneratedMarkdown, renderMarkdownPage, stripLeadingHeading, stripLeadingTypedocPrelude } from "../lib/frontmatter.mjs";
 import { ensureDir, listMarkdownFiles } from "../lib/fs.mjs";
 import { makeEntity } from "../lib/site-model.mjs";
-import { run } from "../lib/process.mjs";
 
 export async function extractNodeRuntime() {
   const root = path.join(docsToolsRoot, "node-runtime");
@@ -12,24 +11,30 @@ export async function extractNodeRuntime() {
   const runtimePackage = JSON.parse(
     await fs.readFile(path.join(repoRootForNodeRuntime(), "package.json"), "utf8")
   );
-  await run(
-    "pnpm",
-    [
-      "exec",
-      "typedoc",
-      "--plugin",
-      "typedoc-plugin-markdown",
-      "--entryPoints",
-      "../npm/plugin-kit-ai-runtime/index.d.ts",
-      "--tsconfig",
-      "../npm/plugin-kit-ai-runtime/tsconfig.docs.json",
-      "--readme",
-      "none",
-      "--out",
-      root
-    ],
-    { cwd: websiteRoot }
-  );
+  // Use TypeDoc's public library API instead of a child process. The explicit
+  // package root is also used by TypeDoc 0.28's package export inference.
+  // Do not set entryPoints: its glob walker uses an API removed in minimatch 11.
+  // Do not chdir: the other docs extractors run concurrently.
+  const runtimeRoot = repoRootForNodeRuntime();
+  const { Application, TSConfigReader } = await import("typedoc");
+  const { load } = await import("typedoc-plugin-markdown");
+  const app = await Application.bootstrapWithPlugins({
+    plugin: [load],
+    tsconfig: path.join(runtimeRoot, "tsconfig.docs.json"),
+    basePath: runtimeRoot,
+    readme: "none",
+    out: root
+  }, [new TSConfigReader()]);
+  app.options.packageDir = runtimeRoot;
+  if (app.logger.hasErrors()) throw new Error("Node runtime TypeDoc configuration failed");
+  const project = await app.convert();
+  if (!project?.children?.length || app.logger.hasErrors()) {
+    throw new Error("Node runtime TypeDoc conversion failed");
+  }
+  app.validate(project);
+  if (app.logger.hasErrors()) throw new Error("Node runtime TypeDoc validation failed");
+  await app.generateOutputs(project);
+  if (app.logger.hasErrors()) throw new Error("Node runtime TypeDoc output failed");
 
   const markdownFiles = await listMarkdownFiles(root);
   const entities = [];

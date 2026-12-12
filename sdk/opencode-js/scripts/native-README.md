@@ -8,6 +8,27 @@ argument must be an absolute path containing `TEST-`, outside a real project.
 Node 24+ (TypeScript stripping), npm and Git are required. The command currently
 targets Linux and the exact current V1 1.19.3 / V2 2.0.32 native executables.
 
+This is an installed-SDK contract, rather than a cold-start timing qualification.
+Fixture setup allows 120 seconds for the real host's project/dependency bootstrap:
+V1 uses its instance-scoped `/path` API and V2 uses `/api/location` with the exact
+project directory. Every setup request is bounded to 10 seconds and the setup
+phase requires both the actual directory response and a matching real
+`plugin-loaded` record. No session or qualification fact is preseeded. After setup,
+health and project readiness share the existing 30-second deadline; V1 session
+requests remain bounded to 10 seconds and scenario facts retain their 30-second
+budget. The workflow's 15-minute limit is unchanged.
+
+The existing Linux detached native server and live log/provider lifecycle stays
+with this harness: node-or-bun's finite-command/direct-child contract does not
+provide process-group supervision or HTTP service custody. Cleanup signals only
+the owned group, allows one second after TERM and another after KILL, verifies
+group disappearance and capture closure, and bounds provider/request settlement.
+Failures retain the initiating error and cleanup evidence; incomplete cleanup
+cannot produce a passing result or `owned-host-closed` receipt.
+Custody starts before the provider listens, so setup failures also close it when
+no native child has been started. Existing fixture flags for default plugins,
+update checks and file watching are preserved unchanged.
+
 From `sdk/opencode-js`, with dependencies installed using the repository lock:
 
 ```sh

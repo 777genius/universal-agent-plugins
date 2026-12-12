@@ -6,6 +6,7 @@ import { join, resolve, isAbsolute } from 'node:path';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { parseNativeRows } from './native-jsonl.ts';
+import { closeNativeFixture, listenNativeProvider, nativeDeadline, prepareNativeProject, retainNativeRequest, waitForNativeAPI, waitForNativeProject, withNativeCleanup } from './native-lifecycle.ts';
 
 type Json = Record<string, any>;
 assert(process.argv[2]&&isAbsolute(process.argv[2])&&process.argv[2].includes('TEST-'),'An explicit absolute TEST scratch directory is required');
@@ -17,6 +18,9 @@ await mkdir(run, { recursive: true });
 const evidence = join(run, 'evidence.jsonl');
 const record = (value: unknown) => appendFile(evidence, JSON.stringify(value) + '\n');
 const providerRequests: Promise<void>[] = [];
+const hostLogWrites: Promise<void>[] = [];
+const home = join(run,'home'), project = join(run,'TEST-project');
+let ownedChild: ChildProcess | undefined;
 const provider = createServer((req, res) => {
  const request = (async () => {
   let raw = ''; for await (const chunk of req) raw += chunk;
@@ -36,12 +40,13 @@ const provider = createServer((req, res) => {
   else packet({content:'Qualification completed.'});
   packet({}, call ? 'tool_calls' : 'stop'); res.end('data: [DONE]\n\n');
  })();
- providerRequests.push(request);
+ retainNativeRequest(providerRequests, request);
  return request;
 });
-await new Promise<void>((ok) => provider.listen(0,'127.0.0.1',ok));
+provider.on('error',(error) => retainNativeRequest(providerRequests,record({phase:'provider-error',error:error.message})));
+await withNativeCleanup(async () => {
+await listenNativeProvider(provider);
 const providerPort = (provider.address() as {port:number}).port;
-const home = join(run,'home'), project = join(run,'TEST-project');
 await Promise.all([mkdir(home,{recursive:true}),mkdir(project,{recursive:true})]);
 const pluginDirectory = join(run,'native-plugin-package');
 await mkdir(pluginDirectory);
@@ -61,7 +66,7 @@ const config = generation === 'v1' ? {
   providers:{qualification:{name:'Qualification',package:'@ai-sdk/openai-compatible',settings:{baseURL,apiKey:'TEST-not-a-secret'},models:{test:{name:'Test',capabilities:{tools:true},limit:{context:20000,output:2000}}}}}
 };
 await writeFile(join(project,'opencode.json'),JSON.stringify(config,null,2));
-const port=await new Promise<number>((ok)=>{const reservation=createServer();reservation.listen(0,'127.0.0.1',()=>{const selected=(reservation.address() as {port:number}).port;reservation.close(()=>ok(selected));});});
+const port=await new Promise<number>((ok,reject)=>{const reservation=createServer();reservation.once('error',reject);reservation.listen(0,'127.0.0.1',()=>{const selected=(reservation.address() as {port:number}).port;reservation.close((error)=>error?reject(error):ok(selected));});});
 const command = generation === 'v1' ? join(tools,'opencode-ai/bin/opencode.exe') : join(tools,'@opencode/cli/bin/opencode.exe');
 const env = {PATH:process.env.PATH,HOME:home,XDG_CONFIG_HOME:join(home,'config'),XDG_DATA_HOME:join(home,'data'),XDG_CACHE_HOME:join(home,'cache'),XDG_STATE_HOME:join(home,'state'),TMPDIR:join(root,'tmp'),OPENCODE_SERVER_PASSWORD:'TEST-native-qualification',NATIVE_AUTHORITY:join(run,'authority.json'),NATIVE_CONTROL:join(run,'control.json'),NATIVE_EVIDENCE:evidence,NATIVE_SDK:join(tools,'universal-agent-plugins-opencode-events'),NATIVE_TOOLS:tools,OPENCODE_DISABLE_DEFAULT_PLUGINS:'true',OPENCODE_DISABLE_UPDATE_CHECK:'true',OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER:'true'};
 assert.equal(spawnSync('git',['init','--quiet',project],{env,encoding:'utf8'}).status,0);
@@ -71,8 +76,12 @@ const measuredVersionText=measured.stdout.trim();
 const nativeVersion=measuredVersionText.replace(/^opencode v/u,'');
 assert.equal(nativeVersion,generation==='v1'?'1.19.3':'2.0.32');
 const child: ChildProcess = spawn(command,['serve','--hostname','127.0.0.1','--port',String(port),'--print-logs'],{cwd:project,env,detached:true,stdio:['ignore','pipe','pipe']});
-child.stdout?.on('data',(c) => { void appendFile(join(run,'host.log'),c); });
-child.stderr?.on('data',(c) => { void appendFile(join(run,'host.log'),c); });
+ownedChild = child;
+const hostLog = (data: Uint8Array) => retainNativeRequest(hostLogWrites, appendFile(join(run,'host.log'),data));
+child.stdout?.on('data',hostLog);
+child.stderr?.on('data',hostLog);
+child.on('error',(error) => retainNativeRequest(hostLogWrites,record({phase:'native-host-error',error:error.message})));
+child.on('exit',(exitCode,signal) => retainNativeRequest(hostLogWrites,record({phase:'native-host-exit',pid:child.pid,exitCode,signal})));
 const api = async (path: string, body?: unknown, method = body === undefined ? 'GET':'POST', timeoutMs = 10000): Promise<any> => {
  const url = `http://127.0.0.1:${port}${path}`;
  const response = await fetch(url,{signal:AbortSignal.timeout(timeoutMs),method,headers:{'authorization':'Basic '+Buffer.from('opencode:TEST-native-qualification').toString('base64'),'content-type':'application/json','x-opencode-directory':project},...(body===undefined?{}:{body:JSON.stringify(body)})});
@@ -90,13 +99,25 @@ const fenceProof=async(sid:string,rid:string,close:(row:Json)=>boolean) => {
  assert(!all.some((r)=>r.fact?.sessionID===sid&&['question_asked','permission_asked'].includes(r.fact.kind)));
 };
 const wait = async (check:()=>Promise<boolean>, ms=30000) => {const end=Date.now()+ms; while(Date.now()<end){if(await check())return;await new Promise((r)=>setTimeout(r,100));}throw new Error('qualification timeout');};
-try {
- console.log(JSON.stringify({phase:'waiting-server',run}));
- await wait(async()=>{try{await api(generation==='v1'?'/global/health':'/api/info');return true;}catch{return false;}},30000);
- const serverInfo=await api(generation==='v1'?'/global/health':'/api/info');
+ // Installed-SDK fixture preparation includes real vendor dependency bootstrap;
+ // it is separate from the unchanged readiness/request/scenario qualification.
+ const preparationStarted = Date.now(), preparationDeadline = preparationStarted + 120000;
+ const healthPath = generation==='v1'?'/global/health':'/api/info';
+ const projectPath = generation==='v1'?'/path':`/api/location?${new URLSearchParams({'location[directory]':project})}`;
+ const request = (path: string, timeoutMs: number) => api(path,undefined,'GET',timeoutMs);
+ console.log(JSON.stringify({phase:'preparing-native-instance',run,budgetMs:120000}));
+ const preparationInfo=await waitForNativeAPI(request,healthPath,preparationDeadline);
+ assert.equal(preparationInfo.version,nativeVersion);
+ if(generation==='v2')assert.equal(preparationInfo.pid,child.pid);
+ await writeFile(join(run,'authority.json'),JSON.stringify({version:nativeVersion,directory:project,pid:child.pid,serverInfo:preparationInfo}));
+ const prepared=await prepareNativeProject(request,project,preparationDeadline,projectPath,generation,rows);
+ await record({phase:'instance-prepared',generation,directory:prepared.directory,endpoint:projectPath,budgetMs:120000,elapsedMs:Date.now()-preparationStarted});
+ console.log(JSON.stringify({phase:'waiting-server',run,budgetMs:30000}));
+ const readinessDeadline=Date.now()+30000;
+ const serverInfo=await waitForNativeAPI(request,healthPath,readinessDeadline);
  assert.equal(serverInfo.version,nativeVersion);
  if(generation==='v2')assert.equal(serverInfo.pid,child.pid);
- await writeFile(join(run,'authority.json'),JSON.stringify({version:nativeVersion,directory:project,pid:child.pid,serverInfo}));
+ await waitForNativeProject(request,project,readinessDeadline,projectPath);
  const sdkFiles:Record<string,string>={};
  for(const name of ['index.js','v1.js','v2.js','v2-reducer.js','observer-core.js','checkpoint.js'])sdkFiles[name]=createHash('sha256').update(await readFile(join(env.NATIVE_SDK,name))).digest('hex');
  const tarball=process.argv[4]??join(root,'candidate/sdk/opencode-js/universal-agent-plugins-opencode-events-0.3.0.tgz');
@@ -155,10 +176,8 @@ try {
   await record({phase:'reload-pass',sessionID:reloaded.id});
  }
  else {
-  // The first session bootstraps the host and installs its pinned plugin dependency.
-  const bootstrapStarted = Date.now();
-  const session = await api('/session',{},'POST',60000);
-  await record({phase:'session-created',session,bootstrapElapsedMs:Date.now()-bootstrapStarted});
+  const session = await api('/session',{});
+  await record({phase:'session-created',session});
   await api(`/session/${session.id}/prompt_async`,{model:{providerID:'qualification',modelID:'test'},parts:[{type:'text',text:'QUALIFY_completion'}]});
   await wait(async()=> (await facts(session.id,'turn_idle_verified')).length===1);
   await record({phase:'completion-pass',sessionID:session.id});
@@ -202,13 +221,11 @@ try {
   assert((await rows()).filter((r)=>r.phase==='plugin-loaded').length>before);
   await record({phase:'reload-pass',sessionID:reloaded.id});
  }
-} finally {
- if(child.pid){try{process.kill(-child.pid,'SIGTERM');}catch{}}
- await new Promise<void>((ok)=>{if(child.exitCode!==null||child.signalCode!==null)ok();else child.once('exit',()=>ok());});
- await new Promise<void>((ok)=>provider.close(()=>ok()));
- await Promise.all(providerRequests);
- await record({phase:'owned-host-closed',pid:child.pid,exitCode:child.exitCode,signal:child.signalCode});
-}
+}, async () => {
+ await closeNativeFixture(ownedChild,provider,providerRequests);
+ await nativeDeadline(Promise.all(hostLogWrites),1000,'native host output writes');
+ await nativeDeadline(record({phase:ownedChild?'owned-host-closed':'fixture-closed-before-host',pid:ownedChild?.pid,exitCode:ownedChild?.exitCode,signal:ownedChild?.signalCode}),1000,'native host closure evidence');
+}, record);
 const all=parseNativeRows(await readFile(evidence,'utf8'),true);
 const loaded=all.filter((r)=>r.phase==='plugin-loaded');
 assert(loaded.length>=2);
