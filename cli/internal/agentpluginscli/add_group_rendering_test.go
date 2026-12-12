@@ -3,7 +3,6 @@ package agentpluginscli
 import (
 	"bytes"
 	"encoding/json"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -143,7 +142,7 @@ func TestBatchActivationApplySummaryAndExitCodes(t *testing.T) {
 		detail := body[attention:]
 		if !strings.Contains(detail, "Restart Kiro") || !strings.Contains(detail, "Finish ChatGPT setup.") ||
 			!strings.Contains(detail, "permission denied") || !strings.Contains(detail, "Retry:") ||
-			!strings.Contains(detail, "npx universal-agent-plugins add demo --target claude") {
+			!strings.Contains(detail, "replacing its target selection with --target claude") {
 			t.Fatalf("attention details = %s", detail)
 		}
 		if strings.Contains(detail, "OpenAI Codex") {
@@ -191,18 +190,6 @@ func TestBatchActivationApplySummaryAndExitCodes(t *testing.T) {
 			if strings.Contains(line, "permission denied") {
 				t.Fatalf("long error leaked into summary columns: %q", line)
 			}
-		}
-	})
-	t.Run("quoted retry arguments", func(t *testing.T) {
-		got := batchRetryCommand("demo-plugin", domain.ClientClaude)
-		if got != "npx universal-agent-plugins add demo-plugin --target claude" {
-			t.Fatalf("retry = %q", got)
-		}
-		if got := batchRetryCommand("my plugin", domain.ClientClaude); got != "" {
-			t.Fatalf("unsafe spaced source must omit retry: %q", got)
-		}
-		if got := batchRetryCommand("demo", domain.ClientID("weird target")); got != "" {
-			t.Fatalf("unsafe target must omit retry: %q", got)
 		}
 	})
 	t.Run("action required only keeps exit zero", func(t *testing.T) {
@@ -277,7 +264,6 @@ func TestBatchActivationApplySummaryAndExitCodes(t *testing.T) {
 		}
 	})
 	t.Run("unknown commit and persist skips omit retry", func(t *testing.T) {
-		source := "demo-plugin"
 		unknown := addTargetResult{Target: "cursor", displayName: "Cursor", Status: string(usecase.GroupTargetManagedUnknown), Output: addResultData{Result: usecase.AddResult{GroupPhase: usecase.GroupTargetManagedUnknown}}}
 		persistSkipped := addTargetResult{Target: "kiro", displayName: "Kiro", Status: string(usecase.GroupTargetExternalNotAttempted),
 			Error:  &usecase.GroupTargetFailure{Stage: "persist", Message: "processing stopped because installation state could not be saved safely"},
@@ -285,14 +271,14 @@ func TestBatchActivationApplySummaryAndExitCodes(t *testing.T) {
 		canceledSkipped := addTargetResult{Target: "codex", displayName: "Codex", Status: string(usecase.GroupTargetExternalNotAttempted),
 			Error:  &usecase.GroupTargetFailure{Stage: "canceled", Message: "processing stopped because the operation was canceled"},
 			Output: addResultData{Result: usecase.AddResult{GroupPhase: usecase.GroupTargetExternalNotAttempted}}}
-		if retry := batchRetryCommandFor(unknown, source); retry != "" {
-			t.Fatalf("unknown commit must not get retry: %q", retry)
+		if batchRetryOffered(unknown, false) {
+			t.Fatal("unknown commit must not get retry")
 		}
-		if retry := batchRetryCommandFor(persistSkipped, source); retry != "" {
-			t.Fatalf("persist skip must not get retry: %q", retry)
+		if batchRetryOffered(persistSkipped, false) {
+			t.Fatal("persist skip must not get retry")
 		}
-		if retry := batchRetryCommandFor(canceledSkipped, source); retry != "npx universal-agent-plugins add demo-plugin --target codex" {
-			t.Fatalf("canceled not-attempted retry = %q", retry)
+		if !batchRetryOffered(canceledSkipped, false) {
+			t.Fatal("canceled not-attempted target must retain retry advice")
 		}
 		result := addMultiResult{Plugin: "demo", Failed: 2, Targets: []addTargetResult{unknown, persistSkipped}}
 		var out bytes.Buffer
@@ -307,45 +293,6 @@ func TestBatchActivationApplySummaryAndExitCodes(t *testing.T) {
 		}
 		if strings.Contains(body, "Retry:") {
 			t.Fatalf("unsafe persist/unknown retry present: %s", body)
-		}
-	})
-	t.Run("presentation and github retry sources", func(t *testing.T) {
-		if got := batchRetrySource(domain.PackageEnvelope{}, "", "direct local source"); got != "" {
-			t.Fatalf("presentation source leaked: %q", got)
-		}
-		if got := batchRetryCommandFor(addTargetResult{Target: "cursor", Output: addResultData{Result: usecase.AddResult{GroupPhase: usecase.GroupTargetExternalFailed}}}, ""); got != "" {
-			t.Fatalf("empty source retry = %q", got)
-		}
-		localPath := filepath.Join(t.TempDir(), "plugin")
-		if got := batchRetrySource(domain.PackageEnvelope{Source: domain.SourceIdentity{RequestedSource: localPath}}, "", "direct local source"); got != "" {
-			t.Fatalf("local absolute path leaked into retry source: %q", got)
-		}
-		if got := batchRetrySource(domain.PackageEnvelope{Source: domain.SourceIdentity{RequestedSource: "d:/private/plugin"}}, "", "direct local source"); got != "" {
-			t.Fatalf("windows local path leaked into retry source: %q", got)
-		}
-		if !isLocalFilesystemSource("d:/private/plugin") || !isLocalFilesystemSource(`D:\private\plugin`) {
-			t.Fatal("portable windows local paths must be detected")
-		}
-		dir := domain.PackageEnvelope{Source: domain.SourceIdentity{
-			RequestedSource: "context7", Repository: "upstash/context7", PackageSubpath: "plugins/agent-plugins/context7",
-			ResolvedRevision: strings.Repeat("a", 40),
-		}}
-		if got := batchRetrySource(dir, domain.OriginModeDirectory, "direct immutable source"); got != "context7" {
-			t.Fatalf("directory retry source = %q", got)
-		}
-		sha := strings.Repeat("b", 40)
-		github := domain.PackageEnvelope{Source: domain.SourceIdentity{
-			Repository: "owner/repo", PackageSubpath: "plugins/demo", ResolvedRevision: sha,
-		}}
-		wantGit := "owner/repo@" + sha + "//plugins/demo"
-		if got := batchRetrySource(github, domain.OriginModeDirect, ""); got != wantGit {
-			t.Fatalf("github retry source = %q, want %q", got, wantGit)
-		}
-		if got := batchRetrySource(domain.PackageEnvelope{Source: domain.SourceIdentity{Repository: "owner/repo", PackageSubpath: "plugins/demo", ResolvedRevision: "moving-head"}}, domain.OriginModeDirect, ""); got != "" {
-			t.Fatalf("mutable github revision leaked: %q", got)
-		}
-		if got := batchRetryCommand("owner/repo@"+sha+"//plugins/demo", domain.ClientKiro); got != "npx universal-agent-plugins add owner/repo@"+sha+"//plugins/demo --target kiro" {
-			t.Fatalf("github retry command = %q", got)
 		}
 	})
 	t.Run("json failure status without failed count", func(t *testing.T) {

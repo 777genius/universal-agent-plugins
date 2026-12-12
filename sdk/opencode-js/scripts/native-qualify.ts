@@ -68,7 +68,9 @@ const config = generation === 'v1' ? {
 await writeFile(join(project,'opencode.json'),JSON.stringify(config,null,2));
 const port=await new Promise<number>((ok,reject)=>{const reservation=createServer();reservation.once('error',reject);reservation.listen(0,'127.0.0.1',()=>{const selected=(reservation.address() as {port:number}).port;reservation.close((error)=>error?reject(error):ok(selected));});});
 const command = generation === 'v1' ? join(tools,'opencode-ai/bin/opencode.exe') : join(tools,'@opencode/cli/bin/opencode.exe');
-const env = {PATH:process.env.PATH,HOME:home,XDG_CONFIG_HOME:join(home,'config'),XDG_DATA_HOME:join(home,'data'),XDG_CACHE_HOME:join(home,'cache'),XDG_STATE_HOME:join(home,'state'),TMPDIR:join(root,'tmp'),OPENCODE_SERVER_PASSWORD:'TEST-native-qualification',NATIVE_AUTHORITY:join(run,'authority.json'),NATIVE_CONTROL:join(run,'control.json'),NATIVE_EVIDENCE:evidence,NATIVE_SDK:join(tools,'universal-agent-plugins-opencode-events'),NATIVE_TOOLS:tools,OPENCODE_DISABLE_DEFAULT_PLUGINS:'true',OPENCODE_DISABLE_UPDATE_CHECK:'true',OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER:'true'};
+// Share only this fixture's npm download cache with its real native bootstrap.
+// HOME/XDG stay fresh; ambient npm configuration and credentials stay excluded.
+const env = {PATH:process.env.PATH,HOME:home,XDG_CONFIG_HOME:join(home,'config'),XDG_DATA_HOME:join(home,'data'),XDG_CACHE_HOME:join(home,'cache'),XDG_STATE_HOME:join(home,'state'),TMPDIR:join(root,'tmp'),npm_config_cache:join(root,'cache'),OPENCODE_SERVER_PASSWORD:'TEST-native-qualification',NATIVE_AUTHORITY:join(run,'authority.json'),NATIVE_CONTROL:join(run,'control.json'),NATIVE_EVIDENCE:evidence,NATIVE_SDK:join(tools,'universal-agent-plugins-opencode-events'),NATIVE_TOOLS:tools,OPENCODE_DISABLE_DEFAULT_PLUGINS:'true',OPENCODE_DISABLE_UPDATE_CHECK:'true',OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER:'true'};
 assert.equal(spawnSync('git',['init','--quiet',project],{env,encoding:'utf8'}).status,0);
 const measured=spawnSync(command,['--version'],{cwd:project,env,encoding:'utf8'});
 assert.equal(measured.status,0);
@@ -101,17 +103,18 @@ const fenceProof=async(sid:string,rid:string,close:(row:Json)=>boolean) => {
 const wait = async (check:()=>Promise<boolean>, ms=30000) => {const end=Date.now()+ms; while(Date.now()<end){if(await check())return;await new Promise((r)=>setTimeout(r,100));}throw new Error('qualification timeout');};
  // Installed-SDK fixture preparation includes real vendor dependency bootstrap;
  // it is separate from the unchanged readiness/request/scenario qualification.
- const preparationStarted = Date.now(), preparationDeadline = preparationStarted + 120000;
+ const preparationBudgetMs = 180000;
+ const preparationStarted = Date.now(), preparationDeadline = preparationStarted + preparationBudgetMs;
  const healthPath = generation==='v1'?'/global/health':'/api/info';
  const projectPath = generation==='v1'?'/path':`/api/location?${new URLSearchParams({'location[directory]':project})}`;
  const request = (path: string, timeoutMs: number) => api(path,undefined,'GET',timeoutMs);
- console.log(JSON.stringify({phase:'preparing-native-instance',run,budgetMs:120000}));
+ console.log(JSON.stringify({phase:'preparing-native-instance',run,budgetMs:preparationBudgetMs}));
  const preparationInfo=await waitForNativeAPI(request,healthPath,preparationDeadline);
  assert.equal(preparationInfo.version,nativeVersion);
  if(generation==='v2')assert.equal(preparationInfo.pid,child.pid);
  await writeFile(join(run,'authority.json'),JSON.stringify({version:nativeVersion,directory:project,pid:child.pid,serverInfo:preparationInfo}));
  const prepared=await prepareNativeProject(request,project,preparationDeadline,projectPath,generation,rows);
- await record({phase:'instance-prepared',generation,directory:prepared.directory,endpoint:projectPath,budgetMs:120000,elapsedMs:Date.now()-preparationStarted});
+ await record({phase:'instance-prepared',generation,directory:prepared.directory,endpoint:projectPath,budgetMs:preparationBudgetMs,elapsedMs:Date.now()-preparationStarted});
  console.log(JSON.stringify({phase:'waiting-server',run,budgetMs:30000}));
  const readinessDeadline=Date.now()+30000;
  const serverInfo=await waitForNativeAPI(request,healthPath,readinessDeadline);

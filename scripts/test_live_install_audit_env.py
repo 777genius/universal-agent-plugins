@@ -5643,7 +5643,7 @@ module.exports = {
             .split("          acceptance=()", 1)[0])
         # Execute the actual prelude only: no vendor, audit, or native process.
         script = prelude + '\n[[ "$(command -v go)" == "$EXPECTED_GO" ]]\nprintf "%s\\n" "$(command -v go)"\n'
-        for version in ("go version go1.26.12 linux/amd64", "go version go1.26.10 linux/amd64"):
+        for version in ("go version go1.26.12 linux/amd64", "go version go1.26.11 linux/amd64", "go version go1.26.10 linux/amd64"):
             with self.subTest(version=version), TemporaryDirectory() as temporary:
                 root = Path(temporary).resolve()
                 selected = root / "setup-go/bin/go"
@@ -5855,7 +5855,7 @@ module.exports = {
                                    RUNNER_TEMP=str(runner), RUNNER_TOOL_CACHE=str(cache),
                                    KIRO_NODE_BIN=str(root / "node/bin"), PATH=str(go.parent))
                 if variant == "version":
-                    environment["KIRO_GO_VERSION"] = "1.26.10"
+                    environment["KIRO_GO_VERSION"] = "1.26.11"
                 elif variant == "architecture":
                     environment["RUNNER_ARCH"] = "unselected"
                 elif variant == "shadow":
@@ -6007,7 +6007,7 @@ module.exports = {
                     stdout, stderr, code = b"", b"", 0
                     if label == "docker-go-version":
                         self.assertEqual(argv, [str(go), "version"])
-                        stdout = b"wrong version\n" if variant == "version" else b"go version go1.26.12 darwin/arm64\n"
+                        stdout = b"go version go1.26.11 darwin/arm64\n" if variant == "version" else b"go version go1.26.12 darwin/arm64\n"
                     elif label == "docker-source-clone":
                         Path(argv[-1]).mkdir(parents=True)
                     elif label.endswith("identity"):
@@ -7685,11 +7685,14 @@ class CrossPlatformPublishedProofRegressions(unittest.TestCase):
             self.assertEqual(audit.kimi_native_scope_projection(scope, PurePosixPath("home")),
                              {r".kimi-code/logs\kimi-code.log": "literal-child"})
 
-    def test_kimi_windows_log_proof_remains_unqualified(self):
+    def test_kimi_windows_log_proof_requires_the_observed_version(self):
         audit = load_audit()
-        self.assertFalse(audit.kimi_log_evidence_eligible(
+        self.assertTrue(audit.kimi_log_evidence_eligible(
             "kimi", "skill", "win32",
             {"status": "reported", "value": "2.3.2", "exit_code": 0}))
+        for version in ("2.3.1", "2.5.2", "2.5.3"):
+            self.assertFalse(audit.kimi_log_evidence_eligible(
+                "kimi", "skill", "win32", {"status": "reported", "value": version, "exit_code": 0}))
 
     def test_windows_qoder_cache_and_log_paths_are_passive_but_settings_are_not(self):
         audit = load_audit()

@@ -184,7 +184,7 @@ export async function context7InstallExample(page: Page, client: ClientID) {
   expect(release?.selectable).toBe(true);
   expect(release?.release_status).toBe('active');
   expect(release?.manifest_name).toBe('context7');
-  const source = release!.source;
+  let source = release!.source;
   expect(source.repository).toBe('upstash/context7');
   expect(source.revision).toMatch(/^[0-9a-f]{40}$/);
   expect(source.path).toBe('plugins/agent-plugins/context7');
@@ -204,6 +204,28 @@ export async function context7InstallExample(page: Page, client: ClientID) {
       item.blocking_clients.includes(client) || item.targets.some((target) =>
         target.client === client || target.canonical_closure !== undefined)))).toBe(false);
     expect(release!.components.every((component) => ['mcp', 'skills'].includes(component))).toBe(true);
+    // Zed cannot install the upstream Skills component. Its explicit fallback
+    // must be the reviewed MCP-only community package, not a new target grant.
+    if (client === 'zed' && release!.components.includes('skills')) {
+      const community = plugin!.distributions.find((item) => item.id === '777genius/context7');
+      expect(community?.kind).toBe('community');
+      expect(community?.status).toBe('active');
+      const fallback = community?.releases.find((item) => item.release_sequence === community.release_sequence);
+      expect(fallback?.release_status).toBe('active');
+      expect(fallback?.selectable).toBe(true);
+      expect(fallback?.meets_minimum_capabilities).toBe(true);
+      expect(fallback?.manifest_name).toBe('context7');
+      expect(fallback?.components.length).toBe(1);
+      expect(fallback?.components[0]).toBe('mcp');
+      expect(fallback?.targets.some((target) => target.scopes.includes('user') &&
+        !target.app_binding && !fallback!.blocking_clients.includes(target.client))).toBe(true);
+      source = fallback!.source;
+      expect(source.repository).toBe('777genius/universal-agent-plugins-registry');
+      expect(source.path).toBe('plugins/context7');
+      expect(source.revision).toMatch(/^[0-9a-f]{40}$/);
+      expect(source.tree_sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(source.manifest_sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
+    }
   }
   const selector = signed ? 'context7' : `github:${source.repository}@${source.revision}//${source.path}`;
   return {

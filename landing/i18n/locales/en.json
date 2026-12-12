@@ -376,7 +376,7 @@
         "nextStep": "What you do after installing"
       },
       "scrollHint": "Scroll sideways to see every column.",
-      "note": "Automatic = UAP installs the supported components; Guided = follow client prompts; Prepared = files are ready but need activation; Manual = complete setup in the app. After confirmation, UAP completes supported native setup and reports remaining trust, sign-in or reload steps. Availability depends on the plugin and client version. Baseline: native CLI 0.1.119. npm publication is separate and may lag. Agent support does not guarantee a compatible signed catalog release for every plugin and scope.",
+      "note": "Automatic = UAP installs the supported components; Guided = follow client prompts; Prepared = files are ready but need activation; Manual = complete setup in the app. After confirmation, UAP completes supported native setup and reports remaining trust, sign-in or reload steps. Availability depends on the plugin and client version. Use the current stable native CLI. npm publication is separate and may lag. Agent support does not guarantee a compatible signed catalog release for every plugin and scope.",
       "details": "Check compatibility details",
       "capabilities": {
         "pluginsSkillsMcp": "Plugins, Skills, MCP",
@@ -412,7 +412,7 @@
         "kimi": "Run /reload or /new and review MCP permissions.",
         "cline": "Select the project MCP settings path and reload Cline.",
         "kiro": "The CLI configures supported Skills and MCP automatically; sign in, approve access, and restart if prompted.",
-        "grok": "Open the selected project in Grok, review trust, and follow any remaining enablement or reload steps; verify Skills and MCP.",
+        "grok": "Project preparation: 1.0.67 Skills only; 1.0.70 Skills and MCP. 2.0.13: User only. Review trust, then reload and verify.",
         "vscode": "Open and trust the folder; review and enable MCP servers.",
         "chatgpt": "Desktop: local install via Codex CLI; Web: connect or install in ChatGPT.",
         "hermes": "Restart Hermes and trust the project; Project MCP requires a verified standalone Hermes bundle and an explicitly confirmed UAP project session.",
@@ -420,7 +420,9 @@
         "qwen": "Approve project MCP servers with qwen mcp approve SERVER_NAME before starting a new interactive Qwen Code session; then restart Qwen Code or run /mcp.",
         "goose": "Start a new Goose session to load the installed extensions and Skills.",
         "continue": "Start a new cn session after Continue has created config.yaml; configure the model in Continue.",
-        "amp": "Start a new Amp thread; approve project MCP servers with amp mcp approve SERVER_NAME."
+        "amp": "Start a new Amp thread; approve project MCP servers with amp mcp approve SERVER_NAME.",
+        "openclaw": "Start a new OpenClaw session.",
+        "zed": "Zed reloads settings.json while running; check Agent settings, MCP Servers."
       }
     },
     "dependencies": {
@@ -528,7 +530,7 @@
       "items": {
         "0": {
           "question": "Which AI agents are supported?",
-          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp: each has a client-specific installation or preparation path. Package components, scope and activation requirements determine compatibility."
+          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp, OpenClaw, Zed: each has a client-specific installation or preparation path. Package components, scope and activation requirements determine compatibility."
         },
         "1": {
           "question": "Does one command install into every agent?",
@@ -1035,7 +1037,7 @@
         "status": "Supported",
         "intro": "Install portable Agent Plugins 1.0 skills and MCP servers for Grok Build from the same CLI used for other clients.",
         "delivery": "The CLI writes a native .grok-plugin manifest in Grok's user plugin directory and manages registration with the Grok CLI when available.",
-        "activation": "On Linux with Grok Build 1.0.70, UAP can enable the exact Project plugin while preserving existing trust and disabled preferences. Review trust separately; other hosts and versions follow the printed setup steps, then reload and verify."
+        "activation": "Grok Project preparation is limited to 1.0.67 (Skills only) and 1.0.70 (Skills and MCP). Grok 2.0.13 currently supports User scope only. Project MCP setup and Skill verification require 1.0.70. Opt-in Project enablement additionally requires Linux with Grok 1.0.70; existing trust and disabled preferences are preserved. Follow the printed trust and verification steps, then reload and verify."
       },
       "kimi": {
         "note": "Managed user plugin with skills and MCP",
@@ -1099,6 +1101,20 @@
         "intro": "Install portable Skills and MCP servers for the Amp CLI in your user settings, or MCP servers in a selected project.",
         "delivery": "The CLI writes owned Skill directories to ~/.config/amp/skills and exact amp.mcpServers entries to settings.json in ~/.config/amp or the project .amp folder, preserving unrelated settings and comments. Stdio servers start through the agentplugins launcher. Native observations cover macOS arm64 only; Linux, Windows and editor runtime remain unverified.",
         "activation": "Start a new Amp thread. Project MCP servers wait for your approval: run amp mcp approve SERVER_NAME in the project or accept them when Amp asks."
+      },
+      "openclaw": {
+        "note": "User Skills and MCP servers",
+        "status": "Supported",
+        "intro": "Install portable Skills and stdio, Streamable HTTP or SSE MCP servers for the OpenClaw personal assistant in user scope.",
+        "delivery": "The CLI adds owned entries to mcp.servers in ~/.openclaw/openclaw.json (or the OPENCLAW_STATE_DIR, OPENCLAW_PROFILE or OPENCLAW_HOME location) and Skill directories to the skills folder beside it, keeping unrelated settings and comments. A config that uses JSON5 syntax beyond comments and trailing commas, or $include for its MCP servers, is refused.",
+        "activation": "Start a new OpenClaw session. Model, channel and Gateway setup stay in OpenClaw."
+      },
+      "zed": {
+        "note": "User MCP servers",
+        "status": "Supported",
+        "intro": "Install portable Agent Plugins 1.0 stdio or Streamable HTTP MCP servers for the Zed editor in user scope. Skills are not installed for Zed.",
+        "delivery": "UAP writes owned context_servers entries into Zed settings.json and keeps every other setting, comment and trailing comma.",
+        "activation": "Zed reloads settings.json while running; check Agent settings, MCP Servers for a green dot. Model provider setup stays in Zed."
       }
     },
     "directoryPage": {

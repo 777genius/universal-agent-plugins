@@ -29,3 +29,18 @@ The `amp.svg` mark comes from the [official amp source](https://ampcode.com/app-
 SHA-256: `40c79d8c7baa04c2fee214cc1c66a9797eb6aa96bec6c5b20c7d12cd66490696`.
 
 Qwen Code and Goose source repositories publish Apache-2.0 licenses. Brand names and marks remain the property of their owners; use identifies supported clients and does not imply endorsement. Amp distributes its app icon in its [official press kit](https://ampcode.com/press-kit). Continue publishes paired logo files in its official documentation repository. Retrieved 2026-12-05.
+
+## OpenClaw and Zed artwork
+
+The OpenClaw mark in `openclaw.svg` is the unmodified SVG published by the
+[official OpenClaw website](https://openclaw.ai/favicon.svg), retrieved on
+2026-12-06. SHA-256: `87d87ee7bb4e6fb868bf5ac1a873fb3669dc5c14cdf71ec8ded97f1869a12ce3`.
+
+The Zed mark in `zed.svg` is the unmodified
+[official repository SVG](https://github.com/zed-industries/zed/blob/7c643f4538453dab53a963456a0eed06f12fc8c2/assets/images/zed_logo.svg),
+retrieved on 2026-12-06.
+SHA-256: `c6f6b6b78dbab2d730cb56df7949a9720aa5b80bc2c01cfacdd3674f7f0c4a00`.
+The README dark variant changes only the path's black fill to full white,
+as allowed by the [Zed brand guidelines](https://zed.dev/brand); geometry is unchanged.
+
+These marks identify supported clients and do not imply vendor endorsement.

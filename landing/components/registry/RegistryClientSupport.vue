@@ -21,7 +21,7 @@ const clients = clientSupportRows.map((client) => ({
   ...client,
   icon: clientLandingById.get(client.id)!.icon,
 }));
-const monochromeIcons = new Set(['opencode', 'cline', 'windsurf', 'grok', 'kimi', 'goose', 'continue']);
+const monochromeIcons = new Set(['opencode', 'cline', 'windsurf', 'grok', 'kimi', 'goose', 'continue', 'zed']);
 </script>
 
 <template>

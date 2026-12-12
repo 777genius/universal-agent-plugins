@@ -1,6 +1,7 @@
 package agentpluginscli
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -20,7 +21,7 @@ type savedDependencyReview struct {
 }
 
 func wantsSavedAddReview(cmd *cobra.Command, opts *options) bool {
-	return cmd.Name() == "add" && opts.format == "human" && !opts.plain && !opts.yes && strings.TrimSpace(opts.target) == ""
+	return cmd.Name() == "add" && opts.format == "human" && !opts.plain && !opts.yes
 }
 
 func (adapter *dependencyInstaller) recordSavedAddEnvelope(action dependencyAction, envelope domain.PackageEnvelope) {
@@ -49,11 +50,15 @@ func recordSavedAddPlan(opts *options, action dependencyAction, plan installer.P
 }
 
 func savedAddReviewApp(cmd *cobra.Command, app App, opts *options, yes bool) (App, bool, error) {
-	if yes || !app.Terminal || opts.dryRun || !wantsSavedAddReview(cmd, opts) || len(opts.dependencyReviews) == 0 || (app.Prompter == nil && app.PromptFactory == nil) {
+	if (yes && strings.TrimSpace(opts.target) == "") || !app.Terminal || opts.dryRun || !wantsSavedAddReview(cmd, opts) || len(opts.dependencyReviews) == 0 || (app.Prompter == nil && app.PromptFactory == nil) {
 		return app, false, nil
 	}
 	selected, err := withPrompter(cmd, app, opts)
 	if err != nil {
+		if yes && errors.Is(err, prompt.ErrPromptUnavailable) {
+			// Rich review is optional once the caller has established consent.
+			return app, false, nil
+		}
 		return app, false, err
 	}
 	rich, ok := selected.Prompter.(interface{ RichReview() bool })
@@ -98,13 +103,13 @@ func renderDependencyApplyReview(cmd *cobra.Command, app App, opts *options, req
 }
 
 func confirmDependencyApply(cmd *cobra.Command, app App, opts *options, yes, rich bool) (bool, error) {
-	if !rich {
+	if yes || !rich {
 		return confirmDependencySync(cmd, app, opts, yes)
 	}
 	if err := cmd.Context().Err(); err != nil {
 		return false, err
 	}
-	answer, err := app.Prompter.Confirm(cmd.Context(), prompt.ConfirmationRequest{Title: "Apply this plan?", Default: true})
+	answer, err := app.Prompter.Confirm(cmd.Context(), prompt.ConfirmationRequest{Title: "Apply this plan?", Default: strings.TrimSpace(opts.target) == ""})
 	if err != nil {
 		return false, err
 	}

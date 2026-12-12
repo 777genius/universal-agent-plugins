@@ -9,7 +9,7 @@ Node 24+ (TypeScript stripping), npm and Git are required. The command currently
 targets Linux and the exact current V1 1.19.3 / V2 2.0.32 native executables.
 
 This is an installed-SDK contract, rather than a cold-start timing qualification.
-Fixture setup allows 120 seconds for the real host's project/dependency bootstrap:
+Fixture setup allows 180 seconds for the real host's project/dependency bootstrap:
 V1 uses its instance-scoped `/path` API and V2 uses `/api/location` with the exact
 project directory. Every setup request is bounded to 10 seconds and the setup
 phase requires both the actual directory response and a matching real
@@ -17,6 +17,15 @@ phase requires both the actual directory response and a matching real
 health and project readiness share the existing 30-second deadline; V1 session
 requests remain bounded to 10 seconds and scenario facts retain their 30-second
 budget. The workflow's 15-minute limit is unchanged.
+
+The native child uses the same task-local `ROOT/cache` npm download cache as the
+documented dependency installation. Its HOME/XDG directories and native project
+remain fresh, and the real host still installs and loads its dependencies. The
+cache path comes from the explicit TEST root, not ambient npm configuration.
+The V1 prerequisite uses a fresh separate prefix and the native host's exact
+Arborist 9.4.0 resolver from the installed tools to populate that cache. This
+preserves the host's optional-peer resolution and keeps V2's dependency tree
+unchanged. Ordinary npm releases may use different peer-resolution behavior.
 
 The existing Linux detached native server and live log/provider lifecycle stays
 with this harness: node-or-bun's finite-command/direct-child contract does not
@@ -42,6 +51,7 @@ ARCHIVE="$NATIVE_ROOT/package/universal-agent-plugins-opencode-events-0.3.0.tgz"
 npm install --prefix "$NATIVE_ROOT/tools" --registry=https://registry.npmjs.org --legacy-peer-deps --ignore-scripts --no-audit --no-fund "$ARCHIVE" opencode-ai@1.19.3 @opencode/cli@2.0.32 @opencode/plugin@2.0.32 @opencode/client@2.0.32
 node "$NATIVE_ROOT/tools/node_modules/opencode-ai/postinstall.mjs"
 node "$NATIVE_ROOT/tools/node_modules/@opencode/cli/postinstall.mjs"
+node scripts/native-prerequisites.ts "$NATIVE_ROOT"
 node scripts/native-qualify.ts "$NATIVE_ROOT" v1 "$ARCHIVE"
 node scripts/native-qualify.ts "$NATIVE_ROOT" v2 "$ARCHIVE"
 ```
