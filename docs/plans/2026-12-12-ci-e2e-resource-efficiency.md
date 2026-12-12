@@ -20,6 +20,13 @@ optimization must preserve its SDK provisioning and Windows Kimi custody fixes
 when the branches are integrated. Never cancel that qualification to publish an
 intermediate CI optimization.
 
+Before qualification of the optimization, exact-source comparison identified two
+existing main failures in suites this PR selects: the Pi saved-scope oracle and
+Windows Kimi custody. Carry their bounded harness/test fixes from #1195 into this
+branch without importing its installer UX changes. Also retain the existing
+Windows Terminal outer-envelope correction described below. This avoids another
+deliberate qualification cycle on the already-diagnosed harness defects.
+
 No change to release authorization, branch protection, lint baselines, frozen
 VS Code, PR #1163, scenario/request/cleanup deadlines, immutable vendor pins, supported platforms,
 foreign-file sentinels or admission/refusal rules. Keep release-required main
@@ -57,6 +64,7 @@ plugins.
 | Client selection | Add a five-client cross-platform selector with complete-diff and event identity checks; select full work on uncertain inputs | 250–450 | 5 / 9 / 8 |
 | Heavy Draft policy | Apply the existing Tier 1 rule to six Pi workflows, including aggregates and unrelated-label isolation | 160–260 | 3 / 9 / 9 |
 | Native preparation | Bring the six already-qualified SDK harness files into this branch and give cold preparation 180 seconds | 424–450 | 3 / 9 / 9 |
+| Shared qualification repairs | Bring the existing Pi scope oracle, Windows Kimi custody proof and Windows Terminal outer envelope from #1195 | 1,140–1,200, mostly tests | 5 / 9 / 8, pending genuine Windows Kimi execution |
 | Documentation | State how to develop, qualify and merge; record evidence and limitations | 150–220 | 2 / 9 / 9 |
 
 ### 1. Give each duplicate one owner
@@ -147,6 +155,40 @@ This establishes the transplant's provenance, not a pass for the new commit.
 The new candidate must complete its own applicable checks. When #1195 is later
 integrated, retain 180 seconds rather than restoring its former 120-second value.
 
+### 5. Repair the selected suites' existing main defects
+
+Main `d46ddae4` and optimization `11ebecdc` still contain the following diagnosed
+qualification defects. The selector/workflow changes correctly select these
+suites. Removing them from the matrix would conceal the defect; carrying their
+existing narrow repairs allows the optimization to qualify independently.
+
+| Suite | Evidence and bounded repair |
+| --- | --- |
+| Pi saved scopes | The original assertions and relevant production trust code are identical on `01098564`, main and `11ebecdc`. [Windows](https://github.com/777genius/universal-agent-plugins/actions/runs/48823942627/job/150119956750) and [Ubuntu](https://github.com/777genius/universal-agent-plugins/actions/runs/48823942627/job/150119957141) failed when a Project install wrote its disclosed User trust hook. Bring the two corrected callers and four test-only oracle/platform files from `a4988604`, plus their path filters in the two affected workflows. Preserve the new Draft/Ready policy. |
+| Windows Kimi | Main, the [failed native run](https://github.com/777genius/universal-agent-plugins/actions/runs/48911561346/job/150597587816), and `11ebecdc` have identical audit/cache helper blobs and vendor pins. Genuine Kimi 2.3.2 completed add/repeat/remove, but the old audit excluded Windows log append custody and could not scan three exact embedded vendor assets over 1 MiB. Bring four exact audit/test files, only the Kimi eligibility test method, and the strict Windows custody workflow step from `a4988604`. |
+| Windows Terminal envelope | Two retained attempts were stopped after 3,025/3,026 seconds although the broad CLI packages had passed; the third attempt passed identical source. Main uses the same workflow commands and inner limits. Bring the existing Windows-only outer budget change, 50 to 65 minutes, to accommodate serial package budgets and setup. This is an observed shared envelope risk, not a claim that `d46ddae4` itself reproduced the timeout. |
+
+The Pi oracle checks the exact hook digest, saved owners, project/resource
+identities, file bytes/modes/link counts, foreign trees, replay and revocation.
+Its source-literal CRLF normalization models Go raw strings; installed hook bytes
+remain pinned and CRLF corruption still fails. No production trust or installer
+code changes.
+
+The Kimi proof accepts only the three independently referenced, pinned vendor
+assets. It reads full bounded bytes, verifies current executable and asset hashes,
+checks selected identity/path absence and stable file metadata, and keeps raw
+residual diagnostics. The generic 1 MiB residual scanner remains unchanged;
+unknown, extra, changed, linked or unreadable content still fails. Cache evidence
+cannot override failed cleanup, retained Skill/lock/registration or wrong source.
+Log acceptance still requires held-file append custody and preserved protected
+state. The strict tests remain an ordinary step before genuine Windows execution.
+
+Do not transplant the new Skills executable fixture, saved-add PTY/UX changes,
+unrelated Go negative fixtures, or the separate Firebase workflow. They are not
+prerequisites for these diagnosed baseline failures. Preserve all scenario,
+request and cleanup deadlines; only the documented outer Terminal envelope and
+owner-requested OpenCode preparation allowance change.
+
 ## Verification and three review passes
 
 1. **Ownership and scope review:** compare each removed execution with its
@@ -194,6 +236,32 @@ failures/skips**, and the native TypeScript check. Independent review confirmed
 that the only differences from the already-qualified six-file SDK harness are
 the named 180-second preparation allowance and its documentation. The existing
 identity, deadline, cancellation and real-process cleanup tests are retained.
+
+The shared-fix transfer is checked against the exact source and destination blobs.
+All six Pi Go test files and four Kimi audit/test files match `a4988604` byte for
+byte; the two Pi workflows differ from `11ebecdc` only by their four additional
+path-filter lines. Kimi workflow/eligibility changes are restricted to the stated
+step/method. The integrated portable Kimi and cross-platform regression selection
+passed **51 tests, zero failures/skips**, in 20.312 seconds. This is portable
+contract evidence, not genuine Windows native qualification.
+
+The integrated Pi selection passed **7 top-level tests and 28 subtests**, zero
+failures/skips, on Go 1.26.12. It includes the actual public CLI HTTPS archive
+add → locked replay → remove journey, plus the strict oracle's positive and
+negative controls. JSONL SHA-256:
+`2dad663dcb36510d1f1f18be1b39bf9a28dc0afd58aca443bdba02e67ffb3d78`.
+The two original full signed TEST-only suites still need their complete hosted
+OS/shard receipts on this candidate; this local archive test does not substitute
+for those matrices or claim genuine Pi model/authentication execution.
+
+The final integrated CI policy selection passed **553 tests/subtests**, zero
+failures/skips, in 5.349 seconds. JSONL SHA-256:
+`23afc32ef8a9faef085a98d1cee202a4e70d0ad91b98faf2dc7af9c9174046cf`.
+Actionlint passed the four workflows touched by this shared repair; the remaining
+optimization/SDK workflows were already checked before their unchanged transplant.
+Independent review approved the exact Pi and Kimi transfers; root separately
+verified the Core/Required ownership boundaries. Hosted qualification of the new
+candidate remains required.
 
 ## Publication and merge
 

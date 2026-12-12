@@ -1621,6 +1621,14 @@ def _codex_system_skill_checkpoint(home, original):
             for path, digest in files.items()}
 
 
+def native_content_has_identity(contents, identities):
+    qualified = any(re.search(
+        r"(?<![A-Za-z0-9_./:-])" + re.escape(name)
+        + r"@agentplugins-[0-9a-f]{12}(?![A-Za-z0-9_./-])",
+        contents, re.IGNORECASE) for name in identities)
+    return qualified or any(exact_native_identity(contents, name) for name in identities)
+
+
 def native_identity_residuals(native_roots, identity, observed_paths, target,
                               component_names=(), *, client_version=None,
                               bootstrap_proof=None, bootstrap_refusals=None):
@@ -1641,11 +1649,7 @@ def native_identity_residuals(native_roots, identity, observed_paths, target,
             for part in Path(relative).parts)
 
     def named_content(contents):
-        qualified = any(re.search(
-            r"(?<![A-Za-z0-9_./:-])" + re.escape(name)
-            + r"@agentplugins-[0-9a-f]{12}(?![A-Za-z0-9_./-])",
-            contents, re.IGNORECASE) for name in identities)
-        return qualified or any(exact_native_identity(contents, name) for name in identities)
+        return native_content_has_identity(contents, identities)
 
     for root in native_roots:
         prefix = root.name + "/"
@@ -2750,7 +2754,7 @@ def copilot_settings_windows_descriptor(path, initial, expected):
         raise
 
 
-def copilot_settings_read(path, case_root, *, max_bytes=1 << 20):
+def copilot_settings_read(path, case_root, *, max_bytes=1 << 20, as_bytes=False):
     """Read bounded owned bytes through descriptors, never a replaced symlink."""
     descriptors = []
     try:
@@ -2806,7 +2810,7 @@ def copilot_settings_read(path, case_root, *, max_bytes=1 << 20):
             body = stream.read(max_bytes + 1)
         if len(body) > max_bytes:
             return None, "not-regular-or-too-large"
-        return body.decode("utf-8"), None
+        return (body if as_bytes else body.decode("utf-8")), None
     except FileNotFoundError:
         return None, "absent"
     except (OSError, RuntimeError, UnicodeError, ValueError):
@@ -2994,7 +2998,7 @@ def kimi_log_evidence_eligible(target, kind, platform, version):
     return (target == "kimi" and kind == "skill"
             and isinstance(version, dict) and version.get("status") == "reported"
             and ((platform == "linux" and version.get("value") in ("2.3.2", "2.5.2"))
-                 or (platform == "darwin" and version.get("value") == "2.3.2"))
+                 or (platform in ("darwin", "win32") and version.get("value") == "2.3.2"))
             and type(version.get("exit_code")) is int and version["exit_code"] == 0)
 
 
@@ -3791,7 +3795,8 @@ class CopilotProjectSkillAudit:
 def do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             signed_release_pins=None, *, client_version=None, historical_baseline=False,
             historical_plugin_archive=False, qoder_prepared=False, pi_skills=None,
-            installation_audit=None, installation_fixtures=None, pi_registration=False, client_binary=None, grok_pretrusted=False):
+            installation_audit=None, installation_fixtures=None, pi_registration=False, client_binary=None, grok_pretrusted=False,
+            kimi_cache_reference=None):
     with ExitStack() as audits:
         return _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                         signed_release_pins, audits, client_version,
@@ -3803,13 +3808,15 @@ def do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                         **({"pi_registration": True} if pi_registration else {}),
                         **({"installation_audit": installation_audit, "installation_fixtures": installation_fixtures}
                            if installation_audit else {}),
-                        **({"client_binary": client_binary} if client_binary is not None else {}))
+                        **({"client_binary": client_binary} if client_binary is not None else {}),
+                        **({"kimi_cache_reference": kimi_cache_reference} if kimi_cache_reference is not None else {}))
 
 
 def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
              signed_release_pins, audits, client_version, *, historical_baseline=False,
              historical_plugin_archive=False, qoder_prepared=False, pi_skills=None,
-             installation_audit=None, installation_fixtures=None, pi_registration=False, client_binary=None, grok_pretrusted=False):
+             installation_audit=None, installation_fixtures=None, pi_registration=False, client_binary=None, grok_pretrusted=False,
+             kimi_cache_reference=None):
     if pi_registration and (target, kind, sys.platform) != ("pi", "plugin", "linux"):
         raise ValueError("Pi registration observation requires Linux User plugins")
     if grok_pretrusted and (target, kind, sys.platform, platform.machine(), historical_baseline) != (
@@ -4980,6 +4987,19 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             claude_retirement_proof["status"] == "verified-cache-retirement-at-checkpoint")
     cline_certificate_verified = (cline_certificate.finish(native_residuals)
                                   if cline_certificate is not None else False)
+    kimi_cache_proof = None
+    if (skill_bytes_match and skill_path is not None
+            and KIMI_WINDOWS_CACHE_EVIDENCE["eligible"](
+                target, kind, sys.platform, platform.machine(), client_version)):
+        selected_paths = [str(skill_path), str(project / skill_path)]
+        if isinstance(added_json, dict) and isinstance(added_json.get("items"), list):
+            selected_paths.extend(entry["destinationPath"] for entry in added_json["items"]
+                if isinstance(entry, dict) and entry.get("targetId") == "kimi"
+                and isinstance(entry.get("destinationPath"), str) and entry["destinationPath"])
+        kimi_cache_proof = KIMI_WINDOWS_CACHE_EVIDENCE["qualify"](
+            kimi_cache_reference, native_residuals, home, case_root, client_binary,
+            native_file_digest, copilot_settings_read,
+            lambda contents: native_content_has_identity(contents, (identity, *native_components)), selected_paths)
     removal_verified = bool(
         cleanup and cleanup["exit_code"] == 0 and post_list and post_list["exit_code"] == 0
         and post_list_schema_valid and old_ids.isdisjoint(remaining_ids)
@@ -5000,7 +5020,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         and not post_remove_identity_registered
         and (not native_residuals or copilot_disabled_setting_retained
              or claude_retired_residuals_verified or codex_system_residuals_verified
-             or cline_certificate_verified)
+             or cline_certificate_verified or kimi_cache_proof is not None)
         and (kind != "skill" or (post_removal_skill is None
                                   and not post_removal_leftovers and not post_lock_pinned
                                   and not post_skill_tree_delta))
@@ -5225,6 +5245,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             "post_skill_tree_delta": post_skill_tree_delta,
             "post_lock_pinned": post_lock_pinned,
             "removal_verified": removal_verified, "native_residuals": native_residuals,
+            **({"kimi_windows_cache_proof": kimi_cache_proof} if kimi_cache_proof is not None else {}),
             **({"kimi_windows_cache_observation": KIMI_WINDOWS_CACHE_EVIDENCE["observe"](post_cleanup_native)}
                if KIMI_WINDOWS_CACHE_EVIDENCE["eligible"](
                    target, kind, sys.platform, platform.machine(), client_version) else {}),
@@ -6344,7 +6365,10 @@ def main():
                                     if kiro_installation or windsurf_installation or pi_qoder_installation else {}),
                                  **({"client_binary": report["client_binary"]}
                                     if ((args.target, args.kind) == ("windsurf", "plugin")
-                                        and isinstance(item, str) and item in WINDSURF_GLOBAL_AUDIT["CASES"]) else {}))
+                                        and isinstance(item, str) and item in WINDSURF_GLOBAL_AUDIT["CASES"])
+                                    or "kimi_windows_vendor_cache_reference" in report else {}),
+                                 **({"kimi_cache_reference": report["kimi_windows_vendor_cache_reference"]}
+                                    if "kimi_windows_vendor_cache_reference" in report else {}))
             except Exception as e:
                 custody_unclosed = isinstance(e, POSIX_COMMAND_AUDIT["AuditCustodyError"])
                 if custody_unclosed:

@@ -26,12 +26,14 @@ class KimiRepeatLogAuditTest(unittest.TestCase):
                     {"status": "reported", "value": version, "exit_code": 0}))
         valid = {"status": "reported", "value": "2.3.2", "exit_code": 0}
         self.assertTrue(admits("kimi", "skill", "darwin", valid))
+        self.assertTrue(admits("kimi", "skill", "win32", valid))
         for version in ("2.3.1", "2.5.2", "2.5.3", None, False):
             self.assertFalse(admits("kimi", "skill", "darwin", {**valid, "value": version}))
+            self.assertFalse(admits("kimi", "skill", "win32", {**valid, "value": version}))
         for target, kind, platform in (
             ("claude", "skill", "linux"), ("kimi", "plugin", "linux"),
             ("claude", "skill", "darwin"), ("kimi", "plugin", "darwin"),
-            ("kimi", "skill", "freebsd"), ("kimi", "skill", "win32")):
+            ("kimi", "skill", "freebsd"), ("kimi", "plugin", "win32")):
             with self.subTest(target=target, kind=kind, platform=platform):
                 self.assertFalse(admits(target, kind, platform, valid))
         for invalid in (None, [], {}, {"status": "reported", "value": "2.3.2"},
