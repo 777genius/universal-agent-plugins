@@ -238,7 +238,6 @@ func renderInstallerFacadeAdd(cmd *cobra.Command, opts *options, loaded loadedPa
 	output.Security = loaded.security
 	output.envelopeResult = addEnvelopeResult(result, commandErr)
 	target := addTargetResult{Target: string(result.Plan.ClientID), Status: groupTargetStatus(result), Output: output, NextAction: nextLifecycleAction(result), Error: result.Failure}
-	target.RetryCommand = batchRetryCommandFor(target, batchRetrySource(loaded.envelope, loaded.origin, output.Source))
 	combined := addMultiResult{
 		OperationID: result.Receipt.OperationID, Batch: true, Status: status,
 		Plugin: output.Plugin, Version: output.Version, Source: output.Source, Revision: output.Revision,

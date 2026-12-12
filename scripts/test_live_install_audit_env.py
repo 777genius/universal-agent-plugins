@@ -5643,7 +5643,7 @@ module.exports = {
             .split("          acceptance=()", 1)[0])
         # Execute the actual prelude only: no vendor, audit, or native process.
         script = prelude + '\n[[ "$(command -v go)" == "$EXPECTED_GO" ]]\nprintf "%s\\n" "$(command -v go)"\n'
-        for version in ("go version go1.26.12 linux/amd64", "go version go1.26.10 linux/amd64"):
+        for version in ("go version go1.26.12 linux/amd64", "go version go1.26.11 linux/amd64", "go version go1.26.10 linux/amd64"):
             with self.subTest(version=version), TemporaryDirectory() as temporary:
                 root = Path(temporary).resolve()
                 selected = root / "setup-go/bin/go"
@@ -5855,7 +5855,7 @@ module.exports = {
                                    RUNNER_TEMP=str(runner), RUNNER_TOOL_CACHE=str(cache),
                                    KIRO_NODE_BIN=str(root / "node/bin"), PATH=str(go.parent))
                 if variant == "version":
-                    environment["KIRO_GO_VERSION"] = "1.26.10"
+                    environment["KIRO_GO_VERSION"] = "1.26.11"
                 elif variant == "architecture":
                     environment["RUNNER_ARCH"] = "unselected"
                 elif variant == "shadow":
@@ -6007,7 +6007,7 @@ module.exports = {
                     stdout, stderr, code = b"", b"", 0
                     if label == "docker-go-version":
                         self.assertEqual(argv, [str(go), "version"])
-                        stdout = b"wrong version\n" if variant == "version" else b"go version go1.26.12 darwin/arm64\n"
+                        stdout = b"go version go1.26.11 darwin/arm64\n" if variant == "version" else b"go version go1.26.12 darwin/arm64\n"
                     elif label == "docker-source-clone":
                         Path(argv[-1]).mkdir(parents=True)
                     elif label.endswith("identity"):
