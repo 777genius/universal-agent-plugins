@@ -2,7 +2,7 @@ name: Pi signed TEST - 68 saved and 4 expected-denied scopes
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - '.github/workflows/pi-full-modern-signed-v1-test.yml'
       - 'cli/cmd/agentplugins/pi_full_modern_signed_v1_test.go'
@@ -19,11 +19,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: pi-72-test-only-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pi-72-test-only-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) }}
 
 jobs:
   saved-scope:
+    if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}
     name: Pi signed-TEST saved and denied scopes / ${{ matrix.os }} / shard ${{ matrix.shard }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -98,7 +99,7 @@ jobs:
     needs: saved-scope
     runs-on: ubuntu-24.04
     timeout-minutes: 12
-    if: ${{ always() }}
+    if: ${{ always() && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

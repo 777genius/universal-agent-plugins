@@ -2,7 +2,7 @@ name: Pi upstream real-source saved install (synthetic TEST-only v1 trust)
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - '.github/workflows/pi-upstream-signed-test-only-saved.yml'
       - 'cli/cmd/agentplugins/pi_upstream_signed_saved_test.go'
@@ -13,16 +13,18 @@ on:
       - '.github/workflows/pi-upstream-signed-test-only-saved.yml'
       - 'cli/cmd/agentplugins/pi_upstream_signed_saved_test.go'
       - 'cli/cmd/agentplugins/pi_full_modern_signed_v1_test.go'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pi-upstream-test-only-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pi-upstream-test-only-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) }}
 
 jobs:
   saved-install:
+    if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}
     name: Real Git upstream saved TEST-only / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -68,7 +70,7 @@ jobs:
     name: Verify 4 real saved journeys per OS under artificial test trust
     runs-on: ubuntu-24.04
     needs: saved-install
-    if: ${{ always() }}
+    if: ${{ always() && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

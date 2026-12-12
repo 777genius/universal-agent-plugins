@@ -2,7 +2,7 @@ name: Pi signed TEST-only 72 real saved scopes (no production entitlement)
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - '.github/workflows/pi-all-signed-test-only-saved.yml'
       - 'cli/cmd/agentplugins/pi_all_signed_test_only_saved_test.go'
@@ -17,16 +17,18 @@ on:
       - 'cli/cmd/agentplugins/pi_upstream_signed_saved_test.go'
       - 'cli/cmd/agentplugins/pi_full_modern_signed_v1_test.go'
       - 'cli/cmd/agentplugins/testdata/pi-full-modern-v1-test-only-snapshot.json'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pi-full-72-test-only-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pi-full-72-test-only-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) }}
 
 jobs:
   saved-install:
+    if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}
     name: Signed TEST-only real Git saved / ${{ matrix.os }} / shard ${{ matrix.shard }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
@@ -88,7 +90,7 @@ jobs:
   aggregate:
     name: Require exactly 72 real saved scopes per OS under synthetic-only trust
     needs: saved-install
-    if: always()
+    if: ${{ always() && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
