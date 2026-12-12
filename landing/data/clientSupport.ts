@@ -139,7 +139,7 @@ const publishedClientSupportRows: ClientSupport[] = [
     project: 'Skills, MCP (prepared)',
     setup: 'Automatic',
     nextStep:
-      'Open the selected project in Grok, review trust, and follow any remaining enablement or reload steps; verify Skills and MCP.',
+      'Project preparation: 1.0.67 Skills only; 1.0.70 Skills and MCP. 2.0.13: User only. Review trust, then reload and verify.',
   },
   {
     id: 'hermes',

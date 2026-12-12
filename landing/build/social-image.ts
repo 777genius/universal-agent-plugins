@@ -10,7 +10,7 @@ export const SOCIAL_IMAGE_HEIGHT = 630;
 export type SocialImageClient = Pick<ClientTarget, 'name' | 'icon'>;
 
 /** Agents card geometry; the render script checks that every label stays inside it. */
-export const SOCIAL_CARD = { x: 652, y: 128, width: 504, height: 446 } as const;
+export const SOCIAL_CARD = { x: 652, y: 96, width: 504, height: 502 } as const;
 const CARD_PADDING = 22;
 const GRID_TOP = 66;
 const GRID_GAP = 8;
@@ -102,7 +102,7 @@ function agentTiles(clients: readonly SocialImageClient[]): string {
       const lines = labelLines(client.name, maxChars);
       const lineHeight = fontSize + 2;
       const textTop =
-        iconY + iconBox + (y + grid.tileHeight - iconY - iconBox - lines.length * lineHeight) / 2;
+        iconY + iconBox + (y + grid.tileHeight - iconY - iconBox - lines.length * lineHeight) / 2 - 1;
       const label = lines
         .map(
           (line, lineIndex) =>

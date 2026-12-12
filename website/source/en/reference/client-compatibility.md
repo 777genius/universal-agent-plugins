@@ -33,11 +33,15 @@ detected on your computer.
 | Grok Build | `grok` |
 | Hermes Agent | `hermes` |
 | Google Antigravity | `antigravity` |
+| OpenClaw | `openclaw` |
+| Zed | `zed` |
 | ChatGPT | `chatgpt` (Desktop), `chatgptweb` (Web) |
 
 User and project support, setup and the steps that remain after installation
 differ by agent; see the [agent support table](https://universal-agent-plugins.com/#agent-support). Support for an agent
 does not mean that every package, component, version or scope works there.
+
+Grok Project preparation is limited to 1.0.67 (Skills only) and 1.0.70 (Skills and MCP). Grok 2.0.13 currently supports User scope only. Project MCP setup and Skill verification require 1.0.70. Opt-in Project enablement additionally requires Linux with Grok 1.0.70; existing trust and disabled preferences are preserved. Follow the printed trust and verification steps, then reload and verify.
 
 ## Current release and scope
 
@@ -410,3 +414,16 @@ verification, without claiming MCP startup, tool calls or model execution.
 ## Qwen Code, Goose, Continue and Amp in CLI 0.1.119 {#clients-0119}
 
 CLI 0.1.119 adds these four clients. All support User Skills and MCP. Qwen also installs Project Skills and prepares Project MCP pending approval; Amp prepares Project MCP pending approval and does not install Project Skills. Goose and Continue support User scope only. Native observations cover macOS arm64 only; Linux and Windows native runtime are not qualified by those observations. Continue evidence covers the cn CLI, not its editor extensions. Installation does not prove authentication, a model session or live tools/call. Amp default-form environment references are withheld. Signed Directory eligibility remains package- and scope-specific.
+
+## OpenClaw and Zed {#openclaw-zed}
+
+The [current stable CLI](https://github.com/777genius/universal-agent-plugins/releases/latest) supports these User-scope installations:
+
+| Client | User scope | Project scope |
+| --- | --- | --- |
+| OpenClaw | Skills and stdio, Streamable HTTP or SSE MCP | Not supported |
+| Zed | stdio or Streamable HTTP MCP; no Skills or SSE | Not supported |
+
+OpenClaw uses its selected user profile; start a new OpenClaw session after installation. Zed reloads its user settings while running; check Agent settings, MCP Servers. UAP preserves unrelated configuration. Model, Gateway, provider authentication and editor activation remain separate client steps. Signed Directory eligibility is still specific to each package, target and scope; an explicit Git source is validated by the released CLI.
+
+Flatpak Zed is not supported by this integration: its Flatpak-specific configuration directory is not discovered automatically. MCP servers containing environment references such as `${API_KEY}` are withheld.

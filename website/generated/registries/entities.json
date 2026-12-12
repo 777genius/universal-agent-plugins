@@ -802,13 +802,15 @@
         "supported-agents",
         "hermes-antigravity-source",
         "pi-native-extensions",
-        "clients-0119"
+        "clients-0119",
+        "openclaw-zed"
       ],
       "ru": [
         "supported-agents",
         "hermes-antigravity-source",
         "pi-native-extensions",
-        "clients-0119"
+        "clients-0119",
+        "openclaw-zed"
       ],
       "uk": [
         "uap-client-compatibility-evidence",
@@ -826,19 +828,22 @@
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
         "project-scope-evidence",
-        "clients-0119"
+        "clients-0119",
+        "openclaw-zed"
       ],
       "zh": [
         "supported-agents",
         "hermes-antigravity-source",
         "pi-native-extensions",
-        "clients-0119"
+        "clients-0119",
+        "openclaw-zed"
       ],
       "es": [
         "supported-agents",
         "hermes-antigravity-source",
         "pi-native-extensions",
-        "clients-0119"
+        "clients-0119",
+        "openclaw-zed"
       ],
       "hi": [
         "uap-client-compatibility-evidence",
@@ -856,7 +861,8 @@
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
         "project-scope-evidence",
-        "clients-0119"
+        "clients-0119",
+        "openclaw-zed"
       ],
       "ar": [
         "uap-client-compatibility-evidence",
@@ -874,7 +880,8 @@
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
         "project-scope-evidence",
-        "clients-0119"
+        "clients-0119",
+        "openclaw-zed"
       ],
       "pt": [
         "uap-client-compatibility-evidence",
@@ -892,13 +899,15 @@
         "historical-macos-arm64-and-windows-amd64-source-checkpoint",
         "other-platforms-and-clients",
         "project-scope-evidence",
-        "clients-0119"
+        "clients-0119",
+        "openclaw-zed"
       ],
       "fr": [
         "supported-agents",
         "hermes-antigravity-source",
         "pi-native-extensions",
-        "clients-0119"
+        "clients-0119",
+        "openclaw-zed"
       ]
     },
     "pathEn": "/en/reference/client-compatibility",
