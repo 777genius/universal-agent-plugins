@@ -205,7 +205,10 @@ jobs:
           python -m unittest discover -s scripts -p test_gemini_windows_runtime_audit.py -v
           exit $LASTEXITCODE
 
+  # Required owns this identical lint invocation for main/master, including
+  # Draft PRs. Stacked PRs target other bases and still need their own lint.
   lint:
+    if: ${{ github.base_ref != 'main' && github.base_ref != 'master' }}
     uses: ./.github/workflows/lint.yml
     with:
       lint-base: origin/${{ github.base_ref || 'main' }}
@@ -251,27 +254,6 @@ jobs:
           GOWORK: 'off'
         run: go test -mod=readonly -count=1 -timeout=10m ./...
 
-      # Informational, never a gate, and a second pass on purpose:
-      # adapters/clientdetect re-executes its own test binary to probe a client
-      # version, and under -cover the child prints a GOCOVERDIR warning into the
-      # output that probe parses. Excluding it from the instrumented run keeps
-      # the gate above identical to `make test-core`.
-      - name: Report core coverage
-        continue-on-error: true
-        run: |
-          (cd install/integrationctl/agentplugins && go list ./... \
-            | grep -v '/adapters/clientdetect$' \
-            | xargs go test -count=1 -cover) > core-cover.log 2>&1 || true
-          (cd cli && go test -count=1 -cover ./internal/agentpluginscli/... ./cmd/agentplugins/...) >> core-cover.log 2>&1 || true
-          cat core-cover.log
-          {
-            echo '### Install core coverage'
-            echo
-            echo '```'
-            grep -E 'coverage:' core-cover.log || echo 'no coverage lines produced'
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
   cross-build:
     name: cross-build (${{ matrix.goos }})
     runs-on: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:github-hosted') && 'ubuntu-latest' || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
@@ -305,15 +287,20 @@ jobs:
       # NtSetInformationFile uses the native WDK layout with a pointer-sized
       # HANDLE. Compile the Windows test package for 386 so its ABI assertions
       # are evaluated against the 32-bit offsets as well as native 64-bit builds.
+      # Every leg uses Linux; this identical cross-compile only needs one leg.
       - name: Compile Windows 386 file-publication ABI and tests
+        if: ${{ matrix.goos == 'windows' }}
         env:
           GOOS: windows
           GOARCH: "386"
         working-directory: plugininstall
         run: go test -c -o "$RUNNER_TEMP/plugininstall-fs-windows-386.test.exe" ./adapters/fs
 
+  # Required/test owns vet for ready main/master PRs. It skips Draft PRs,
+  # so keep this gate for Draft work and for stacked bases.
   vet-all:
     name: vet-all
+    if: ${{ github.event.pull_request.draft == true || (github.base_ref != 'main' && github.base_ref != 'master') }}
     runs-on: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:github-hosted') && 'ubuntu-latest' || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.CI_CORE_TEST_RUNNER || vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:

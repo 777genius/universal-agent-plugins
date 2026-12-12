@@ -9,7 +9,7 @@ Node 24+ (TypeScript stripping), npm and Git are required. The command currently
 targets Linux and the exact current V1 1.19.3 / V2 2.0.32 native executables.
 
 This is an installed-SDK contract, rather than a cold-start timing qualification.
-Fixture setup allows 120 seconds for the real host's project/dependency bootstrap:
+Fixture setup allows 180 seconds for the real host's project/dependency bootstrap:
 V1 uses its instance-scoped `/path` API and V2 uses `/api/location` with the exact
 project directory. Every setup request is bounded to 10 seconds and the setup
 phase requires both the actual directory response and a matching real

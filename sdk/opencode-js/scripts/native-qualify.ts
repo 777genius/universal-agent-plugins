@@ -103,17 +103,18 @@ const fenceProof=async(sid:string,rid:string,close:(row:Json)=>boolean) => {
 const wait = async (check:()=>Promise<boolean>, ms=30000) => {const end=Date.now()+ms; while(Date.now()<end){if(await check())return;await new Promise((r)=>setTimeout(r,100));}throw new Error('qualification timeout');};
  // Installed-SDK fixture preparation includes real vendor dependency bootstrap;
  // it is separate from the unchanged readiness/request/scenario qualification.
- const preparationStarted = Date.now(), preparationDeadline = preparationStarted + 120000;
+ const preparationBudgetMs = 180000;
+ const preparationStarted = Date.now(), preparationDeadline = preparationStarted + preparationBudgetMs;
  const healthPath = generation==='v1'?'/global/health':'/api/info';
  const projectPath = generation==='v1'?'/path':`/api/location?${new URLSearchParams({'location[directory]':project})}`;
  const request = (path: string, timeoutMs: number) => api(path,undefined,'GET',timeoutMs);
- console.log(JSON.stringify({phase:'preparing-native-instance',run,budgetMs:120000}));
+ console.log(JSON.stringify({phase:'preparing-native-instance',run,budgetMs:preparationBudgetMs}));
  const preparationInfo=await waitForNativeAPI(request,healthPath,preparationDeadline);
  assert.equal(preparationInfo.version,nativeVersion);
  if(generation==='v2')assert.equal(preparationInfo.pid,child.pid);
  await writeFile(join(run,'authority.json'),JSON.stringify({version:nativeVersion,directory:project,pid:child.pid,serverInfo:preparationInfo}));
  const prepared=await prepareNativeProject(request,project,preparationDeadline,projectPath,generation,rows);
- await record({phase:'instance-prepared',generation,directory:prepared.directory,endpoint:projectPath,budgetMs:120000,elapsedMs:Date.now()-preparationStarted});
+ await record({phase:'instance-prepared',generation,directory:prepared.directory,endpoint:projectPath,budgetMs:preparationBudgetMs,elapsedMs:Date.now()-preparationStarted});
  console.log(JSON.stringify({phase:'waiting-server',run,budgetMs:30000}));
  const readinessDeadline=Date.now()+30000;
  const serverInfo=await waitForNativeAPI(request,healthPath,readinessDeadline);

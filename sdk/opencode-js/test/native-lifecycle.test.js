@@ -71,8 +71,16 @@ test('a stuck provider request cannot hide the original qualification failure', 
    async () => { throw original; },
    () => closeNativeFixture(child, provider, [new Promise(() => {})], 50),
    async (row) => { evidence.push(row); },
-  ), (error) => error === original);
+  ), (error) => {
+   assert(error instanceof AggregateError);
+   assert.equal(error.cause, original);
+   assert.equal(error.errors[0], original);
+   assert(error.errors[1] instanceof AggregateError);
+   assert.match(error.errors[1].errors[0].message, /native provider requests timed out/);
+   return true;
+  });
   assert.deepEqual(evidence.map((row) => row.phase), ['qualification-failed', 'cleanup-failed']);
+  assert(evidence[1].errors.some((row) => row.message === 'native provider requests timed out'));
   assert.equal(provider.listening, false);
   assert.throws(() => process.kill(-child.pid, 0), { code: 'ESRCH' });
  } finally {
@@ -106,10 +114,20 @@ test('a rejected real provider request is observed immediately and still fails c
    await new Promise((ok) => setImmediate(ok));
    throw original;
   }, () => closeNativeFixture(child, provider, requests, 100), async (row) => { evidence.push(row); }),
-  (error) => error === original);
+  (error) => {
+   assert(error instanceof AggregateError);
+   assert.equal(error.cause, original);
+   assert.equal(error.errors[0], original);
+   assert(error.errors[1] instanceof AggregateError);
+   assert.equal(error.errors[1].errors[0], providerError);
+   return true;
+  });
   assert.equal(requests.length, 1);
   await assert.rejects(requests[0], (error) => error === providerError);
   assert.deepEqual(evidence.map((row) => row.phase), ['qualification-failed', 'cleanup-failed']);
+  assert(evidence[1].errors.some((row) => row.message === providerError.message));
+  assert.equal(provider.listening, false);
+  assert.throws(() => process.kill(-child.pid, 0), { code: 'ESRCH' });
  } finally {
   try { process.kill(-child.pid, 'SIGKILL'); } catch {}
   child.stdout.destroy(); child.stderr.destroy(); child.unref();
@@ -130,6 +148,89 @@ test('failed evidence writes cannot replace the initiating qualification error',
   async () => { throw original; }, async () => { cleaned = true; }, async () => { throw new Error('disk full'); },
  ), (error) => error === original);
  assert.equal(cleaned, true);
+});
+
+test('simultaneous failures retain both errors and nested cleanup details even when receipts fail', async () => {
+ const original = new Error('native scenario failed');
+ const capture = new Error('native child capture closure timed out');
+ const provider = new Error('native provider close timed out');
+ const cleanup = new AggregateError([new AggregateError([capture], 'child closure failed'), provider],
+  'native fixture cleanup failed');
+ const sinkErrors = [new Error('qualification receipt disk full'), new Error('cleanup receipt disk full')];
+ const evidence = [];
+ let cleaned = 0;
+ await assert.rejects(withNativeCleanup(async () => { throw original; }, async () => {
+  cleaned++; throw cleanup;
+ }, async (row) => { evidence.push(row); throw sinkErrors[evidence.length - 1]; }), (error) => {
+  assert(error instanceof AggregateError);
+  assert.equal(error.cause, original);
+  assert.equal(error.errors.length, 4);
+  [original, cleanup, ...sinkErrors].forEach((expected, index) => assert.equal(error.errors[index], expected));
+  assert.equal(error.errors[1].errors[0].errors[0], capture);
+  return true;
+ });
+ assert.equal(cleaned, 1);
+ assert.deepEqual(evidence.map((row) => row.phase), ['qualification-failed', 'cleanup-failed']);
+ assert.deepEqual(evidence[1].errors.map((row) => row.message),
+  [cleanup.message, 'child closure failed', capture.message, provider.message]);
+ assert.equal(evidence[1].errorsTruncated, false);
+});
+
+test('cleanup failure evidence bounds nested messages and cycles without serializing arbitrary objects', async () => {
+ const foreign = { private: 'must not be serialized', toString() { throw new Error('must not stringify objects'); } };
+ const wide = new AggregateError([foreign, ...Array.from({ length: 100 }, () => new Error('x'.repeat(2000)))],
+  'native fixture cleanup failed');
+ const cycle = new Error('cyclic cleanup cause');
+ cycle.cause = cycle;
+ for (const cleanup of [wide, new AggregateError([cycle], 'native fixture cleanup failed')]) {
+  const evidence = [];
+  await assert.rejects(withNativeCleanup(async () => {}, async () => { throw cleanup; },
+   async (row) => { evidence.push(row); }), (error) => error === cleanup);
+  assert.equal(evidence.length, 1);
+  assert.equal(evidence[0].phase, 'cleanup-failed');
+  assert.equal(evidence[0].errorsTruncated, true);
+  assert(evidence[0].errors.length <= 8);
+  for (const row of evidence[0].errors) {
+   assert(row.depth <= 2);
+   assert(row.message.length <= 512);
+   assert.deepEqual(Object.keys(row).sort(), ['depth', 'message']);
+  }
+  const encoded = JSON.stringify(evidence[0]);
+  assert(encoded.length < 8192);
+  assert(!encoded.includes(foreign.private));
+ }
+});
+
+test('cleanup diagnostic formatting cannot replace either failure', async () => {
+ const original = new Error('native qualification failed');
+ const formatting = new Error('cleanup message getter failed');
+ const cleanup = new Error();
+ Object.defineProperty(cleanup, 'message', { get() { throw formatting; } });
+ let cleaned = 0;
+ await assert.rejects(withNativeCleanup(async () => { throw original; }, async () => {
+  cleaned++; throw cleanup;
+ }, async () => {}), (error) => {
+  assert(error instanceof AggregateError);
+  assert.equal(error.cause, original);
+  assert.equal(error.errors[0], original);
+  assert.equal(error.errors[1], cleanup);
+  assert.equal(error.errors[2], formatting);
+  return true;
+ });
+ assert.equal(cleaned, 1);
+});
+
+test('a falsy initiating throw remains the cause when cleanup also fails', async () => {
+ const cleanup = new Error('native cleanup failed');
+ await assert.rejects(withNativeCleanup(async () => { throw undefined; }, async () => { throw cleanup; },
+  async () => {}), (error) => {
+  assert(error instanceof AggregateError);
+  assert(Object.hasOwn(error, 'cause'));
+  assert.equal(error.cause, undefined);
+  assert.equal(error.errors[0], undefined);
+  assert.equal(error.errors[1], cleanup);
+  return true;
+ });
 });
 
 test('project readiness requires the actual instance path rather than global health', async () => {

@@ -2,6 +2,7 @@ name: Pi modern signed-v1 saved closure (test-only)
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - '.github/workflows/pi-modern-signed-closure-test.yml'
       - 'cli/internal/agentpluginscli/pi_modern_saved_closure_test.go'
@@ -15,11 +16,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: pi-signed-test-closure-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pi-signed-test-closure-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) }}
 
 jobs:
   signed-saved-closure:
+    if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}
     name: Signed test cohort / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

@@ -116,23 +116,51 @@ export async function closeNativeFixture(
  if (errors.length) throw new AggregateError(errors, 'native fixture cleanup failed');
 }
 
+// Bound receipt details only; thrown failures retain the original error objects.
+function cleanupFailureEvidence(error: unknown) {
+ const errors: { depth: number; message: string }[] = [];
+ let errorsTruncated = false;
+ const visit = (value: unknown, depth: number) => {
+  if (errors.length >= 8) { errorsTruncated = true; return; }
+  const message = value instanceof Error ? value.message
+   : typeof value === 'string' ? value : 'non-Error cleanup failure';
+  errors.push({ depth, message: message.slice(0, 512) });
+  errorsTruncated ||= message.length > 512;
+  const nested = value instanceof AggregateError && Array.isArray(value.errors) ? value.errors : [];
+  const cause = value instanceof Error ? value.cause : undefined;
+  if (depth >= 2) { errorsTruncated ||= nested.length > 0 || cause !== undefined; return; }
+  for (const child of nested) {
+   if (errors.length >= 8) { errorsTruncated = true; break; }
+   visit(child, depth + 1);
+  }
+  if (cause !== undefined) visit(cause, depth + 1);
+ };
+ visit(error, 0);
+ return { errors, errorsTruncated };
+}
+
 export async function withNativeCleanup(
  qualification: () => Promise<void>, cleanup: () => Promise<void>, record: (row: unknown) => Promise<unknown>,
 ) {
  let primary: unknown;
  let failed = false;
+ const evidenceErrors: unknown[] = [];
  const receipt = async (row: unknown) => nativeDeadline(record(row), 1000, 'native cleanup evidence');
  try { await qualification(); }
  catch (error) {
   failed = true; primary = error;
   try { await receipt({ phase: 'qualification-failed', error: error instanceof Error ? error.message : String(error) }); }
-  catch { /* Preserve the initiating failure even when its evidence sink fails. */ }
+  catch (error) { evidenceErrors.push(error); }
  }
  try { await cleanup(); }
  catch (error) {
-  try { await receipt({ phase: 'cleanup-failed', error: error instanceof Error ? error.message : String(error) }); }
-  catch { /* The cleanup failure still prevents qualification. */ }
-  if (!failed) throw error;
+  try {
+   const details = cleanupFailureEvidence(error);
+   await receipt({ phase: 'cleanup-failed', error: details.errors[0].message, ...details });
+  } catch (error) { evidenceErrors.push(error); }
+  if (failed) throw new AggregateError([primary, error, ...evidenceErrors],
+   'native qualification and cleanup failed', { cause: primary });
+  throw error;
  }
  if (failed) throw primary;
 }

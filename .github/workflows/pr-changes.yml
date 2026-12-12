@@ -25,6 +25,9 @@ on:
       live_clients:
         description: Selected live-audit clients (full on shared inputs).
         value: ${{ jobs.classify.outputs.live_clients }}
+      live_cross_platform_clients:
+        description: Selected current-source Windows/macOS clients (full on shared or unknown inputs).
+        value: ${{ jobs.classify.outputs.live_cross_platform_clients }}
 
 jobs:
   classify:
@@ -44,6 +47,7 @@ jobs:
       native_clients: ${{ steps.classify.outputs.native_clients }}
       remaining_clients: ${{ steps.classify.outputs.remaining_clients }}
       live_clients: ${{ steps.classify.outputs.live_clients }}
+      live_cross_platform_clients: ${{ steps.classify.outputs.live_cross_platform_clients }}
     steps:
       - name: Classify changed paths
         id: classify
@@ -51,38 +55,61 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
           full_native='["codex","claude","opencode"]'
           full_remaining='["cursor","kiro","windsurf","grok","chatgpt"]'
           full_live='["codex","claude","opencode","gemini","copilot","cline","kimi","qoder","pi"]'
+          full_cross_platform='["gemini","copilot","cline","qoder","kimi"]'
           emit_targets() {
-            printf 'native_clients=%s\nremaining_clients=%s\nlive_clients=%s\n' "$1" "$2" "$3" >> "$GITHUB_OUTPUT"
+            printf 'native_clients=%s\nremaining_clients=%s\nlive_clients=%s\nlive_cross_platform_clients=%s\n' "$1" "$2" "$3" "$4" >> "$GITHUB_OUTPUT"
           }
           run_everything() {
             echo "::warning::$1; running every gated job."
             printf 'lint=true\nmanagement_sdk=true\nauthoring=true\n' >> "$GITHUB_OUTPUT"
-            emit_targets "$full_native" "$full_remaining" "$full_live"
+            emit_targets "$full_native" "$full_remaining" "$full_live" "$full_cross_platform"
             exit 0
           }
           if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
             run_everything "Non-PR event: full native qualification"
           fi
+          # Check the event revision around the paginated read. A newer
+          # synchronize or base update must not silently narrow an old run.
+          [[ "$CHANGED_FILES" =~ ^[0-9]+$ && "$PR_HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$PR_BASE_SHA" =~ ^[0-9a-f]{40}$ ]] ||
+            run_everything "The event diff identity is unavailable"
+          expected="${PR_HEAD_SHA}"$'\t'"${PR_BASE_SHA}"$'\t'"${CHANGED_FILES}"
+          snapshot() {
+            gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '[.head.sha, .base.sha, .changed_files] | @tsv'
+          }
+          before="$(snapshot)" || run_everything "The pull request revision is unavailable"
+          [[ "$before" == "$expected" ]] || run_everything "The pull request revision changed before classification"
           # The pull request files API lists at most 3000 files.
           (( CHANGED_FILES < 3000 )) || run_everything "The diff exceeds the files API limit"
-          # Renames count on both sides so a move out of an input path still
-          # runs. Newlines inside a name become a control character, which
-          # cannot split one path into two innocent ones.
-          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" \
-            --jq '.[] | (.filename, (.previous_filename // empty)) | gsub("\n"; "\u0001")')" ||
+          # Retain actual records until pagination completeness is checked:
+          # flattening rename paths first could hide a missing file/page.
+          records="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" \
+            --jq '.[] | {filename, previous_filename} | @json')" ||
             run_everything "Changed files are unavailable"
+          after="$(snapshot)" || run_everything "The final pull request revision is unavailable"
+          [[ "$after" == "$expected" ]] || run_everything "The pull request revision changed during classification"
+          files="$(jq -sr --argjson expected "$CHANGED_FILES" '
+            def valid_path: type == "string" and length > 0 and (explode | all(. >= 32 and . != 127));
+            if length == $expected
+               and all(.[]; type == "object" and (.filename | valid_path)
+                   and (.previous_filename == null or (.previous_filename | valid_path)))
+               and ([.[].filename] | unique | length) == $expected
+            then [.[] | (.filename, (.previous_filename // empty))] | join("\n")
+            else error("invalid or incomplete changed-file records") end
+          ' <<< "$records")" || run_everything "Changed-file records are invalid or incomplete"
           # Never echo raw file names: they could carry workflow commands.
           count="$(grep -c . <<<"$files" || true)"
           echo "classified ${count} paths"
           if [[ -z "$files" ]]; then
             (( CHANGED_FILES == 0 )) || run_everything "The files API returned no paths for a non-empty diff"
             printf 'lint=false\nmanagement_sdk=false\nauthoring=false\n' | tee -a "$GITHUB_OUTPUT"
-            emit_targets '[]' '[]' '[]'
+            emit_targets '[]' '[]' '[]' '[]'
             exit 0
           fi
           ! grep -q '[[:cntrl:]]' <<<"$files" || run_everything "A changed path contains a control character"
@@ -95,7 +122,7 @@ jobs:
             (( status < 2 )) || return "$status"
             if (( status == 0 )); then echo true; else echo false; fi
           }
-          lint="$(has '' '(\.go$|(^|/)go\.(mod|sum)$|^go\.work(\.sum)?$|^\.golangci\.yml$|^scripts/(check-lint-baseline\.sh|lint-baseline-renames\.txt)$|^\.github/workflows/(ci|lint|pr-changes)\.yml$)')"
+          lint="$(has '' '(\.go$|(^|/)go\.(mod|sum)$|^go\.work(\.sum)?$|^\.golangci\.yml$|^Makefile$|^scripts/(check-lint-baseline\.sh|lint-baseline-renames\.txt)$|^\.github/workflows/(ci|core-fast|lint|pr-changes)\.yml$)')"
           # The SDK suite also builds and runs the production CLI. Include its
           # composition, shared code, embedded assets and module/workspace inputs,
           # not just management-named files. Full source trees avoid a fragile
@@ -119,7 +146,14 @@ jobs:
           remaining_full=false remaining_cursor=false remaining_kiro=false remaining_windsurf=false remaining_grok=false remaining_chatgpt=false
           live_full=false live_codex=false live_claude=false live_opencode=false
           live_gemini=false live_copilot=false live_cline=false live_kimi=false live_qoder=false live_pi=false
+          cross_full=false cross_gemini=false cross_copilot=false cross_cline=false cross_qoder=false cross_kimi=false
           while IFS= read -r path; do
+            # These helpers and their contracts serve common startup or
+            # filesystem custody. Preserve every live lane regardless of
+            # the client named in the filename.
+            case "$path" in
+              scripts/claude_cache_retirement_audit.py|scripts/codex_runtime_audit.py|scripts/test_codex_runtime_audit.py|scripts/published_codex_baseline.py|scripts/test_published_codex_baseline.py|scripts/codex_plugin_retention_audit.py|scripts/test_codex_plugin_retention_audit.py|scripts/opencode_bootstrap_audit.py|scripts/test_opencode_bootstrap_audit.py) remaining_full=true; live_full=true; cross_full=true ;;
+            esac
             case "$path" in
               repotests/agentplugins_codex_claude_*) native_codex=true; native_claude=true ;;
               install/integrationctl/agentplugins/clients/codex/*|repotests/agentplugins_codex_*) native_codex=true ;;
@@ -133,24 +167,38 @@ jobs:
               scripts/grok_project_skill_audit.py|scripts/test_grok_project_skill_audit.py|scripts/test_live_install_audit_grok_profile.py) remaining_grok=true ;;
               repotests/agentplugins_acp_metadata_*_test.go) remaining_cursor=true; remaining_kiro=true ;;
               scripts/cursor_editor_observation.cjs|scripts/test_cursor_editor_observation.cjs|repotests/agentplugins_cursor_editor_observation_test.go|ui/skills-picker/package*.json) remaining_cursor=true ;;
-              scripts/prepare-codex-linux-sandbox.sh|scripts/run-native-client-matrix.py|scripts/codex_plugin_retention_audit.py|scripts/test_codex_plugin_retention_audit.py) remaining_chatgpt=true ;;
+              scripts/prepare-codex-linux-sandbox.sh|scripts/run-native-client-matrix.py) remaining_chatgpt=true ;;
               scripts/devin_project_auto_install_e2e.py|scripts/test_devin_project_auto_install_e2e.py|scripts/devin_structured_inventory_admission.py|scripts/test_devin_structured_inventory_admission.py|scripts/testdata/windsurf_projection_oracle/*) remaining_windsurf=true ;;
               scripts/project_native_cursor_acquisition.py) remaining_cursor=true ;;
               scripts/claude_darwin_metadata.py|scripts/test_claude_darwin_metadata.py) remaining_kiro=true ;;
               .github/workflows/live-install-remaining-clients.yml|.github/workflows/pr-changes.yml|scripts/live-install-audit.py|scripts/prepared_installation_audit.py|scripts/test_prepared_installation_audit.py|scripts/test_kiro_installation_audit.py|scripts/windsurf_global_skill_audit.py|scripts/windsurf_installation_audit.py|scripts/test_windsurf_global_skill_audit.py|scripts/test_windsurf_installation_audit.py|scripts/test_live_install_audit_env.py|scripts/marketing_kit_test_fixtures.py|scripts/live_install_audit_env_*.py|scripts/test_kimi_repeat_log_audit.py|tests/live-install/fixtures.json|scripts/native_client_research.py|scripts/project_native_research.py|scripts/native_client_draft.py|cli/cmd/agentplugins/*|cli/internal/agentpluginscli/*|install/integrationctl/agentplugins/*) remaining_full=true ;;
             esac
             case "$path" in
-              scripts/prepare-codex-linux-sandbox.sh|scripts/published_codex_baseline.py|scripts/test_published_codex_baseline.py|scripts/codex_runtime_audit.py|scripts/test_codex_runtime_audit.py|scripts/codex_plugin_retention_audit.py|scripts/test_codex_plugin_retention_audit.py) live_codex=true ;;
-              scripts/claude_cache_retirement_audit.py|scripts/marketing_kit_claude_retirement.py|scripts/marketing_kit_claude_discovery.py|scripts/test_marketing_kit_claude_retirement.py|scripts/test_marketing_kit_claude_discovery.py) live_claude=true ;;
-              scripts/opencode_bootstrap_audit.py|scripts/test_opencode_bootstrap_audit.py|scripts/test_live_install_audit_opencode_negative.py) live_opencode=true ;;
+              scripts/prepare-codex-linux-sandbox.sh) live_codex=true ;;
+              scripts/marketing_kit_claude_retirement.py|scripts/marketing_kit_claude_discovery.py|scripts/test_marketing_kit_claude_retirement.py|scripts/test_marketing_kit_claude_discovery.py) live_claude=true ;;
+              scripts/test_live_install_audit_opencode_negative.py) live_opencode=true ;;
               scripts/gemini_runtime_audit.py|scripts/gemini_windows_custody.py|scripts/test_gemini_windows_runtime_audit.py) live_gemini=true ;;
               scripts/cline_certificate_audit.py|scripts/test_cline_certificate_audit.py) live_cline=true ;;
+              scripts/kimi_windows_cache_evidence.py|scripts/test_kimi_windows_cache_evidence.py) live_kimi=true ;;
               scripts/qoder_prepared_skill_audit.py|scripts/test_qoder_prepared_skill_audit.py|scripts/qoder_skill_diagnostic.py) live_qoder=true ;;
               scripts/grok_project_skill_audit.py) live_copilot=true ;;
               scripts/pi_qoder_installation_audit.py|scripts/test_pi_qoder_installation_audit.py) live_qoder=true; live_pi=true ;;
               scripts/windsurf_global_skill_audit.py) live_qoder=true; live_pi=true ;;
               scripts/pi_project_skill_audit.py|scripts/test_pi_project_skill_audit.py|scripts/pi_plugin_catalog_audit.py|scripts/test_pi_plugin_catalog_*.py) live_pi=true ;;
               scripts/live-install-audit.py|scripts/native_client_research.py|scripts/test_native_client_research.py|scripts/test_live_install_audit_env.py|scripts/marketing_kit_test_fixtures.py|scripts/live_install_audit_env_*.py|scripts/test_kimi_repeat_log_audit.py|tests/live-install/fixtures.json|install/integrationctl/agentplugins/adapters/securityscan/scanner*.go|.github/workflows/live-install-audit.yml|.github/workflows/pr-changes.yml|scripts/windows_owned_job.py|scripts/test_live_install_audit_components.py) live_full=true ;;
+            esac
+            # The current-source Windows/macOS lane has a different client set
+            # and dependencies from the retained Linux catalog audit. Only
+            # audited client-specific paths may narrow it; unknown inputs run all.
+            case "$path" in
+              scripts/gemini_runtime_audit.py|scripts/gemini_windows_custody.py|scripts/test_gemini_windows_runtime_audit.py|install/integrationctl/agentplugins/clients/gemini/*|repotests/agentplugins_gemini_*) cross_gemini=true ;;
+              scripts/grok_project_skill_audit.py|scripts/test_grok_project_skill_audit.py|install/integrationctl/agentplugins/clients/copilot/*|repotests/agentplugins_copilot_*) cross_copilot=true ;;
+              scripts/cline_certificate_audit.py|scripts/test_cline_certificate_audit.py|install/integrationctl/agentplugins/clients/cline/*|repotests/agentplugins_cline_*) cross_cline=true ;;
+              scripts/qoder_prepared_skill_audit.py|scripts/test_qoder_prepared_skill_audit.py|scripts/qoder_skill_diagnostic.py|scripts/pi_qoder_installation_audit.py|scripts/test_pi_qoder_installation_audit.py|scripts/windsurf_global_skill_audit.py|scripts/test_windsurf_global_skill_audit.py|install/integrationctl/agentplugins/clients/qoder/*|repotests/agentplugins_qoder_*) cross_qoder=true ;;
+              scripts/kimi_windows_cache_evidence.py|scripts/test_kimi_windows_cache_evidence.py|scripts/test_kimi_repeat_log_audit.py|scripts/run-native-client-matrix.py|install/integrationctl/agentplugins/clients/kimi/*|repotests/agentplugins_kimi_*) cross_kimi=true ;;
+              scripts/prepare-codex-linux-sandbox.sh|scripts/test_live_install_audit_opencode_negative.py|scripts/pi_project_skill_audit.py|scripts/test_pi_project_skill_audit.py|scripts/pi_plugin_catalog_audit.py|scripts/test_pi_plugin_catalog_*.py) : ;;
+              docs/*|website/*|landing/*|assets/*) : ;;
+              *) [[ "$path" != */* && "$path" == *.md ]] || cross_full=true ;;
             esac
           done <<< "$files"
           selected_targets() {
@@ -170,4 +218,6 @@ jobs:
           [[ "$native_full" == false ]] || native_clients="$full_native"
           [[ "$remaining_full" == false ]] || remaining_clients="$full_remaining"
           [[ "$live_full" == false ]] || live_clients="$full_live"
-          emit_targets "$native_clients" "$remaining_clients" "$live_clients"
+          cross_clients="$(selected_targets cross_gemini cross_copilot cross_cline cross_qoder cross_kimi)"
+          [[ "$cross_full" == false ]] || cross_clients="$full_cross_platform"
+          emit_targets "$native_clients" "$remaining_clients" "$live_clients" "$cross_clients"
