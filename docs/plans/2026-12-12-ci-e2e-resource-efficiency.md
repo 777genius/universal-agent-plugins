@@ -2,6 +2,9 @@
 
 Date: 2026-12-12. Owner request: optimize E2E while allowing the current
 installation UX qualification in PR #1195 to finish without a replacement push.
+Follow-up on the same day: merge this optimization into main and increase
+OpenCode's preparation allowance in this branch. That follow-up supersedes the
+earlier plan to wait for #1195 before opening this PR.
 
 ## Outcome and scope
 
@@ -18,7 +21,7 @@ when the branches are integrated. Never cancel that qualification to publish an
 intermediate CI optimization.
 
 No change to release authorization, branch protection, lint baselines, frozen
-VS Code, PR #1163, native timeouts, immutable vendor pins, supported platforms,
+VS Code, PR #1163, scenario/request/cleanup deadlines, immutable vendor pins, supported platforms,
 foreign-file sentinels or admission/refusal rules. Keep release-required main
 push evidence on every merge commit. A skipped or queued native cell is not a
 successful qualification.
@@ -53,6 +56,7 @@ plugins.
 | Core repetitions | Remove the advisory coverage rerun; keep strict Core and dedicated Coverage. Compile Windows 386 once in the existing Windows cross-build leg | 20–40 | 2 / 9 / 9 |
 | Client selection | Add a five-client cross-platform selector with complete-diff and event identity checks; select full work on uncertain inputs | 250–450 | 5 / 9 / 8 |
 | Heavy Draft policy | Apply the existing Tier 1 rule to six Pi workflows, including aggregates and unrelated-label isolation | 160–260 | 3 / 9 / 9 |
+| Native preparation | Bring the six already-qualified SDK harness files into this branch and give cold preparation 180 seconds | 424–450 | 3 / 9 / 9 |
 | Documentation | State how to develop, qualify and merge; record evidence and limitations | 150–220 | 2 / 9 / 9 |
 
 ### 1. Give each duplicate one owner
@@ -117,6 +121,32 @@ installation path changes. Moving them to schedule-only would remove that
 coverage without a justified resource benefit. Likewise, do not add a native
 HOME cache, a generic receipt service or a new manual-only merge gate.
 
+### 4. Give OpenCode cold preparation a measured allowance
+
+The owner explicitly requested more preparation time after the current hosted
+V1 run took 115,650 of its 120,000 milliseconds. Use one
+`preparationBudgetMs = 180000` constant for the deadline and both evidence records.
+Readiness and scenario waits stay at 30 seconds, individual requests at 10 seconds,
+and provider/owned-process cleanup retains its existing bounds. The outer workflow
+still has 15 minutes. This changes the allowed cold startup duration; it does not
+claim to eliminate vendor bootstrap variability.
+
+Main did not yet contain the separate preparation phase. Its old harness used
+global health followed by a long first session request, so changing that request
+alone would not implement the requested boundary. This branch therefore brings
+the six self-contained SDK qualification files from `a4988604`: the native SDK
+workflow, native qualifier, lifecycle/cleanup helper, exact-resolver prerequisite
+helper, their existing tests and the native README. Four files remain byte-identical
+to that hosted-qualified source; only the preparation constant/records and README
+duration change. No shipped SDK payload, package/lockfile or installer UX code is
+included in this transplant.
+
+The existing source's hosted evidence is [SDK run 48994219012](https://github.com/777genius/universal-agent-plugins/actions/runs/48994219012),
+with nine native scenarios and four fences passing for each current host version.
+This establishes the transplant's provenance, not a pass for the new commit.
+The new candidate must complete its own applicable checks. When #1195 is later
+integrated, retain 180 seconds rather than restoring its former 120-second value.
+
 ## Verification and three review passes
 
 1. **Ownership and scope review:** compare each removed execution with its
@@ -159,15 +189,20 @@ and memory settings; those earlier attempts are not counted as test passes.
 Local policy tests qualify selection and admission. Hosted native execution
 remains necessary for the resulting applicable cells.
 
+The preparation follow-up additionally passed all **169 SDK unit tests, zero
+failures/skips**, and the native TypeScript check. Independent review confirmed
+that the only differences from the already-qualified six-file SDK harness are
+the named 180-second preparation allowance and its documentation. The existing
+identity, deadline, cancellation and real-process cleanup tests are retained.
+
 ## Publication and merge
 
-Push the completed optimization checkpoint to its own branch. Open its Draft PR
-after #1195's current qualification finishes, so even the retained Draft Core
-jobs do not add a competing matrix to that queue. Keep #1195's current runs and
-repair genuine failures in its own scope if they occur. Merge
-that installer fix only after its actual current-source checks and independent
-review qualify. Reconcile this optimization with the resulting main once,
-preserving all fixes, then qualify the optimization's Ready candidate.
+The owner now requested this branch's merge into main. Publish the preparation
+follow-up, open its PR and qualify the Ready candidate without waiting for #1195.
+Keep #1195's running head untouched. Merge each candidate once its applicable
+current-source checks and independent review qualify; integrate any main movement
+once, preserving both the SDK preparation changes and all installer/custody fixes.
+Do not import the unmerged installer UX simply to deliver CI optimization.
 
 Before each merge, compare the actual head and tested merge tree against current
 main, review all applicable completed checks and findings, and use an
