@@ -334,12 +334,13 @@ jobs:
           retention-days: 14
 
   # Current checkout, not the separately qualified published npm release.
-  # Ten cells complement the retained Linux full30 audit on actual Windows/macOS.
+  # Selected cells complement the retained Linux full30 audit on Windows/macOS.
+  # Shared inputs, API failures and unknown paths retain all ten cells.
   # Qoder uses the native User plugin registry; Kimi uses the native Project Skill route.
   cross-platform-native:
     needs: changes
     name: Current source native ${{ matrix.target }} / ${{ matrix.os }}
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.live_cross_platform_clients != '[]') && (github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full'))) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -347,7 +348,7 @@ jobs:
       max-parallel: 3
       matrix:
         os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.current_source_lane == 'cline-windows' && '["windows-2025"]' || '["macos-15","windows-2025"]') }}
-        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.current_source_lane == 'cline-windows' && '["cline"]' || '["gemini","copilot","cline","qoder","kimi"]') }}
+        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.current_source_lane == 'cline-windows' && '["cline"]' || needs.changes.result == 'success' && needs.changes.outputs.live_cross_platform_clients || '["gemini","copilot","cline","qoder","kimi"]') }}
     env:
       TARGET: ${{ matrix.target }}
       CLINE_NO_AUTO_UPDATE: '1'
@@ -400,6 +401,17 @@ jobs:
           python -m unittest \
             scripts.test_live_install_audit_env.WindowsOwnedFileCaptureContracts.test_copilot_repeat_log_private_windows_case \
             scripts.test_live_install_audit_env.IsolatedClientEnvironmentTest.test_native_windows_junction_snapshot_refusal -v
+      - name: Require Windows Kimi log and cache custody contracts
+        if: matrix.target == 'kimi' && runner.os == 'Windows'
+        shell: bash
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python -m unittest \
+            test_kimi_windows_cache_evidence \
+            test_kimi_repeat_log_audit.KimiRepeatLogAuditTest.test_same_inode_append_retains_ready_and_exports_only_hashes \
+            test_kimi_repeat_log_audit.KimiRepeatLogAuditTest.test_ready_and_closed_command_remain_mandatory \
+            test_live_install_audit_env.CrossPlatformPublishedProofRegressions.test_kimi_native_projection_preserves_platform_snapshot_keys -v
       - name: Build checked-out source CLI with signed Registry eligibility
         id: source-build
         shell: bash

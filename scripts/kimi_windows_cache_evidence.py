@@ -1,7 +1,9 @@
-"""Independent reference/observation facts; never an acceptance exception."""
+"""Pinned Kimi vendor references and bounded, identity-free cache qualification."""
+import hashlib
 import json
 from pathlib import Path
 import re
+import stat
 
 _NATIVE = (".kimi-code/cache/native/2.3.2/win32-x64/"
            "c4a3e3aacbe6caed41a755721206349b8a014dff336ffdd87575c0799e2ac742/"
@@ -17,7 +19,7 @@ def sha256_value(value):
 
 
 def eligible(target, kind, platform, architecture, version):
-    # Evidence-only routing, never permission to admit Windows repeat/removal.
+    # Routing alone is not proof of repeat or removal.
     return ((target, kind, platform, architecture) == ("kimi", "skill", "win32", "AMD64")
             and isinstance(version, dict) and type(version.get("exit_code")) is int
             and version == {"status": "reported", "value": "2.3.2", "exit_code": 0})
@@ -119,3 +121,55 @@ def observe(snapshot):
         rows.append({"path": path, "sha256": matches[0]
                      if len(matches) == 1 and sha256_value(matches[0]) else None})
     return rows
+
+
+def qualify(reference, residuals, home, case_root, binary, digest, read,
+            contains_identity, selected_paths):
+    """Read exactly three pinned assets; all other residuals remain refusals."""
+    if (not isinstance(reference, dict)
+            or set(reference) != {"status", "binary_sha256", "files"}
+            or reference["status"] != "embedded-reference-observed"
+            or not sha256_value(reference["binary_sha256"])
+            or not isinstance(residuals, list) or len(residuals) != len(PATHS)
+            or not selected_paths or any(not isinstance(path, str) or not path for path in selected_paths)):
+        return None
+    files = validated_reference({"files": reference["files"]})
+    suffix = ": unscanned-too-large"
+    if (files is None or any(not isinstance(path, str) or not path.endswith(suffix) for path in residuals)
+            or sorted(Path(path[:-len(suffix)]).as_posix() for path in residuals) != sorted(PATHS)):
+        return None
+    fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns",
+              "st_birthtime_ns", "st_file_attributes", "st_reparse_tag")
+    def identity(path):
+        info = path.lstat()
+        return info, tuple(getattr(info, name, None) for name in fields)
+    # Scan ordinary and JSON-escaped Windows spellings of the selected paths.
+    needles = {variant for path in selected_paths
+               for variant in (path, path.replace("\\", "/"), path.replace("\\", "\\\\"))}
+    captured = []
+    try:
+        if binary is None or digest(Path(binary)) != reference["binary_sha256"]:
+            return None
+        for row in files:
+            path = home / row["path"]
+            info, before = identity(path)
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or info.st_size != row["size_bytes"]):
+                return None
+            body, error = read(path, case_root, max_bytes=row["size_bytes"], as_bytes=True)
+            if (error is not None or not isinstance(body, bytes) or len(body) != row["size_bytes"]
+                    or hashlib.sha256(body).hexdigest() != row["sha256"]
+                    or identity(path)[1] != before):
+                return None
+            contents = body.decode("utf-8", errors="replace")
+            if contains_identity(contents) or any(needle in contents for needle in needles):
+                return None
+            captured.append((path, before))
+        if (any(identity(path)[1] != before for path, before in captured)
+                or digest(Path(binary)) != reference["binary_sha256"]):
+            return None
+    except (OSError, ValueError):
+        return None
+    return {"status": "verified-pinned-vendor-cache-at-checkpoint",
+            "binary_sha256": reference["binary_sha256"], "files": files,
+            "selected_identity_and_paths_absent": True, "atomic_snapshot_claimed": False}
