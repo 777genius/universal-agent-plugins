@@ -14,14 +14,18 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
+	"github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/adapters/pathpolicy"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/shared"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/ports"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/packagesnapshot"
 )
 
@@ -42,6 +46,87 @@ type piSavedTrustDocument struct {
 }
 
 type piSavedTrustModes struct{ directory, file os.FileMode }
+
+type piSavedSourceKey struct{ tree, manifest string }
+type piSavedResourceNames struct{ skills, mcp []string }
+type piSavedSourceResources struct {
+	mu    sync.Mutex
+	names map[piSavedSourceKey]piSavedResourceNames
+}
+
+type piSavedSourceLoader struct {
+	ports.PackageLoader
+	sources *piSavedSourceResources
+}
+
+// Freeze names from the acquired source before planning or native projection.
+// Neither saved NativeObjects nor the generated trust record supplies them.
+func (loader piSavedSourceLoader) Load(ctx context.Context, input domain.LoadInput) (domain.PackageEnvelope, error) {
+	envelope, err := loader.PackageLoader.Load(ctx, input)
+	if err != nil {
+		return envelope, err
+	}
+	// These exact frozen sources have no authored commands. Their projected
+	// Skills need an explicit source expectation if the fixture pins change.
+	if len(envelope.Commands)+len(envelope.InvalidCommands) != 0 || slices.ContainsFunc(envelope.Diagnostics, func(d domain.Diagnostic) bool { return d.Boundary == domain.BoundaryCommand }) {
+		return envelope, fmt.Errorf("Pi saved source fixture includes commands; extend the independent expected Skill inventory before changing source pins")
+	}
+	names := piSavedResourceNames{skills: slices.Clone(envelope.Inventory.Skills)}
+	if envelope.Inventory.MCPEnabled {
+		names.mcp = slices.Clone(envelope.Inventory.MCPServers)
+	}
+	sort.Strings(names.skills)
+	sort.Strings(names.mcp)
+	key := piSavedSourceKey{envelope.TreeDigest, envelope.ManifestDigest}
+	loader.sources.mu.Lock()
+	defer loader.sources.mu.Unlock()
+	if previous, exists := loader.sources.names[key]; exists &&
+		(!slices.Equal(previous.skills, names.skills) || !slices.Equal(previous.mcp, names.mcp)) {
+		return envelope, fmt.Errorf("immutable source resource names changed between loads")
+	}
+	loader.sources.names[key] = names
+	return envelope, nil
+}
+
+func recordPiSavedSources(app agentpluginscli.App, sources *piSavedSourceResources) agentpluginscli.App {
+	app.PackageLoader = piSavedSourceLoader{PackageLoader: app.PackageLoader, sources: sources}
+	parent := app.ForScope
+	app.ForScope = func(scope domain.InstallScope, root string) (agentpluginscli.App, error) {
+		selected, err := parent(scope, root)
+		if err != nil {
+			return selected, err
+		}
+		return recordPiSavedSources(selected, sources), nil
+	}
+	return app
+}
+
+func (sources *piSavedSourceResources) requireNames(node domain.Installation, binding domain.ClientBinding) error {
+	if sources == nil {
+		return fmt.Errorf("independent source resource names are missing")
+	}
+	sources.mu.Lock()
+	expected, exists := sources.names[piSavedSourceKey{node.Source.TreeDigest, node.Package.ManifestDigest}]
+	sources.mu.Unlock()
+	if !exists {
+		return fmt.Errorf("independent source resource names are missing")
+	}
+	var skills, mcp []string
+	for _, object := range binding.NativeObjects {
+		switch object.Kind {
+		case "pi_project_skill_directory":
+			skills = append(skills, object.LogicalName)
+		case "pi_project_mcp_server":
+			mcp = append(mcp, object.LogicalName)
+		}
+	}
+	sort.Strings(skills)
+	sort.Strings(mcp)
+	if !slices.Equal(skills, expected.skills) || !slices.Equal(mcp, expected.mcp) {
+		return fmt.Errorf("saved ownership differs from exact source resource names")
+	}
+	return nil
+}
 
 // Let the OS normalize precisely the same private 0700/0600 contract. In
 // particular Windows reports its supported read-only permission semantics.
@@ -69,19 +154,22 @@ func piSavedExpectedModes(t *testing.T) piSavedTrustModes {
 type piSavedScopeAssertion struct {
 	journey                              projectJourney
 	modes                                piSavedTrustModes
+	sources                              *piSavedSourceResources
 	root, other                          string
 	beforeB, beforeOther, installedOther map[string]string
 }
 
-func capturePiSavedScopes(t *testing.T, j projectJourney, root string) *piSavedScopeAssertion {
+func capturePiSavedScopes(t *testing.T, j *projectJourney, root string) *piSavedScopeAssertion {
 	t.Helper()
 	other := j.a
 	if root != "" {
 		other = ""
 	}
-	return &piSavedScopeAssertion{journey: j, root: root, other: other, modes: piSavedExpectedModes(t),
-		beforeB:     securityFixtureTree(t, piSignedProjectNativeRoot(j, j.b)),
-		beforeOther: securityFixtureTree(t, piSignedProjectNativeRoot(j, other))}
+	sources := &piSavedSourceResources{names: make(map[piSavedSourceKey]piSavedResourceNames)}
+	j.app = recordPiSavedSources(j.app, sources)
+	return &piSavedScopeAssertion{journey: *j, root: root, other: other, modes: piSavedExpectedModes(t), sources: sources,
+		beforeB:     securityFixtureTree(t, piSignedProjectNativeRoot(*j, j.b)),
+		beforeOther: securityFixtureTree(t, piSignedProjectNativeRoot(*j, other))}
 }
 
 func (a *piSavedScopeAssertion) installed(t *testing.T, state domain.StateFileV2) {
@@ -111,7 +199,7 @@ func (a *piSavedScopeAssertion) check(t *testing.T, state domain.StateFileV2, re
 		requirePiSavedTree(t, "changed unselected project", a.beforeOther, after)
 		return
 	}
-	if err := verifyPiSavedTrustFootprint(otherRoot, a.root, a.beforeOther, after, state, removed, a.modes); err != nil {
+	if err := verifyPiSavedTrustFootprint(otherRoot, a.root, a.beforeOther, after, state, removed, a.modes, a.sources); err != nil {
 		t.Fatalf("Pi Project trust footprint: %v; changed paths: %s", err, piSavedTreeChanges(a.beforeOther, after))
 	}
 }
@@ -150,7 +238,7 @@ func piSavedTreeChanges(before, after map[string]string) string {
 	return strings.Join(out, "; ")
 }
 
-func verifyPiSavedTrustFootprint(user, project string, before, after map[string]string, state domain.StateFileV2, removed bool, modes piSavedTrustModes) error {
+func verifyPiSavedTrustFootprint(user, project string, before, after map[string]string, state domain.StateFileV2, removed bool, modes piSavedTrustModes, sources *piSavedSourceResources) error {
 	dir := filepath.FromSlash(piSavedTrustDirectory)
 	allowed := []string{dir, filepath.Join(dir, "index.ts.agentplugins.lock"), filepath.Join(dir, "projects.json.agentplugins.lock")}
 	if !removed {
@@ -200,7 +288,7 @@ func verifyPiSavedTrustFootprint(user, project string, before, after map[string]
 	if hex.EncodeToString(digest[:]) != piSavedTrustHookSHA256 {
 		return fmt.Errorf("trust hook differs from pinned current source")
 	}
-	want, err := piSavedExpectedTrust(project, state)
+	want, err := piSavedExpectedTrust(project, state, sources)
 	if err != nil {
 		return err
 	}
@@ -214,7 +302,7 @@ func verifyPiSavedTrustFootprint(user, project string, before, after map[string]
 	return nil
 }
 
-func piSavedExpectedTrust(project string, state domain.StateFileV2) ([]byte, error) {
+func piSavedExpectedTrust(project string, state domain.StateFileV2, sources *piSavedSourceResources) ([]byte, error) {
 	native := filepath.Join(project, ".pi")
 	owners := make(map[string]piSavedTrustOwner, len(state.Installations))
 	if len(state.Installations) == 0 {
@@ -232,6 +320,9 @@ func piSavedExpectedTrust(project string, state domain.StateFileV2) ([]byte, err
 			}
 			if _, duplicate := owners[artifact]; duplicate {
 				return nil, fmt.Errorf("duplicate trust artifact")
+			}
+			if err := sources.requireNames(node, binding); err != nil {
+				return nil, err
 			}
 			owner := piSavedTrustOwner{Extensions: map[string]string{}, Skills: map[string]string{}, MCPServers: map[string]string{}}
 			digest, err := piSavedTrustTreeDigest(binding.TargetLocator)

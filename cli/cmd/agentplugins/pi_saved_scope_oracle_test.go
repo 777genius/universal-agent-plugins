@@ -1,6 +1,8 @@
 package main
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -15,6 +17,8 @@ import (
 	"testing"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/loader"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/specregistry"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/packagesnapshot"
 )
@@ -28,11 +32,8 @@ func piSavedOracleHook(t *testing.T) string {
 
 func piSavedOracleHookSource(t *testing.T) string {
 	t.Helper()
-	_, file, _, ok := runtime.Caller(0)
-	if !ok {
-		t.Fatal("test source location unavailable")
-	}
-	body, err := os.ReadFile(filepath.Join(filepath.Dir(file), "../../../install/integrationctl/agentplugins/clients/pi/project_trust_hook.go"))
+	// go test runs in this package directory, including builds with -trimpath.
+	body, err := os.ReadFile(filepath.Join("..", "..", "..", "install", "integrationctl", "agentplugins", "clients", "pi", "project_trust_hook.go"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +77,7 @@ func TestPiSavedScopeOracleHookSourceLineEndings(t *testing.T) {
 	}
 }
 
-func piSavedOracleFixture(t *testing.T) (string, string, map[string]string, domain.StateFileV2) {
+func piSavedOracleFixture(t *testing.T) (string, string, map[string]string, domain.StateFileV2, *piSavedSourceResources) {
 	t.Helper()
 	user, project := projectJourneyTemp(t), projectJourneyTemp(t)
 	projectJourneyWrite(t, filepath.Join(user, "extensions", "foreign", "index.ts"), "foreign user extension\n")
@@ -96,10 +97,16 @@ func piSavedOracleFixture(t *testing.T) (string, string, map[string]string, doma
 		t.Fatal(err)
 	}
 	binding.NativeObjects = append(binding.NativeObjects, domain.NativeObjectOwnership{Kind: "managed_package_directory", ObjectID: "package:pi:" + artifact, Path: active, LogicalName: "test-only", ManagedDigest: digest, ProtectionClass: "managed"})
-	state := domain.StateFileV2{Installations: []domain.Installation{{InstallationID: "installation", DeclaredName: "test-only", Clients: map[string]domain.ClientBinding{"binding": binding}}}}
+	key := piSavedSourceKey{tree: "sha256:" + strings.Repeat("1", 64), manifest: "sha256:" + strings.Repeat("2", 64)}
+	// Explicit fixture inputs are independent of the saved NativeObjects and
+	// trust document. The public archive test records the real loaded source.
+	sources := &piSavedSourceResources{names: map[piSavedSourceKey]piSavedResourceNames{key: {skills: []string{"docs"}, mcp: []string{"owned"}}}}
+	state := domain.StateFileV2{Installations: []domain.Installation{{InstallationID: "installation", DeclaredName: "test-only",
+		Source: domain.SourceBinding{TreeDigest: key.tree}, Package: domain.PackageBinding{ManifestDigest: key.manifest},
+		Clients: map[string]domain.ClientBinding{"binding": binding}}}}
 	dir := filepath.Join(user, filepath.FromSlash(piSavedTrustDirectory))
 	projectJourneyWrite(t, filepath.Join(dir, "index.ts"), piSavedOracleHook(t))
-	body, err := piSavedExpectedTrust(project, state)
+	body, err := piSavedExpectedTrust(project, state, sources)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,12 +114,12 @@ func piSavedOracleFixture(t *testing.T) (string, string, map[string]string, doma
 	for _, name := range []string{"index.ts.agentplugins.lock", "projects.json.agentplugins.lock"} {
 		projectJourneyWrite(t, filepath.Join(dir, name), "")
 	}
-	return user, project, before, state
+	return user, project, before, state, sources
 }
 
 func TestPiSavedScopeOracleAcceptsExactTrustLifecycle(t *testing.T) {
-	user, project, before, state := piSavedOracleFixture(t)
-	if err := verifyPiSavedTrustFootprint(user, project, before, securityFixtureTree(t, user), state, false, piSavedExpectedModes(t)); err != nil {
+	user, project, before, state, sources := piSavedOracleFixture(t)
+	if err := verifyPiSavedTrustFootprint(user, project, before, securityFixtureTree(t, user), state, false, piSavedExpectedModes(t), sources); err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"index.ts", "projects.json"} {
@@ -120,8 +127,78 @@ func TestPiSavedScopeOracleAcceptsExactTrustLifecycle(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := verifyPiSavedTrustFootprint(user, project, before, securityFixtureTree(t, user), domain.StateFileV2{}, true, piSavedExpectedModes(t)); err != nil {
+	if err := verifyPiSavedTrustFootprint(user, project, before, securityFixtureTree(t, user), domain.StateFileV2{}, true, piSavedExpectedModes(t), sources); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestPiSavedScopeOracleRejectsConsistentlyOmittedSourceResources(t *testing.T) {
+	for _, kind := range []string{"pi_project_skill_directory", "pi_project_mcp_server"} {
+		t.Run(kind, func(t *testing.T) {
+			u, p, before, state, sources := piSavedOracleFixture(t)
+			binding := state.Installations[0].Clients["binding"]
+			kept := make([]domain.NativeObjectOwnership, 0, len(binding.NativeObjects))
+			for _, object := range binding.NativeObjects {
+				if object.Kind != kind {
+					kept = append(kept, object)
+				}
+			}
+			binding.NativeObjects = kept
+			state.Installations[0].Clients["binding"] = binding
+			mutatePiSavedOracleRecord(t, u, func(d *piSavedTrustDocument) {
+				owner := d.Projects[p]["managed-package"]
+				if kind == "pi_project_skill_directory" {
+					delete(owner.Skills, "docs")
+				} else {
+					delete(owner.MCPServers, "owned")
+				}
+			})
+			err := verifyPiSavedTrustFootprint(u, p, before, securityFixtureTree(t, u), state, false, piSavedExpectedModes(t), sources)
+			if err == nil || !strings.Contains(err.Error(), "saved ownership differs from exact source resource names") {
+				t.Fatalf("consistent omission was not rejected against independent source names: %v", err)
+			}
+		})
+	}
+}
+
+func TestPiSavedScopeOracleRequiresIndependentSourceInventory(t *testing.T) {
+	for _, missing := range []string{"nil", "empty", "different-source"} {
+		t.Run(missing, func(t *testing.T) {
+			u, p, before, state, sources := piSavedOracleFixture(t)
+			switch missing {
+			case "nil":
+				sources = nil
+			case "empty":
+				sources = &piSavedSourceResources{names: map[piSavedSourceKey]piSavedResourceNames{}}
+			case "different-source":
+				state.Installations[0].Source.TreeDigest = "sha256:" + strings.Repeat("3", 64)
+			}
+			err := verifyPiSavedTrustFootprint(u, p, before, securityFixtureTree(t, u), state, false, piSavedExpectedModes(t), sources)
+			if err == nil || !strings.Contains(err.Error(), "independent source resource names are missing") {
+				t.Fatalf("missing source inventory was not rejected: %v", err)
+			}
+		})
+	}
+}
+
+func TestPiSavedScopeSourceInventoryRefusesCommandBearingFixture(t *testing.T) {
+	root := projectJourneyTemp(t)
+	projectJourneyWrite(t, filepath.Join(root, "plugin.json"), fmt.Sprintf(`{"$schema":%q,"name":"source-proof"}`, domain.PluginSchemaV1))
+	projectJourneyWrite(t, filepath.Join(root, domain.ExtensionNamespace, domain.CommandsDir, "hello.md"), "---\ndescription: Inert source command\ndisable-model-invocation: false\n---\nHello\n")
+	registry, err := specregistry.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	delegate := loader.Loader{Registry: registry}
+	input := domain.LoadInput{SnapshotRoot: root, TreeDigest: "sha256:" + strings.Repeat("1", 64)}
+	envelope, err := delegate.Load(context.Background(), input)
+	if err != nil || len(envelope.Commands) != 1 {
+		t.Fatalf("real loader did not recognize the command-bearing source fixture: %v", err)
+	}
+	sources := &piSavedSourceResources{names: make(map[piSavedSourceKey]piSavedResourceNames)}
+	_, err = (piSavedSourceLoader{PackageLoader: delegate, sources: sources}).Load(context.Background(), input)
+	if err == nil || !strings.Contains(err.Error(), "extend the independent expected Skill inventory") || len(sources.names) != 0 {
+		t.Fatalf("command-bearing fixture silently used an incomplete source inventory: %v", err)
 	}
 }
 
@@ -214,9 +291,9 @@ func TestPiSavedScopeOracleRejectsForeignOrForgedState(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			u, p, before, state := piSavedOracleFixture(t)
+			u, p, before, state, sources := piSavedOracleFixture(t)
 			tc.mutate(t, u, p, &state)
-			if err := verifyPiSavedTrustFootprint(u, p, before, securityFixtureTree(t, u), state, false, piSavedExpectedModes(t)); err == nil {
+			if err := verifyPiSavedTrustFootprint(u, p, before, securityFixtureTree(t, u), state, false, piSavedExpectedModes(t), sources); err == nil {
 				t.Fatal("accepted altered ownership, resource or foreign User state")
 			}
 		})
@@ -245,7 +322,7 @@ func mutatePiSavedOracleRecord(t *testing.T, user string, mutate func(*piSavedTr
 func TestPiSavedScopeOracleRejectsRetainedTrustAfterRemoval(t *testing.T) {
 	for _, retained := range []string{"index.ts", "projects.json", "extra.js"} {
 		t.Run(retained, func(t *testing.T) {
-			u, p, before, _ := piSavedOracleFixture(t)
+			u, p, before, _, sources := piSavedOracleFixture(t)
 			for _, name := range []string{"index.ts", "projects.json"} {
 				if name != retained {
 					if err := os.Remove(filepath.Join(u, filepath.FromSlash(piSavedTrustDirectory), name)); err != nil {
@@ -256,7 +333,7 @@ func TestPiSavedScopeOracleRejectsRetainedTrustAfterRemoval(t *testing.T) {
 			if retained == "extra.js" {
 				projectJourneyWrite(t, filepath.Join(u, filepath.FromSlash(piSavedTrustDirectory), retained), "unexpected\n")
 			}
-			if err := verifyPiSavedTrustFootprint(u, p, before, securityFixtureTree(t, u), domain.StateFileV2{}, true, piSavedExpectedModes(t)); err == nil {
+			if err := verifyPiSavedTrustFootprint(u, p, before, securityFixtureTree(t, u), domain.StateFileV2{}, true, piSavedExpectedModes(t), sources); err == nil {
 				t.Fatal("accepted nonempty trust residual beyond exact empty locks")
 			}
 		})
@@ -281,7 +358,7 @@ func TestPiSavedScopeOracleRejectsModeDrift(t *testing.T) {
 	}
 	for _, rel := range paths {
 		t.Run(rel, func(t *testing.T) {
-			u, p, before, state := piSavedOracleFixture(t)
+			u, p, before, state, sources := piSavedOracleFixture(t)
 			path := filepath.Join(u, filepath.FromSlash(piSavedTrustDirectory), rel)
 			info, err := os.Lstat(path)
 			if err != nil {
@@ -295,7 +372,7 @@ func TestPiSavedScopeOracleRejectsModeDrift(t *testing.T) {
 			if err := os.Chmod(path, mode); err != nil {
 				t.Fatal(err)
 			}
-			if err := verifyPiSavedTrustFootprint(u, p, before, securityFixtureTree(t, u), state, false, piSavedExpectedModes(t)); err == nil {
+			if err := verifyPiSavedTrustFootprint(u, p, before, securityFixtureTree(t, u), state, false, piSavedExpectedModes(t), sources); err == nil {
 				t.Fatal("accepted trust footprint permission drift")
 			}
 		})
@@ -306,12 +383,43 @@ func TestPiSavedScopeOracleRejectsModeDrift(t *testing.T) {
 // public saved commands. Only source hosting and file-only client discovery
 // are fixtures; the composer, acquirer, installer and native writer are real.
 func TestPiSavedScopeArchivePublicLifecycle(t *testing.T) {
+	for _, withResources := range []bool{true, false} {
+		t.Run(fmt.Sprintf("source-resources=%t", withResources), func(t *testing.T) {
+			piSavedScopeArchivePublicLifecycle(t, withResources)
+		})
+	}
+}
+
+func piSavedScopeArchivePublicLifecycle(t *testing.T, withResources bool) {
+	t.Helper()
 	source := projectJourneyTemp(t)
 	projectJourneyWrite(t, filepath.Join(source, "plugin.json"), fmt.Sprintf(`{"$schema":%q,"name":"pi-scope-proof","version":"1.0.0"}`, domain.PluginSchemaV1))
-	projectJourneyWrite(t, filepath.Join(source, "skills", "docs", "SKILL.md"), projectJourneySkill)
-	projectJourneyWrite(t, filepath.Join(source, "mcp.json"), fmt.Sprintf(`{"$schema":%q,"mcpServers":{"docs":{"type":"streamable-http","url":"https://owned.example.test/mcp"}}}`, domain.MCPSchemaV1))
-	archive := projectJourneyArchive(t, source)
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(archive) }))
+	names := []string{"plugin.json"}
+	if withResources {
+		projectJourneyWrite(t, filepath.Join(source, "skills", "docs", "SKILL.md"), projectJourneySkill)
+		projectJourneyWrite(t, filepath.Join(source, "mcp.json"), fmt.Sprintf(`{"$schema":%q,"mcpServers":{"docs":{"type":"streamable-http","url":"https://owned.example.test/mcp"}}}`, domain.MCPSchemaV1))
+		names = append(names, "mcp.json", "skills/docs/SKILL.md")
+	} else {
+		// A valid extension-only package has neither Skill nor MCP names.
+		projectJourneyWrite(t, filepath.Join(source, "plugin.json"), fmt.Sprintf(`{"$schema":%q,"name":"pi-scope-proof","version":"1.0.0","extensions":{"com.universal-agent-plugins.pi":{"version":1,"source":"native"}}}`, domain.PluginSchemaV1))
+		projectJourneyWrite(t, filepath.Join(source, "native", "index.ts"), "export default function(pi) {}\n")
+		names = append(names, "native/index.ts")
+	}
+	var archive bytes.Buffer
+	writer := zip.NewWriter(&archive)
+	for _, name := range names {
+		member, err := writer.Create("provider-wrapper/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = member.Write([]byte(projectJourneyRead(t, filepath.Join(source, filepath.FromSlash(name))))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(archive.Bytes()) }))
 	t.Cleanup(server.Close)
 	transport := &projectJourneyTransport{server: server, endpoint: server.URL + "/package.zip"}
 	journey := newProjectJourney(t, transport)
@@ -337,7 +445,7 @@ func TestPiSavedScopeArchivePublicLifecycle(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	scopes := capturePiSavedScopes(t, journey, journey.a)
+	scopes := capturePiSavedScopes(t, &journey, journey.a)
 	journey.run(t, journey.a, "add", transport.endpoint, "--alias", "proof", "--target", "pi", "--yes")
 	installed := journey.state(t, journey.a)
 	requirePiTestOnlySavedReceiptBindings(t, installed, domain.ScopeProject, 1)

@@ -41,6 +41,7 @@ var heavyPRLaneConditions = []string{
 	heavyPRAuditDefaultChanges,
 	heavyPRAuditDefaultPilot,
 	heavyPRRemainingSelection,
+	heavyPRCrossPlatformSelection,
 	// Published audits also wait for a successful npm publish run.
 	"${{ (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (" + heavyPRLaneGate + ") }}",
 }
@@ -61,6 +62,8 @@ var heavyPRAuditDefaultPilot = "${{ " + tierNotCanceled + " && " + auditDefaultL
 var heavyPRNativePilot = "${{ " + tierNotCanceled + " && (" + heavyPRLaneGate + ") }}"
 var heavyPRRemainingSelection = "${{ " + tierNotCanceled + " && " +
 	"(needs.changes.result != 'success' || needs.changes.outputs.remaining_clients != '[]') && (" + heavyPRLaneGate + ") }}"
+var heavyPRCrossPlatformSelection = "${{ " + tierNotCanceled + " && " +
+	"(needs.changes.result != 'success' || needs.changes.outputs.live_cross_platform_clients != '[]') && (" + heavyPRLaneGate + ") }}"
 
 // This status-bearing matrix has no direct tier gate. Only this exact
 // conjunction may inherit one through its mandatory successful native pilot.
@@ -102,6 +105,30 @@ type heavyPRLane struct {
 // pull requests. Published npm audits (now postpublish/weekly/manual only)
 // are asserted by scripts/test_package_manager_ci_policy.py, not this PR-tier map.
 var heavyPRLaneWorkflows = map[string]heavyPRLane{
+	"pi-all-signed-test-only-saved.yml": {
+		[]string{"pull_request", "push", "workflow_dispatch"},
+		"pi-full-72-test-only-", "github.run_id",
+	},
+	"pi-full-modern-signed-v1-test.yml": {
+		[]string{"pull_request", "push", "workflow_dispatch"},
+		"pi-72-test-only-", "github.run_id",
+	},
+	"pi-upstream-signed-test-only-saved.yml": {
+		[]string{"pull_request", "push", "workflow_dispatch"},
+		"pi-upstream-test-only-", "github.run_id",
+	},
+	"pi-real-marketplace-saved-test.yml": {
+		[]string{"pull_request", "push", "workflow_dispatch"},
+		"pi-real-saved-test-", "github.run_id",
+	},
+	"pi-modern-signed-closure-test.yml": {
+		[]string{"pull_request", "workflow_dispatch"},
+		"pi-signed-test-closure-", "github.run_id",
+	},
+	"pi-project-native.yml": {
+		[]string{"pull_request", "push", "workflow_dispatch"},
+		"pi-project-native-${{ github.event_name }}-", "github.run_id",
+	},
 	"cline-managed-session.yml": {
 		[]string{"pull_request", "push", "workflow_dispatch"},
 		"cline-managed-session-${{ github.event_name }}-", "github.run_id",
@@ -365,18 +392,19 @@ func TestCITiers_LabelEventsBehavior(t *testing.T) {
 	const runID, number, mainRef = 7001, 42, "refs/heads/main"
 	context := func(e event) map[string]any {
 		ctx := map[string]any{
-			tierCanceledContext:                       false,
-			"needs.changes.result":                    "success",
-			"needs.changes.outputs.remaining_clients": `["cursor"]`,
-			"github.event_name":                       e.name,
-			"github.event.action":                     nil,
-			"github.event.label.name":                 nil,
-			"github.event.pull_request.draft":         nil,
-			"github.event.pull_request.number":        nil,
-			"github.event.pull_request.labels.*.name": []string(nil),
-			"github.event.workflow_run.conclusion":    nil,
-			"github.run_id":                           runID,
-			"github.ref":                              mainRef,
+			tierCanceledContext:                                 false,
+			"needs.changes.result":                              "success",
+			"needs.changes.outputs.remaining_clients":           `["cursor"]`,
+			"needs.changes.outputs.live_cross_platform_clients": `["gemini"]`,
+			"github.event_name":                                 e.name,
+			"github.event.action":                               nil,
+			"github.event.label.name":                           nil,
+			"github.event.pull_request.draft":                   nil,
+			"github.event.pull_request.number":                  nil,
+			"github.event.pull_request.labels.*.name":           []string(nil),
+			"github.event.workflow_run.conclusion":              nil,
+			"github.run_id":                                     runID,
+			"github.ref":                                        mainRef,
 		}
 		switch e.name {
 		case "pull_request":
@@ -464,7 +492,7 @@ func exactTierConditions(w tierWorkflow, expected map[string]string) bool {
 
 var nativeAuditConditions = map[string]string{
 	"native-pilot": heavyPRAuditDefaultPilot, "real-native-cli-matrix": heavyPRNativeMatrix,
-	"cross-platform-native": heavyPRNativePilot,
+	"cross-platform-native": heavyPRCrossPlatformSelection,
 }
 
 func TestCITiers_NativeClassifierAndCancellationConditions(t *testing.T) {
@@ -497,12 +525,13 @@ func TestCITiers_NativeClassifierAndCancellationConditions(t *testing.T) {
 				"github.event.pull_request.draft": false, "github.event.pull_request.labels.*.name": []string(nil),
 				"needs.changes.result": tc.classifier, "needs.native-pilot.result": tc.pilot,
 				"needs.changes.outputs.live_clients": tc.output, "needs.changes.outputs.remaining_clients": tc.output,
+				"needs.changes.outputs.live_cross_platform_clients": tc.output,
 			}
 			want := map[string]bool{
 				// A job's own future result cannot alter its admission.
 				"changes":                !tc.canceled,
 				"native-pilot":           !tc.canceled,
-				"cross-platform-native":  !tc.canceled,
+				"cross-platform-native":  tc.selection,
 				"published-cli-smoke":    tc.smoke,
 				"real-native-cli-matrix": tc.selection && tc.pilot == "success",
 			}
@@ -824,7 +853,8 @@ func TestCITiers_ClineWindowsDispatchRunsOnlyExistingSourceLane(t *testing.T) {
 			"github.event.label.name": nil, "github.event.pull_request.draft": nil,
 			"github.event.pull_request.labels.*.name": nil,
 			"needs.changes.result":                    "skipped", "needs.native-pilot.result": "skipped",
-			"needs.changes.outputs.live_clients": nil,
+			"needs.changes.outputs.live_clients":                nil,
+			"needs.changes.outputs.live_cross_platform_clients": nil,
 		}
 		for job := range w.Jobs {
 			if got := evalTierJob(t, w, job, ctx); got != (job == "cross-platform-native" && !canceled) {

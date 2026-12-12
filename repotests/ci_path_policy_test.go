@@ -1,12 +1,14 @@
 package pluginkitairepo_test
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -124,13 +126,30 @@ func classifierScript(t *testing.T) string {
 	return ""
 }
 
-// fakeGitHubCLI replays the already-flattened file list that the real --jq
-// expression produces, and fails when asked to.
+// fakeGitHubCLI replays JSON file records and both revision snapshots.
+// The real --jq expressions are validated separately by the selector contracts.
 func fakeGitHubCLI(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	script := "#!/bin/sh\nprintf '%s\\n' \"$*\" > \"$FAKE_GH_ARGS\"\n" +
-		"[ -n \"$FAKE_GH_FAIL\" ] && exit 1\ncat \"$FAKE_GH_FILES\"\n"
+	script := `#!/bin/sh
+printf '%s\n' "$*" >> "$FAKE_GH_ARGS"
+case "$*" in
+  *'/files?per_page=100'*)
+    [ -n "$FAKE_GH_FAIL" ] && exit 1
+    cat "$FAKE_GH_FILES"
+    ;;
+  *)
+    if [ -e "$FAKE_GH_ARGS.metadata" ]; then
+      [ "$FAKE_GH_METADATA_FAIL" = after ] && exit 1
+      printf '%s\n' "$FAKE_GH_METADATA_AFTER"
+    else
+      touch "$FAKE_GH_ARGS.metadata"
+      [ "$FAKE_GH_METADATA_FAIL" = before ] && exit 1
+      printf '%s\n' "$FAKE_GH_METADATA_BEFORE"
+    fi
+    ;;
+esac
+`
 	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -138,9 +157,12 @@ func fakeGitHubCLI(t *testing.T) string {
 }
 
 type classifierCase struct {
-	name, changed, fail, event string
-	files                      []string
-	lint, sdk, authoring       string
+	name, changed, fail, event  string
+	files                       []string
+	lint, sdk, authoring        string
+	before, after, metadataFail string
+	head, base                  string
+	rawRecords                  string
 }
 
 var classifierCases = []classifierCase{
@@ -158,6 +180,8 @@ var classifierCases = []classifierCase{
 	{name: "CLI checksum", files: []string{"cli/go.sum"}, lint: "true", sdk: "true", authoring: "true"},
 	{name: "workspace", files: []string{"go.work"}, lint: "true", sdk: "true", authoring: "true"},
 	{name: "workspace checksum", files: []string{"go.work.sum"}, lint: "true", sdk: "true", authoring: "true"},
+	{name: "Makefile lint owner", files: []string{"Makefile"}, lint: "true", sdk: "false", authoring: "true"},
+	{name: "Core lint owner", files: []string{".github/workflows/core-fast.yml"}, lint: "true", sdk: "false", authoring: "true"},
 	{name: "lint config", files: []string{".golangci.yml"}, lint: "true", sdk: "false", authoring: "true"},
 	{name: "lint baseline", files: []string{"scripts/lint-baseline-renames.txt"}, lint: "true", sdk: "false", authoring: "true"},
 	{name: "lint workflow", files: []string{".github/workflows/lint.yml"}, lint: "true", sdk: "false", authoring: "true"},
@@ -216,16 +240,39 @@ func runClassifier(t *testing.T, bash, script, fakeBin string, tc classifierCase
 	t.Helper()
 	dir := t.TempDir()
 	filesPath, outputPath, argsPath := filepath.Join(dir, "files"), filepath.Join(dir, "output"), filepath.Join(dir, "args")
-	list := strings.Join(tc.files, "\n")
-	if list != "" {
-		list += "\n"
+	var records strings.Builder
+	for _, name := range tc.files {
+		record, err := json.Marshal(map[string]any{"filename": name, "previous_filename": nil})
+		if err != nil {
+			t.Fatal(err)
+		}
+		records.Write(record)
+		records.WriteByte('\n')
+	}
+	list := records.String()
+	if tc.rawRecords != "" {
+		list = tc.rawRecords
 	}
 	if err := os.WriteFile(filesPath, []byte(list), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	changed := tc.changed
 	if changed == "" {
-		changed = "1"
+		changed = strconv.Itoa(max(1, len(tc.files)))
+	}
+	head, base := tc.head, tc.base
+	if head == "" {
+		head = strings.Repeat("a", 40)
+	}
+	if base == "" {
+		base = strings.Repeat("b", 40)
+	}
+	before, after := tc.before, tc.after
+	if before == "" {
+		before = head + "\t" + base + "\t" + changed
+	}
+	if after == "" {
+		after = before
 	}
 	cmd := exec.CommandContext(t.Context(), bash, "-c", script)
 	event := tc.event
@@ -237,13 +284,15 @@ func runClassifier(t *testing.T, bash, script, fakeBin string, tc classifierCase
 		"PATH="+fakeBin+string(os.PathListSeparator)+os.Getenv("PATH"),
 		"GITHUB_OUTPUT="+outputPath, "GITHUB_REPOSITORY=owner/repo", "GH_TOKEN=token", "PR_NUMBER=7",
 		"CHANGED_FILES="+changed, "FAKE_GH_FILES="+filesPath, "FAKE_GH_ARGS="+argsPath, "FAKE_GH_FAIL="+tc.fail,
+		"PR_HEAD_SHA="+head, "PR_BASE_SHA="+base,
+		"FAKE_GH_METADATA_BEFORE="+before, "FAKE_GH_METADATA_AFTER="+after, "FAKE_GH_METADATA_FAIL="+tc.metadataFail,
 	)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("classifier failed: %v\n%s", err, out)
 	}
-	if tc.changed == "" && event == "pull_request" {
-		if args, err := os.ReadFile(argsPath); err != nil || !strings.Contains(string(args), "repos/owner/repo/pulls/7/files") {
-			t.Fatalf("classifier must list the pull request files: %q %v", args, err)
+	if tc.changed == "" && event == "pull_request" && tc.before == "" && tc.metadataFail != "before" && tc.head == "" && tc.base == "" {
+		if args, err := os.ReadFile(argsPath); err != nil || !strings.Contains(string(args), "api --paginate repos/owner/repo/pulls/7/files") {
+			t.Fatalf("classifier must paginate the complete pull request files: %q %v", args, err)
 		}
 	}
 	output, err := os.ReadFile(outputPath)
@@ -311,8 +360,8 @@ func TestCIPathPolicy_HeavyNativeMatrixSelection(t *testing.T) {
 		{"live workflow", []string{".github/workflows/live-install-audit.yml"}, "", "", "", "[]", "[]", "[\"codex\",\"claude\",\"opencode\",\"gemini\",\"copilot\",\"cline\",\"kimi\",\"qoder\",\"pi\"]"},
 		{"Cline certificate observer", []string{"scripts/cline_certificate_audit.py"}, "", "", "", "[]", "[]", "[\"cline\"]"},
 		{"Cline certificate contracts", []string{"scripts/test_cline_certificate_audit.py"}, "", "", "", "[]", "[]", "[\"cline\"]"},
-		{"retention", []string{"scripts/codex_plugin_retention_audit.py"}, "", "", "", "[]", "[\"chatgpt\"]", "[\"codex\"]"},
-		{"retention test", []string{"scripts/test_codex_plugin_retention_audit.py"}, "", "", "", "[]", "[\"chatgpt\"]", "[\"codex\"]"},
+		{"shared retention custody", []string{"scripts/codex_plugin_retention_audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[\"codex\",\"claude\",\"opencode\",\"gemini\",\"copilot\",\"cline\",\"kimi\",\"qoder\",\"pi\"]"},
+		{"shared retention custody test", []string{"scripts/test_codex_plugin_retention_audit.py"}, "", "", "", "[]", "[\"cursor\",\"kiro\",\"windsurf\",\"grok\",\"chatgpt\"]", "[\"codex\",\"claude\",\"opencode\",\"gemini\",\"copilot\",\"cline\",\"kimi\",\"qoder\",\"pi\"]"},
 		{"Cursor acquisition", []string{"scripts/project_native_cursor_acquisition.py"}, "", "", "", "[]", "[\"cursor\"]", "[]"},
 		{"Kiro Darwin metadata", []string{"scripts/claude_darwin_metadata.py", "scripts/test_claude_darwin_metadata.py"}, "", "", "", "[]", "[\"kiro\"]", "[]"},
 		{"Devin structured admission", []string{"scripts/devin_structured_inventory_admission.py", "scripts/test_devin_structured_inventory_admission.py"}, "", "", "", "[]", "[\"windsurf\"]", "[]"},
