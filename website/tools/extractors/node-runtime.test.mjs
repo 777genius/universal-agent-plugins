@@ -18,8 +18,14 @@ test("Node runtime docs use the literal public export even with a sibling direct
     if (previous === undefined) delete process.env.DOCS_TOOLS_ROOT;
     else process.env.DOCS_TOOLS_ROOT = previous;
   });
+  const cwd = process.cwd();
   const { extractNodeRuntime } = await import("./node-runtime.mjs");
   const { pages } = await extractNodeRuntime();
+  assert.equal(process.cwd(), cwd, "the concurrent docs pipeline must retain its working directory");
+  for (const page of pages) {
+    const committed = await fs.readFile(new URL("../../generated/" + page.relativePath.split(path.sep).join("/"), import.meta.url), "utf8");
+    assert.equal(page.content, committed, page.relativePath);
+  }
   const paths = pages.map((page) => page.relativePath.split(path.sep).join("/"));
   assert.ok(paths.includes("en/api/runtime-node/claudeapp.md"));
   assert.ok(paths.includes("en/api/runtime-node/codexapp.md"));

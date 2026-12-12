@@ -61,12 +61,12 @@ func TestPagesSite_CombinesLandingRootAndDocsSubpath(t *testing.T) {
 		t.Fatal(err)
 	}
 	nodeRuntimeExtractor := string(nodeRuntimeExtractorBody)
-	// TypeDoc infers the literal public package export from the runtime root.
-	// Keep the docs-specific config and its working directory coupled.
-	mustContain(t, nodeRuntimeExtractor, `"--tsconfig",`)
-	mustContain(t, nodeRuntimeExtractor, `"tsconfig.docs.json",`)
-	mustContain(t, nodeRuntimeExtractor, `{ cwd: repoRootForNodeRuntime() }`)
+	// The library API reads the package's own config and infers its literal export.
+	mustContain(t, nodeRuntimeExtractor, `Application.bootstrapWithPlugins(`)
+	mustContain(t, nodeRuntimeExtractor, `tsconfig: path.join(runtimeRoot, "tsconfig.docs.json")`)
+	mustContain(t, nodeRuntimeExtractor, `app.options.packageDir = runtimeRoot`)
 	mustContain(t, nodeRuntimeExtractor, `path.resolve(websiteRoot, "..", "npm", "plugin-kit-ai-runtime")`)
+	mustNotContain(t, nodeRuntimeExtractor, `process.chdir(`)
 
 	nodeRuntimeTsconfigBody, err := os.ReadFile(filepath.Join(root, "npm", "plugin-kit-ai-runtime", "tsconfig.docs.json"))
 	if err != nil {
