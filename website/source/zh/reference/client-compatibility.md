@@ -32,9 +32,13 @@ UAP 为以下智能体安装或准备软件包。使用 `--target` 的值可显�
 | Grok Build | `grok` |
 | Hermes Agent | `hermes` |
 | Google Antigravity | `antigravity` |
+| OpenClaw | `openclaw` |
+| Zed | `zed` |
 | ChatGPT | `chatgpt`（桌面版）、`chatgptweb`（网页版） |
 
 各智能体对用户范围和项目范围的支持、设置方式以及安装后仍需完成的步骤各不相同，请参阅[智能体支持表](https://universal-agent-plugins.com/zh/#agent-support)。支持某个智能体并不意味着每个软件包、组件、版本或范围都能在其中使用。
+
+Grok Project 准备仅限于 1.0.67（仅 Skills）和 1.0.70（Skills 和 MCP）。Grok 2.0.13 目前仅支持 User 范围。Project MCP 设置和 Skills 就绪验证需要 1.0.70。选择启用 Project 还需要 Linux 和 Grok 1.0.70；现有信任和禁用偏好会保留。请按照输出的信任和验证步骤操作，然后重新加载并验证。
 
 ## 当前版本与范围
 
@@ -143,3 +147,16 @@ ChatGPT 项目范围会被拒绝，其他客户端各有组件、准备步骤和
 ## CLI 0.1.119 中的 Qwen Code、Goose、Continue 和 Amp {#clients-0119}
 
 CLI 0.1.119 新增这四个客户端，均支持用户范围的 Skills 和 MCP。Qwen 还安装项目 Skills，并准备等待批准的项目 MCP；Amp 准备等待批准的项目 MCP，不安装项目 Skills。Goose 和 Continue 仅支持用户范围。原生观察仅覆盖 macOS arm64，不能证明 Linux 或 Windows 的原生运行。Continue 的证据针对 cn CLI，不包括编辑器扩展。安装不证明身份验证、模型会话或实际 tools/call。Amp 的带默认值环境变量引用会被排除。签名 Directory 的资格仍取决于包和安装范围。
+
+## OpenClaw 和 Zed {#openclaw-zed}
+
+[当前稳定版 CLI](https://github.com/777genius/universal-agent-plugins/releases/latest) 支持以下用户级安装：
+
+| 客户端 | 用户范围 | 项目范围 |
+| --- | --- | --- |
+| OpenClaw | Skills 以及 stdio、Streamable HTTP 或 SSE MCP | 不支持 |
+| Zed | stdio 或 Streamable HTTP MCP；不支持 Skills 或 SSE | 不支持 |
+
+OpenClaw 使用所选用户配置；安装后启动新会话。Zed 在运行时重新加载用户设置；请检查 Agent settings、MCP Servers。UAP 保留其他配置。模型、Gateway、提供方身份验证和编辑器激活仍由客户端完成。签名 Directory 的适用性仍取决于包、目标和范围；显式 Git 来源由已发布的 CLI 验证。
+
+此集成不支持 Flatpak 版 Zed：不会自动发现 Flatpak 专用配置目录。包含 `${API_KEY}` 等环境变量引用的 MCP 服务器不会被安装。

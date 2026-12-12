@@ -32,9 +32,13 @@ UAP instala o prepara paquetes para estos agentes. Indica el valor de `--target`
 | Grok Build | `grok` |
 | Hermes Agent | `hermes` |
 | Google Antigravity | `antigravity` |
+| OpenClaw | `openclaw` |
+| Zed | `zed` |
 | ChatGPT | `chatgpt` (Desktop), `chatgptweb` (Web) |
 
 La compatibilidad con los ámbitos de usuario y de proyecto, la configuración y los pasos que quedan después de instalar varían según el agente; consulta la [tabla de compatibilidad de agentes](https://universal-agent-plugins.com/es/#agent-support). Que un agente sea compatible no significa que funcionen en él todos los paquetes, componentes, versiones o ámbitos.
+
+La preparación de Grok Project se limita a 1.0.67 (solo Skills) y 1.0.70 (Skills y MCP). Grok 2.0.13 actualmente solo admite User. La configuración de Project MCP y la verificación de Skills requieren 1.0.70. La activación opcional de Project requiere además Linux con Grok 1.0.70; se conservan la confianza y las desactivaciones existentes. Sigue los pasos impresos de confianza y verificación, recarga y verifica.
 
 ## Versión actual y alcance
 
@@ -118,3 +122,16 @@ La [observación fijada de VS Code 1.143.1](https://github.com/777genius/univers
 ## Qwen Code, Goose, Continue y Amp en CLI 0.1.119 {#clients-0119}
 
 CLI 0.1.119 añade estos cuatro clientes. Todos admiten Skills y MCP de usuario. Qwen también instala Skills del proyecto y prepara su MCP pendiente de aprobación; Amp prepara MCP del proyecto pendiente de aprobación, sin Skills del proyecto. Goose y Continue solo admiten ámbito de usuario. Las observaciones nativas cubren únicamente macOS arm64; no acreditan ejecución nativa en Linux ni Windows. La evidencia de Continue corresponde al CLI cn, no a extensiones del editor. La instalación no demuestra autenticación, una sesión de modelo ni tools/call en vivo. Se omiten las referencias de entorno con valor predeterminado para Amp. La elegibilidad del Directory firmado depende del paquete y del ámbito.
+
+## OpenClaw y Zed {#openclaw-zed}
+
+El [CLI estable actual](https://github.com/777genius/universal-agent-plugins/releases/latest) admite estas instalaciones de usuario:
+
+| Cliente | Usuario | Proyecto |
+| --- | --- | --- |
+| OpenClaw | Skills y MCP stdio, Streamable HTTP o SSE | No compatible |
+| Zed | MCP stdio o Streamable HTTP; sin Skills ni SSE | No compatible |
+
+OpenClaw usa el perfil de usuario seleccionado; inicia una sesión nueva tras instalar. Zed recarga los ajustes de usuario mientras funciona; consulta Agent settings, MCP Servers. UAP conserva la configuración ajena. El modelo, Gateway, la autenticación del proveedor y la activación del editor se configuran en el cliente. La elegibilidad del Directory firmado depende del paquete, destino y ámbito; el CLI publicado valida las fuentes Git explícitas.
+
+Esta integración no admite Zed en Flatpak: su directorio de configuración específico de Flatpak no se detecta automáticamente. Se excluyen de la instalación los servidores MCP que contienen referencias a variables de entorno, como `${API_KEY}`.

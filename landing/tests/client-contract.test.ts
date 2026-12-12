@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { clientIds } from '../data/clientIds.generated.ts';
 import { clientLandingPages, clients, hiddenPublicClientIds } from '../data/clients.ts';
 import { clientSupportCapabilityKeys, clientSupportRows } from '../data/clientSupport.ts';
+import { skillClients, skillTargetSupported } from '../data/skillClients.ts';
+import { scopedComponentSupported } from '../utils/projectCatalogSource.ts';
 import { publishedLocales } from '../data/i18n.ts';
 import { assertClientCoverage } from '../utils/clientContract.ts';
 import { CLIENTS, clientIDs } from '../utils/registry-codecs/common.ts';
@@ -86,4 +88,23 @@ test('Hermes, Antigravity and Pi policy decoding preserves exact declarations', 
     );
   }
   assert.throws(() => releaseTargets([targets[0], targets[0]], 'fixture'), /duplicate client/);
+});
+
+test('OpenClaw and Zed public selectors preserve native component and scope limits', () => {
+  assert.equal(clients.length, 22);
+  assert.deepEqual([...hiddenPublicClientIds], ['vscode']);
+  assert.ok(skillClients.some(client => client.id === 'openclaw'));
+  assert.ok(!skillClients.some(client => client.id === 'zed'));
+  assert.equal(skillTargetSupported('openclaw', 'user'), true);
+  assert.equal(skillTargetSupported('openclaw', 'project'), false);
+  assert.equal(skillTargetSupported('zed', 'user'), false);
+  for (const id of ['openclaw', 'zed'] as const) {
+    assert.equal(scopedComponentSupported(id, 'mcp', 'user'), true);
+    for (const component of ['skills', 'mcp', 'extensions'] as const)
+      assert.equal(scopedComponentSupported(id, component, 'project'), false);
+  }
+  const capabilities = JSON.parse(readFileSync(new URL('../data/clientCapabilities.generated.json', import.meta.url), 'utf8'));
+  const zed = capabilities.find((row: { id: string }) => row.id === 'zed');
+  assert.equal(zed.mcp_transports.sse, 'unsupported');
+  assert.equal(zed.skill_support, 'unsupported');
 });

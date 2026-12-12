@@ -14,11 +14,9 @@ export interface ClientLandingPage extends ClientTarget {
 /** Public presentation only: keep technical compatibility and previously installed profiles intact.
  * Public activation must pass the published-capability guard against the qualified CLI release.
  */
-// OpenClaw and Zed stay hidden until a qualified CLI release carries their adapters.
+// VS Code stays excluded by the owner freeze; public clients require release qualification.
 export const hiddenPublicClientIds: ReadonlySet<string> = new Set<ClientID>([
   'vscode',
-  'openclaw',
-  'zed',
 ]);
 
 const allClientLandingPages: ClientLandingPage[] = [
@@ -187,7 +185,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     delivery:
       "The CLI writes a native .grok-plugin manifest in Grok's user plugin directory and manages registration with the Grok CLI when available.",
     activation:
-      'On Linux with Grok Build 1.0.70, UAP can enable the exact Project plugin while preserving existing trust and disabled preferences. Review trust separately; other hosts and versions follow the printed setup steps, then reload and verify.',
+      'Grok Project preparation is limited to 1.0.67 (Skills only) and 1.0.70 (Skills and MCP). Grok 2.0.13 currently supports User scope only. Project MCP setup and Skill verification require 1.0.70. Opt-in Project enablement additionally requires Linux with Grok 1.0.70; existing trust and disabled preferences are preserved. Follow the printed trust and verification steps, then reload and verify.',
     vendorDocsUrl: 'https://docs.x.ai/build/features/skills-plugins-marketplaces',
   },
   {
@@ -327,7 +325,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     id: 'openclaw',
     slug: 'openclaw',
     name: 'OpenClaw',
-    icon: 'terminal.svg',
+    icon: 'openclaw.svg',
     note: 'User Skills and MCP servers',
     status: 'Supported',
     intro:
@@ -342,7 +340,7 @@ const allClientLandingPages: ClientLandingPage[] = [
     id: 'zed',
     slug: 'zed',
     name: 'Zed',
-    icon: 'terminal.svg',
+    icon: 'zed.svg',
     note: 'User MCP servers',
     status: 'Supported',
     intro:
