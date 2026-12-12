@@ -74,13 +74,21 @@ test('a stuck provider request cannot hide the original qualification failure', 
   ), (error) => {
    assert(error instanceof AggregateError);
    assert.equal(error.cause, original);
+   assert.equal(error.errors.length, 2);
    assert.equal(error.errors[0], original);
-   assert(error.errors[1] instanceof AggregateError);
-   assert.match(error.errors[1].errors[0].message, /native provider requests timed out/);
+   const cleanup = error.errors[1];
+   assert(cleanup instanceof AggregateError);
+   assert.equal(cleanup.errors.length, 1);
+   assert.equal(cleanup.errors[0].message, 'native provider requests timed out');
    return true;
   });
-  assert.deepEqual(evidence.map((row) => row.phase), ['qualification-failed', 'cleanup-failed']);
-  assert(evidence[1].errors.some((row) => row.message === 'native provider requests timed out'));
+  assert.deepEqual(evidence, [
+   { phase: 'qualification-failed', error: original.message },
+   { phase: 'cleanup-failed', error: 'native fixture cleanup failed', errors: [
+    { depth: 0, message: 'native fixture cleanup failed' },
+    { depth: 1, message: 'native provider requests timed out' },
+   ], errorsTruncated: false },
+  ]);
   assert.equal(provider.listening, false);
   assert.throws(() => process.kill(-child.pid, 0), { code: 'ESRCH' });
  } finally {
@@ -117,15 +125,23 @@ test('a rejected real provider request is observed immediately and still fails c
   (error) => {
    assert(error instanceof AggregateError);
    assert.equal(error.cause, original);
+   assert.equal(error.errors.length, 2);
    assert.equal(error.errors[0], original);
-   assert(error.errors[1] instanceof AggregateError);
-   assert.equal(error.errors[1].errors[0], providerError);
+   const cleanup = error.errors[1];
+   assert(cleanup instanceof AggregateError);
+   assert.equal(cleanup.errors.length, 1);
+   assert.equal(cleanup.errors[0], providerError);
    return true;
   });
   assert.equal(requests.length, 1);
   await assert.rejects(requests[0], (error) => error === providerError);
-  assert.deepEqual(evidence.map((row) => row.phase), ['qualification-failed', 'cleanup-failed']);
-  assert(evidence[1].errors.some((row) => row.message === providerError.message));
+  assert.deepEqual(evidence, [
+   { phase: 'qualification-failed', error: original.message },
+   { phase: 'cleanup-failed', error: 'native fixture cleanup failed', errors: [
+    { depth: 0, message: 'native fixture cleanup failed' },
+    { depth: 1, message: providerError.message },
+   ], errorsTruncated: false },
+  ]);
   assert.equal(provider.listening, false);
   assert.throws(() => process.kill(-child.pid, 0), { code: 'ESRCH' });
  } finally {
