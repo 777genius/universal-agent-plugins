@@ -6,12 +6,14 @@ on:
     paths:
       - '.github/workflows/pi-upstream-signed-test-only-saved.yml'
       - 'cli/cmd/agentplugins/pi_upstream_signed_saved_test.go'
+      - 'cli/cmd/agentplugins/pi_saved_scope_*_test.go'
       - 'cli/cmd/agentplugins/pi_full_modern_signed_v1_test.go'
   push:
     branches: [main]
     paths:
       - '.github/workflows/pi-upstream-signed-test-only-saved.yml'
       - 'cli/cmd/agentplugins/pi_upstream_signed_saved_test.go'
+      - 'cli/cmd/agentplugins/pi_saved_scope_*_test.go'
       - 'cli/cmd/agentplugins/pi_full_modern_signed_v1_test.go'
 
 permissions:

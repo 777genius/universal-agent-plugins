@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/pi-all-signed-test-only-saved.yml'
       - 'cli/cmd/agentplugins/pi_all_signed_test_only_saved_test.go'
+      - 'cli/cmd/agentplugins/pi_saved_scope_*_test.go'
       - 'cli/cmd/agentplugins/pi_upstream_signed_saved_test.go'
       - 'cli/cmd/agentplugins/pi_full_modern_signed_v1_test.go'
       - 'cli/cmd/agentplugins/testdata/pi-full-modern-v1-test-only-snapshot.json'
@@ -14,6 +15,7 @@ on:
     paths:
       - '.github/workflows/pi-all-signed-test-only-saved.yml'
       - 'cli/cmd/agentplugins/pi_all_signed_test_only_saved_test.go'
+      - 'cli/cmd/agentplugins/pi_saved_scope_*_test.go'
       - 'cli/cmd/agentplugins/pi_upstream_signed_saved_test.go'
       - 'cli/cmd/agentplugins/pi_full_modern_signed_v1_test.go'
       - 'cli/cmd/agentplugins/testdata/pi-full-modern-v1-test-only-snapshot.json'
