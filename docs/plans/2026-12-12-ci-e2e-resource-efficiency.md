@@ -122,7 +122,8 @@ Tier 1 runs; it is persistent, not a single-use token. `ci:github-hosted` only
 selects a runner and must not grant an unrelated Draft qualification opt-in.
 Unrelated label events must neither start heavy jobs nor cancel or replace a
 running/pending real qualification. Aggregates still inspect failed, skipped and
-cancelled dependencies on Ready PRs.
+cancelled dependencies on active Ready PR workflows. Workflow cancellation itself
+must stop an obsolete aggregate rather than retain its concurrency group.
 
 Keep Published Marketing Kit's existing harness/landing paths and Tier 1 gate.
 Its historical binary checks remain useful when their harness or advertised
@@ -383,6 +384,46 @@ The failed original log is retained (SHA-256
 `1068471e09e68ed70ac031cf1a36c59ffeebcc158f3512f0b89a07d4614aa1de`).
 This follow-up requires a fresh successful hosted Coverage result; the old failure
 is not relabeled as a pass.
+
+### Cancel obsolete aggregate jobs with their workflow
+
+At 18:58 UTC, three superseded `8eae90dd` runs had cancelled every upstream
+matrix job but retained a queued job-level `always()` verifier:
+
+| Old run | Cancelled upstream jobs | Queued verifier | Current successor |
+| --- | ---: | --- | --- |
+| [Pi upstream 49008496663](https://github.com/777genius/universal-agent-plugins/actions/runs/49008496663) | 3 | `150751379272` | `49011418733`, pending, no jobs |
+| [Pi all-72 49008496502](https://github.com/777genius/universal-agent-plugins/actions/runs/49008496502) | 9 | `150751380738` | `49011418752`, pending, no jobs |
+| [Kiro 49008496691](https://github.com/777genius/universal-agent-plugins/actions/runs/49008496691) | 4 | `150751379377` | `49011418780`, pending, no jobs |
+
+Complete raw API responses contained 4, 10 and 5 jobs. Upstream jobs cancelled
+at 18:40:39-40; the three queued verifiers were created at 18:40:40. The same
+PR concurrency keys and pending successors match the documented behavior of
+job-level `always()` during [workflow cancellation](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-cancellation).
+
+Replace only that predicate with `!cancelled()` in those three jobs and the
+directly related Pi full-modern aggregate covered by the same three-Pi policy.
+The [status function contract](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions#status-check-functions)
+keeps verification eligible after ordinary dependency failures or skips. Existing
+dependency-success checks and complete receipt assertions still reject those
+results. Preserve tier conditions, concurrency keys, matrix cells, commands,
+versions, timeouts and step-level `always()` diagnostic uploads.
+
+The focused policy selection passed **479 tests/subtests**, zero failures/skips.
+Its 200 aggregate cases distinguish workflow cancellation from each dependency's
+success/failure/skipped/cancelled result across Ready, ordinary Draft, full Draft,
+push and manual contexts; Kiro's two dependencies are varied independently.
+Actionlint 1.7.12 passed all four changed workflows; gofmt and whitespace checks
+passed. An independent technical reviewer and root approved the bounded diff.
+Policy JSONL SHA-256:
+`dd0bc18ce7382011b85a46daeee3b1fbb851016690d9c5a96b7782a166125ce0`.
+Raw cancellation evidence SHA-256:
+`0da1774868f764eca494f66b40b059d91b94da36d9db2d884dae054b72d5b4da`.
+
+This correction applies to newly created runs. It cannot retroactively alter
+the already-created old verifiers, which must finish or be cancelled through an
+authorized cancellation capability. No old cancellation is claimed as a pass,
+and the original `#1195` qualification remains untouched.
 
 ## Publication and merge
 

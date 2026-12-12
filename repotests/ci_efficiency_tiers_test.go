@@ -29,30 +29,54 @@ func TestCIEfficiencyPiNativeRunnerLabelDoesNotRequestQualification(t *testing.T
 	}
 }
 
-// A failed or skipped matrix still needs its existing receipt verifier on a
-// qualifying run. An ordinary Draft must skip both the matrix and verifier;
-// otherwise always() would turn intentional non-qualification into a failure.
-func TestCIEfficiencyPiAggregatesRetainFailureVerification(t *testing.T) {
-	workflows := map[string]string{
-		"pi-all-signed-test-only-saved.yml":      "saved-install",
-		"pi-full-modern-signed-v1-test.yml":      "saved-scope",
-		"pi-upstream-signed-test-only-saved.yml": "saved-install",
+// Failure or a skipped dependency still needs its existing receipt verifier on
+// a qualifying run. Workflow cancellation must stop the verifier so an obsolete
+// run cannot retain its concurrency slot while waiting for another runner.
+func TestCIEfficiencyAggregatesRetainFailureVerification(t *testing.T) {
+	workflows := []struct {
+		name, job string
+		needs     []string
+	}{
+		{"pi-all-signed-test-only-saved.yml", "aggregate", []string{"saved-install"}},
+		{"pi-full-modern-signed-v1-test.yml", "aggregate", []string{"saved-scope"}},
+		{"pi-upstream-signed-test-only-saved.yml", "aggregate", []string{"saved-install"}},
+		{"kiro-no-auth-installation.yml", "acceptance", []string{"lifecycle", "native"}},
 	}
-	for name, matrix := range workflows {
-		w := readTierWorkflow(t, name)
-		for _, result := range []string{"success", "failure", "skipped", tierCanceledName} {
-			for _, draft := range []bool{false, true} {
-				t.Run(name+"/"+result+map[bool]string{false: "/ready", true: "/draft"}[draft], func(t *testing.T) {
-					ctx := map[string]any{
-						tierCanceledContext: false, "github.event_name": "pull_request",
-						"github.event.action": "synchronize", "github.event.label.name": nil,
-						"github.event.pull_request.draft": draft, "github.event.pull_request.labels.*.name": []string(nil),
-						"needs." + matrix + ".result": result,
+	for _, workflow := range workflows {
+		w := readTierWorkflow(t, workflow.name)
+		for _, affected := range workflow.needs {
+			for _, result := range []string{"success", "failure", "skipped", tierCanceledName} {
+				for _, scenario := range []struct {
+					name, event string
+					draft       bool
+					labels      []string
+					eligible    bool
+				}{
+					{"ready", "pull_request", false, nil, true},
+					{"draft", "pull_request", true, nil, false},
+					{"full-draft", "pull_request", true, []string{"ci:full"}, true},
+					{"push", "push", false, nil, true},
+					{"manual", "workflow_dispatch", false, nil, true},
+				} {
+					for _, canceled := range []bool{false, true} {
+						name := workflow.name + "/" + affected + "/" + result + "/" + scenario.name +
+							map[bool]string{false: "/active", true: "/canceled"}[canceled]
+						t.Run(name, func(t *testing.T) {
+							ctx := map[string]any{
+								tierCanceledContext: canceled, "github.event_name": scenario.event,
+								"github.event.action": "synchronize", "github.event.label.name": nil,
+								"github.event.pull_request.draft": scenario.draft, "github.event.pull_request.labels.*.name": scenario.labels,
+							}
+							for _, dependency := range workflow.needs {
+								ctx["needs."+dependency+".result"] = "success"
+							}
+							ctx["needs."+affected+".result"] = result
+							if got, want := evalTierJob(t, w, workflow.job, ctx), scenario.eligible && !canceled; got != want {
+								t.Fatalf("verifier admitted=%v, want %v after %s=%s, workflow canceled=%v", got, want, affected, result, canceled)
+							}
+						})
 					}
-					if got := evalTierJob(t, w, "aggregate", ctx); got != !draft {
-						t.Fatalf("aggregate admitted=%v after %s, draft=%v", got, result, draft)
-					}
-				})
+				}
 			}
 		}
 	}

@@ -236,8 +236,13 @@ if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled'
 ```
 
 The test accepts only explicitly registered condition forms: the gate alone,
-`always() && (<gate>)` for aggregates, and the defined native selection,
-cancellation, manual-lane and upstream-success conjunctions. A job that only
+`always() && (<gate>)` for aggregates, `!cancelled() && (<gate>)` for cancellable
+aggregates, and the defined native selection, cancellation, manual-lane and
+upstream-success conjunctions. The three signed Pi receipt aggregators and Kiro
+no-auth acceptance use the cancellable form: failed or skipped dependencies still
+reach their strict result checks, but a cancelled workflow releases its group
+without starting another aggregate job. Step-level diagnostic uploads retain
+their existing `always()` conditions. A job that only
 needs a gated job and reads no status function
 (`always()`, `success()`, `failure()`, `cancelled()`) skips with it. The test
 also pins each workflow's exact triggers, its pull request types and its
