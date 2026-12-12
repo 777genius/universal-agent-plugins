@@ -2,8 +2,6 @@ module github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins
 
 go 1.26.12
 
-toolchain go1.26.12
-
 replace github.com/777genius/plugin-kit-ai/install/integrationctl => ../
 
 require (
@@ -15,7 +13,7 @@ require (
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/tailscale/hujson v0.0.0-20260302212456-ecc657c15afd
 	golang.org/x/mod v0.42.0
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.64.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/sys v0.50.0
 	golang.org/x/text v0.44.0
