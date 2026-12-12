@@ -12,7 +12,7 @@ const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8')
 const first = '<!-- AGENT_SUPPORT_MATRIX_START -->';
 const last = '<!-- AGENT_SUPPORT_MATRIX_END -->';
 const table = readme.split(first)[1]?.split(last)[0] ?? '';
-const dark = new Set(['opencode', 'cline', 'windsurf', 'grok', 'kimi', 'goose', 'continue']);
+const dark = new Set(['opencode', 'cline', 'windsurf', 'grok', 'kimi', 'goose', 'continue', 'zed']);
 function image(id: string, icon: string) {
   const img = `<img src="landing/public/client-icons/${icon}" width="24" height="24" alt="" align="middle">`;
   return dark.has(id)
@@ -104,12 +104,14 @@ test('README banner visibly represents every public client with canonical new-cl
   const alt = readme.match(/^<img\b[^>]*alt="([^"]+)"/)![1]!;
   for (const id of expected) assert.ok(alt.includes(clientLandingById.get(id)!.name), id);
   const vendorHashes: Record<string, string> = {
+    'openclaw': '87d87ee7bb4e6fb868bf5ac1a873fb3669dc5c14cdf71ec8ded97f1869a12ce3',
+    'zed': 'c6f6b6b78dbab2d730cb56df7949a9720aa5b80bc2c01cfacdd3674f7f0c4a00',
     'qwen': '24156c849c9124505e13b38c6583a9d5d85a1f57d996c324d967f480a4d88696',
     'goose': '58f752f29f0675ef37d9c1e89478ec7bd198894a1e25eca78d5be54043a9b6d5',
     'continue': '1bc34eaf4ebc596014c69f43ad40b2514cce84afa09dfadeae7d692702c34f83',
     'amp': '40c79d8c7baa04c2fee214cc1c66a9797eb6aa96bec6c5b20c7d12cd66490696',
   };
-  for (const id of ['qwen', 'goose', 'continue', 'amp'] as const) {
+  for (const id of ['qwen', 'goose', 'continue', 'amp', 'openclaw', 'zed'] as const) {
     const client = clientLandingById.get(id)!;
     assert.equal(client.icon, id + '.svg');
     const bytes = readFileSync(new URL('../public/client-icons/' + client.icon, import.meta.url));
@@ -120,4 +122,10 @@ test('README banner visibly represents every public client with canonical new-cl
     assert.ok(group.includes('href="data:image/svg+xml;base64,' + bytes.toString('base64') + '"'), id + ' must embed its canonical icon bytes');
     assert.match(group, new RegExp('<text\\b[^>]*>' + client.name + '</text>'));
   }
+});
+
+test('Zed dark artwork changes only the official monochrome fill', () => {
+  const primary = readFileSync(new URL('../public/client-icons/zed.svg', import.meta.url), 'utf8');
+  const dark = readFileSync(new URL('../../assets/client-icons/zed-dark.svg', import.meta.url), 'utf8');
+  assert.equal(dark, primary.replace('fill="black"', 'fill="white"'));
 });

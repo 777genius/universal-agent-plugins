@@ -222,7 +222,7 @@
         "nextStep": "Após a instalação"
       },
       "scrollHint": "Role a tabela para os lados para ver todas as colunas.",
-      "note": "Automático: o UAP instala os componentes compatíveis. Guiado: siga as instruções do agente. Preparado: ative os arquivos preparados. Manual: conclua a configuração no aplicativo. Após a confirmação, o UAP conclui a configuração nativa compatível e informa as etapas restantes de confiança, login ou recarga. A disponibilidade depende do plugin e da versão do agente. Referência: CLI nativo 0.1.119. A publicação no npm é independente e pode atrasar. O suporte a um agente não garante uma versão assinada do catálogo compatível com cada plugin e escopo.",
+      "note": "Automático: o UAP instala os componentes compatíveis. Guiado: siga as instruções do agente. Preparado: ative os arquivos preparados. Manual: conclua a configuração no aplicativo. Após a confirmação, o UAP conclui a configuração nativa compatível e informa as etapas restantes de confiança, login ou recarga. A disponibilidade depende do plugin e da versão do agente. Use a versão estável atual da CLI nativa. A publicação no npm é independente e pode atrasar. O suporte a um agente não garante uma versão assinada do catálogo compatível com cada plugin e escopo.",
       "details": "Ver detalhes de compatibilidade",
       "capabilities": {
         "pluginsSkillsMcp": "Plugins, habilidades, MCP",
@@ -258,7 +258,7 @@
         "kimi": "Execute /reload ou /new e revise as permissões MCP.",
         "cline": "Selecione o caminho das configurações MCP do projeto e recarregue o Cline.",
         "kiro": "A CLI configura automaticamente os Skills e MCP compatíveis; entre, autorize o acesso e reinicie se solicitado.",
-        "grok": "Abra o projeto escolhido no Grok, revise a confiança e conclua as etapas restantes de ativação ou reinício; verifique os Skills e MCP.",
+        "grok": "Preparação de Project: 1.0.67 apenas Skills; 1.0.70 Skills e MCP. 2.0.13: apenas User. Revise a confiança, recarregue e verifique.",
         "vscode": "Abra a pasta, confie nela e revise e habilite os servidores MCP.",
         "chatgpt": "Desktop: instalação local via Codex CLI; Web: conecte ou instale o aplicativo no ChatGPT.",
         "hermes": "Reinicie o Hermes e confie no projeto; o MCP de projeto exige um pacote autônomo verificado do Hermes e uma sessão de projeto UAP confirmada explicitamente.",
@@ -266,7 +266,9 @@
         "qwen": "Aprove os servidores MCP do projeto com qwen mcp approve SERVER_NAME antes de uma nova sessão interativa do Qwen Code; depois reinicie o Qwen Code ou execute /mcp.",
         "goose": "Inicie uma sessão do Goose para carregar Skills e extensões MCP.",
         "continue": "Inicie uma sessão cn após o Continue criar config.yaml; configure o modelo no Continue.",
-        "amp": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve SERVER_NAME."
+        "amp": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve SERVER_NAME.",
+        "openclaw": "Inicie uma nova sessão do OpenClaw.",
+        "zed": "O Zed recarrega settings.json durante a execução; confira Agent settings, MCP Servers."
       }
     },
     "dependencies": {
@@ -374,7 +376,7 @@
       "items": {
         "0": {
           "question": "Quais agentes de IA são compatíveis?",
-          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp: cada cliente tem seu próprio caminho de instalação ou preparação. A compatibilidade depende dos componentes, do escopo e dos requisitos de ativação."
+          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp, OpenClaw, Zed: cada cliente tem seu próprio caminho de instalação ou preparação. A compatibilidade depende dos componentes, do escopo e dos requisitos de ativação."
         },
         "1": {
           "question": "Um comando instala em todos os agentes?",
@@ -1018,7 +1020,7 @@
         "status": "Compatível",
         "intro": "Instale Skills e servidores MCP portáteis do Agent Plugins 1.0 para o Grok Build pela mesma CLI usada para outros clientes.",
         "delivery": "A CLI grava um manifesto nativo .grok-plugin no diretório de plugins do usuário do Grok e gerencia o registro pela Grok CLI, quando disponível.",
-        "activation": "No Linux com Grok Build 1.0.70, o UAP pode ativar o plugin de projeto exato preservando a confiança e as desativações existentes. Revise a confiança separadamente; em outros ambientes siga as etapas exibidas, recarregue e verifique."
+        "activation": "A preparação de Grok Project limita-se a 1.0.67 (apenas Skills) e 1.0.70 (Skills e MCP). Grok 2.0.13 atualmente só suporta User. A configuração de Project MCP e a verificação de Skills requerem 1.0.70. A ativação opcional de Project também requer Linux com Grok 1.0.70; a confiança e as desativações existentes são preservadas. Siga as etapas exibidas de confiança e verificação, recarregue e verifique."
       },
       "kimi": {
         "note": "Plugin de usuário gerenciado com Skills e MCP",
@@ -1082,6 +1084,20 @@
         "intro": "Instale componentes Skills e MCP compatíveis com o UAP.",
         "delivery": "O UAP gerencia seus arquivos e preserva as demais configurações. As observações nativas cobrem apenas macOS arm64; Linux, Windows e editores não foram verificados.",
         "activation": "Inicie uma sessão do Amp; aprove o MCP do projeto com amp mcp approve SERVER_NAME."
+      },
+      "openclaw": {
+        "note": "Skills e servidores MCP do usuário",
+        "status": "Compatível",
+        "intro": "Instale Skills portáteis e servidores MCP stdio, Streamable HTTP ou SSE para OpenClaw no perfil do usuário.",
+        "delivery": "A CLI adiciona suas entradas a mcp.servers em ~/.openclaw/openclaw.json e Skills à pasta skills ao lado, preservando as demais configurações e comentários. Respeita OPENCLAW_STATE_DIR, OPENCLAW_PROFILE e OPENCLAW_HOME. Só aceita comentários e vírgulas finais de JSON5; rejeita $include para MCP.",
+        "activation": "Inicie uma nova sessão do OpenClaw. O modelo, os canais e Gateway são configurados no OpenClaw."
+      },
+      "zed": {
+        "note": "Servidores MCP do usuário",
+        "status": "Compatível",
+        "intro": "Instale servidores MCP portáteis Agent Plugins 1.0 stdio ou Streamable HTTP no perfil do usuário do Zed. Skills não são instaladas para Zed.",
+        "delivery": "O UAP grava suas entradas context_servers em settings.json do Zed e preserva as demais configurações, comentários e vírgulas finais.",
+        "activation": "O Zed recarrega settings.json durante a execução; procure o ponto verde em Agent settings, MCP Servers. O provedor de modelo é configurado no Zed."
       }
     },
     "directoryPage": {
