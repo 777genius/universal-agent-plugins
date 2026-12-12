@@ -16,6 +16,14 @@ import (
 
 const allLiveCrossPlatform = `["gemini","copilot","cline","qoder","kimi"]`
 
+var sharedLiveAuditInputs = []string{
+	"scripts/claude_cache_retirement_audit.py",
+	"scripts/codex_runtime_audit.py", "scripts/test_codex_runtime_audit.py",
+	"scripts/published_codex_baseline.py", "scripts/test_published_codex_baseline.py",
+	"scripts/codex_plugin_retention_audit.py", "scripts/test_codex_plugin_retention_audit.py",
+	"scripts/opencode_bootstrap_audit.py", "scripts/test_opencode_bootstrap_audit.py",
+}
+
 func TestCIEfficiency_CrossPlatformCriticalInputsTriggerWorkflow(t *testing.T) {
 	settings := triggerSettings(t, RepoRoot(t), "live-install-audit.yml", "pull_request")
 	paths, ok := settings["paths"].([]any)
@@ -27,11 +35,61 @@ func TestCIEfficiency_CrossPlatformCriticalInputsTriggerWorkflow(t *testing.T) {
 		"scripts/run-native-client-matrix.py", "scripts/gemini_windows_custody.py",
 		"scripts/test_gemini_windows_runtime_audit.py", "scripts/windows_owned_job.py",
 		"scripts/cline_certificate_audit.py", "scripts/grok_project_skill_audit.py",
+		"scripts/claude_cache_retirement_audit.py",
 		"scripts/qoder_skill_diagnostic.py", ".github/workflows/pr-changes.yml",
 	} {
 		if !slices.Contains(paths, any(path)) {
 			t.Fatalf("%s cannot reach the selector through the workflow trigger", path)
 		}
+	}
+}
+
+func TestCIEfficiency_SharedLiveInputsReachBothWorkflows(t *testing.T) {
+	for _, name := range []string{"live-install-audit.yml", "live-install-remaining-clients.yml"} {
+		settings := triggerSettings(t, RepoRoot(t), name, "pull_request")
+		paths, ok := settings["paths"].([]any)
+		if !ok {
+			t.Fatalf("%s must retain its input scope", name)
+		}
+		for _, path := range sharedLiveAuditInputs {
+			if !slices.Contains(paths, any(path)) {
+				t.Errorf("%s cannot reach its shared consumers in %s", path, name)
+			}
+		}
+	}
+}
+
+func TestCIEfficiency_SharedLiveDependenciesKeepEveryConsumer(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the classifier runs on Linux")
+	}
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		t.Skip("bash unavailable")
+	}
+	script, fakeBin := classifierScript(t), fakeGitHubCLI(t)
+	cases := []classifierCase{
+		{name: "shared custody and narrow Kimi", files: []string{
+			"scripts/claude_cache_retirement_audit.py", "scripts/kimi_windows_cache_evidence.py"}},
+		{name: "rename out of shared custody", changed: "1",
+			rawRecords: `{"filename":"docs/retired-custody.py","previous_filename":"scripts/claude_cache_retirement_audit.py"}`},
+	}
+	for _, path := range sharedLiveAuditInputs {
+		cases = append(cases, classifierCase{name: path, files: []string{path}})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := runClassifier(t, bash, script, fakeBin, tc)
+			for key, want := range map[string]string{
+				"remaining_clients":           `["cursor","kiro","windsurf","grok","chatgpt"]`,
+				"live_clients":                `["codex","claude","opencode","gemini","copilot","cline","kimi","qoder","pi"]`,
+				"live_cross_platform_clients": allLiveCrossPlatform,
+			} {
+				if got[key] != want {
+					t.Fatalf("shared custody %s = %q, want %q", key, got[key], want)
+				}
+			}
+		})
 	}
 }
 
@@ -71,9 +129,12 @@ func TestCIEfficiency_CrossPlatformSelection(t *testing.T) {
 		{"shared installer", allLiveCrossPlatform, []string{"install/integrationctl/agentplugins/installer/apply.go"}},
 		{"module inputs", allLiveCrossPlatform, []string{"go.mod"}},
 		{"embedded Markdown", allLiveCrossPlatform, []string{"cli/README.md"}},
-		{"Codex-only audit", `[]`, []string{"scripts/codex_runtime_audit.py"}},
-		{"OpenCode-only audit", `[]`, []string{"scripts/opencode_bootstrap_audit.py"}},
+		{"shared Codex loader", allLiveCrossPlatform, []string{"scripts/codex_runtime_audit.py"}},
+		{"shared OpenCode loader", allLiveCrossPlatform, []string{"scripts/opencode_bootstrap_audit.py"}},
 		{"Pi-only audit", `[]`, []string{"scripts/pi_project_skill_audit.py"}},
+		{"Pi-only catalog", `[]`, []string{"scripts/pi_plugin_catalog_audit.py"}},
+		{"OpenCode partial-negative contract", `[]`, []string{"scripts/test_live_install_audit_opencode_negative.py"}},
+		{"Linux-only Codex sandbox", `[]`, []string{"scripts/prepare-codex-linux-sandbox.sh"}},
 		{"documentation", `[]`, []string{"README.md", "docs/CI_RUNNERS.md"}},
 	}
 	script, fakeBin := classifierScript(t), fakeGitHubCLI(t)

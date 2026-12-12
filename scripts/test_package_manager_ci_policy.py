@@ -456,6 +456,7 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
     full_native = ["codex", "claude", "opencode"]
     full_remaining = ["cursor", "kiro", "windsurf", "grok", "chatgpt"]
     full_live = ["codex", "claude", "opencode", "gemini", "copilot", "cline", "kimi", "qoder", "pi"]
+    full_cross_platform = ["gemini", "copilot", "cline", "qoder", "kimi"]
 
     @classmethod
     def setUpClass(cls):
@@ -474,14 +475,20 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             listing, output = root / "files", root / "output"
-            listing.write_text("\n".join(files), encoding="utf-8", newline="\n")
+            listing.write_text("\n".join(json.dumps({"filename": path, "previous_filename": None})
+                                         for path in files), encoding="utf-8", newline="\n")
             gh = root / "gh"
-            gh.write_text('#!/bin/sh\n[ "$FAKE_GH_FAIL" = 1 ] && exit 1\ncat "$FAKE_GH_FILES"\n',
+            gh.write_text('#!/bin/sh\n[ "$FAKE_GH_FAIL" = 1 ] && exit 1\n'
+                          'case "$*" in\n'
+                          '  *"/files?"*) cat "$FAKE_GH_FILES" ;;\n'
+                          '  *) printf "%s\\t%s\\t%s\\n" "$PR_HEAD_SHA" "$PR_BASE_SHA" "$CHANGED_FILES" ;;\n'
+                          'esac\n',
                           encoding="utf-8", newline="\n")
             gh.chmod(0o755)
             env = {**os.environ, "PATH": str(root) + os.pathsep + os.environ["PATH"],
                    "GITHUB_EVENT_NAME": event, "GITHUB_OUTPUT": str(output),
                    "GITHUB_REPOSITORY": "owner/repo", "PR_NUMBER": "7",
+                   "PR_HEAD_SHA": "a" * 40, "PR_BASE_SHA": "b" * 40,
                    "CHANGED_FILES": str(len(files) if changed is None else changed),
                    "FAKE_GH_FILES": str(listing), "FAKE_GH_FAIL": "1" if fail else "0"}
             # Keep the script out of Windows Bash launcher argument limits.
@@ -499,15 +506,15 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
 
     def expression(self, expression, *, result="success", selection="[]", pilot="success",
                    cancelled=False, event="pull_request", action="synchronize", draft=False,
-                   label="", labels=(), sdk_only=False):
+                   label="", labels=(), sdk_only=False, current_source_lane="all"):
         # Only the expression vocabulary used by these four admission gates.
         # Values replace complete context atoms before the restricted evaluation.
         values = {"needs.changes.result": result, "needs.native-pilot.result": pilot,
                   "github.event_name": event, "github.event.action": action,
                   "github.event.pull_request.draft": draft, "github.event.label.name": label,
                   "github.event.pull_request.labels.*.name": list(labels),
-                  "inputs.sdk_linux_only": sdk_only}
-        for name in ("native_clients", "remaining_clients", "live_clients"):
+                  "inputs.sdk_linux_only": sdk_only, "inputs.current_source_lane": current_source_lane}
+        for name in ("native_clients", "remaining_clients", "live_clients", "live_cross_platform_clients"):
             values["needs.changes.outputs." + name] = selection
         expression = expression.strip().removeprefix("${{").removesuffix("}}").strip()
         for key in sorted(values, key=len, reverse=True):
@@ -539,58 +546,61 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
         with patch.object(subprocess, "run", side_effect=windows_transport), \
                 patch.object(Path, "write_text", windows_write_text):
             self.assertEqual(self.classify(["scripts/project_native_cursor_acquisition.py", "docs/archive.md"]), {
-                "native_clients": [], "remaining_clients": ["cursor"], "live_clients": []})
+                "native_clients": [], "remaining_clients": ["cursor"], "live_clients": [],
+                "live_cross_platform_clients": self.full_cross_platform})
 
     def test_expanded_isolated_inputs_preserve_scoped_selection(self):
         cases = [
-            (["scripts/project_native_cursor_acquisition.py"], [], ["cursor"], []),
-            (["scripts/claude_darwin_metadata.py"], [], ["kiro"], []),
-            (["scripts/test_claude_darwin_metadata.py"], [], ["kiro"], []),
-            (["scripts/devin_structured_inventory_admission.py"], [], ["windsurf"], []),
-            (["scripts/test_devin_structured_inventory_admission.py"], [], ["windsurf"], []),
-            (["scripts/codex_plugin_retention_audit.py"], [], ["chatgpt"], ["codex"]),
-            (["scripts/test_codex_plugin_retention_audit.py"], [], ["chatgpt"], ["codex"]),
-            (["scripts/native_client_research.py"], self.full_native, self.full_remaining, self.full_live),
-            (["scripts/project_native_research.py"], [], self.full_remaining, []),
-            (["scripts/native_client_draft.py"], self.full_native, self.full_remaining, []),
-            (["cli/internal/agentpluginscli/install_report.go"], self.full_native, self.full_remaining, []),
-            (["cli/cmd/agentplugins/compose.go"], self.full_native, self.full_remaining, []),
-            (["install/integrationctl/agentplugins/installer/types.go"], self.full_native, self.full_remaining, []),
-            (["scripts/windows_owned_job.py"], [], [], self.full_live),
-            (["scripts/test_live_install_audit_components.py"], [], [], self.full_live),
-            (["scripts/live_install_audit_env_support.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_gemini.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_copilot.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_pi.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_qoder.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_marketing_receipts.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_marketing_native_cleanup.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_source_evidence.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_native_ownership.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_claude_retirement.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_windows_custody.py"], [], self.full_remaining, self.full_live),
-            (["scripts/live_install_audit_env_codex_sqlite.py"], [], self.full_remaining, self.full_live),
-            (["scripts/devin_project_auto_install_e2e.py"], [], ["windsurf"], []),
-            (["scripts/prepare-codex-linux-sandbox.sh"], self.full_native, ["chatgpt"], ["codex"]),
-            (["scripts/qoder_prepared_skill_audit.py"], [], [], ["qoder"]),
-            (["install/integrationctl/agentplugins/clients/claude/config.go"], ["claude"], self.full_remaining, []),
-            (["scripts/project_native_cursor_acquisition.py", "docs/archive.md"], [], ["cursor"], []),
-            ([".github/workflows/pr-changes.yml"], self.full_native, self.full_remaining, self.full_live),
+            (["scripts/project_native_cursor_acquisition.py"], [], ["cursor"], [], self.full_cross_platform),
+            (["scripts/claude_darwin_metadata.py"], [], ["kiro"], [], self.full_cross_platform),
+            (["scripts/test_claude_darwin_metadata.py"], [], ["kiro"], [], self.full_cross_platform),
+            (["scripts/devin_structured_inventory_admission.py"], [], ["windsurf"], [], self.full_cross_platform),
+            (["scripts/test_devin_structured_inventory_admission.py"], [], ["windsurf"], [], self.full_cross_platform),
+            (["scripts/codex_plugin_retention_audit.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/test_codex_plugin_retention_audit.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/native_client_research.py"], self.full_native, self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/project_native_research.py"], [], self.full_remaining, [], self.full_cross_platform),
+            (["scripts/native_client_draft.py"], self.full_native, self.full_remaining, [], self.full_cross_platform),
+            (["cli/internal/agentpluginscli/install_report.go"], self.full_native, self.full_remaining, [], self.full_cross_platform),
+            (["cli/cmd/agentplugins/compose.go"], self.full_native, self.full_remaining, [], self.full_cross_platform),
+            (["install/integrationctl/agentplugins/installer/types.go"], self.full_native, self.full_remaining, [], self.full_cross_platform),
+            (["scripts/windows_owned_job.py"], [], [], self.full_live, self.full_cross_platform),
+            (["scripts/test_live_install_audit_components.py"], [], [], self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_support.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_gemini.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_copilot.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_pi.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_qoder.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_marketing_receipts.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_marketing_native_cleanup.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_source_evidence.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_native_ownership.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_claude_retirement.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_windows_custody.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/live_install_audit_env_codex_sqlite.py"], [], self.full_remaining, self.full_live, self.full_cross_platform),
+            (["scripts/devin_project_auto_install_e2e.py"], [], ["windsurf"], [], self.full_cross_platform),
+            (["scripts/prepare-codex-linux-sandbox.sh"], self.full_native, ["chatgpt"], ["codex"], []),
+            (["scripts/qoder_prepared_skill_audit.py"], [], [], ["qoder"], ["qoder"]),
+            (["install/integrationctl/agentplugins/clients/claude/config.go"], ["claude"], self.full_remaining, [], self.full_cross_platform),
+            (["scripts/project_native_cursor_acquisition.py", "docs/archive.md"], [], ["cursor"], [], self.full_cross_platform),
+            ([".github/workflows/pr-changes.yml"], self.full_native, self.full_remaining, self.full_live, self.full_cross_platform),
         ]
-        for files, native, remaining, live in cases:
+        for files, native, remaining, live, cross_platform in cases:
             with self.subTest(files=files):
                 self.assertEqual(self.classify(files), {"native_clients": native,
-                    "remaining_clients": remaining, "live_clients": live})
+                    "remaining_clients": remaining, "live_clients": live,
+                    "live_cross_platform_clients": cross_platform})
 
     def test_classifier_unsafe_or_unavailable_inputs_stay_full(self):
         for kwargs in ({"fail": True}, {"changed": 3000}, {"changed": 1},
                        {"event": "workflow_dispatch"}, {"event": "schedule"}):
             with self.subTest(kwargs=kwargs):
                 self.assertEqual(self.classify([], **kwargs), {"native_clients": self.full_native,
-                    "remaining_clients": self.full_remaining, "live_clients": self.full_live})
+                    "remaining_clients": self.full_remaining, "live_clients": self.full_live,
+                    "live_cross_platform_clients": self.full_cross_platform})
         self.assertEqual(self.classify(["docs/unsafe\tname.md"]), {
             "native_clients": self.full_native, "remaining_clients": self.full_remaining,
-            "live_clients": self.full_live})
+            "live_clients": self.full_live, "live_cross_platform_clients": self.full_cross_platform})
 
     def test_classifier_dependency_is_watched_by_all_three_callers(self):
         for workflow, body in self.workflows.items():
@@ -609,7 +619,8 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIn("      - '" + path + "'\n", events)
                 self.assertEqual(self.classify([path]), {
-                    "native_clients": [], "remaining_clients": remaining, "live_clients": live})
+                    "native_clients": [], "remaining_clients": remaining, "live_clients": live,
+                    "live_cross_platform_clients": live})
 
     def test_kiro_boundary_watches_imported_python_dependencies(self):
         body = (WORKFLOW.parent / "kiro-acp-boundary.yml").read_text()
@@ -651,6 +662,7 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             ("agentplugins-native-clients.yml", "native-client", self.full_native),
             ("live-install-audit.yml", "real-native-cli-matrix", self.full_live),
             ("live-install-remaining-clients.yml", "remaining-client-install", self.full_remaining),
+            ("live-install-audit.yml", "cross-platform-native", self.full_cross_platform),
         ):
             body = self.job(workflow, job)
             condition = re.search(r"(?m)^    if: (.+)$", body)[1]
@@ -703,7 +715,8 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                      "(github.event.pull_request.draft == false || "
                      "contains(github.event.pull_request.labels.*.name, 'ci:full')))")
         self.assertEqual(re.search(r"(?m)^    if: (.+)$", body)[1],
-                         "${{ !cancelled() && " + tier_gate + " }}")
+                         "${{ !cancelled() && (needs.changes.result != 'success' || "
+                         "needs.changes.outputs.live_cross_platform_clients != '[]') && " + tier_gate + " }}")
         # The dedicated manual Cline lane bypasses the broad pilot, while
         # both jobs retain exactly the same PR-tier and cancellation gates.
         self.assertEqual(re.search(r"(?m)^    if: (.+)$", pilot)[1],
@@ -716,7 +729,14 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                          " && '[\"windows-2025\"]' || '[\"macos-15\",\"windows-2025\"]') }}")
         self.assertEqual(re.search(r"(?m)^        target: (.+)$", body)[1],
                          "${{ fromJSON(" + manual_cline +
-                         " && '[\"cline\"]' || '[\"gemini\",\"copilot\",\"cline\",\"qoder\",\"kimi\"]') }}")
+                         " && '[\"cline\"]' || needs.changes.result == 'success' && "
+                         "needs.changes.outputs.live_cross_platform_clients || "
+                         "'[\"gemini\",\"copilot\",\"cline\",\"qoder\",\"kimi\"]') }}")
+        manual = {"event": "workflow_dispatch", "current_source_lane": "cline-windows", "result": "skipped"}
+        self.assertTrue(self.expression(re.search(r"(?m)^    if: (.+)$", body)[1], **manual))
+        for axis, expected in (("os", ["windows-2025"]), ("target", ["cline"])):
+            matrix = re.search(r"(?m)^        " + axis + r": (.+)$", body)[1]
+            self.assertEqual(self.expression(matrix, **manual), expected)
         self.assertIn("runs-on: ${{ matrix.os }}", body)
         bootstrap = body.split("        id: native-install\n", 1)[1].split("\n      - name:", 1)[0]
         pins = {"gemini": "@google/gemini-cli@0.66.0", "copilot": "@github/copilot@1.0.105",

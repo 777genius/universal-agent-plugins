@@ -206,7 +206,7 @@ func TestPiUpstreamSignedTestOnlyPositiveSaved(t *testing.T) {
 				if scope == domain.ScopeProject {
 					root = j.a
 				}
-				scopes := capturePiSavedScopes(t, j, root)
+				scopes := capturePiSavedScopes(t, &j, root)
 				j.run(t, root, "install", subject.distribution, "--target", "pi", "--yes")
 				state := j.state(t, root)
 				if len(state.Installations) != 1 || len(state.EnvironmentReceipts) != 1 {

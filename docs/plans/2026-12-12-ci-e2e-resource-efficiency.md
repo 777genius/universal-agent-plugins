@@ -63,7 +63,7 @@ plugins.
 | Core repetitions | Remove the advisory coverage rerun; keep strict Core and dedicated Coverage. Compile Windows 386 once in the existing Windows cross-build leg | 20–40 | 2 / 9 / 9 |
 | Client selection | Add a five-client cross-platform selector with complete-diff and event identity checks; select full work on uncertain inputs | 250–450 | 5 / 9 / 8 |
 | Heavy Draft policy | Apply the existing Tier 1 rule to six Pi workflows, including aggregates and unrelated-label isolation | 160–260 | 3 / 9 / 9 |
-| Native preparation | Bring the six already-qualified SDK harness files into this branch and give cold preparation 180 seconds | 424–450 | 3 / 9 / 9 |
+| Native preparation | Bring the six already-qualified SDK harness files into this branch, give cold preparation 180 seconds, and preserve both qualification and cleanup failures | 560–600 | 4 / 9 / 9 |
 | Shared qualification repairs | Bring the existing Pi scope oracle, Windows Kimi custody proof and Windows Terminal outer envelope from #1195 | 1,140–1,200, mostly tests | 5 / 9 / 8, pending genuine Windows Kimi execution |
 | Documentation | State how to develop, qualify and merge; record evidence and limitations | 150–220 | 2 / 9 / 9 |
 
@@ -92,8 +92,9 @@ Cline, Qoder and Kimi rather than reusing an incomplete Linux list.
 Known client-specific helpers select their applicable clients; shared or unknown
 semantic inputs select the full five-client set. Include Windows-only Kimi cache
 evidence and custody helper inputs before narrowing. The cache helper and its
-test also set the formerly unused Linux `live_kimi` selection flag; other Linux
-selection remains unchanged. A no-relevant-client result
+test also set the formerly unused Linux `live_kimi` selection flag. Shared startup
+and custody helpers retain every Linux, Remaining and cross-platform consumer,
+as detailed in the final-review correction below. A no-relevant-client result
 may skip this matrix, but classifier errors and missing output run the complete
 matrix. Manual full runs still select all clients, and the existing explicit
 `cline-windows` dispatch remains narrowly scoped.
@@ -144,10 +145,12 @@ global health followed by a long first session request, so changing that request
 alone would not implement the requested boundary. This branch therefore brings
 the six self-contained SDK qualification files from `a4988604`: the native SDK
 workflow, native qualifier, lifecycle/cleanup helper, exact-resolver prerequisite
-helper, their existing tests and the native README. Four files remain byte-identical
-to that hosted-qualified source; only the preparation constant/records and README
-duration change. No shipped SDK payload, package/lockfile or installer UX code is
-included in this transplant.
+helper, their existing tests and the native README. At the initial transfer four
+files remained byte-identical to that hosted-qualified source; only the
+preparation constant/records and README duration changed. The final-review
+correction below additionally preserves double-failure diagnostics in the helper
+and its tests. No shipped SDK payload, package/lockfile or installer UX code is
+included in these changes.
 
 The existing source's hosted evidence is [SDK run 48994219012](https://github.com/777genius/universal-agent-plugins/actions/runs/48994219012),
 with nine native scenarios and four fences passing for each current host version.
@@ -193,6 +196,44 @@ its one-line current-build correction is now required. The historical/frozen
 compiler pins remain separate evidence boundaries. Preserve all scenario,
 request and cleanup deadlines; only the documented outer Terminal envelope and
 owner-requested OpenCode preparation allowance change.
+
+### 6. Close the final review findings before another qualification cycle
+
+Code review of `d26107c3` identified one selector dependency gap and two Pi oracle
+gaps. Fix them together rather than publishing intermediate review-only pushes.
+
+- Five audit modules are shared despite client-specific filenames: Claude cache
+  retirement, Codex runtime, published Codex baseline, Codex retention and
+  OpenCode bootstrap. Their actual consumers include common startup, Copilot,
+  Qoder, Pi and Windsurf custody. These five modules and their four companion
+  contract files select full Linux Live, Remaining and cross-platform matrices.
+  The Remaining workflow adds exactly five missing literal input paths; the Live
+  outer source scope remains unchanged. Actual Bash tests exercise all nine
+  inputs, mixed shared/client changes, renames and outer-filter reachability.
+  The existing Python package-manager CI policy harness now supplies revision
+  metadata and JSON file records, checks the fourth selector output, and retains
+  Windows transport, empty selection, failure fallback and manual Cline coverage.
+- The Pi saved-scope oracle now freezes authored Skill/MCP names from the existing
+  package loader before planning or native writes, keyed by source tree and
+  manifest digests. It compares saved ownership against those source names before
+  computing expected trust bytes. A missing inventory cannot stand for an empty
+  one; consistently omitting a Skill or MCP from both saved state and trust JSON
+  must fail. The public archive lifecycle covers a populated source package and a
+  valid extension-only package with empty Skill/MCP inventories. This remains
+  test-only and does not introduce another resolver.
+- The Pi hook fixture uses the package working directory guaranteed by `go test`,
+  so `-trimpath` no longer turns its source lookup into an invalid import path.
+  The fixed hook digest and rejection of installed CRLF corruption remain intact.
+
+The same required qualification cycle also carries a narrow SDK diagnostic fix
+already reviewed for #1183. A simultaneous qualification and cleanup failure now
+preserves both original errors in an `AggregateError`; a single failure retains
+its original identity, including a thrown `undefined`. Failure-receipt formatting
+and bounded sink errors cannot replace either failure or prevent cleanup. Receipt
+detail is limited to eight entries, depth two and 512 UTF-16 units per message,
+with explicit truncation. Real process-group and provider cleanup assertions stay
+in place. The preparation, readiness, request and process-cleanup budgets do not
+change in this follow-up.
 
 ## Verification and three review passes
 
@@ -242,9 +283,9 @@ that the only differences from the already-qualified six-file SDK harness are
 the named 180-second preparation allowance and its documentation. The existing
 identity, deadline, cancellation and real-process cleanup tests are retained.
 
-The shared-fix transfer is checked against the exact source and destination blobs.
-All six Pi Go test files and four Kimi audit/test files match `a4988604` byte for
-byte; the two Pi workflows differ from `11ebecdc` only by their four additional
+The original shared-fix transfer was checked against the exact source and destination
+blobs. At `e78170d4`, all six Pi Go test files and four Kimi audit/test files matched
+`a4988604` byte for byte; the two Pi workflows differed from `11ebecdc` only by their four additional
 path-filter lines. Kimi workflow/eligibility changes are restricted to the stated
 step/method. The integrated portable Kimi and cross-platform regression selection
 passed **51 tests, zero failures/skips**, in 20.312 seconds. This is portable
@@ -267,6 +308,41 @@ optimization/SDK workflows were already checked before their unchanged transplan
 Independent review approved the exact Pi and Kimi transfers; root separately
 verified the Core/Required ownership boundaries. Hosted qualification of the new
 candidate remains required.
+
+### Final review correction validation
+
+The final correction of the three `d26107c3` review findings passed:
+
+- **569 CI policy tests/subtests**, zero failures/skips, Go 1.26.12. The real
+  classifier, outer path filters, Draft/Ready admission and duplicate-owner
+  contracts are included. JSONL SHA-256:
+  `423761ee626bb368640b9674d71c94d7b829d690b5e229cc951c6e45b51f77e9`.
+- **30 Python package-manager CI policy tests**, zero failures/skips. The old
+  harness failed because it lacked head/base metadata and expected the previous
+  three-output API; its fixtures and assertions now exercise the current contract.
+- **10 Pi root tests plus 35 subtests**, zero failures/skips, both ordinary and
+  `-trimpath`. They include the real public archive add/replay/remove journeys,
+  independent resource-name checks and existing foreign-state/refusal cases.
+  Ordinary JSONL SHA-256:
+  `7bac4bffbaad9ed3643718e3cf5125950939460a0a7c1fba6fe896446e4b705e`;
+  trimmed JSONL SHA-256:
+  `b1d0b9740a1928ff4cd8cd2c60410b3770a5403303247e0bdc2b86bb015ac561`.
+- **173 SDK tests**, zero failures/skips, plus both public and native TypeScript
+  checks on 7.0.2. This includes real process-group/provider cleanup and the new
+  combined-error cases. The first local wrapper reached the passing tests but
+  lacked a local `tsc`; the completed type checks reused the existing exact-lock
+  dependency installation without changing any dependency files.
+- Actionlint 1.7.12 passed **all 13 changed workflows**; gofmt and whitespace
+  checks passed. Full hosted Required lint/Core and native matrices still gate
+  merge; no local result is described as their replacement.
+
+Separate reviewers approved the selector/shared inputs and SDK changes, then
+independently approved the final Pi changes. Root reviewed the additional Python
+policy-harness repair. These are technical source reviews, not GitHub APPROVED
+votes. The incomplete zero-component Pi fixture failed locally before publication;
+the corrected extension-only case tests empty Skill/MCP sets without changing
+production installation behavior. The correction is published once as a complete
+candidate; `#1195`'s running head remains untouched.
 
 ## Publication and merge
 

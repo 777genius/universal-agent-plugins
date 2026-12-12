@@ -82,7 +82,7 @@ func TestPiAllSignedTestOnlySavedMarketplace(t *testing.T) {
 				if scope == domain.ScopeProject {
 					root = j.a
 				}
-				scopes := capturePiSavedScopes(t, j, root)
+				scopes := capturePiSavedScopes(t, &j, root)
 				j.run(t, root, "install", distribution.ID, "--target", "pi", "--yes")
 				state := j.state(t, root)
 				expected := 1

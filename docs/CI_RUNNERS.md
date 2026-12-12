@@ -204,9 +204,17 @@ one output must not substitute for the other. Windows Kimi cache-evidence and
 custody helpers explicitly select Kimi. Shared or unknown semantic inputs restore
 all five clients; a missing/failed classification restores the full matrix.
 
-The existing outer workflow path scope is unchanged. This selection does not add
-the 30-source Live audit to every installer edit: dedicated current-source native
-workflows own those tests. Schedules and ordinary dispatches run their complete
+Shared helper ownership follows its actual consumers. The Claude retirement
+helper also supplies Copilot, Qoder and Pi custody; Codex retention supplies
+Windsurf custody. These modules, the eagerly loaded Codex runtime, published
+baseline and OpenCode bootstrap, and their contract tests select full live and
+Remaining matrices. Both outer workflows include these exact input paths. Pi
+Skill and catalog modules load only on their explicit Pi routes and keep their
+separate Linux selection.
+
+The cross-platform workflow retains its existing outer source scope. This
+selection does not add the 30-source Live audit to every installer edit:
+dedicated current-source native workflows own those tests. Schedules and ordinary dispatches run their complete
 matrices; the existing explicit `cline-windows` dispatch stays scoped to that
 one Windows qualification. Missing/unsafe/large/racing PR diffs select full work.
 An unselected cell is not evidence that its native test passed.
