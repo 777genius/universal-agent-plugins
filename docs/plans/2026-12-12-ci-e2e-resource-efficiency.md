@@ -167,6 +167,7 @@ existing narrow repairs allows the optimization to qualify independently.
 | Pi saved scopes | The original assertions and relevant production trust code are identical on `01098564`, main and `11ebecdc`. [Windows](https://github.com/777genius/universal-agent-plugins/actions/runs/48823942627/job/150119956750) and [Ubuntu](https://github.com/777genius/universal-agent-plugins/actions/runs/48823942627/job/150119957141) failed when a Project install wrote its disclosed User trust hook. Bring the two corrected callers and four test-only oracle/platform files from `a4988604`, plus their path filters in the two affected workflows. Preserve the new Draft/Ready policy. |
 | Windows Kimi | Main, the [failed native run](https://github.com/777genius/universal-agent-plugins/actions/runs/48911561346/job/150597587816), and `11ebecdc` have identical audit/cache helper blobs and vendor pins. Genuine Kimi 2.3.2 completed add/repeat/remove, but the old audit excluded Windows log append custody and could not scan three exact embedded vendor assets over 1 MiB. Bring four exact audit/test files, only the Kimi eligibility test method, and the strict Windows custody workflow step from `a4988604`. |
 | Windows Terminal envelope | Two retained attempts were stopped after 3,025/3,026 seconds although the broad CLI packages had passed; the third attempt passed identical source. Main uses the same workflow commands and inner limits. Bring the existing Windows-only outer budget change, 50 to 65 minutes, to accommodate serial package budgets and setup. This is an observed shared envelope risk, not a claim that `d46ddae4` itself reproduced the timeout. |
+| Current-source Firebase build | Transferring the shared audit files selects this workflow through its existing paths. Its Go 1.26.11 pin conflicts with the checkout's Go 1.26.12 minimum while `GOTOOLCHAIN=local` prevents automatic upgrading. Bring the existing one-line 1.26.12 pin from `a4988604`; preserve the native lifecycle, source checks and all budgets. |
 
 The Pi oracle checks the exact hook digest, saved owners, project/resource
 identities, file bytes/modes/link counts, foreign trees, replay and revocation.
@@ -184,8 +185,12 @@ Log acceptance still requires held-file append custody and preserved protected
 state. The strict tests remain an ordinary step before genuine Windows execution.
 
 Do not transplant the new Skills executable fixture, saved-add PTY/UX changes,
-unrelated Go negative fixtures, or the separate Firebase workflow. They are not
-prerequisites for these diagnosed baseline failures. Preserve all scenario,
+or unrelated Go negative fixtures. They are not prerequisites for these diagnosed
+baseline failures. Firebase was outside the initial 23-workflow candidate, but
+the shared audit transfer activates it in the expanded qualification. Reviewing
+that actual workflow registration exposed the remaining old compiler pin, so
+its one-line current-build correction is now required. The historical/frozen
+compiler pins remain separate evidence boundaries. Preserve all scenario,
 request and cleanup deadlines; only the documented outer Terminal envelope and
 owner-requested OpenCode preparation allowance change.
 
