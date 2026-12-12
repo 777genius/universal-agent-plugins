@@ -582,3 +582,128 @@ The real V1 1.19.3 attempt remains FAIL: eight scenarios complete, but registry
 `ECONNREFUSED` during native dependency bootstrap causes reload to miss its
 unchanged deadline. Its failed result and successful cleanup are retained;
 hosted V1 and Windows execution remain required on the published commit.
+
+## R11 — provision the real V1 bootstrap dependency explicitly
+
+The fresh `e069ea23` SDK run `48975206497` still fails before loading the
+qualification plugin: the first V1 `/path` preparation exceeds 120 seconds.
+Its log reaches the project configuration once, then records no further
+bootstrap progress. Owned-host cleanup succeeds; V2 is not attempted. Keep
+this failure distinct from the predecessor's successful retry and the local
+registry error. The hosted artifact does not identify the stalled operation.
+
+Review pass 1 follows the pinned OpenCode 1.19.3 implementation at upstream
+commit `e3c4eb242585dcd77be1a867391b7c25fd47ce52`. Native configuration installs
+`@opencode-ai/plugin@1.19.3` and plugin initialization waits for those native
+dependencies. The existing fixture tools command explicitly provisions the V2
+plugin package but omits this V1 counterpart. A cached tarball from `npm ci`
+does not establish that the registry package metadata needed by this bootstrap
+is present in the shared task cache.
+
+The first local experiment added that package to the shared tools installation.
+Its metadata/tarball integrity checks passed, and passive file observation
+confirmed that the actual native host read the task cache. V1 still timed out
+without reading the watched plugin tarball. Review also found that this addition
+changed the shared `effect` resolution to V1's beta version despite the V2
+client's exact 4.0.1 peer requirement. A passing V2 experiment does not justify
+keeping that incompatible dependency graph.
+
+The pinned Arborist resolver explains a further provisioning mismatch: native
+installation resolves optional peer metadata, whereas the existing tools
+command uses `--legacy-peer-deps`. The three `@opentui` peer package metadata
+entries were absent even after adding the V1 plugin. Source review places audit
+after ideal-tree resolution. Align the demonstrated peer-resolution difference
+without changing the native audit configuration; the retained trace does not
+prove every internal bootstrap phase.
+
+An ordinary isolated npm install is also insufficient: local npm 11.21.3 uses
+Arborist 9.9.4, which skips absent optional peers; native V1 pins Arborist 9.4.0,
+which resolves their metadata. That precondition failure was detected before
+starting another native process.
+
+Use a small fixture-only prerequisite helper with the already pinned Arborist
+9.4.0 in the tools graph, rejecting a version mismatch. It prepares the exact
+V1 package in a fresh separate prefix with the vendor resolver's peer behavior.
+Its cache option is `ROOT/cache/_cacache`, the content-cache path produced by
+native npm configuration from `npm_config_cache=ROOT/cache`. Do not mistake an
+independent cache layout for warming the cache the native host actually reads.
+Keep the original tools installation and V2 dependency graph. Mirror the helper
+invocation in the harness README. Fresh HOME/config
+directories, native installation itself, all fixture flags and the
+120/30/10-second budgets remain. Do not prepopulate native `node_modules`,
+fabricate readiness or claim that the hosted timeout's sole cause is proven.
+
+Review pass 2 checks version identity, package metadata/tarball integrity and
+the difference between preparing a download cache and seeding native state.
+Verify that the optional-peer metadata is acquired before running the revised
+candidate with the unchanged V1 assertions. Retain acquisition and native
+failures; a fresh attempt is justified by this changed prerequisite setup,
+not by hoping the same timeout disappears. Verify V2 on the restored tools
+graph. Review pass 3 independently inspects the complete diff and actual
+results before publication; hosted current-source evidence remains the merge
+gate.
+
+Estimate: **25–35 fixture helper LOC plus workflow/documentation changes**, no
+production code or new abstraction. Complexity **3/10**, reliability **8/10**, confidence
+**8/10** in correcting prerequisite parity; confidence in eliminating every
+bootstrap delay remains unestablished until actual native qualification.
+
+The final helper is 31 lines. Independent review and root verification compare
+the executed source copy with the candidate, its packed SDK digest and the raw
+event streams. Native TypeScript checking passes. The exact resolver prepares
+all four required full-metadata entries with valid cache content integrity;
+the plugin's distribution integrity matches both source and prerequisite locks.
+The tools tree retains V2's exact `effect@4.0.1` peer and contains no V1 plugin.
+
+Actual final local V1 qualification passes all nine scenarios and six facts:
+15.595 seconds of preparation within the unchanged 120-second budget, 21.912
+seconds overall, two plugin loads including reload, real installation of
+`@opencode-ai/plugin@1.19.3` in its fresh native HOME and owned-host closure.
+The isolated observation records reads of the plugin and all three peer
+metadata entries. V2 passes the same nine scenarios and six facts, preparing
+in 0.776 seconds and finishing in 3.115 seconds with its owned host closed.
+Both use packed SDK SHA256
+`3022551cbaa4e87d474344946440e057b20be9f3220902b0763f892e8ea257b5`.
+
+Local `models.dev` fetch errors remain recorded (two for V1 and one for V2);
+the existing qualification uses a scripted loopback provider. Dependency
+installation, reload and fencing pass without suppressing these diagnostics.
+The local result file SHA256 is
+`458b9d5aa02bb61adfbb2cc634a4d7bd4969180b0dc141229ea534fa4a296ba7`.
+These results qualify the tested local candidate, not a future hosted commit;
+publish the reviewed source once and retain the actual hosted gates.
+
+## CI resource audit — proposed follow-up policy
+
+The owner asked whether every intermediate PR push needs the full set of
+workflows. At 2026-12-12 15:22:41 UTC, the `e069ea23` PR snapshot contains
+37 workflows and 189 job records: 156 success, one failure, seven conditional
+skips, 20 queued and five running. The 157 successful or failed jobs total 766.9 runner
+minutes, excluding queue time and unfinished execution. This is measured
+runtime, not elapsed user time or a billing estimate.
+
+Source review confirms duplicate reusable lint and vet execution in Required
+and Core, repeated informational coverage, and a Windows 386 compile-only step
+repeated in each cross-build leg. Native runtime, PTY/ConPTY and portable package
+manager suites have distinct assertions and cannot replace each other.
+
+The proposed order is to remove exact duplicate execution, standardize the
+existing Draft/Ready policy, then run expensive affected E2E for the final merge
+candidate. Wide catalogue, upstream drift and historical published-package
+checks belong in scheduled/release qualification, with affected checks still
+required before merging changes to their installer, resolver or harness.
+Every push retains fast feedback and the final gate must bind the actual head
+and base. A new push invalidates earlier final qualification.
+
+Before narrowing the live cross-platform matrix, cover its platform-specific
+inputs explicitly: the current Linux-oriented selector does not select Kimi
+for an isolated Windows cache-helper edit. The present unconditional Windows
+matrix covers that input; connecting the selector without correcting its
+mapping would introduce a gap. `ci:full` is currently a persistent Draft mode,
+not a one-shot command, and Ready PR pushes repeat heavy lanes. A manual
+dispatch alone is not a replacement for GitHub's required PR status checks.
+
+This audit changes no trigger, matrix, required check, release admission or
+current merge criterion. The existing hourly continuation inspects results
+and fixes demonstrated failures; it does not rerun successful suites merely
+because another hour elapsed.
