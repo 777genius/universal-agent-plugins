@@ -66,14 +66,18 @@ func (*Adapter) PreflightActivation(env clients.Env, request domain.ActivationRe
 	if !automaticallyActivates(request) || !shared.HasSupportedMCP(request.Plan.Components) {
 		return nil
 	}
-	runner, ok := env.Runner.(ports.DuplexCapabilityRunner)
-	if !ok {
+	if _, ok := env.Runner.(ports.DuplexCapabilityRunner); !ok {
 		return fmt.Errorf("manual_activation_required: automatic native Kiro MCP lifecycle requires an ACP duplex process runner with capability preflight")
 	}
-	if err := runner.DuplexCapability(); err != nil {
-		return fmt.Errorf("manual_activation_required: automatic native Kiro MCP lifecycle containment preflight failed: %w", err)
-	}
 	return nil
+}
+
+// duplexUncontained reports a runner that exists but cannot supervise an ACP
+// duplex process safely (for example on macOS). The managed native objects are
+// still written; live MCP observation then stays manual.
+func duplexUncontained(env clients.Env) bool {
+	runner, ok := env.Runner.(ports.DuplexCapabilityRunner)
+	return ok && runner.DuplexCapability() != nil
 }
 
 // Activate prepares, verifies or installs managed Kiro native objects, then
@@ -96,6 +100,9 @@ func (*Adapter) Activate(ctx context.Context, env clients.Env, request domain.Ac
 	}
 	if !automaticallyActivates(request) {
 		return manualKiroInstall(request, outcome), nil
+	}
+	if shared.HasSupportedMCP(request.Plan.Components) && duplexUncontained(env) {
+		return activatePrepared(ctx, env, request, outcome)
 	}
 	if request.VerifyOnly {
 		return verifyKiroInstall(ctx, env, request, outcome)

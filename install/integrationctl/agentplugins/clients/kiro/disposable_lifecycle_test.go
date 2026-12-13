@@ -257,3 +257,36 @@ func TestKiroReadMCPKeepsOriginalBytesAndLegacyDigest(t *testing.T) {
 		t.Fatalf("no-op changed bytes: %s %v", rendered, err)
 	}
 }
+
+// Without safe duplex containment (macOS) an automatic MCP install must still
+// write the managed native objects and fall back to manual verification
+// instead of failing the whole add.
+func TestKiroAutomaticInstallPreparesWhenDuplexContainmentUnavailable(t *testing.T) {
+	root := t.TempDir()
+	home := filepath.Join(root, "home")
+	if err := os.MkdirAll(home, 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	configRoot := filepath.Join(home, ".kiro")
+	active, desired := kiroNativeFixture(t, configRoot, "add", "https://docs.test/add")
+	request := kiroActivationRequest(configRoot, active, nil, desired)
+	request.Plan.InstallIntent = domain.InstallIntentAutomatic
+	runner := &recordingRunner{capabilityErr: errors.New("containment unavailable")}
+	env := clients.Env{Runner: runner}
+	adapter := &Adapter{}
+	if err := adapter.PreflightActivation(env, request); err != nil {
+		t.Fatalf("preflight must not reject an install that can be prepared: %v", err)
+	}
+	outcome, err := adapter.Activate(context.Background(), env, request)
+	if err != nil || outcome.Activation != domain.ActivationPrepared || !reflect.DeepEqual(outcome.NativeObjects, desired) {
+		t.Fatalf("expected prepared native install: %+v %v", outcome, err)
+	}
+	if len(runner.commands) != 0 {
+		t.Fatalf("no ACP process may start without containment: %+v", runner.commands)
+	}
+	if err := VerifyNativeObjects(configRoot, desired, false); err != nil {
+		t.Fatal(err)
+	}
+}
