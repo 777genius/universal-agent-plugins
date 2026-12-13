@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -155,7 +156,8 @@ func (*multiKiroUnavailableRunner) DuplexCapability() error {
 	return fmt.Errorf("fixture containment unavailable")
 }
 
-func TestSavedMultiTargetPreparesKiroAfterCodex(t *testing.T) {
+func savedMultiKiroHarness(t *testing.T) (cliFixture, string, *multiKiroUnavailableRunner) {
+	t.Helper()
 	repo := dependencyRepo(t)
 	codex, kiro := fixtureClient(t, domain.ClientCodex), fixtureClient(t, domain.ClientKiro)
 	codex.ExecutablePath = filepath.Join(t.TempDir(), "codex")
@@ -170,24 +172,114 @@ func TestSavedMultiTargetPreparesKiroAfterCodex(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	source := githubIdentity("acme/demo", strings.TrimSpace(string(out)), "")
-	output, stderr, err := f.execute(false, "add", source, "--target", "codex,kiro", "--yes", "--format", "json")
-	if err != nil {
-		t.Fatalf("saved multi-target add: %v\n%s\n%s", err, output, stderr)
+	return f, githubIdentity("acme/demo", strings.TrimSpace(string(out)), ""), runner
+}
+
+// These cases use real saved CLI commands, Git acquisition, managed files and
+// receipts. The unavailable duplex capability and Codex native listing are
+// fixtures, not evidence of a loaded Kiro session or authenticated MCP.
+func TestSavedMultiTargetPreparesKiroAfterCodex(t *testing.T) {
+	f, source, runner := savedMultiKiroHarness(t)
+	dependencyRun(t, f, "add", source, "--target", "codex,kiro", "--yes", "--format", "json")
+	assertSavedCodexKiro(t, f, runner)
+}
+
+func TestSavedSeparateTargetPreparesKiroAfterCodex(t *testing.T) {
+	f, source, runner := savedMultiKiroHarness(t)
+	dependencyRun(t, f, "add", source, "--target", "codex", "--yes", "--format", "json")
+	seed := loadSavedKiroState(t, f)
+	if len(seed.Installations) != 1 || len(seed.EnvironmentReceipts) != 1 {
+		t.Fatalf("Codex seed lacks exactly one saved installation and receipt: %+v", seed)
 	}
+	codex := savedJourneyBinding(t, seed, "codex")
+	native := savedJourneyTree(t, codex.NativeProfileRoot)
+	managed := savedJourneyTree(t, codex.TargetLocator)
+	mutations := runner.mutations
+	dependencyRun(t, f, "add", source, "--target", "kiro", "--yes", "--format", "json")
+	shared := assertSavedCodexKiro(t, f, runner)
+	if shared.Installations[0].InstallationID != seed.Installations[0].InstallationID ||
+		shared.Installations[0].Source != seed.Installations[0].Source ||
+		!reflect.DeepEqual(codex, savedJourneyBinding(t, shared, "codex")) ||
+		!reflect.DeepEqual(native, savedJourneyTree(t, codex.NativeProfileRoot)) ||
+		!reflect.DeepEqual(managed, savedJourneyTree(t, codex.TargetLocator)) ||
+		runner.mutations != mutations {
+		t.Fatal("Kiro-only add replaced the existing Codex installation, binding, files or native registration")
+	}
+	if !containsSavedKiroReceipt(shared, seed.EnvironmentReceipts[0]) {
+		t.Fatal("Kiro-only add replaced the original Codex owner receipt")
+	}
+	mp, lp := f.app.dependencyPaths()
+	stateBefore, manifestBefore, lockBefore := dependencyRead(t, f.store.Path), dependencyRead(t, mp), dependencyRead(t, lp)
+	dependencyRun(t, f, "add", source, "--target", "kiro", "--yes", "--format", "json")
+	if stateBefore != dependencyRead(t, f.store.Path) || manifestBefore != dependencyRead(t, mp) ||
+		lockBefore != dependencyRead(t, lp) || runner.mutations != mutations || runner.duplex != 0 {
+		t.Fatal("repeat Kiro add changed saved agreement or performed native activation")
+	}
+
+	dependencyRun(t, f, "remove", shared.Installations[0].InstallationID, "--target", "kiro", "--yes", "--format", "json")
+	remaining := loadSavedKiroState(t, f)
+	if len(remaining.Installations) != 1 || len(remaining.Installations[0].Clients) != 1 ||
+		len(remaining.EnvironmentReceipts) != 1 || remaining.Installations[0].InstallationID != seed.Installations[0].InstallationID ||
+		!containsSavedKiroReceipt(remaining, seed.EnvironmentReceipts[0]) ||
+		!reflect.DeepEqual(codex, savedJourneyBinding(t, remaining, "codex")) ||
+		!reflect.DeepEqual(native, savedJourneyTree(t, codex.NativeProfileRoot)) ||
+		!reflect.DeepEqual(managed, savedJourneyTree(t, codex.TargetLocator)) || runner.mutations != mutations || runner.duplex != 0 {
+		t.Fatal("targeted Kiro removal changed the remaining Codex installation or owner")
+	}
+}
+
+func loadSavedKiroState(t *testing.T, f cliFixture) domain.StateFileV2 {
+	t.Helper()
 	state, err := f.store.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	found := false
-	for _, installation := range state.Installations {
-		for _, binding := range installation.Clients {
-			if binding.ClientID == string(domain.ClientKiro) {
-				found = binding.InstallIntent == domain.InstallIntentPrepare && binding.Activation == domain.ActivationPrepared && binding.Verification == domain.VerificationPackageValid
-			}
+	return state
+}
+
+func containsSavedKiroReceipt(state domain.StateFileV2, expected domain.EnvironmentReceipt) bool {
+	for _, receipt := range state.EnvironmentReceipts {
+		if reflect.DeepEqual(expected, receipt) {
+			return true
 		}
 	}
-	if !found || runner.duplex != 0 {
-		t.Fatalf("Kiro preparation missing or ACP executed: %+v, calls=%d", state, runner.duplex)
+	return false
+}
+
+func assertSavedCodexKiro(t *testing.T, f cliFixture, runner *multiKiroUnavailableRunner) domain.StateFileV2 {
+	t.Helper()
+	state := loadSavedKiroState(t, f)
+	if len(state.Installations) != 1 || len(state.Installations[0].Clients) != 2 || len(state.EnvironmentReceipts) != 2 {
+		t.Fatalf("expected one shared installation, two bindings and two owner receipts: %+v", state)
 	}
+	installation := state.Installations[0]
+	codex, kiro := savedJourneyBinding(t, state, "codex"), savedJourneyBinding(t, state, "kiro")
+	if codex.Activation != domain.ActivationActive || codex.Verification != domain.VerificationInstalled {
+		t.Fatalf("Codex fixture registration was not verified: %+v", codex)
+	}
+	if kiro.Scope != string(domain.ScopeUser) || kiro.InstallIntent != domain.InstallIntentPrepare ||
+		kiro.Materialization != domain.MaterializationMaterialized || kiro.Activation != domain.ActivationPrepared ||
+		kiro.Verification != domain.VerificationPackageValid || kiro.Authentication != domain.AuthenticationNotChecked ||
+		kiro.PendingNativeIntent != nil || kiro.NativeActivationAttempt != "" || runner.duplex != 0 {
+		t.Fatalf("Kiro lost its file-only contract or attempted ACP: %+v, calls=%d", kiro, runner.duplex)
+	}
+	seen := map[string]bool{}
+	for _, receipt := range state.EnvironmentReceipts {
+		binding, ok := installation.Clients[receipt.ClientBindingID]
+		if !ok || receipt.InstallationID != installation.InstallationID || receipt.ClientID != binding.ClientID ||
+			receipt.EnvironmentID == "" || receipt.Alias == "" || receipt.SourceKey == "" || seen[receipt.ClientID] {
+			t.Fatalf("invalid shared owner receipt: %+v", receipt)
+		}
+		seen[receipt.ClientID] = true
+	}
+	a, b := state.EnvironmentReceipts[0], state.EnvironmentReceipts[1]
+	if a.EnvironmentID != b.EnvironmentID || a.Alias != b.Alias || a.SourceKey != b.SourceKey || a.PackageDigest != b.PackageDigest {
+		t.Fatal("saved targets disagree on environment, alias or package pin")
+	}
+	for _, binding := range []domain.ClientBinding{codex, kiro} {
+		if len(savedJourneyTree(t, binding.TargetLocator)) == 0 {
+			t.Fatalf("missing materialized package for %s", binding.ClientID)
+		}
+	}
+	return state
 }
