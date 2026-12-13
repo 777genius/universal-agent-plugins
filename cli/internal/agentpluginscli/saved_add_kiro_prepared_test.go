@@ -283,3 +283,34 @@ func assertSavedCodexKiro(t *testing.T, f cliFixture, runner *multiKiroUnavailab
 	}
 	return state
 }
+
+func TestSavedSeparateTargetRetainsPreparedKiroWhenAddingCodex(t *testing.T) {
+	f, source, runner := savedMultiKiroHarness(t)
+	dependencyRun(t, f, "add", source, "--target", "kiro", "--yes", "--format", "json")
+	seed := loadSavedKiroState(t, f)
+	if len(seed.Installations) != 1 || len(seed.EnvironmentReceipts) != 1 {
+		t.Fatalf("Kiro seed lacks exactly one installation and receipt: %+v", seed)
+	}
+	kiro := savedJourneyBinding(t, seed, "kiro")
+	if kiro.InstallIntent != domain.InstallIntentPrepare || kiro.Activation != domain.ActivationPrepared ||
+		kiro.Verification != domain.VerificationPackageValid || runner.duplex != 0 {
+		t.Fatalf("Kiro seed was not prepared: %+v", kiro)
+	}
+	managed := savedJourneyTree(t, kiro.TargetLocator)
+	dependencyRun(t, f, "add", source, "--target", "codex", "--yes", "--format", "json")
+	shared := assertSavedCodexKiro(t, f, runner)
+	if shared.Installations[0].InstallationID != seed.Installations[0].InstallationID ||
+		!reflect.DeepEqual(kiro, savedJourneyBinding(t, shared, "kiro")) ||
+		!reflect.DeepEqual(managed, savedJourneyTree(t, kiro.TargetLocator)) ||
+		!containsSavedKiroReceipt(shared, seed.EnvironmentReceipts[0]) {
+		t.Fatal("Codex-only add changed the prepared Kiro binding, package or owner")
+	}
+	mutations := runner.mutations
+	mp, lp := f.app.dependencyPaths()
+	stateBefore, manifestBefore, lockBefore := dependencyRead(t, f.store.Path), dependencyRead(t, mp), dependencyRead(t, lp)
+	dependencyRun(t, f, "add", source, "--target", "kiro,codex", "--yes", "--format", "json")
+	if stateBefore != dependencyRead(t, f.store.Path) || manifestBefore != dependencyRead(t, mp) ||
+		lockBefore != dependencyRead(t, lp) || runner.mutations != mutations || runner.duplex != 0 {
+		t.Fatal("reordered repeated saved add changed agreement or attempted native activation")
+	}
+}
