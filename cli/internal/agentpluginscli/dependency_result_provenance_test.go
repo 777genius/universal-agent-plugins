@@ -50,7 +50,7 @@ func TestObservedDependencyResultsKeepMixedBindingProvenance(t *testing.T) {
 						if !reflect.DeepEqual(displayed, row) {
 							t.Fatalf("unrelated failure rewrote healthy native result with no IDs: before=%+v after=%+v", row, displayed)
 						}
-					} else if displayed.Outcome != "failed" || len(displayed.NextActions)+len(displayed.ManualActions) != 0 || displayed.Reason != "The installation was canceled." {
+					} else if displayed.Outcome != "failed" || displayed.displayStatus != "failed" || displayed.needsReview || len(displayed.NextActions)+len(displayed.ManualActions) != 0 || displayed.Reason != "The installation was canceled." {
 						t.Fatalf("failed binding borrowed identical completed native facts: %+v", displayed)
 					}
 				}
@@ -123,5 +123,14 @@ func TestObservedPrecommitFailureKeepsPackageAndAgentNames(t *testing.T) {
 	}
 	if strings.Contains(output.String(), "observe native identity") || !strings.Contains(output.String(), "Technical details: /logs/install.jsonl") {
 		t.Fatalf("technical log and concise failure summary diverged: %s", output.String())
+	}
+}
+
+func TestFailedBindingCannotKeepInstalledDisplay(t *testing.T) {
+	result := dependencyResultDTO{Outcome: "completed", displayStatus: "installed", needsReview: true,
+		bindingObserved: true, bindingStatus: environment.BindingFailed, bindingFailure: describeSyncFailure(context.Canceled)}
+	got := dependencyHumanResult(&options{}, result)
+	if got.Outcome != "failed" || got.displayStatus != "failed" || got.needsReview {
+		t.Fatalf("failed binding retained successful presentation: %+v", got)
 	}
 }

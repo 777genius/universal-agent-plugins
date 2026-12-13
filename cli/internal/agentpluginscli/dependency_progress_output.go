@@ -45,7 +45,7 @@ func (writer dependencyProgressWriter) Write(value []byte) (int, error) {
 	}
 	if err != nil || n != len(value) {
 		progress.resumable = false
-		board.forcePlain = true
+		board.forcePlain, board.outputFailed = true, true
 	}
 	return n, err
 }
@@ -86,7 +86,7 @@ func (progress *dependencyProgress) resume() {
 func (progress *dependencyProgress) finishLineLocked() {
 	defer func() {
 		if recover() != nil {
-			progress.board.live, progress.board.forcePlain = false, true
+			progress.board.live, progress.board.forcePlain, progress.board.outputFailed = false, true, true
 			progress.resumable, progress.lineOpen = false, false
 		}
 	}() // Presentation-only line separation cannot change an installer outcome.
@@ -95,7 +95,7 @@ func (progress *dependencyProgress) finishLineLocked() {
 	}
 	n, err := io.WriteString(progress.board.writer, "\n")
 	if err != nil || n != 1 {
-		progress.board.forcePlain = true
+		progress.board.forcePlain, progress.board.outputFailed = true, true
 	}
 	progress.lineOpen = false
 }

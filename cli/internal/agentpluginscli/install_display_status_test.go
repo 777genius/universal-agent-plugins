@@ -22,6 +22,7 @@ func TestInstallationDisplayEvidence(t *testing.T) {
 		{"codex prepared", domain.ActivationPrepared, domain.VerificationInstalled, domain.AuthenticationNotChecked, false, "prepared"},
 		{"kiro prepared", domain.ActivationPrepared, domain.VerificationPackageValid, domain.AuthenticationNotChecked, false, "prepared"},
 		{"unobserved attestation", domain.ActivationActive, domain.VerificationInstalled, domain.AuthenticationNotChecked, true, "prepared"},
+		{"fully attested activation", domain.ActivationActive, domain.VerificationInstalled, domain.AuthenticationNotRequired, true, "user-attested"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := installer.ClientResult{Materialization: string(domain.MaterializationMaterialized), Activation: string(tc.activation), Verification: string(tc.verification), Authentication: string(tc.auth), ActivationAttested: tc.attested}

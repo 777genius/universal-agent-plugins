@@ -89,10 +89,14 @@ func (progress *skillsProgressBoard) finish(result SkillsBatchResult) {
 	if progress == nil {
 		return
 	}
-	defer func() { _ = recover() }() // Terminal failure never masks the apply error.
 	board := progress.board
 	board.mu.Lock()
 	defer board.mu.Unlock()
+	defer func() {
+		if recover() != nil {
+			board.outputFailed = true // Terminal failure never masks the apply error.
+		}
+	}()
 	// The transaction result, not the animation's last event, is authoritative.
 	for key, item := range progress.items {
 		item.Status, item.Client, item.ManualActions = "not_attempted", installer.ClientResult{}, nil
@@ -246,6 +250,9 @@ func skillsItemDisplayPresentation(item SkillsBatchItem) string {
 		return base
 	}
 	client := item.Client
+	if client.ActivationAttested && base == "installed" {
+		return "user-attested"
+	}
 	if registrationConfirmed(domain.ActivationOutcome{Activation: domain.ActivationState(client.Activation), Verification: domain.VerificationState(client.Verification), ActivationAttested: client.ActivationAttested}) {
 		return "installed"
 	}

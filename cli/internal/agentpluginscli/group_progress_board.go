@@ -166,7 +166,7 @@ func (board *groupProgressBoard) finishLocked() {
 		board.stopResize = nil
 		stop()
 	}
-	if _, err := fmt.Fprintln(board.writer); err != nil {
+	if n, err := fmt.Fprintln(board.writer); err != nil || n != 1 {
 		board.outputFailed = true
 	}
 }
@@ -233,7 +233,9 @@ func (board *groupProgressBoard) redrawLocked() {
 		// A terminal can reflow old rows on resize. Their physical positions are
 		// no longer knowable; append plain progress for the rest of this board.
 		board.live, board.painted = false, 0
-		_, _ = fmt.Fprint(board.writer, "\r\n")
+		if n, err := io.WriteString(board.writer, "\r\n"); err != nil || n != 2 {
+			board.outputFailed = true
+		}
 	}
 	if !board.live && board.suppressPlainProgress {
 		board.announcePlainProgress()
