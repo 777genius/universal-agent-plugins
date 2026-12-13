@@ -493,8 +493,10 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                    "FAKE_GH_FILES": str(listing), "FAKE_GH_FAIL": "1" if fail else "0"}
             # Keep the script out of Windows Bash launcher argument limits.
             # Binary stdin also preserves LF instead of translating it to CRLF.
+            # Windows ARM launches multiple Git Bash/native helper processes;
+            # retain a finite harness deadline without treating startup as a policy failure.
             result = subprocess.run([bash, "-s"], input=script.encode("utf-8"), env=env,
-                                    capture_output=True, timeout=5, check=False)
+                                    capture_output=True, timeout=30 if os.name == "nt" else 5, check=False)
             self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", errors="replace"))
             pairs = [line.split("=", 1) for line in output.read_text().splitlines()]
             self.assertEqual(len(pairs), len(dict(pairs)), "duplicate classifier output")
@@ -583,6 +585,9 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             (["scripts/qoder_prepared_skill_audit.py"], [], [], ["qoder"], ["qoder"]),
             (["install/integrationctl/agentplugins/clients/claude/config.go"], ["claude"], self.full_remaining, [], self.full_cross_platform),
             (["scripts/project_native_cursor_acquisition.py", "docs/archive.md"], [], ["cursor"], [], self.full_cross_platform),
+            (["docs/archive.md", "scripts/project_native_cursor_acquisition.py"], [], ["cursor"], [], self.full_cross_platform),
+            (["scripts/project_native_cursor_acquisition.py", "scripts/claude_darwin_metadata.py"], [], ["cursor", "kiro"], [], self.full_cross_platform),
+            (["scripts/claude_darwin_metadata.py", "scripts/project_native_cursor_acquisition.py"], [], ["cursor", "kiro"], [], self.full_cross_platform),
             ([".github/workflows/pr-changes.yml"], self.full_native, self.full_remaining, self.full_live, self.full_cross_platform),
         ]
         for files, native, remaining, live, cross_platform in cases:
@@ -598,9 +603,11 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
                 self.assertEqual(self.classify([], **kwargs), {"native_clients": self.full_native,
                     "remaining_clients": self.full_remaining, "live_clients": self.full_live,
                     "live_cross_platform_clients": self.full_cross_platform})
-        self.assertEqual(self.classify(["docs/unsafe\tname.md"]), {
-            "native_clients": self.full_native, "remaining_clients": self.full_remaining,
-            "live_clients": self.full_live, "live_cross_platform_clients": self.full_cross_platform})
+        for path in ("docs/unsafe\tname.md", "docs/unsafe\rname.md"):
+            with self.subTest(path=path):
+                self.assertEqual(self.classify([path]), {
+                    "native_clients": self.full_native, "remaining_clients": self.full_remaining,
+                    "live_clients": self.full_live, "live_cross_platform_clients": self.full_cross_platform})
 
     def test_classifier_dependency_is_watched_by_all_three_callers(self):
         for workflow, body in self.workflows.items():
