@@ -183,8 +183,12 @@ func bindingProgressPipeline(theme terminaltheme.Theme, row groupProgressRow) st
 	case "setup required", "sign-in required", "rolled back", "canceled", "not completed", "user-attested":
 		role, mark = terminaltheme.Warning, "!"
 	}
-	state := fmt.Sprintf("%s %d/%d %s", mark, row.bindingsCompleted, row.bindingsTotal, row.bindingState)
-	if row.bindingAlias != "" {
+	label := row.bindingState
+	if label == "setup required" {
+		label = "review / action needed"
+	}
+	state := fmt.Sprintf("%s %d/%d %s", mark, row.bindingsCompleted, row.bindingsTotal, label)
+	if row.bindingAlias != "" && row.bindingsTotal > 1 {
 		state += " — " + row.bindingAlias
 	}
 	return theme.Text(role, state)

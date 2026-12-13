@@ -327,3 +327,17 @@ func TestReviewWarningPreservesExactNativeProjectPaths(t *testing.T) {
 		}
 	}
 }
+
+func TestInstallReviewWrapsLauncherAtPathSeparator(t *testing.T) {
+	renderer := newInstallReviewRenderer(80, false)
+	lines := renderer.cardLabeledRows("Runs", "node ${PLUGIN_ROOT}/io.github.777genius.agentplugins/runtime/launcher.mjs", 74)
+	text := strings.Join(lines, "\n")
+	if !strings.Contains(text, "launcher.mjs") {
+		t.Fatalf("launcher name split across lines: %q", text)
+	}
+	for _, line := range lines {
+		if ansi.StringWidth(line) > 74 {
+			t.Fatalf("overflow: %q", line)
+		}
+	}
+}

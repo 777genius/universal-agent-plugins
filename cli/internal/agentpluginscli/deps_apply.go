@@ -195,6 +195,7 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 		}
 	}
 	app, progress, stop := beginDependencyApplyProgress(cmd, app, opts, prepared)
+	opts.dependencyProgressShown = false
 	defer stop()
 	adapter := &dependencyInstaller{app: app, opts: opts, detected: detected, cmd: cmd, consent: request.consent, trustAliases: explicitAddAliases(cmd, request.aliases), continuation: request.continuation}
 	attachDependencyProgress(adapter, progress)
@@ -213,6 +214,9 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 	}
 	applied, applyErr := applyPreparedDependencies(cmd.Context(), app, &request, adapter, checked)
 	finishDependencyProgress(progress, prepared, applied.Outcomes, applyErr)
+	if progress != nil {
+		opts.dependencyProgressShown = !progress.board.outputFailed
+	}
 	stop()
 	app.finishInstall(opts, cmd.CommandPath(), appliedAgentItems(prepared, applied.Outcomes, applyErr))
 	renderErr := renderDependencyAppliedResults(cmd, app, opts, request, applied, applyErr)

@@ -46,10 +46,12 @@ type groupProgressBoard struct {
 	writer          io.Writer
 	theme           terminaltheme.Theme
 	rows            []groupProgressRow
+	lastPlain       []string
 	width           int
 	painted         int
 	columns, height int
 	live            bool
+	outputFailed    bool
 	forcePlain      bool
 	suspended       bool
 	resized         func() bool
@@ -146,7 +148,11 @@ func (board *groupProgressBoard) finish(results []usecase.AddResult) {
 }
 
 func (board *groupProgressBoard) finishLocked() {
-	defer func() { _ = recover() }() // Presentation must not change an installer result.
+	defer func() {
+		if recover() != nil {
+			board.outputFailed = true // Presentation must not change an installer result.
+		}
+	}()
 	board.redrawLocked()
 	board.painted = 0
 	if board.stopResize != nil {
@@ -154,7 +160,9 @@ func (board *groupProgressBoard) finishLocked() {
 		board.stopResize = nil
 		stop()
 	}
-	_, _ = fmt.Fprintln(board.writer)
+	if _, err := fmt.Fprintln(board.writer); err != nil {
+		board.outputFailed = true
+	}
 }
 
 func progressResultLabel(result usecase.AddResult) string {
@@ -175,7 +183,13 @@ func (board *groupProgressBoard) terminalSize() (int, int) {
 
 func (board *groupProgressBoard) fits(columns, height int) bool {
 	if len(board.rows) > 0 && board.rows[0].bindingsTotal > 0 {
-		return columns > 4+board.width+18 && height > len(board.rows)
+		widest := 0
+		for _, row := range board.rows {
+			row.bindingsCompleted = row.bindingsTotal
+			row.bindingState = "setup required"
+			widest = max(widest, ansi.StringWidth(bindingProgressPipeline(terminaltheme.Theme{}, row)))
+		}
+		return columns > 4+board.width+widest && height > len(board.rows)
 	}
 	// Reserve the final column to avoid autowrap, and a row for the cursor.
 	// Account for the widest possible final status before the first paint.
@@ -193,6 +207,7 @@ func (board *groupProgressBoard) redrawLocked() {
 	}
 	defer func() {
 		if recover() != nil {
+			board.outputFailed = true
 			board.live, board.painted = false, 0
 		}
 	}()
@@ -208,21 +223,36 @@ func (board *groupProgressBoard) redrawLocked() {
 	if board.live && board.painted > 0 {
 		fmt.Fprintf(&frame, "\r\033[%dA", board.painted)
 	}
-	for _, row := range board.rows {
+	for index, row := range board.rows {
 		if board.live {
 			frame.WriteString("\r\033[2K")
 		}
 		padding := strings.Repeat(" ", board.width-ansi.StringWidth(row.label))
 		pipeline := progressPipeline(board.theme, row)
-		if row.bindingsTotal > 0 && columns > 0 {
+		if board.live && row.bindingsTotal > 0 && columns > 0 {
 			pipeline = ansi.Truncate(pipeline, max(1, columns-5-board.width), "…")
 		}
-		fmt.Fprintf(&frame, "  %s%s  %s\n", row.label, padding, pipeline)
+		line := fmt.Sprintf("  %s%s  %s", row.label, padding, pipeline)
+		if !board.live && columns > 1 {
+			parts := strings.Split(ansi.Wrap(strings.TrimPrefix(line, "  "), max(8, columns-5), " "), "\n")
+			line = "  " + strings.Join(parts, "\n    ")
+		}
+		if !board.live {
+			if len(board.lastPlain) != len(board.rows) {
+				board.lastPlain = make([]string, len(board.rows))
+			}
+			if board.lastPlain[index] == line {
+				continue
+			}
+			board.lastPlain[index] = line
+		}
+		fmt.Fprintln(&frame, line)
 	}
 	if board.columns > 0 {
 		frame.WriteString("\r")
 	}
 	if n, err := io.WriteString(board.writer, frame.String()); err != nil || n != frame.Len() {
+		board.outputFailed = true
 		board.live, board.painted = false, 0
 		return
 	}

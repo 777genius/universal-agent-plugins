@@ -5,6 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/777genius/plugin-kit-ai/cli/internal/terminaltheme"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environmentapp"
 )
@@ -34,7 +35,15 @@ func renderDependencyAppliedResults(cmd *cobra.Command, app App, opts *options, 
 		return nil
 	}
 	writer := &planWriter{writer: cmd.OutOrStdout()}
-	_, _ = fmt.Fprintf(writer, "%s\nScope: %s\n", message, app.scope())
+	if opts.dependencyProgressShown && app.scope() == domain.ScopeUser && len(applied.Outcomes) > 0 && opts.environmentOutput != nil && applied.Continuation == "" {
+		return writeInstallGuidance(writer, "", "The saved target list includes requested agents, even if their installation failed.")
+	}
+	if terminaltheme.IsTerminal(unwrapPlanWriters(writer)) {
+		_ = writeInstallGuidance(writer, "", message)
+	} else {
+		_, _ = fmt.Fprintln(writer, message)
+	}
+	_, _ = fmt.Fprintf(writer, "Scope: %s\n", app.scope())
 	if app.scope() == domain.ScopeProject && app.ProjectRoot != "" {
 		_, _ = fmt.Fprintf(writer, "Project root: %s\n", app.ProjectRoot)
 	}

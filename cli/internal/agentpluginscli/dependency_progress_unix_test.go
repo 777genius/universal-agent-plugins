@@ -42,7 +42,7 @@ func TestDependencyProgressPTYAnimatesAndJoinsBeforeDiagnostic(t *testing.T) {
 		}
 	}
 	view := frames.String()
-	for _, want := range []string{"Codex", "OpenCode", "queued", "⠋", "⠙"} {
+	for _, want := range []string{"Installation progress", "Codex", "OpenCode", "queued", "⠋", "⠙"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("missing live frame %q: %q", want, view)
 		}
@@ -113,5 +113,35 @@ func TestDependencyProgressCommandOutputHandoff(t *testing.T) {
 				t.Fatalf("explicit work boundary did not resume progress: %q", after)
 			}
 		})
+	}
+}
+
+func TestDependencyProgressNarrowTerminalKeepsCompleteStatus(t *testing.T) {
+	t.Setenv("TERM", "xterm-256color")
+	master, slave := commandActivityPTY(t)
+	if err := unix.IoctlSetWinsize(int(slave.Fd()), unix.TIOCSWINSZ, &unix.Winsize{Col: 40, Row: 12}); err != nil {
+		t.Fatal(err)
+	}
+	cmd := &cobra.Command{}
+	cmd.SetIn(slave)
+	cmd.SetOut(slave)
+	cmd.SetErr(slave)
+	actions := []dependencyAction{{Alias: "playwright", ClientID: "codex", Action: environment.ActionInstall}, {Alias: "playwright", ClientID: "cursor", Action: environment.ActionInstall}}
+	progress, stop := startDependencyProgress(cmd, App{Terminal: true}, &options{format: "human"}, actions)
+	if progress == nil || progress.board.live {
+		t.Fatal("expected non-animated narrow-terminal board")
+	}
+	t.Cleanup(stop)
+	progress.board.mu.Lock()
+	progress.board.rows[0].bindingState = "setup required"
+	progress.board.rows[0].bindingsCompleted = 1
+	progress.board.redrawLocked()
+	progress.board.mu.Unlock()
+	view := readCommandProgressOutput(t, master)
+	if !strings.Contains(view, "review / action") || !strings.Contains(view, "needed") {
+		t.Fatalf("status was truncated: %q", view)
+	}
+	if strings.Count(view, "Cursor") != 1 {
+		t.Fatalf("unchanged row repeated: %q", view)
 	}
 }

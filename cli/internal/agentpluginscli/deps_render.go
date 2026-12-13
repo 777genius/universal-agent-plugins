@@ -163,9 +163,23 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 	if err := renderRetainedDependencyActions(cmd, actions); err != nil {
 		return err
 	}
+	compact := opts.dependencyProgressShown && len(actions) > 0
+	for _, action := range actions {
+		if action.Alias != actions[0].Alias {
+			compact = false
+			break
+		}
+	}
 	for _, result := range out {
 		result = dependencyHumanResult(opts, result)
-		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s %s for %s: %s %s\n", humanDependencyVerb(result.Operation),
+		if compact {
+			if len(result.NextActions) == 0 && len(result.ManualActions) == 0 {
+				continue
+			}
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "\n%s\n", prompt.SafeText(dependencyResultClient(result))); err != nil {
+				return err
+			}
+		} else if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s %s for %s: %s %s\n", humanDependencyVerb(result.Operation),
 			prompt.SafeText(dependencyResultAlias(opts.installResult, result)), prompt.SafeText(dependencyResultClient(result)), result.Outcome, result.Reason); err != nil {
 			return err
 		}
@@ -175,10 +189,19 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 			}
 		}
 		for _, manual := range result.ManualActions {
-			if _, err := fmt.Fprintln(cmd.OutOrStdout(), "  Manual:", manual); err != nil {
+			label := "Manual: "
+			if compact {
+				label = "Next: "
+			}
+			if err := writeInstallGuidance(cmd.OutOrStdout(), label, manual); err != nil {
 				return err
 			}
 		}
+	}
+	if compact {
+		// The progress board already identifies this package and every target;
+		// technical identifiers remain in the saved state and diagnostic log.
+		return nil
 	}
 	seen := map[string]bool{}
 	for _, result := range out {

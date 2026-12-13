@@ -68,10 +68,10 @@ func (*Adapter) PreflightActivation(env clients.Env, request domain.ActivationRe
 	}
 	runner, ok := env.Runner.(ports.DuplexCapabilityRunner)
 	if !ok {
-		return fmt.Errorf("manual_activation_required: automatic native Kiro MCP lifecycle requires an ACP duplex process runner with capability preflight")
+		return fmt.Errorf("manual_activation_required: automatic native Kiro MCP lifecycle requires an ACP duplex process runner with capability preflight: %w", domain.ErrKiroVerificationUnavailable)
 	}
 	if err := runner.DuplexCapability(); err != nil {
-		return fmt.Errorf("manual_activation_required: automatic native Kiro MCP lifecycle containment preflight failed: %w", err)
+		return fmt.Errorf("manual_activation_required: automatic native Kiro MCP lifecycle containment preflight failed: %w", errors.Join(domain.ErrKiroVerificationUnavailable, err))
 	}
 	return nil
 }

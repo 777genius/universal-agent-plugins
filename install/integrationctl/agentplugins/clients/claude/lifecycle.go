@@ -133,6 +133,9 @@ func verifyClaudePlugin(ctx context.Context, env clients.Env, request domain.Act
 	case StatusAbsent, StatusCollision:
 		return fmt.Errorf("%w: verify Claude Code plugin listing: %s@skills-dir is not enabled at the managed path", shared.ErrRecognizedNegativeEvidence, request.DeclaredName)
 	default:
+		if claudeNameConflict(listed.Stdout, request.DeclaredName, claudeListingScope(request.Plan.Scope)) {
+			return fmt.Errorf("%w: Claude Code reports that the managed plugin name is already in use", domain.ErrClientPluginNameConflict)
+		}
 		return fmt.Errorf("the Claude Code plugin list output is not recognized")
 	}
 }

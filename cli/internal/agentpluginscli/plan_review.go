@@ -240,6 +240,10 @@ func (r installReviewRenderer) cardLabeledRows(label, value string, width int) [
 	}
 	prefixWidth := ansi.StringWidth(styled)
 	wrapped := wrapReviewText(value, max(8, width-prefixWidth), 0)
+	if label == "Runs" || label == "Connects to" {
+		// Prefer path separators to breaking a launcher name in the middle.
+		wrapped = strings.Split(ansi.Wrap(value, max(8, width-prefixWidth), " /"), "\n")
+	}
 	for index := range wrapped {
 		if index == 0 {
 			wrapped[index] = styled + wrapped[index]

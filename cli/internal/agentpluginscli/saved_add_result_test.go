@@ -172,3 +172,17 @@ func TestSavedContinuationFailureDistinguishesOldAndUnknownState(t *testing.T) {
 		})
 	}
 }
+
+func TestSavedAddInteractivePartialResultUsesCompactUserScopeExplanation(t *testing.T) {
+	var output bytes.Buffer
+	cmd := &cobra.Command{Use: "add"}
+	cmd.SetOut(&output)
+	opts := &options{format: "human", scope: "user", dependencyProgressShown: true, environmentOutput: map[string]any{"saved": true}}
+	applied := environmentapp.Result{Outcomes: []environment.BindingOutcome{{Binding: dependencyAction{Alias: "demo", ClientID: "codex"}, Status: environment.BindingFailed, Err: errors.New("client failed")}}}
+	if err := renderDependencyAppliedResults(cmd, App{Scope: "user"}, opts, dependencySyncRequest{}, applied, errors.New("partly failed")); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(output.String(), "saved target list includes requested agents") || strings.Contains(output.String(), "Manifest:") {
+		t.Fatalf("partial result should explain saved intent without repeating technical paths: %q", output.String())
+	}
+}

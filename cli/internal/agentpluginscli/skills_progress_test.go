@@ -101,7 +101,7 @@ func TestSkillsProgressCompletedCounterDoesNotHideSetupRequired(t *testing.T) {
 		{Alias: "two", ClientID: "claude", Action: "unchanged", Status: "unchanged"},
 	}})
 	row := progress.board.rows[0]
-	if row.bindingsCompleted != 2 || row.bindingState != "setup required" || !strings.Contains(output.String(), "! 2/2 setup required") {
+	if row.bindingsCompleted != 2 || row.bindingState != "setup required" || !strings.Contains(output.String(), "! 2/2 review / action needed") {
 		t.Fatalf("coarse completion overstated readiness: %+v: %s", row, output.String())
 	}
 }

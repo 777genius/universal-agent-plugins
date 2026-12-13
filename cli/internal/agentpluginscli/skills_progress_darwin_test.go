@@ -128,7 +128,7 @@ func TestSkillsProgressPTYBindingCountsAndResize(t *testing.T) {
 	checkWide(installing)
 	progress.observe(SkillsProgress{Alias: "trust-skill", ClientID: "codex", Action: "install", Phase: "finished", Result: installer.Result{Outcome: installer.OutcomeCompleted, Client: attention}})
 	prepared := read()
-	if !strings.Contains(prepared, "! 2/2 setup required") || strings.Contains(prepared, "✓ 2/2 installed") {
+	if !strings.Contains(prepared, "! 2/2 review / action needed") || strings.Contains(prepared, "✓ 2/2 installed") {
 		t.Fatalf("trust requirement painted green: %q", prepared)
 	}
 	checkWide(prepared)
@@ -147,7 +147,7 @@ func TestSkillsProgressPTYBindingCountsAndResize(t *testing.T) {
 	}})
 	finished = true
 	final := read()
-	if strings.Contains(final, "\x1b[") || !strings.Contains(final, "0/2 failed") || !strings.Contains(final, "2/2 setup required") {
+	if strings.Contains(final, "\x1b[") || !strings.Contains(final, "0/2 failed") || !strings.Contains(final, "2/2 review / action needed") {
 		t.Fatalf("final counts or fallback changed: %q", final)
 	}
 	if progress.items[skillsBindingKey("trust-skill", "claude", "install")].Status != "not_attempted" {

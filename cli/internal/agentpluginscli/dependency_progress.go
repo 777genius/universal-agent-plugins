@@ -1,12 +1,14 @@
 package agentpluginscli
 
 import (
+	"fmt"
 	"sync"
 	"time"
 
 	"github.com/spf13/cobra"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/terminalprompts"
+	"github.com/777genius/plugin-kit-ai/cli/internal/terminaltheme"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
 )
@@ -25,6 +27,9 @@ func startDependencyProgress(cmd *cobra.Command, app App, opts *options, actions
 	app.Input, app.Output, app.ErrorOutput = cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr()
 	if opts.format != "human" || !app.Terminal || terminalprompts.DetectMode(app.input(), app.output(), app.errorOutput(), opts.plain) != terminalprompts.Rich {
 		return nil, startCommandActivity(cmd, app, opts, "Applying changes")
+	}
+	if len(actions) != 0 {
+		_, _ = fmt.Fprintln(app.errorOutput(), "\n"+terminaltheme.For(app.errorOutput()).Text(terminaltheme.Label, "Installation progress"))
 	}
 	board := startSkillsProgressBoard(app, opts, dependencyProgressActions(actions))
 	if board == nil {

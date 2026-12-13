@@ -4,9 +4,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/spf13/cobra"
+	"golang.org/x/term"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli/prompt"
 	"github.com/777genius/plugin-kit-ai/cli/internal/installlog"
@@ -152,10 +155,10 @@ func renderAgentAttention(writer io.Writer, reports []agentReport, logPath, retr
 			return err
 		}
 		for _, problem := range report.Problems {
-			if _, err := fmt.Fprintf(writer, "  %s\n", prompt.SafeText(problem.Failure.Summary+itemsSuffix(problem.Items))); err != nil {
+			if err := writeInstallGuidance(writer, "", problem.Failure.Summary+itemsSuffix(problem.Items)); err != nil {
 				return err
 			}
-			if _, err := fmt.Fprintf(writer, "  Next: %s\n", prompt.SafeText(problem.Failure.Next)); err != nil {
+			if err := writeInstallGuidance(writer, "Next: ", problem.Failure.Next); err != nil {
 				return err
 			}
 		}
@@ -167,6 +170,33 @@ func renderAgentAttention(writer io.Writer, reports []agentReport, logPath, retr
 	}
 	if logPath != "" {
 		if _, err := fmt.Fprintf(writer, "Technical details: %s\n", prompt.SafeText(logPath)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Keep actionable instructions legible on narrow terminals while preserving
+// the existing plain/redirected output contract.
+func writeInstallGuidance(writer io.Writer, label, value string) error {
+	value = prompt.SafeText(value)
+	if !terminaltheme.IsTerminal(unwrapPlanWriters(writer)) {
+		_, err := fmt.Fprintf(writer, "  %s%s\n", label, value)
+		return err
+	}
+	width := installReviewWidth(writer)
+	if file, ok := terminaltheme.Unwrap(unwrapPlanWriters(writer)).(*os.File); ok {
+		if columns, _, err := term.GetSize(int(file.Fd())); err == nil && columns > 1 {
+			width = columns - 1
+		}
+	}
+	lines := strings.Split(ansi.Wrap(value, max(8, width-4-len(label)), " "), "\n")
+	for index, line := range lines {
+		prefix := "    "
+		if index == 0 {
+			prefix = "  " + label
+		}
+		if _, err := fmt.Fprintln(writer, prefix+line); err != nil {
 			return err
 		}
 	}

@@ -147,3 +147,16 @@ func TestDependencyHumanResultsUsePairedIdentityAndKeepGuidance(t *testing.T) {
 		t.Fatalf("human labels changed public JSON:\n%s\n%s", withMetadata, out.Bytes())
 	}
 }
+
+func TestDependencyInteractiveProgressKeepsGuidanceWithoutRepeatingResults(t *testing.T) {
+	cmd, out, _ := retryTestCommand(t)
+	opts := &options{format: "human", dependencyProgressShown: true}
+	actions := []dependencyAction{{Alias: "playwright", ClientID: "claude"}, {Alias: "playwright", ClientID: "codex"}}
+	results := []dependencyResultDTO{{ClientID: "claude", Operation: "install", Outcome: "completed", ManualActions: []string{"Restart Claude"}}, {ClientID: "codex", Operation: "install", Outcome: "completed"}}
+	if err := renderDependencyHumanResults(cmd, opts, actions, results); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(out.String(), "Install ") || !strings.Contains(out.String(), "Claude Code\n  Next: Restart Claude") {
+		t.Fatalf("unexpected output: %s", out.String())
+	}
+}

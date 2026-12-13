@@ -67,6 +67,9 @@ func (*Adapter) InspectNativeRegistry(ctx context.Context, env clients.Env, clie
 	case StatusCollision:
 		return clients.RegistryCollision, nil
 	default:
+		if claudeNameConflict(result.Stdout, plan.DeclaredName, claudeListingScope(plan.Scope)) {
+			return clients.RegistryIndeterminate, domain.ErrClientPluginNameConflict
+		}
 		return clients.RegistryIndeterminate, nil
 	}
 }
