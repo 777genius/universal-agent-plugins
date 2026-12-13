@@ -128,6 +128,7 @@ jobs:
           proof = Path(sys.argv[1])
           required = {
               "adapter": (
+                  "TestArtifactInventoryDoesNotAdoptGeneratedShape",
                   "TestArtifactRecoveryJournalDecisions",
                   "TestArtifactRecoveryRefusesUncertainObjects",
                   "TestArtifactJournalRequiresOriginalSeal",
@@ -165,6 +166,7 @@ jobs:
                   "TestMoveVerifiedFileExclusiveRefusesDifferentObject",
               ),
               "cli": (
+                  "TestPluginKitAISkillsArtifactTransactionPreservesForeign",
                   "TestPluginKitAISkillsInitValidateRender",
                   "TestPluginKitAISkillsRenderRejectsInvalidSkill",
                   "TestPluginKitAISkillsHandwrittenCompatibility",
@@ -173,6 +175,21 @@ jobs:
                   "TestPluginKitAISkillsRenderRemovesDeletedSkillArtifacts",
               ),
           }
+          native = json.loads((proof / "go-env.json").read_text())
+          if native["GOOS"] in ("linux", "darwin"):
+              required["adapter"] += (
+                  "TestArtifactStateOwnerRealLifecycle",
+                  "TestArtifactStateOwnerProcessRestart",
+                  "TestArtifactStateOwnerProcessRestart/after-backup",
+                  "TestArtifactStateOwnerProcessRestart/after-publication",
+                  "TestArtifactStateOwnerProcessRestart/after-commit",
+                  "TestArtifactStateOwnerProcessRestart/after-stage-retirement",
+                  "TestArtifactStateOwnerRefusesDetachedJournal",
+              )
+          else:
+              # Refusal is evidence of fail-closed behavior only. The real
+              # CLI lifecycle above remains required on every platform.
+              required["adapter"] += ("TestArtifactStateOwnerUnqualifiedPlatformRefuses",)
           for stream, names in required.items():
               with (proof / (stream + ".jsonl")).open("rb") as source:
                   body = source.read(16 * 1024 * 1024 + 1)
@@ -189,7 +206,7 @@ jobs:
                   actions = [row.get("Action") for row in rows if row.get("Test") == name and row.get("Action") in ("run", "pass", "fail", "skip")]
                   if actions != ["run", "pass"]:
                       raise SystemExit(f"legacy Skills case not executed successfully: {name}: {actions}")
-          print("PASS: prepared-journal move/crash recovery, held observations and existing CLI lifecycle; not full CLI transaction qualification")
+          print("PASS: named artifact transaction and real CLI lifecycle cases; no unexecuted case admitted")
           PY
       - name: Verify native failure boundaries, agreement files and ownership refusals
         shell: bash

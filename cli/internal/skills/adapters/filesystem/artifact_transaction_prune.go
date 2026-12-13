@@ -33,6 +33,19 @@ func (owner *artifactStateOwner) pruneArtifactDirectory(path string, receipt art
 	if parent.id != receipt.ParentID {
 		return fmt.Errorf("artifact prune parent authority changed")
 	}
+	chain := &artifactObservation{project: owner.project, parents: held}
+	if err := chain.revalidatePath(); err != nil {
+		return err
+	}
+	for _, directory := range held {
+		info, err := directory.root.Stat(".")
+		if err != nil {
+			return err
+		}
+		if err := validateArtifactMutationDirectory(info); err != nil {
+			return err
+		}
+	}
 	return owner.pruneArtifactDirectoryLeaf(parent, parts[len(parts)-1], path, receipt)
 }
 

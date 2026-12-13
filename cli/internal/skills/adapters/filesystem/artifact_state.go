@@ -28,7 +28,7 @@ const (
 )
 
 type artifactPendingState struct {
-	Phase   artifactStatePhase  `json:"phase"`
+	Phase   artifactStatePhase   `json:"phase"`
 	Journal artifactDocumentRef  `json:"journal"`
 	Next    artifactDocumentRef  `json:"next"`
 	Cleaned bool                 `json:"cleaned,omitempty"`
@@ -41,14 +41,14 @@ type artifactBuildingState struct {
 }
 
 type artifactDurableState struct {
-	Version   int                   `json:"schema_version"`
-	RootPath  string                `json:"root_path"`
-	RootID    string                `json:"root_id"`
-	StateID   string                `json:"state_id"`
-	Inventory *artifactDocumentRef `json:"inventory,omitempty"`
-	Pending   *artifactPendingState `json:"pending,omitempty"`
-	Garbage   []artifactDocumentRef `json:"garbage,omitempty"`
-	Building  *artifactBuildingState `json:"building,omitempty"`
+	Version     int                               `json:"schema_version"`
+	RootPath    string                            `json:"root_path"`
+	RootID      string                            `json:"root_id"`
+	StateID     string                            `json:"state_id"`
+	Inventory   *artifactDocumentRef              `json:"inventory,omitempty"`
+	Pending     *artifactPendingState             `json:"pending,omitempty"`
+	Garbage     []artifactDocumentRef             `json:"garbage,omitempty"`
+	Building    *artifactBuildingState            `json:"building,omitempty"`
 	Directories map[string]artifactOwnedDirectory `json:"directories,omitempty"`
 }
 
