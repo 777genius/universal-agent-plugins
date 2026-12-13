@@ -11,6 +11,7 @@ import (
 
 func TestPluginKitAISkillsInitValidateRender(t *testing.T) {
 	bin := buildPluginKitAI(t)
+	isolatedLegacySkillsHome(t)
 	cases := []struct {
 		name         string
 		skillName    string
@@ -98,6 +99,7 @@ func TestPluginKitAISkillsInitValidateRender(t *testing.T) {
 
 func TestPluginKitAISkillsValidateReportsMultipleProblems(t *testing.T) {
 	bin := buildPluginKitAI(t)
+	isolatedLegacySkillsHome(t)
 	root := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(root, "skills", "broken"), 0o755); err != nil {
 		t.Fatal(err)
@@ -147,6 +149,7 @@ Broken on purpose.
 
 func TestPluginKitAISkillsRenderRejectsInvalidSkill(t *testing.T) {
 	bin := buildPluginKitAI(t)
+	isolatedLegacySkillsHome(t)
 	root := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(root, "skills", "broken"), 0o755); err != nil {
 		t.Fatal(err)
@@ -196,6 +199,7 @@ Do not run it.
 
 func TestPluginKitAISkillsValidateRejectsNameDirectoryMismatch(t *testing.T) {
 	bin := buildPluginKitAI(t)
+	isolatedLegacySkillsHome(t)
 	root := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(root, "skills", "foo"), 0o755); err != nil {
 		t.Fatal(err)
@@ -241,6 +245,7 @@ z
 
 func TestPluginKitAISkillsHandwrittenCompatibility(t *testing.T) {
 	bin := buildPluginKitAI(t)
+	isolatedLegacySkillsHome(t)
 	root := t.TempDir()
 
 	mustWriteFile(t, filepath.Join(root, "skills", "review-guide", "SKILL.md"), `---
@@ -410,6 +415,7 @@ Run the pinned uvx command from the repository root.
 
 func TestPluginKitAISkillsExamplesValidateAndRender(t *testing.T) {
 	bin := buildPluginKitAI(t)
+	isolatedLegacySkillsHome(t)
 	root := RepoRoot(t)
 	examples := []struct {
 		root  string
@@ -492,6 +498,7 @@ func TestPluginKitAISkillsExamplesArtifactsTracked(t *testing.T) {
 
 func TestPluginKitAISkillsRenderRemovesStaleArtifacts(t *testing.T) {
 	bin := buildPluginKitAI(t)
+	isolatedLegacySkillsHome(t)
 	root := t.TempDir()
 
 	initCmd := exec.Command(bin, "skills", "init", "shrink", "--output", root, "--template", "go-command")
@@ -554,6 +561,7 @@ z
 
 func TestPluginKitAISkillsRenderRemovesDeletedSkillArtifacts(t *testing.T) {
 	bin := buildPluginKitAI(t)
+	isolatedLegacySkillsHome(t)
 	root := t.TempDir()
 
 	initCmd := exec.Command(bin, "skills", "init", "ghost", "--output", root, "--template", "go-command")
@@ -593,6 +601,7 @@ func TestPluginKitAISkillsRenderRemovesDeletedSkillArtifacts(t *testing.T) {
 
 func TestPluginKitAISkillsInitEscapesManifestValues(t *testing.T) {
 	bin := buildPluginKitAI(t)
+	isolatedLegacySkillsHome(t)
 	root := t.TempDir()
 
 	command := `python3 -c "print('a: b # c')"`
@@ -635,4 +644,11 @@ func mustWriteFile(t *testing.T, path, body string) {
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func isolatedLegacySkillsHome(t *testing.T) {
+	t.Helper()
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
 }

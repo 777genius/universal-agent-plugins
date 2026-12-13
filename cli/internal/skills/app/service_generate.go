@@ -16,6 +16,12 @@ type renderer interface {
 }
 
 func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
+	return s.generateWithInventory(opts, s.Repo.ListManagedArtifacts)
+}
+
+type artifactInventoryReader func(string, map[string]struct{}) ([]string, error)
+
+func (s Service) generateWithInventory(opts RenderOptions, readInventory artifactInventoryReader) (RenderResult, error) {
 	names, err := s.Repo.Discover(opts.Root)
 	if err != nil {
 		return RenderResult{}, err
@@ -32,7 +38,7 @@ func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
 	// Only observed inventory entries are stale candidates. A possible output
 	// path derived from a source skill does not establish ownership.
 	managed := make(map[string]struct{})
-	existingManaged, err := s.Repo.ListManagedArtifacts(opts.Root, selectedTargets)
+	existingManaged, err := readInventory(opts.Root, selectedTargets)
 	if err != nil {
 		return RenderResult{}, err
 	}

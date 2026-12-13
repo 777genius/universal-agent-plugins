@@ -181,6 +181,7 @@ func reopenOwnedArtifactDirectory(parent heldArtifactDirectory, name string, rec
 
 func verifyPreparedArtifactParents(before, after *observedArtifactBatch, created map[string]artifactOwnedDirectory) error {
 	if before.project.directory.id != after.project.directory.id || !reflect.DeepEqual(before.steps, after.steps) ||
+		!reflect.DeepEqual(before.desired, after.desired) ||
 		len(before.observations) != len(after.observations) {
 		return fmt.Errorf("artifact plan changed during directory preparation")
 	}
