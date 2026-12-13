@@ -45,7 +45,7 @@ The TypeScript SDK's `checkUpdates` method exists in SDK 0.1.1 but **is not serv
 | Identify the host invoking a hook | [Host detection](./host-detection) | Default JSON signals cover Claude and Codex |
 | Prepare, confirm, apply, inspect, recover and migrate state | [Go Installer](./go-installer) | Explicit plan and profile authority |
 | Native profile discovery, Skill preview/edit, operation tracking and update checks | [TypeScript Management](./typescript-management) | SDK methods need matching engine capabilities |
-| Author a portable `plugin.json` package with Skills and MCP | [Build guide](../build/) | `author` tools are source-build-only |
+| Author a portable `plugin.json` package with Skills and MCP | [Build guide](../build/) | `author` is in the stable CLI since 0.1.114 |
 
 **Choose by task.** The CLI installs for users; the TypeScript SDK manages
 a private Go engine from Node/desktop; the Go installer facade embeds install

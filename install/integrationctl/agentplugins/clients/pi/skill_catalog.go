@@ -42,7 +42,11 @@ func piSkillCLI(request domain.ActivationRequest) bool {
 }
 
 func piSkillCommand(request domain.ActivationRequest) ports.Command {
-	environment := []string{"PI_CODING_AGENT_DIR=" + request.Client.ConfigRoot, "PI_OFFLINE=1"}
+	// The finite read-only catalog must not leave compiler caches in the caller's
+	// temporary directory. Pi's Node entrypoint and TypeScript loader honor these
+	// child-only controls; protocol, source and trust verification stay unchanged.
+	environment := []string{"PI_CODING_AGENT_DIR=" + request.Client.ConfigRoot, "PI_OFFLINE=1",
+		"NODE_DISABLE_COMPILE_CACHE=1", "JITI_FS_CACHE=false"}
 	for _, key := range []string{"PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL",
 		"XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME"} {
 		if value, ok := os.LookupEnv(key); ok {

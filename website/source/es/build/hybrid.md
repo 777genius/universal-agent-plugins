@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Crear un paquete híbrido
 
-**Creación desde el código fuente:** estos comandos requieren la [compilación con creación habilitada](./#build-from-source). No están incluidos en el instalador actual.
+**CLI de creación:** los comandos de esta página usan `agentplugins author`, incluido en el CLI estable desde 0.1.114 y en el paquete npm (consulta [la disponibilidad](./#availability)).
 
 Un paquete híbrido resulta útil cuando las instrucciones explican cómo y cuándo usar herramientas. Ambos componentes comparten un manifiesto raíz. Cada cliente puede admitirlos de forma distinta; conserva los resultados de compatibilidad de cada componente al entregar el paquete.
 

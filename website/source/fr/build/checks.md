@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Vérifier un paquet et ses preuves
 
-**Création depuis le code source :** ces commandes `agentplugins author` nécessitent la [compilation où la création est activée](./#build-from-source). L’installateur actuel ne les inclut pas. Lancez les exemples relatifs depuis le dossier parent du paquet et sélectionnez toujours la même racine exacte.
+**CLI de création :** ces commandes `agentplugins author` sont incluses dans la CLI stable depuis 0.1.114 et dans le paquet npm (voir [la disponibilité](./#availability)). Lancez les exemples relatifs depuis le dossier parent du paquet et sélectionnez toujours la même racine exacte.
 
 ## Lancez le cycle de création hors ligne
 
@@ -57,7 +57,7 @@ agentplugins author test ./local-tools --runtime mcp --server local-tools
 
 Le mode stdio nécessite Linux avec un confinement des processus disponible via cgroup v2 délégué, bubblewrap (`bwrap`) du système et une vérification réussie de ses espaces de noms. Node doit se trouver dans les dossiers d’exécution système (`/usr`, `/bin`, `/lib` ou `/lib64`). Si le confinement ne peut pas être démontré, `test` et `dev` refusent le démarrage. Cette exigence du processus stdio ne s’applique pas au transport Streamable HTTP.
 
-Cette commande source exécute le processus MCP choisi et vérifie l’initialisation et la découverte des outils. Pour appeler un outil, indiquez à la fois `--tool` et `--fixture`. Le fichier de test contient un objet JSON d’arguments, avec un chemin relatif au paquet. Pour `hello`, créez `fixtures/hello.json` contenant `{}` :
+Cette commande exécute le processus MCP choisi et vérifie l’initialisation et la découverte des outils. Pour appeler un outil, indiquez à la fois `--tool` et `--fixture`. Le fichier de test contient un objet JSON d’arguments, avec un chemin relatif au paquet. Pour `hello`, créez `fixtures/hello.json` contenant `{}` :
 
 ```bash
 agentplugins author test ./local-tools --runtime mcp --server local-tools \
@@ -92,7 +92,7 @@ Utilisez `--format human` pour une sortie lisible et `--no-color` au besoin. `--
 
 ## Maintenez JSON délibérément
 
-Le code source actuel peut planifier la normalisation déterministe d’un fichier standard sélectionné, puis l’écrire uniquement avec `--write` explicite :
+La CLI peut planifier la normalisation déterministe d’un fichier standard sélectionné, puis l’écrire uniquement avec `--write` explicite :
 
 ```bash
 agentplugins author normalize ./review-helper --document plugin.json
@@ -113,4 +113,4 @@ Examinez les serveurs sûrs ou ignorés et les champs non pris en charge. Ajoute
 
 ## Choisissez la bonne commande
 
-`agentplugins validate ./review-helper` lit un paquet pour l’installation ; `agentplugins doctor` diagnostique l’état géré. Ces opérations diffèrent de la création depuis le code source. Les options de portée et de sécurité de l’installateur ne deviennent pas des options de création. `init` crée de vrais fichiers ; normalisation et importation exigent `--write` pour appliquer leurs plans. Poursuivez avec [la transmission du paquet](./handoff).
+`agentplugins validate ./review-helper` lit un paquet pour l’installation ; `agentplugins doctor` diagnostique l’état géré. Ces deux commandes diffèrent des opérations `author`. Les options de portée et de sécurité de l’installateur ne deviennent pas des options de création. `init` crée de vrais fichiers ; normalisation et importation exigent `--write` pour appliquer leurs plans. Poursuivez avec [la transmission du paquet](./handoff).

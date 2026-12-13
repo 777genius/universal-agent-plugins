@@ -75,7 +75,12 @@ func TestExtractBundleArchiveStripsSpecialModeBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	destination := t.TempDir()
-	if err := extractBundleArchive(tar.NewReader(bytes.NewReader(buffer.Bytes())), destination); err != nil {
+	root, err := os.OpenRoot(destination)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	if err := extractBundleArchive(tar.NewReader(bytes.NewReader(buffer.Bytes())), root); err != nil {
 		t.Fatal(err)
 	}
 	info, err := os.Stat(filepath.Join(destination, "bin", "run"))

@@ -12,7 +12,7 @@ localeDisposition: "current-translation"
 # 将包交付给安装器
 
 有效交付包含标准包目录，以及清楚的已检查事项。接收端安装器针对所选客户端和范围制定自己的计划。
-源码创作工具可以提供证据，接收机器无需具备这些工具。
+`agentplugins author` 可以提供证据，接收机器无需具备该命令。
 
 ## 准备包与证据
 
@@ -27,9 +27,9 @@ localeDisposition: "current-translation"
 
 包版本与 CLI 版本表示不同对象，应分别记录。共享诊断时避免凭证和不必要的绝对路径。
 
-## 可选的源码创作检查
+## 完成创作检查
 
-以下命令需要[启用创作功能的源码构建](./#build-from-source)，当前安装器不包含这些命令：
+以下可选命令使用 `agentplugins author`（参见[可用性](./#availability)）：
 
 ```bash
 agentplugins author validate ./review-helper
@@ -62,7 +62,7 @@ agentplugins add ./review-helper --target codex --dry-run
 [安装来源](../use/install)说明语法与可用性。需要精确恢复时，使用不可变提交或持久的版本化归档。
 本地目录需要另行明确转移。
 
-源码创作 CLI 不提供包发布、bundle 导出或 Directory 提交命令。托管来源与验证来源是不同步骤。
+`author` 命令不提供包发布、bundle 导出或 Directory 提交命令。托管来源与验证来源是不同步骤。
 `uap.toml` 依赖声明属于 UAP 管理器约定；根目录 `plugin.json` 仍是可移植包身份的权威来源。
 
 ## 说明剩余工作

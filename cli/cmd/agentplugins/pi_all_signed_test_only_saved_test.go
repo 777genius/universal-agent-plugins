@@ -79,14 +79,10 @@ func TestPiAllSignedTestOnlySavedMarketplace(t *testing.T) {
 			passed := t.Run(name, func(t *testing.T) {
 				j, _ := piFullRealSavedJourneyWithClient(t, piUpstreamTestOnlyClient)
 				root := ""
-				other := j.a
 				if scope == domain.ScopeProject {
-					root, other = j.a, ""
+					root = j.a
 				}
-				nativeB := piSignedProjectNativeRoot(j, j.b)
-				nativeOther := piSignedProjectNativeRoot(j, other)
-				beforeB := securityFixtureTree(t, nativeB)
-				beforeOther := securityFixtureTree(t, nativeOther)
+				scopes := capturePiSavedScopes(t, &j, root)
 				j.run(t, root, "install", distribution.ID, "--target", "pi", "--yes")
 				state := j.state(t, root)
 				expected := 1
@@ -139,16 +135,14 @@ func TestPiAllSignedTestOnlySavedMarketplace(t *testing.T) {
 					}
 					assertPiUpstreamTestOnlyNativeMCP(t, j, root, distribution.ProductID, true)
 				}
-				if !reflect.DeepEqual(beforeB, securityFixtureTree(t, nativeB)) ||
-					!reflect.DeepEqual(beforeOther, securityFixtureTree(t, nativeOther)) {
-					t.Fatalf("%s: install changed another Pi user/project scope", name)
-				}
+				scopes.installed(t, state)
 				j.run(t, root, "deps", "sync", "--locked", "--yes")
 				replayed := j.state(t, root)
 				if len(replayed.Installations) != expected || len(replayed.EnvironmentReceipts) != expected {
 					t.Fatalf("%s: locked replay lost immutable saved dependencies", name)
 				}
 				requirePiTestOnlySavedReceiptBindings(t, replayed, scope, expected)
+				scopes.replayed(t, replayed)
 				// A receipt count alone cannot detect a changed source, release, or feed.
 				// Compare immutable installed identities, not mutable timestamps.
 				for _, previous := range state.Installations {
@@ -180,10 +174,7 @@ func TestPiAllSignedTestOnlySavedMarketplace(t *testing.T) {
 				if distribution.Kind == domain.DistributionUpstream {
 					assertPiUpstreamTestOnlyNativeMCP(t, j, root, distribution.ProductID, false)
 				}
-				if !reflect.DeepEqual(beforeB, securityFixtureTree(t, nativeB)) ||
-					!reflect.DeepEqual(beforeOther, securityFixtureTree(t, nativeOther)) {
-					t.Fatalf("%s: removal changed another Pi user/project scope", name)
-				}
+				scopes.removed(t)
 				executed = true
 			})
 			if !passed || !executed {

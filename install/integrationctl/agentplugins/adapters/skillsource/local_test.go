@@ -177,3 +177,15 @@ func TestLocalScanSharedEntryBudget(t *testing.T) {
 		t.Fatalf("metadata exceeded: %d", scanner.metadata)
 	}
 }
+
+func TestLocalImportRetainsDirectoryNameContract(t *testing.T) {
+	root := physicalLocalTemp(t)
+	writeLocalSkill(t, root, "upstream-folder")
+	if err := os.WriteFile(filepath.Join(root, "upstream-folder", "SKILL.md"), []byte(document("canonical-name")), 0600); err != nil {
+		t.Fatal(err)
+	}
+	catalog, err := ScanLocal(t.Context(), root, ScanPolicy{})
+	if err != nil || len(catalog.Candidates) != 1 || catalog.Candidates[0].Status != "invalid" {
+		t.Fatalf("local source contract changed: %+v %v", catalog, err)
+	}
+}

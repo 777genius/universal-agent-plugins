@@ -3,9 +3,10 @@ package app
 import (
 	"archive/tar"
 	"io"
+	"os"
 )
 
-func extractBundleArchive(tr *tar.Reader, dest string) error {
+func extractBundleArchive(tr *tar.Reader, dest *os.Root) error {
 	policy := newBundleArchivePolicy()
 	for {
 		hdr, err := tr.Next()

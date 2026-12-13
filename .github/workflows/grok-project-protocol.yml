@@ -8,6 +8,8 @@ on:
       - 'scripts/grok_bwrap_policy_setup.py'
       - 'scripts/grok_runtime_setup_diagnostic.py'
       - 'scripts/grok_runtime_download.wgetrc'
+      - 'scripts/grok_bubblewrap_fetch.py'
+      - 'scripts/test_grok_bubblewrap_fetch.py'
       - 'scripts/test_grok_project_protocol.py'
       - 'repotests/testdata/agentplugins_native_probe/**'
       - 'install/integrationctl/agentplugins/clients/grok/**'
@@ -32,6 +34,8 @@ on:
       - 'scripts/grok_bwrap_policy_setup.py'
       - 'scripts/grok_runtime_setup_diagnostic.py'
       - 'scripts/grok_runtime_download.wgetrc'
+      - 'scripts/grok_bubblewrap_fetch.py'
+      - 'scripts/test_grok_bubblewrap_fetch.py'
       - 'scripts/test_grok_project_protocol.py'
       - 'repotests/testdata/agentplugins_native_probe/**'
       - 'install/integrationctl/agentplugins/clients/grok/**'
@@ -75,7 +79,7 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_project_native_runtime.py' -v
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - name: Provision the signature-verified Noble runtime and pinned Bubblewrap
         id: grok_runtime_setup

@@ -325,6 +325,9 @@ func qoderDeltaMutate(t *testing.T, root, kind string) {
 		path := map[string]string{"settings": "settings.json", "plugin-cache": "plugins/cache/private-entry", "private-name": "cache/PRIVATE-KEY\n\x1b"}[kind]
 		err = os.WriteFile(filepath.Join(root, path), []byte("CHANGED-PRIVATE-BODY\n"), 0600)
 	case "removed-log":
+		// The link record also contains target-directory timestamps. Establish
+		// a later real filesystem tick before asserting that record changes.
+		projectNativeFixtureLaterTick(t, filepath.Join(root, "logs/run-private-target"))
 		err = os.Remove(filepath.Join(root, "logs/run-private-target/log"))
 	default:
 		qoderLogMutateFixture(t, root, filepath.Join(root, "logs/latest"), kind)

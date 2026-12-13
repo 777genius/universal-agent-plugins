@@ -207,20 +207,3 @@ func TestOrderedPrefetchTracesEveryOutcome(t *testing.T) {
 		}
 	}
 }
-
-func TestSkillDirectoryMismatch(t *testing.T) {
-	for _, test := range []struct {
-		skill, directory string
-		mismatch         bool
-	}{
-		{"review", "", false},
-		{"review", "review", false},
-		{"review", "skills/review", false},
-		{"review", "skills/other", true},
-		{"review", "skills/review/nested", true},
-	} {
-		if got := skillDirectoryMismatch(test.skill, test.directory); got != test.mismatch {
-			t.Errorf("skillDirectoryMismatch(%q, %q) = %v", test.skill, test.directory, got)
-		}
-	}
-}

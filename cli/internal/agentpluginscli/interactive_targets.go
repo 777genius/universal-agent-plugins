@@ -26,7 +26,7 @@ func promptCompatibleDetectedTargets(ctx context.Context, cmd *cobra.Command, ap
 	detectionSkipped := make([]targetSkip, 0)
 	for _, client := range clients {
 		if client.DetectionError != nil && supportedTarget(client.ClientID) {
-			detectionSkipped = append(detectionSkipped, targetSkip{Client: client.ClientID, Kind: prompt.SkipManual, Reason: reasonConfigurationUnreadable})
+			detectionSkipped = append(detectionSkipped, targetSkip{Client: client.ClientID, Kind: prompt.SkipManual, Reason: app.detectionFailureReason(client, reasonConfigurationUnreadable)})
 		}
 	}
 	if len(detected) == 0 {

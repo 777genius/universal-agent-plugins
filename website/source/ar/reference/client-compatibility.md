@@ -32,15 +32,19 @@ translationRequired: false
 | Grok Build | `grok` |
 | Hermes Agent | `hermes` |
 | Google Antigravity | `antigravity` |
+| OpenClaw | `openclaw` |
+| Zed | `zed` |
 | ChatGPT | `chatgpt` (Desktop)، `chatgptweb` (Web) |
 
 يختلف دعم نطاقي المستخدم والمشروع وطريقة الإعداد والخطوات المتبقية بعد التثبيت من وكيل إلى آخر؛ راجع [جدول دعم الوكلاء](https://universal-agent-plugins.com/ar/#agent-support). لا يعني دعم وكيل ما أن كل حزمة أو مكوّن أو إصدار أو نطاق يعمل فيه.
+
+يقتصر إعداد Grok Project على 1.0.67 (Skills فقط) و1.0.70 (Skills وMCP). يدعم Grok 2.0.13 نطاق User فقط حالياً. يتطلب إعداد Project MCP والتحقق من جاهزية Skills الإصدار 1.0.70. يتطلب تفعيل Project الاختياري أيضاً Linux مع Grok 1.0.70؛ تُحفظ الثقة وخيارات التعطيل السابقة. اتبع خطوات الثقة والتحقق المطبوعة ثم أعد التحميل وتحقق.
 
 ## الإصدار الحالي ونطاقه {#current-release-and-scope}
 
 يضيف [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest)، الإصدار الأصلي المنشور، واجهة API للإدارة المحلية يدير المضيف دورة حياتها، واكتشافًا للعملاء وملفات التعريف للقراءة فقط، ودعمًا لامتدادات Pi الأصلية وSkills وMCP عبر stdio/Streamable HTTP ضمن نطاق المستخدم ونطاق المشروع المؤهل. راجع [الإدارة المحلية](../use/manage#local-management-api). قد تتأخر قنوات مديري الحزم؛ تحقّق من `agentplugins version`.
 
-منذ CLI 0.1.94، يختار `install` دون وسيطة مصدر المشروع إذا احتوى المجلد الحالي نفسه على ملف عادي باسم `uap.toml`. تكون الأولوية للنطاق الصريح، ولا تُبحث المجلدات الأب. تُفحص الأقفال الموجودة بصرامة حتى دون `--locked`. أُضيف التسليم الصريح ضمن نطاق المشروع في 0.1.93. لا تؤهّل أدلة إصدار المثبّت تشغيل كل وكيل أصلي أو الملف التنفيذي للتأليف المعياري. لا يتضمن المثبّت الحالي عبر npm أو التثبيت الأصلي `agentplugins author`؛ راجع [دليل البناء](../build/) لأدوات المصدر.
+منذ CLI 0.1.94، يختار `install` دون وسيطة مصدر المشروع إذا احتوى المجلد الحالي نفسه على ملف عادي باسم `uap.toml`. تكون الأولوية للنطاق الصريح، ولا تُبحث المجلدات الأب. تُفحص الأقفال الموجودة بصرامة حتى دون `--locked`. أُضيف التسليم الصريح ضمن نطاق المشروع في 0.1.93. لا تؤهّل أدلة إصدار المثبّت تشغيل كل وكيل أصلي. يتضمن CLI المستقر الأمر `agentplugins author` منذ 0.1.114؛ راجع [دليل البناء](../build/) لمعرفة توفره وحدوده.
 
 اقرأ التوافق بوصفه عدة أسئلة منفصلة:
 
@@ -58,9 +62,9 @@ translationRequired: false
 
 ## Hermes وAntigravity: الدعم في إصدار CLI المنشور {#hermes-antigravity-source}
 
-يتضمن CLI الأصلي **0.1.110** كلًا من Hermes وAntigravity. يضبط UAP المكونات المدعومة تلقائيًا؛ أكمل الإجراءات المتبقية المطبوعة لعميلك. تبقى أهلية حزم Directory الموقّع مستقلة. لا يثبت التثبيت مصادقة المزوّد أو تفعيل وقت التشغيل.
+يتضمن CLI الأصلي **0.1.110 والإصدارات الأحدث** (الإصدار المستقر الحالي: [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) كلًا من Hermes وAntigravity. يضبط UAP المكونات المدعومة تلقائيًا؛ أكمل الإجراءات المتبقية المطبوعة لعميلك. تبقى أهلية حزم Directory الموقّع مستقلة. لا يثبت التثبيت مصادقة المزوّد أو تفعيل وقت التشغيل.
 
-[0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
+صدر لأول مرة في [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
 يكون Project MCP في Hermes بحالة **Prepared** فقط مع توزيع مستقل لمضيف Hermes يتحقق UAP من بيان حزمته، ثم جلسة مشروع UAP مؤكدة صراحةً. لا يختار التشغيل العادي لـ Hermes إعداد MCP هذا. لا يستطيع مضيف Hermes المثبّت من شفرته المصدرية استخدام Project MCP؛ استخدم User MCP أو Project Skills فقط. لا يقيّد شرط المضيف هذا تثبيت الإضافات من Git. ما زالت Project Skills تتطلب الثقة وجلسة جديدة. تحتفظ الملاحظات المؤرخة أدناه بنطاقها التاريخي.
 
@@ -212,3 +216,20 @@ translationRequired: false
 يستخدم تجهيز مشروع VS Code المسارين `.github/skills` و`.vscode/mcp.json`. تحققت [الملاحظة المثبتة لـ VS Code 1.143.1](https://github.com/777genius/universal-agent-plugins/actions/runs/40188310034) من البيانات الوصفية في مجلدَي A وB منفصلين، وتشغيل A جديد، والإزالة، دون منح ثقة مساحة العمل. هذا دليل بيانات وصفية؛ ويبلغ المحوّل عن **Prepared** والتحقق من الملفات المثبّتة، دون الادعاء ببدء MCP أو استدعاء أدوات أو تنفيذ نموذج.
 
 [دليل تثبيت المشروع](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) · [دعم المشاريع الحالي والقيود](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## Qwen Code وGoose وContinue وAmp في CLI 0.1.119 {#clients-0119}
+
+يضيف CLI 0.1.119 هذه التطبيقات الأربعة. تدعم جميعها Skills وMCP للمستخدم. يثبّت Qwen أيضًا Skills للمشروع ويجهّز MCP للمشروع بانتظار الموافقة؛ يجهّز Amp MCP للمشروع بانتظار الموافقة دون Skills للمشروع. يدعم Goose وContinue نطاق المستخدم فقط. تشمل الملاحظات الأصلية macOS arm64 فقط، ولا تؤهّل التنفيذ الأصلي على Linux أوWindows. أدلة Continue تخص CLI المسمى cn، لا امتدادات المحرر. لا يثبت التثبيت المصادقة أو جلسة نموذج أو tools/call فعليًا. تُحجب مراجع البيئة ذات القيم الافتراضية عن Amp. تظل أهلية Directory الموقّع مرتبطة بالحزمة والنطاق.
+
+## OpenClaw وZed {#openclaw-zed}
+
+يدعم [CLI المستقر الحالي](https://github.com/777genius/universal-agent-plugins/releases/latest) عمليات التثبيت التالية للمستخدم:
+
+| العميل | نطاق المستخدم | نطاق المشروع |
+| --- | --- | --- |
+| OpenClaw | Skills وMCP عبر stdio أو Streamable HTTP أو SSE | غير مدعوم |
+| Zed | MCP عبر stdio أو Streamable HTTP؛ بلا Skills أو SSE | غير مدعوم |
+
+يستخدم OpenClaw ملف المستخدم المحدد؛ ابدأ جلسة جديدة بعد التثبيت. يعيد Zed تحميل إعدادات المستخدم أثناء التشغيل؛ تحقق من Agent settings وMCP Servers. يحفظ UAP الإعدادات الأخرى. تُضبط النماذج وGateway ومصادقة المزود وتفعيل المحرر داخل العميل. تعتمد أهلية Directory الموقّع على الحزمة والهدف والنطاق؛ ويتحقق CLI المنشور من مصادر Git الصريحة.
+
+لا يدعم هذا التكامل Zed عبر Flatpak، إذ لا يكتشف تلقائيًا مجلد الإعدادات الخاص بـ Flatpak. تُستبعد من التثبيت خوادم MCP التي تحتوي على مراجع لمتغيرات البيئة مثل `${API_KEY}`.

@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # 理解包根目录
 
-**源码创作：** 以下命令要求[启用创作功能的源码构建](./#build-from-source)。当前安装器版本不包含 `agentplugins author`。
+**创作 CLI：** 本页命令使用 `agentplugins author`，自 0.1.114 起包含在稳定版 CLI 中，npm 包中也包含（参见[可用性](./#availability)）。
 
 所选目录就是包根目录。创作工具读取根目录的 `plugin.json` 和标准组件，
 不会向上查找项目，也不会退回读取客户端隐藏清单。

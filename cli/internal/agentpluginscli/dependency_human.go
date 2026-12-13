@@ -30,6 +30,9 @@ func humanDependencyPlanLine(action dependencyAction) string {
 // Results can omit not-attempted bindings. Match the actual paired identity,
 // never a planned/result position or a client alone; ambiguous names stay IDs.
 func dependencyResultAlias(outcome *installOutcome, result dependencyResultDTO) string {
+	if result.bindingObserved && result.bindingAlias != "" {
+		return result.bindingAlias
+	}
 	alias := ""
 	if outcome != nil && result.InstallationID != "" {
 		for _, item := range outcome.Items {
@@ -46,6 +49,14 @@ func dependencyResultAlias(outcome *installOutcome, result dependencyResultDTO) 
 		return alias
 	}
 	return result.InstallationID
+}
+
+func dependencyResultClient(result dependencyResultDTO) string {
+	clientID := result.ClientID
+	if result.bindingObserved && result.bindingClientID != "" {
+		clientID = result.bindingClientID
+	}
+	return reviewClientName(domain.ClientID(clientID))
 }
 
 // Each footer ID names its actual aliases without repeating the ID per client.

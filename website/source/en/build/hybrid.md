@@ -10,9 +10,8 @@ translationRequired: true
 
 # Build a hybrid package
 
-**Source-build authoring:** commands on this page require the
-[authoring-enabled source build](./#build-from-source). The current installer
-release does not include `agentplugins author`.
+**Authoring CLI:** commands on this page use `agentplugins author`, included in
+the stable CLI since 0.1.114 and in the npm package (see [availability](./#availability)).
 
 A hybrid is useful when instructions explain how and when to use tools. Both
 components live under one root manifest. A client may support them differently,

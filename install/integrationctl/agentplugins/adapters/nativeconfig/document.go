@@ -13,12 +13,12 @@ import (
 )
 
 type document struct {
-	ast            hujson.Value
-	root           *hujson.Object
-	jsonc          bool
-	commentsOnly   bool
-	codexDocument  CodexDocument
-	hermesDocument CodexDocument
+	ast           hujson.Value
+	root          *hujson.Object
+	jsonc         bool
+	commentsOnly  bool
+	codexDocument CodexDocument
+	yaml          *yamlDocument
 }
 
 func parseDocument(body []byte, jsonc bool) (*document, error) {
@@ -40,7 +40,7 @@ func parseDocument(body []byte, jsonc bool) (*document, error) {
 }
 
 func (kernel Kernel) newDocument(jsonc bool, codec Codec) (*document, error) {
-	if codec == CodecCodex {
+	if _, yamlConfig := yamlCodec(codec); codec == CodecCodex || yamlConfig {
 		return kernel.parseDocument(nil, jsonc, codec)
 	}
 	return kernel.parseDocument([]byte("{}\n"), jsonc, codec)
@@ -109,11 +109,20 @@ func objectCollection(parent *hujson.Object, key string, create bool) (*hujson.O
 }
 
 func codecCollection(doc *document, codec Codec, create bool) (*hujson.Object, error) {
+	if codec == CodecZed {
+		return zedCollection(doc.root, create)
+	}
 	entries, err := collection(doc, codecCollectionKey(codec), create)
-	if err != nil || entries == nil || codec != CodecOpenCodeV2 {
+	if err != nil || entries == nil || !nestedServers(codec) {
 		return entries, err
 	}
 	return objectCollection(entries, "servers", create)
+}
+
+// nestedServers reports the codecs whose entries live in mcp.servers rather
+// than directly under the collection key.
+func nestedServers(codec Codec) bool {
+	return codec == CodecOpenCodeV2 || codec == CodecOpenClaw
 }
 
 func jsonValue(value any) (hujson.Value, error) {
@@ -154,18 +163,22 @@ func removeEntry(obj *hujson.Object, name string) bool {
 	return true
 }
 
-// pruneCreatedOpenCodeCollections removes the OpenCode MCP collection that
-// objectCollection created once a removal leaves it empty. For a document the
-// writer did not otherwise reformat, removing the last owned server then
+// pruneCreatedCollections removes the OpenCode, OpenClaw or Zed MCP collection
+// that objectCollection created once a removal leaves it empty. For a document
+// the writer did not otherwise reformat, removing the last owned server then
 // returns it to its shape before the first add.
-func pruneCreatedOpenCodeCollections(doc *document, requests []Request) {
+func pruneCreatedCollections(doc *document, requests []Request) {
 	codec := requests[0].Codec
 	removes := slices.ContainsFunc(requests, func(req Request) bool { return req.Action == ActionRemove })
-	if !removes || (codec != CodecOpenCode && codec != CodecOpenCodeV2) {
+	if removes && codec == CodecZed {
+		pruneZedCollection(doc.root)
+		return
+	}
+	if !removes || (codec != CodecOpenCode && !nestedServers(codec)) {
 		return
 	}
 	key := codecCollectionKey(codec)
-	if parent, _ := objectCollection(doc.root, key, false); parent != nil && codec == CodecOpenCodeV2 {
+	if parent, _ := objectCollection(doc.root, key, false); parent != nil && nestedServers(codec) {
 		removeCreatedEmptyCollection(parent, "servers")
 	}
 	removeCreatedEmptyCollection(doc.root, key)
@@ -192,7 +205,7 @@ func removeCreatedEmptyCollection(parent *hujson.Object, key string) {
 }
 
 func (doc *document) render() ([]byte, error) {
-	if doc.codexDocument != nil || doc.hermesDocument != nil {
+	if doc.codexDocument != nil || doc.yaml != nil {
 		return doc.renderCodexDocument()
 	}
 	if doc.commentsOnly {
@@ -206,7 +219,8 @@ func (doc *document) render() ([]byte, error) {
 	if doc.commentsOnly {
 		_, err = parseCodecDocument(body, false, CodecGemini)
 	} else {
-		_, err = parseDocument(body, doc.jsonc)
+		// Only openclaw.json keeps a leading byte order mark (openclaw_config.go).
+		_, err = parseDocument(bytes.TrimPrefix(body, utf8BOM), doc.jsonc)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("validate rendered native config: %w", err)

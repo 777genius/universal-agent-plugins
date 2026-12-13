@@ -97,6 +97,11 @@ func cursorSelectedMCP(components []domain.ComponentDecision) ([]string, bool) {
 	return names, allMCP && len(names) > 0
 }
 
+// cursorNativeCommandTimeout bounds one cursor-agent command. A cold start of
+// cursor-agent takes tens of seconds on slow or external disks, so the limit
+// leaves room for it instead of failing with unconfirmed process cleanup.
+const cursorNativeCommandTimeout = 3 * time.Minute
+
 func runCursorInventory(ctx context.Context, env clients.Env, request domain.ActivationRequest, args ...string) (legacyports.CommandResult, error) {
 	return runCursorNative(ctx, env, request, append([]string{"mcp"}, args...)...)
 }
@@ -125,7 +130,7 @@ func runCursorNative(ctx context.Context, env clients.Env, request domain.Activa
 			environment = append(environment, key+"="+value)
 		}
 	}
-	bounded, cancel := context.WithTimeout(ctx, 60*time.Second)
+	bounded, cancel := context.WithTimeout(ctx, cursorNativeCommandTimeout)
 	defer cancel()
 	result, err := shared.RunNativeRegistry(bounded, env.Runner, legacyports.Command{Argv: append([]string{executable}, args...), Dir: project, Env: environment, StdoutLimitBytes: 1 << 20})
 	if err != nil {

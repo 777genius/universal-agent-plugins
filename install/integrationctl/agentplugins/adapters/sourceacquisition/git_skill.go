@@ -42,7 +42,7 @@ func (acquirer Acquirer) AcquireGitSkill(ctx context.Context, source sourcespec.
 }
 
 // OpenGitTree reads a complete immutable repository through native credentials.
-// Fetching all objects avoids unauthenticated lazy fetches during bounded reads.
+// Promised object reads retain this same native authentication boundary.
 // The signed/hosted OpenGitHubTree contract remains anonymous and unchanged.
 func (acquirer Acquirer) OpenGitTree(ctx context.Context, source sourcespec.Git, commit string) (*GitTree, error) {
 	endpoint, repository, err := acquirer.gitEndpoint(source)
@@ -62,7 +62,7 @@ func (acquirer Acquirer) openNativeGitTree(ctx context.Context, endpoint, commit
 	if err != nil {
 		return nil, err
 	}
-	tree := &GitTree{root: root, repository: endpoint, revision: commit, runner: acquirer.runner()}
+	tree := &GitTree{root: root, repository: endpoint, revision: commit, runner: acquirer.runner(), native: true, mappedLocal: acquirer.mappedLocalEndpoint(endpoint)}
 	fail := func(cause error) (*GitTree, error) {
 		_ = tree.Close()
 		return nil, directRefError(ctx, cause)
@@ -70,9 +70,12 @@ func (acquirer Acquirer) openNativeGitTree(ctx context.Context, endpoint, commit
 	if _, err = tree.run(ctx, 4096, "init", "--quiet", root); err != nil {
 		return fail(err)
 	}
+	if _, err = tree.run(ctx, 4096, "remote", "add", "origin", endpoint); err != nil {
+		return fail(err)
+	}
 	_, err = acquirer.runner().Run(ctx, Command{Dir: root, NativeCredentials: true,
 		mappedLocal: acquirer.mappedLocalEndpoint(endpoint), MaxOutputBytes: 4096,
-		Args: []string{"fetch", "--quiet", "--depth=1", "--no-tags", "--no-recurse-submodules", "--", endpoint, commit}})
+		Args: []string{"fetch", "--quiet", "--depth=1", "--filter=blob:none", "--no-tags", "--no-recurse-submodules", "origin", commit}})
 	if err != nil {
 		return fail(err)
 	}

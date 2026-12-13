@@ -93,11 +93,25 @@ func (err *gitConnectError) Is(target error) bool { return target == ErrGitConne
 // gitFailure returns message as an error that is connect-class exactly when
 // cause is; the message itself is unchanged either way.
 func gitFailure(cause error, message string) error {
+	for _, sentinel := range []error{context.Canceled, context.DeadlineExceeded} {
+		if errors.Is(cause, sentinel) {
+			return &gitContextError{message: message, cause: sentinel}
+		}
+	}
 	if errors.Is(cause, ErrGitConnect) {
 		return &gitConnectError{message: message}
 	}
 	return errors.New(message)
 }
+
+// Keep only the safe sentinel, never the provider error or its private text.
+type gitContextError struct {
+	message string
+	cause   error
+}
+
+func (err *gitContextError) Error() string { return err.message }
+func (err *gitContextError) Unwrap() error { return err.cause }
 
 type connectRetryCounterKey struct{}
 

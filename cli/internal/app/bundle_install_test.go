@@ -49,16 +49,20 @@ func TestPluginServiceBundleInstallInstallsPythonBundleIntoDestination(t *testin
 	if _, err := os.Stat(filepath.Join(dest, "plugin/plugin.yaml")); err != nil {
 		t.Fatalf("expected installed plugin.yaml: %v", err)
 	}
+	canonical, err := filepath.EvalSymlinks(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
 	text := strings.Join(result.Lines, "\n")
 	for _, want := range []string{
 		"Bundle: plugin=demo platform=codex-runtime runtime=python manager=requirements.txt (pip)",
 		"Bundle source: " + bundle,
-		"Installed path: " + dest,
+		"Installed path: " + canonical,
 		"Runtime requirement: Python 3.10+ installed on the machine running the plugin",
 		"Runtime install hint: Go is the recommended path when you want users to avoid installing Python before running the plugin",
-		"plugin-kit-ai doctor " + dest,
-		"plugin-kit-ai bootstrap " + dest,
-		"plugin-kit-ai validate " + dest + " --platform codex-runtime --strict",
+		"plugin-kit-ai doctor " + canonical,
+		"plugin-kit-ai bootstrap " + canonical,
+		"plugin-kit-ai validate " + canonical + " --platform codex-runtime --strict",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("result missing %q:\n%s", want, text)
@@ -152,8 +156,19 @@ func TestPluginServiceBundleInstallDestinationRequiresForceForNonEmptyPath(t *te
 	}
 
 	var svc PluginService
-	if _, err := svc.BundleInstall(PluginBundleInstallOptions{Archive: bundle, Dest: dest}); err == nil || !strings.Contains(err.Error(), "--force") {
-		t.Fatalf("error = %v", err)
+	_, refusal := svc.BundleInstall(PluginBundleInstallOptions{Archive: bundle, Dest: dest})
+	if refusal == nil || !strings.Contains(refusal.Error(), "--force") {
+		t.Fatalf("error = %v", refusal)
+	}
+	stages, err := filepath.Glob(filepath.Join(dir, ".plugin-kit-ai-bundle-*"))
+	if err != nil || len(stages) != 1 {
+		t.Fatalf("expected one retained staging tree: %v %v", stages, err)
+	}
+	if !strings.Contains(refusal.Error(), filepath.Base(stages[0])) {
+		t.Fatalf("retained staging path missing from refusal: %v", refusal)
+	}
+	if body, err := os.ReadFile(filepath.Join(dest, "keep.txt")); err != nil || string(body) != "keep" {
+		t.Fatalf("old destination changed: %q %v", body, err)
 	}
 	if _, err := svc.BundleInstall(PluginBundleInstallOptions{Archive: bundle, Dest: dest, Force: true}); err != nil {
 		t.Fatal(err)

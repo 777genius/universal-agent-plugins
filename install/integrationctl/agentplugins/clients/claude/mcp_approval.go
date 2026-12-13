@@ -1,7 +1,6 @@
 package claude
 
 import (
-	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"slices"
@@ -116,7 +115,7 @@ func renderClaudeMCPApproval(body []byte, selector string) ([]byte, error) {
 	}
 	enabled = append(enabled, selector)
 	doc["enabledMcpjsonServers"] = enabled
-	next, err := json.MarshalIndent(doc, "", "  ")
+	next, err := shared.MarshalIndentJSON(doc)
 	if err != nil {
 		return nil, err
 	}

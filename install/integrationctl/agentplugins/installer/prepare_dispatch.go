@@ -112,6 +112,7 @@ func (e *Engine) Prepare(ctx context.Context, req Request) (*PreparedOperation, 
 		copied.ClientID = target.ClientID
 		copied.ClientConfigRoot = target.ClientConfigRoot
 		copied.ClientSurfaces = slices.Clone(target.ClientSurfaces)
+		copied.ClientManagedPolicy = slices.Clone(target.ClientManagedPolicy)
 		copied.ClientExecutable = firstNonEmpty(target.ClientExecutable, copied.ClientExecutable)
 		copied.PackageRoot = firstNonEmpty(target.PackageRoot, copied.PackageRoot)
 		copied.GitPinned, copied.ArchivePinned = targetPolicyPins(copied, target)

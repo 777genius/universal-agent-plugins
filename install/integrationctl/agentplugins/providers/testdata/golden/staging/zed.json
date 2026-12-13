@@ -1,0 +1,51 @@
+{
+  "Digests": {
+    "bin/": "dir",
+    "bin/run": "a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf",
+    "mcp.json": "8cf2989c891e877c31d89c5ee099ddffd18664ef1e0fd4e7a75359900b476197",
+    "plugin.json": "020cd4772c3dc55648dd96a02d0fcc81617aa9eb0b4c7ffd205eb730f0240317",
+    "skills/": "dir"
+  },
+  "Objects": [
+    {
+      "BeforeDigest": "",
+      "CursorReceipt": {
+        "EntryDigest": "",
+        "Event": "",
+        "Executable": "",
+        "RemainderDigest": "",
+        "Selector": "",
+        "Shell": "",
+        "Version": 0
+      },
+      "Kind": "managed_package_directory",
+      "LogicalName": "demo",
+      "ManagedDigest": "${ARTIFACT}",
+      "ObjectID": "package:zed:demo-0123456789ab",
+      "Path": "${ACTIVE}",
+      "ProtectionClass": "managed",
+      "SourceRelative": "",
+      "UserModified": false
+    },
+    {
+      "BeforeDigest": "",
+      "CursorReceipt": {
+        "EntryDigest": "",
+        "Event": "",
+        "Executable": "",
+        "RemainderDigest": "",
+        "Selector": "",
+        "Shell": "",
+        "Version": 0
+      },
+      "Kind": "zed_user_mcp",
+      "LogicalName": "notion",
+      "ManagedDigest": "sha256:b569e83ec008c92a55fe330c3c9f2c1f78d91171df8a96a06a8ba94e97831c2b",
+      "ObjectID": "zed_user_mcp:notion",
+      "Path": "${CONFIG}/settings.json",
+      "ProtectionClass": "managed",
+      "SourceRelative": "",
+      "UserModified": false
+    }
+  ]
+}

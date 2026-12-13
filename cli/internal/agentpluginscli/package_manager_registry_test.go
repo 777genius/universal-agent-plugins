@@ -84,7 +84,9 @@ func packageManagerIncompatibleRanges(t *testing.T) {
 	packageManagerRegistryRelease(t, fixture, repo, "c", "2.0.0", 2, nil)
 	manifest := packageManagerRegistryIntent(t, fixture, "1.0.0", "1.0.0")
 	_, _, err := fixture.execute(false, "install", "--yes", "--format", "json")
-	if err == nil || !strings.Contains(err.Error(), "dependency conflict for directory:acme/c") {
+	// Each side of the conflict names its path from the root manifest.
+	const conflict = "dependency conflict for directory:acme/c: uap.toml -> a@1.0.0 -> acme/c range ^1.0; uap.toml -> b@1.0.0 -> acme/c range ^2.0"
+	if err == nil || !strings.Contains(err.Error(), conflict) {
 		t.Fatalf("incompatible shared ranges were not refused as a graph conflict: %v", err)
 	}
 	packageManagerAssertRegistryRefusal(t, fixture, manifest)

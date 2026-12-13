@@ -78,11 +78,18 @@ func resolveDirectSavedAdd(ctx context.Context, app App, opts *options, source s
 	if found || err != nil {
 		return retained, pin, err
 	}
+	spec, existing, err := retainedLiveDirectSource(ctx, app, spec, requirement)
+	if err != nil {
+		return environment.Requirement{}, environment.LockedPackage{}, err
+	}
 	result, err := app.acquireDirectPackage(ctx, spec)
 	if err != nil {
 		return environment.Requirement{}, environment.LockedPackage{}, err
 	}
 	defer func() { _ = result.loaded.cleanup() }()
+	if err := retainDirectAddIntent(&result, requirement, existing); err != nil {
+		return environment.Requirement{}, environment.LockedPackage{}, err
+	}
 	requirement = result.requirement
 	requirement.Alias = "candidate"
 	retained, pin, found, err = retainedDirectAdd(snapshot, requirement, opts.alias)

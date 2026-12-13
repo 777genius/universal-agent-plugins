@@ -212,57 +212,30 @@ async function runLocalizedBuildChecks(page, goto, evidence, artifactsRoot) {
   const copy = {
     uk: {
       headings: ["Створення плагінів", "Перевірка пакета та його доказів", "Створення пакета stdio MCP"],
-      exclusion: /не (?:містить|включає)\s*agentplugins author/i,
-      currentSource: /(?:поточн|вихідн)/i,
-      sourceNotice: /Розробка у збірці з вихідного коду/i,
     },
     hi: {
       headings: ["प्लगइन बनाएँ", "पैकेज और उसके प्रमाण जाँचें", "Stdio MCP पैकेज बनाएँ"],
-      exclusion: /agentplugins author\s*शामिल नहीं है/,
-      currentSource: /सोर्स/,
-      sourceNotice: /सोर्स बिल्ड में पैकेज निर्माण/,
     },
     ar: {
       headings: ["بناء الإضافات", "فحص الحزمة وأدلتها", "بناء حزمة MCP عبر stdio"],
-      exclusion: /لا يتضمن إصدار المثبّت الحالي\s*agentplugins author/,
-      currentSource: /المصدر/,
-      sourceNotice: /التأليف من المصدر/,
     },
     pt: {
       headings: ["Criar plugins", "Verificar um pacote e suas evidências", "Criar um pacote MCP stdio"],
-      exclusion: /não inclui\s*agentplugins author/i,
-      currentSource: /código.fonte atual/i,
-      sourceNotice: /Criação a partir do código-fonte/i,
     },
     en: {
       headings: ["Build plugins", "Check a package and its evidence", "Build a stdio MCP package"],
-      exclusion: /does not include\s*agentplugins author/i,
-      currentSource: /current source builds/i,
-      sourceNotice: /Source-build authoring/i,
     },
     ru: {
       headings: ["Создавать плагины", "Проверить пакет и результаты", "Создать MCP-пакет со stdio"],
-      exclusion: /нет\s*agentplugins author/i,
-      currentSource: /текущей сборке из исходного кода/i,
-      sourceNotice: /Средства из исходного кода/i,
     },
     es: {
       headings: ["Crear plugins", "Comprobar un paquete y sus pruebas", "Crear un paquete MCP stdio"],
-      exclusion: /no incluye\s*agentplugins author/i,
-      currentSource: /compilaciones del código fuente actual/i,
-      sourceNotice: /Creación desde el código fuente/i,
     },
     fr: {
       headings: ["Créer des plugins", "Vérifier un paquet et ses preuves", "Créer un paquet MCP stdio"],
-      exclusion: /n[’']inclut pas\s*agentplugins author/i,
-      currentSource: /compilations du code source actuel/i,
-      sourceNotice: /Création depuis le code source/i,
     },
     zh: {
       headings: ["构建插件", "检查包与证据", "构建 stdio MCP 包"],
-      exclusion: /不包含\s*agentplugins author/,
-      currentSource: /当前源码构建/,
-      sourceNotice: /源码创作/,
     },
   };
   const routes = ["build/", "build/checks", "build/mcp-stdio"];
@@ -278,22 +251,22 @@ async function runLocalizedBuildChecks(page, goto, evidence, artifactsRoot) {
       const body = (await doc.innerText()).replace(/\s+/g, " ");
       if (index === 0) {
         assert.ok(await doc.locator('a[href="https://github.com/777genius/universal-agent-plugins/releases/latest"]').isVisible(), `${route}: visible release source`);
-        assert.match(body, expected.exclusion, `${route}: installer excludes author`);
-        assert.match(body, expected.currentSource, `${route}: current-source authoring`);
-        assert.ok(await doc.locator("#build-from-source").isVisible(), `${route}: source setup anchor`);
+        assert.match(body, /0\.1\.114/, `${route}: author availability version`);
+        assert.match(body, /0\.1\.117/, `${route}: Intel macOS author version`);
+        assert.ok(await doc.locator("#availability").isVisible(), `${route}: availability anchor`);
       } else {
-        assert.ok(await doc.locator("p").filter({ hasText: expected.sourceNotice }).first().isVisible(), `${route}: visible source notice`);
-        const sourceLink = doc.locator('a[href$="#build-from-source"]').first();
-        assert.ok(await sourceLink.isVisible(), `${route}: source setup link`);
+        assert.ok(await doc.locator("p").filter({ has: page.locator('a[href$="#availability"]') }).first().isVisible(), `${route}: visible authoring notice`);
+        const sourceLink = doc.locator('a[href$="#availability"]').first();
+        assert.ok(await sourceLink.isVisible(), `${route}: availability link`);
         const sourceURL = new URL(await sourceLink.getAttribute("href"), page.url());
         assert.ok(sourceURL.pathname.endsWith(`/${locale}/build/`), `${route}: localized setup destination`);
         for (const prerequisite of ["Linux", "bubblewrap", "cgroup v2"])
           assert.ok(body.includes(prerequisite), `${route}: ${prerequisite} runtime prerequisite`);
         if (index === 1) {
           await sourceLink.click();
-          await page.waitForURL(url => url.pathname === sourceURL.pathname && url.hash === "#build-from-source", { timeout: 15_000 });
-          await page.locator("#build-from-source").waitFor({ state: "visible", timeout: 15_000 });
-          assert.ok(await page.locator("#build-from-source").isVisible(), `${route}: source setup activation`);
+          await page.waitForURL(url => url.pathname === sourceURL.pathname && url.hash === "#availability", { timeout: 15_000 });
+          await page.locator("#availability").waitFor({ state: "visible", timeout: 15_000 });
+          assert.ok(await page.locator("#availability").isVisible(), `${route}: availability activation`);
         } else {
           for (const prerequisite of ["bootstrap_platform_unsupported", "/usr", "/bin", "/lib", "/lib64"])
             assert.ok(await doc.locator("code").filter({ hasText: new RegExp(`^${prerequisite}$`) }).first().isVisible(), `${route}: ${prerequisite}`);
@@ -302,7 +275,7 @@ async function runLocalizedBuildChecks(page, goto, evidence, artifactsRoot) {
           await doc.locator("h1").first().waitFor({ state: "visible", timeout: 15_000 });
           assert.ok(await doc.locator("h1").first().isVisible(), `${route}: mobile H1`);
           assert.equal((await doc.locator("h1").first().innerText()).replace(/\u200b/g, "").trim(), expected.headings[index], `${route}: mobile localized H1`);
-          assert.ok(await doc.locator("p").filter({ hasText: expected.sourceNotice }).first().isVisible(), `${route}: mobile source notice`);
+          assert.ok(await doc.locator("p").filter({ has: page.locator('a[href$="#availability"]') }).first().isVisible(), `${route}: mobile authoring notice`);
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route}: mobile page overflow`);
           await page.screenshot({ path: path.join(artifactsRoot, `journey-${locale}-stdio-mobile.png`), fullPage: true });
           await page.setViewportSize({ width: 1440, height: 900 });
@@ -376,17 +349,17 @@ async function runNativeSearchAndNavigation(page, goto, evidence) {
   await page.locator(".VPNavBarHamburger").click();
   assert.ok(await page.locator('.VPNavScreen a[href$="/uk/use/"]').isVisible(), "Tablet navigation exposes the localized use journey");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await goto("/en/build/#build-from-source");
+  await goto("/en/build/#availability");
   const widget = page.locator(".locale-switcher--navbar");
   const button = widget.locator("button");
   await button.focus();
   await button.press("Enter");
   assert.equal(await button.getAttribute("aria-expanded"), "true");
-  for (const { code } of docsLocaleEntries) assert.ok((await widget.locator(`a[hreflang="${code}"]`).getAttribute("href")).endsWith(`#build-from-source`));
+  for (const { code } of docsLocaleEntries) assert.ok((await widget.locator(`a[hreflang="${code}"]`).getAttribute("href")).endsWith(`#availability`));
   // Vue can expose aria-expanded before the CSS transition makes links focusable.
   await widget.locator("a").first().waitFor({ state: "visible" });
   await button.press("Tab");
-  assert.ok(await widget.locator("a").first().evaluate(el => el === document.activeElement), "English source-build menu: native Tab focuses the first language link");
+  assert.ok(await widget.locator("a").first().evaluate(el => el === document.activeElement), "English build menu: native Tab focuses the first language link");
   await page.keyboard.press("Escape");
   assert.equal(await button.getAttribute("aria-expanded"), "false");
   await button.focus();
@@ -395,8 +368,8 @@ async function runNativeSearchAndNavigation(page, goto, evidence) {
   await arabic.waitFor({ state: "visible" });
   await arabic.focus();
   await arabic.press("Enter");
-  await page.waitForURL(url => url.pathname.endsWith("/ar/build/") && url.hash === "#build-from-source");
-  await page.locator("#build-from-source").waitFor({ state: "visible" });
+  await page.waitForURL(url => url.pathname.endsWith("/ar/build/") && url.hash === "#availability");
+  await page.locator("#availability").waitFor({ state: "visible" });
   await page.waitForFunction(() => document.documentElement.dir === "rtl");
   assert.equal(await page.locator("pre").first().evaluate(el => getComputedStyle(el).direction), "ltr");
   await page.setViewportSize({ width: 390, height: 844 });

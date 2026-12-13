@@ -56,7 +56,7 @@ func (session *repairSession) loadRepairTarget() error {
 		return err
 	}
 	session.state = state
-	index, existing := findSourceInstallation(state, domain.ComputeSourceBindingID(session.input.Envelope.Source))
+	index, existing := findRepairSourceInstallation(state, session.input)
 	if !existing {
 		return fmt.Errorf("resolved source is not bound to an installation")
 	}

@@ -30,6 +30,10 @@ func ManagedCodexMarketplaceRegistered(configRoot, marketplace, managedArtifactP
 	if err := toml.Unmarshal(body, &document); err != nil {
 		return false, fmt.Errorf("inspect managed Codex marketplace config: %w", err)
 	}
+	return managedCodexMarketplaceInDocument(document, marketplace, managedArtifactPath)
+}
+
+func managedCodexMarketplaceInDocument(document map[string]any, marketplace, managedArtifactPath string) (bool, error) {
 	marketplaces, ok := document["marketplaces"].(map[string]any)
 	if !ok {
 		if _, present := document["marketplaces"]; present {

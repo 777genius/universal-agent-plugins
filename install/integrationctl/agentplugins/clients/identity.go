@@ -34,6 +34,28 @@ type RegistryInspector interface {
 	UsesNativeRegistryExecutable() bool
 }
 
+// RecordedRegistryInspector proves the exact recorded native registration
+// without launching a client or inspecting unrelated registry entries.
+// It is narrower than collision discovery and is used for metadata-only
+// continuation of an already owned package.
+type RecordedRegistryInspector interface {
+	InspectRecordedRegistry(context.Context, domain.DetectedClient, domain.DeliveryPlan, domain.ClientBinding) (RegistryFinding, error)
+}
+
+// RecordedComponentVerifier checks every recorded, owned native component
+// without writing or launching a client. Collision inspection deliberately
+// remains tolerant of absent components for ordinary repair.
+type RecordedComponentVerifier interface {
+	VerifyRecordedComponents(context.Context, domain.DetectedClient, domain.DeliveryPlan, domain.ClientBinding) error
+}
+
+// RecordedProfileResolver reconstructs an existing prepared package's exact
+// profile from its recorded artifact locator, without ambient detection.
+// Implementations must reject native registrations or unproven layouts.
+type RecordedProfileResolver interface {
+	RecordedProfileRoot(domain.ClientBinding) (string, error)
+}
+
 // PreparedRegistryInspector overrides how the prepared package directory is
 // inspected. Without it the generic default shared.InspectUnqualifiedPluginRoot
 // applies.

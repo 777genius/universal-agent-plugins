@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -25,6 +26,11 @@ func (d projectSkillsPickerDetector) Detect(context.Context) ([]domain.DetectedC
 // Start the actual public picker bridge from production project composition.
 // Reading target choices must show selected project roots and remain read-only.
 func TestProjectSkillsPickerReportsScopedDestinations(t *testing.T) {
+	// This read-only picker test models detected CLI executables; it never invokes them.
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
 	source := newProjectSkillsSource(t, "git")
 	journey := newProjectJourney(t, source.transport)
 	journey.app = projectSkillsGitAcquirer(journey.app, source.transport.remote)
@@ -40,7 +46,7 @@ func TestProjectSkillsPickerReportsScopedDestinations(t *testing.T) {
 				if unsafe && id == domain.ClientCodex {
 					root = "relative-profile"
 				}
-				detected = append(detected, domain.DetectedClient{ClientID: id, ConfigRoot: root, Status: domain.DetectionDetected})
+				detected = append(detected, domain.DetectedClient{ClientID: id, ConfigRoot: root, ExecutablePath: executable, Status: domain.DetectionDetected})
 			}
 			app.Detector = projectSkillsPickerDetector{clients: detected}
 			before := securityFixtureTree(t, journey.a)

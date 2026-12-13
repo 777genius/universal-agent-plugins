@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
+	"github.com/777genius/plugin-kit-ai/plugininstall/ports"
 )
 
 func (in *Installer) prepareDestination(ctx context.Context, req installRequest, binName string) (installDestination, error) {
@@ -25,9 +26,6 @@ func (in *Installer) prepareDestination(ctx context.Context, req installRequest,
 	if destInfo.Exists && !req.input.Force {
 		return installDestination{}, domain.NewError(domain.ExitFS, destPath+" already exists (use --force to overwrite)")
 	}
-	if destInfo.Exists && req.input.Force {
-		_ = in.FS.RemoveBestEffort(ctx, destPath)
-	}
 	return installDestination{
 		outName:   outName,
 		destPath:  destPath,
@@ -37,5 +35,14 @@ func (in *Installer) prepareDestination(ctx context.Context, req installRequest,
 
 func (in *Installer) writeInstalledBinary(ctx context.Context, req installRequest, dest installDestination, binData []byte) error {
 	r := bytes.NewReader(binData)
-	return in.FS.WriteFileAtomic(ctx, req.absDir, dest.outName, r, int64(len(binData)), in.Perms.FileMode(req.input.Target))
+	perm := in.Perms.FileMode(req.input.Target)
+	if publisher, ok := in.FS.(ports.InstallPublisher); ok {
+		return publisher.PublishFileAtomic(ctx, req.absDir, dest.outName, r, int64(len(binData)), perm, req.input.Force)
+	}
+	// The legacy port promises atomic replacement but cannot express exclusive
+	// publication. Do not emulate no-force with a racy stat.
+	if !req.input.Force {
+		return domain.NewError(domain.ExitFS, "file system does not support exclusive installation")
+	}
+	return in.FS.WriteFileAtomic(ctx, req.absDir, dest.outName, r, int64(len(binData)), perm)
 }

@@ -12,6 +12,7 @@ https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-getfileinformat
 https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-findfirststreamw
 https://learn.microsoft.com/windows/win32/secauthz/security-descriptors-for-new-objects
 """
+from contextlib import ExitStack
 import hashlib
 import os
 from pathlib import Path
@@ -254,6 +255,43 @@ def fresh_case(path):
         if descriptor.value:
             require(not native.kernel.LocalFree(descriptor))
         native.close()
+
+
+def verify_empty_private_logs(case, home, paths):
+    """Checkpoint new empty logs using held NTFS identities and private ACLs."""
+    deadline = time.monotonic() + 5
+    native = Native(lambda: deadline)
+    logs = home / ".copilot" / "logs"
+    with ExitStack() as release:
+        release.callback(native.close)
+        require(home.parent == case and 1 <= len(paths) <= 2)
+        native.hold(logs)
+        anchors = []
+        for directory in (case, home, home / ".copilot", logs):
+            handle, expected = native.parents[str(directory)]
+            facts, acl, streams = native.qualified(handle, True)
+            require(identity(facts) == identity(expected))
+            require(directory != case or acl[2] & 0x1000)
+            anchors.append((handle, identity(facts), acl, streams))
+        parent, expected = native.parents[str(logs)]
+        checked = []
+        for path in paths:
+            require(path.parent == logs)
+            handle, facts = native.member(parent, expected, path, False)
+            release.callback(native._close_handle, handle)
+            qualified = native.qualified(handle, False)
+            require(qualified[0] == facts and facts.size == 0 and facts.links == 1)
+            require(native.digest(handle, 0) == hashlib.sha256(b"").hexdigest())
+            checked.append((path, handle, qualified))
+        native.guard()
+        for handle, expected, acl, streams in anchors:
+            facts, current_acl, current_streams = native.qualified(handle, True)
+            require((identity(facts), current_acl, current_streams) == (expected, acl, streams))
+        for path, handle, qualified in checked:
+            require(native.qualified(handle, False) == qualified)
+            native._named(path, handle, qualified[0])
+        native.guard()
+        return True
 
 
 class Backend:

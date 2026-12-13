@@ -88,7 +88,19 @@ func checkSavedAddOwnership(ctx context.Context, app App, sourceKey, alias strin
 	if err != nil {
 		return err
 	}
-	return earlyForeignBinding(app, environment.CheckSourceOwnership(environment.LockedPackage{Alias: alias, SourceKey: sourceKey}, observed))
+	refusal := environment.CheckSourceOwnership(environment.LockedPackage{Alias: alias, SourceKey: sourceKey}, observed)
+	if refusal == nil {
+		return nil
+	}
+	candidate, err := savedContinuationCandidate(ctx, app, sourceKey)
+	if err != nil {
+		return err
+	}
+	if candidate != nil {
+		// Defer to the exact acquired-pin SDK proof, not a name match.
+		return nil
+	}
+	return earlyForeignBinding(app, refusal)
 }
 
 type foreignBindingConflict struct {

@@ -22,7 +22,7 @@ Start with `npx -y universal-agent-plugins add context7` or [install a native ex
 | Maintenance | `doctor`, `outdated`, `update --dry-run`, `repair --dry-run`, ownership-aware removal and inspection | [Maintenance guide](https://universal-agent-plugins.com/docs/en/use/manage); file preparation is not proof of a healthy external service |
 | Source integrity | Signed Directory snapshots, bounded source checks, package admission, managed ownership and journal recovery | [Security policy](../SECURITY.md), [installer internals](../install/integrationctl/agentplugins/installer/README.md); review package source and required permissions |
 | **SDKs / embedding** | Go Hooks SDK, Go Installer SDK, TypeScript Management SDK | [SDK guide](https://universal-agent-plugins.com/docs/en/sdk/); each API has its own published/source status and version compatibility |
-| Authoring | `plugin.json`, Skills and MCP packaging documentation; extra `agentplugins author` workflows in qualified source builds | [Build guide](https://universal-agent-plugins.com/docs/en/build/); **do not present source-only author commands as included in the released CLI** |
+| Authoring | `plugin.json`, Skills and MCP packaging documentation; `agentplugins author` scaffolding, validation, inspection and test commands (stable CLI 0.1.114+) | [Build guide](https://universal-agent-plugins.com/docs/en/build/); bundle export, client projection and marketplace publication are **not** part of `author` |
 
 A plugin may contain Skills, MCP configuration, hooks or other native components. Their support varies by agent. Standalone Skills use their **own** installation command and do not imply every MCP or hook feature works on every target.
 

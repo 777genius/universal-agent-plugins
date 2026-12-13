@@ -53,6 +53,8 @@ type dependencyResultDTO struct {
 	bindingStatus   environment.BindingStatus
 	bindingFailure  *installFailure
 	bindingObserved bool
+	bindingAlias    string
+	bindingClientID string
 }
 type dependencyNextActionDTO struct {
 	Kind   string `json:"kind"`
@@ -129,6 +131,7 @@ func dependencyBindingResultOutput(outcomes []environment.BindingOutcome) []depe
 		out[index].bindingStatus = binding.Status
 		out[index].bindingFailure = describeBindingFailure(binding)
 		out[index].bindingObserved = true
+		out[index].bindingAlias, out[index].bindingClientID = binding.Binding.Alias, binding.Binding.ClientID
 		index++
 	}
 	return out
@@ -163,7 +166,7 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 	for _, result := range out {
 		result = dependencyHumanResult(opts, result)
 		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s %s for %s: %s %s\n", humanDependencyVerb(result.Operation),
-			prompt.SafeText(dependencyResultAlias(opts.installResult, result)), prompt.SafeText(reviewClientName(domain.ClientID(result.ClientID))), result.Outcome, result.Reason); err != nil {
+			prompt.SafeText(dependencyResultAlias(opts.installResult, result)), prompt.SafeText(dependencyResultClient(result)), result.Outcome, result.Reason); err != nil {
 			return err
 		}
 		for _, next := range result.NextActions {

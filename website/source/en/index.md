@@ -23,7 +23,7 @@ translationRequired: true
   </a>
   <a class="docs-card" href="./build/">
     <h2>Build plugins</h2>
-    <p>Write a standard package with plugin.json, Skills and MCP configuration. Explore source-build authoring tools.</p>
+    <p>Write a standard package with plugin.json, Skills and MCP configuration. Scaffold and check it with `agentplugins author`.</p>
   </a>
   <a class="docs-card" href="./sdk/">
     <h2>Integrate UAP</h2>
@@ -65,10 +65,9 @@ Package-manager channels may lag; use the native installer for the verified
 release, or retain explicit project flags supported since 0.1.93. See
 [installation](./use/install) and [maintenance](./use/manage).
 
-The current installer does not include `agentplugins author`. The
-[Build guide](./build/) explains manual packages and the authoring commands
-implemented in current source. Older authoring release evidence retains its
-original version and does not describe the current installer download.
+`agentplugins author` is included in the stable CLI since 0.1.114 and in the
+npm package. The [Build guide](./build/) explains manual packages and the
+authoring commands. Package-manager channels can lag; check `agentplugins version`.
 
 ## Understand the result
 

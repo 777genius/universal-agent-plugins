@@ -89,6 +89,7 @@ func (e *Engine) groupAddInputs(req Request, envelopes []domain.PackageEnvelope,
 		client, err := e.detectedClient(Request{
 			Operation: req.Operation, ClientID: target.ClientID,
 			ClientConfigRoot: target.ClientConfigRoot, ClientExecutable: firstNonEmpty(target.ClientExecutable, req.ClientExecutable), ClientSurfaces: target.ClientSurfaces,
+			ClientManagedPolicy: target.ClientManagedPolicy,
 		})
 		if err != nil {
 			return nil, nil, err

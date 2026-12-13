@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # 检查包与证据
 
-**源码创作：** 以下命令要求[启用创作功能的源码构建](./#build-from-source)。当前安装器版本不包含 `agentplugins author`。
+**创作 CLI：** 这些 `agentplugins author` 命令自 0.1.114 起包含在稳定版 CLI 中，npm 包中也包含（参见[可用性](./#availability)）。
 
 从包的父目录运行相对路径示例，并始终选择同一个明确的包根目录。
 
@@ -65,7 +65,7 @@ Node 解析路径须位于 `/usr`、`/bin`、`/lib` 或 `/lib64` 下的受支持
 agentplugins author test ./local-tools --runtime mcp --server local-tools
 ```
 
-此源码命令执行所选 MCP 进程，检查初始化和工具发现。
+此命令执行所选 MCP 进程，检查初始化和工具发现。
 调用工具时必须同时提供 `--tool` 和 `--fixture`。参数文件相对于包根目录，内容为该工具的 JSON 对象参数。
 为模板 `hello` 工具创建内容为 `{}` 的 `fixtures/hello.json`，再运行：
 
@@ -84,7 +84,7 @@ agentplugins author test ./docs-service --runtime mcp --server docs-service \
 使用您包中的实际服务器标识。默认期限为 10 秒；`--deadline` 可设置不超过一分钟的正时长。
 分别检查初始化、工具、可选工具调用和清理证据。这是在创作工具中直接执行，不能证明通过原生客户端运行、OAuth 完成，或其他工具和公共部署可用。
 
-## 使用源码开发循环
+## 使用开发循环
 
 ```bash
 agentplugins author dev ./local-tools --server local-tools
@@ -106,7 +106,7 @@ agentplugins author inspect ./review-helper --format json
 
 ## 有意维护 JSON
 
-当前源码可先计划一个标准文件的确定性规范化，再在明确指定 `--write` 时写入：
+`author normalize` 可先计划一个标准文件的确定性规范化，再在明确指定 `--write` 时写入：
 
 ```bash
 agentplugins author normalize ./review-helper --document plugin.json
@@ -130,5 +130,5 @@ agentplugins author import native ./claude.json --from claude \
 ## 选择正确命令边界
 
 安装器的 `agentplugins validate ./review-helper` 为安装读取包；`agentplugins doctor` 诊断受管理状态。
-它们与源码创作操作不同。安装器的范围和安全参数不会自动成为创作参数。
+它们与 `author` 操作不同。安装器的范围和安全参数不会自动成为创作参数。
 init 会创建真实文件；normalize 和 import 需要 `--write` 才应用计划。继续[交付包](./handoff)。

@@ -68,7 +68,7 @@ func TestDiscoveryScopeCompletenessAndCancellation(t *testing.T) {
 	put(t, root, ".agents/outer/SKILL.md", document("outer"), 0600)
 	put(t, root, ".agents/outer/inner/SKILL.md", document("inner"), 0600)
 	put(t, root, ".agents/outer/scripts/run", "#!/bin/sh\nexit 0\n", 0700)
-	put(t, root, "bad/SKILL.md", "---\nname: different\ndescription: x\n---\n", 0600)
+	put(t, root, "bad/SKILL.md", "---\nname: INVALID\ndescription: x\n---\n", 0600)
 	if e := os.Mkdir(filepath.Join(root, "linked"), 0700); e != nil {
 		t.Fatal(e)
 	}
@@ -143,6 +143,10 @@ func TestNormalizationPreservesRawTreeAndStableManifestAcrossMove(t *testing.T) 
 		t.Fatal(e)
 	}
 	defer func() { _ = packagedigest.Remove(artifact) }()
+	// Captured from c8a6588 before Git import admission changed.
+	if artifact.TreeDigest != "sha256:880611d4569084c7a4a650e2eabff45b115a7e402b90e13c40cffe7e671291ba" {
+		t.Fatal("existing v1 artifact identity changed", artifact.TreeDigest)
+	}
 	registry, e := specregistry.New()
 	if e != nil {
 		t.Fatal(e)

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
@@ -26,7 +27,7 @@ func (evaluator Evaluator) Evaluate(ctx context.Context, input domain.SecurityEv
 		requirement = DefaultRequirement()
 	}
 	subject := domain.SecuritySubject{TreeDigest: input.TreeDigest, ManifestDigest: input.ManifestDigest}
-	view, err := newCommandView(input.PluginName, input.Commands)
+	view, err := newScanView(input)
 	if err != nil {
 		return domain.SecurityAssessment{}, err
 	}
@@ -73,7 +74,57 @@ func (evaluator Evaluator) Evaluate(ctx context.Context, input domain.SecurityEv
 	return assessment, nil
 }
 
-func (evaluator Evaluator) scan(ctx context.Context, snapshotRoot string, view *commandView) ([]byte, error) {
+// scanView is the package as the scanner has to see it when the snapshot alone
+// is not what a client receives or not what lintai can read.
+type scanView interface {
+	cacheKey(base string) string
+	materialize(snapshotRoot string) (scratch, root string, err error)
+}
+
+// newScanView returns nil when the snapshot is scanned as it is. A format the
+// evaluator does not know is refused, so no package is installed unassessed.
+func newScanView(input domain.SecurityEvaluationInput) (scanView, error) {
+	switch input.FormatID {
+	case "", domain.FormatIDAgentPluginsV1:
+		view, err := newCommandView(input.PluginName, input.Commands)
+		if err != nil || view == nil {
+			return nil, err
+		}
+		return view, nil
+	case domain.FormatIDOpenAIPlugin:
+		view, err := newNativeView(input.PluginName, input.Commands)
+		if err != nil {
+			return nil, err
+		}
+		return view, nil
+	default:
+		return nil, fmt.Errorf("security assessment does not support package format %q", input.FormatID)
+	}
+}
+
+// viewCacheKey binds a cached verdict to the view as well as to the package and
+// scanner, so a change in what the view contains is never answered from cache.
+func viewCacheKey(base, viewDigest string) string {
+	digest := sha256.Sum256([]byte(base + "\x00" + viewDigest))
+	return hex.EncodeToString(digest[:])
+}
+
+// materializeView writes a view of the snapshot into a fresh private directory.
+// The caller removes the returned scratch directory.
+func materializeView(snapshotRoot, pattern, label string, write func(snapshotRoot, root string) error) (string, string, error) {
+	scratch, err := os.MkdirTemp("", pattern)
+	if err != nil {
+		return "", "", fmt.Errorf("create %s: %w", label, err)
+	}
+	root := filepath.Join(scratch, "package")
+	if err := write(snapshotRoot, root); err != nil {
+		_ = os.RemoveAll(scratch)
+		return "", "", fmt.Errorf("create %s: %w", label, err)
+	}
+	return scratch, root, nil
+}
+
+func (evaluator Evaluator) scan(ctx context.Context, snapshotRoot string, view scanView) ([]byte, error) {
 	if view == nil {
 		return evaluator.Scanner.Scan(ctx, snapshotRoot)
 	}

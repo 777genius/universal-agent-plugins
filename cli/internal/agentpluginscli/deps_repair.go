@@ -75,9 +75,14 @@ func applyDependencyRepairs(cmd *cobra.Command, app App, opts *options, actions 
 	if !confirmed {
 		return declinedInstallResult(opts, renderDependencySync(cmd, opts, actions, true))
 	}
+	app, progress, stop := beginDependencyApplyProgress(cmd, app, opts, actions)
+	defer stop()
 	adapter := &dependencyInstaller{app: app, opts: opts, cmd: cmd, detected: detected, consent: consent,
 		beforeApply: func() error { return checkEnterpriseRepairPolicies(cmd.Context(), app, actions, true) }}
+	attachDependencyProgress(adapter, progress)
 	outcomes, err := (environment.Coordinator{EnvironmentID: app.environmentID(), Mutator: adapter}).ApplySync(cmd.Context(), environment.PreparedSync{EnvironmentID: app.environmentID(), Bindings: actions}, true)
+	finishDependencyProgress(progress, actions, outcomes, err)
+	stop()
 	app.finishInstall(opts, cmd.CommandPath(), appliedAgentItems(actions, outcomes, err))
 	renderErr := renderDependencyBindingResults(cmd, opts, actions, outcomes, err)
 	return errors.Join(humanInstallApplyError(opts.format, opts.installResult, err), installOutputError(renderErr))

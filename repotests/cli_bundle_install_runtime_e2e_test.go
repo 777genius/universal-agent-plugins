@@ -34,7 +34,11 @@ func TestPluginKitAIBundleInstallPythonRequirementsFlow(t *testing.T) {
 	if err != nil {
 		t.Fatalf("plugin-kit-ai bundle install python requirements: %v\n%s", err, out)
 	}
-	if !strings.Contains(string(out), "Installed path: "+dest) {
+	canonical, err := filepath.EvalSymlinks(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(out), "Installed path: "+canonical) {
 		t.Fatalf("bundle install output missing installed path:\n%s", out)
 	}
 

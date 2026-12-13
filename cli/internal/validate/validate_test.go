@@ -1977,7 +1977,8 @@ func TestValidateRuntimeTargetExecutable_NonExecutableScriptFails(t *testing.T) 
 }
 
 func TestShellLauncherPassthrough(t *testing.T) {
-	t.Parallel()
+	// Keep freshly written executable fixtures isolated from other validation
+	// tests that start subprocesses.
 	if runtime.GOOS == "windows" {
 		t.Skip("windows shell launcher is mediated through the generated .cmd wrapper")
 	}

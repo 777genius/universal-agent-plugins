@@ -22,7 +22,7 @@ func TestCompatibilityRegistryMatrix(t *testing.T) {
 			if !reflect.DeepEqual(got[0].Capabilities, def.Capabilities) {
 				t.Fatal("registry metadata differs")
 			}
-			base := componentDecisions(e, def.Capabilities)
+			base := componentDecisions(e, def.Capabilities, def.Traits)
 			for _, c := range got[0].Components {
 				if c.Kind == domain.ComponentExtension {
 					if c.Support != domain.SupportUnsupported {

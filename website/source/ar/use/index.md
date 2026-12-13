@@ -54,13 +54,13 @@ brew install 777genius/agentplugins/agentplugins
 
 ## إذا كنت تؤلف حزمة {#if-you-are-writing-a-package}
 
-ابدأ من [بناء الإضافات](../build/). ما تسلّمه هو مجلد يحتوي على `plugin.json` في جذره ومكونات الحزمة. ولا يحتاج مستخدم المثبّت إلى تشغيل أدوات التأليف المبنية من المصدر.
+ابدأ من [بناء الإضافات](../build/). ما تسلّمه هو مجلد يحتوي على `plugin.json` في جذره ومكونات الحزمة. ولا يحتاج مستخدم المثبّت إلى تشغيل `agentplugins author`.
 
 | الأمر | الغرض |
 | --- | --- |
 | `agentplugins validate ./my-plugin` | قراءة حزمة محلية والتحقق منها بغرض التثبيت. |
 | `agentplugins doctor` | تشخيص الحالة التي يديرها المثبّت. |
-| `agentplugins author validate ./my-plugin` | فحص المطابقة وجاهزية التأليف في بناء من المصدر يدعم التأليف. |
-| `agentplugins author doctor ./my-plugin` | فحص أدلة المشروع وسلسلة الأدوات في ذلك البناء. |
+| `agentplugins author validate ./my-plugin` | فحص المطابقة وجاهزية التأليف (CLI 0.1.114+). |
+| `agentplugins author doctor ./my-plugin` | فحص أدلة المشروع وسلسلة الأدوات (CLI 0.1.114+). |
 
-لا يتضمن إصدار المثبّت الحالي من npm أو الإصدار الأصلي `agentplugins author`.
+يتضمن CLI الأصلي المستقر الأمر `agentplugins author` منذ 0.1.114، كما تتضمنه حزمة npm؛ قد تتأخر قنوات مديري الحزم، لذا تحقّق من `agentplugins version`.

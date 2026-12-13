@@ -1,4 +1,25 @@
 {
+  "amp": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "active",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "start a new Amp thread, or reload MCP and Skills in a running one, to load the installed Skills and MCP servers"
+      ],
+      "Verification": "installation_verified"
+    }
+  },
   "antigravity": {
     "Commands": [],
     "Error": "antigravity plugin must live beneath the exact selected native root",
@@ -134,6 +155,25 @@
       "Verification": "package_validated"
     }
   },
+  "continue": {
+    "Commands": [],
+    "Error": "continue has not created \u003croot\u003e/continue/config/config.yaml yet; start cn or open Continue in your editor once, then retry",
+    "Outcome": {
+      "Activation": "",
+      "ActivationAttested": false,
+      "Authentication": "",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "",
+      "NativeObjects": null,
+      "Policy": "",
+      "UserActions": null,
+      "Verification": ""
+    }
+  },
   "copilot": {
     "Commands": [
       [
@@ -203,6 +243,27 @@
       "Policy": "allowed",
       "UserActions": [
         "in a running Gemini CLI session use `/mcp reload` and `/skills reload`, or restart Gemini CLI"
+      ],
+      "Verification": "installation_verified"
+    }
+  },
+  "goose": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "prepared",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "Start a new Goose session to load the installed extensions and Skills"
       ],
       "Verification": "installation_verified"
     }
@@ -305,6 +366,27 @@
       "Verification": "installation_verified"
     }
   },
+  "openclaw": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "prepared",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "Start a new OpenClaw session to load the installed MCP servers and Skills"
+      ],
+      "Verification": "installation_verified"
+    }
+  },
   "opencode": {
     "Commands": [],
     "Error": "",
@@ -398,6 +480,27 @@
       "Verification": "installation_verified"
     }
   },
+  "qwen": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "active",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "restart Qwen Code, or run /mcp in a running session, to load the installed Skills and MCP servers"
+      ],
+      "Verification": "installation_verified"
+    }
+  },
   "vscode": {
     "Commands": [
       [
@@ -448,6 +551,27 @@
         "select one legacy Windsurf channel and add the prepared MCP servers manually"
       ],
       "Verification": "package_validated"
+    }
+  },
+  "zed": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "prepared",
+      "ActivationAttested": false,
+      "Authentication": "not_checked",
+      "AuthenticationAttested": false,
+      "AuthoritativeObservation": false,
+      "CompletedUserActions": null,
+      "LocalActions": null,
+      "LocalEntryObservation": null,
+      "NativeEffect": "unchanged",
+      "NativeObjects": null,
+      "Policy": "allowed",
+      "UserActions": [
+        "Zed reloads settings.json while running and starts the installed MCP servers; check Agent settings, MCP Servers: a green dot means the server is active"
+      ],
+      "Verification": "installation_verified"
     }
   }
 }

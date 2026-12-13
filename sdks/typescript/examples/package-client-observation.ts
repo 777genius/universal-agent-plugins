@@ -1,7 +1,7 @@
 // Pinned native package discovery. This never substitutes copied SDK metadata
 // for the client's own fresh plugin and Skill inventories.
 import assert from 'node:assert/strict';
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { command, contained, parseAgentSkills, type NativeObservation, type Options } from './native-client-observation.ts';
 const name = 'uap-commands-fixture';
 type Row = Record<string, unknown>;
@@ -10,7 +10,9 @@ const args = (o: Options, tail: string[]) => o.client === 'qoder' ? ['--config-d
 const run = (o: Options, tail: string[]) => command(o, args(o, tail));
 async function add(o: Options, skills: Map<string, string>, skill: string, path: string, base: string) {
   assert.equal(skills.has(skill), false, 'Duplicate native package Skill');
-  assert.equal(path, join(base, 'skills', skill, 'SKILL.md'), 'Unexpected native Skill path');
+  assert.ok(isAbsolute(path), 'Native Skill path is not absolute');
+  assert.ok(!path.split(/[\\/]/).includes('..'), 'Native Skill path contains parent traversal');
+  assert.equal(resolve(path), join(base, 'skills', skill, 'SKILL.md'), 'Unexpected native Skill path');
   await contained(o.root, base); await contained(base, path); skills.set(skill, path);
 }
 export async function inspectPackageNative(o: Options): Promise<NativeObservation> {

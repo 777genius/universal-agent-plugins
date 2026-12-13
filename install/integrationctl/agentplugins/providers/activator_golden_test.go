@@ -237,6 +237,7 @@ func goldenDeactivationRequest(t *testing.T, id domain.ClientID, root string) do
 	t.Helper()
 	request := goldenActivationRequest(t, id, root)
 	requestRemoval := domain.DeactivationRequest{
+		TargetContext:       request.Plan.TargetContext,
 		Client:              request.Client,
 		DeclaredName:        request.DeclaredName,
 		CurrentActivation:   domain.ActivationActive,
@@ -244,8 +245,14 @@ func goldenDeactivationRequest(t *testing.T, id domain.ClientID, root string) do
 		BackendExecutable:   request.BackendExecutable,
 		ManagedArtifactPath: request.Delivery.ActivePath,
 	}
+	if requestRemoval.TargetContext.Scope == "" {
+		requestRemoval.TargetContext.Scope = request.Plan.Scope
+	}
 	if id == domain.ClientPi {
 		requestRemoval.NativeRegistryRoot = request.Plan.NativeRegistryRoot
+	}
+	if requestRemoval.NativeRegistryRoot == "" {
+		requestRemoval.NativeRegistryRoot = request.Client.ConfigRoot
 	}
 	return requestRemoval
 }

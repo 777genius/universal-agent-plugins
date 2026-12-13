@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Entregar un paquete al planificador de instalación
 
-Una entrega útil reúne el directorio de un paquete estándar y una explicación clara de lo comprobado. El instalador receptor crea su propio plan para los agentes y el ámbito elegidos. Las herramientas de creación compiladas desde el código fuente pueden aportar pruebas, pero no son necesarias en la máquina receptora.
+Una entrega útil reúne el directorio de un paquete estándar y una explicación clara de lo comprobado. El instalador receptor crea su propio plan para los agentes y el ámbito elegidos. `agentplugins author` puede aportar pruebas, pero no es necesario en la máquina receptora.
 
 ## Prepara el paquete y sus pruebas
 
@@ -26,9 +26,9 @@ Selecciona el directorio con `plugin.json` en la raíz, en lugar de un repositor
 
 La versión del paquete y la del CLI describen cosas distintas. Mantén esa distinción. Evita credenciales y rutas absolutas innecesarias en diagnósticos compartidos.
 
-## Completa las comprobaciones de creación disponibles
+## Completa las comprobaciones de creación
 
-Estos comandos opcionales requieren la [compilación con creación habilitada](./#build-from-source), distinta del instalador publicado actual:
+Estos comandos opcionales usan `agentplugins author` (consulta [la disponibilidad](./#availability)):
 
 ```bash
 agentplugins author validate ./review-helper
@@ -57,7 +57,7 @@ Comprueba identidad, origen, destinos, hallazgos de seguridad y activación pend
 
 Para distribuir a distancia, usa un origen admitido por el CLI receptor: un paquete del directorio firmado, un origen GitHub exacto o un origen Git o archivo comprimido directo compatible. Consulta [los orígenes de instalación](../use/install) para conocer sintaxis y disponibilidad. Usa una revisión inmutable o un archivo versionado duradero si necesitas restauración exacta. Un directorio local exige una transferencia deliberada separada.
 
-El CLI de creación desde el código fuente no expone comandos de publicación de paquetes, exportación de bundles ni envío al directorio. Alojar el origen es distinto de validarlo. Las declaraciones de `uap.toml` pertenecen al contrato del gestor UAP; `plugin.json` raíz sigue definiendo la identidad del paquete portable.
+El comando `author` no expone comandos de publicación de paquetes, exportación de bundles ni envío al directorio. Alojar el origen es distinto de validarlo. Las declaraciones de `uap.toml` pertenecen al contrato del gestor UAP; `plugin.json` raíz sigue definiendo la identidad del paquete portable.
 
 ## Explica lo pendiente
 

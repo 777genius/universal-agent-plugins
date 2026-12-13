@@ -58,6 +58,9 @@ func decodeDependencyLockBytes(body []byte, requirements environment.Requirement
 	// A lock is an authority document: reject ambiguous nested and escaped keys
 	// before any pin or installer state can be interpreted.
 	if err := conformance.RejectDuplicateJSONKeysFolded(body); err != nil {
+		if diagnosed := diagnoseUndecodableLock(body); diagnosed != nil {
+			return environment.Lock{}, fmt.Errorf("decode uap.lock: %w", diagnosed)
+		}
 		return environment.Lock{}, fmt.Errorf("decode uap.lock: %w", err)
 	}
 	var err error
@@ -65,6 +68,9 @@ func decodeDependencyLockBytes(body []byte, requirements environment.Requirement
 	decoder.DisallowUnknownFields()
 	var lock environment.Lock
 	if err := decoder.Decode(&lock); err != nil {
+		if diagnosed := diagnoseUndecodableLock(body); diagnosed != nil {
+			return environment.Lock{}, fmt.Errorf("decode uap.lock: %w", diagnosed)
+		}
 		return environment.Lock{}, fmt.Errorf("decode uap.lock: %w", err)
 	}
 	if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {

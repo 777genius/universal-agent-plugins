@@ -38,9 +38,10 @@ func isolatedGitEnvironment(environ []string, isolatedHome string) []string {
 }
 
 // isolatedCheckoutSettings fixes the worktree policy without borrowing
-// the user's Git configuration. core.longpaths is meaningful on Windows only.
+// the user's Git configuration. Cone paths retain their exact Git spelling
+// even on case-insensitive volumes. core.longpaths is meaningful on Windows only.
 func isolatedCheckoutSettings() [][]string {
-	settings := [][]string{{"core.autocrlf", "false"}, {"core.eol", "lf"}, {"core.filemode", "true"}, {"core.symlinks", "true"}, {"fetch.recurseSubmodules", "false"}}
+	settings := [][]string{{"core.autocrlf", "false"}, {"core.eol", "lf"}, {"core.ignoreCase", "false"}, {"core.filemode", "true"}, {"core.symlinks", "true"}, {"fetch.recurseSubmodules", "false"}}
 	if runtime.GOOS == "windows" {
 		settings = append(settings, []string{"core.longpaths", "true"})
 	}

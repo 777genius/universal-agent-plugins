@@ -218,7 +218,7 @@ func claudeRuntimeSession(t *testing.T, f *nativeFixture, cf *claudeNativeFixtur
 		} else {
 			t.Fatalf("unexpected fixture tool: %s", name)
 		}
-		if facts.CWD != expected || facts.Literal != "literal ${UNKNOWN} $HOME" || facts.Once != facts.Root+"/${UNKNOWN}" || len(facts.Argv) != 3 || facts.Argv[0] != "argument with spaces" || facts.Argv[1] != facts.Root+"/argument" || facts.Argv[2] != "${UNKNOWN}" {
+		if facts.CWD != expected || facts.Literal != "literal ${UNKNOWN.TOKEN} $HOME" || facts.Once != facts.Root+"/${UNKNOWN.TOKEN}" || len(facts.Argv) != 3 || facts.Argv[0] != "argument with spaces" || facts.Argv[1] != facts.Root+"/argument" || facts.Argv[2] != "${UNKNOWN.TOKEN}" {
 			t.Fatalf("runtime semantics: %+v", facts)
 		}
 	}

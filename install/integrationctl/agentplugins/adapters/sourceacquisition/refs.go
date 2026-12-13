@@ -44,7 +44,7 @@ func (acquirer Acquirer) resolveGitHubSelector(ctx context.Context, repository, 
 		url = acquirer.URLForRepo(repository)
 	}
 	run := func(args ...string) ([]byte, error) {
-		return acquirer.runner().Run(ctx, Command{Dir: acquirer.TempRoot, Args: args, MaxOutputBytes: maxGitHubDiscoveryMetadataBytes})
+		return acquirer.runInScratch(ctx, acquirer.TempRoot, args)
 	}
 	if !exactRef && (selector == "HEAD" || selector == "default") {
 		output, err := acquirer.lsRemote(ctx, acquirer.TempRoot, "ls-remote", "--symref", url, "HEAD")
@@ -97,8 +97,25 @@ func parseDefaultBranch(output []byte) (string, string, error) {
 // lsRemote runs one stateless ls-remote read with the connect retry.
 func (acquirer Acquirer) lsRemote(ctx context.Context, dir string, args ...string) ([]byte, error) {
 	return withGitConnectRetry(ctx, func(ctx context.Context) ([]byte, error) {
-		return acquirer.runner().Run(ctx, Command{Dir: dir, Args: args, MaxOutputBytes: maxGitHubDiscoveryMetadataBytes})
+		return acquirer.runInScratch(ctx, dir, args)
 	})
+}
+
+// runInScratch runs a stateless git read in dir, or in a throwaway empty
+// directory when none is configured. An empty Dir would make git run in the
+// caller's working directory, which at project scope is the user's repository:
+// its .git/config (for example url.insteadOf) would then rewrite the source URL
+// of a read that must be independent of the project.
+func (acquirer Acquirer) runInScratch(ctx context.Context, dir string, args []string) ([]byte, error) {
+	if dir == "" {
+		scratch, err := os.MkdirTemp("", "agentplugins-git-read-*")
+		if err != nil {
+			return nil, fmt.Errorf("create scratch directory for git read: %w", err)
+		}
+		defer func() { _ = os.RemoveAll(scratch) }()
+		dir = scratch
+	}
+	return acquirer.runner().Run(ctx, Command{Dir: dir, Args: args, MaxOutputBytes: maxGitHubDiscoveryMetadataBytes})
 }
 
 func (acquirer Acquirer) resolveCommit(ctx context.Context, url, repository, object string) (string, error) {

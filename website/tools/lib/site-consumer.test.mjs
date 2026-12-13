@@ -190,9 +190,9 @@ test("actual accepted adapter envelope preserves all commands/flags/provenance a
     assert.match(page.content, /Released Agent Plugins CLI reference/);
     assert.match(page.content, /::: warning Versioned authoring reference: CLI 0\.1\.65/);
     assert.match(page.content, /immutable `agentplugins-v0\.1\.65` source/);
-    assert.match(page.content, /current stable native installer\]\(https:\/\/github\.com\/777genius\/universal-agent-plugins\/releases\/latest\) does not include `agentplugins author`/);
-    assert.match(page.content, /current source-build setup[\s\S]*\[Build guide\]\(\/en\/build\/\)/);
-    assert.match(page.content, /does not describe current-source runtime or development commands/);
+    assert.match(page.content, /current stable native installer\]\(https:\/\/github\.com\/777genius\/universal-agent-plugins\/releases\/latest\) includes `agentplugins author` since 0\.1\.114/);
+    assert.match(page.content, /\[Build guide\]\(\/en\/build\/\)/);
+    assert.match(page.content, /does not describe commands and options added after 0\.1\.65/);
     assert.doesNotMatch(page.content, /Milestone A/);
     assert.doesNotMatch(page.content, /\bplugin-kit-ai\s/);
     assert.doesNotMatch(page.content, /prepared-not-release|not a public release/);

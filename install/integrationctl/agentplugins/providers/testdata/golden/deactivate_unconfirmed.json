@@ -1,4 +1,19 @@
 {
+  "amp": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": [
+        "agentplugins will remove only its own Amp Skills and MCP entries"
+      ]
+    }
+  },
   "antigravity": {
     "Commands": [],
     "Error": "",
@@ -72,6 +87,21 @@
       "UserActions": null
     }
   },
+  "continue": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": [
+        "Only exact-owned Continue MCP servers and Skills will be removed; foreign config.yaml settings remain unchanged"
+      ]
+    }
+  },
   "copilot": {
     "Commands": [],
     "Error": "",
@@ -115,6 +145,21 @@
       ]
     }
   },
+  "goose": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": [
+        "Only exact-owned Goose extensions and Skills will be removed; foreign config.yaml settings remain unchanged"
+      ]
+    }
+  },
   "grok": {
     "Commands": [],
     "Error": "",
@@ -132,7 +177,7 @@
   },
   "hermes": {
     "Commands": [],
-    "Error": "hermes native root must be canonical and absolute",
+    "Error": "",
     "Outcome": {
       "Activation": "not_required",
       "ArtifactRemovalAllowed": true,
@@ -140,7 +185,9 @@
       "LocalActions": null,
       "NativeEffect": "",
       "SettledPartialRemoval": false,
-      "UserActions": null
+      "UserActions": [
+        "Only exact-owned Hermes Skills will be removed; foreign Skills and project trust remain unchanged"
+      ]
     }
   },
   "kimi": {
@@ -168,6 +215,21 @@
       "SettledPartialRemoval": false,
       "UserActions": [
         "remove the legacy custom Power in Kiro, then rerun remove with `--external-uninstalled`"
+      ]
+    }
+  },
+  "openclaw": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": [
+        "Only exact-owned OpenClaw MCP servers and Skills will be removed; foreign openclaw.json settings remain unchanged"
       ]
     }
   },
@@ -214,6 +276,21 @@
       ]
     }
   },
+  "qwen": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": [
+        "agentplugins will remove only its own Qwen Code Skills and MCP entries"
+      ]
+    }
+  },
   "vscode": {
     "Commands": [],
     "Error": "",
@@ -241,6 +318,21 @@
       "SettledPartialRemoval": false,
       "UserActions": [
         "remove the prepared package manually, then rerun remove with `--external-uninstalled`"
+      ]
+    }
+  },
+  "zed": {
+    "Commands": [],
+    "Error": "",
+    "Outcome": {
+      "Activation": "not_required",
+      "ArtifactRemovalAllowed": true,
+      "ExternalRemovalComplete": false,
+      "LocalActions": null,
+      "NativeEffect": "",
+      "SettledPartialRemoval": false,
+      "UserActions": [
+        "only exact-owned Zed MCP servers will be removed; other settings.json content stays unchanged"
       ]
     }
   }

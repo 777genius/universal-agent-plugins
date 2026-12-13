@@ -54,7 +54,7 @@ func (resolver dependencyResolver) prefetchGitRoots(ctx context.Context, previou
 		if err != nil || pinned[key] {
 			continue
 		}
-		if source.Kind == environment.SkillKind && (skillsErr != nil || skillDirectoryMismatch(source.Skill, source.Path)) {
+		if source.Kind == environment.SkillKind && skillsErr != nil {
 			continue
 		}
 		// The solver checks each selected target before acquisition. Prefetch

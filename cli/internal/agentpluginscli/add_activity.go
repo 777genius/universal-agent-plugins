@@ -39,6 +39,8 @@ func (writer pluginActivityWriter) SemanticTheme() terminaltheme.Theme {
 	return terminaltheme.For(writer.Writer)
 }
 
+func (writer pluginActivityWriter) UnwrapWriter() io.Writer { return writer.Writer }
+
 func stopPluginActivityOnWrite(app App, stop func()) App {
 	app.ErrorOutput = pluginActivityWriter{Writer: app.errorOutput(), stop: stop}
 	return app

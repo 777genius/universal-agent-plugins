@@ -17,8 +17,14 @@ class PiPluginCatalogTests(unittest.TestCase):
         for path in (home, project, data):
             path.mkdir()
         env = API["isolated_client_env"](home, root, data)
+        env.update(NODE_DISABLE_COMPILE_CACHE="0", JITI_FS_CACHE="true",
+                   NODE_OPTIONS="--trace-warnings", OPENAI_API_KEY="fixture-only")
         profile = home / ".pi/agent"
         def probe(argv, cwd, env, output, label, **options):
+            self.assertEqual(env["NODE_DISABLE_COMPILE_CACHE"], "1")
+            self.assertEqual(env["JITI_FS_CACHE"], "false")
+            self.assertNotIn("NODE_OPTIONS", env)
+            self.assertNotIn("OPENAI_API_KEY", env)
             skill = profile / "skills/fixture/SKILL.md"
             config = profile / "mcp.json"
             if "--mode" in argv:

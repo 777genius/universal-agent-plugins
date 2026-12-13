@@ -17,6 +17,7 @@ type groupSession struct {
 	groupID            string
 	state              domain.StateFileV2
 	first              AddInput
+	acquiredSourceID   string
 	sourceID           string
 	installationIndex  int
 	existing           bool
@@ -81,7 +82,8 @@ func (session *groupSession) resolveGroupInstallation() error {
 		return fmt.Errorf("group accepts only standard Agent Plugins packages")
 	}
 	session.first = first
-	session.sourceID = domain.ComputeSourceBindingID(first.Envelope.Source)
+	session.acquiredSourceID = domain.ComputeSourceBindingID(first.Envelope.Source)
+	session.sourceID = session.acquiredSourceID
 	installationIndex, existing, sticky, err := findStickyInstallation(state, first, session.sourceID)
 	if err != nil {
 		return err
@@ -122,6 +124,7 @@ func (session *groupSession) validateExistingGroupInstallation(sticky bool) erro
 	baseline := installation
 	session.lifecycleBaseline = &baseline
 	session.installationID = installation.InstallationID
+	session.retainGroupSamePinSource(installation)
 	if err := session.validateStickySource(installation, sticky); err != nil {
 		return err
 	}
@@ -141,6 +144,35 @@ func (session *groupSession) validateExistingGroupInstallation(sticky bool) erro
 		return fmt.Errorf("direct full-SHA installations require explicit switch")
 	}
 	return session.validateAddedTargetPackage(installation)
+}
+
+// Ordinary saved add may address an environment-owned installation with its
+// historical imperative source ID. Incomplete owned bindings are retried by
+// the environment coordinator through Update, even at the same exact pin.
+// Require the existing receipt proof for every mutating target; never use this
+// bridge for a changed pin, switch or repair.
+func (session *groupSession) retainGroupSamePinSource(installation domain.Installation) {
+	if session.input.Switch || session.input.Repair ||
+		installation.Source.SourceBindingID == session.sourceID || installation.Source.ResolvedRevision == "" {
+		return
+	}
+	for _, target := range session.input.Targets {
+		if target.OriginMode == "" && target.DirectoryResolution != nil {
+			target.OriginMode = domain.OriginModeDirectory
+		}
+		retainedID, ok := retainedEnvironmentSourceID(session.state, installation, target)
+		if !ok || retainedID != installation.Source.SourceBindingID ||
+			target.Envelope.Source.ResolvedRevision != installation.Source.ResolvedRevision ||
+			target.Envelope.TreeDigest != installation.Source.TreeDigest ||
+			target.Envelope.ManifestDigest != installation.Package.ManifestDigest {
+			return
+		}
+		if target.DirectoryResolution != nil &&
+			(installation.Directory == nil || target.DirectoryResolution.DesiredReleaseSequence != installation.Directory.DesiredReleaseSequence) {
+			return
+		}
+	}
+	session.sourceID = installation.Source.SourceBindingID
 }
 
 func (session *groupSession) validateStickySource(installation domain.Installation, sticky bool) error {

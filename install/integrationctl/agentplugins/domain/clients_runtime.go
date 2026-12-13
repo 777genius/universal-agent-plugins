@@ -38,6 +38,10 @@ type DetectedClient struct {
 	// NotDetectedHint is the client's own advice for a client that is present
 	// in another form but not selectable in this scope. It is empty otherwise.
 	NotDetectedHint string `json:"-"`
+	// ManagedPolicy is what the client's administrator policy files say about
+	// installs, read during detection. Doctor reports it and the planner
+	// withholds the components it blocks; it is never persisted.
+	ManagedPolicy []ManagedPolicyFinding `json:"-"`
 }
 
 type ClientCapabilities struct {
@@ -60,6 +64,13 @@ type ComponentDecision struct {
 	// renders, such as ComponentSourceCommand and the command's name.
 	Source     string `json:"source,omitempty"`
 	SourceName string `json:"source_name,omitempty"`
+	// Detail is a bounded, display-only summary for review: an MCP server's
+	// command and arguments or its URL, plus the names (never the values) of
+	// the environment variables or headers it sets. It is not an install
+	// input and may be truncated; renderers must still sanitize it. It is kept
+	// out of JSON on purpose: machine-readable plan output is a public contract
+	// that consumers compare exactly, and review is the only reader.
+	Detail string `json:"-"`
 }
 
 type DeliveryPlan struct {
@@ -182,6 +193,9 @@ type ActivationRequest struct {
 	// update, repair, dependency sync and verification never re-grant trust a
 	// user revoked. It is transient request data, never persisted.
 	ProjectTrustConsent bool `json:"-"`
+	// InterruptedPlan is the recorded plan of a killed bare attempt, supplied
+	// only to the read-only confirmation of that attempt. Never persisted here.
+	InterruptedPlan *NativeAttemptPlan `json:"-"`
 }
 
 type ActivationOutcome struct {

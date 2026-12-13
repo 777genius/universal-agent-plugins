@@ -3,14 +3,11 @@ package cursor
 import (
 	"fmt"
 	"path/filepath"
-	"strings"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/nativeconfig"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/shared"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
-	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/managedstdio"
-	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/pathcontract"
 )
 
 // The project lane uses the existing trusted launcher to establish cwd rather
@@ -50,34 +47,12 @@ func projectCursorStdio(in clients.ProjectionInput) error {
 	return shared.WriteJSON(filepath.Join(in.StagingPath, "mcp.json"), document)
 }
 
+// bindCursorStdio uses the encoded launcher binding it shares with Zed: the
+// child command and arguments travel base64-encoded, so no expansion of
+// relative paths or environment-looking strings in MCP arguments reaches them.
 func bindCursorStdio(entry map[string]any, server domain.MCPServer, activePath, dataPath string) error {
-	if !filepath.IsAbs(activePath) || !filepath.IsAbs(dataPath) {
-		return fmt.Errorf("cursor managed stdio roots must be absolute")
+	if err := shared.BindEncodedManagedLauncher(entry, server.Decoded, activePath, dataPath); err != nil {
+		return fmt.Errorf("cursor stdio MCP server: %w", err)
 	}
-	rawCWD, _ := server.Decoded["cwd"].(string)
-	cwd, err := pathcontract.ExpandCWD(rawCWD, activePath, dataPath)
-	if err != nil {
-		return err
-	}
-	absoluteCWD, ok := entry["cwd"].(string)
-	if !ok {
-		return fmt.Errorf("cursor projected stdio cwd is missing")
-	}
-	rawArgs, _ := entry["args"].([]any)
-	args := make([]string, 0, len(rawArgs))
-	for _, value := range rawArgs {
-		text, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("cursor stdio arguments must be strings")
-		}
-		args = append(args, text)
-	}
-	command, _ := server.Decoded["command"].(string)
-	if strings.HasPrefix(command, "${package.root}/") {
-		command = "./" + strings.TrimPrefix(command, "${package.root}/")
-	}
-	entry["command"] = filepath.Join(activePath, filepath.FromSlash(managedstdio.RelativeDirectory), managedstdio.ExecutableName)
-	entry["args"] = managedstdio.EncodedArguments(activePath, dataPath, absoluteCWD, cwd.Anchor, command, args)
-	delete(entry, "cwd")
 	return nil
 }

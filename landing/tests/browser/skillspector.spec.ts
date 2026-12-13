@@ -182,7 +182,10 @@ for (const mobile of [false, true]) {
       await skill.locator('.skillspector__dialog-close').click();
       await expect(skill.locator('.skillspector__dialog')).toHaveCount(0);
       await expect(skill.locator('.skillspector > summary')).toBeFocused();
-      await skill.getByRole('button', { name: 'Install frontend-design', exact: true }).click();
+  await page.route('https://api.universal-agent-plugins.com/v1/skills/document?**', route => route.fulfill({
+    json: { status: 'resolved', source: 'anthropics/skills', markdown: '# Frontend design' },
+  }));
+      await skill.getByRole('button', { name: /^(?:Install |Choose Skill in CLI: )frontend-design$/, exact: true }).click();
       await expect(page.getByRole('dialog').locator('.install-dialog__footer pre')).toContainText(
         'skills add https://github.com/anthropics/skills --skill frontend-design',
       );

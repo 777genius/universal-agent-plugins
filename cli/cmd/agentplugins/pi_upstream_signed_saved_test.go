@@ -11,7 +11,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -207,13 +206,7 @@ func TestPiUpstreamSignedTestOnlyPositiveSaved(t *testing.T) {
 				if scope == domain.ScopeProject {
 					root = j.a
 				}
-				originalB := securityFixtureTree(t, piSignedProjectNativeRoot(j, j.b))
-				originalOther := securityFixtureTree(t, piSignedProjectNativeRoot(j, func() string {
-					if root == "" {
-						return j.a
-					}
-					return ""
-				}()))
+				scopes := capturePiSavedScopes(t, &j, root)
 				j.run(t, root, "install", subject.distribution, "--target", "pi", "--yes")
 				state := j.state(t, root)
 				if len(state.Installations) != 1 || len(state.EnvironmentReceipts) != 1 {
@@ -231,28 +224,18 @@ func TestPiUpstreamSignedTestOnlyPositiveSaved(t *testing.T) {
 					t.Fatal("upstream saved installation was not bound to the exact immutable signed TEST-only source and feed")
 				}
 				assertPiUpstreamTestOnlyNativeMCP(t, j, root, subject.product, true)
-				if !reflect.DeepEqual(originalB, securityFixtureTree(t, piSignedProjectNativeRoot(j, j.b))) {
-					t.Fatal("upstream install modified independent project B")
-				}
+				scopes.installed(t, state)
 				j.run(t, root, "deps", "sync", "--locked", "--yes")
 				if len(j.state(t, root).EnvironmentReceipts) != 1 {
 					t.Fatal("locked replay lost saved upstream receipt")
 				}
+				scopes.replayed(t, j.state(t, root))
 				j.run(t, root, "remove", subject.product, "--target", "pi", "--yes")
 				if len(j.state(t, root).EnvironmentReceipts) != 0 {
 					t.Fatal("upstream removal left installed environment receipts")
 				}
 				assertPiUpstreamTestOnlyNativeMCP(t, j, root, subject.product, false)
-				if !reflect.DeepEqual(originalB, securityFixtureTree(t, piSignedProjectNativeRoot(j, j.b))) {
-					t.Fatal("upstream removal changed independent project B")
-				}
-				other := j.a
-				if root != "" {
-					other = ""
-				}
-				if !reflect.DeepEqual(originalOther, securityFixtureTree(t, piSignedProjectNativeRoot(j, other))) {
-					t.Fatal("upstream saved lifecycle modified the unselected user/project scope")
-				}
+				scopes.removed(t)
 				executed = true
 			})
 			if !passed || !executed {

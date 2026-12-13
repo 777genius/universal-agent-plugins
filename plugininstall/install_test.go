@@ -18,6 +18,9 @@ func TestExitCodeFromErrMapsDomainAndContextErrors(t *testing.T) {
 	if got := ExitCodeFromErr(domain.NewError(domain.ExitChecksum, "bad")); got != int(domain.ExitChecksum) {
 		t.Fatalf("domain exit code = %d", got)
 	}
+	if got := ExitCodeFromErr(&CommittedPublicationError{Destination: "plugin", Cause: errors.New("cleanup failed")}); got != int(domain.ExitFS) {
+		t.Fatalf("committed cleanup exit code = %d", got)
+	}
 	if got := ExitCodeFromErr(context.Canceled); got != 1 {
 		t.Fatalf("canceled exit code = %d", got)
 	}

@@ -101,8 +101,8 @@ def source_build(work, env, private):
     if not compiler:
         raise ValueError("pinned Go toolchain missing")
     version, _ = invoke("go-version", [compiler, "version"], ROOT, env, private)
-    if version != b"go version go1.26.11 linux/amd64\n":
-        raise ValueError("required pinned Go 1.26.11 not selected")
+    if version != b"go version go1.26.12 linux/amd64\n":
+        raise ValueError("required pinned Go 1.26.12 not selected")
     installer, probe = work / "bin" / "agentplugins", work / "source" / "bin" / "probe"
     installer.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     probe.parent.mkdir(mode=0o700, parents=True)

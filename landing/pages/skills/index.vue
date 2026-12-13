@@ -2,16 +2,15 @@
 import type { SkillListing, SkillsView } from '~/types/skillsCatalog';
 import type { InstallScope } from '~/types/registry';
 import { useInstallPreferencesStore } from '~/stores/installPreferences';
-import { skillClients } from '~/data/skillClients';
+import { skillClients, skillTargetSupported } from '~/data/skillClients';
 import {
   SKILL_AGENT_TARGET_PLACEHOLDER,
   skillAgentCommands,
   skillDetailIdAvailable,
   skillIdentityFromId,
   skillMatchesSelection,
-  skillInstallCommand,
   skillListCommand,
-  skillNeedsManualSelection,
+  skillInstallation,
   skillPublisherUrl,
   skillRemoveCommand,
   skillRepositoryUrl,
@@ -57,7 +56,8 @@ const {
 const resolvedDocument = computed(() => {
   const result = sourceDocument.value;
   const source = sourceIdentity.value;
-  if (!result || !source || typeof result.source !== 'string') return undefined;
+  if (!result || !source || typeof result.source !== 'string' ||
+      result.listingId !== listingId.value || result.skillName !== documentName.value) return undefined;
   // An untrusted listing ID can look like a domain yet fail IDNA parsing.
   // It must not crash a directly linked Skill page or leak another source.
   try {
@@ -105,15 +105,16 @@ watch(() => skill.value?.id, (id) => {
   scope.value = saved.scope;
 }, { immediate: true });
 const activeTab = ref<'command' | 'prompt'>('command');
-const command = computed(() =>
-  skill.value ? skillInstallCommand(skill.value, chooseInTerminal.value ? undefined : targets.value, scope.value) : undefined,
-);
+const installation = computed(() => skill.value
+  ? skillInstallation(skill.value, chooseInTerminal.value ? undefined : targets.value, scope.value, resolvedDocument.value)
+  : { mode: 'unavailable' as const, command: undefined });
+const command = computed(() => installation.value.command);
 const removeCommand = computed(() =>
-  skill.value ? skillRemoveCommand(skill.value, chooseInTerminal.value ? undefined : targets.value, scope.value) : undefined,
+  installation.value.mode === 'exact' && skill.value ? skillRemoveCommand(skill.value, chooseInTerminal.value ? undefined : targets.value, scope.value) : undefined,
 );
 const listCommand = computed(() => skillListCommand(scope.value));
 const prompt = computed(() => {
-  const agent = skill.value
+  const agent = installation.value.mode === 'exact' && skill.value
     ? skillAgentCommands(skill.value, chooseInTerminal.value ? undefined : targets.value, scope.value)
     : undefined;
   if (!agent) return '';
@@ -121,13 +122,15 @@ const prompt = computed(() => {
   return agent.needsTarget
     ? text + '\n' + t('registryUi.skills.detail.promptTargetNote', {
       placeholder: SKILL_AGENT_TARGET_PLACEHOLDER,
-      agents: allowedTargets.join(', '),
+      agents: allowedTargets.filter(id => skillTargetSupported(id, scope.value)).join(', '),
     })
     : text;
 });
+watch(() => installation.value.mode, mode => { if (mode !== 'exact') activeTab.value = 'command'; });
 const options = computed(() =>
   skillClients.map((client) => ({
     value: client.id,
+    disabled: !skillTargetSupported(client.id, scope.value),
     label: client.name,
     icon: asset('client-icons/' + client.icon),
   })),
@@ -145,7 +148,7 @@ function saveChoice() {
 }
 function updateTargets(values: string[]) {
   const supported = new Set<string>(allowedTargets);
-  const next = values.filter((value) => supported.has(value));
+  const next = values.filter((value) => supported.has(value) && skillTargetSupported(value, scope.value));
   if (next.length) {
     targets.value = next;
     saveChoice();
@@ -157,9 +160,12 @@ function updateTerminal(value: boolean) {
 }
 function updateScope(value: InstallScope) {
   scope.value = value;
+  targets.value = targets.value.filter(id => skillTargetSupported(id, value));
+  if (!targets.value.length) chooseInTerminal.value = true;
   saveChoice();
 }
 function selectTab(tab: 'command' | 'prompt', focus = false) {
+  if (tab === 'prompt' && !prompt.value) tab = 'command';
   activeTab.value = tab;
   if (focus) void nextTick(() => document.getElementById('skills-' + tab + '-tab')?.focus());
 }
@@ -245,6 +251,7 @@ usePageSeo(
                 >{{ t('registryUi.skills.detail.command') }}</button>
                 <button
                   id="skills-prompt-tab"
+                  :disabled="!prompt"
                   type="button"
                   role="tab"
                   aria-controls="skills-install-panel"
@@ -278,11 +285,11 @@ usePageSeo(
                 />
                 <CommandSnippet
                   :command="activeTab === 'command' ? command : prompt"
-                  :label="activeTab === 'command' ? t('registryUi.skills.detail.command') : t('registryUi.skills.detail.prompt')"
+                  :label="activeTab === 'command' ? t(installation.mode === 'picker' ? 'registryUi.skills.selectInCli' : 'registryUi.skills.detail.command') : t('registryUi.skills.detail.prompt')"
                   kind="add"
                 />
-                <p v-if="skillNeedsManualSelection(skill)" class="skills-detail__hint">
-                  {{ t('registryUi.skills.manualSkillSelection') }}
+                <p v-if="installation.mode === 'picker'" class="skills-detail__hint">
+                  {{ t('registryUi.skills.unverifiedSelection', { name: skill.title }) }}
                 </p>
                 <NativeCliCheckbox />
                 <template v-if="activeTab === 'command'">
@@ -304,7 +311,7 @@ usePageSeo(
               </div>
             </template>
             <p v-else class="skills-detail__hint">
-              {{ t('registryUi.skills.detail.exactNameUnavailable') }}
+              {{ t(installation.mode === 'missing' ? 'registryUi.skills.sourceNotFound' : 'registryUi.skills.detail.exactNameUnavailable') }}
             </p>
           </section>
 

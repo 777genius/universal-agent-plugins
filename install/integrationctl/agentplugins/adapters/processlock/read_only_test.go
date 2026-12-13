@@ -168,3 +168,26 @@ func TestReadOnlyLockRejectsReplacedIdentityOnRelease(t *testing.T) {
 		t.Fatalf("release changed replacement: %v", err)
 	}
 }
+
+func TestReadOnlyLockRejectsSymlinkParent(t *testing.T) {
+	root := t.TempDir()
+	realParent := filepath.Join(root, "real")
+	if err := os.Mkdir(realParent, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(realParent, "mutation.lock")
+	if err := writeEmpty(path); err != nil {
+		t.Fatal(err)
+	}
+	alias := filepath.Join(root, "alias")
+	if err := os.Symlink(realParent, alias); err != nil {
+		t.Skipf("directory symlinks unavailable: %v", err)
+	}
+	lock := Lock{Path: filepath.Join(alias, "mutation.lock")}
+	if _, err := lock.AcquireReadOnly(t.Context()); err == nil {
+		t.Fatal("read-only acquisition accepted a lock through a symlink parent")
+	}
+	if _, err := lock.Acquire(t.Context()); err == nil {
+		t.Fatal("writer acquisition accepted a lock through a symlink parent")
+	}
+}

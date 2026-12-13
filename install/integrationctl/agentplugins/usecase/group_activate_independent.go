@@ -60,6 +60,7 @@ type independentActivationResult struct {
 	outcome        domain.ActivationOutcome
 	delivery       domain.StagedDelivery
 	nativeComplete bool
+	unsavedPlan    error
 	err            error
 }
 
@@ -172,7 +173,7 @@ func (run *independentActivationRun) prepare(index int, target plannedGroupTarge
 	if err != nil {
 		return nil, result
 	}
-	request, result.outcome, result.err = run.session.service.prepareNativeActivation(run.ctx, run.session.installationID, target.clientBindingID, request)
+	request, result.outcome, result.unsavedPlan, result.err = run.session.service.prepareNativeActivation(run.ctx, run.session.installationID, target.clientBindingID, request)
 	if result.err != nil {
 		return nil, result
 	}
@@ -206,6 +207,7 @@ func (run *independentActivationRun) execute(operation independentClientOperatio
 	if result.outcome.NativeEffect == domain.NativeEffectUncertain && result.err == nil {
 		result.err = fmt.Errorf("independent native activation outcome is uncertain")
 	}
+	result.err = withUnsavedAttemptPlan(result.outcome, result.err, result.unsavedPlan)
 	// A closed local probe does not cancel a sibling. Unknown cleanup or an
 	// uncertain native effect cancels all in-flight commands before joining.
 	if result.outcome.NativeEffect == domain.NativeEffectUncertain ||

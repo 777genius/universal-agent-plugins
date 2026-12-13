@@ -7,14 +7,14 @@ import (
 	"sort"
 )
 
-func mergeGraphDemand(nodes map[string]graphNode, parent graphNode, req Requirement) bool {
+func mergeGraphDemand(nodes map[string]graphNode, parentKey string, parent graphNode, req Requirement) bool {
 	key, _ := acquisitionSourceKey(req)
 	child, exists := nodes[key]
 	changed := !exists
 	if !exists {
 		child = graphNode{requirement: req}
 	}
-	demand := graphDemand{requirement: req, parent: parent.requirement.Alias}
+	demand := graphDemand{requirement: req, parent: parent.requirement.Alias, parentKey: parentKey}
 	if !slices.ContainsFunc(child.demands, func(item graphDemand) bool {
 		return item.parent == demand.parent && requirementSelector(item.requirement) == requirementSelector(req)
 	}) {
@@ -139,7 +139,7 @@ func (solver *graphSolver) describe(ctx context.Context, pkg LockedPackage) (Res
 	return selected, nil
 }
 
-func (solver *graphSolver) checkTargets(ctx context.Context, node graphNode, pkg LockedPackage) error {
+func (solver *graphSolver) checkTargets(ctx context.Context, node graphNode, pkg LockedPackage, choices map[string]ResolvedPackage) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -157,7 +157,7 @@ func (solver *graphSolver) checkTargets(ctx context.Context, node graphNode, pkg
 		return err
 	}
 	if !eligible {
-		return conflictFor(pkg.SourceKey, node)
+		return solver.conflictFor(pkg.SourceKey, node, choices)
 	}
 	return nil
 }

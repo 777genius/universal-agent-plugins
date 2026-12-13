@@ -2,10 +2,11 @@ package fs
 
 import (
 	"context"
+	"errors"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
-	"runtime"
 
 	"github.com/777genius/plugin-kit-ai/plugininstall/domain"
 	"github.com/777genius/plugin-kit-ai/plugininstall/ports"
@@ -15,13 +16,11 @@ import (
 type OS struct{}
 
 var _ ports.FileSystem = (*OS)(nil)
+var _ ports.InstallPublisher = (*OS)(nil)
 
-// PathInfo implements ports.FileSystem.
 func (OS) PathInfo(ctx context.Context, path string) (ports.PathInfo, error) {
-	select {
-	case <-ctx.Done():
-		return ports.PathInfo{}, ctx.Err()
-	default:
+	if err := ctx.Err(); err != nil {
+		return ports.PathInfo{}, err
 	}
 	info, err := os.Stat(path)
 	if err == nil {
@@ -33,12 +32,9 @@ func (OS) PathInfo(ctx context.Context, path string) (ports.PathInfo, error) {
 	return ports.PathInfo{}, domain.NewError(domain.ExitFS, "stat: "+err.Error())
 }
 
-// RemoveBestEffort implements ports.FileSystem.
 func (OS) RemoveBestEffort(ctx context.Context, path string) error {
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 	err := os.Remove(path)
 	if err == nil || os.IsNotExist(err) {
@@ -47,71 +43,83 @@ func (OS) RemoveBestEffort(ctx context.Context, path string) error {
 	return domain.NewError(domain.ExitFS, "remove: "+err.Error())
 }
 
-// MkdirAll implements ports.FileSystem.
 func (OS) MkdirAll(ctx context.Context, path string, perm uint32) error {
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 	return os.MkdirAll(path, os.FileMode(perm))
 }
 
-// WriteFileAtomic writes data to dir/name via a temp file in dir and rename.
-func (OS) WriteFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32) error {
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
+// WriteFileAtomic retains the legacy explicit replacement contract.
+func (fs OS) WriteFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32) error {
+	return fs.PublishFileAtomic(ctx, dir, name, r, size, perm, true)
+}
+
+// PublishFileAtomic keeps the staging object bound to an open directory/file
+// handle until publication and cleanup finish. The platform implementation
+// uses directory-relative publication on Unix and handle-based rename on Windows.
+func (OS) PublishFileAtomic(ctx context.Context, dir, name string, r io.Reader, size int64, perm uint32, replace bool) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if size < 0 || size == math.MaxInt64 {
+		return domain.NewError(domain.ExitFS, "invalid installed file size")
+	}
+	if name == "" || name == "." || name == ".." || filepath.Base(name) != name {
+		return domain.NewError(domain.ExitFS, "installed file name must be a single path component")
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return domain.NewError(domain.ExitFS, "mkdir: "+err.Error())
 	}
-	dest := filepath.Join(dir, name)
-	f, err := os.CreateTemp(dir, ".plugin-kit-ai-install-*")
+	stage, err := createStagedFile(dir)
 	if err != nil {
-		return domain.NewError(domain.ExitFS, "temp file: "+err.Error())
+		return err
 	}
-	tmpPath := f.Name()
-	removeTmp := true
-	defer func() {
-		if removeTmp {
-			_ = os.Remove(tmpPath)
-		}
-	}()
-
-	if _, err := io.Copy(f, r); err != nil {
-		f.Close()
-		return domain.NewError(domain.ExitFS, "write: "+err.Error())
-	}
-	if err := f.Sync(); err != nil {
-		f.Close()
-		return domain.NewError(domain.ExitFS, "sync: "+err.Error())
-	}
-	if err := f.Chmod(os.FileMode(perm)); err != nil {
-		f.Close()
-		return domain.NewError(domain.ExitFS, "chmod: "+err.Error())
-	}
-	if err := f.Close(); err != nil {
-		return domain.NewError(domain.ExitFS, "close temp: "+err.Error())
-	}
-	if err := os.Rename(tmpPath, dest); err != nil {
-		return domain.NewError(domain.ExitFS, "rename: "+err.Error())
-	}
-	removeTmp = false
-	syncParentDir(dir)
-	return nil
+	return publishStagedFile(ctx, stage, dir, name, r, size, perm, replace)
 }
 
-// syncParentDir flushes directory metadata after rename (best effort; skipped on Windows).
-func syncParentDir(dir string) {
-	if runtime.GOOS == "windows" {
-		return
+func publishStagedFile(ctx context.Context, stage *stagedFile, dir, name string, r io.Reader, size int64, perm uint32, replace bool) (resultErr error) {
+	defer func() {
+		destination := ""
+		if stage.committed {
+			destination = stage.committedDestination(name)
+			if destination == "" && resultErr == nil {
+				resultErr = domain.NewError(domain.ExitFS, "published destination could not be verified")
+			}
+		}
+		cleanupErr := stage.close(stage.committed)
+		if stage.committed && (resultErr != nil || cleanupErr != nil) {
+			resultErr = &domain.CommittedPublicationError{
+				Destination:   destination,
+				RequestedPath: filepath.Join(dir, name),
+				Cause:         errors.Join(resultErr, cleanupErr),
+			}
+			return
+		}
+		if cleanupErr != nil {
+			resultErr = errors.Join(resultErr, cleanupErr)
+		}
+	}()
+	if err := writeStagedFile(stage.file, r, size, perm); err != nil {
+		return err
 	}
-	d, err := os.Open(dir)
-	if err != nil {
-		return
+	if err := ctx.Err(); err != nil {
+		return err
 	}
-	_ = d.Sync()
-	_ = d.Close()
+	publishErr := stage.publish(name, replace)
+	if stage.committed {
+		if syncErr := stage.syncParent(); syncErr != nil {
+			publishErr = errors.Join(publishErr, domain.NewError(domain.ExitFS,
+				"sync install directory after publication"), syncErr)
+		}
+	}
+	if publishErr != nil {
+		return publishErr
+	}
+	// A moved ancestor can change the requested path even after the last
+	// pre-publication check. Do not report it as an installed location.
+	if err := stage.verifyParent(); err != nil {
+		return err
+	}
+	return nil
 }

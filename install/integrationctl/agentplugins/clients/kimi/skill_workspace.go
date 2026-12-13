@@ -153,7 +153,9 @@ func kimiCatalogMatches(data map[string]any, expected map[string]kimiSkillMetada
 			return fmt.Errorf("kimi Skill row has unqualified fields")
 		}
 		if selected, exists := expected[name]; exists {
-			if row["path"] != selected.path || row["description"] != selected.description || row["source"] != "project" || len(row) != 4 {
+			// Kimi 2.3.2 and 2.5.2 use forward slashes for discovered Skill paths.
+			// Compare only the trusted owned path spellings; never clean a reported path.
+			if (row["path"] != selected.path && row["path"] != filepath.ToSlash(selected.path)) || row["description"] != selected.description || row["source"] != "project" || len(row) != 4 {
 				return fmt.Errorf("kimi selected Skill origin or metadata differs")
 			}
 			found[name] = true

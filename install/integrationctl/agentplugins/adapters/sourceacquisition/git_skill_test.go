@@ -31,7 +31,7 @@ func (runner *rawSkillTransportRunner) Run(_ context.Context, command Command) (
 	return nil, nil
 }
 
-func TestNativeSkillTreeFetchesCompleteAuthenticatedCommit(t *testing.T) {
+func TestNativeSkillTreeFetchesAuthenticatedFilteredCommit(t *testing.T) {
 	runner := &rawSkillTransportRunner{commit: strings.Repeat("1", 40)}
 	acquirer := Acquirer{TempRoot: t.TempDir(), Runner: runner}
 	tree, err := acquirer.OpenGitTree(t.Context(), sourcespec.Git{URL: "ssh://git@git.example/team/tools.git"}, runner.commit)
@@ -43,8 +43,8 @@ func TestNativeSkillTreeFetchesCompleteAuthenticatedCommit(t *testing.T) {
 	for _, call := range runner.calls {
 		if len(call.Args) > 0 && call.Args[0] == "fetch" {
 			fetches++
-			if !call.NativeCredentials || strings.Contains(strings.Join(call.Args, " "), "--filter") {
-				t.Fatal("immutable Skill tree lost authentication or retained promised objects")
+			if !call.NativeCredentials || !strings.Contains(strings.Join(call.Args, " "), "--filter=blob:none") {
+				t.Fatal("immutable Skill tree lost authentication or partial-object filtering")
 			}
 		}
 	}

@@ -266,3 +266,39 @@ func TestHermesWindowsLineageModeIsSeparateFromLegacyFacts(t *testing.T) {
 		t.Fatalf("legacy parent receipt changed: %v %v calls=%d", value, err, calls)
 	}
 }
+
+func TestInitializeArgvObservationIsOptIn(t *testing.T) {
+	for _, setting := range []string{"", "0", "1"} {
+		t.Run("setting-"+setting, func(t *testing.T) {
+			root := t.TempDir()
+			t.Setenv("UAP_TEST_ROOT", root)
+			t.Setenv("UAP_TEST_EVENTS", filepath.Join(root, "events.jsonl"))
+			t.Setenv("UAP_TEST_REPORT_ARGV", setting)
+			t.Setenv("UAP_TEST_HERMES_PUBLIC_PARENT", "")
+			if err := event("initialize", nil); err != nil {
+				t.Fatal(err)
+			}
+			body, err := os.ReadFile(filepath.Join(root, "events.jsonl"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var record map[string]json.RawMessage
+			if err := json.Unmarshal(body, &record); err != nil {
+				t.Fatal(err)
+			}
+			raw, present := record["argv"]
+			if present != (setting == "1") {
+				t.Fatalf("argv opt-in %q: %s", setting, body)
+			}
+			if present {
+				var actual []string
+				if err := json.Unmarshal(raw, &actual); err != nil {
+					t.Fatal(err)
+				}
+				if !reflect.DeepEqual(actual, append([]string{}, os.Args[1:]...)) {
+					t.Fatalf("argv boundaries changed: %q", actual)
+				}
+			}
+		})
+	}
+}

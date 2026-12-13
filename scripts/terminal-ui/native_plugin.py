@@ -19,9 +19,9 @@ from native_skills import (LIMIT, NativeSession, choose_targets, failure_screen,
 PLUGIN = "context7"
 TARGETS = ("claude", "codex")
 LABELS = {"claude": "Claude Code", "codex": "OpenAI Codex"}
-QUESTION = "Apply these changes? [y/N]"
+QUESTION = "Apply this plan?"
 ACK = re.compile(rb"(?:^|[\r\n])Changes confirmed\.\r?\n")
-ACTIVITY = re.compile(rb"\r\x1b\[2K([^\r\n]*)(?=[\r\n])")
+ROW = re.compile(r"(.+?)\s+([·●✓!×⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]) ([01])/1 ([^\r\n]+)")
 RESULT = re.compile(r"(?:^|[\r\n])Install ([^\r\n]+?) for ([^\r\n:]+): ([^\s]+)[^\r\n]*(?=[\r\n]|$)")
 INSTALLATION = re.compile(rf"(?m)^Installation: ([^/\s]+) \({re.escape(PLUGIN)}\)\r?$")
 
@@ -47,10 +47,35 @@ def protected_state(root, env):
             "absent": [str(path) for path in absent]}
 
 
+def review_visible(view):
+    targets = re.findall(r"(?m)^\s*│\s*Target: ([a-z0-9-]+)\s*│\s*$", view)
+    if sorted(targets) != list(TARGETS):
+        return False
+    cards = re.findall(r"(?ms)╭─+╮\n(.*?)\n╰─+╯", view)
+    if len(cards) != len(TARGETS):
+        return False
+    for target in TARGETS:
+        matching = [card for card in cards if re.search(
+            rf"(?m)^\s*│\s*Target: {target}\s*│\s*$", card)]
+        if len(matching) != 1:
+            return False
+        card = matching[0]
+        if not re.search(rf"(?m)^\s*│\s*{re.escape(LABELS[target])}\s+! REVIEW\s*│\s*$", card):
+            return False
+        if not all(marker in card for marker in (
+                "1 Skill · 1 MCP server", "Skill: context7-mcp", "MCP server: context7",
+                "Connects to: https://mcp.context7.com/mcp/oauth")):
+            return False
+    return ("Source github.com/upstash/context7/plugins/agent-plugins/context7" in view
+            and "Commit 769c6cd22c3d" in view
+            and "Installation may approve the selected Claude Code MCP servers: context7" in view
+            and "Authentication requirements are not verified" in view
+            and re.search(r"Apply this plan\?\s+✓ Yes\s+No", view) is not None
+            and "enter submit" in view)
+
+
 def review(session):
-    view = wait_screen(session, "plugin-review", lambda value: QUESTION in value and
-                       sorted(re.findall(r"(?m)^Install ([^\r\n]+?) for ([^\r\n:]+)(?::[^\r\n]*)?\r?$", value)) ==
-                       [(PLUGIN, LABELS[target]) for target in TARGETS])
+    view = wait_screen(session, "plugin-review", review_visible)
     check(ACK.search(bytes(session.raw)) is None, "Directory changes acknowledged before confirmation")
     return view
 
@@ -58,6 +83,9 @@ def review(session):
 def wait_progress(session, after):
     check(0 <= after <= len(session.raw), "invalid plugin confirmation offset")
     deadline = time.monotonic() + session.timeout
+    rendered = Screen(session.screen.rows, session.screen.cols)
+    offset, rendered_to, rows = after, 0, {}
+    labels = set(LABELS.values())
     drained, acknowledged = False, False
     while drained or time.monotonic() < deadline:
         received = drained or session.pump(0.1)
@@ -67,34 +95,48 @@ def wait_progress(session, after):
         acknowledgments = list(ACK.finditer(raw, after))
         check(len(acknowledgments) <= 1, "duplicate Directory confirmation acknowledgment")
         acknowledgment = acknowledgments[0] if acknowledgments else None
-        activity = raw.find(b"Applying changes", after)
-        if activity >= 0:
-            check(acknowledgment is not None and acknowledgment.end() <= activity,
-                  "plugin progress before CLI confirmation acknowledgment")
-        if acknowledgment is not None and not acknowledged:
-            session.events.append({"event": "confirmation-accepted", "offset": acknowledgment.end()})
-            acknowledged = True
-        for frame in ACTIVITY.finditer(raw, after):
-            visible = clean(frame[1])
-            if re.fullmatch(r"\S Applying changes · [0-9]+s", visible) is None:
+        # Parse complete rows in byte order even when a read also contains the
+        # final native outcomes. Cursor-up starts a new board, not a new agent.
+        while (end := raw.find(b"\n", offset)) >= 0:
+            end += 1
+            rendered.feed(raw[rendered_to:end].replace(b"\x1bM", b"\x1b[1A"))
+            chunk = raw[offset:end]
+            offset = rendered_to = end
+            if b"\x1b[2A" in chunk:
+                rows.clear()
+            line = clean(chunk).strip()
+            if acknowledgment is not None and acknowledgment.end() == end:
+                acknowledged = True
+                rows.clear()
+                session.events.append({"event": "confirmation-accepted", "offset": end})
                 continue
-            check(acknowledgment is not None and acknowledgment.end() <= frame.start(),
-                  "plugin activity frame preceded confirmation acknowledgment")
-            check(RESULT.search(clean(raw[after:frame.start()])) is None,
-                  "plugin completed before an observed progress frame")
-            rendered = Screen(session.screen.rows, session.screen.cols)
-            rendered.feed(raw[:frame.end()].replace(b"\x1bM", b"\x1b[1A"))
-            check(re.search(r"\S Applying changes · [0-9]+s", rendered.snapshot()) is not None,
-                  "plugin progress was not visible in the rendered frame")
-            latest = session.screen
-            try:
-                session.screen = rendered
-                session.frame("plugin-progress")
-                session.events[-1]["offset"] = frame.end()
-            finally:
-                session.screen = latest
-            return frame.end()
-        check(RESULT.search(clean(raw[after:])) is None, "plugin completed without an observed progress frame")
+            check(RESULT.search(line) is None, "plugin completed without an observed progress frame")
+            row = ROW.fullmatch(line)
+            if row is None:
+                rows.clear()
+                continue
+            check(acknowledged, "plugin progress before CLI confirmation acknowledgment")
+            check(row[1] in labels, "progress for an unselected agent")
+            if row[1] in rows:
+                rows.clear()
+            rows[row[1]] = line
+            if set(rows) != labels:
+                continue
+            active = any(re.search(
+                r"\s+[●⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] 0/1 (?:preparing|installing) — context7$", value)
+                is not None for value in rows.values())
+            view = rendered.snapshot()
+            visible = all(value in view for value in rows.values())
+            rows.clear()
+            if active and visible:
+                latest = session.screen
+                try:
+                    session.screen = rendered
+                    session.frame("plugin-progress")
+                    session.events[-1]["offset"] = end
+                finally:
+                    session.screen = latest
+                return end
         if session.process.poll() is not None and not received:
             if time.monotonic() < deadline and session.pump(0):
                 drained = True
@@ -159,7 +201,7 @@ def main():
         report["preconfirmation"] = baseline
         report["unchanged_before_confirmation"] = True
         confirmed_at = len(session.raw)
-        key(session, b"y\r")  # The ordinary saved-add confirmation defaults to No.
+        key(session, b"\r")  # The reviewed rich plan explicitly selects Yes.
         report["confirmations"], report["phase"] = 1, "install"
         progress_at = wait_progress(session, confirmed_at)
         report["progress_observed"] = True

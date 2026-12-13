@@ -228,7 +228,7 @@ func applySkillsTerminalAttempt(cmd *cobra.Command, app App, opts *options, prep
 	return result, err
 }
 
-func renderSkillsResult(cmd *cobra.Command, opts *options, result SkillsBatchResult, logPath string) error {
+func renderSkillsResult(cmd *cobra.Command, opts *options, result SkillsBatchResult, logPath string, outstanding ...string) error {
 	if opts.format != "json" {
 		writer := cmd.OutOrStdout()
 		display := result
@@ -238,7 +238,7 @@ func renderSkillsResult(cmd *cobra.Command, opts *options, result SkillsBatchRes
 				display.Items[i].Reason = ""
 			}
 		}
-		if err := renderHumanSkillsResult(writer, display); err != nil {
+		if err := renderHumanSkillsResult(writer, display, outstanding...); err != nil {
 			return err
 		}
 		reports := reportByAgent(skillsAgentItems(result.Items))

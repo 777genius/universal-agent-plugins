@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -85,6 +86,114 @@ func testCopilotNativeRawProjectSkills(t *testing.T) {
 	f.check(t)
 }
 
+// A no-provider journey must preserve the event leaf's presence, bytes and
+// file identity, not merely its final content. The shared nofollow reader
+// preserves ownership and bounds; a separate stat guards its call boundary.
+type copilotRawEventState struct {
+	exists bool
+	body   []byte
+	info   os.FileInfo
+}
+
+func (before copilotRawEventState) equal(after copilotRawEventState) bool {
+	if before.exists != after.exists || !bytes.Equal(before.body, after.body) {
+		return false
+	}
+	if !before.exists {
+		return before.info == nil && after.info == nil
+	}
+	return before.info != nil && after.info != nil &&
+		projectNativeRuntimeStableStat(before.info.Sys(), after.info.Sys())
+}
+
+func copilotRawEventSnapshot(path string) (copilotRawEventState, error) {
+	return copilotRawEventSnapshotRead(path, projectNativeRuntimeRead)
+}
+
+// Only a missing leaf observed before a held read is ordinary absence. A leaf
+// disappearing or being replaced during the held read must remain a failure.
+func copilotRawEventSnapshotRead(path string, read func(string, int64) ([]byte, error)) (copilotRawEventState, error) {
+	if err := projectNativeRuntimeParents(path); err != nil {
+		return copilotRawEventState{}, err
+	}
+	initial, err := os.Lstat(path)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			return copilotRawEventState{}, err
+		}
+		if parentErr := projectNativeRuntimeParents(path); parentErr != nil {
+			return copilotRawEventState{}, parentErr
+		}
+		return copilotRawEventState{}, nil
+	}
+	body, err := read(path, 1<<20)
+	if err != nil {
+		return copilotRawEventState{}, err
+	}
+	current, err := os.Lstat(path)
+	if err != nil {
+		return copilotRawEventState{}, err
+	}
+	if !projectNativeRuntimeStableStat(initial.Sys(), current.Sys()) {
+		return copilotRawEventState{}, fmt.Errorf("MCP event file changed during held snapshot")
+	}
+	return copilotRawEventState{exists: true, body: body, info: initial}, nil
+}
+
+func TestCopilotRawEventSnapshotPreservesAbsenceAndRefusesAliases(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "events.jsonl")
+	absent, err := copilotRawEventSnapshot(path)
+	if err != nil || absent.exists || len(absent.body) != 0 || absent.info != nil {
+		t.Fatal("uncreated event file must remain absent", err)
+	}
+	// Losing the parent is foreign fixture drift, not an absent event leaf.
+	if _, err := copilotRawEventSnapshot(filepath.Join(root, "missing-parent", "events.jsonl")); !os.IsNotExist(err) {
+		t.Fatal("missing event parent was accepted as an absent leaf", err)
+	}
+	if err := os.WriteFile(path, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	empty, err := copilotRawEventSnapshot(path)
+	if err != nil || !empty.exists || len(empty.body) != 0 || empty.info == nil || absent.equal(empty) {
+		t.Fatal("present empty event file must not resemble absence", err)
+	}
+	if err := os.WriteFile(path, []byte("event\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := copilotRawEventSnapshotRead(path, func(string, int64) ([]byte, error) {
+		return nil, os.ErrNotExist
+	}); err == nil {
+		t.Fatal("event leaf disappearance during protected read was accepted as no events")
+	}
+	original, err := copilotRawEventSnapshot(path)
+	if err != nil || !original.exists || string(original.body) != "event\n" {
+		t.Fatal("existing event bytes must remain observable", err)
+	}
+	// Atomic replacement with byte-identical content must not prove no MCP
+	// activity: the original file identity was lost.
+	replacement := filepath.Join(root, "replacement.jsonl")
+	if err := os.WriteFile(replacement, []byte("event\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(replacement, path); err != nil {
+		t.Fatal(err)
+	}
+	replaced, err := copilotRawEventSnapshot(path)
+	if err != nil || original.equal(replaced) || !bytes.Equal(original.body, replaced.body) {
+		t.Fatal("same-content MCP event replacement was accepted", err)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(root, "foreign-events"), path); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := copilotRawEventSnapshot(path); err == nil {
+		t.Fatal("event snapshot must refuse symlinked leaf")
+	}
+}
+
 func copilotRawLogEvidence(t *testing.T, f *copilotProjectAttempt) {
 	t.Helper()
 	names := make([]string, 0, len(f.files))
@@ -111,8 +220,57 @@ func copilotRawLogEvidence(t *testing.T, f *copilotProjectAttempt) {
 // path is not preseeded by this no-provider test; do not synthesize one.
 func copilotRawProbeAbsent(t *testing.T, path string) {
 	t.Helper()
-	if _, err := os.Lstat(path); !os.IsNotExist(err) {
+	if err := copilotRawEventAbsent(path); err != nil {
 		t.Fatal("raw Skills unexpectedly invoked MCP or could not verify absence", err)
+	}
+}
+
+func copilotRawEventAbsent(path string) error {
+	state, err := copilotRawEventSnapshot(path)
+	if err != nil {
+		return err
+	}
+	if state.exists {
+		return fmt.Errorf("MCP event file exists")
+	}
+	return nil
+}
+
+func TestCopilotRawProbeAbsenceRequiresOriginalParents(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "events.jsonl")
+	if err := copilotRawEventAbsent(path); err != nil {
+		t.Fatal("ordinary missing event leaf must remain absent", err)
+	}
+	alias := filepath.Join(root, "parent-alias")
+	dangling := filepath.Join(root, "dangling-parent")
+	if err := os.Symlink(root, alias); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(root, "missing-parent"), dangling); err != nil {
+		t.Fatal(err)
+	}
+	for _, parent := range []string{filepath.Join(root, "missing-parent"), alias, dangling} {
+		if err := copilotRawEventAbsent(filepath.Join(parent, "events.jsonl")); err == nil {
+			t.Fatal("invalid event parent was accepted as absence", parent)
+		}
+	}
+	for _, body := range [][]byte{nil, []byte("event\n")} {
+		if err := os.WriteFile(path, body, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if err := copilotRawEventAbsent(path); err == nil {
+			t.Fatal("present event file was accepted as absence")
+		}
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(root, "missing-event"), path); err != nil {
+		t.Fatal(err)
+	}
+	if err := copilotRawEventAbsent(path); err == nil {
+		t.Fatal("event leaf alias was accepted as absence")
 	}
 }
 

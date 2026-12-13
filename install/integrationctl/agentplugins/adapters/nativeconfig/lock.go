@@ -13,6 +13,38 @@ import (
 
 const clineLockStaleAfter = 10 * time.Second
 
+// A native config lock held by a hung process must not hang every other
+// writer forever, so acquisition polls a non-blocking lock up to a deadline and
+// then fails naming the file.
+const (
+	nativeConfigLockAcquireTimeout = 60 * time.Second
+	nativeConfigLockPollInterval   = 25 * time.Millisecond
+)
+
+// ErrLockTimeout reports that another process kept a native config lock past
+// the acquisition deadline.
+var ErrLockTimeout = errors.New("native config lock is held by another process")
+
+// acquireLockWithin polls try until it reports success or the timeout passes.
+// try returns (true, nil) when the lock is held, (false, nil) when it is
+// currently busy, and an error for any other failure.
+func acquireLockWithin(path string, timeout, interval time.Duration, try func() (bool, error)) error {
+	deadline := time.Now().Add(timeout)
+	for {
+		held, err := try()
+		if err != nil {
+			return err
+		}
+		if held {
+			return nil
+		}
+		if !time.Now().Before(deadline) {
+			return fmt.Errorf("%w: %s (waited %s)", ErrLockTimeout, path, timeout)
+		}
+		time.Sleep(interval)
+	}
+}
+
 type clineLockTiming struct {
 	staleAfter        time.Duration
 	pollInterval      time.Duration

@@ -52,6 +52,9 @@ func TestGeminiCycleAssessmentRejectsUnknownsBeforeUnchangedShortcutAndGlobalDri
 				case "leaf-mode":
 					target, mode = path, 0644
 				case "no-source-parent-touch":
+					// This checks observable ctime drift, not otherwise invisible
+					// event history when a same-mode chmod shares the snapshot tick.
+					projectNativeFixtureLaterTick(t, parent)
 					mode, current = 0700, nil
 				}
 				if err := os.Chmod(target, mode); err != nil {

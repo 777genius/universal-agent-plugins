@@ -557,6 +557,54 @@ def _posix_group_active(pid):
         return False
 
 
+def _posix_proc_stat(directory, pid):
+    descriptor = os.open(directory / "stat",
+                         os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+    try:
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise ValueError("nonregular proc stat")
+        raw = os.read(descriptor, 4097)
+    finally:
+        os.close(descriptor)
+    if len(raw) > 4096 or not raw.endswith(b"\n"):
+        raise ValueError("unbounded or incomplete proc stat")
+    observed, _ = raw.split(b" (", 1)
+    fields = raw.rsplit(b") ", 1)[1].split()
+    if observed != pid.encode("ascii") or len(fields) < 20:
+        raise ValueError("inexact proc identity")
+    numbers = fields[1:4] + fields[19:20]
+    if (len(fields[0]) != 1 or not fields[0].isalpha()
+            or any(not value.isdigit() or len(value) > 20 for value in numbers)):
+        raise ValueError("inexact proc fields")
+    return fields[0].decode("ascii"), *map(int, numbers)
+
+
+def _posix_executable_kind(directory, pid, group, session, started):
+    """Classify a held-group observation, not its authority or executable identity."""
+    try:
+        path = directory / "exe"
+        target = os.readlink(path)
+        if not os.path.isabs(target):
+            return None
+        name = Path(target).name
+        if name in ("codex", "codex-x86_64-unknown-linux-musl", "codex-aarch64-unknown-linux-musl",
+                    "codex-x86_64-unknown-linux-gnu", "codex-aarch64-unknown-linux-gnu"):
+            kind = "codex"
+        elif name in ("git", "git-remote-http", "git-remote-https", "ssh", "node"):
+            kind = name
+        elif name in ("sh", "dash", "bash"):
+            kind = "shell"
+        else:
+            return None
+        _, _, current_group, current_session, current_start = _posix_proc_stat(directory, pid)
+        if ((current_group, current_session, current_start) != (group, session, started)
+                or os.readlink(path) != target):
+            return None
+        return kind
+    except (OSError, ValueError, IndexError, UnicodeError):
+        return None
+
+
 def _posix_group_diagnostic(pid, *, proc_root=Path("/proc")):
     """Bounded, non-atomic observations only; never an alternative closure gate."""
     result = {"pgid": pid, "group_exists": None, "members": [],
@@ -577,33 +625,19 @@ def _posix_group_diagnostic(pid, *, proc_root=Path("/proc")):
                 try:
                     if not entry.is_dir(follow_symlinks=False):
                         continue
-                    descriptor = os.open(Path(entry.path) / "stat",
-                                         os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
-                    try:
-                        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
-                            raise ValueError("nonregular proc stat")
-                        raw = os.read(descriptor, 4097)
-                    finally:
-                        os.close(descriptor)
-                    if len(raw) > 4096 or not raw.endswith(b"\n"):
-                        raise ValueError("unbounded or incomplete proc stat")
-                    observed, _ = raw.split(b" (", 1)
-                    fields = raw.rsplit(b") ", 1)[1].split()
-                    if observed != entry.name.encode("ascii") or len(fields) < 20:
-                        raise ValueError("inexact proc identity")
-                    numbers = fields[1:4] + fields[19:20]
-                    if (len(fields[0]) != 1 or not fields[0].isalpha()
-                            or any(not value.isdigit() or len(value) > 20 for value in numbers)):
-                        raise ValueError("inexact proc fields")
-                    parent, group, session, started = map(int, numbers)
+                    directory = Path(entry.path)
+                    state, parent, group, session, started = _posix_proc_stat(directory, entry.name)
                     if group != pid:
                         continue
                     if len(result["members"]) == 8:
                         result["truncated"] = True
                         break
-                    result["members"].append({"pid": int(entry.name), "ppid": parent,
-                                              "pgid": group, "sid": session,
-                                              "state": fields[0].decode("ascii"), "start_ticks": started})
+                    member = {"pid": int(entry.name), "ppid": parent, "pgid": group,
+                              "sid": session, "state": state, "start_ticks": started}
+                    kind = _posix_executable_kind(directory, entry.name, group, session, started)
+                    if kind is not None:
+                        member["exe_kind"] = kind
+                    result["members"].append(member)
                 except (OSError, ValueError, IndexError, UnicodeError):
                     result["unreadable"] += 1
             else:
@@ -616,7 +650,7 @@ def _posix_group_diagnostic(pid, *, proc_root=Path("/proc")):
 
 def _note_group_drain_failure(error, process, when, transcript=None):
     # Exception notes survive the existing bounded harness traceback report.
-    # Retain no argv, environment, comm or unrelated-process metadata.
+    # Retain no argv, environment, raw executable paths, comm or unrelated-process metadata.
     try:
         detail = {"phase": "group-drain", "when": when, "pid": process.pid,
                   "exit_code": process.returncode, "group": _posix_group_diagnostic(process.pid)}

@@ -78,6 +78,9 @@ func (session *applySession) resolveInstallation() error {
 			return fmt.Errorf("source is bound to a different package format; use migrate-format")
 		}
 		session.installationID = installation.InstallationID
+		if retainedID, ok := retainedEnvironmentSourceID(state, installation, session.input); ok {
+			session.sourceBindingID = retainedID
+		}
 		if session.stickyMatch && installation.Source.SourceBindingID != session.sourceBindingID {
 			sameDistribution := installation.OriginMode == domain.OriginModeDirectory && installation.Directory != nil && session.input.DirectoryResolution != nil && installation.Directory.DistributionID == session.input.DirectoryResolution.DistributionID
 			if !sameDistribution {

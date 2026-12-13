@@ -115,16 +115,15 @@ npx universal-agent-plugins add ./my-plugin --target codex --dry-run
 
 Esses exemplos pressupõem que `./my-plugin` já contém um pacote completo.
 O [guia de criação](../build/) apresenta um pequeno pacote Skill manual e as
-ferramentas de geração de estruturas iniciais compiladas do código-fonte.
+ferramentas de geração de estruturas iniciais do `agentplugins author`.
 
-**Disponibilidade das ferramentas de criação:** a versão atual do instalador
-npm e nativo não inclui `agentplugins author`. O código-fonte atual implementa
+**Disponibilidade das ferramentas de criação:** `agentplugins author` está
+incluído na CLI estável desde a versão 0.1.114 e no pacote npm. Ele oferece
 geração de estruturas iniciais, verificações estáticas, testes explícitos de
 execução MCP, ciclos de desenvolvimento, bootstrap de dependências e manutenção
-de JSON. Use a [configuração de compilação do código-fonte](../build/#build-from-source)
-para esses comandos. As evidências de versões anteriores das ferramentas de
-criação permanecem vinculadas às respectivas versões; elas não prometem esses
-recursos no instalador atualmente disponível para download.
+de JSON; consulte a [disponibilidade](../build/#availability). Canais de
+gerenciadores de pacotes podem estar desatualizados, então confira
+`agentplugins version`.
 
 A validação estática não comprova execução, OAuth nem ativação. O suporte a
 transportes MCP também varia por cliente; por exemplo, Codex não aceita MCP SSE

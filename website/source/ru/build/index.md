@@ -1,6 +1,6 @@
 ---
 title: "Создавать плагины"
-description: "Подготовьте пакет Skills и MCP вручную или средствами из исходного кода."
+description: "Подготовьте пакет Skills и MCP вручную или с помощью agentplugins author."
 canonicalId: "page:build:index"
 section: "build"
 locale: "ru"
@@ -16,22 +16,21 @@ localeDisposition: "current-translation"
 который решает задачу пользователей. Skill задаёт инструкции, MCP подключает
 инструменты.
 
-## Доступность
+## Доступность {#availability}
 
-Текущий нативный установщик,
-[CLI](https://github.com/777genius/universal-agent-plugins/releases/latest),
-проверяет и устанавливает стандартные пакеты. Пакетные каналы могут
-обновляться позднее; узнайте установленную версию через `agentplugins version`.
-В нём **нет**
-`agentplugins author`. Команды разработки в этом руководстве относятся к
-**текущей сборке из исходного кода**, в которой эти средства включены.
-Доказательства для старого выпуска 0.1.65 сохраняют свою версию и не описывают
-нынешний установщик.
+`agentplugins author` входит в стабильный нативный CLI начиная с
+[0.1.114](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.114),
+включая текущий
+[выпуск](https://github.com/777genius/universal-agent-plugins/releases/latest),
+и в npm-пакет `universal-agent-plugins`. Homebrew и другие пакетные каналы
+могут отставать; проверьте `agentplugins version` и
+`agentplugins author --help` для установленного CLI. На macOS с процессором Intel
+средствам разработки нужна версия 0.1.117 или новее: более ранние выпуски там
+безопасно отказывают в запуске.
 
-Вы можете написать файлы вручную и использовать опубликованный установщик либо
-собрать средства для создания шаблонов, статических проверок и явного запуска
-MCP. Успешная статическая проверка не доказывает активацию в клиенте или связь
-с работающим сервисом.
+Вы можете написать файлы вручную или использовать `author` для создания шаблонов,
+статических проверок и явного запуска MCP. Успешная статическая проверка
+не доказывает активацию в клиенте или связь с работающим сервисом.
 
 ## Подготовьте небольшой пакет вручную
 
@@ -82,28 +81,17 @@ agentplugins add ./review-helper --target codex --dry-run
 Изучите план и перейдите к [установке](../use/install), когда будете готовы
 применить изменения. Назначение файлов описано в [структуре пакета](./layout).
 
-## Сборка из исходного кода {#build-from-source}
+## Создайте шаблон через CLI
 
-Следующие команды собирают текущую CLI со средствами создания пакетов.
-Нужны Git и версия Go из репозитория — сейчас Go 1.26.11.
-Сохраняйте коммит собранной версии вместе с результатами проверок.
+С установленным CLI создайте пакет в ещё не существующем каталоге:
 
 ```bash
-git clone https://github.com/777genius/universal-agent-plugins.git
-cd universal-agent-plugins/cli
-mkdir -p ../bin
-authoring_module=$(go list -f '{{.Module.Path}}' ./cmd/agentplugins)
-authoring_revision=$(git rev-parse HEAD)
-go build -ldflags "-X ${authoring_module}/internal/authoring/commands.Enabled=release-cli-contract-v1 -X ${authoring_module}/internal/authoring/commands.Revision=${authoring_revision}" \
-  -o ../bin/agentplugins ./cmd/agentplugins
-export PATH="$(cd ../bin && pwd):$PATH"
 agentplugins author --help
+agentplugins author init ./review-helper --template skill --name review-helper
 ```
 
-Создавайте учебные пакеты в отдельной рабочей папке. Полученный файл — сборка
-для разработки; сама её работоспособность не подтверждает квалификацию
-публичного выпуска. Если CLI по-прежнему не знает `author`, проверьте путь
-запускаемого исполняемого файла.
+Создавайте учебные пакеты в отдельной рабочей папке. В разделах ниже указаны
+параметры шаблона для каждого вида пакета.
 
 ## Выберите шаблон
 
@@ -122,10 +110,10 @@ agentplugins author --help
 1. Создайте пакет в ещё не существующем каталоге и отредактируйте файлы.
 2. Запустите [validate, inspect и статический test](./checks) для точного корня пакета.
 3. Проверьте выбранные клиенты через `compat`, изучите сведения `doctor`.
-4. Отдельно проверьте MCP явным запуском в сборке из исходного кода.
+4. Отдельно проверьте MCP явным запуском `author test` или `author dev`.
 5. Передайте пакет и сведения о проверках через [установщик](./handoff).
 
-В текущем исходном коде также есть `bootstrap` по lock-файлу, непрерывный `dev`,
+В CLI также есть `bootstrap` по lock-файлу, непрерывный `dev`,
 нормализация JSON через `normalize` и явный импорт Claude MCP через
 `import native`. См. [проверки](./checks) и [MCP через stdio](./mcp-stdio).
 Генерация представлений для клиентов, экспорт архивов и публикация пакетов

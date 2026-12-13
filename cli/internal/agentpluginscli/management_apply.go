@@ -31,8 +31,10 @@ func applyPreparedDependencies(ctx context.Context, app App, request *dependency
 		Packages:  dependencyPackageMaterializer{app: app},
 		Files:     dependencyIntentFiles{},
 		Mutator:   adapter,
+		Installer: app.Installer,
 	}).Apply(ctx, environmentapp.Change{
 		Intent: &request.intent,
+		Continuation: request.continuation,
 		Plan: environment.PreparedSync{EnvironmentID: app.environmentID(),
 			ManifestDigest: request.lock.ManifestDigest, Bindings: request.prepared},
 		Lock: request.lock, Aliases: request.aliases, RepairOnly: request.repairOnly,

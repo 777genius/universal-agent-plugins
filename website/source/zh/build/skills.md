@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # 添加更多技能
 
-**源码创作：** 以下命令要求[启用创作功能的源码构建](./#build-from-source)。当前安装器版本不包含 `agentplugins author`。
+**创作 CLI：** 本页命令使用 `agentplugins author`，自 0.1.114 起包含在稳定版 CLI 中，npm 包中也包含（参见[可用性](./#availability)）。
 
 `skills init` 为现有标准包添加一项技能，适用于技能包、MCP 包和混合包。
 应选择含 `plugin.json` 的包根目录，而不是 `skills/` 或单个 `SKILL.md`。

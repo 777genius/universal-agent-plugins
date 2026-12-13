@@ -15,6 +15,152 @@ Changes after `v1.2.4` land here.
 
 ### Added
 
+- OpenClaw (the `openclaw` personal assistant CLI, formerly Clawdbot and
+  Moltbot) is a new target, `--target openclaw`, in user scope. MCP servers
+  become owned entries of `mcp.servers` in `~/.openclaw/openclaw.json`: stdio
+  servers keep their `cwd`, Streamable HTTP and SSE servers get an explicit
+  `transport`. Skills go to the managed Skills folder beside it,
+  `~/.openclaw/skills/<name>`. Comments, a leading byte order mark, other
+  settings and the user's own servers are never touched, and removal takes
+  out only the installed entries plus the `mcp` and `servers` objects the
+  install created. A file with no `mcp`, with `mcp` but no `servers`, or
+  with entries in `mcp.servers` comes back byte for byte, with two
+  exceptions: a trailing comma after the last member of the object the
+  servers went into (the root, `mcp` or `mcp.servers`) is dropped, and if
+  OpenClaw rewrote the file between the install and the removal, the created
+  `mcp` and `servers` stay as empty objects. An empty `"servers": {}` comes
+  back as an empty object over two lines, and a missing `openclaw.json` is
+  left as an empty `{}` object. The directory follows `OPENCLAW_STATE_DIR`,
+  `OPENCLAW_PROFILE` and `OPENCLAW_HOME` as OpenClaw does; an
+  `OPENCLAW_CONFIG_PATH` naming any other file, relative paths and an
+  immutable config (`OPENCLAW_CONFIG_READONLY=1`, `OPENCLAW_NIX_MODE=1`) are
+  refused. A config that uses other JSON5 syntax, such as unquoted keys or
+  single-quoted strings, or that takes its MCP servers from `$include`, is
+  refused before anything changes, and so is a server that would make
+  OpenClaw reject the whole file: one named `__proto__`, or a url OpenClaw's
+  parser refuses although the package check admits it, such as a port above
+  65535 or `<` in the host. `${NAME}` references are delivered and OpenClaw
+  expands them for uppercase names; a remote url with one in its scheme,
+  host or port is already skipped by the package check, so in a url they
+  only reach the path and query.
+  Project scope is not offered, and the landing keeps OpenClaw hidden until a
+  qualified CLI release carries the adapter.
+- Amp (Sourcegraph's Amp CLI) is a new target, `--target amp`. User scope
+  installs Skills into `~/.config/amp/skills` and MCP servers into the flat
+  `amp.mcpServers` key of `~/.config/amp/settings.json` (or `settings.jsonc`
+  when only that file exists). Comments, other settings and the user's own
+  servers are never touched, and removal takes out only the installed
+  entries; a file that had no `amp.mcpServers` key keeps an empty
+  `"amp.mcpServers": {}` object, and a trailing comma at its root may be
+  dropped. Project scope writes MCP servers into
+  `.amp/settings.json`; they stay prepared until the user runs
+  `amp mcp approve <name>`. Project Skills are not delivered, because Amp
+  reads them only from `.agents/skills` and `.claude/skills`, which other
+  clients own here. Amp ignores a stdio `cwd`, so stdio servers start through
+  the agentplugins launcher, which enters the package or data directory;
+  `${NAME}` references are delivered and expanded by Amp (`${NAME:-default}`
+  is not supported by Amp and reaches the server literally). Detection refuses
+  `AMP_SETTINGS_FILE` and an `XDG_CONFIG_HOME` other than `~/.config`, because
+  Amp would then read settings from one directory and Skills from another.
+  Amp's `managed-settings.json` is read: a same-name `amp.mcpServers` entry
+  withholds that server, and `amp.mcpPermissions` is reported as not
+  evaluated. The landing keeps Amp hidden until a qualified CLI release
+  carries the adapter.
+- A Zed client (`--target zed`) installs MCP servers into the Zed editor's
+  User `settings.json` (`~/.config/zed` on macOS, `$XDG_CONFIG_HOME/zed` on
+  Linux, `%APPDATA%\Zed` on Windows) as owned `context_servers` entries.
+  Flatpak Zed, which reads `FLATPAK_XDG_CONFIG_HOME` first, is not handled.
+  Every other setting, comment and trailing comma is kept. Removal takes out
+  only the installed entries and a `context_servers` object the install
+  created, so the file returns to its bytes before the install, Zed's own
+  initial file with its trailing commas included. Some layouts come back
+  reformatted: an object that is empty or closes on the line of its last
+  member gets its closing brace on its own line. So a root `{}` returns as `{`
+  and `}` on two lines, `{"a":1}` as `{"a":1` and `}` on two lines, and an
+  existing empty `"context_servers": {}` as `{` and `}` on two lines. A
+  `settings.json` the install created stays, as an empty object. stdio
+  servers start through the managed launcher, because Zed has no working
+  directory field. Zed 1.31 runs the command through the user's shell and
+  quotes the command and each argument for that shell without expanding
+  variables. The launcher path and its package, data and cwd arguments rely
+  on that quoting, which a real run with a state path containing a space
+  passed. The child command and arguments travel base64-encoded, so they do
+  not depend on any shell's quoting rules. Streamable HTTP servers are
+  written as `url` and `headers`. SSE servers, Skills and servers that use
+  `${NAME}` are withheld: Zed has no SSE transport, reads Skills only from the
+  shared `~/.agents/skills`, and does not expand variables. User scope only.
+  Zed stays hidden on the public site until a qualified release carries it.
+- Client detection now reads, without changing them, the machine-wide
+  administrator policy files that Claude Code, Codex, Gemini CLI, Qwen Code,
+  GitHub Copilot CLI, OpenCode, Kiro and Grok Build document. A new
+  installation no longer writes a component the client would silently ignore:
+  the plan marks it unsupported with the reason
+  `managed_policy_blocks_component`, names the policy file, and refuses a
+  package left with nothing to deliver. A component is withheld only when the
+  client's documented behavior makes the outcome certain from the files read.
+  Examples: Claude Code `managed-mcp.json` withholds MCP servers, a Gemini CLI
+  or Qwen Code system `mcp.excluded` entry or a system `mcpServers` entry with
+  the same name withholds that server, `skills.disabled` withholds the skill
+  whatever its letter case, and a GitHub Copilot CLI empty `allowedMcpServers`
+  list withholds MCP servers. Rules that a source agentplugins cannot read may
+  override are reported as `managed_policy_not_evaluated` and never block:
+  Gemini CLI and Qwen Code `mcp.allowed` (combined with the user and workspace
+  lists), Claude Code marketplace and customization locks in
+  `managed-settings.json` (server-managed settings or an MDM profile win),
+  Codex `requirements.toml` (cloud and MDM requirements merge over it) and
+  Copilot `strictKnownMarketplaces`. The same goes for a policy file that
+  cannot be read or parsed, rules that match by patterns, commands or URLs, a
+  relative `GEMINI_CLI_SYSTEM_SETTINGS_PATH` or
+  `QWEN_CODE_SYSTEM_SETTINGS_PATH`, and the presence of a Claude Code, Codex or
+  Copilot macOS MDM profile or HKLM policy key, which are not parsed. An update
+  or repair never removes an installed component; it withholds only a blocked
+  component the new revision adds, when the installation records components by
+  name. `agentplugins doctor` lists every policy found. Server-managed settings
+  are not read.
+- `--target continue` installs Skills and stdio, Streamable HTTP and SSE MCP
+  servers for Continue (the `cn` CLI and the editor extensions) in user scope.
+  MCP servers become owned items of the `mcpServers` list in
+  `~/.continue/config.yaml` (or `$CONTINUE_GLOBAL_DIR/config.yaml`); other
+  items, Hub `uses:` blocks, comments and order are kept, and removal drops only
+  the installed items (a file that had no `mcpServers` list keeps an empty one).
+  Skills go to `~/.continue/skills/<name>`. The installer never
+  creates `config.yaml`: until Continue has written it, a package with MCP
+  servers is refused before anything changes. A package is also refused for
+  Continue when a server uses `${NAME}` references, because Continue fills only
+  `${{ ... }}` templates, or when any value contains `${{`, because Continue
+  would fill it with the user's secrets. Project scope is not offered. Continue is
+  not listed on the public site until a qualified release carries the adapter.
+- A dependency conflict names the path from `uap.toml` to each side, for
+  example `uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> shared commit b2535d4...;
+  uap.toml -> app@1.0.0 -> pkg-b@2.0.0 -> shared commit b3383f6...`, instead of
+  only the direct consumers (`pkg-a commit ..., pkg-b commit ...`). Each
+  consumer shows its selected version. At most eight paths are listed in a
+  stable order with an `and N more` count; paths longer than eight steps keep
+  the root dependency and the nearest consumers. Names and versions from
+  package manifests are stripped of control and formatting characters. The
+  refusal is still the typed dependency conflict; only its text changes.
+
+- The install review shows what each MCP server runs or connects to: a
+  `Runs` row with the stdio command and arguments, or a `Connects to` row with
+  the remote URL, plus the names of the environment variables or headers it
+  sets. Values are never shown, and the URL loses user information, query and
+  fragment. The text is capped at 200 characters and is not part of the
+  machine-readable plan output.
+
+- Every package snapshot, fresh or taken from the dependency store, is scanned
+  offline before it is parsed or assessed. Installation is refused for Unicode
+  that can hide instructions from a reviewer: tag characters, supplementary
+  variation selectors and bidirectional embeddings or overrides used outside
+  their legitimate forms, unbalanced bidirectional isolates (and any isolate
+  outside prose files), and runs of eight or more invisible characters. The
+  England, Scotland and Wales flags, ideographic variation sequences after an
+  ideograph, single balanced isolates in prose files, emoji joiners and emoji variation
+  selectors stay allowed. Text, script, extensionless and dot files are scanned
+  in full whatever their size; files with another extension are scanned when
+  they are valid UTF-8, so opaque binaries are skipped. The refusal names
+  the first findings and has no override. The check does not depend on the
+  lintai scanner, the signed index or the network.
+
 - Interactive saved installation shows unavailable agents below the choices,
   explains preparation-only Kiro installs, and reports discovery progress.
   Existing unsaved installations identify their agents without promising that
@@ -78,6 +224,21 @@ Changes after `v1.2.4` land here.
 The following `agentplugins` changes are breaking. They ship in the next minor
 0.x release without a compatibility layer; each item says how to move.
 
+- **MCP servers with `${NAME}` references are skipped for agents that would
+  read them literally.** When a server's command, arguments, environment
+  values, URL or header values contain `${NAME}` or `${NAME:-default}` (other
+  than `${PLUGIN_ROOT}` and `${PLUGIN_DATA}`), it is no longer installed for
+  OpenAI Codex, ChatGPT, Cursor, OpenCode, Cline, Windsurf / Devin, Grok Build,
+  Kimi Code, Qoder, Google Antigravity or Pi. The plan and `compat` give the
+  reason `env_interpolation_not_supported_by_client`, and the rest of the
+  package still installs. Before, the entry was written as is and the server
+  received the text `${NAME}` instead of the value. Claude Code, GitHub Copilot
+  CLI, Gemini CLI, Kiro, Hermes Agent and Visual Studio Code still receive it
+  unchanged. Values are never rewritten into another syntax. To move, add the
+  server in that agent's own settings with its syntax (`${env:NAME}` in Cursor
+  and Windsurf, `{env:NAME}` in OpenCode, `env_vars` in Codex). The per-agent
+  table is in `docs/MCP_PORTABLE_STANDARD.md`.
+
 - **One agent that cannot be prepared no longer stops the others.** In
   `agentplugins add <plugin> --target a,b,c`, an agent whose own preflight or
   package preparation fails for a cause that concerns only it (permission
@@ -92,6 +253,20 @@ The following `agentplugins` changes are breaking. They ship in the next minor
   agent was not prepared and nothing was applied for it; `external_failed` now
   also has this meaning. Retry it with the same command and `--target <agent>`;
   the retry is pinned to the package already installed for its peers.
+- **`agentplugins install` keeps managed files you edited.** Before, the
+  argumentless install, `--yes` included, replaced an environment-owned
+  package whose files had been edited (`projection_mismatch`) with the locked
+  version without a warning. Now it stops before any change, keeps the edits,
+  exits with status 1 and names the exact
+  `agentplugins repair <installation-id> --target <agent>` command (plus
+  `--scope project --project-root <root>` for a project). JSON output uses the
+  failure code `MANAGED_FILES_EDITED` with a `repair_edited_files` next action
+  per edited binding. In an interactive terminal without `--yes`, install lists
+  the edited paths and asks first. Missing managed files are still restored
+  automatically, and `deps sync` already refused both. How to move: when you
+  really want to throw the edits away, run the named `agentplugins repair`
+  command and then `agentplugins install` again; scripts that relied on
+  `install --yes` to reset hand edits must call repair first.
 - **`io.github.777genius.agentplugins/commands/` is now read.** Every entry in
   it except dotfiles must be a valid command; an invalid one is reported and
   not delivered. Move unrelated files elsewhere, and add the CI check from
@@ -151,6 +326,52 @@ The following `agentplugins` changes are breaking. They ship in the next minor
   `root non-directory .uap-integrations.lock`.
 
 ### Fixed
+
+- An unreadable `uap.lock` now names a merge conflict marker line or
+  a newer `lock_version` and never rewrites the file. MCP server names that
+  cannot safely be a native config key (control or invisible characters,
+  padding, over 128 bytes) are skipped with a diagnostic. A FIFO at a client
+  config path no longer hangs the installer, waiting for a config lock held by
+  another process ends with an error naming the lock file after 60 seconds, and
+  symlinked or special config files are explained by path. Commit resolution at
+  project scope no longer runs `git ls-remote` inside the user's repository,
+  where a local `url.insteadOf` could rewrite the source. Rewriting Claude
+  settings and Cursor CLI permissions keeps `&&`, `<` and `>` unescaped.
+
+- Native `.codex-plugin` packages (local path, exact Git source or Directory,
+  including the ChatGPT Desktop and Codex flows) were installed without the
+  automated security review. They now go through the same pinned lintai scan
+  and blocking policy as standard packages: a blocking finding stops the
+  install unless `--accept-security-risk` is given, and a scanner that cannot
+  run stops it too. lintai only reads packages with a root `plugin.json`, so
+  the scan runs on a private copy with a synthesized one; the package itself is
+  not changed. Coverage is the package's skills, `.mcp.json` and instruction
+  files such as `AGENTS.md`; lintai does not assess `.app.json` or
+  `.codex-plugin/plugin.json`. The signed Security Index covers standard
+  packages only, so these packages are always scanned locally, which needs the
+  scanner download or an existing scanner cache. Existing native packages with a
+  blocking finding are now stopped on install and update.
+
+- A Gemini CLI or Cline install, update or repair in user scope that was
+  killed mid-write (SIGKILL, power loss) no longer needs a hand edit of
+  `state-v2.json`. Before its first client write, agentplugins records which
+  skill folders and MCP entries it will write and which of them did not exist
+  yet, in `native-attempt-plans/` next to the state file. `doctor` then points
+  to `repair <installation> --target <client> --yes`, which reads the client
+  files and finishes the install. An object is adopted only when its content
+  matches the plan exactly, it did not exist before the run and no other
+  installation owns it. A copy that was already there, one edited after the
+  crash or one another installation owns is not adopted: repair refuses,
+  names the object and says what to do next. A copy with exactly the planned
+  content that you created yourself after the crash cannot be told apart from
+  the run's own write, so it is adopted and later removed with the
+  installation. Interrupted removals, runs started by an older agentplugins
+  and runs whose plan was not saved (killed first, or the save failed, which
+  the run reports when it ends uncertain) keep manual recovery, and `doctor`
+  says so. Other clients and project scopes keep their existing recovery
+  (Claude Code project confirmation, OpenCode and Grok journals) or stay
+  manual. The state file format is unchanged, so older binaries still read
+  it.
 
 - `agentplugins doctor` no longer reports `native_projection_not_checked` for
   healthy OpenCode, Cursor, Codex project and Kiro project installations whose

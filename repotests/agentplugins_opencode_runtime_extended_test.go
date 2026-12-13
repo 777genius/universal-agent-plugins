@@ -216,7 +216,7 @@ func TestAgentpluginsOpenCodeNativeRuntimeExtended(t *testing.T) {
 			if i == 1 {
 				wantCWD = filepath.Join(root, "skills")
 			}
-			if v.Root != root || v.Data != data || v.CWD != wantCWD || v.Revision != revision || v.Marker != nf.Nonce || v.Literal != "literal ${UNKNOWN} $HOME" || v.Once != root+"/${UNKNOWN}" || !reflect.DeepEqual(v.Argv, []string{"argument with spaces", root + "/argument", "${UNKNOWN}"}) {
+			if v.Root != root || v.Data != data || v.CWD != wantCWD || v.Revision != revision || v.Marker != nf.Nonce || v.Literal != "literal ${UNKNOWN.TOKEN} $HOME" || v.Once != root+"/${UNKNOWN.TOKEN}" || !reflect.DeepEqual(v.Argv, []string{"argument with spaces", root + "/argument", "${UNKNOWN.TOKEN}"}) {
 				t.Fatalf("bad runtime facts: %+v", v)
 			}
 		}

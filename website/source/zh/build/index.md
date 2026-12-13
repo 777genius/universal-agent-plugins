@@ -14,14 +14,15 @@ localeDisposition: "current-translation"
 Agent Plugins 1.0 包是包含根目录 `plugin.json` 及技能、MCP 配置或两者的文件夹。
 先选择足以解决用户任务的最小组件：技能提供操作说明，MCP 提供工具连接。
 
-## 可用性
+## 可用性 {#availability}
 
-当前安装器 [CLI](https://github.com/777genius/universal-agent-plugins/releases/latest)可以验证并安装标准包，
-各分发渠道的版本可能不同，请先用 `agentplugins version` 确认已安装版本。
-它**不包含 `agentplugins author`**。本节中的创作命令要求**启用创作功能的当前源码构建**。
-历史 0.1.65 创作版本的证据仍只对应那个版本，不能说明当前安装器包含哪些功能。
+自 [0.1.114](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.114) 起，
+稳定版原生 CLI 包含 `agentplugins author`，当前[版本](https://github.com/777genius/universal-agent-plugins/releases/latest)也包含该命令；
+npm 包 `universal-agent-plugins` 同样包含。Homebrew 和其他包管理器渠道可能滞后，
+请用 `agentplugins version` 和 `agentplugins author --help` 确认已安装的 CLI。
+在 Intel macOS 上，创作功能需要 0.1.117 或更高版本；更早的版本在该平台上会以安全方式拒绝运行。
 
-您可以手动编写文件并使用已发布安装器，也可以构建下方源码工具以生成骨架、执行静态检查和显式 MCP 运行检查。
+您可以手动编写文件，也可以使用 `author` 生成骨架、执行静态检查和显式 MCP 运行循环。
 静态检查通过不证明客户端已激活或服务连接正常。
 
 ## 手动编写一个小包
@@ -72,25 +73,16 @@ agentplugins add ./review-helper --target codex --dry-run
 
 检查计划后按[使用插件](../use/install)应用安装。[目录结构](./layout)说明各文件的职责。
 
-## 从源码构建 {#build-from-source}
+## 使用 CLI 生成骨架
 
-以下命令从当前源码构建启用了创作功能的 CLI。需要 Git 和仓库声明的 Go 工具链（当前为 Go 1.26.11）。
-共享结果时请记录检出的提交。
+使用已安装的 CLI，在不存在的目标目录中创建包：
 
 ```bash
-git clone https://github.com/777genius/universal-agent-plugins.git
-cd universal-agent-plugins/cli
-mkdir -p ../bin
-authoring_module=$(go list -f '{{.Module.Path}}' ./cmd/agentplugins)
-authoring_revision=$(git rev-parse HEAD)
-go build -ldflags "-X ${authoring_module}/internal/authoring/commands.Enabled=release-cli-contract-v1 -X ${authoring_module}/internal/authoring/commands.Revision=${authoring_revision}" \
-  -o ../bin/agentplugins ./cmd/agentplugins
-export PATH="$(cd ../bin && pwd):$PATH"
 agentplugins author --help
+agentplugins author init ./review-helper --template skill --name review-helper
 ```
 
-在另一个工作目录创建教程包。这个可执行文件是开发构建，其存在本身不代表公共创作版本已通过发布验收。
-如果仍报告未知 `author` 命令，请检查正在使用的可执行文件路径。
+在另一个工作目录创建教程包。下面各节列出每种包所需的模板参数。
 
 ## 选择模板
 
@@ -108,9 +100,9 @@ agentplugins author --help
 1. 在不存在的目标目录创建包，再编辑生成的文件。
 2. 对同一个包根目录运行 [validate、inspect 和静态 test](./checks)。
 3. 使用 compat 检查目标客户端，并查看 doctor 证据。
-4. MCP 运行行为另行通过源码构建显式执行。
+4. MCP 运行行为另行通过显式执行 `author test` 或 `author dev` 评估。
 5. 将包和证据[交付给安装器](./handoff)。
 
-当前源码还提供基于锁文件的 bootstrap、持续 dev、JSON normalize 和显式 Claude MCP `import native`。
+CLI 还提供基于锁文件的 bootstrap、持续 dev、JSON normalize 和显式 Claude MCP `import native`。
 请参阅[检查](./checks)与 [stdio MCP](./mcp-stdio)。当前创作命令不提供客户端投影、包导出或发布。
 客户端专用钩子与可移植技能和 MCP 组件仍是不同的能力。

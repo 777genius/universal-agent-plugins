@@ -24,7 +24,10 @@ class ClaudeRemovalDiscoveryContracts(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             location = Path(temporary)
             gh = location / "gh"
-            gh.write_text('#!/bin/sh\nprintf "%s\\n" "$CLAUDE_CHANGED_PATH"\n')
+            gh.write_text('#!/bin/sh\ncase "$*" in\n'
+                          '  *"/files?"*) printf "%s\\n" "$CLAUDE_CHANGED_RECORD" ;;\n'
+                          '  *) printf "%s\\t%s\\t%s\\n" "$PR_HEAD_SHA" "$PR_BASE_SHA" "$CHANGED_FILES" ;;\n'
+                          'esac\n', encoding="utf-8", newline="\n")
             gh.chmod(0o700)
             for path in paths:
                 with self.subTest(path=path):
@@ -32,7 +35,9 @@ class ClaudeRemovalDiscoveryContracts(unittest.TestCase):
                     output = location / "output"
                     output.write_text("")
                     env = dict(os.environ, PATH=str(location) + os.pathsep + os.environ["PATH"],
-                        CLAUDE_CHANGED_PATH=path, GITHUB_EVENT_NAME="pull_request", CHANGED_FILES="1",
+                        CLAUDE_CHANGED_RECORD=json.dumps({"filename": path, "previous_filename": None}),
+                        PR_HEAD_SHA="a" * 40, PR_BASE_SHA="b" * 40,
+                        GITHUB_EVENT_NAME="pull_request", CHANGED_FILES="1",
                         GITHUB_OUTPUT=str(output), GITHUB_REPOSITORY="inert/repository", PR_NUMBER="1")
                     result = subprocess.run(["bash", "-c", script], cwd=location, env=env,
                                             capture_output=True, timeout=10, check=False)

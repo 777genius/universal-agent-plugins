@@ -95,12 +95,14 @@ The documentation and web surface is root Markdown, `docs/`, `website/`,
 `landing/` and `assets/`. Every filter below that skips documentation names
 exactly this list.
 
-- `pr-changes.yml` is the one pull request classifier. It reads the pull
-  request file list once and reports `lint`, `management_sdk` and
-  `authoring`. Callers skip a job only on an explicit `false`. An unavailable
-  or empty files API response for a non-empty diff, a 3,000+ file diff or a
-  path with a control character marks every class true, and a classifier
-  failure runs every gated job. Gated jobs wait for it. On `CI_LINUX_RUNNER`
+- `pr-changes.yml` is the shared pull request classifier. Each caller reads the
+  complete PR file list, including previous rename paths, and reports the
+  `lint`, `management_sdk`, `authoring` and native-client selections. Callers
+  skip a Boolean-gated job only on an explicit `false`. Before and after the
+  file listing, PR metadata must match the triggering event's head SHA, base
+  SHA and changed-file count. Stale or racing metadata, unavailable or incomplete
+  file responses, a 3,000+ file diff and unsafe paths select all work; a failed
+  classifier also runs the gated jobs. Gated jobs wait for it. On `CI_LINUX_RUNNER`
   it would join the scarce queue twice, before and together with the lanes it
   gates, so it runs on `ubuntu-latest`, where a few seconds of API work
   usually start at once. When many `ci:github-hosted` pull requests fill the
@@ -111,7 +113,8 @@ exactly this list.
   packed` aggregate also runs on `ubuntu-24.04`.
 - `Required / test` runs on every ready pull request: repotests read
   `README.md`, `docs/`, `website/`, `landing/` and workflow files. `lint`
-  skips without a Go, module, `.golangci.yml` or lint baseline change, and
+  skips without a Go, module, `Makefile`, lint workflow/configuration or lint
+  baseline change, and
   `management-sdk` without a `sdks/typescript/`, `contracts/management/`,
   generated DTO or root module change.
 - Authoring native offline keeps its unfiltered pull request trigger and its
@@ -165,6 +168,22 @@ newest one. None of them produces a release check, and keeping every one of
 those runs would add heavy E2E time on each merge. Pages keeps its serialized
 `github-pages` group.
 
+## Avoid duplicate Linux checks
+
+For PRs into main/master, Required owns the shared lint matrix. Core fast keeps
+that matrix for stacked refactor/feature bases which Required does not cover.
+Required/test also owns vet on ready main/master PRs; Core keeps vet for Drafts
+and stacked bases because Required/test is not running there. These are delegated
+checks: a skipped Core lint/vet job is not independent evidence of a pass.
+
+Core retains its strict `make test-core`, project contracts, native Windows
+checks and three cross-build targets. The identical Windows 386 compile-only
+check runs once, in the Windows target leg. Coverage instrumentation belongs to
+the dedicated Coverage workflow; Core no longer repeats the entire strict suite
+for an advisory coverage report. Draft/stacked Core runs therefore no longer
+produce that advisory report. Core still runs substantial strict tests on Drafts;
+this policy reduces duplicate work without claiming all Draft CI is lightweight.
+
 ## Client-scoped native E2E
 
 The reusable PR classifier now selects clients for Native Client Runtime,
@@ -176,11 +195,29 @@ full 8 V1 + 3 OpenCode V2 cells. Existing platforms/check names stay intact.
 In Remaining live audit, Codex sandbox and native acquisition changes
 select only ChatGPT plugin; the bounded Devin acquisition helper and its tests
 select Windsurf plugin and Skill. Shared audit inputs still run all nine cells.
-Full Live audit narrows only for named client diagnostic changes, while
-the real Codex pilot and historical published smoke remain mandatory and
-shared inputs retain all eighteen cells. Schedules/dispatch run the complete
-matrices. The PR files API includes both rename paths; missing/unsafe/large
-diffs fail open. Nothing treats skipped native evidence as success.
+Full Live audit narrows for named client diagnostic changes, while the real
+Codex pilot and historical published smoke remain mandatory and shared inputs
+retain all eighteen Linux cells. Its separate `live_cross_platform_clients`
+output selects the applicable Gemini/Copilot/Cline/Qoder/Kimi clients on macOS
+and Windows. Linux and cross-platform runners have different helper inputs, so
+one output must not substitute for the other. Windows Kimi cache-evidence and
+custody helpers explicitly select Kimi. Shared or unknown semantic inputs restore
+all five clients; a missing/failed classification restores the full matrix.
+
+Shared helper ownership follows its actual consumers. The Claude retirement
+helper also supplies Copilot, Qoder and Pi custody; Codex retention supplies
+Windsurf custody. These modules, the eagerly loaded Codex runtime, published
+baseline and OpenCode bootstrap, and their contract tests select full live and
+Remaining matrices. Both outer workflows include these exact input paths. Pi
+Skill and catalog modules load only on their explicit Pi routes and keep their
+separate Linux selection.
+
+The cross-platform workflow retains its existing outer source scope. This
+selection does not add the 30-source Live audit to every installer edit:
+dedicated current-source native workflows own those tests. Schedules and ordinary dispatches run their complete
+matrices; the existing explicit `cline-windows` dispatch stays scoped to that
+one Windows qualification. Missing/unsafe/large/racing PR diffs select full work.
+An unselected cell is not evidence that its native test passed.
 
 A shared source PR such as #931 still legitimately runs the full suite.
 `TestCIPathPolicy_HeavyNativeMatrixSelection` locks the selectors and
@@ -198,10 +235,15 @@ written once in `repotests/ci_pr_tiers_test.go`:
 if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}
 ```
 
-The test accepts exactly three condition forms: the gate alone,
-`always() && (<gate>)` for an aggregate that would otherwise run after its
-skipped needs, and the published audits' `workflow_run` success check
-`&& (<gate>)`. A job that only needs a gated job and reads no status function
+The test accepts only explicitly registered condition forms: the gate alone,
+`always() && (<gate>)` for aggregates, `!cancelled() && (<gate>)` for cancellable
+aggregates, and the defined native selection, cancellation, manual-lane and
+upstream-success conjunctions. The three signed Pi receipt aggregators and Kiro
+no-auth acceptance use the cancellable form: failed or skipped dependencies still
+reach their strict result checks, but a cancelled workflow releases its group
+without starting another aggregate job. Step-level diagnostic uploads retain
+their existing `always()` conditions. A job that only
+needs a gated job and reads no status function
 (`always()`, `success()`, `failure()`, `cancelled()`) skips with it. The test
 also pins each workflow's exact triggers, its pull request types and its
 concurrency group and cancel rule. Every Tier 1 workflow lists
@@ -211,6 +253,12 @@ to the ready pull request runs it again. GitHub does not merge a draft, so the
 final head of a merged pull request has had a Tier 1 run whenever the lane's
 paths matched. Nothing requires that run to succeed before merging; that
 remains a review decision.
+
+Keep an actively edited PR in Draft while iterating. Mark it Ready after the
+implementation and local checks are complete, then wait for its applicable
+current-head results and review before merging. A later source change on a Ready
+PR reruns its affected heavy lanes. Returning future work to Draft reduces
+subsequent runs; it does not retroactively cancel an existing qualification.
 
 To get Tier 1 evidence while a pull request is still a draft, add the
 `ci:full` label. Only users with triage or write access can label, and there
@@ -258,13 +306,23 @@ workflows produces a check that the release workflow requires.
 
 Tier 1 today: Hermes no-auth tools call, Kiro no-auth installation, Kimi 2.5.2
 no-auth call, Cline managed project session, Project Native Runtime, Published
-Marketing Kit Project E2E, both live installer audits, and the published npm
-catalog and additional clients audits. `repotests/ci_pr_tiers_test.go` keeps
+Marketing Kit Project E2E, both live installer audits, and six Pi workflows:
+all-signed 72, full-modern 72, modern closure, real marketplace, upstream signed
+and native project runtime. The Pi matrices retain their 33 cells and three
+aggregates when all inputs apply; ordinary Drafts skip them. For Pi native,
+`ci:github-hosted` selects the runner only; use `ci:full` for Draft admission.
+The published npm catalog and additional-client audits keep their existing
+postpublish/weekly/manual policy. `repotests/ci_pr_tiers_test.go` keeps
 this list, fails when a job of one of them could start on a draft without
 `ci:full`, and evaluates every gated condition, cancel rule and group in these
 workflows for open, reopen, push, label, removal and ready events on drafts
 and ready pull requests, and for push, dispatch, schedule and npm publish
 workflow runs.
+
+The hourly UAP continuation reads current checks and handles genuine failures.
+It does not dispatch the full matrix every hour, re-run green jobs, or create an
+empty commit to obtain another set of checks. Optimization rollout and measured
+limits are recorded in the [resource efficiency plan](plans/2026-12-12-ci-e2e-resource-efficiency.md).
 
 ## Run Pages on hosted runners at an exact source commit
 

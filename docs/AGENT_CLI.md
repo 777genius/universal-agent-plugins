@@ -79,10 +79,10 @@ Review [Project installation](PROJECT_INSTALLATION.md) for source eligibility
 and client activation limits. The standalone Skills Project flow has been
 available since CLI 0.1.93.
 
-## Source-only addition: local collections and complete selection
+## Local collections and complete selection (CLI 0.1.117+)
 
-The following commands require a build containing the local collection changes;
-they are not part of the CLI 0.1.110 release baseline above.
+The following commands require CLI 0.1.117 or later; they are not part of the
+CLI 0.1.110 baseline above.
 
 ```sh
 agentplugins skills list ./skills --format json
@@ -148,6 +148,9 @@ parent directories. Machine output explains the effective selection as
 
 - `--yes` is **not** authorization to add `--accept-security-risk` or
   `--purge-data`. These have distinct risk and ownership boundaries.
+- `--yes` does not discard hand edits. `install` refuses edited managed files
+  with `MANAGED_FILES_EDITED` and a `repair_edited_files` next action for the
+  `user`; run that repair only when the user chose to lose the edits.
 - Do not invoke `--activation-complete` or `--auth-complete` to make a
   status green unless the corresponding **external** phase has genuinely
   occurred and the specific adapter supports attestation.
@@ -156,7 +159,7 @@ parent directories. Machine output explains the effective selection as
 - A partly successful multi-client operation is not atomic across every
   external system. Inspect each target, repair only owned projections and
   preserve unrelated files.
-- Source-only changes cannot be assumed to exist in the last published npm,
+- Changes that exist only in `main` cannot be assumed to exist in the last published npm,
   Homebrew or native binary. Verify the actual version and release notes.
 
 ## Useful commands

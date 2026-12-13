@@ -351,34 +351,6 @@ func killLinuxSupervisorDescendants(root int, deadline time.Time) error {
 	return resultErr
 }
 
-type linuxSupervisorDescendant struct {
-	process linuxTrackedProcess
-}
-
-type linuxDescendantTraversalOps struct {
-	directChildren func(int, time.Time, int) (map[int]uint64, error)
-	readIdentity   func(int) (linuxProcessIdentity, error)
-	openPidfd      func(int, int) (int, error)
-	closePidfd     func(int) error
-}
-
-var defaultLinuxDescendantTraversalOps = linuxDescendantTraversalOps{
-	directChildren: linuxDirectChildIdentities,
-	readIdentity:   readLinuxProcessIdentity,
-	openPidfd:      unix.PidfdOpen,
-	closePidfd:     unix.Close,
-}
-
-func closeLinuxSupervisorDescendants(descendants map[int]linuxSupervisorDescendant) {
-	for _, descendant := range descendants {
-		_ = unix.Close(descendant.process.pidfd)
-	}
-}
-
-func linuxDescendantIdentities(root int, deadline time.Time) (map[int]linuxSupervisorDescendant, error) {
-	return linuxDescendantIdentitiesWith(root, deadline, linuxSupervisorTraversalMaxVisits, defaultLinuxDescendantTraversalOps)
-}
-
 func linuxDescendantIdentitiesWith(root int, deadline time.Time, maxVisits int, ops linuxDescendantTraversalOps) (map[int]linuxSupervisorDescendant, error) {
 	result := make(map[int]linuxSupervisorDescendant)
 	queue := []int{root}
@@ -443,22 +415,19 @@ func linuxDescendantIdentitiesWith(root int, deadline time.Time, maxVisits int, 
 					return result, withOrdinaryCleanupOrigin("parent_identity_read", fmt.Errorf("revalidate stable supervisor descendant %d parent %d: %w", pid, parent, parentErr))
 				}
 				if parentStillOwned {
-					// A procfs stat snapshot can straddle the child's own exit:
-					// its sampled state is still live while PPID has become zero.
-					// Require fresh proof that this exact child completed before
-					// accepting that race; live reparenting and PID reuse still fail.
-					current, currentErr := ops.readIdentity(pid)
-					if linuxProcessGone(currentErr) || (currentErr == nil && current.startTime == observedStartTime && current.zombie) {
+					keep, err := revalidateLinuxSupervisorAdoption(root, parent, identity, deadline, maxVisits, ops)
+					if !keep {
 						_ = ops.closePidfd(pidfd)
+						if err != nil {
+							return result, err
+						}
 						continue
 					}
-					_ = ops.closePidfd(pidfd)
-					return result, withOrdinaryCleanupOrigin("parent_changed", errors.Join(fmt.Errorf("revalidate stable supervisor descendant %d: live parent changed from %d to %d", pid, parent, identity.ppid), currentErr))
 				}
 				// The first children snapshot proved ancestry and the pidfd plus
-				// start time proves the same child survived. If its exact parent
-				// exited during acquisition, accept the kernel reparenting race;
-				// signaling remains bound to the child's stable handle.
+				// start time proves the same child survived. Accept natural
+				// reparenting after the exact parent exited or direct adoption
+				// by the supervisor was independently confirmed above.
 			}
 			visited[pid] = struct{}{}
 			result[pid] = linuxSupervisorDescendant{process: linuxTrackedProcess{startTime: identity.startTime, pidfd: pidfd}}

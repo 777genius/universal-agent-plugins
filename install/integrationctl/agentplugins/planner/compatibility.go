@@ -86,7 +86,7 @@ func compatibilityFor(envelope domain.PackageEnvelope, definition domain.ClientD
 	}
 	// Reuse lifecycle component choices, then apply authoring-only uncertainty
 	// bounds. No detected client or DeliveryPlan is constructed.
-	decisions, invalid, invalidKind := compatibilityInventory(envelope, capabilities)
+	decisions, invalid, invalidKind := compatibilityInventory(envelope, capabilities, definition.Traits)
 	result.Limitations = applyErrorDiagnostics(envelope, invalid, invalidKind, result.Limitations)
 	includeMissingInvalid(&decisions, invalid)
 	decisions = append(decisions, commandCompatibility(envelope, definition)...)
@@ -104,9 +104,9 @@ func newClientCompatibility(capabilities domain.ClientCapabilities) ClientCompat
 	}
 }
 
-func compatibilityInventory(envelope domain.PackageEnvelope, capabilities domain.ClientCapabilities) ([]domain.ComponentDecision, map[domain.ComponentKind]map[string]bool, map[domain.ComponentKind]bool) {
+func compatibilityInventory(envelope domain.PackageEnvelope, capabilities domain.ClientCapabilities, traits domain.ClientTraits) ([]domain.ComponentDecision, map[domain.ComponentKind]map[string]bool, map[domain.ComponentKind]bool) {
 	invalid, invalidKind := collectInvalidComponents(envelope)
-	return componentDecisions(envelope, capabilities), invalid, invalidKind
+	return componentDecisions(envelope, capabilities, traits), invalid, invalidKind
 }
 
 func collectInvalidComponents(envelope domain.PackageEnvelope) (map[domain.ComponentKind]map[string]bool, map[domain.ComponentKind]bool) {

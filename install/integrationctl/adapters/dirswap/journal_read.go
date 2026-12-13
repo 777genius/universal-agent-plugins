@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -21,7 +20,7 @@ func (manager Manager) Load(operationID string) (Receipt, error) {
 	}
 	// Keep symlink resolution beneath the captured journal directory, and
 	// validate the file that will actually be read rather than a path probe.
-	file, err := os.OpenInRoot(manager.JournalDir, operationID+".json")
+	file, err := manager.openJournal(operationID)
 	if err != nil {
 		return Receipt{}, err
 	}

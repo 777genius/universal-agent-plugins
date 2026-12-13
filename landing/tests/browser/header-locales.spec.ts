@@ -55,13 +55,17 @@ for (const locale of publishedLocales) {
       .toHaveText(tableCopy.setup.automatic);
     await expect(support.locator('tbody tr').first().locator('td').last())
       .toHaveText(tableCopy.nextSteps.claude);
-    await expect(support.locator('tbody tr').last().locator('td').first())
+    const chatgptRow = support.locator('tbody tr').filter({
+      has: page.getByRole('rowheader', { name: 'ChatGPT', exact: true }),
+    });
+    await expect(chatgptRow).toHaveCount(1);
+    await expect(chatgptRow.locator('td').first())
       .toHaveText(tableCopy.capabilities.desktopLocalPluginsWebConnectedApps);
-    await expect(support.locator('tbody tr').last().locator('td').nth(1))
+    await expect(chatgptRow.locator('td').nth(1))
       .toHaveText(tableCopy.capabilities.notSupported);
-    await expect(support.locator('tbody tr').last().locator('td').nth(2))
+    await expect(chatgptRow.locator('td').nth(2))
       .toHaveText(tableCopy.setup.guided);
-    await expect(support.locator('tbody tr').last().locator('td').last())
+    await expect(chatgptRow.locator('td').last())
       .toHaveText(tableCopy.nextSteps.chatgpt);
     await expect(support).toHaveCSS('direction', locale === 'ar' ? 'rtl' : 'ltr');
 

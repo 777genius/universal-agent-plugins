@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"os"
 	"os/exec"
@@ -265,6 +266,45 @@ func TestLoadedProjectionMismatch(t *testing.T) {
 			})
 		})
 	}
+}
+
+// Preparation is explicit and separate from the ordinary offline assertions.
+// Reuse the real historical fixture so its complete graph, not a handwritten
+// list of old module versions, is populated through Go's checksum verification.
+func TestPrepareOfflineFixtureCache(t *testing.T) {
+	if os.Getenv("AUTHORING_DOCS_PREPARE_FIXTURE_CACHE") != "1" {
+		t.Skip("explicit preparation only: make prepare-authoring-fixture-cache")
+	}
+	if flag.Lookup("test.run").Value.String() != "^TestPrepareOfflineFixtureCache$" {
+		t.Fatal("fixture cache preparation requires the exact preparation test selection")
+	}
+	warm := newSourceFixture(t)
+	alignOfflineFixtureDependencies(t, warm)
+	fixtureCacheGo(t, warm, "https://proxy.golang.org", "sum.golang.org", "mod", "download", "-json", "all")
+
+	// Go may legitimately complete go.work.sum during this preparation-only
+	// query. The drift assertions construct their own fresh canonical fixtures
+	// and retain their original offline query and unchanged-control checks.
+	fixtureCacheGo(t, warm, "off", "off", "list", "-m", "-json", "all")
+}
+
+func fixtureCacheGo(t *testing.T, dir, proxy, sumdb string, args ...string) {
+	t.Helper()
+	cmd := exec.CommandContext(t.Context(), "go", args...)
+	cmd.Dir = filepath.Join(dir, "cli")
+	flags := ""
+	if proxy == "off" {
+		flags = "-mod=readonly"
+	}
+	cmd.Env = append(os.Environ(), "GOWORK="+filepath.Join(dir, "go.work"),
+		"GOFLAGS="+flags, "GOENV=off", "GOTOOLCHAIN=local",
+		"GOPROXY="+proxy, "GOSUMDB="+sumdb, "GONOSUMDB=", "GOPRIVATE=",
+		"GONOPROXY=", "GOINSECURE=", "GOMAXPROCS=2")
+	body, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("fixture dependency graph %v: %v: %s", args, err, body)
+	}
+	t.Logf("fixture graph %v completed through proxy %s", args, proxy)
 }
 
 // Exercise Go's effective selection, not just arbitrary changed control bytes.

@@ -15,7 +15,7 @@ import (
 )
 
 func TestSavedAddExistingStateIsExplainedBeforeSelection(t *testing.T) {
-	for _, scenario := range []string{"git-unmanaged", "directory-unmanaged", "directory-managed", "managed", "different-source-same-name"} {
+	for _, scenario := range []string{"git-unmanaged", "directory-unmanaged", "git-drift", "directory-drift", "directory-managed", "managed", "different-source-same-name"} {
 		t.Run(scenario, func(t *testing.T) {
 			var fixture cliFixture
 			var source, target string
@@ -39,6 +39,13 @@ func TestSavedAddExistingStateIsExplainedBeforeSelection(t *testing.T) {
 			if out, stderr, err := fixture.execute(false, args...); err != nil {
 				t.Fatalf("initial install: %v\n%s\n%s", err, out, stderr)
 			}
+			if strings.HasSuffix(scenario, "-drift") {
+				state, err := fixture.store.Load()
+				if err != nil {
+					t.Fatal(err)
+				}
+				driftUnmanagedContinuation(t, state)
+			}
 			before, err := os.ReadFile(fixture.store.Path)
 			if err != nil {
 				t.Fatal(err)
@@ -56,13 +63,15 @@ func TestSavedAddExistingStateIsExplainedBeforeSelection(t *testing.T) {
 				}}, io.Discard, nil
 			}
 			_, stderr, err := fixture.execute(true, "add", source)
-			if scenario == "managed" || scenario == "directory-managed" || scenario == "different-source-same-name" {
+			if !strings.HasSuffix(scenario, "-drift") {
 				if !selected || !errors.Is(err, stopped) {
 					t.Fatalf("valid selection blocked: selected=%v err=%v", selected, err)
 				}
 				for _, choice := range menu.Choices {
 					wantManaged := (scenario == "managed" || scenario == "directory-managed") && string(choice.ID) == target
-					if strings.Contains(choice.Note, "already in your list") != wantManaged || strings.Contains(choice.Info, "kept even if unchecked") != wantManaged {
+					wantCandidate := strings.HasSuffix(scenario, "-unmanaged") && string(choice.ID) == target
+					if strings.Contains(choice.Note, "already in your list") != wantManaged || strings.Contains(choice.Info, "kept even if unchecked") != wantManaged ||
+						strings.Contains(choice.Note, "already installed") != wantCandidate {
 						t.Fatalf("inaccurate saved-state annotation: %+v", choice)
 					}
 				}
@@ -71,7 +80,7 @@ func TestSavedAddExistingStateIsExplainedBeforeSelection(t *testing.T) {
 				if selected || !errors.As(err, &foreign) || len(foreign.Bindings) != 1 || foreign.Bindings[0].ClientID != target {
 					t.Fatalf("ownership refusal arrived after selection or lost identity: selected=%v err=%v", selected, err)
 				}
-				if (scenario != "git-unmanaged" && !strings.Contains(stderr, "Checking plugin compatibility")) || !strings.Contains(err.Error(), "existing package ownership") {
+				if (scenario != "git-drift" && !strings.Contains(stderr, "Checking plugin compatibility")) || !strings.Contains(err.Error(), "existing package ownership") {
 					t.Fatalf("missing progress or explanation: %v\n%s", err, stderr)
 				}
 			}

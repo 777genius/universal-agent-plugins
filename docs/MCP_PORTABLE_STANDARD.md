@@ -369,6 +369,60 @@ Recommended env guidance for `v1`:
 - use target-native env interpolation through `overrides.<target>` or `passthrough.<target>` when needed
 - standardize env-token syntax only in a later version if the cross-target evidence becomes strong enough
 
+### What the agentplugins installer does with `${NAME}` today (2026-12-03)
+
+Agent Plugins 1.0 section 9.2 is unchanged: the installer expands only
+`${PLUGIN_ROOT}` and `${PLUGIN_DATA}` and writes every other token as it was
+authored. It never translates a value into another client's syntax.
+
+Many packages still write `${NAME}` meaning "this environment variable", the
+Claude Code convention. A client that does not expand that syntax would hand the
+text `${API_KEY}` to the server, which then fails without a clear error. So the
+installer does not deliver such a server to those clients. The planner marks the
+MCP component unsupported with the reason
+`env_interpolation_not_supported_by_client`, and `compat` reports the same
+limitation. Skills and other servers in the package still install; if nothing
+supported is left, the plan is rejected with `no_supported_components`.
+
+What counts as a reference (`domain.HasMCPEnvReference`): `${NAME}` or
+`${NAME:-default}`, where `NAME` is an environment variable name, in `command`,
+`args`, an `env` value, `url` or a header value. These do not count:
+`${PLUGIN_ROOT}` and `${PLUGIN_DATA}`, tokens that are not variable names
+(`${package.root}`, `${env:NAME}`, `${UNKNOWN.TOKEN}`), `$NAME` without braces,
+environment variable names, and `cwd`. Such tokens stay literal as section 9.2
+says, for every client.
+
+The per-client decision is `ClientTraits.RefusesMCPEnvReferences` in
+`domain/clients_catalog.go`. Every client is pinned by
+`TestMCPEnvReferencePolicyIsDeclaredForEveryClient`, so a new client has to be
+classified before its tests pass.
+
+| Client | `${NAME}` server delivered | Native syntax and source |
+| --- | --- | --- |
+| Claude Code | Yes | `${VAR}` and `${VAR:-default}` in command, args, env, url and headers, plugin `.mcp.json` included ([docs](https://code.claude.com/docs/en/mcp)) |
+| GitHub Copilot CLI | Yes | "use `${NAME}` to reference a host environment variable" (changelog 1.0.108, [changelog.md](https://raw.githubusercontent.com/github/copilot-cli/main/changelog.md)) |
+| Gemini CLI | Yes | `settings.json` string values resolve `$VAR`, `${VAR}` and `${VAR:-DEFAULT}` on load ([configuration](https://geminicli.com/docs/reference/configuration/)); the installer writes MCP servers to `settings.json` |
+| Qwen Code | Yes | `settings.json` string values resolve environment variables when settings are loaded ([settings reference](https://github.com/QwenLM/qwen-code/blob/main/docs/users/configuration/settings.md)); the page does not name the `mcpServers` fields, and Qwen Code is a Gemini CLI fork, so this is inferred, not proven per field |
+| Amp | Yes | "use `${VAR_NAME}` syntax for environment variables" in `amp.mcpServers` ([docs](https://ampcode.com/docs/customize/mcp)). Amp CLI 0.0.1796371240 was observed expanding `${NAME}` in command, args, env, url (port and path) and headers; an unset name stays literal. The installer withholds servers using `${NAME:-default}` with `env_interpolation_not_supported_by_client`, because Amp does not expand defaults |
+| OpenClaw | Yes, uppercase names | OpenClaw fills `${NAME}` and `${NAME:-default}` in every string of `openclaw.json` when the name matches `[A-Z_][A-Z0-9_]*` ([environment variables](https://docs.openclaw.ai/gateway/configuration/environment-variables); `src/config/env-substitution.ts` in the 2026.12.2 package). `openclaw mcp list --json` showed a set name and a default filled and an unset name kept literal; `$${NAME}` escapes, and a lowercase `${name}` reaches the server as text. An unset name kept literal in a remote `url` makes OpenClaw reject the whole file unless the url still parses as http or https; the package check already skips a remote server with a reference in the url's scheme, host or port, so in a url references reach only the path and query |
+| Kiro | Yes | `${VARIABLE_NAME}` in env and headers, only for names the user approved ([docs](https://kiro.dev/docs/mcp/configuration/)) |
+| Hermes Agent | Yes | The pinned version interpolates every `${...}` in its configuration (note in `clients/hermes/native.go`); its Project projection still refuses such values |
+| Visual Studio Code | Yes, unchanged | Frozen since 2026-10-16; it keeps the previous delivery. VS Code's own syntax is `${env:NAME}`, so this is not a claim that it expands `${NAME}` |
+| OpenAI Codex | No | No interpolation; `env_vars`, `bearer_token_env_var` and `env_http_headers` instead ([docs](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)) |
+| Cursor | No | `${env:NAME}` ([docs](https://docs.grok.com/build/agents-window/mcp), where `cursor.com/docs/context/mcp` redirects) |
+| OpenCode | No | `{env:NAME}` ([docs](https://opencode.ai/docs/config/)) |
+| Windsurf / Devin | No | `${env:NAME}` (per the [APM compatibility table](https://microsoft.github.io/apm/reference/mcp-variable-compatibility/)) |
+| Google Antigravity | No | No interpolation documented (same APM table) |
+| Continue | No | Continue fills only `${{ secrets.NAME }}` and `${{ inputs.NAME }}` in `config.yaml` (`TEMPLATE_VAR_REGEX` in [`packages/config-yaml/src/load/unroll.ts`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/packages/config-yaml/src/load/unroll.ts#L83)); `${NAME}` reaches the server as text. The installer also refuses any package value containing `${{`, because Continue would fill it from the user's environment, `.env` files and secrets |
+| Zed | No | No interpolation: Zed 1.31 passes `command`, `args`, `env` values, `url` and `headers` on as written (`crates/project/src/context_server_store.rs`), and runs a stdio command through the user's shell, quoting the command and each argument for that shell's kind without variable substitution (`ShellBuilder::literal_args` in `crates/context_server/src/transport/stdio_transport.rs`). The real run on macOS with `/bin/sh` (`scripts/e2e/zed-native.py`) started the managed launcher from a state path with a space. UAP still base64-encodes the child command and arguments, so they do not depend on how each shell kind is quoted |
+| ChatGPT, Cline, Grok Build, Kimi Code, Qoder, Pi | No | Not verified, so withheld until someone shows the client expands `${NAME}` |
+
+How a package author or user moves: keep `${NAME}` for the clients that expand it;
+for the others, add the server in that client's own settings with its syntax
+(`${env:NAME}` in Cursor and Windsurf, `{env:NAME}` in OpenCode, `env_vars` in
+Codex). Native end-to-end fixtures use `${UNKNOWN.TOKEN}` to keep proving that an
+opaque token reaches the server literally.
+
 Recommended variable design:
 
 1. package-standard path variables with renderer translation, while deferring env-token standardization. `Увер. 10/10`, `Надёж. 9/10`

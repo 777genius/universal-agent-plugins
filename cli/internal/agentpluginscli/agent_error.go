@@ -45,6 +45,10 @@ func classifyAgentFailure(err error) AgentFailure {
 	if errors.As(err, &foreign) {
 		return AgentFailure{Code: "FOREIGN_BINDING", Message: "Existing package bindings are not owned by the selected saved environment. Inspect their ownership before retrying.", Conflicts: foreignBindingConflicts(foreign)}
 	}
+	var edited *editedProjectionsError
+	if errors.As(err, &edited) {
+		return edited.agentFailure()
+	}
 	var usage CLIUsageError
 	if errors.As(err, &usage) {
 		return AgentFailure{Code: usage.Code, Message: usage.Message, Retryable: usage.Code == "TIMEOUT"}
@@ -75,7 +79,7 @@ func classifyAgentFailure(err error) AgentFailure {
 	}
 }
 
-// ShouldWriteAgentFailure opts in early usage, ownership and policy errors.
+// ShouldWriteAgentFailure opts in early usage, ownership, edited-file and policy errors.
 // Reported policy errors retain their types without producing another document.
 func ShouldWriteAgentFailure(err error) bool {
 	var reported *declaredInstallResultError
@@ -85,8 +89,9 @@ func ShouldWriteAgentFailure(err error) bool {
 	}
 	var usage CLIUsageError
 	var foreign *earlyForeignBindingError
+	var edited *editedProjectionsError
 	_, policy := enterprisePolicyAgentFailure(err)
-	return errors.As(err, &usage) || errors.As(err, &foreign) || policy
+	return errors.As(err, &usage) || errors.As(err, &foreign) || errors.As(err, &edited) || policy
 }
 
 // WriteAgentFailure is called only when the command has not already emitted a

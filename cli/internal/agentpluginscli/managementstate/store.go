@@ -3,11 +3,11 @@
 package managementstate
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -72,29 +72,18 @@ func (s *Store) ByOperation(id string) (*management.Observation, error) {
 }
 
 func (s *Store) read(path string) (*management.Observation, error) {
-	info, err := os.Lstat(path)
+	// Older writers could persist exactly one extra byte (the final newline).
+	// Admit only that historical canonical representation, not a wider new cap.
+	body, err := atomicfile.ReadBoundedRegularFile(path, management.RecordBytesLimit+1)
 	if os.IsNotExist(err) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	if !info.Mode().IsRegular() || info.Size() > management.RecordBytesLimit {
-		return nil, errors.New("invalid management observation file")
-	}
-	file, err := os.Open(path)
+	record, err := decodeObservation(body)
 	if err != nil {
 		return nil, err
-	}
-	defer func() { _ = file.Close() }()
-	var record management.Observation
-	decoder := json.NewDecoder(io.LimitReader(file, management.RecordBytesLimit+1))
-	if err = decoder.Decode(&record); err != nil {
-		return nil, err
-	}
-	var extra any
-	if err = decoder.Decode(&extra); !errors.Is(err, io.EOF) {
-		return nil, errors.New("invalid observation document")
 	}
 	if record.Version != 1 || record.EnvironmentID != s.environmentID || record.Operation.EnvironmentId != s.environmentID || record.Operation.ContextId != record.ContextID {
 		return nil, errors.New("management observation belongs to a different context or version")
@@ -106,6 +95,23 @@ func (s *Store) read(path string) (*management.Observation, error) {
 		return nil, errors.New("management observation filename mismatch")
 	}
 	return &record, nil
+}
+
+func decodeObservation(body []byte) (management.Observation, error) {
+	var record management.Observation
+	if len(body) > management.RecordBytesLimit+1 {
+		return record, errors.New("invalid management observation file")
+	}
+	if err := json.Unmarshal(body, &record); err != nil {
+		return record, err
+	}
+	if len(body) > management.RecordBytesLimit {
+		canonical, err := json.Marshal(record)
+		if err != nil || !bytes.Equal(append(canonical, '\n'), body) {
+			return record, errors.New("invalid oversized legacy management observation")
+		}
+	}
+	return record, nil
 }
 
 func (s *Store) List() ([]management.Observation, error) {
@@ -145,13 +151,14 @@ func (s *Store) Save(record management.Observation) error {
 	if err != nil {
 		return err
 	}
+	body = append(body, '\n')
 	if len(body) > management.RecordBytesLimit {
 		return errors.New("management result exceeds the observation limit")
 	}
 	if err = s.ensureDirectory(); err != nil {
 		return err
 	}
-	return atomicfile.Write(s.path(record.Operation.RequestId), append(body, '\n'), 0o600)
+	return atomicfile.Write(s.path(record.Operation.RequestId), body, 0o600)
 }
 
 func (s *Store) ensureDirectory() error {

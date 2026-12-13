@@ -114,7 +114,11 @@ keeps the recorded sequence and bytes. An exact `release` selects that publicati
 and does not enter version ranking. Unchanged locked install/sync never selects
 new content, even after a newer version is published. A corrupt or revoked pin
 fails rather than being silently replaced. Exhausted graph conflicts report the
-package, consumers and selectors without applying a partial graph.
+package and, for each requested selector, the path from `uap.toml` through the
+consumers' selected versions, for example
+`uap.toml -> app@1.0.0 -> pkg-a@1.2.0 -> shared range ^1.0`, without applying a
+partial graph. Up to eight paths are shown, in a stable order; longer paths keep
+the root dependency and the nearest consumers.
 
 Package-local targets are structurally checked and then ignored by consumers;
 they are neither a compatibility allowlist nor permission to install into the
@@ -194,11 +198,22 @@ shows the selected scope and agreement paths. Use `update` to advance pins.
 
 For the selected environment,
 a first run installs everything declared in `uap.toml`, a repeat run leaves
-matching state alone, and missing or drifted environment-owned projections are
-repaired from their recorded `uap.lock` pin before the machine converges to the
-locked state. It accepts `--locked`, `--yes` and `--external-uninstalled` with
+matching state alone, and missing environment-owned projections are restored
+from their recorded `uap.lock` pin before the machine converges to the locked
+state. It accepts `--locked`, `--yes` and `--external-uninstalled` with
 the same fail-closed meaning as `deps sync`, and with a positional source it
 behaves as `agentplugins add` for that one package.
+
+Managed files edited outside agentplugins (`projection_mismatch` in
+`deps status`) are kept. Install stops before its first change, exits with
+status 1 like other refusals and names the exact command that discards the
+edits, for example `agentplugins repair <installation-id> --target codex`,
+with `--scope project --project-root <root>` for a project. With `--format json` the failure
+document has the code `MANAGED_FILES_EDITED` and one `repair_edited_files`
+next action per edited binding. `--yes`, `--dry-run`, JSON output and
+non-terminal runs never replace edited files. Only an interactive terminal run
+without `--yes` lists the edited paths and asks before replacing them;
+declining keeps them and reports the same command.
 
 The default user-scope saved dependency workflow reports current target support
 through `agentplugins deps status`. It reads the registered client capabilities
@@ -380,9 +395,13 @@ SDK next actions after execution. Run `deps recover` only when inspection report
 pending recovery; an activation failure alone does not imply pending recovery.
 
 An installation with any environment receipt requires environment authority for
-all its bindings, including new targets. Mixing an imperative binding into it
-is refused. Conversely an environment cannot adopt an installation containing
-unmanaged bindings, even when the unmanaged target is absent from the manifest.
+all its bindings, including new targets. Mixing an imperative binding into an
+environment-owned installation remains refused.
+
+A historical UAP installation without a saved-environment receipt is not
+generally adoptable. The only exception is the narrow, unreleased same-pin
+continuation described under "Unreleased source behavior" below. Arbitrary,
+foreign, mixed, or uncertain installations remain refused.
 
 ## Ordinary commands (released in CLI 0.1.93)
 
@@ -396,9 +415,12 @@ agentplugins update demo
 agentplugins remove demo --target codex
 ```
 
-The optional `--alias` selects the saved name. Repeating the same pin and targets
-keeps the files and installed state unchanged. Updating a moving Git ref changes
-only that alias; exact Git pins change through a new `add` command. Owned removal
+The optional `--alias` selects the saved name. For an already
+environment-owned installation, repeating the same pin and targets keeps the
+files and installed state unchanged. A qualifying historical UAP installation
+without a saved owner follows the narrow continuation described below. Updating
+a moving Git ref changes only that alias; exact Git pins change through a new
+`add` command. Owned removal
 removes target assignments and then the dependency when its final target is
 removed. If manual external uninstall is still pending, repeat `remove` with
 `--external-uninstalled`; the live owner receipt remains sufficient after the
@@ -410,6 +432,40 @@ ChatGPT Web separately, or explicitly choose the imperative `--no-save` flow. Ex
 ChatGPT Web-only preparation and `--no-save` keep the imperative flow; JSON reports
 `environment.saved=false` and its reason. `--no-save` never overrides an existing
 environment owner receipt.
+
+### Unreleased source behavior: same-pin continuation
+
+The implementation in PR #1192 adds a narrow exception for ordinary saved
+plugin `add` and `install SOURCE`; it is source-level behavior, not part of the
+published CLI release.
+
+A command may continue one historical UAP installation only when:
+- The installation has no saved-environment owner receipt and its recorded UAP
+  source identity is unambiguous.
+- The request is for one leaf package with no mandatory UAP dependencies and
+  resolves to the same canonical source and exact immutable package snapshot.
+- The operation stays in the same user or project scope and, for project scope,
+  the same project root.
+- Every existing binding passes independent verification against the recorded
+  installation/binding state and native projection. Pending recovery, drift,
+  foreign or mixed ownership, ambiguous identity, and missing or contradictory
+  projection evidence remain refusals. Failed ambient detection alone is not
+  proof of ownership; a retained binding must still pass the recorded-projection
+  check.
+- The installation UUID, binding IDs, exact pin, existing target assignments,
+  package data and lifecycle facts are preserved, and all retained targets are
+  included in the saved manifest/lock. The metadata transition itself does not
+  run native actions for retained targets; only explicitly selected new targets
+  follow the ordinary lifecycle and confirmation rules.
+
+This is not general adoption. Arbitrary unmanaged or foreign installations,
+cross-scope or cross-root transfers, repinning, dependency-graph adoption, and
+raw Skills/collection entrypoints remain outside the exception. A different
+source or pin, or any unproven old binding, keeps the existing refusal.
+`--no-save` remains the explicit imperative path and does not opt into this
+transition. The supported source types are limited to Directory, pinned Git,
+and supported HTTPS archives where the existing authoritative facts reproduce
+the exact snapshot.
 
 Saving publishes the manifest first, followed by the derived lock, after
 preflight and confirmation. Each file is replaced atomically; this is not a

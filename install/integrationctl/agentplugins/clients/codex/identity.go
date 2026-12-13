@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/pelletier/go-toml/v2"
 
@@ -132,10 +133,19 @@ func inspectCodexCLIExisting(ctx context.Context, env clients.Env, plan domain.D
 	if err != nil {
 		return clients.RegistryIndeterminate, err
 	}
+	started := time.Now()
 	result, err := shared.RunNativeRegistry(ctx, env.Runner, command)
 	if err != nil {
+		timedOut := pureRegistryDeadline(err)
 		if ctxErr := ctx.Err(); ctxErr != nil {
-			return clients.RegistryIndeterminate, ctxErr
+			if !errors.Is(err, ctxErr) {
+				err = errors.Join(err, ctxErr)
+			}
+		}
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) && timedOut &&
+			(result.CleanupComplete || result.NoChildStarted) && !domain.IsUnclosedClientProbe(err) {
+			deadline, _ := ctx.Deadline()
+			err = &domain.IsolatedProbeTimeout{Operation: "codex plugin list --json", Budget: deadline.Sub(started), Elapsed: time.Since(started), Err: err}
 		}
 		return clients.RegistryIndeterminate, err
 	}
@@ -146,6 +156,19 @@ func inspectCodexCLIExisting(ctx context.Context, env clients.Env, plan domain.D
 		return clients.RegistryIndeterminate, fmt.Errorf("the Codex plugin registry command failed with exit code %d", result.ExitCode)
 	}
 	return CodexRegistryFinding(result.Stdout, plan.DeclaredName, shared.ManagedMarketplaceName(plan.PhysicalArtifactID), managed != nil), nil
+}
+
+// Only the deadline itself and wrappers around that sole cause can authorize
+// isolation. A joined runner failure remains a reason to stop the operation.
+func pureRegistryDeadline(err error) bool {
+	if joined, ok := err.(interface{ Unwrap() []error }); ok {
+		causes := joined.Unwrap()
+		return len(causes) == 1 && pureRegistryDeadline(causes[0])
+	}
+	if wrapped := errors.Unwrap(err); wrapped != nil {
+		return pureRegistryDeadline(wrapped)
+	}
+	return errors.Is(err, context.DeadlineExceeded)
 }
 
 // CodexRegistryFinding classifies a `codex plugin list --json` document.

@@ -20,7 +20,7 @@ const blockTags = new Set([
 
 export const quickstartClaims = [
   "Use plugins", "Build plugins", "CLI", "explicit project scope",
-  "source-build setup", "universal-agent-plugins", "plugin.json", "agentplugins author"
+  "0.1.114", "universal-agent-plugins", "plugin.json", "agentplugins author"
 ];
 
 function stripDelimitedBlocks(body, startMarker, endMarker) {
@@ -123,11 +123,11 @@ export function homeErrors(html) {
   if (!links.some((href) => href === "https://github.com/777genius/universal-agent-plugins/releases/latest")) {
     errors.push("EN home page must link the latest stable installer release");
   }
-  if (!/current installer does not include agentplugins author/i.test(text)) {
-    errors.push("EN home page must state that the current installer excludes agentplugins author");
+  if (!/agentplugins author is included in the stable CLI since 0\.1\.114/.test(text)) {
+    errors.push("EN home page must state that the stable CLI includes agentplugins author since 0.1.114");
   }
-  if (!/implemented in current source/.test(text) || !links.some((href) => /\/build\/$/.test(href))) {
-    errors.push("EN home page must link the current-source authoring guide");
+  if (!links.some((href) => /\/build\/$/.test(href))) {
+    errors.push("EN home page must link the authoring guide");
   }
   if (!commands.some((command) => command.includes("npx universal-agent-plugins add context7"))) {
     errors.push("EN home page is missing its released installer command");
@@ -147,12 +147,11 @@ export function quickstartErrors(html) {
   if (!links.some((href) => href === "https://github.com/777genius/universal-agent-plugins/releases/latest")) {
     errors.push("Quickstart must link the latest stable installer release");
   }
-  if (!/current npm and native installer release does not include agentplugins author/i.test(text)) {
-    errors.push("Quickstart must state that the current npm/native installer excludes agentplugins author");
+  if (!/agentplugins author is included in the stable CLI since 0\.1\.114/.test(text)) {
+    errors.push("Quickstart must state that the stable CLI includes agentplugins author since 0.1.114");
   }
-  if (!/Current source implements scaffolding/.test(text) ||
-      !links.some((href) => /\/build\/#build-from-source$/.test(href))) {
-    errors.push("Quickstart must direct authoring users to the current source-build setup");
+  if (!links.some((href) => /\/build\/#availability$/.test(href))) {
+    errors.push("Quickstart must link the authoring availability section");
   }
   const install = "npx universal-agent-plugins add context7";
   if (!commands.some((text) => text.includes(install))) errors.push(`Quickstart page is missing its released installer command: ${install}`);

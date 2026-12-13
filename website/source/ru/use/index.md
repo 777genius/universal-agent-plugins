@@ -76,13 +76,13 @@ brew install 777genius/agentplugins/agentplugins
 
 Начните с [руководства по созданию](../build/). Результат передаётся как каталог
 с корневым `plugin.json` и компонентами. Получателю не требуется запускать
-средства разработки из исходного кода.
+`agentplugins author`.
 
 | Команда | Назначение |
 | --- | --- |
 | `agentplugins validate ./my-plugin` | Прочитать и проверить локальный пакет перед установкой. |
 | `agentplugins doctor` | Проверить состояние, которым управляет установщик. |
-| `agentplugins author validate ./my-plugin` | Проверить соответствие и готовность пакета в сборке со средствами разработки. |
-| `agentplugins author doctor ./my-plugin` | Изучить сведения о проекте и инструментах в такой сборке. |
+| `agentplugins author validate ./my-plugin` | Проверить соответствие и готовность пакета (CLI 0.1.114+). |
+| `agentplugins author doctor ./my-plugin` | Изучить сведения о проекте и инструментах (CLI 0.1.114+). |
 
-В текущем npm- и нативном выпуске установщика нет `agentplugins author`.
+`agentplugins author` входит в стабильный нативный CLI начиная с 0.1.114 и в npm-пакет; пакетные каналы могут отставать, поэтому проверьте `agentplugins version`.

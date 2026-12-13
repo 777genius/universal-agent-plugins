@@ -54,6 +54,16 @@ type InterruptedAttemptConfirmer interface {
 	ConfirmInterruptedAttempt(ctx context.Context, env Env, req domain.ActivationRequest) (domain.ActivationOutcome, error)
 }
 
+// NativeObjectProbe lets the shared confirmer settle a bare attempt from its
+// recorded plan. Declare a scope only when every native effect of an
+// activation there is an object this probe reads exactly and no client
+// command of a killed run can still change it. The probe never writes and
+// fails for any kind it does not own.
+type NativeObjectProbe interface {
+	ProbesNativeObjects(domain.InstallScope) bool
+	ProbeNativeObject(ctx context.Context, env Env, req domain.ActivationRequest, object domain.NativeObjectOwnership) (domain.NativeObjectPresence, error)
+}
+
 // AutomaticActivator reports whether Activate will drive a managed client CLI
 // for this exact request. Runtime preflight reads the same predicate so the two
 // cannot drift.

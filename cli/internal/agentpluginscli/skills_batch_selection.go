@@ -60,10 +60,6 @@ func (candidate *skillsBatchCandidate) prefetchRawSkills(ctx context.Context, ap
 		if err := app.checkEnterpriseRequirement(ctx, req, targets); err != nil {
 			continue
 		}
-		// resolveSkill rejects this selection before downloading; do not either.
-		if skillDirectoryMismatch(req.Git.Skill, req.Git.Path) {
-			continue
-		}
 		if old, ok := candidate.requirements.Dependencies[req.Alias]; ok && mustSourceKey(old) == mustSourceKey(req) {
 			continue
 		}

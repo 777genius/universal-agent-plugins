@@ -116,7 +116,7 @@ class ProductionSourceTests(unittest.TestCase):
             go_blocks = text.split('      - uses: actions/setup-go@')[1:]
             self.assertEqual(len(go_blocks), 2)
             network_go, docs_go = [block.split('\n      - ', 1)[0] for block in go_blocks]
-            self.assertIn('          go-version: "1.26.11"\n', network_go)
+            self.assertIn('          go-version: "1.26.12"\n', network_go)
             self.assertNotIn('go-version-file:', network_go)
             self.assertIn('          go-version-file: go.mod\n', docs_go)
             self.assertNotIn('go-version:', docs_go)
@@ -126,8 +126,8 @@ class ProductionSourceTests(unittest.TestCase):
             self.assertNotIn('GOTOOLCHAIN: auto', network_go)
             feed = text.split('      - name: Verify and stage signed', 1)[1].split('\n      # Offline docs', 1)[0]
             self.assertIn('          GOTOOLCHAIN: local\n', feed)
-            self.assertIn('test "$(go env GOVERSION)" = go1.26.11', feed)
-            self.assertLess(text.index('go-version: "1.26.11"'), text.index('go run ./cmd/agentplugins-registry-mirror'))
+            self.assertIn('test "$(go env GOVERSION)" = go1.26.12', feed)
+            self.assertLess(text.index('go-version: "1.26.12"'), text.index('go run ./cmd/agentplugins-registry-mirror'))
             self.assertLess(text.index('cp -a "${RUNNER_TEMP}/uap-registry-mirror/." landing/public/'), text.index('go-version-file: go.mod'))
             self.assertLess(text.index('go-version-file: go.mod'), text.index('pnpm/action-setup'))
             self.assertLess(text.index('go-version-file: go.mod'), text.index('Install pinned docs generators'))

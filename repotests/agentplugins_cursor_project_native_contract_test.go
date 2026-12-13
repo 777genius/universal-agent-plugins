@@ -48,14 +48,13 @@ func TestCursorProjectCaptureHeldAndAbsentAuthority(t *testing.T) {
 					t.Fatal(err)
 				}
 			case "replacement", "alias":
-				if err := os.Remove(path); err != nil {
-					t.Fatal(err)
-				}
+				before := projectNativeFixtureRetainInode(t, path)
 				if change == "replacement" {
 					projectNativeRuntimeWrite(t, path, []byte("held bytes"), 0600)
 				} else if err := os.Symlink(f.absent[0], path); err != nil {
 					t.Fatal(err)
 				}
+				projectNativeFixtureRequireReplacement(t, before, path)
 			case "hardlink":
 				if err := os.Link(path, filepath.Join(root, "alias")); err != nil {
 					t.Fatal(err)

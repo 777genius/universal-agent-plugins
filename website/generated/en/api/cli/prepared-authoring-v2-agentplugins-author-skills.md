@@ -85,7 +85,7 @@ sourceRef: "https://github.com/777genius/universal-agent-plugins/tree/ec9397a63f
 ::: warning Versioned authoring reference: CLI 0.1.65
 This English reference documents the static authoring commands from the immutable `agentplugins-v0.1.65` source. It preserves that version's command contract and release evidence.
 
-The [current stable native installer](https://github.com/777genius/universal-agent-plugins/releases/latest) does not include `agentplugins author`. For the current source-build setup, supported commands, and execution boundaries, follow the [Build guide](/en/build/). This versioned reference does not describe current-source runtime or development commands.
+The [current stable native installer](https://github.com/777genius/universal-agent-plugins/releases/latest) includes `agentplugins author` since 0.1.114, and its commands can differ from this versioned reference. For current availability, supported commands, and execution boundaries, follow the [Build guide](/en/build/). This versioned reference does not describe commands and options added after 0.1.65, including runtime and development commands.
 :::
 
 > Released Agent Plugins CLI reference from the exact source. [Exact source](https://github.com/777genius/universal-agent-plugins/tree/ec9397a63f7c7550a680fcb0f5565902acbf7243/cli/plugin-kit-ai/internal/authoring/commands).

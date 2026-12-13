@@ -31,28 +31,9 @@ func Write(path string, data []byte, mode os.FileMode) error {
 	}
 	tempPath := temp.Name()
 	cleanup := func() { _ = os.Remove(tempPath) }
-	written, err := temp.Write(data)
-	if err == nil && written != len(data) {
-		err = fmt.Errorf("short write: wrote %d of %d bytes", written, len(data))
-	}
-	if err != nil {
-		_ = temp.Close()
+	if err := writeSyncClose(temp, data, mode); err != nil {
 		cleanup()
-		return fmt.Errorf("write atomic file temp: %w", err)
-	}
-	if err := temp.Chmod(mode.Perm()); err != nil {
-		_ = temp.Close()
-		cleanup()
-		return fmt.Errorf("chmod atomic file temp: %w", err)
-	}
-	if err := temp.Sync(); err != nil {
-		_ = temp.Close()
-		cleanup()
-		return fmt.Errorf("sync atomic file temp: %w", err)
-	}
-	if err := temp.Close(); err != nil {
-		cleanup()
-		return fmt.Errorf("close atomic file temp: %w", err)
+		return err
 	}
 	if err := Replace(tempPath, path); err != nil {
 		cleanup()
@@ -67,4 +48,28 @@ func Write(path string, data []byte, mode os.FileMode) error {
 // SyncDirectory durably records directory-entry changes where supported.
 func SyncDirectory(path string) error {
 	return syncParent(path)
+}
+
+// writeSyncClose is shared by pathname and explicitly rooted publication.
+func writeSyncClose(temp *os.File, data []byte, mode os.FileMode) error {
+	written, err := temp.Write(data)
+	if err == nil && written != len(data) {
+		err = fmt.Errorf("short write: wrote %d of %d bytes", written, len(data))
+	}
+	if err != nil {
+		_ = temp.Close()
+		return fmt.Errorf("write atomic file temp: %w", err)
+	}
+	if err := temp.Chmod(mode.Perm()); err != nil {
+		_ = temp.Close()
+		return fmt.Errorf("chmod atomic file temp: %w", err)
+	}
+	if err := temp.Sync(); err != nil {
+		_ = temp.Close()
+		return fmt.Errorf("sync atomic file temp: %w", err)
+	}
+	if err := temp.Close(); err != nil {
+		return fmt.Errorf("close atomic file temp: %w", err)
+	}
+	return nil
 }

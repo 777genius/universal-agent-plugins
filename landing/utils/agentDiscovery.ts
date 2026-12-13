@@ -30,7 +30,7 @@ export function agentDiscovery(siteUrl: string, base = '/', docsUrl?: string) {
       'Build plugins',
       new URL('build/', docs).href,
       'text/html',
-      'Package layout, manual authoring and explicit source-build availability.',
+      'Package layout, manual authoring and the agentplugins author CLI (stable CLI 0.1.114+).',
     ],
     [
       'compatibility',
@@ -103,7 +103,7 @@ UAP supports Agent Plugins 1.0 packages (plugin.json, Skills and MCP) **and inde
 Project scope and User scope use separate native installation targets; not all agents support the same components, scopes, activation or authentication. A prepared installation is not proof that an external MCP tool ran.
 Versioned Go Installer/Hooks and TypeScript Management SDKs allow other applications to embed aspects of UAP.
 Share uap.toml and uap.lock for exact project restore; user setup export/import excludes credentials and live plugin data.
-Use the documentation's availability labels: source-build authoring capabilities are separate from the current installer download.
+Use the documentation's availability labels: agentplugins author ships in the stable CLI since 0.1.114; bundle export, client projection and marketplace publication are not part of it.
 
 ## Catalog and search-engine caveat
 
@@ -112,7 +112,7 @@ The standalone Skills browser at ${root}plugins/?tab=skills separately fetches t
 
 ## Public capability evidence
 
-- [Product capabilities and boundaries](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PRODUCT_CAPABILITIES.md): Released vs source-build behavior, native lifecycle, SDKs and proof links.
+- [Product capabilities and boundaries](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PRODUCT_CAPABILITIES.md): Released vs unreleased behavior, native lifecycle, SDKs and proof links.
 - [Client and scope support](https://github.com/777genius/universal-agent-plugins/blob/main/README.md#supported-clients): Automatic, guided, prepared and unsupported states differ by target.
 - [Native E2E evidence](https://github.com/777genius/universal-agent-plugins/blob/main/docs/AGENTPLUGINS_CLIENT_E2E.md): Specific platforms, client versions and installation vs activation boundaries.
 - [Compared with Microsoft APM](https://github.com/777genius/universal-agent-plugins/blob/main/docs/COMPARISON_MICROSOFT_APM.md): Both have catalogs/marketplaces; UAP's public browser discovery and managed native lifecycle are particular strengths. No blanket superiority claim.

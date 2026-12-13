@@ -28,6 +28,7 @@ type Service struct {
 	Packages  PackageMaterializer
 	Files     IntentFiles
 	Mutator   environment.BindingMutator
+	Installer *installer.Engine
 }
 
 // Change is an already-accepted review. Recheck verifies the retained review
@@ -36,19 +37,21 @@ type Service struct {
 // guard must include Intent.Check and observes the same advancing Intent.
 // Neither callback is a confirmation or presentation hook.
 type Change struct {
-	Intent      *Intent
-	Plan        environment.PreparedSync
-	Lock        environment.Lock
-	Aliases     []string
-	RepairOnly  bool
-	Recheck     func(context.Context) error
-	CheckInputs func() error
+	Intent       *Intent
+	Plan         environment.PreparedSync
+	Lock         environment.Lock
+	Aliases      []string
+	RepairOnly   bool
+	Recheck      func(context.Context) error
+	CheckInputs  func() error
+	Continuation *installer.PreparedContinuation
 }
 
 type Result struct {
 	// Outcomes holds one entry per planned binding, in plan order.
-	Outcomes  []environment.BindingOutcome
-	Published bool
+	Outcomes     []environment.BindingOutcome
+	Published    bool
+	Continuation installer.ContinuationDisposition
 }
 
 // Results lists installer results for the bindings that produced one.
@@ -60,8 +63,13 @@ func (service Service) Apply(ctx context.Context, change Change) (out Result, er
 	if change.Intent == nil || change.Recheck == nil {
 		return out, errors.New("reviewed environment intent and recheck are required")
 	}
+	if err = service.validateContinuation(change); err != nil {
+		return out, err
+	}
 	checkInputs := change.CheckInputs
-	if checkInputs == nil {
+	if change.Continuation != nil {
+		checkInputs = continuationInputGuard(change.Intent, service.Files, checkInputs)
+	} else if checkInputs == nil {
 		checkInputs = func() error { return change.Intent.Check(service.Files) }
 	}
 	if err = service.Readiness.RequireMutationReady(); err != nil {
@@ -99,11 +107,38 @@ func (service Service) Apply(ctx context.Context, change Change) (out Result, er
 	if err = change.Intent.Publish(service.Files); err != nil {
 		return out, err
 	}
+	if change.Continuation != nil {
+		out.Continuation, err = service.Installer.ApplyContinuation(ctx, change.Continuation, installer.Decision{Confirmed: true}, checkInputs)
+		if err != nil {
+			return out, err
+		}
+		if out.Continuation != installer.ContinuationDesired {
+			return out, errors.New("existing installation ownership decision was not confirmed")
+		}
+	}
 	out.Outcomes, err = (environment.Coordinator{
 		EnvironmentID: change.Plan.EnvironmentID,
 		Mutator:       guardedMutator{inner: service.Mutator, check: checkInputs},
 	}).ApplySync(ctx, change.Plan, true)
 	return out, err
+}
+
+// Continuation ownership depends on the on-disk agreement, not only a host
+// policy check against an in-memory lock. Re-read after custom validation too,
+// since that validation can take time or observe another source.
+func continuationInputGuard(intent *Intent, files IntentFiles, custom func() error) func() error {
+	return func() error {
+		if err := intent.Check(files); err != nil {
+			return err
+		}
+		if custom == nil {
+			return nil
+		}
+		if err := custom(); err != nil {
+			return err
+		}
+		return intent.Check(files)
+	}
 }
 
 // Both preparation and application must see the current expected intent bytes,

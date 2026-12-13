@@ -1,14 +1,47 @@
 param([Parameter(Mandatory)][ValidateSet('Setup','Cleanup')][string]$Mode)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+# Historical filename retained; the same owned fixture serves X64 and ARM64.
 # Never run on developer hosts or self-hosted runners. No existing disk is selected.
+$nativeArch = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+$expectedNativeArch = @{amd64='X64'; arm64='Arm64'}[$env:EXPECTED_ARCH]
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
-    $env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'ARM64' -or
-    [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ne 'Arm64') {
-    throw 'Disposable GitHub-hosted native Windows ARM64 runner required'
+    $env:RUNNER_OS -ne 'Windows' -or $env:EXPECTED_OS -ne 'windows' -or
+    -not $expectedNativeArch -or $nativeArch -ne $expectedNativeArch -or
+    $env:RUNNER_ARCH -ne $expectedNativeArch) {
+    throw 'Disposable GitHub-hosted matching native Windows X64/ARM64 runner required'
 }
 $tempRoot = [IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\') + '\'
 if ($Mode -eq 'Setup') {
+    # Keep the primary profile/evidence off RUNNER_TEMP (which may be ReFS) and
+    # off the disposable VHD, so evidence survives its always-run cleanup.
+    $profileParent = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
+    if (-not $profileParent -or -not [IO.Path]::IsPathFullyQualified($profileParent)) {
+        throw 'Trusted LocalApplicationData parent unavailable'
+    }
+    $profileParent = [IO.Path]::GetFullPath($profileParent)
+    $parentItem = Get-Item -LiteralPath $profileParent
+    if (-not $parentItem.PSIsContainer -or
+        ($parentItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw 'Trusted LocalApplicationData parent must be an ordinary directory'
+    }
+    $nativeRoot = Join-Path $profileParent ('uap-authoring-native-' + [guid]::NewGuid().ToString('N'))
+    # No -Force: setup exclusively creates this owned primary root.
+    New-Item -ItemType Directory -Path $nativeRoot | Out-Null
+    $probe = Join-Path $nativeRoot 'volume-probe.txt'
+    New-Item -ItemType File -Path $probe | Out-Null
+    try {
+        $primaryVolumes = @(Get-Volume -FilePath $probe)
+        if ($primaryVolumes.Count -ne 1) { throw 'Exactly one primary fixture volume required' }
+        $primaryVolume = $primaryVolumes[0]
+        if ($primaryVolume.FileSystem -ne 'NTFS' -or $primaryVolume.DriveType -ne 'Fixed' -or
+            $primaryVolume.UniqueId -notmatch '^\\\\\?\\Volume\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}\\$') {
+            throw 'Primary Windows fixture requires a fixed NTFS volume GUID'
+        }
+    } finally {
+        Remove-Item -LiteralPath $probe
+    }
+    "NATIVE_ROOT=$nativeRoot" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
     $fixture = Join-Path $tempRoot ('uap-arm64-volume-' + [guid]::NewGuid().ToString('N'))
     # New-Item fails on a collision; record this unique container before disk work.
     New-Item -ItemType Directory -Path $fixture | Out-Null
@@ -83,9 +116,13 @@ $volume = Format-Volume -Partition $partition -FileSystem NTFS -NewFileSystemLab
 $systemVolume = Get-Volume -DriveLetter C
 if ($volume.FileSystem -ne 'NTFS' -or $volume.DriveType -ne 'Fixed' -or
     $volume.UniqueId -notmatch '^\\\\\?\\Volume\{[0-9a-f-]+\}\\$' -or
-    $volume.UniqueId -eq $systemVolume.UniqueId) { throw 'Distinct fixed NTFS GUID proof failed' }
+    $volume.UniqueId -eq $systemVolume.UniqueId -or
+    $volume.UniqueId -eq $primaryVolume.UniqueId) { throw 'Distinct fixed NTFS GUID proof failed' }
 @{image=$vhd; disk_unique_id=$diskId; disk_number=$disk.Number; drive=$letter.ToString();
-  volume_guid=$volume.UniqueId; c_volume_guid=$systemVolume.UniqueId; filesystem=$volume.FileSystem;
+  volume_guid=$volume.UniqueId; c_volume_guid=$systemVolume.UniqueId; primary_volume_guid=$primaryVolume.UniqueId;
+  primary_root=$nativeRoot; primary_parent=$profileParent;
+  primary_filesystem=$primaryVolume.FileSystem; primary_drive_type=$primaryVolume.DriveType.ToString();
+  filesystem=$volume.FileSystem;
   invariant='Distinct filesystem identities, not separate physical hardware'} |
     ConvertTo-Json | Set-Content (Join-Path $fixture 'volume-proof.json')
 # Existing required tests discover this fixed drive and verify GUID identity.

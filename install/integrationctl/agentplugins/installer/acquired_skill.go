@@ -1,7 +1,6 @@
 package installer
 
 import (
-	"path"
 	"strings"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
@@ -38,7 +37,7 @@ func validAcquiredSkillPaths(facts domain.SkillSourceFacts, packageSubpath strin
 			return false
 		}
 	}
-	return facts.ResolvedPath == packageSubpath && (facts.ResolvedPath == "" || path.Base(facts.ResolvedPath) == facts.Name)
+	return facts.ResolvedPath == packageSubpath
 }
 
 func acquiredGitSkillSourceKey(source domain.SourceIdentity, portable bool) (string, error) {

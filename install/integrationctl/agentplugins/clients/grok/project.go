@@ -3,6 +3,7 @@ package grok
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -54,6 +55,13 @@ func (*Adapter) Project(_ context.Context, in clients.ProjectionInput) ([]domain
 	if project {
 		if err := projectGrokStdio(in); err != nil {
 			return nil, err
+		}
+	}
+	if !project {
+		// Grok 2 prefers root plugin.json over .grok-plugin/plugin.json.
+		// Omit only the portable staging copy; the canonical snapshot retains it.
+		if err := os.Remove(filepath.Join(in.StagingPath, "plugin.json")); err != nil && !os.IsNotExist(err) {
+			return nil, fmt.Errorf("omit shadowing Grok portable manifest: %w", err)
 		}
 	}
 	return retained, nil

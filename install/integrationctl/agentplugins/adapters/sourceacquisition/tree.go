@@ -15,6 +15,7 @@ import (
 type GitTree struct {
 	root, repository, revision string
 	runner                     Runner
+	native, mappedLocal        bool
 }
 type TreeEntry struct{ Path, Mode, Type, Object string }
 
@@ -54,7 +55,8 @@ func (a Acquirer) openGitHubTreeOnce(ctx context.Context, repository, revision s
 }
 func (t *GitTree) Close() error { return os.RemoveAll(t.root) }
 func (t *GitTree) run(ctx context.Context, limit int, args ...string) ([]byte, error) {
-	return t.runner.Run(ctx, Command{Dir: t.root, Args: args, MaxOutputBytes: limit})
+	native := t.native && len(args) > 0 && args[0] == "cat-file"
+	return t.runner.Run(ctx, Command{Dir: t.root, Args: args, MaxOutputBytes: limit, NativeCredentials: native, mappedLocal: native && t.mappedLocal})
 }
 
 // List resolves the subtree before enumeration, so callers' budgets apply to

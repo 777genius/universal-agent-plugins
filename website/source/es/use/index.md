@@ -54,13 +54,13 @@ La instalación puede dejar pendientes una recarga, la confianza en el proyecto,
 
 ## Si vas a crear un paquete
 
-Empieza por [Crear plugins](../build/). Lo que se entrega al instalador es un directorio con `plugin.json` en la raíz y sus componentes. El usuario que instala el paquete no necesita ejecutar las herramientas de creación compiladas desde el código fuente.
+Empieza por [Crear plugins](../build/). Lo que se entrega al instalador es un directorio con `plugin.json` en la raíz y sus componentes. El usuario que instala el paquete no necesita ejecutar `agentplugins author`.
 
 | Comando | Función |
 | --- | --- |
 | `agentplugins validate ./my-plugin` | Leer y validar un paquete local para instalarlo. |
 | `agentplugins doctor` | Diagnosticar el estado gestionado por el instalador. |
-| `agentplugins author validate ./my-plugin` | Comprobar la conformidad y preparación del paquete en una compilación con creación habilitada. |
-| `agentplugins author doctor ./my-plugin` | Examinar las pruebas del proyecto y de sus herramientas en esa compilación. |
+| `agentplugins author validate ./my-plugin` | Comprobar la conformidad y preparación del paquete (CLI 0.1.114+). |
+| `agentplugins author doctor ./my-plugin` | Examinar las pruebas del proyecto y de sus herramientas (CLI 0.1.114+). |
 
-La versión actual del instalador npm o nativo no incluye `agentplugins author`.
+`agentplugins author` está incluido en el CLI nativo estable desde 0.1.114 y en el paquete npm; los canales de los gestores de paquetes pueden actualizarse más tarde, así que comprueba `agentplugins version`.

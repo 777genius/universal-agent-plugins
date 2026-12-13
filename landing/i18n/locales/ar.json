@@ -151,7 +151,7 @@
       "quickstartTitle": "فتح البدء السريع",
       "quickstartBody": "أقصر مسار مدعوم من التثبيت إلى مستودع تم التحقق منه.",
       "buildTitle": "فتح دليل البناء",
-      "buildBody": "اكتب حزم plugin.json يدويًا أو استخدم أدوات التأليف المبنية من المصدر، ثم تحقّق منها وثبّتها بالمدير المنشور.",
+      "buildBody": "اكتب حزم plugin.json يدويًا أو أنشئ هيكلها وافحصها باستخدام agentplugins author، ثم تحقّق منها وثبّتها بالمدير المنشور.",
       "useTitle": "فتح دليل الاستخدام",
       "useBody": "ابحث عن الإضافات وعاينها وثبّتها وأدرها باستخدام agentplugins."
     }
@@ -203,8 +203,8 @@
     "compatibilityLink": "توافق العملاء (بالإنجليزية)",
     "limitations": "يختلف التوافق بحسب الحزمة. لا يثبت التحقق من المخطط نجاح التشغيل أو OAuth أو التفعيل. لا يدعم Codex نقل MCP المعلن عبر SSE؛ ويظل stdio وStreamable HTTP مدعومين عبر المحوّلات الحالية.",
     "versions": "أحدث مثبّت أصلي مستقر: GitHub Releases؛ حزمة npm: universal-agent-plugins؛ وسوم إصدارات GitHub: agentplugins-v*.",
-    "availability": "حزم يدوية وأدوات تأليف مبنية من المصدر",
-    "releaseScope": "توفّر GitHub Releases أحدث CLI مستقر مع API للإدارة المحلية وامتدادات Pi الأصلية المدعومة، ولا يتضمن agentplugins author. قد تتأخر إصدارات npm وHomebrew؛ تحقّق عبر agentplugins version. تتطلب أوامر author في دليل البناء نسخة مبنية من المصدر مع تفعيل التأليف. يحتفظ مرجع API المولّد بمصدره التاريخي المرتبط بـ0.1.65 ولا يصف المثبّت الحالي.",
+    "availability": "حزم يدوية وواجهة author في CLI",
+    "releaseScope": "توفّر GitHub Releases أحدث CLI مستقر مع API للإدارة المحلية وامتدادات Pi الأصلية المدعومة وagentplugins author (منذ 0.1.114). قد تتأخر إصدارات npm وHomebrew؛ تحقّق عبر agentplugins version. يحتفظ مرجع API المولّد بمصدره التاريخي المرتبط بـ0.1.65 ولا يصف المثبّت الحالي.",
     "buildGuideLink": "افتح دليل الإنشاء"
   },
   "shell": {
@@ -222,7 +222,7 @@
         "nextStep": "بعد التثبيت"
       },
       "scrollHint": "مرّر الجدول أفقيًا لرؤية جميع الأعمدة.",
-      "note": "تلقائي: يثبّت UAP المكونات المدعومة. بإرشادات: اتبع تعليمات الوكيل. مُجهّز: فعّل الملفات المُعدّة. يدوي: أكمل الإعداد في التطبيق. بعد التأكيد يكمل UAP الإعداد الأصلي المدعوم ويعرض خطوات الثقة أو تسجيل الدخول أو إعادة التحميل المتبقية. تعتمد الإتاحة على الإضافة وإصدار الوكيل. الإصدار المرجعي: CLI الأصلي 0.1.115. النشر على npm مستقل وقد يتأخر. دعم الوكيل لا يضمن إصدارًا موقّعًا متوافقًا من الكتالوج لكل ملحق ونطاق.",
+      "note": "تلقائي: يثبّت UAP المكونات المدعومة. بإرشادات: اتبع تعليمات الوكيل. مُجهّز: فعّل الملفات المُعدّة. يدوي: أكمل الإعداد في التطبيق. بعد التأكيد يكمل UAP الإعداد الأصلي المدعوم ويعرض خطوات الثقة أو تسجيل الدخول أو إعادة التحميل المتبقية. تعتمد الإتاحة على الإضافة وإصدار الوكيل. استخدم الإصدار المستقر الحالي من CLI الأصلي. النشر على npm مستقل وقد يتأخر. دعم الوكيل لا يضمن إصدارًا موقّعًا متوافقًا من الكتالوج لكل ملحق ونطاق.",
       "details": "عرض تفاصيل التوافق",
       "capabilities": {
         "pluginsSkillsMcp": "إضافات، مهارات، MCP",
@@ -233,9 +233,11 @@
         "desktopLocalPluginsWebConnectedApps": "إضافات محلية لسطح المكتب؛ تطبيقات متصلة على الويب",
         "personalAppSetup": "إعداد تطبيق شخصي",
         "skillsOnly": "مهارات فقط",
+        "mcpOnly": "MCP فقط",
         "skillsMcpPrepared": "مهارات، MCP (مُجهّزة)",
         "pluginsSkillsMcpPrepared": "إضافات، مهارات، MCP (مُجهّزة)",
-        "notSupported": "غير مدعوم"
+        "notSupported": "غير مدعوم",
+        "mcpPrepared": "MCP (مُجهّز)"
       },
       "setup": {
         "automatic": "تلقائي",
@@ -256,11 +258,17 @@
         "kimi": "نفّذ /reload أو /new وراجع أذونات MCP.",
         "cline": "حدّد مسار إعدادات MCP للمشروع وأعد تحميل Cline.",
         "kiro": "تضبط CLI مكونات Skills وMCP المدعومة تلقائياً؛ سجّل الدخول واسمح بالوصول وأعد التشغيل عند الطلب.",
-        "grok": "افتح المشروع المحدد في Grok وراجع الثقة وأكمل خطوات التفعيل أو إعادة التشغيل المتبقية؛ تحقق من Skills وMCP.",
+        "grok": "إعداد Project: الإصدار 1.0.67 لـ Skills فقط؛ و1.0.70 لـ Skills وMCP. الإصدار 2.0.13: User فقط. راجع الثقة ثم أعد التحميل وتحقق.",
         "vscode": "افتح المجلد وثق به ثم راجع خوادم MCP وفعّلها.",
         "chatgpt": "سطح المكتب: ثبّت الإضافة محليًا عبر Codex CLI؛ الويب: اربط التطبيق أو ثبّته في ChatGPT.",
         "hermes": "أعد تشغيل Hermes وامنح الثقة للمشروع؛ يتطلب MCP المشروع حزمة Hermes مستقلة تم التحقق منها وجلسة مشروع UAP مؤكدة صراحةً.",
-        "antigravity": "افتح Antigravity أو أعد تحميله؛ راجع الثقة وتحقق من اكتشاف الإضافة المجهزة وتفعيلها في النطاق المحدد."
+        "antigravity": "افتح Antigravity أو أعد تحميله؛ راجع الثقة وتحقق من اكتشاف الإضافة المجهزة وتفعيلها في النطاق المحدد.",
+        "qwen": "وافق على خوادم MCP للمشروع باستخدام qwen mcp approve SERVER_NAME قبل بدء جلسة Qwen Code تفاعلية جديدة؛ ثم أعد تشغيل Qwen Code أو نفّذ /mcp.",
+        "goose": "ابدأ جلسة Goose جديدة لتحميل Skills وامتدادات MCP.",
+        "continue": "ابدأ جلسة cn بعد أن ينشئ Continue ملف config.yaml؛ اضبط النموذج في Continue.",
+        "amp": "ابدأ جلسة Amp جديدة؛ وافق على MCP المشروع باستخدام amp mcp approve SERVER_NAME.",
+        "openclaw": "ابدأ جلسة OpenClaw جديدة.",
+        "zed": "يعيد Zed تحميل settings.json أثناء التشغيل؛ تحقق من Agent settings وMCP Servers."
       }
     },
     "dependencies": {
@@ -368,7 +376,7 @@
       "items": {
         "0": {
           "question": "ما وكلاء الذكاء الاصطناعي المدعومون؟",
-          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi: لكل عميل مسار خاص للتثبيت أو الإعداد. يعتمد التوافق على مكونات الحزمة ونطاق التثبيت ومتطلبات التفعيل."
+          "answer": "Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp, OpenClaw, Zed: لكل عميل مسار خاص للتثبيت أو الإعداد. يعتمد التوافق على مكونات الحزمة ونطاق التثبيت ومتطلبات التفعيل."
         },
         "1": {
           "question": "هل يثبّت أمر واحد في كل وكيل؟",
@@ -946,7 +954,7 @@
       },
       "cursor": {
         "note": "حزمة Agent Plugin أصلية",
-        "status": "جاهز عبر CLI",
+        "status": "مدعوم",
         "intro": "ثبّت Agent Plugins 1.0 في مشاريع Cursor دون تحويل كل إضافة يدويًا. يخطط CLI للحزمة الأصلية قبل تغيير الملفات.",
         "delivery": "تجهّز الواجهة مكونات الإضافة والمهارات وMCP التي يدعمها Cursor للنطاق المحدد. يستخدم أمر add نطاق المستخدم افتراضيًا؛ اختر نطاق المشروع صراحةً عند استخدام add.",
         "activation": "أعد تحميل Cursor عند الطلب، ثم تحقق من اكتشاف الإضافة."
@@ -1012,7 +1020,7 @@
         "status": "مدعوم",
         "intro": "ثبّت Skills وخوادم MCP القابلة للنقل وفق Agent Plugins 1.0 لـ Grok Build باستخدام CLI نفسه المستخدم للعملاء الآخرين.",
         "delivery": "يكتب CLI ملف بيان .grok-plugin أصليًا في مجلد إضافات مستخدم Grok، ويدير التسجيل عبر Grok CLI عند توفره.",
-        "activation": "على Linux مع Grok Build 1.0.70 يمكن لـ UAP تفعيل إضافة المشروع المحددة مع حفظ الثقة وخيارات التعطيل السابقة. راجع الثقة بشكل منفصل؛ على الأنظمة والإصدارات الأخرى اتبع الخطوات المطبوعة ثم أعد التحميل وتحقق."
+        "activation": "يقتصر إعداد Grok Project على 1.0.67 (Skills فقط) و1.0.70 (Skills وMCP). يدعم Grok 2.0.13 نطاق User فقط حالياً. يتطلب إعداد Project MCP والتحقق من جاهزية Skills الإصدار 1.0.70. يتطلب تفعيل Project الاختياري أيضاً Linux مع Grok 1.0.70؛ تُحفظ الثقة وخيارات التعطيل السابقة. اتبع خطوات الثقة والتحقق المطبوعة ثم أعد التحميل وتحقق."
       },
       "kimi": {
         "note": "إضافة مستخدم مُدارة تضم Skills وMCP",
@@ -1048,6 +1056,48 @@
         "intro": "ثبّت امتدادات Pi والمهارات وMCP المتوافقة (stdio وStreamable HTTP) للمستخدم أو المشروع. تتطلب حزم الدليل إصدارًا موقّعًا متوافقًا؛ وتتحقق CLI من المصادر المباشرة بصورة منفصلة.",
         "delivery": "تثبّت CLI المكونات المؤهلة في ملف Pi أو المشروع المحدد وتدير التحديث والإصلاح والإزالة.",
         "activation": "أعد تحميل موارد Pi أو تشغيله. راجع الثقة بالمشروع وأذونات MCP عند الطلب."
+      },
+      "qwen": {
+        "note": "Skills/MCP للمستخدم؛ Skills وMCP مُجهّز للمشروع",
+        "status": "مدعوم",
+        "intro": "ثبّت مكونات Skills وMCP المدعومة باستخدام UAP.",
+        "delivery": "يدير UAP ملفاته مع الحفاظ على الإعدادات الأخرى. تشمل الملاحظات الأصلية macOS arm64 فقط؛ لم يُتحقق من التنفيذ على Linux أو Windows أو المحررات.",
+        "activation": "وافق على خوادم MCP للمشروع باستخدام qwen mcp approve SERVER_NAME قبل بدء جلسة Qwen Code تفاعلية جديدة؛ ثم أعد تشغيل Qwen Code أو نفّذ /mcp."
+      },
+      "goose": {
+        "note": "Skills وMCP للمستخدم",
+        "status": "مدعوم",
+        "intro": "ثبّت مكونات Skills وMCP المدعومة باستخدام UAP.",
+        "delivery": "يدير UAP ملفاته مع الحفاظ على الإعدادات الأخرى. تشمل الملاحظات الأصلية macOS arm64 فقط؛ لم يُتحقق من التنفيذ على Linux أو Windows أو المحررات.",
+        "activation": "ابدأ جلسة Goose جديدة لتحميل Skills وامتدادات MCP."
+      },
+      "continue": {
+        "note": "Skills وMCP للمستخدم",
+        "status": "مدعوم",
+        "intro": "ثبّت مكونات Skills وMCP المدعومة باستخدام UAP.",
+        "delivery": "يدير UAP ملفاته مع الحفاظ على الإعدادات الأخرى. تشمل الملاحظات الأصلية macOS arm64 فقط؛ لم يُتحقق من التنفيذ على Linux أو Windows أو المحررات.",
+        "activation": "ابدأ جلسة cn بعد أن ينشئ Continue ملف config.yaml؛ اضبط النموذج في Continue."
+      },
+      "amp": {
+        "note": "Skills/MCP للمستخدم؛ MCP مُجهّز للمشروع",
+        "status": "مدعوم",
+        "intro": "ثبّت مكونات Skills وMCP المدعومة باستخدام UAP.",
+        "delivery": "يدير UAP ملفاته مع الحفاظ على الإعدادات الأخرى. تشمل الملاحظات الأصلية macOS arm64 فقط؛ لم يُتحقق من التنفيذ على Linux أو Windows أو المحررات.",
+        "activation": "ابدأ جلسة Amp جديدة؛ وافق على MCP المشروع باستخدام amp mcp approve SERVER_NAME."
+      },
+      "openclaw": {
+        "note": "Skills وخوادم MCP للمستخدم",
+        "status": "مدعوم",
+        "intro": "ثبّت Skills المحمولة وخوادم MCP عبر stdio أو Streamable HTTP أو SSE لـ OpenClaw في ملف المستخدم.",
+        "delivery": "يضيف CLI إدخالاته إلى mcp.servers في ~/.openclaw/openclaw.json وSkills إلى مجلد skills المجاور مع حفظ الإعدادات والتعليقات الأخرى. تُحترم OPENCLAW_STATE_DIR وOPENCLAW_PROFILE وOPENCLAW_HOME. يُسمح فقط بتعليقات JSON5 والفواصل النهائية؛ يُرفض $include لخوادم MCP.",
+        "activation": "ابدأ جلسة OpenClaw جديدة. تبقى إعدادات النموذج والقنوات وGateway في OpenClaw."
+      },
+      "zed": {
+        "note": "خوادم MCP للمستخدم",
+        "status": "مدعوم",
+        "intro": "ثبّت خوادم MCP المحمولة Agent Plugins 1.0 عبر stdio أو Streamable HTTP في ملف مستخدم Zed. لا تُثبّت Skills لـ Zed.",
+        "delivery": "يكتب UAP إدخالات context_servers الخاصة به في settings.json لـ Zed ويحفظ الإعدادات والتعليقات والفواصل النهائية الأخرى.",
+        "activation": "يعيد Zed تحميل settings.json أثناء التشغيل؛ تحقق من النقطة الخضراء في Agent settings وMCP Servers. يُضبط مزود النموذج في Zed."
       }
     },
     "directoryPage": {
@@ -1181,9 +1231,9 @@
       "cta": "فتح دليل الاستخدام"
     },
     "build": {
-      "badge": "يدويًا أو بالبناء من المصدر",
+      "badge": "CLI مستقر",
       "title": "بناء المكونات الإضافية",
-      "description": "اكتب حزمة قياسية تحتوي على plugin.json في الجذر، مع skills/ وmcp.json اختياريين. يتحقق المثبّت المنشور منها ويثبّتها. تتطلب القوالب وفحوص التأليف بناء المصدر الموصوف في الدليل. لا تثبت الفحوص الساكنة نجاح التنفيذ أو التفعيل.",
+      "description": "اكتب حزمة قياسية تحتوي على plugin.json في الجذر، مع skills/ وmcp.json اختياريين. يتحقق المثبّت المنشور منها ويثبّتها. أنشئ هيكلها وافحصها باستخدام agentplugins author، المتوفر في CLI المستقر 0.1.114 أو أحدث. لا تثبت الفحوص الساكنة نجاح التنفيذ أو التفعيل.",
       "cta": "افتح دليل الإنشاء"
     }
   }

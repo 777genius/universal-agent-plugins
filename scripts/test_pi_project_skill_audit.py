@@ -206,6 +206,9 @@ active=active, native=native, state=state, public=public, binding=binding, remov
                 self.assertEqual(argv, ["/inert/pi", "--mode", "rpc", "--no-session", "--offline"])
                 self.assertEqual(env["PI_CODING_AGENT_DIR"], str(root / "skill-00/home/.pi/agent"))
                 self.assertEqual(env["PI_OFFLINE"], "1")
+                self.assertEqual(env["NODE_DISABLE_COMPILE_CACHE"], "1")
+                self.assertEqual(env["JITI_FS_CACHE"], "false")
+                self.assertNotIn("NODE_OPTIONS", env)
                 self.assertFalse(any("TOKEN" in key or "API_KEY" in key for key in env))
                 self.assertTrue(kwargs["memory_only"])
                 payload = kwargs["input_bytes"]

@@ -130,7 +130,10 @@
         "installGuide": "इंस्टॉलेशन गाइड पढ़ें",
         "learnMore": "स्वतंत्र Skills कैसे काम करते हैं",
         "exampleCaption": "उदाहरण कमांड — owner/repository को वास्तविक स्रोत से बदलें"
-      }
+      },
+      "selectInCli": "CLI में Skill चुनें",
+      "sourceNotFound": "इस स्रोत में इंस्टॉल करने योग्य Skill नहीं मिली। प्रकाशक का स्रोत देखें।",
+      "unverifiedSelection": "कैटलॉग का नाम {name} सत्यापित नहीं है। CLI के विकल्प देखें; यह Skill उपलब्ध न भी हो। दूसरी Skill चुनने से यह Skill इंस्टॉल नहीं होगी।"
     },
     "directoryPage": {
       "pluginDirectory": "प्लगइन निर्देशिका",

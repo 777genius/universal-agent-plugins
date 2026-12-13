@@ -1,6 +1,6 @@
 import type { SkillsView, SkillListing } from '../types/skillsCatalog.ts';
 import type { InstallScope } from '../types/registry.ts';
-import { skillClients } from '../data/skillClients.ts';
+import { skillClients, skillTargetSupported } from '../data/skillClients.ts';
 import { CLI_INVOCATION } from './commands.ts';
 
 const skillTargetIds = new Set<string>(skillClients.map((client) => client.id));
@@ -345,6 +345,47 @@ export function skillInstallCommand(
   return skillCommand(args, targets, scope);
 }
 
+/** Source responses are bound to the exact request, never a neighboring card. */
+export interface SkillCommandResolution {
+  status: 'resolved' | 'selection_required' | 'not_found' | 'incomplete' | 'unavailable';
+  source: string;
+  listingId?: string;
+  skillName?: string;
+}
+
+export function skillDocumentMatches(skill: SkillListing, document?: SkillCommandResolution): boolean {
+  if (!document || document.listingId !== skill.id || document.skillName !== skill.skillNameHint ||
+      typeof document.source !== 'string') return false;
+  const repository = skillRepositoryUrl(skill);
+  const publisher = skillPublisherUrl(skill);
+  try {
+    const expected = repository
+      ? new URL(repository).pathname.slice(1).replace(/\.git$/, '')
+      : publisher ? new URL(publisher).hostname : undefined;
+    return Boolean(expected && expected.toLowerCase() === document.source.toLowerCase());
+  } catch { return false; }
+}
+
+/** A provider name is only a hint until the actual source resolves it. */
+export function skillInstallation(
+  skill: SkillListing,
+  targets?: readonly string[],
+  scope: InstallScope = 'user',
+  document?: SkillCommandResolution,
+): { mode: 'exact' | 'picker' | 'missing' | 'unavailable'; command?: string } {
+  const status = skillDocumentMatches(skill, document) ? document?.status : undefined;
+  if (status === 'not_found') return { mode: 'missing' };
+  if (status === 'resolved' && !skillNeedsManualSelection(skill)) {
+    const command = skillInstallCommand(skill, targets, scope);
+    return { mode: command ? 'exact' : 'unavailable', command };
+  }
+  // Git repositories have a real interactive selector. HTTPS publishers do not.
+  // Do not invent a path, --all, or acceptance flag when the hint is unverified.
+  const repository = skillRepositoryUrl(skill);
+  if (!repository || !skillInstallCommand(skill, targets, scope)) return { mode: 'unavailable' };
+  return { mode: 'picker', command: skillCommand(['skills', 'add', repository], targets, scope) };
+}
+
 function skillCommand(
   args: readonly string[],
   targets: readonly string[] | undefined,
@@ -353,7 +394,7 @@ function skillCommand(
   const tokens = [...CLI_INVOCATION.split(' '), ...args];
   if (targets !== undefined) {
     const ids = [...new Set(targets.map((id) => id.trim()).filter(Boolean))];
-    if (!ids.length || ids.some((id) => !skillTargetIds.has(id))) return undefined;
+    if (!ids.length || ids.some((id) => !skillTargetIds.has(id) || !skillTargetSupported(id, scope))) return undefined;
     tokens.push('--target', ids.join(','));
   }
   if (scope === 'project') tokens.push('--scope', 'project');

@@ -59,13 +59,13 @@ brew install 777genius/agentplugins/agentplugins
 ## 如果您要编写包
 
 从[构建插件](../build/)开始。交付物是包含根目录 `plugin.json` 及其组件的文件夹；
-安装者不需要运行源码创作工具。
+安装者不需要运行 `agentplugins author`。
 
 | 命令 | 用途 |
 | --- | --- |
 | `agentplugins validate ./my-plugin` | 为安装读取并验证本地包。 |
 | `agentplugins doctor` | 诊断安装器管理的状态。 |
-| `agentplugins author validate ./my-plugin` | 在启用创作功能的源码构建中检查符合性和就绪情况。 |
-| `agentplugins author doctor ./my-plugin` | 在该源码构建中检查项目和工具链证据。 |
+| `agentplugins author validate ./my-plugin` | 检查创作符合性和就绪情况（CLI 0.1.114+）。 |
+| `agentplugins author doctor ./my-plugin` | 检查项目和工具链证据（CLI 0.1.114+）。 |
 
-当前 npm 和原生安装器版本不包含 `agentplugins author`。
+自 0.1.114 起，稳定版原生 CLI 包含 `agentplugins author`，npm 包中也包含；各包管理器渠道可能滞后，请用 `agentplugins version` 确认。

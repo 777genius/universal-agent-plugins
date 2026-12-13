@@ -12,9 +12,9 @@ translationRequired: true
 
 # Criar um pacote MCP remoto {#build-a-remote-mcp-package}
 
-**Criação a partir do código-fonte:** os comandos desta página exigem a
-[compilação do código-fonte com criação habilitada](./#build-from-source).
-A versão atual do instalador não inclui `agentplugins author`.
+**CLI de criação:** os comandos desta página usam `agentplugins author`,
+incluído na CLI estável desde a versão 0.1.114 e no pacote npm (consulte a
+[disponibilidade](./#availability)).
 
 Escolha MCP remoto quando o servidor já existir e o pacote precisar descrever
 como um agente se conecta a ele. A criação registra a URL sem acessá-la. Você
@@ -28,7 +28,7 @@ Substitua-o pelo endpoint MCP real do seu serviço ao preparar seu pacote.
 O comando de criação aceita a URL como configuração; ele não verifica se o
 endereço oferece MCP nem se sua conta pode usá-lo.
 
-Com a compilação do código-fonte com criação habilitada:
+Com `agentplugins author`:
 
 ```bash
 agentplugins author init ./docs-service \

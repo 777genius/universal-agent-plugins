@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # Transmettre un paquet au planificateur d’installation
 
-Une transmission utile réunit un dossier de paquet standard et une explication claire des vérifications réalisées. L’installateur destinataire prépare son propre plan pour les agents et la portée choisis. Les outils de création compilés depuis le code source peuvent fournir des preuves, mais ne sont pas nécessaires sur la machine destinataire.
+Une transmission utile réunit un dossier de paquet standard et une explication claire des vérifications réalisées. L’installateur destinataire prépare son propre plan pour les agents et la portée choisis. `agentplugins author` peut fournir des preuves, mais n’est pas nécessaire sur la machine destinataire.
 
 ## Préparez le paquet et les preuves
 
@@ -26,9 +26,9 @@ Sélectionnez le dossier contenant `plugin.json` à sa racine, plutôt qu’un d
 
 La version du paquet et celle du CLI décrivent des choses différentes. Gardez cette distinction. Évitez les identifiants et les chemins absolus inutiles dans les diagnostics partagés.
 
-## Terminez les vérifications de création disponibles
+## Terminez les vérifications de création
 
-Ces commandes facultatives nécessitent la [compilation où la création est activée](./#build-from-source), distincte de l’installateur actuel :
+Ces commandes facultatives utilisent `agentplugins author` (voir [la disponibilité](./#availability)) :
 
 ```bash
 agentplugins author validate ./review-helper
@@ -57,7 +57,7 @@ Examinez identité, source, destinations, constats de sécurité et activation r
 
 Pour une distribution distante, utilisez une source acceptée par le CLI destinataire : un paquet de l’annuaire signé, une source GitHub exacte ou une source Git ou archive directe prise en charge. Consultez [les sources d’installation](../use/install) pour leur syntaxe et leur disponibilité. Préférez une révision immuable ou une archive versionnée durable pour une restauration exacte. Un dossier local exige un transfert délibéré distinct.
 
-Le CLI de création source n’expose pas de commande de publication de paquet, d’exportation de bundle ou de soumission à l’annuaire. Héberger les sources est distinct de leur validation. Les déclarations dans `uap.toml` relèvent du contrat du gestionnaire UAP ; `plugin.json` racine définit toujours l’identité du paquet portable.
+La commande `author` n’expose pas de commande de publication de paquet, d’exportation de bundle ou de soumission à l’annuaire. Héberger les sources est distinct de leur validation. Les déclarations dans `uap.toml` relèvent du contrat du gestionnaire UAP ; `plugin.json` racine définit toujours l’identité du paquet portable.
 
 ## Expliquez ce qui reste à faire
 

@@ -62,7 +62,19 @@ jobs:
           package-manager-cache: false
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.12'
+          python-version: '3.13'
+      - name: Verify macOS held-leader audit capabilities
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          required = ("waitid", "WNOWAIT", "P_PID", "WEXITED", "WNOHANG", "getsid", "getpgid", "killpg")
+          missing = [name for name in required if not hasattr(os, name)]
+          if sys.platform != "darwin" or sys.version_info < (3, 13) or missing:
+              raise SystemExit("macOS live audit requires Python 3.13+ and held-leader APIs; missing=" + repr(missing))
+          print("macOS held-leader audit capabilities available on Python " + sys.version.split()[0])
+          PY
 
       - name: Check macOS architecture and disposable native environment
         shell: bash

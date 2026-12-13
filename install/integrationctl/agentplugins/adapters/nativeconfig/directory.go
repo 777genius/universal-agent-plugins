@@ -91,13 +91,13 @@ func (files *directoryFiles) ReadNoFollow(path string) (body []byte, mode os.Fil
 	}
 	defer func() { resultErr = errors.Join(resultErr, file.Close()) }()
 	info, err := file.Stat()
-	if err != nil || !info.Mode().IsRegular() || info.Size() > maxHermesConfigBytes {
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxYAMLConfigBytes {
 		return nil, 0, false, errors.Join(err, fmt.Errorf("retained native config is not bounded and ordinary"))
 	}
-	body, err = io.ReadAll(io.LimitReader(file, maxHermesConfigBytes+1))
+	body, err = io.ReadAll(io.LimitReader(file, maxYAMLConfigBytes+1))
 	after, statErr := files.root.Lstat(name)
 	if err != nil || statErr != nil || !os.SameFile(info, after) || info.Mode() != after.Mode() ||
-		info.Size() != after.Size() || !info.ModTime().Equal(after.ModTime()) || int64(len(body)) != info.Size() || len(body) > maxHermesConfigBytes {
+		info.Size() != after.Size() || !info.ModTime().Equal(after.ModTime()) || int64(len(body)) != info.Size() || len(body) > maxYAMLConfigBytes {
 		return nil, 0, false, errors.Join(err, statErr, ErrConcurrentChange)
 	}
 	return body, info.Mode().Perm(), true, nil

@@ -130,7 +130,10 @@
         "installGuide": "Read the installation guide",
         "learnMore": "How standalone Skills work",
         "exampleCaption": "Example command — replace owner/repository with the real source"
-      }
+      },
+      "selectInCli": "Choose Skill in CLI",
+      "sourceNotFound": "No installable Skill was found in this source. Check the publisher's source.",
+      "unverifiedSelection": "The catalog name {name} is unverified. Inspect the CLI choices; it may not offer this Skill. Choosing another Skill does not install this one."
     },
     "directoryPage": {
       "pluginDirectory": "Plugin directory",

@@ -179,6 +179,11 @@ func geminiCyclePublicJSON(raw []byte, mutated bool) error {
 func (c *geminiProjectCycle) apply(t *testing.T, label, scope string, mutated bool) {
 	t.Helper()
 	r := c.recipes[scope]
+	defer func() {
+		if t.Failed() {
+			c.recordFailureDiagnostic(r, label)
+		}
+	}()
 	if r == nil || geminiCycleScope(label) != scope {
 		t.Fatal("Gemini exact public selected scope")
 	}
@@ -238,4 +243,64 @@ func (c *geminiProjectCycle) apply(t *testing.T, label, scope string, mutated bo
 		assessment = &expected
 	}
 	c.proofWithAssessment(t, r, label, assessment)
+}
+
+// recordFailureDiagnostic stores only bounded state enums, IDs, digests and
+// owned-object paths. It deliberately excludes package/user file contents,
+// native settings bodies, environment variables and credentials.
+func (c *geminiProjectCycle) recordFailureDiagnostic(r *geminiCycleRecipe, label string) {
+	if r == nil {
+		c.f.evidence["cycle_failure_diagnostic"] = map[string]any{"stage": label, "state_read": false}
+		return
+	}
+	raw, err := projectNativeRuntimeRead(filepath.Join(r.StateRoot, "state-v2.json"), 1<<20)
+	if err != nil {
+		c.f.evidence["cycle_failure_diagnostic"] = map[string]any{"stage": label, "state_read": false}
+		return
+	}
+	state, err := geminiCycleState(raw)
+	if err != nil {
+		c.f.evidence["cycle_failure_diagnostic"] = map[string]any{"stage": label, "state_decode": false}
+		return
+	}
+	diagnostic := map[string]any{"stage": label, "state_read": true, "installation_count": len(state.Installations), "environment_receipts": len(state.EnvironmentReceipts)}
+	rows := make([]map[string]any, 0, len(state.Installations))
+	for _, installation := range state.Installations {
+		row := map[string]any{
+			"installation_id": installation.InstallationID, "declared_name": installation.DeclaredName,
+			"origin_mode": installation.OriginMode, "data_retained": installation.DataRetained,
+			"binding_count": len(installation.Clients), "data_receipt_count": len(installation.DataReceipts),
+		}
+		bindings := make([]map[string]any, 0, len(installation.Clients))
+		for _, binding := range installation.Clients {
+			objects := make([]map[string]any, 0, len(binding.NativeObjects))
+			for _, object := range binding.NativeObjects {
+				objects = append(objects, map[string]any{"kind": object.Kind, "name": object.LogicalName,
+					"path": object.Path, "digest": object.ManagedDigest, "user_modified": object.UserModified})
+			}
+			var revision any
+			if binding.PackageRevision != nil {
+				revision = map[string]any{"version": binding.PackageRevision.Version, "tree_digest": binding.PackageRevision.TreeDigest,
+					"manifest_digest": binding.PackageRevision.ManifestDigest, "resolved_revision": binding.PackageRevision.ResolvedRevision}
+			}
+			bindings = append(bindings, map[string]any{
+				"client": binding.ClientID, "scope": binding.Scope, "activation": binding.Activation,
+				"verification": binding.Verification, "authentication": binding.Authentication, "policy": binding.Policy,
+				"materialization": binding.Materialization, "native_profile_root": binding.NativeProfileRoot,
+				"target_locator": binding.TargetLocator, "physical_artifact": binding.PhysicalArtifact,
+				"data_receipt_id": binding.DataReceiptID, "receipt_count": len(binding.Receipts),
+				"package_revision": revision, "native_objects": objects,
+			})
+		}
+		row["bindings"] = bindings
+		data := make([]map[string]any, 0, len(installation.DataReceipts))
+		for id, receipt := range installation.DataReceipts {
+			data = append(data, map[string]any{"id": id, "locator": receipt.Locator, "scope": receipt.Scope,
+				"physical_backend": receipt.PhysicalBackend, "state": receipt.State, "ownership_digest": receipt.OwnershipDigest})
+		}
+		row["data_receipts"] = data
+		rows = append(rows, row)
+	}
+	diagnostic["installations"] = rows
+	c.f.evidence["cycle_failure_diagnostic"] = diagnostic
 }

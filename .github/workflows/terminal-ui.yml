@@ -20,8 +20,9 @@ permissions:
 jobs:
   terminal:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
-    # Allow Windows build/setup overhead around the serial CLI test limits.
-    timeout-minutes: ${{ matrix.os == 'windows-2025' && 50 || 35 }}
+    # Windows runs the broad CLI packages serially, each retaining its 25m timeout.
+    # Leave room for cold compilation and setup around those test budgets.
+    timeout-minutes: ${{ matrix.os == 'windows-2025' && 65 || 35 }}
     strategy:
       fail-fast: false
       matrix:
@@ -54,7 +55,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - name: Focused contracts and frozen release build
         id: build
@@ -172,7 +173,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:

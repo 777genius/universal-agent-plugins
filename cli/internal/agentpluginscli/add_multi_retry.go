@@ -9,15 +9,20 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/usecase"
 )
 
-func batchRetryCommandFor(target addTargetResult, source string) string {
-	if strings.TrimSpace(source) == "" || batchFailureNeedsDoctor(target) {
-		return ""
+// Retry advice refers to the person's original command: source and target alone
+// cannot preserve its scope, project root, saving choice or working directory.
+func batchRetryOffered(target addTargetResult, dryRun bool) bool {
+	if dryRun || !isBatchRetrySafeArg(publicCLITargetName(domain.ClientID(target.Target))) || batchFailureNeedsDoctor(target) || (target.Error != nil && target.Error.Stage == "cleanup") {
+		return false
+	}
+	if target.failure != nil {
+		return excludedRetryOffered(target, dryRun)
 	}
 	switch target.Output.Result.GroupPhase {
 	case usecase.GroupTargetExternalFailed, usecase.GroupTargetExternalNotAttempted:
-		return batchRetryCommand(source, domain.ClientID(target.Target))
+		return true
 	default:
-		return ""
+		return false
 	}
 }
 
@@ -26,20 +31,6 @@ func batchFailureNeedsDoctor(target addTargetResult) bool {
 		return false
 	}
 	return target.Error.Stage == "persist"
-}
-
-func batchRetryCommand(source string, target domain.ClientID) string {
-	source = strings.TrimSpace(source)
-	targetID := strings.TrimSpace(publicCLITargetName(target))
-	if source == "" || targetID == "" {
-		return ""
-	}
-	// Emit only shell-safe unquoted args so the same command works under npx on
-	// POSIX shells and Windows CMD without POSIX-only quoting.
-	if !isBatchRetrySafeArg(source) || !isBatchRetrySafeArg(targetID) {
-		return ""
-	}
-	return "npx universal-agent-plugins add " + source + " --target " + targetID
 }
 
 func isBatchRetrySafeArg(value string) bool {

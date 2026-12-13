@@ -32,15 +32,19 @@ UAP instala o prepara paquetes para estos agentes. Indica el valor de `--target`
 | Grok Build | `grok` |
 | Hermes Agent | `hermes` |
 | Google Antigravity | `antigravity` |
+| OpenClaw | `openclaw` |
+| Zed | `zed` |
 | ChatGPT | `chatgpt` (Desktop), `chatgptweb` (Web) |
 
 La compatibilidad con los ámbitos de usuario y de proyecto, la configuración y los pasos que quedan después de instalar varían según el agente; consulta la [tabla de compatibilidad de agentes](https://universal-agent-plugins.com/es/#agent-support). Que un agente sea compatible no significa que funcionen en él todos los paquetes, componentes, versiones o ámbitos.
+
+La preparación de Grok Project se limita a 1.0.67 (solo Skills) y 1.0.70 (Skills y MCP). Grok 2.0.13 actualmente solo admite User. La configuración de Project MCP y la verificación de Skills requieren 1.0.70. La activación opcional de Project requiere además Linux con Grok 1.0.70; se conservan la confianza y las desactivaciones existentes. Sigue los pasos impresos de confianza y verificación, recarga y verifica.
 
 ## Versión actual y alcance
 
 [CLI nativo](https://github.com/777genius/universal-agent-plugins/releases/latest) añade una API local de gestión con un proceso controlado por la aplicación, detección de clientes y perfiles sin cambios y extensiones Pi, Skills y MCP stdio/Streamable HTTP para usuario y proyecto elegible. Consulta [la gestión local](../use/manage#local-management-api). Los canales de los gestores de paquetes pueden actualizarse más tarde: comprueba `agentplugins version`.
 
-Desde CLI 0.1.94, `install` sin argumento de origen selecciona automáticamente el proyecto si existe un `uap.toml` regular en el directorio actual exacto. Un ámbito explícito tiene prioridad; no se buscan directorios superiores. Los archivos de bloqueo existentes se validan de forma estricta incluso sin `--locked`. La instalación de proyecto explícita se introdujo en 0.1.93. Las pruebas de publicación del instalador no acreditan la ejecución de todos los clientes nativos ni el ejecutable estándar de creación. El instalador actual npm o nativo no incluye `agentplugins author`; consulta [Crear plugins](../build/) para las herramientas del código fuente.
+Desde CLI 0.1.94, `install` sin argumento de origen selecciona automáticamente el proyecto si existe un `uap.toml` regular en el directorio actual exacto. Un ámbito explícito tiene prioridad; no se buscan directorios superiores. Los archivos de bloqueo existentes se validan de forma estricta incluso sin `--locked`. La instalación de proyecto explícita se introdujo en 0.1.93. Las pruebas de publicación del instalador no acreditan la ejecución de todos los clientes nativos. `agentplugins author` está incluido en el CLI estable desde 0.1.114; consulta [Crear plugins](../build/) para conocer su disponibilidad y sus límites.
 
 Interpreta la compatibilidad como comprobaciones independientes:
 
@@ -56,9 +60,9 @@ La entrega de proyecto suele quedar **Prepared** mientras falten confianza, reca
 
 ## Hermes y Antigravity: soporte en el CLI publicado {#hermes-antigravity-source}
 
-El CLI nativo **0.1.110** incluye Hermes y Antigravity. UAP configura automáticamente los componentes compatibles; complete las acciones restantes indicadas para su cliente. La elegibilidad de cada paquete del Directory firmado sigue siendo independiente. La instalación no demuestra autenticación del proveedor ni activación en ejecución.
+Las versiones **0.1.110 y posteriores** del CLI nativo (versión estable actual: [0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119)) incluyen Hermes y Antigravity. UAP configura automáticamente los componentes compatibles; complete las acciones restantes indicadas para su cliente. La elegibilidad de cada paquete del Directory firmado sigue siendo independiente. La instalación no demuestra autenticación del proveedor ni activación en ejecución.
 
-[0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
+Publicado por primera vez en [0.1.110](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.110) · source `1b7d2db803dd5eea2d632d8f4e149b4d7bb4a48e`.
 
 Project MCP de Hermes queda **Prepared** solo con una distribución independiente del propio Hermes cuyo manifiesto verifica UAP y una sesión de proyecto UAP confirmada explícitamente. El inicio normal de Hermes no selecciona esta configuración MCP. Hermes instalado desde su código fuente no admite Project MCP; use User MCP o solo Project Skills. Este requisito del anfitrión no limita la instalación de plugins desde Git. Project Skills sigue requiriendo confianza y una sesión nueva. Las observaciones fechadas siguientes conservan su alcance histórico.
 
@@ -114,3 +118,20 @@ La entrega de proyecto explícita se publicó en CLI 0.1.93. La propiedad de arc
 La [observación fijada de VS Code 1.143.1](https://github.com/777genius/universal-agent-plugins/actions/runs/40188310034) verificó metadatos en carpetas A/B separadas, un nuevo arranque de A y la eliminación, sin otorgar confianza al espacio de trabajo. El adaptador prepara `.github/skills` y `.vscode/mcp.json`, mantiene el resultado Prepared y verifica los archivos instalados. No afirma arranque MCP, llamadas a herramientas ni ejecución de modelos.
 
 [Guía de instalación de proyecto](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_INSTALLATION.md) · [Compatibilidad y límites de proyecto](https://github.com/777genius/universal-agent-plugins/blob/main/docs/PROJECT_CLIENT_SUPPORT.md)
+
+## Qwen Code, Goose, Continue y Amp en CLI 0.1.119 {#clients-0119}
+
+CLI 0.1.119 añade estos cuatro clientes. Todos admiten Skills y MCP de usuario. Qwen también instala Skills del proyecto y prepara su MCP pendiente de aprobación; Amp prepara MCP del proyecto pendiente de aprobación, sin Skills del proyecto. Goose y Continue solo admiten ámbito de usuario. Las observaciones nativas cubren únicamente macOS arm64; no acreditan ejecución nativa en Linux ni Windows. La evidencia de Continue corresponde al CLI cn, no a extensiones del editor. La instalación no demuestra autenticación, una sesión de modelo ni tools/call en vivo. Se omiten las referencias de entorno con valor predeterminado para Amp. La elegibilidad del Directory firmado depende del paquete y del ámbito.
+
+## OpenClaw y Zed {#openclaw-zed}
+
+El [CLI estable actual](https://github.com/777genius/universal-agent-plugins/releases/latest) admite estas instalaciones de usuario:
+
+| Cliente | Usuario | Proyecto |
+| --- | --- | --- |
+| OpenClaw | Skills y MCP stdio, Streamable HTTP o SSE | No compatible |
+| Zed | MCP stdio o Streamable HTTP; sin Skills ni SSE | No compatible |
+
+OpenClaw usa el perfil de usuario seleccionado; inicia una sesión nueva tras instalar. Zed recarga los ajustes de usuario mientras funciona; consulta Agent settings, MCP Servers. UAP conserva la configuración ajena. El modelo, Gateway, la autenticación del proveedor y la activación del editor se configuran en el cliente. La elegibilidad del Directory firmado depende del paquete, destino y ámbito; el CLI publicado valida las fuentes Git explícitas.
+
+Esta integración no admite Zed en Flatpak: su directorio de configuración específico de Flatpak no se detecta automáticamente. Se excluyen de la instalación los servidores MCP que contienen referencias a variables de entorno, como `${API_KEY}`.

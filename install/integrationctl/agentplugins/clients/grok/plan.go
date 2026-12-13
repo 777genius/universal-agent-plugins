@@ -26,7 +26,8 @@ func (*Adapter) TargetRoot(client domain.DetectedClient, mode domain.PackageMode
 	return client.ConfigRoot, filepath.Join(client.ConfigRoot, "plugins"), nil
 }
 
-func (*Adapter) RefinePlan(_ context.Context, in clients.PlanInput, plan *domain.DeliveryPlan) error {
+func (adapter *Adapter) RefinePlan(_ context.Context, in clients.PlanInput, plan *domain.DeliveryPlan) error {
+	*plan = plan.WithNativeProjectionRefresh(false)
 	if plan.Scope == domain.ScopeProject || in.TargetContext.Scope == domain.ScopeProject || in.TargetContext.ProjectRoot != "" {
 		if _, err := grokPlanRoot(in.Client, *plan); err != nil {
 			return err
@@ -38,6 +39,15 @@ func (*Adapter) RefinePlan(_ context.Context, in clients.PlanInput, plan *domain
 			plan.UserActions = shared.AppendUnique(plan.UserActions, projectPreparationAction(plan.Components))
 		}
 		return nil
+	}
+	// This only requests ordinary update staging. The lifecycle still verifies
+	// the recorded managed digest before replacing any installed bytes.
+	for _, object := range in.PreviousNativeObjects {
+		if object.Kind == "managed_package_directory" && object.Path == plan.ActivePath {
+			if adapter.RequiresProjectionRefresh(domain.ScopeUser, plan.ActivePath) {
+				*plan = plan.WithNativeProjectionRefresh(true)
+			}
+		}
 	}
 	// Grok Build installs and lists a raw Skill wrapper in User scope without a
 	// login, so its installation needs no authentication. Project Skills keep

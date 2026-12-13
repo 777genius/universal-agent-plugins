@@ -12,9 +12,9 @@ translationRequired: true
 
 # Criar um pacote híbrido {#build-a-hybrid-package}
 
-**Criação a partir do código-fonte:** os comandos desta página exigem a
-[compilação do código-fonte com criação habilitada](./#build-from-source).
-A versão atual do instalador não inclui `agentplugins author`.
+**CLI de criação:** os comandos desta página usam `agentplugins author`,
+incluído na CLI estável desde a versão 0.1.114 e no pacote npm (consulte a
+[disponibilidade](./#availability)).
 
 Um híbrido é útil quando as instruções explicam como e quando usar ferramentas.
 Os dois componentes ficam sob um único manifesto na raiz. Um cliente pode

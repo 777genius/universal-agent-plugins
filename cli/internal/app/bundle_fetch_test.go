@@ -74,6 +74,10 @@ func (f fakeBundleReleaseSource) DownloadAsset(_ context.Context, url string) ([
 
 func TestPluginServiceBundleFetchURLInstallsPythonBundleWithExplicitChecksum(t *testing.T) {
 	dir := t.TempDir()
+	canonicalDir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 	bundle := mustBundleArchiveBytes(t, exportMetadata{
 		PluginName:     "demo",
 		Platform:       "codex-runtime",
@@ -115,7 +119,9 @@ func TestPluginServiceBundleFetchURLInstallsPythonBundleWithExplicitChecksum(t *
 	for _, want := range []string{
 		"Bundle source: https://example.com/demo_bundle.tar.gz",
 		"Checksum source: flag --sha256",
-		"plugin-kit-ai doctor " + filepath.Join(dir, "installed"),
+		"plugin-kit-ai doctor " + filepath.Join(canonicalDir, "installed"),
+		"plugin-kit-ai bootstrap " + filepath.Join(canonicalDir, "installed"),
+		"plugin-kit-ai validate " + filepath.Join(canonicalDir, "installed") + " --platform codex-runtime --strict",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("result missing %q:\n%s", want, text)

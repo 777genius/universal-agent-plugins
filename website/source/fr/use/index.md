@@ -54,13 +54,13 @@ Un rechargement, une demande de confiance, une activation manuelle ou une étape
 
 ## Si vous créez un paquet
 
-Commencez par [Créer des plugins](../build/). Le livrable commun est un dossier avec `plugin.json` à la racine et les composants du paquet. La personne qui installe ce paquet n’a pas besoin d’exécuter les outils de création compilés depuis le code source.
+Commencez par [Créer des plugins](../build/). Le livrable commun est un dossier avec `plugin.json` à la racine et les composants du paquet. La personne qui installe ce paquet n’a pas besoin d’exécuter `agentplugins author`.
 
 | Commande | Rôle |
 | --- | --- |
 | `agentplugins validate ./my-plugin` | Lire et valider un paquet local pour l’installation. |
 | `agentplugins doctor` | Diagnostiquer l’état géré par l’installateur. |
-| `agentplugins author validate ./my-plugin` | Vérifier la conformité et la préparation d’un paquet dans une compilation où la création est activée. |
-| `agentplugins author doctor ./my-plugin` | Examiner les preuves du projet et de sa chaîne d’outils dans cette compilation. |
+| `agentplugins author validate ./my-plugin` | Vérifier la conformité et la préparation d’un paquet (CLI 0.1.114+). |
+| `agentplugins author doctor ./my-plugin` | Examiner les preuves du projet et de sa chaîne d’outils (CLI 0.1.114+). |
 
-La version actuelle de l’installateur npm ou natif n’inclut pas `agentplugins author`.
+`agentplugins author` est inclus dans la CLI native stable depuis 0.1.114 ainsi que dans le paquet npm ; les canaux des gestionnaires de paquets peuvent être en retard, vérifiez donc `agentplugins version`.

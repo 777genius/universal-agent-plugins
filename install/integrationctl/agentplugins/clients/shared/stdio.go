@@ -35,7 +35,10 @@ func DeliverManagedStdio(deliver func(root string) error, root string, envelope 
 // either of them is rejected rather than overwritten, because the override
 // would silently redirect the server outside the managed tree. Argument and
 // environment values expand only the two standard tokens, once; unknown tokens
-// such as ${package.root} remain literal (Agent Plugins 1.0 section 9.2).
+// such as ${package.root} remain literal (Agent Plugins 1.0 section 9.2). A
+// ${NAME} environment reference is kept literal here too; the planner has
+// already withheld the server from a client that would not expand it
+// (domain.HasMCPEnvReference, ClientTraits.RefusesMCPEnvReferences).
 //
 // The standard command is never expanded, including legacy-looking tokens.
 // Legacy authoring conversion is a separate format, not an MCP loader rule.

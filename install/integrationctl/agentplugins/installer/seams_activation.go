@@ -10,7 +10,21 @@ import (
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/providers"
 )
 
-var _ ports.ActivationReadinessInspector = seamActivator{}
+var (
+	_ ports.ActivationReadinessInspector = seamActivator{}
+	_ ports.NativeObjectProber           = seamActivator{}
+)
+
+// RecoversFromAttemptPlan and ProbeNativeObject let a facade run record the
+// same attempt plan as the CLI lifecycle, so repair settles a facade run that
+// was killed exactly like a CLI one. Probing only reads.
+func (a seamActivator) RecoversFromAttemptPlan(id domain.ClientID, scope domain.InstallScope) bool {
+	return a.inner.RecoversFromAttemptPlan(id, scope)
+}
+
+func (a seamActivator) ProbeNativeObject(ctx context.Context, request domain.ActivationRequest, object domain.NativeObjectOwnership) (domain.NativeObjectPresence, error) {
+	return a.inner.ProbeNativeObject(ctx, request, object)
+}
 
 type seamActivator struct {
 	independent  bool

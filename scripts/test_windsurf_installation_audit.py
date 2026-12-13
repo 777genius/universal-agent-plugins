@@ -517,12 +517,25 @@ ulimit() {
                 for index in range(10001):
                     directory = padding / str(index // 5000); directory.mkdir(exist_ok=True)
                     (directory / str(index)).touch()
-                saved = observer.saved_image()
+                real_budget = installation.Budget
+                budget_seconds = []
+
+                def observed_budget(*, seconds):
+                    budget_seconds.append(seconds)
+                    return real_budget(seconds=seconds)
+
+                with patch.object(installation, "Budget", side_effect=observed_budget):
+                    saved = observer.saved_image()
                 self.assertEqual(saved["runtime_prefixes"], ((runtime / "node_modules").relative_to(observer.data).as_posix(),))
+                self.assertEqual(budget_seconds, [installation.FIREBASE_RUNTIME_CAPTURE_SECONDS] * 2)
                 record["source"]["resolved_revision"] = "b" * 40
                 (observer.data / "state-v2.json").write_text(json.dumps(state))
-                with self.assertRaisesRegex(ValueError, "member bound|tree exceeds bound"):
-                    observer.saved_image()
+                with patch.object(installation, "Budget", side_effect=observed_budget):
+                    with self.assertRaisesRegex(ValueError, "member bound|tree exceeds bound"):
+                        observer.saved_image()
+                # A source-pin mismatch removes the runtime qualification; it
+                # cannot inherit the longer Firebase capture window.
+                self.assertEqual(budget_seconds, [installation.FIREBASE_RUNTIME_CAPTURE_SECONDS] * 2)
 
     def test_only_source_qualified_saved_frames_get_the_streamed_16mib_digest(self):
         with TemporaryDirectory() as temporary:
@@ -1752,6 +1765,31 @@ ulimit() {
                 for operation in ("install", "list", "repeat_add", "repeat_list", "cleanup", "post_remove_list"):
                     if row[operation] is not None:
                         self.assertTrue({"_json", "stdout_full", "stderr_full"}.isdisjoint(row[operation]))
+
+    def test_incomplete_positive_sequence_retains_bounded_public_refusal(self):
+        with TemporaryDirectory() as temporary:
+            observer, _ = self.fixture(Path(temporary).resolve())
+            row = self.row(0)
+            row["status"] = "install-failed"
+            sequence = self.sequence(observer, row)
+            observer.observe(sequence[0][0], self.outcome(code=1,
+                stderr="PRIVATE-UNBOUNDED-PREFIX" + "x" * 2000 + "scanner download refused"))
+            observer.observe(sequence[1][0], self.outcome(
+                {"schema_version": 1, "command": "list", "result": "success",
+                 "data": {"installations": []}}))
+            with self.assertRaisesRegex(ValueError, "Devin Global installation evidence is unresolved") as caught:
+                observer.finish(row, row["source"], 0, self.fixtures)
+            diagnostic = caught.exception.windsurf_installation_diagnostics
+            self.assertEqual(diagnostic["status"], "unresolved")
+            self.assertEqual(diagnostic["public_status"], "install-failed")
+            self.assertEqual((diagnostic["observation_count"], diagnostic["expected_observation_count"]), (2, 6))
+            self.assertEqual([(x["operation"], x["exit_code"], x["timeout"])
+                              for x in diagnostic["commands"]], [("add", 1, False), ("list", 0, False)])
+            self.assertTrue(diagnostic["commands"][0]["stderr_tail"].endswith("scanner download refused"))
+            self.assertEqual(len(diagnostic["commands"][0]["stderr_tail"]), 1800)
+            exported = json.dumps(diagnostic)
+            for forbidden in ("PRIVATE-UNBOUNDED-PREFIX", "_json", "stderr_full", "stdout_tail", "argv"):
+                self.assertNotIn(forbidden, exported)
 
     def test_real_do_case_rejects_wrong_route_before_any_public_call(self):
         with TemporaryDirectory() as temporary, patch.dict(self.audit["do_case"].__globals__, {

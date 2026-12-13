@@ -16,6 +16,8 @@ import (
 
 // ProjectComponents names one adapter's already-selected native file layout.
 // It supplies ownership mechanics, not client discovery or settings policy.
+// A layout with neither SkillsRoot nor SkillKind takes MCP servers only and
+// refuses every Skill object and component.
 type ProjectComponents struct {
 	ProjectRoot, SkillsRoot string
 	// ManagedPackagePath is the exact, adapter-validated source package path.
@@ -29,10 +31,14 @@ type ProjectComponents struct {
 }
 
 func (layout ProjectComponents) validate() error {
-	if !cleanComponentPath(layout.ProjectRoot) || layout.SkillKind == "" || layout.MCPKind == "" || layout.SkillKind == layout.MCPKind {
+	if !cleanComponentPath(layout.ProjectRoot) || layout.MCPKind == "" || layout.SkillKind == layout.MCPKind ||
+		(layout.SkillKind == "") != (layout.SkillsRoot == "") {
 		return fmt.Errorf("invalid project component layout")
 	}
-	paths := []string{layout.SkillsRoot, layout.ConfigPaths.JSON}
+	paths := []string{layout.ConfigPaths.JSON}
+	if layout.takesSkills() {
+		paths = append(paths, layout.SkillsRoot)
+	}
 	if layout.ConfigPaths.JSONC != "" {
 		paths = append(paths, layout.ConfigPaths.JSONC)
 	}
@@ -46,6 +52,8 @@ func (layout ProjectComponents) validate() error {
 	}
 	return nil
 }
+
+func (layout ProjectComponents) takesSkills() bool { return layout.SkillKind != "" }
 
 func cleanComponentPath(path string) bool {
 	return utf8.ValidString(path) && filepath.IsAbs(path) && filepath.Clean(path) == path && filepath.Dir(path) != path && strings.TrimSpace(path) == path && strings.IndexFunc(path, unicode.IsControl) < 0
@@ -79,6 +87,9 @@ func (layout ProjectComponents) ValidateObjects(objects []domain.NativeObjectOwn
 }
 
 func (layout ProjectComponents) validateObjectPath(object domain.NativeObjectOwnership) error {
+	if object.Kind == "" {
+		return fmt.Errorf("project component ownership kind is required")
+	}
 	switch object.Kind {
 	case layout.SkillKind:
 		if object.Path != filepath.Join(layout.SkillsRoot, object.LogicalName) {
@@ -116,6 +127,9 @@ func componentRelative(path string) error {
 }
 
 func (layout ProjectComponents) SkillObject(name, sourceRelative, stagingRoot string) (domain.NativeObjectOwnership, error) {
+	if !layout.takesSkills() {
+		return domain.NativeObjectOwnership{}, fmt.Errorf("this native layout takes MCP servers only, not Skill %q", name)
+	}
 	object := domain.NativeObjectOwnership{ObjectID: layout.SkillKind + ":" + name, Kind: layout.SkillKind, LogicalName: name,
 		Path: filepath.Join(layout.SkillsRoot, name), SourceRelative: sourceRelative, ProtectionClass: "managed"}
 	if err := layout.packagePath(stagingRoot); err != nil {
@@ -259,6 +273,9 @@ func (layout ProjectComponents) inspectComponent(component domain.ComponentDecis
 		return false, false, fmt.Errorf("project component name must be non-empty")
 	}
 	if component.Kind == domain.ComponentSkill {
+		if !layout.takesSkills() {
+			return false, false, fmt.Errorf("this native layout takes MCP servers only, not Skill %q", component.Name)
+		}
 		if err := pathpolicy.ValidateLeafID(component.Name); err != nil {
 			return false, false, err
 		}

@@ -35,19 +35,6 @@ type loadedPackage struct {
 	cleanup               func() error
 }
 
-type packageResolutionRequest struct {
-	StandardOnly           bool
-	Targets                []domain.ClientID
-	Operation              domain.DirectoryOperation
-	Recorded               *domain.RecordedDirectoryRelease
-	Clients                map[domain.ClientID]domain.DetectedClient
-	RetainRecorded         bool
-	Selector               string
-	RequestedSelector      string
-	DirectBinding          *domain.SourceBinding
-	DesiredReleaseSequence uint64
-}
-
 func (app App) loadPackage(ctx context.Context, raw string) (loadedPackage, error) {
 	return app.loadPackageFor(ctx, raw, packageResolutionRequest{Operation: domain.DirectoryInstall})
 }
@@ -162,7 +149,7 @@ func (app App) acquireDirectory(ctx context.Context, selector string, request pa
 	if err != nil {
 		return loadedPackage{}, fmt.Errorf("load signed Directory: %w", err)
 	}
-	request, err = retainDirectoryRelease(bundle.Snapshot, state, selector, request)
+	request, err = app.retainDirectorySource(bundle.Snapshot, state, selector, request)
 	if err != nil {
 		return loadedPackage{}, err
 	}

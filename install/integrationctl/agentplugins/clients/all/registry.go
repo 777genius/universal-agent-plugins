@@ -9,23 +9,29 @@ import (
 	"sync"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/amp"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/antigravity"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/chatgpt"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/claude"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/cline"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/codex"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/continuedev"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/copilot"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/cursor"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/gemini"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/goose"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/grok"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/hermes"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/kimi"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/kiro"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/openclaw"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/opencode"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/pi"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/qoder"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/qwen"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/vscode"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/windsurf"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/clients/zed"
 )
 
 // Default reports the registry of every in-tree client adapter. The registry is
@@ -71,6 +77,12 @@ func buildRegistry(project bool) *clients.Registry {
 		antigravity.New(),
 		kimi.New(),
 		qoder.New(),
+		qwen.New(),
+		goose.New(),
+		continuedev.New(),
+		amp.New(),
+		openclaw.New(),
+		zed.New(),
 	)
 	if err != nil {
 		panic(fmt.Sprintf("build the default client registry: %v", err))

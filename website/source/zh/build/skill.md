@@ -11,7 +11,7 @@ localeDisposition: "current-translation"
 
 # 构建独立技能
 
-**源码创作：** 以下命令要求[启用创作功能的源码构建](./#build-from-source)。当前安装器版本不包含 `agentplugins author`。
+**创作 CLI：** 本页命令使用 `agentplugins author`，自 0.1.114 起包含在稳定版 CLI 中，npm 包中也包含（参见[可用性](./#availability)）。
 
 当智能体需要可重复的方法、检查表或写作说明，且不需要 MCP 工具连接时，选择技能。
 包包含一项技能和根清单；这些创作步骤不需要服务器、运行时安装或客户端配置目录。

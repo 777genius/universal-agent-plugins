@@ -34,7 +34,8 @@ class PiPluginCatalogAudit:
         self.env = {key: value for key, value in env.items() if key in (
             "PATH", "HOME", "USERPROFILE", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL",
             "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME")}
-        self.env.update(PI_CODING_AGENT_DIR=str(self.profile), PI_OFFLINE="1")
+        self.env.update(PI_CODING_AGENT_DIR=str(self.profile), PI_OFFLINE="1",
+                        NODE_DISABLE_COMPILE_CACHE="1", JITI_FS_CACHE="false")
         self.binary = api["AGENT_BINARIES"].get("pi")
         require(type(self.binary) is str and Path(self.binary).is_absolute())
         self.expected = {"skill": {}, "mcp_server": {}}

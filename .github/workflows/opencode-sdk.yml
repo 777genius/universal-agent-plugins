@@ -60,7 +60,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.26.11'
+          go-version: '1.26.12'
           cache: false
       - name: Check neutral wire decoder
         working-directory: sdk
@@ -93,6 +93,7 @@ jobs:
             "${tarball}" opencode-ai@1.19.3 @opencode/cli@2.0.32 @opencode/plugin@2.0.32 @opencode/client@2.0.32
           node "${root}/tools/node_modules/opencode-ai/postinstall.mjs"
           node "${root}/tools/node_modules/@opencode/cli/postinstall.mjs"
+          node scripts/native-prerequisites.ts "${root}"
           node scripts/native-qualify.ts "${root}" v1 "${tarball}"
           node scripts/native-qualify.ts "${root}" v2 "${tarball}"
           v1_run="$(find "${root}" -maxdepth 1 -type d -name 'run-v1-*')"

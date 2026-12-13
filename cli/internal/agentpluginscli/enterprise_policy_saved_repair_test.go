@@ -1,6 +1,7 @@
 package agentpluginscli
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/iotest"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli/management"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/adapters/enterprisepolicy"
@@ -189,10 +191,24 @@ func TestEnterprisePolicySavedRepairRefusesDivergentInstalledChild(t *testing.T)
 	}
 	savedRepairPolicy(t, &j, "schema_version: 2\nmcp:\n  deny_hosts: [denied.example]\n")
 	assertSavedRepairDivergenceRefused(t, j)
-	// Convergence repairs the damaged root and installs the admitted child.
-	// Its desired closure is distinct from a standalone recorded-root repair.
+	// Install with --yes keeps the edited root and names the repair; repair
+	// alone is refused above while the child is behind the lock. Confirming
+	// the replacement in a terminal is the explicit decision that lets
+	// convergence repair the root and install the admitted child. Its desired
+	// closure is distinct from a standalone recorded-root repair.
 	drift := driftSavedRepairRoot(t, j)
-	j.run(t, "install", "--locked", "--scope", "user", "--yes", "--format", "json")
+	if _, _, err := j.cli.execute(false, "install", "--locked", "--scope", "user", "--yes", "--format", "json"); err == nil || !strings.Contains(err.Error(), "agentplugins repair ") || dependencyRead(t, drift) != "damaged recorded root\n" {
+		t.Fatalf("install --yes replaced the edited root: %v", err)
+	}
+	// One byte per read, like a terminal line, so each prompt sees its own answer.
+	var output, stderr bytes.Buffer
+	app := j.cli.app
+	app.Input, app.Output, app.ErrorOutput, app.Terminal = iotest.OneByteReader(strings.NewReader("y\ny\n")), &output, &stderr, true
+	command := NewRoot(app)
+	command.SetArgs([]string{"install", "--locked", "--scope", "user"})
+	if err := command.ExecuteContext(t.Context()); err != nil {
+		t.Fatalf("confirmed convergence failed: %v\n%s\n%s", err, output.String(), stderr.String())
+	}
 	if _, err := os.Stat(drift); !os.IsNotExist(err) {
 		t.Fatalf("convergence did not repair the recorded root: %v", err)
 	}

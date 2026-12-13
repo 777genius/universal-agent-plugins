@@ -74,6 +74,7 @@ var contractClosure = []string{
 // both github.com/<owner>/<repo> and golang.org/x/<pkg> paths).
 var contractExternalModules = []string{
 	"github.com/tailscale/hujson",
+	"golang.org/x/net",
 	"golang.org/x/sys",
 	"golang.org/x/text",
 	"gopkg.in/yaml.v3",

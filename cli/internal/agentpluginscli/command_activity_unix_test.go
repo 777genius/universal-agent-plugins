@@ -10,11 +10,13 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/spf13/cobra"
 	"golang.org/x/sys/unix"
 	"golang.org/x/term"
 
+	"github.com/777genius/plugin-kit-ai/cli/internal/terminalprompts"
 	"github.com/777genius/plugin-kit-ai/cli/internal/terminaltheme"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
@@ -110,5 +112,46 @@ func readCommandProgressOutput(t *testing.T, master *os.File) string {
 			t.Fatal(err)
 		}
 		_, _ = view.Write(buffer[:n])
+	}
+}
+
+func TestCommandActivityJoinsBeforeSecurityReviewAndRestoresStreams(t *testing.T) {
+	t.Setenv("TERM", "xterm-256color")
+	master, slave := commandActivityPTY(t)
+	if err := unix.IoctlSetWinsize(int(slave.Fd()), unix.TIOCSWINSZ, &unix.Winsize{Col: 100, Row: 30}); err != nil {
+		t.Fatal(err)
+	}
+	format := "human"
+	writer := terminaltheme.Wrap(slave, &terminaltheme.Policy{Mode: "never", Explicit: true}, &format)
+	cmd := &cobra.Command{}
+	cmd.SetIn(slave)
+	cmd.SetOut(writer)
+	cmd.SetErr(writer)
+	app := App{Terminal: true, Input: slave, Output: writer, ErrorOutput: writer}
+	opts := &options{format: format}
+	stop := startCommandActivity(cmd, app, opts, "Preparing saved dependency review")
+	t.Cleanup(stop)
+	if terminalprompts.DetectMode(cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr(), false) != terminalprompts.Rich {
+		t.Fatal("activity wrappers concealed terminal identity")
+	}
+	var view string
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) && (!strings.Contains(view, "⠋") || !strings.Contains(view, "⠙")) {
+		view += readCommandProgressOutput(t, master)
+	}
+	if !strings.Contains(view, "⠋") || !strings.Contains(view, "⠙") {
+		t.Fatalf("preparation did not animate: %q", view)
+	}
+	if err := renderAuthorizationSecurityReview(cmd, app, opts, domain.SecurityAssessment{}); err != nil {
+		t.Fatal(err)
+	}
+	stop()
+	view = readCommandProgressOutput(t, master)
+	want := "\r\x1b[2KAutomated review: no blocking findings.\r\n"
+	if view != want {
+		t.Fatalf("review was joined to or erased by preparation: %q", view)
+	}
+	if cmd.OutOrStdout() != writer || cmd.ErrOrStderr() != writer {
+		t.Fatal("command streams were not restored before the next prompt")
 	}
 }

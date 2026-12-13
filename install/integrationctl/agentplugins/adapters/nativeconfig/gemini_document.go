@@ -15,17 +15,33 @@ func parseCodecDocument(body []byte, jsonc bool, codec Codec) (*document, error)
 	}
 	// VS Code's actual mcp.json accepts comments and trailing commas. It has
 	// no alternative JSONC filename; preserve its native AST in that one file.
-	if codec == CodecVSCode {
+	// Amp reads settings.json with the same grammar as settings.jsonc, and
+	// Zed 1.31 parses settings.json with serde_json_lenient; the initial file
+	// Zed writes itself has both comments and trailing commas.
+	if codec == CodecVSCode || codec == CodecAmp || codec == CodecZed {
 		return parseDocument(body, true)
 	}
-	if (codec != CodecGemini && codec != CodecDevin) || jsonc {
+	if codec == CodecOpenClaw {
+		return parseOpenClawDocument(body)
+	}
+	if (!geminiSettingsDialect(codec) && codec != CodecDevin) || jsonc {
 		return parseDocument(body, jsonc)
 	}
 	label := "Gemini"
-	if codec == CodecDevin {
+	switch codec {
+	case CodecDevin:
 		label = "Devin"
+	case CodecQwen:
+		label = "Qwen Code"
 	}
 	return parseCommentsOnlyDocument(body, label)
+}
+
+// geminiSettingsDialect reports the settings.json MCP dialect of Gemini CLI,
+// which Qwen Code 0.29.3 also reads: JSON with comments and no trailing commas,
+// httpUrl for Streamable HTTP and url for SSE.
+func geminiSettingsDialect(codec Codec) bool {
+	return codec == CodecGemini || codec == CodecQwen
 }
 
 func parseCommentsOnlyDocument(body []byte, label string) (*document, error) {

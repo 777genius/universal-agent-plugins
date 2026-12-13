@@ -35,8 +35,8 @@ class PublishedCatalogNativeProofTest(unittest.TestCase):
             other = root / "foreign-neighbor.txt"
             other.write_text("unrelated content")
             changes = {
-                (".gemini/skills/gcp-playbooks/SKILL.md", "sha256:owned"),
-                (".gemini/foreign-neighbor.txt", "sha256:foreign"),
+                (".gemini/skills/gcp-playbooks/SKILL.md", hashlib.sha256(skill.read_bytes()).hexdigest()),
+                (".gemini/foreign-neighbor.txt", hashlib.sha256(other.read_bytes()).hexdigest()),
             }
             observed = audit.attributable_native_changes(
                 [root], changes, "sre-extension", "gemini", names)
@@ -58,7 +58,7 @@ class PublishedCatalogNativeProofTest(unittest.TestCase):
             settings = root / "data/settings/cline_mcp_settings.json"
             settings.parent.mkdir(parents=True)
             settings.write_text('{"mcpServers":{"dockerhub":{"command":"node"}}}')
-            changed = {(".cline/data/settings/cline_mcp_settings.json", "owned")}
+            changed = {(".cline/data/settings/cline_mcp_settings.json", hashlib.sha256(settings.read_bytes()).hexdigest())}
             self.assertEqual(audit.attributable_native_changes(
                 [root], changed, "docker-hub", "cline", ("dockerhub",)),
                 [".cline/data/settings/cline_mcp_settings.json"])

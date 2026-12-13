@@ -8,6 +8,34 @@ import unittest
 from unittest import mock
 
 import pi_project_components_native_e2e as fixture
+import pi_project_native_e2e as trust
+
+
+class PiReleasePinContracts(unittest.TestCase):
+    def test_unknown_version_or_platform_never_downloads(self):
+        with mock.patch.object(trust, "run") as download:
+            for version, target in (("latest", "linux-amd64"), ("v1.5.0", "linux-arm64")):
+                with self.assertRaisesRegex(ValueError, "unsupported pinned Pi"):
+                    trust.checked_release(Path("."), target, {}, version)
+            download.assert_not_called()
+
+    def test_each_pin_binds_download_tag_and_rejects_wrong_archive(self):
+        self.assertEqual(set(trust.PINS_BY_VERSION), {"v1.4.0", "v1.5.0"})
+        for version, pins in trust.PINS_BY_VERSION.items():
+            self.assertEqual(set(pins), set(trust.PINS))
+            for target, (archive, digest, executable) in pins.items():
+                with self.subTest(version=version, target=target), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    (root / archive).write_bytes(b"not the pinned archive")
+                    with mock.patch.object(trust, "run") as download:
+                        with self.assertRaisesRegex(RuntimeError, "SHA-256 mismatch"):
+                            if version == trust.VERSION:
+                                fixture.checked_release(root, target, {})
+                            else:
+                                trust.checked_release(root, target, {}, version)
+                        self.assertEqual(download.call_args.args[0][3], version)
+                        self.assertIn(archive, download.call_args.args[0])
+                    self.assertFalse((root / executable).exists())
 
 
 class PiRawSkillsContracts(unittest.TestCase):

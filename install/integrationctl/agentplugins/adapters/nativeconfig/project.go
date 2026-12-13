@@ -14,8 +14,8 @@ func DesiredReceipt(resolvedPath string, codec Codec, name string, server Server
 	if err := validateExactPath(resolvedPath, "resolved native config path"); err != nil {
 		return Receipt{}, err
 	}
-	if strings.TrimSpace(name) == "" {
-		return Receipt{}, fmt.Errorf("MCP entry name is required")
+	if err := validateEntryName(codec, name); err != nil {
+		return Receipt{}, err
 	}
 	if !supportedCodec(codec) {
 		return Receipt{}, fmt.Errorf("unsupported native config codec %q", codec)
@@ -34,37 +34,6 @@ func DesiredReceipt(resolvedPath string, codec Codec, name string, server Server
 		return Receipt{}, err
 	}
 	return Receipt{Version: "1", Path: resolvedPath, Codec: codec, Name: name, Digest: digest}, nil
-}
-
-func projectServer(codec Codec, server Server, placeholders Placeholders) (map[string]any, error) {
-	if codec != CodecCodex && server.CodexAuth != nil {
-		return nil, fmt.Errorf("%s does not accept Codex authentication options", codec)
-	}
-	if !supportedCodec(codec) {
-		return nil, fmt.Errorf("unsupported native config codec %q", codec)
-	}
-	if codec == CodecOpenCodeV2 {
-		return projectOpenCodeV2Server(server, placeholders)
-	}
-	if codec == CodecCodex {
-		return projectCodexServer(server, placeholders)
-	}
-	if server.OpenCodeV2 != nil {
-		return nil, fmt.Errorf("%s does not accept OpenCode V2 options", codec)
-	}
-	if codec == CodecKimi {
-		return projectKimiServer(server, placeholders)
-	}
-	if codec == CodecDevin {
-		return projectDevinServer(server, placeholders)
-	}
-	if codec == CodecCopilot {
-		return projectCopilotServer(server, placeholders)
-	}
-	if codec == CodecVSCode {
-		return projectVSCodeServer(server, placeholders)
-	}
-	return projectBaseServer(codec, server, placeholders)
 }
 
 func projectBaseServer(codec Codec, server Server, placeholders Placeholders) (map[string]any, error) {
@@ -200,14 +169,14 @@ func projectBaseServer(codec Codec, server Server, placeholders Placeholders) (m
 		}
 	}
 	urlKey := "url"
-	if codec == CodecGemini {
+	if geminiSettingsDialect(codec) {
 		switch server.RemoteTransport {
 		case "streamable-http":
 			urlKey = "httpUrl"
 		case "sse":
 			urlKey = "url"
 		default:
-			return nil, fmt.Errorf("Gemini remote MCP server requires streamable-http or sse transport")
+			return nil, fmt.Errorf("%s remote MCP server requires streamable-http or sse transport", codec)
 		}
 	} else if codec == CodecWindsurf {
 		switch server.RemoteTransport {

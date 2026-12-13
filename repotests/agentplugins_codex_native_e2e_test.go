@@ -329,7 +329,7 @@ func nativeSession(t *testing.T, f *nativeFixture, client, label, revision, oper
 		} else {
 			stages[label+"_cwd_"+server.Name] = nativeStage{Status: "passed"}
 		}
-		if facts.Literal != "literal ${UNKNOWN} $HOME" || facts.Once != facts.Root+"/${UNKNOWN}" || len(facts.Argv) != 3 || facts.Argv[0] != "argument with spaces" || facts.Argv[1] != facts.Root+"/argument" || facts.Argv[2] != "${UNKNOWN}" {
+		if facts.Literal != "literal ${UNKNOWN.TOKEN} $HOME" || facts.Once != facts.Root+"/${UNKNOWN.TOKEN}" || len(facts.Argv) != 3 || facts.Argv[0] != "argument with spaces" || facts.Argv[1] != facts.Root+"/argument" || facts.Argv[2] != "${UNKNOWN.TOKEN}" {
 			t.Fatalf("literal/substitution mismatch: %+v", facts)
 		}
 		observed = facts
@@ -981,7 +981,7 @@ func nativeCheckHTTP(t *testing.T, f *nativeFixture, stages map[string]nativeSta
 		// Only the first declared-source POST can establish the request contract.
 		if !seen && e.Origin == "declared-source" && e.Method == "POST" && strings.HasPrefix(e.URI, "/mcp?") {
 			seen = true
-			if e.Method != "POST" || e.RPCMethod == "" || e.Probe != f.Nonce || e.Literal != "${UNKNOWN}" || e.URI != "/mcp?literal=%24%7BUNKNOWN%7D" {
+			if e.Method != "POST" || e.RPCMethod == "" || e.Probe != f.Nonce || e.Literal != "${UNKNOWN.TOKEN}" || e.URI != "/mcp?literal=%24%7BUNKNOWN%7D" {
 				stages["http_request_contract"] = nativeStage{Status: "failed", Reason: string(line)}
 			} else {
 				stages["http_request_contract"] = nativeStage{Status: "passed"}

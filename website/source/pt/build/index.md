@@ -19,20 +19,20 @@ com ferramentas.
 
 ## Disponibilidade {#availability}
 
-A versão atual do instalador nativo,
-[CLI](https://github.com/777genius/universal-agent-plugins/releases/latest),
-pode validar e instalar pacotes padrão. Canais de gerenciadores de pacotes podem
-estar desatualizados; confira a versão instalada com `agentplugins version`.
-Ela **não** inclui `agentplugins author`. Os comandos de criação deste caminho
-descrevem **compilações do código-fonte atual** com criação habilitada.
-As evidências históricas da versão de criação 0.1.65 continuam específicas
-daquela versão e não descrevem o instalador atual.
+`agentplugins author` está incluído na CLI nativa estável desde a versão
+[0.1.114](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.114),
+inclusive na
+[versão atual](https://github.com/777genius/universal-agent-plugins/releases/latest),
+e no pacote npm `universal-agent-plugins`. O Homebrew e outros canais de
+gerenciadores de pacotes podem estar desatualizados; confira a CLI instalada com
+`agentplugins version` e `agentplugins author --help`. No macOS Intel, a criação
+exige a 0.1.117 ou posterior; versões anteriores recusam a execução nessa
+plataforma por segurança.
 
-Você pode escrever os arquivos manualmente e usar o instalador lançado ou
-compilar as ferramentas abaixo para gerar estruturas iniciais, executar
-verificações estáticas e realizar um ciclo explícito de execução MCP.
-Uma verificação estática aprovada não comprova a ativação no cliente nativo
-nem uma conexão funcional com o serviço.
+Você pode escrever os arquivos manualmente ou usar `author` para gerar
+estruturas iniciais, executar verificações estáticas e realizar um ciclo
+explícito de execução MCP. Uma verificação estática aprovada não comprova a
+ativação no cliente nativo nem uma conexão funcional com o serviço.
 
 ## Monte um pacote pequeno manualmente {#make-a-small-package-by-hand}
 
@@ -84,29 +84,17 @@ Revise o plano e siga [Usar plugins](../use/install) quando quiser aplicá-lo.
 Consulte a [estrutura do pacote](./layout) para entender a responsabilidade
 de cada arquivo.
 
-## Compile a partir do código-fonte {#build-from-source}
+## Gere a estrutura com a CLI {#scaffold-with-the-cli}
 
-Os comandos abaixo compilam a CLI atual a partir do código-fonte com as
-ferramentas de criação habilitadas. Eles exigem Git e a cadeia de ferramentas
-Go declarada no repositório (atualmente Go 1.26.11). Registre o
-commit selecionado ao compartilhar resultados.
+Com a CLI instalada, crie um pacote em um destino que ainda não exista:
 
 ```bash
-git clone https://github.com/777genius/universal-agent-plugins.git
-cd universal-agent-plugins/cli
-mkdir -p ../bin
-authoring_module=$(go list -f '{{.Module.Path}}' ./cmd/agentplugins)
-authoring_revision=$(git rev-parse HEAD)
-go build -ldflags "-X ${authoring_module}/internal/authoring/commands.Enabled=release-cli-contract-v1 -X ${authoring_module}/internal/authoring/commands.Revision=${authoring_revision}" \
-  -o ../bin/agentplugins ./cmd/agentplugins
-export PATH="$(cd ../bin && pwd):$PATH"
 agentplugins author --help
+agentplugins author init ./review-helper --template skill --name review-helper
 ```
 
-Use um diretório de trabalho separado para os pacotes dos tutoriais. Esse binário
-é uma compilação de desenvolvimento. Sua existência não representa uma versão
-pública qualificada das ferramentas de criação. Confira o caminho do executável
-se o gerenciador instalado ainda informar que o comando `author` é desconhecido.
+Use um diretório de trabalho separado para os pacotes dos tutoriais. As seções
+abaixo mostram os parâmetros do modelo para cada tipo de pacote.
 
 ## Escolha o modelo de pacote {#choose-a-package-to-scaffold}
 
@@ -125,10 +113,10 @@ avulsas de outro repositório é uma [operação separada do instalador](../use/
 1. Crie um pacote em um destino que ainda não exista e edite os arquivos gerados.
 2. Execute [validate, inspect e test estático](./checks) na raiz exata do pacote.
 3. Verifique os clientes desejados com `compat` e inspecione as evidências de `doctor`.
-4. Para MCP, avalie a execução separadamente, com execução explícita pela compilação do código-fonte.
+4. Para MCP, avalie a execução separadamente, com execução explícita de `author test` ou `author dev`.
 5. Compartilhe o pacote e suas evidências pela [entrega ao instalador](./handoff).
 
-O código-fonte atual também oferece `bootstrap` baseado em lockfile, `dev`
+A CLI também oferece `bootstrap` baseado em lockfile, `dev`
 contínuo, `normalize` de JSON e `import native` explícito para MCP do Claude.
 Consulte [verificações](./checks) e [MCP stdio](./mcp-stdio). Projeções para
 clientes, exportação de bundles e publicação de pacotes não fazem parte do

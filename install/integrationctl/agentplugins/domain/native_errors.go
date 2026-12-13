@@ -24,6 +24,10 @@ var ErrForeignNativeIdentity = errors.New("foreign native identity at the instal
 // package.
 var ErrTargetUnsupported = errors.New("target cannot install the package")
 
+// ErrClientSettingsRelocated identifies a native settings selector that splits
+// settings from the client's fixed Skills root. Detection remains unavailable.
+var ErrClientSettingsRelocated = errors.New("client settings are relocated")
+
 // TypedError keeps an existing message unchanged and adds a classifiable
 // sentinel for callers that use errors.Is.
 type TypedError struct {

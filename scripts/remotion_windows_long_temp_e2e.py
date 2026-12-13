@@ -29,7 +29,7 @@ def temp_root_authority(path):
     return tuple((member, identity(member.lstat())) for member in (path, *path.parents))
 
 
-def physical_temp_root(path, original=None):
+def physical_temp_root_with_authority(path, original=None):
     """Hand off the same freshly created directory before any case baseline."""
     original = temp_root_authority(path) if original is None else original
     physical = path.resolve(strict=True)
@@ -38,7 +38,12 @@ def physical_temp_root(path, original=None):
     resolved = temp_root_authority(physical)
     if resolved[0][1] != original[0][1] or resolved[1][1] != original[1][1]:
         raise ValueError("physical TEMP directory differs from the created original")
-    return physical
+    return physical, resolved
+
+
+def physical_temp_root(path, original=None):
+    """Preserve the existing Path-only handoff for source-native callers."""
+    return physical_temp_root_with_authority(path, original)[0]
 
 
 def main():

@@ -43,7 +43,7 @@ test('static site advertises readable agent indexes and matching catalogs', asyn
   expect(index.headers()['content-type']).toContain('text/plain');
   const text = await index.text();
   expect(text).toMatch(/^# Universal Agent Plugins\n/);
-  expect(text).toContain('source-build authoring capabilities are separate');
+  expect(text).toContain('agentplugins author ships in the stable CLI since 0.1.114');
   expect(text).toContain('independent SKILL.md Skills');
   expect(text).toContain('initial HTML shows the reviewed');
   expect(text).toContain('HTML-only crawlers do not see those additional records');

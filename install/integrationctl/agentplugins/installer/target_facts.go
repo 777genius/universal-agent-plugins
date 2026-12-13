@@ -54,7 +54,7 @@ func (e *Engine) detectedClients(req Request) (map[domain.ClientID]domain.Detect
 		for _, target := range req.Targets {
 			client, err := e.detectedClient(Request{
 				Operation: req.Operation, ClientID: target.ClientID,
-				ClientConfigRoot: target.ClientConfigRoot, ClientSurfaces: target.ClientSurfaces,
+				ClientConfigRoot: target.ClientConfigRoot, ClientSurfaces: target.ClientSurfaces, ClientManagedPolicy: target.ClientManagedPolicy,
 				ClientExecutable: firstNonEmpty(target.ClientExecutable, req.ClientExecutable),
 			})
 			if err != nil {
@@ -86,6 +86,7 @@ func (fact TargetFacts) clientRequest(operation Operation) Request {
 		Operation: operation, ClientID: fact.ClientID,
 		ClientConfigRoot: fact.ConfigRoot, ClientNativeConfigRoot: fact.NativeConfigRoot,
 		ClientExecutable: fact.Executable, ClientVersion: fact.Version, ClientSurfaces: fact.Surfaces,
+		ClientManagedPolicy: fact.ManagedPolicy,
 	}
 }
 

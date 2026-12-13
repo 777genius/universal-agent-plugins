@@ -5,18 +5,18 @@ import type { RegistryIndex, RegistryPlugin } from '../../types/registry';
 import { expect, test } from '@playwright/test';
 import { clients } from '../../data/clients';
 
-const uniqueLogos = clients.filter((client, index) => clients.findIndex((item) => item.icon === client.icon) === index);
+const orbitClients = clients;
 
-test('CSS background works without JavaScript and keeps unique logos on the circle', async ({ browser, baseURL }) => {
+test('CSS background works without JavaScript and keeps every public client on the circle', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, reducedMotion: 'reduce' });
   const page = await context.newPage();
   try {
     await page.goto('./');
     const field = page.locator('.hero-agent-field');
     await expect(field).toHaveAttribute('aria-hidden', 'true');
-    await expect(field.locator('[data-client-id]')).toHaveCount(uniqueLogos.length);
-    await expect(field.locator('img[src$="/openai.svg"]')).toHaveCount(1);
-    for (const client of uniqueLogos) {
+    await expect(field.locator('[data-client-id]')).toHaveCount(orbitClients.length);
+    await expect(field.locator('img[src$="/openai.svg"]')).toHaveCount(2);
+    for (const client of orbitClients) {
       const logo = field.locator(`[data-client-id="${client.id}"] img`);
       await expect(logo).toHaveAttribute('src', new RegExp(`/client-icons/${client.icon}$`));
     }
@@ -249,12 +249,12 @@ test('logo thickness follows the viewing angle without extra animation loops', a
   await page.goto('./');
   const field = page.locator('.hero-agent-field');
   await expect(field).toHaveClass(/hero-agent-field--active/);
-  await expect(field.locator('.hero-agent-field__rim')).toHaveCount(uniqueLogos.length * 4);
+  await expect(field.locator('.hero-agent-field__rim')).toHaveCount(orbitClients.length * 4);
   expect(await field.locator('.hero-agent-field__rotor').first().locator('.hero-agent-field__rim')
     .evaluateAll((rims) => rims.map((rim) => new DOMMatrix(getComputedStyle(rim).transform).m43)))
     .toEqual([-1.5, -3, -4.5, -6]);
   // Only the plane, icon orbit and counter-rotations animate, never individual slices.
-  expect(await field.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(uniqueLogos.length + 3);
+  expect(await field.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(orbitClients.length + 3);
   const offsets: { x: number; y: number }[][] = [];
   for (const fraction of [0, 1]) {
     await field.evaluate((node, progress) => {
@@ -282,7 +282,7 @@ test('logo thickness follows the viewing angle without extra animation loops', a
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(() => field.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
-  await expect(field.locator('.hero-agent-field__face')).toHaveCount(uniqueLogos.length);
+  await expect(field.locator('.hero-agent-field__face')).toHaveCount(orbitClients.length);
 });
 
 test('installation works with WebGL forbidden and the orbit has no canvas or optional renderer', async ({
@@ -336,8 +336,8 @@ test('installation works with WebGL forbidden and the orbit has no canvas or opt
   await expect(page.locator('.hero-quick-start .command-snippet')).toContainText('--target cursor');
   await page.getByRole('button', { name: 'Light', exact: true }).click();
   await expect(page.locator('.v-application')).toHaveClass(/v-theme--light/);
-  await expect(field.locator('[data-client-id]')).toHaveCount(uniqueLogos.length);
-  // Only decorative logos are deduplicated, never the actual install targets.
+  await expect(field.locator('[data-client-id]')).toHaveCount(orbitClients.length);
+  // Decorative identities and actual install targets both retain every public client.
   await page.getByRole('button', { name: /Choose target agents:/ }).click();
   await expect(page.getByRole('checkbox', { name: /^Codex / })).toBeVisible();
   const cursor = page.getByRole('checkbox', { name: /^Cursor / });

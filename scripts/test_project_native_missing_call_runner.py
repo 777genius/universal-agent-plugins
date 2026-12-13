@@ -112,7 +112,7 @@ class RealClientRunnerContractTest(unittest.TestCase):
             def simulated_invoke(label, argv, cwd, env, private, timeout=35):
                 labels.append(label)
                 if label == "go-version":
-                    return b"go version go1.26.11 linux/amd64\n", b""
+                    return b"go version go1.26.12 linux/amd64\n", b""
                 self.assertIn(label, ("build-installer", "build-probe"))
                 Path(argv[argv.index("-o") + 1]).write_bytes(b"source-built")
                 return b"", b""

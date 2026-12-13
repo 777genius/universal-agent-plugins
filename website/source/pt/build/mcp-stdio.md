@@ -12,9 +12,9 @@ translationRequired: true
 
 # Criar um pacote MCP stdio {#build-a-stdio-mcp-package}
 
-**Criação a partir do código-fonte:** os comandos abaixo exigem a
-[compilação do código-fonte com criação habilitada](./#build-from-source).
-Eles não estão incluídos na versão atual do instalador.
+**CLI de criação:** os comandos abaixo usam `agentplugins author`, incluído na
+CLI estável desde a versão 0.1.114 e no pacote npm (consulte a
+[disponibilidade](./#availability)).
 
 Escolha stdio quando seu pacote fornecer um processo local que se comunica pela
 entrada e saída padrão. A estrutura inicial aceita Node.js 22 ou mais recente
@@ -75,8 +75,8 @@ separadamente.
 
 ## Instale as dependências do modelo reconhecido {#bootstrap-the-recognized-template}
 
-Para a estrutura Node gerada com seu lockfile correspondente, o código-fonte
-atual pode mostrar a prévia e instalar dependências:
+Para a estrutura Node gerada com seu lockfile correspondente, `author bootstrap`
+pode mostrar a prévia e instalar dependências:
 
 ```bash
 agentplugins author bootstrap ./local-tools --dry-run

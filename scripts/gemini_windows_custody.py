@@ -29,6 +29,14 @@ def _refuse(clause):
     raise Refusal("Gemini Windows custody: " + clause)
 
 
+def _cleanup_preserving(primary, cleanup):
+    """Keep the custody refusal primary when releasing its handles also fails."""
+    try:
+        cleanup()
+    except BaseException as secondary:
+        primary.add_note("custody cleanup also failed: " + type(secondary).__name__)
+
+
 def parse_directory(body):
     """Decode FILE_ID_BOTH_DIR_INFO without interpreting platform ctypes."""
     if not isinstance(body, bytes) or not 104 <= len(body) <= _BUFFER:
@@ -77,7 +85,7 @@ def join_member(parent, entry, child):
 class Custody:
     """Keep native directory handles and CRT-owned file handles until close."""
 
-    def __init__(self, deadline):
+    def __init__(self, deadline, *, protect_execution=False):
         if sys.platform != "win32" or os.name != "nt":
             _refuse("actual Windows required")
         import ctypes
@@ -93,7 +101,8 @@ class Custody:
                 or not callable(getattr(os, "set_inheritable", None))):
             _refuse("CRT descriptor capability")
         self.ctypes, self.msvcrt, self.deadline = ctypes, msvcrt, deadline
-        self.parents, self.leaves = {}, {}
+        self.parents, self.leaves, self.named_parents = {}, {}, {}
+        self.protect_execution = protect_execution
         self.kernel = ctypes.WinDLL("kernel32", use_last_error=True)
         handle, dword, pointer = wintypes.HANDLE, ctypes.c_uint32, ctypes.c_void_p
 
@@ -237,11 +246,16 @@ class Custody:
                 or not flags.value & 0x01000000):  # FILE_SUPPORTS_OPEN_BY_FILE_ID
             _refuse("non-NTFS volume or serial disagreement")
 
+    def _sharing(self, directory):
+        # Executable leases allow reads and directory child creation, while
+        # refusing writes to the image and deletion/rename of held ancestry.
+        return (3 if directory else 1) if self.protect_execution else 7
+
     def _named_handle(self, path, directory):
         self._tick()
         flags = 0x00200000 | (0x02000000 if directory else 0)
         return self._handle(self.kernel.CreateFileW(
-            str(path), 0x80000000, 7, None, 3, flags, None), "named open")
+            str(path), 0x80000000, self._sharing(directory), None, 3, flags, None), "named open")
 
     def _named(self, path, handle, expected):
         if self._name(handle) != str(path):
@@ -278,6 +292,19 @@ class Custody:
                     _refuse("directory entry bound")
         _refuse("directory enumeration round bound")
 
+    def _hold_named_parent(self, path, expected):
+        # By-ID handles establish object identity but do not pin its pathname.
+        # Retain the separately verified named no-delete-sharing handle too.
+        handle = self._named_handle(path, True)
+        try:
+            if (self._name(handle) != str(path)
+                    or identity(self._facts(handle, True)) != identity(expected)):
+                _refuse("execution parent name identity")
+            self.named_parents[str(path)] = handle
+        except BaseException as primary:
+            _cleanup_preserving(primary, lambda: self._close_handle(handle))
+            raise
+
     def _child(self, path, directory):
         parent_handle, parent_facts = self.parents[str(path.parent)]
         if identity(self._facts(parent_handle, True)) != identity(parent_facts):
@@ -290,7 +317,7 @@ class Custody:
         descriptor.value.index = self.ctypes.c_int64(entry[1]).value
         flags = 0x00200000 | (0x02000000 if directory else 0)
         handle = self._handle(self.kernel.OpenFileById(
-            parent_handle, self.ctypes.byref(descriptor), 0x80000000, 7, None, flags), "ID open")
+            parent_handle, self.ctypes.byref(descriptor), 0x80000000, self._sharing(directory), None, flags), "ID open")
         try:
             facts = self._facts(handle, directory)
             join_member(parent_facts, entry, facts)
@@ -299,11 +326,18 @@ class Custody:
                     or identity(self._facts(parent_handle, True)) != identity(parent_facts)):
                 _refuse("parent/member changed during open")
             return handle, facts
-        except BaseException:
-            self._close_handle(handle)
+        except BaseException as primary:
+            _cleanup_preserving(primary, lambda: self._close_handle(handle))
             raise
 
     def hold(self, path):
+        try:
+            self._hold(path)
+        except BaseException as primary:
+            _cleanup_preserving(primary, self.close)
+            raise
+
+    def _hold(self, path):
         path = self._path(path)
         for member in (*reversed(path.parents), path):
             key = str(member)
@@ -315,12 +349,14 @@ class Custody:
                     facts = self._facts(handle, True)
                     self._volume(handle, member, facts)
                     self._named(member, handle, facts)
-                except BaseException:
-                    self._close_handle(handle)
+                except BaseException as primary:
+                    _cleanup_preserving(primary, lambda: self._close_handle(handle))
                     raise
             else:
                 handle, facts = self._child(member, True)
             self.parents[key] = (handle, facts)
+            if self.protect_execution:
+                self._hold_named_parent(member, facts)
         self.guard()
 
     def guard(self):
@@ -331,6 +367,10 @@ class Custody:
                 _refuse("held parent changed")
             self._named(Path(path), handle, expected)
             entries[path] = self._entries(handle)
+        for path, handle in self.named_parents.items():
+            if (self._name(handle) != path
+                    or identity(self._facts(handle, True)) != identity(self.parents[path][1])):
+                _refuse("held execution parent changed")
         for path, (_handle, expected) in self.parents.items():
             member = Path(path)
             if member != member.parent:
@@ -385,6 +425,12 @@ class Custody:
             except OSError as failure:
                 error = error or failure
         self.leaves.clear()
+        for handle in reversed(tuple(self.named_parents.values())):
+            try:
+                self._close_handle(handle)
+            except (OSError, Refusal) as failure:
+                error = error or failure
+        self.named_parents.clear()
         for handle, _facts in reversed(tuple(self.parents.values())):
             try:
                 self._close_handle(handle)

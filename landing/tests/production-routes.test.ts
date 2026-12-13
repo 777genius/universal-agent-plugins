@@ -55,11 +55,21 @@ const contract = () => ({ schema_version: 1, ...identity, routes: routePaths(nat
   return { route, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
 }) });
 
-async function catalogFixture(root: string, empty = false) {
+async function catalogFixture(root: string, empty = false, preserveSignedTargets = false) {
   // Real snapshot bytes are parser fixtures here, not a fabricated signature.
   // Production prepare runs only after the existing authenticated mirror build.
   const snapshot = JSON.parse(await readFile(new URL('../../cli/cmd/agentplugins/directory_bootstrap_inputs/snapshot.json', import.meta.url), 'utf8'));
   if (empty) for (const key of ['products', 'distributions', 'evidence', 'revocations']) snapshot[key] = [];
+  // These parser fixtures do not authenticate a feed. Keep exact-Git coverage
+  // independent of newly published signed grants for the three agent routes.
+  if (!empty && !preserveSignedTargets) {
+    for (const distribution of snapshot.distributions) {
+      if (distribution.product_id !== 'context7') continue;
+      for (const policy of distribution.release_policies)
+        policy.targets = policy.targets.filter((target: { client: string }) =>
+          !['hermes', 'antigravity', 'pi'].includes(target.client));
+    }
+  }
   for (const directory of ['utils', 'data'])
     await cp(fileURLToPath(new URL(`../${directory}`, import.meta.url)), path.join(root, 'landing', directory), { recursive: true });
   const feed = path.join(root, '.pages-dist/registry/schemas/1');
@@ -72,6 +82,15 @@ async function catalogFixture(root: string, empty = false) {
   for (const value of ['hermes', 'antigravity', 'pi'] as const)
     await writeFile(path.join(root, '.pages-dist/api/registry/client', value), JSON.stringify(projectRegistry(registry, { kind: 'client', value })));
   if (empty) return (id: string) => `npx -y universal-agent-plugins@latest add ./my-plugin --target ${id}`;
+  if (preserveSignedTargets) {
+    const distribution = snapshot.distributions.find((item: { id: string }) => item.id === '777genius/context7');
+    assert(distribution, 'current snapshot includes the signed Context7 distribution');
+    for (const id of ['hermes', 'antigravity', 'pi'])
+      assert(distribution.release_policies.some((policy: { status: string; targets: { client: string; scopes: string[] }[] }) =>
+        policy.status === 'active' && policy.targets.some(target =>
+          target.client === id && target.scopes.includes('user'))), `current signed Context7 grant for ${id}`);
+    return (id: string) => `npx -y universal-agent-plugins@latest add context7 --target ${id}`;
+  }
   // Independently select the same reviewed Context7 fixture as browser E2E.
   const plugin = registry.plugins.find(item => item.name === 'context7')!;
   const distribution = plugin.distributions.find(item => item.id === plugin.default_distribution)!;
@@ -138,6 +157,29 @@ test('immutable agent commands bind the actual catalog projection and cannot bec
     value.plugins = [];
     await writeFile(projection, JSON.stringify(value));
     await assert.rejects(expectedAgentCommand(root, 'hermes'), /projection differs/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('current signed Context7 grants select Directory commands without losing exact target validation', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'uap-signed-routes-'));
+  try {
+    const expected = await catalogFixture(root, false, true);
+    for (const id of ['hermes', 'antigravity', 'pi']) {
+      const command = await expectedAgentCommand(root, id);
+      assert.equal(command, expected(id));
+      const route = `/agents/${id}/`;
+      const boundary = 'Project installation never modifies User MCP configuration Prepared by CLI';
+      checkHtml(agentHtml(route, command, boundary), route, id, command);
+      for (const wrong of [
+        command.replace('add context7', 'add foreign-plugin'),
+        command.replace(`--target ${id}`, '--target codex'),
+        command.replace('add context7', 'add ./my-plugin'),
+        command + ' --no-save',
+      ])
+        assert.throws(() => checkHtml(agentHtml(route, wrong, boundary), route, id, command), /target command/);
+    }
   } finally {
     await rm(root, { recursive: true, force: true });
   }

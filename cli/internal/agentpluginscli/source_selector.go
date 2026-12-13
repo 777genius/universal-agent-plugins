@@ -97,22 +97,16 @@ func retainDirectoryRelease(snapshot domain.DirectorySnapshot, state domain.Stat
 		}
 		return request, err
 	}
+	return withRecordedDirectoryRelease(request, installation), nil
+}
+
+// withRecordedDirectoryRelease changes selection, never ownership or admission.
+// The resolver still checks the exact signed release and current eligibility.
+func withRecordedDirectoryRelease(request packageResolutionRequest, installation domain.Installation) packageResolutionRequest {
 	request.Operation = domain.DirectoryNewTarget
-	request.Recorded = &domain.RecordedDirectoryRelease{
-		ProductID:           installation.Directory.ProductID,
-		DistributionID:      installation.Directory.DistributionID,
-		ReleaseSequence:     installation.Directory.DesiredReleaseSequence,
-		Repository:          installation.Source.Repository,
-		ResolvedRevision:    installation.Source.ResolvedRevision,
-		Path:                installation.Source.PackageSubpath,
-		TreeDigestAlgorithm: domain.TreeDigestAlgorithm,
-		TreeDigest:          installation.Source.TreeDigest,
-		ManifestDigest:      installation.Package.ManifestDigest,
-	}
-	// Resolve the recorded qualified distribution, not a mutable or retired
-	// alias. The recorded product identity is checked above before this rewrite.
+	request.Recorded = recordedDirectoryRelease(installation, installation.Directory.DesiredReleaseSequence, installation.Source.ResolvedRevision)
 	request.Selector = installation.Directory.DistributionID
-	return request, nil
+	return request
 }
 
 func directorySelectorProductID(snapshot domain.DirectorySnapshot, rawSelector string) (string, error) {

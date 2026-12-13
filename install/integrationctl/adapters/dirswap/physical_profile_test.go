@@ -180,3 +180,46 @@ func physicalTempDir(t *testing.T) string {
 	}
 	return root
 }
+
+// Prepared bundle activation is a schema-4 operation. It must not weaken
+// the independent physical-profile proof for a present staging role.
+func TestPhysicalProfileRejectsSubstitutedStagingBeforeActivation(t *testing.T) {
+	m, in, _ := physicalFixture(t)
+	m.Fault = func(phase string) error {
+		if phase == PhaseActivationPending {
+			return errors.New("stop before activation")
+		}
+		return nil
+	}
+	receipt, err := m.Apply(t.Context(), in)
+	if err == nil || receipt.SchemaVersion != 5 || receipt.Phase != PhaseActivationPending {
+		t.Fatalf("expected pending physical receipt, got %+v: %v", receipt, err)
+	}
+	m.Fault = nil
+	displaced := in.StagingPath + "-original"
+	if err := os.Rename(in.StagingPath, displaced); err != nil {
+		t.Fatal(err)
+	}
+	writeBody(t, in.StagingPath, "new")
+	journalPath := m.journalPath(receipt.OperationID)
+	before, err := os.ReadFile(journalPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.VerifyRecorded(receipt); err == nil {
+		t.Fatal("substituted physical staging role accepted")
+	}
+	if err := m.Rollback(t.Context(), receipt); err == nil {
+		t.Fatal("substituted physical staging role authorized rollback")
+	}
+	after, err := os.ReadFile(journalPath)
+	if err != nil || !bytes.Equal(before, after) {
+		t.Fatal("refusal changed durable intent")
+	}
+	assertBody(t, receipt.BackupPath, "old")
+	assertBody(t, displaced, "new")
+	assertBody(t, in.StagingPath, "new")
+	if _, err := os.Lstat(in.ActivePath); !os.IsNotExist(err) {
+		t.Fatalf("refusal changed active path: %v", err)
+	}
+}

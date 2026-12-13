@@ -530,7 +530,8 @@ class PiProjectSkillAudit:
         nonce = "uap-skills-" + uuid.uuid4().hex
         payload = (json.dumps({"id": nonce, "type": "get_commands"}, separators=(",", ":")) + "\n").encode()
         native_env = {key: self.env[key] for key in ("PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME") if key in self.env}
-        native_env.update(PI_CODING_AGENT_DIR=str(self.profile / "agent"), PI_OFFLINE="1")
+        native_env.update(PI_CODING_AGENT_DIR=str(self.profile / "agent"), PI_OFFLINE="1",
+                          NODE_DISABLE_COMPILE_CACHE="1", JITI_FS_CACHE="false")
         argv = [self.binary, "--mode", "rpc", "--no-session", "--offline"]
         def response_frame(body):
             value = json.loads(body.decode("utf-8"), object_pairs_hook=self.api["_unique_json_object"],

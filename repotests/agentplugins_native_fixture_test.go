@@ -140,9 +140,9 @@ func (f *nativeFixture) writePackage(t *testing.T, revision, version string) {
 		t.Fatal(err)
 	}
 	nativeWrite(t, filepath.Join(f.Package, "bin", nativeExecutableName("probe")), b, 0700)
-	env := map[string]string{"UAP_TEST_ROOT": f.Root, "UAP_TEST_EVENTS": f.Events, "UAP_TEST_NONCE": f.Nonce, "UAP_TEST_REVISION": revision, "UAP_TEST_LITERAL": "literal ${UNKNOWN} $HOME", "UAP_TEST_ONCE": "${PLUGIN_ROOT}/${UNKNOWN}"}
+	env := map[string]string{"UAP_TEST_ROOT": f.Root, "UAP_TEST_EVENTS": f.Events, "UAP_TEST_NONCE": f.Nonce, "UAP_TEST_REVISION": revision, "UAP_TEST_LITERAL": "literal ${UNKNOWN.TOKEN} $HOME", "UAP_TEST_ONCE": "${PLUGIN_ROOT}/${UNKNOWN.TOKEN}"}
 	server := func(cwd string) map[string]any {
-		m := map[string]any{"type": "stdio", "command": "./bin/../bin/" + nativeExecutableName("probe"), "args": []string{"argument with spaces", "${PLUGIN_ROOT}/argument", "${UNKNOWN}"}, "env": env}
+		m := map[string]any{"type": "stdio", "command": "./bin/../bin/" + nativeExecutableName("probe"), "args": []string{"argument with spaces", "${PLUGIN_ROOT}/argument", "${UNKNOWN.TOKEN}"}, "env": env}
 		if cwd != "" {
 			m["cwd"] = cwd
 		}
@@ -150,7 +150,7 @@ func (f *nativeFixture) writePackage(t *testing.T, revision, version string) {
 	}
 	servers := map[string]any{"default": server(""), "explicit": server("./skills")}
 	if f.HTTPURL != "" {
-		servers["http"] = map[string]any{"type": "streamable-http", "url": f.HTTPURL + "/mcp?literal=%24%7BUNKNOWN%7D", "headers": map[string]string{"X-UAP-Probe": f.Nonce, "X-UAP-Literal": "${UNKNOWN}", "MCP-Protocol-Version": "harmless-fixture-priority"}}
+		servers["http"] = map[string]any{"type": "streamable-http", "url": f.HTTPURL + "/mcp?literal=%24%7BUNKNOWN%7D", "headers": map[string]string{"X-UAP-Probe": f.Nonce, "X-UAP-Literal": "${UNKNOWN.TOKEN}", "MCP-Protocol-Version": "harmless-fixture-priority"}}
 	}
 	if f.RedirectURL != "" {
 		servers["redirect"] = map[string]any{"type": "streamable-http", "url": f.RedirectURL, "headers": map[string]string{"X-UAP-Probe": f.Nonce}}
@@ -401,7 +401,7 @@ func TestAgentpluginsNativeFixtureHTTP(t *testing.T) {
 }
 
 func TestAgentpluginsNativeFixtureHTTPRequestEvidence(t *testing.T) {
-	valid := map[string]string{"origin": "declared-source", "method": "POST", "uri": "/mcp?literal=%24%7BUNKNOWN%7D", "rpc_method": "initialize", "probe_header": "nonce", "literal_header": "${UNKNOWN}"}
+	valid := map[string]string{"origin": "declared-source", "method": "POST", "uri": "/mcp?literal=%24%7BUNKNOWN%7D", "rpc_method": "initialize", "probe_header": "nonce", "literal_header": "${UNKNOWN.TOKEN}"}
 	variant := func(key, value string) map[string]string {
 		event := map[string]string{}
 		for k, v := range valid {
@@ -455,7 +455,7 @@ func TestAgentpluginsNativeFixtureEvidenceOutcomes(t *testing.T) {
 			f := &nativeFixture{Root: t.TempDir(), Nonce: "nonce"}
 			var b bytes.Buffer
 			enc := json.NewEncoder(&b)
-			_ = enc.Encode(map[string]string{"origin": "declared-source", "method": "POST", "uri": "/mcp?literal=%24%7BUNKNOWN%7D", "rpc_method": "initialize", "probe_header": "nonce", "literal_header": "${UNKNOWN}"})
+			_ = enc.Encode(map[string]string{"origin": "declared-source", "method": "POST", "uri": "/mcp?literal=%24%7BUNKNOWN%7D", "rpc_method": "initialize", "probe_header": "nonce", "literal_header": "${UNKNOWN.TOKEN}"})
 			_ = enc.Encode(map[string]string{"origin": "protocol-response", "negotiated_protocol": tc.negotiated})
 			_ = enc.Encode(map[string]string{"origin": "declared-source", "method": "POST", "uri": "/mcp?literal=%24%7BUNKNOWN%7D", "rpc_method": "tools/list", "protocol": tc.requestHeader})
 			nativeWrite(t, filepath.Join(f.Root, "http-events.jsonl"), b.Bytes(), 0600)

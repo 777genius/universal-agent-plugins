@@ -133,14 +133,14 @@ func (solver *graphSolver) propagateDependencies(ctx context.Context, choices ma
 			return err
 		}
 		req := solver.nodeRequirement(fact.key, fact.requirement, choices)
-		if err := work.merge(parent, fact.key, req, solver.budget.limits); err != nil {
+		if err := work.merge(key, parent, fact.key, req, solver.budget.limits); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (work *activeGraph) merge(parent graphNode, key string, req Requirement, limits resolutionLimits) error {
+func (work *activeGraph) merge(parentKey string, parent graphNode, key string, req Requirement, limits resolutionLimits) error {
 	child, exists := work.nodes[key]
 	demand := graphDemandIdentity{parent: parent.requirement.Alias, selector: requirementSelector(req)}
 	_, duplicate := child.demandIndex[demand]
@@ -156,7 +156,7 @@ func (work *activeGraph) merge(parent graphNode, key string, req Requirement, li
 		work.keys = slices.Insert(work.keys, index, key)
 	}
 	if !duplicate {
-		child.demands = append(child.demands, graphDemand{requirement: req, parent: demand.parent})
+		child.demands = append(child.demands, graphDemand{requirement: req, parent: demand.parent, parentKey: parentKey})
 		child.demandIndex[demand] = struct{}{}
 		child.acceptanceKnown = false
 		work.demands++

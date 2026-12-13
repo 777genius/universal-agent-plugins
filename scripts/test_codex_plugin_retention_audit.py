@@ -280,6 +280,15 @@ class RetentionTests(unittest.TestCase):
         finally:
             tree.close()
 
+    def test_budget_defaults_to_five_seconds_and_bounds_explicit_extension(self):
+        with patch.object(API["time"], "monotonic", return_value=100.0):
+            self.assertEqual(API["Budget"]().deadline, 105.0)
+            self.assertEqual(API["Budget"](seconds=30).deadline, 130.0)
+        for seconds in (True, 0, -1, 61, float("nan"), float("inf")):
+            with self.subTest(seconds=seconds), self.assertRaisesRegex(
+                    ValueError, "retention budget duration is outside the explicit bound"):
+                API["Budget"](seconds=seconds)
+
     def test_cooperative_deadline_checked_after_full_read(self):
         clock = [0.]
         original = os.read

@@ -12,6 +12,10 @@ func ExitCodeFromErr(err error) int {
 	if err == nil {
 		return 0
 	}
+	var committed *domain.CommittedPublicationError
+	if errors.As(err, &committed) {
+		return int(domain.ExitFS)
+	}
 	var de *domain.Error
 	if errors.As(err, &de) {
 		return int(de.Code)

@@ -2,10 +2,8 @@
 import { clients } from '~/data/clients';
 
 const { asset } = useSite();
-// Shared branding appears once here; actual client support and selection stay unchanged.
-const orbitClients = clients.filter(
-  (client, index) => clients.findIndex((candidate) => candidate.icon === client.icon) === index,
-);
+// Every public client keeps its identity, even when branding or fallback art is shared.
+const orbitClients = clients;
 </script>
 
 <template>
@@ -17,6 +15,7 @@ const orbitClients = clients.filter(
           :key="client.id"
           class="hero-agent-field__spoke"
           :data-client-id="client.id"
+          :title="client.name"
           :style="{ '--angle': `${(index * 360) / orbitClients.length}deg` }"
         >
           <span class="hero-agent-field__node">

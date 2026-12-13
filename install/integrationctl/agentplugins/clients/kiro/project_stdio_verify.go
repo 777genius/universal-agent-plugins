@@ -55,9 +55,9 @@ func verifyKiroStdioBinding(observed string, entry map[string]any, source domain
 	if err != nil {
 		return err
 	}
-	args, err := kiroProjectArguments(entry)
+	args, err := shared.ProjectedStdioArguments(entry)
 	if err != nil {
-		return err
+		return fmt.Errorf("kiro %w", err)
 	}
 	prefix := managedstdio.Arguments(packageRoot, dataRoot, resolved, cwd.Anchor, "", nil)[:6]
 	if len(args) < 7 || !slices.Equal(args[:6], prefix) {

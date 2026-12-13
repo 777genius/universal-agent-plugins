@@ -2,7 +2,7 @@ name: Diagnostic pinned Remotion Windows Skill acquisition
 
 on:
   pull_request:
-    paths: ['.github/workflows/remotion-windows-source-diagnostic.yml', 'scripts/remotion_published_windows_long_temp_e2e.py', 'scripts/test_remotion_published_windows_diagnostics.py']
+    paths: ['.github/workflows/remotion-windows-source-diagnostic.yml', 'scripts/remotion_published_windows_long_temp_e2e.py', 'scripts/gemini_windows_custody.py', 'scripts/test_remotion_published_windows_long_temp_e2e.py', 'scripts/test_remotion_published_windows_diagnostics.py']
   workflow_dispatch:
 
 # Replace superseded PR checks; preserve exact push, scheduled and manual runs.
@@ -234,6 +234,8 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
+          python -m unittest discover -s scripts -p test_remotion_published_windows_long_temp_e2e.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s scripts -p test_remotion_published_windows_diagnostics.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install exact published npm CLI and pinned native Codex

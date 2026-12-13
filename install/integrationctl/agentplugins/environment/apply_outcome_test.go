@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
@@ -119,6 +120,75 @@ func TestApplySyncUnclosedProbeStopsBeforeLaterBindings(t *testing.T) {
 	}
 }
 
+func TestApplySyncBindingDeadlineDoesNotCancelHealthyParent(t *testing.T) {
+	for _, preparing := range []bool{false, true} {
+		t.Run(fmt.Sprintf("prepare=%v", preparing), func(t *testing.T) {
+			cause := fmt.Errorf("observe native identity for codex: %w", &domain.IsolatedProbeTimeout{
+				Operation: "Codex registry", Budget: time.Second, Elapsed: time.Second, Err: context.DeadlineExceeded})
+			mutator := &scriptedMutator{results: map[string]installer.Result{"codex": {Outcome: installer.OutcomeIncomplete}}}
+			if preparing {
+				mutator.prepareErr = map[string]error{"codex": cause}
+			} else {
+				mutator.applyErr = map[string]error{"codex": cause}
+			}
+			outcomes, err := (Coordinator{Mutator: mutator}).ApplySync(context.Background(), bindings("codex", "opencode"), true)
+			if got := fmt.Sprint(statuses(outcomes)); got != "[failed applied]" {
+				t.Fatalf("statuses = %s", got)
+			}
+			var syncErr *SyncError
+			if !errors.As(err, &syncErr) || syncErr.Stopped != nil || !errors.Is(err, context.DeadlineExceeded) {
+				t.Fatalf("want retained local deadline without stopping, got %v", err)
+			}
+		})
+	}
+}
+
+func TestApplySyncDeadlineWithUnclosedProbeStillStops(t *testing.T) {
+	cause := errors.Join(&domain.IsolatedProbeTimeout{Operation: "Codex registry", Err: context.DeadlineExceeded},
+		&domain.UnclosedClientProbe{Operation: "Codex registry", Err: context.DeadlineExceeded})
+	mutator := &scriptedMutator{applyErr: map[string]error{"codex": cause},
+		results: map[string]installer.Result{"codex": {Outcome: installer.OutcomeIncomplete}}}
+	outcomes, err := (Coordinator{Mutator: mutator}).ApplySync(context.Background(), bindings("codex", "opencode"), true)
+	if got := fmt.Sprint(statuses(outcomes)); got != "[failed not_attempted]" {
+		t.Fatalf("statuses = %s", got)
+	}
+	if !domain.IsUnclosedClientProbe(err) || !errors.Is(err, context.DeadlineExceeded) || len(mutator.prepared) != 1 {
+		t.Fatalf("uncertain timed-out probe must stop before later preparation: %v", err)
+	}
+}
+
+func TestApplySyncRawDeadlineStillStops(t *testing.T) {
+	for name, failure := range map[string]error{
+		"raw deadline":            context.DeadlineExceeded,
+		"joined runner failure":   errors.Join(context.DeadlineExceeded, errors.New("runner inspection failed")),
+		"joined isolated timeout": errors.Join(&domain.IsolatedProbeTimeout{Err: context.DeadlineExceeded}, errors.New("persistence failed")),
+	} {
+		t.Run(name, func(t *testing.T) {
+			mutator := &scriptedMutator{applyErr: map[string]error{"codex": failure}}
+			outcomes, err := (Coordinator{Mutator: mutator}).ApplySync(context.Background(), bindings("codex", "opencode"), true)
+			if got := fmt.Sprint(statuses(outcomes)); got != "[failed not_attempted]" {
+				t.Fatalf("statuses = %s", got)
+			}
+			if !errors.Is(err, context.DeadlineExceeded) || len(mutator.prepared) != 1 {
+				t.Fatalf("unclassified deadline must stop before later preparation: %v", err)
+			}
+		})
+	}
+}
+
+func TestApplySyncParentDeadlineStopsRemainingBindings(t *testing.T) {
+	ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+	defer cancel()
+	mutator := &scriptedMutator{applyErr: map[string]error{"codex": ctx.Err()}}
+	outcomes, err := (Coordinator{Mutator: mutator}).ApplySync(ctx, bindings("codex", "opencode"), true)
+	if got := fmt.Sprint(statuses(outcomes)); got != "[failed not_attempted]" {
+		t.Fatalf("statuses = %s", got)
+	}
+	if !errors.Is(err, context.DeadlineExceeded) || len(mutator.prepared) != 1 {
+		t.Fatalf("expired parent must stop before later preparation: %v", err)
+	}
+}
+
 func TestApplySyncRecoveryRequiredStopsRemainingBindings(t *testing.T) {
 	mutator := &scriptedMutator{prepareErr: map[string]error{"codex": installer.ErrRecoveryRequired}}
 	outcomes, err := (Coordinator{Mutator: mutator}).ApplySync(context.Background(), bindings("claude", "codex", "gemini"), true)
@@ -140,6 +210,8 @@ func TestApplySyncRecoveryRequiredStopsRemainingBindings(t *testing.T) {
 func TestApplySyncStopMarkerAndResultOutcomesEndTheSync(t *testing.T) {
 	cases := map[string]*scriptedMutator{
 		"marked guard":     {prepareErr: map[string]error{"codex": Stop(errors.New("inputs changed after review"))}},
+		"marked timeout":   {applyErr: map[string]error{"codex": Stop(&domain.IsolatedProbeTimeout{Err: context.DeadlineExceeded})}},
+		"explicit cancel":  {applyErr: map[string]error{"codex": installer.ErrCancelled}},
 		"plan changed":     {applyErr: map[string]error{"codex": installer.ErrPlanChanged}},
 		"recovery outcome": {results: map[string]installer.Result{"codex": {Outcome: installer.OutcomeRecovery}}},
 		"canceled outcome": {results: map[string]installer.Result{"codex": {Outcome: installer.OutcomeCancelled}}},

@@ -2,6 +2,9 @@
 
 from contextlib import closing, contextmanager
 import hashlib
+import json
+import os
+import sys
 from pathlib import Path
 import runpy
 import shutil
@@ -11,6 +14,10 @@ import unittest
 from unittest.mock import patch
 
 from marketing_kit_codex_profile import CodexProfile
+if __package__:
+    from .marketing_kit_test_fixtures import private_codex_executable
+else:
+    from marketing_kit_test_fixtures import private_codex_executable
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -75,7 +82,7 @@ class MarketingCodexProfileContracts(unittest.TestCase):
             return {"data": [{"cwd": str(project), "errors": [], "skills": []}]}
         import sys
         with tempfile.TemporaryDirectory() as temporary, \
-                patch.dict(audit["AGENT_BINARIES"], {"codex": sys.executable}), \
+                patch.dict(audit["AGENT_BINARIES"], {"codex": private_codex_executable(Path(temporary))}), \
                 patch.dict(runtime_globals, {"_exchange": exchange}), \
                 patch.dict(runner["prepare_codex_sqlite"].__globals__, {
                     "invoke": lambda *a, **k: {"exit_code": 0, "stdout_full": "codex-cli 0.153.4"}}):
@@ -107,6 +114,41 @@ class MarketingCodexProfileContracts(unittest.TestCase):
             self.assertFalse(record["runtime_semantics_unchanged"])
             self.assertEqual(record["final_checkpoint"], "failed")
             self.assertEqual(record["failed_phase"], "late-orchestrator-check")
+
+    @unittest.skipUnless(sys.platform == "linux", "strict Linux image fixture custody")
+    def test_marketing_fixtures_do_not_borrow_external_interpreter_authority(self):
+        if __package__:
+            from .test_live_install_audit_env import IsolatedClientEnvironmentTest, MarketingKitCodexSQLiteTest
+        else:
+            from test_live_install_audit_env import IsolatedClientEnvironmentTest, MarketingKitCodexSQLiteTest
+        runner = runpy.run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))
+        cases = ((MarketingKitCodexSQLiteTest, "test_marketing_kit_version_probe_uses_removed_separate_native_profile"),
+                 (IsolatedClientEnvironmentTest, "test_marketing_kit_real_codex_main_captures_evidence_before_cleanup"))
+        for mutation in ("group-write", "hardlink"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                external = root / "external-python"
+                external.write_bytes(b"inert externally managed interpreter surrogate")
+                external.chmod(0o775 if mutation == "group-write" else 0o755)
+                if mutation == "hardlink":
+                    os.link(external, root / "external-python-alias")
+                original = external.lstat()
+                with self.assertRaisesRegex(ValueError, "not a stable image"):
+                    runner["codex_arg0_image_pin"](external)
+                # Preserve every existing stage, version and custody assertion
+                # while the ambient interpreter demonstrably fails admission.
+                failures = []
+                with patch.object(sys, "executable", str(external)):
+                    for case_type, name in cases:
+                        result = unittest.TestResult()
+                        case_type(name).run(result)
+                        if not result.wasSuccessful():
+                            failures.append((name, result.errors + result.failures))
+                self.assertEqual(failures, [])
+                current = external.lstat()
+                self.assertEqual((original.st_mode, original.st_nlink, original.st_ino),
+                                 (current.st_mode, current.st_nlink, current.st_ino))
+                self.assertEqual(external.read_bytes(), b"inert externally managed interpreter surrogate")
 
     def test_shared_bootstrap_protects_foreign_bytes_and_records_exact_runtime(self):
         with self.fixture() as (_, _, home, _, _, database, observer):
@@ -252,6 +294,156 @@ class MarketingCodexProfileContracts(unittest.TestCase):
                 with patch.object(observer, "system_files", side_effect=inject):
                     with self.assertRaisesRegex(AssertionError, "residuals changed"):
                         check("codex", home, root, "late-registration", codex_profile=observer)
+
+    @contextmanager
+    def dispatch_fixture(self, *, system=False):
+        runner = runpy.run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))
+        with self.fixture(system=system) as (_, root, home, _, _, _, observer):
+            image = root / "native-codex"
+            image.write_bytes(b"inert original native image")
+            image.chmod(0o755)
+            observer.arg0_image_pin = runner["codex_arg0_image_pin"](image)
+            session = home / ".codex/tmp/arg0/codex-arg0ROr33B"
+            session.mkdir(mode=0o700)
+            (session / ".lock").write_bytes(b"")
+            for name in ("apply_patch", "applypatch", "codex-execve-wrapper", "codex-linux-sandbox"):
+                (session / name).symlink_to(image)
+            yield runner, root, home, observer, image, session
+
+    @unittest.skipUnless(sys.platform == "linux", "pinned Linux arg0 dispatch artifacts")
+    def test_cleanup_requires_image_proof_and_preserves_raw_dispatch_residuals(self):
+        for system in (False, True):
+            with self.subTest(system=system), self.dispatch_fixture(system=system) as (
+                    runner, root, home, observer, image, session):
+                raw = runner["native_component_residuals"]("codex", home, root, "raw")
+                self.assertTrue({".codex/tmp/arg0/" + session.name + "/" + name + ": symlink"
+                                 for name in ("apply_patch", "applypatch", "codex-execve-wrapper", "codex-linux-sandbox")} <= raw)
+                pin = observer.arg0_image_pin
+                observer.arg0_image_pin = None
+                with self.assertRaisesRegex(AssertionError, "native Marketing Kit remnants"):
+                    runner["check_removed_native_components"]("codex", home, root, "unproved", codex_profile=observer)
+                observer.arg0_image_pin = pin
+                proof = runner["check_removed_native_components"]("codex", home, root, "proved", codex_profile=observer)
+                self.assertEqual(proof["status"], "verified-pinned-native-artifacts-at-checkpoint")
+                self.assertEqual(set(proof["residuals"]), raw)
+                self.assertFalse(proof["writer_closure_claimed"])
+                self.assertEqual(raw, runner["native_component_residuals"]("codex", home, root, "still-raw"))
+                self.assertEqual(hashlib.sha256(image.read_bytes()).hexdigest(),
+                                 next(row["native_image_sha256"] for row in proof["residuals"].values()
+                                      if isinstance(row, dict) and row.get("kind") == "vendor-arg0-dispatch-symlink"))
+
+    @unittest.skipUnless(sys.platform == "linux", "pinned Linux arg0 dispatch artifacts")
+    def test_dispatch_proof_refuses_forged_members_targets_and_changed_image(self):
+        mutations = ("target", "relative", "regular", "missing", "extra", "name", "mode", "lock", "lock-link",
+                     "lock-hardlink", "session-link", "root-link", "image-bytes", "image-inode", "unknown-session")
+        for mutation in mutations:
+            with self.subTest(mutation=mutation), self.dispatch_fixture() as (
+                    runner, root, home, observer, image, session):
+                alias = session / "apply_patch"
+                if mutation in ("target", "relative", "regular", "missing"):
+                    alias.unlink()
+                    if mutation == "target":
+                        other = root / "other-image"
+                        other.write_bytes(image.read_bytes())
+                        alias.symlink_to(other)
+                    elif mutation == "relative":
+                        alias.symlink_to(os.path.relpath(image, session))
+                    elif mutation == "regular":
+                        alias.write_bytes(image.read_bytes())
+                elif mutation == "extra": (session / "foreign").write_bytes(b"unowned")
+                elif mutation == "name": session.rename(session.with_name("marketing-kit"))
+                elif mutation == "mode": session.chmod(0o755)
+                elif mutation == "lock": (session / ".lock").write_bytes(b"nonempty")
+                elif mutation in ("lock-link", "lock-hardlink"):
+                    lock = session / ".lock"
+                    lock.unlink()
+                    other = root / "other-lock"
+                    other.write_bytes(b"")
+                    if mutation == "lock-link": lock.symlink_to(other)
+                    else: os.link(other, lock)
+                elif mutation in ("session-link", "root-link"):
+                    directory = session if mutation == "session-link" else session.parent
+                    moved = root / "moved"
+                    directory.rename(moved)
+                    directory.symlink_to(moved, target_is_directory=True)
+                elif mutation == "image-bytes": image.write_bytes(b"changed original native image")
+                elif mutation == "image-inode":
+                    image.rename(image.with_name("old-image"))
+                    image.write_bytes(b"inert original native image")
+                    image.chmod(0o755)
+                else: (session.parent / "unrelated").mkdir()
+                with self.assertRaises((ValueError, AssertionError, OSError)):
+                    runner["check_removed_native_components"]("codex", home, root, "mutated", codex_profile=observer)
+
+    @unittest.skipUnless(sys.platform == "linux", "pinned Linux arg0 dispatch artifacts")
+    def test_dispatch_proof_never_covers_foreign_registration_or_outside_alias(self):
+        for mutation in ("registration", "outside-alias"):
+            with self.subTest(mutation=mutation), self.dispatch_fixture() as (
+                    runner, root, home, observer, image, _):
+                if mutation == "registration":
+                    (home / ".codex/mcp.json").write_text('{"mcpServers":{"playwright":{}}}')
+                else:
+                    (home / ".codex/apply_patch").symlink_to(image)
+                with self.assertRaisesRegex(AssertionError, "native Marketing Kit remnants"):
+                    runner["check_removed_native_components"]("codex", home, root, "foreign", codex_profile=observer)
+
+    @unittest.skipUnless(sys.platform == "linux", "pinned Linux arg0 dispatch artifacts")
+    def test_dispatch_image_refusal_retains_only_bounded_authored_facts(self):
+        runner = runpy.run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))
+        for variant in ("mode", "reader", "unknown-digest"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temporary:
+                image = Path(temporary).resolve() / "PRIVATE-IMAGE-PATH"
+                image.write_bytes(b"PRIVATE-IMAGE-BYTES")
+                image.chmod(0o775 if variant == "mode" else 0o755)
+                original = runner["audit"]["native_file_digest"]
+                def capture(path, *, max_bytes, failure_facts):
+                    self.assertEqual(path, image)
+                    self.assertEqual(max_bytes, 512 << 20)
+                    if variant == "reader":
+                        failure_facts.update(operation="open", reason="os-error", errno=13, winerror=None)
+                        return "unreadable"
+                    if variant == "unknown-digest":
+                        return "PRIVATE-DIGEST-VALUE"
+                    return original(path, max_bytes=max_bytes, failure_facts=failure_facts)
+                with patch.dict(runner["audit"], {"native_file_digest": capture}):
+                    with self.assertRaisesRegex(ValueError, "not a stable image;") as refused:
+                        runner["codex_arg0_image_pin"](image)
+                message = str(refused.exception)
+                self.assertNotIn("PRIVATE", message)
+                facts = json.loads(message.split("; ", 1)[1])
+                expected = {"role": "native-image", "mode": 0o775 if variant == "mode" else 0o755,
+                            "links": 1, "bytes": len(b"PRIVATE-IMAGE-BYTES"), "regular": True,
+                            "identity_stable": True,
+                            "digest_status": {"mode": "sha256", "reader": "unreadable",
+                                              "unknown-digest": "unexpected"}[variant]}
+                if variant == "reader":
+                    expected["read_failure"] = {"operation": "open", "reason": "os-error",
+                                                "errno": 13, "winerror": None}
+                self.assertEqual(facts, expected)
+
+    @unittest.skipUnless(sys.platform == "linux", "pinned Linux arg0 dispatch artifacts")
+    def test_dispatch_image_pin_uses_selected_npm_package_not_profile_links(self):
+        runner = runpy.run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            package = root / "@openai/codex"
+            binary = package / "bin/codex.js"
+            binary.parent.mkdir(parents=True)
+            binary.write_bytes(b"inert selected npm entrypoint")
+            metadata = package / "package.json"
+            metadata.write_text(json.dumps({"name": "@openai/codex", "version": "0.153.4",
+                                            "bin": {"codex": "bin/codex.js"}}))
+            image = package / "node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex"
+            image.parent.mkdir(parents=True)
+            image.write_bytes(b"inert original native image")
+            image.chmod(0o755)
+            with patch.object(runner["audit"]["platform"], "machine", return_value="x86_64"):
+                pin = runner["codex_arg0_image_pin"](binary)
+                self.assertEqual(pin["native"], image)
+                self.assertEqual(set(pin["files"]), {binary, metadata, image})
+                metadata.write_text(json.dumps({"name": "@openai/codex", "version": "future"}))
+                with self.assertRaisesRegex(ValueError, "pinned version"):
+                    runner["codex_arg0_image_pin"](binary)
 
     def test_every_independent_guard_runs_after_a_failure(self):
         runner = runpy.run_path(str(ROOT / "scripts/marketing-kit-project-release-e2e.py"))

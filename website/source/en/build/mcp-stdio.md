@@ -10,9 +10,8 @@ translationRequired: true
 
 # Build a stdio MCP package
 
-**Source-build authoring:** the commands below require the
-[authoring-enabled source build](./#build-from-source). They are not included in
-the current installer release.
+**Authoring CLI:** the commands below use `agentplugins author`, included in the
+stable CLI since 0.1.114 and in the npm package (see [availability](./#availability)).
 
 Choose stdio when your package supplies a local process that communicates over
 standard input and output. The scaffold supports Node.js 22 or newer and uses
@@ -72,7 +71,7 @@ tool. Interpret the [evidence layers](./checks) separately.
 
 ## Bootstrap the recognized template
 
-For the generated Node layout with its matching lockfile, current source can
+For the generated Node layout with its matching lockfile, `author bootstrap` can
 preview and install dependencies:
 
 ```bash

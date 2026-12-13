@@ -2098,8 +2098,8 @@ def prepare(selector, ctx):
     verify_compiler()
     stdout, stderr = capture(ctx, "build-go-version", [go, "version"], SOURCE, env, 10)
     verify_compiler()
-    if stdout != b"go version go1.26.10 linux/amd64\n" or stderr:
-        raise ValueError("exact Go 1.26.10 Linux amd64 compiler required")
+    if stdout != b"go version go1.26.12 linux/amd64\n" or stderr:
+        raise ValueError("exact Go 1.26.12 Linux amd64 compiler required")
     tools = ctx.root / "bin"
     tools.mkdir(mode=0o700)
     installer, probe, tests = (tools / name for name in ("agentplugins", "native-probe", "project-native.test"))
@@ -2110,7 +2110,7 @@ def prepare(selector, ctx):
         verify_compiler()
         capture(ctx, label, argv, cwd, env, 240)
         verify_compiler()
-    ctx.summary["compiler"] = {"version": "1.26.10", "sha256": go_digest}
+    ctx.summary["compiler"] = {"version": "1.26.12", "sha256": go_digest}
     ctx.summary["builds"] = {path.name: freeze(path, ctx.identities) for path in (installer, probe, tests)}
     identity_path = ctx.root / "runtime-identity.json"
     write_new(identity_path, json.dumps(identity, sort_keys=True).encode() + b"\n")
