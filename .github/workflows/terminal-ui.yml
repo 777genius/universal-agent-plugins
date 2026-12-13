@@ -68,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           proof="$RUNNER_TEMP/install-display.jsonl"
-          go test -json -count=1 -timeout=5m ./internal/agentpluginscli -run '^Test(InstallationDisplayEvidence|BatchDisplayKeepsDeferredAndFailuresDistinct|ObservedDependencyResultsKeepMixedBindingProvenance|FailedBindingCannotKeepInstalledDisplay|HumanInstallOutcomeRetainsWriteError|HumanUnchangedAttestationDoesNotClaimObservation|DependencyProgressWriteErrorKeepsFinalSummary|GroupBoardFinalLabelUsesAuthoritativeError|GroupProgressBoardPlainFallbackKeepsActualOutcomes|PreparedPluginSummaryUsesSpecificVerificationLabel|GroupSummaryOmitsTableOnlyAfterCompleteProgressBoard)$' | tee "$proof"
+          go test -json -count=1 -timeout=5m ./internal/agentpluginscli -run '^Test(InstallationDisplayEvidence|BatchDisplayKeepsDeferredAndFailuresDistinct|ObservedDependencyResultsKeepMixedBindingProvenance|FailedBindingCannotKeepInstalledDisplay|HumanInstallOutcomeRetainsWriteError|HumanUnchangedAttestationDoesNotClaimObservation|DependencyProgressWriteErrorKeepsFinalSummary|GroupBoardFinalLabelUsesAuthoritativeError|GroupProgressBoardPlainFallbackKeepsActualOutcomes|PreparedPluginSummaryUsesSpecificVerificationLabel|GroupSummaryOmitsTableOnlyAfterCompleteProgressBoard|DependencyProgressDoesNotHideUnexpectedBinding|ClientNameConflictExplainsHowToProceedWithoutAutomaticRetry|KiroPreflightFailureExplainsWhyRetryIsNotAutomatic|VerificationTimeoutExplainsWhichStepTimedOut|DependencySyncLocalCodexTimeoutKeepsOpenCodeSuccess|DependencySyncForeignGeminiIdentityPreservesEntryAndOpenCodeSuccess|ExcludedForeignNativeIdentityKeepsSpecificGuidanceAndNoRetry)$' | tee "$proof"
           python - "$proof" <<'PY'
           import json, sys
           from pathlib import Path
@@ -78,7 +78,14 @@ jobs:
                       "TestHumanInstallOutcomeRetainsWriteError", "TestHumanUnchangedAttestationDoesNotClaimObservation",
                       "TestDependencyProgressWriteErrorKeepsFinalSummary", "TestGroupBoardFinalLabelUsesAuthoritativeError",
                       "TestGroupProgressBoardPlainFallbackKeepsActualOutcomes", "TestPreparedPluginSummaryUsesSpecificVerificationLabel",
-                      "TestGroupSummaryOmitsTableOnlyAfterCompleteProgressBoard")
+                      "TestGroupSummaryOmitsTableOnlyAfterCompleteProgressBoard",
+                      "TestDependencyProgressDoesNotHideUnexpectedBinding",
+                      "TestClientNameConflictExplainsHowToProceedWithoutAutomaticRetry",
+                      "TestKiroPreflightFailureExplainsWhyRetryIsNotAutomatic",
+                      "TestVerificationTimeoutExplainsWhichStepTimedOut",
+                      "TestDependencySyncLocalCodexTimeoutKeepsOpenCodeSuccess",
+                      "TestDependencySyncForeignGeminiIdentityPreservesEntryAndOpenCodeSuccess",
+                      "TestExcludedForeignNativeIdentityKeepsSpecificGuidanceAndNoRetry")
           for name in required:
               actions = [e["Action"] for e in events if e.get("Test") == name and e["Action"] in ("run", "pass", "fail", "skip")]
               if actions != ["run", "pass"]:
