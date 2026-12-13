@@ -84,6 +84,9 @@ func validateArtifactFacts(canonical string, facts *ArtifactFacts) error {
 	if facts.Path != canonical || !artifactIdentity(facts.RootID) || !artifactIdentity(facts.ParentID) || !artifactIdentity(facts.FileID) {
 		return fmt.Errorf("invalid artifact identity for %q", canonical)
 	}
+	if len(facts.SHA256) != sha256.Size*2 {
+		return fmt.Errorf("invalid artifact content digest for %q", canonical)
+	}
 	digest, err := hex.DecodeString(facts.SHA256)
 	if err != nil || len(digest) != sha256.Size || facts.SHA256 != hex.EncodeToString(digest) {
 		return fmt.Errorf("invalid artifact content digest for %q", canonical)
