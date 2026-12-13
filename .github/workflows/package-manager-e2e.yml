@@ -120,6 +120,7 @@ jobs:
           git rev-parse HEAD > "$proof/head.txt"
           go env -json GOVERSION GOOS GOARCH GOHOSTOS GOHOSTARCH > "$proof/go-env.json"
           go test -p=2 -count=1 -timeout=5m -json ./cli/internal/skills/... | tee "$proof/adapter.jsonl"
+          go test -p=2 -count=1 -timeout=3m -json ./install/integrationctl/adapters/atomicfile -run '^TestMoveVerifiedFileExclusive' | tee "$proof/move.jsonl"
           go test -p=2 -count=1 -timeout=8m -json ./repotests -run '^TestPluginKitAISkills' | tee "$proof/cli.jsonl"
           python - "$proof" <<'PY'
           import json, sys
@@ -127,6 +128,17 @@ jobs:
           proof = Path(sys.argv[1])
           required = {
               "adapter": (
+                  "TestArtifactRecoveryJournalDecisions",
+                  "TestArtifactRecoveryRefusesUncertainObjects",
+                  "TestArtifactJournalRequiresOriginalSeal",
+                  "TestArtifactJournalRefusesAliasedAuthority",
+                  "TestArtifactJournalRealMoveLifecycle",
+                  "TestArtifactJournalRefusesWholeBatchBeforeMoves",
+                  "TestArtifactJournalProcessCrashRollback",
+                  "TestArtifactJournalProcessCrashRollback/1",
+                  "TestArtifactJournalProcessCrashRollback/2",
+                  "TestArtifactJournalProcessCrashRollback/3",
+                  "TestArtifactJournalProcessCrashRollback/4",
                   "TestArtifactReceiptInventoryRoundTrip",
                   "TestArtifactReceiptInventoryRefusesDetachedOrAmbiguousFacts",
                   "TestArtifactReceiptInventoryRequiresIndependentSeal",
@@ -146,6 +158,10 @@ jobs:
                   "TestArtifactObservationRejectsSymlink",
                   "TestArtifactObservationRejectsSymlink/false",
                   "TestArtifactObservationRejectsSymlink/true",
+              ),
+              "move": (
+                  "TestMoveVerifiedFileExclusiveLifecycle",
+                  "TestMoveVerifiedFileExclusiveRefusesDifferentObject",
               ),
               "cli": (
                   "TestPluginKitAISkillsInitValidateRender",
@@ -172,7 +188,7 @@ jobs:
                   actions = [row.get("Action") for row in rows if row.get("Test") == name and row.get("Action") in ("run", "pass", "fail", "skip")]
                   if actions != ["run", "pass"]:
                       raise SystemExit(f"legacy Skills case not executed successfully: {name}: {actions}")
-          print("PASS: held filesystem observations and existing legacy CLI lifecycle; not a transaction-recovery qualification")
+          print("PASS: prepared-journal move/crash recovery, held observations and existing CLI lifecycle; not full CLI transaction qualification")
           PY
       - name: Verify native failure boundaries, agreement files and ownership refusals
         shell: bash
