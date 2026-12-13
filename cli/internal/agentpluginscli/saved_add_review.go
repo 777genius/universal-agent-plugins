@@ -111,6 +111,14 @@ func confirmDependencyApply(cmd *cobra.Command, app App, opts *options, yes, ric
 	}
 	answer, err := app.Prompter.Confirm(cmd.Context(), prompt.ConfirmationRequest{Title: "Apply this plan?", Default: strings.TrimSpace(opts.target) == ""})
 	if err != nil {
+		if errors.Is(err, prompt.ErrPromptCanceled) {
+			message := "No installation changes made."
+			if opts.retryAttempt > 0 {
+				message = "No additional installation changes made. Earlier results still apply."
+			}
+			_, writeErr := fmt.Fprintln(cmd.OutOrStdout(), message)
+			return false, errors.Join(err, writeErr)
+		}
 		return false, err
 	}
 	if err := cmd.Context().Err(); err != nil {

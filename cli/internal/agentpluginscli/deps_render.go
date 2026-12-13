@@ -55,6 +55,7 @@ type dependencyResultDTO struct {
 	bindingObserved bool
 	bindingAlias    string
 	bindingClientID string
+	needsReview     bool
 }
 type dependencyNextActionDTO struct {
 	Kind   string `json:"kind"`
@@ -172,8 +173,9 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 	}
 	for _, result := range out {
 		result = dependencyHumanResult(opts, result)
+		missingGuidance := result.needsReview && (result.Outcome == string(installer.OutcomeCompleted) || result.Outcome == string(installer.OutcomeUnchanged)) && len(result.NextActions) == 0 && len(result.ManualActions) == 0
 		if compact {
-			if len(result.NextActions) == 0 && len(result.ManualActions) == 0 {
+			if len(result.NextActions) == 0 && len(result.ManualActions) == 0 && !missingGuidance {
 				continue
 			}
 			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "\n%s\n", prompt.SafeText(dependencyResultClient(result))); err != nil {
@@ -182,6 +184,11 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 		} else if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s %s for %s: %s %s\n", humanDependencyVerb(result.Operation),
 			prompt.SafeText(dependencyResultAlias(opts.installResult, result)), prompt.SafeText(dependencyResultClient(result)), result.Outcome, result.Reason); err != nil {
 			return err
+		}
+		if missingGuidance {
+			if err := writeInstallGuidance(cmd.OutOrStdout(), "Next: ", "Open or restart the agent and verify the plugin is visible and working."); err != nil {
+				return err
+			}
 		}
 		for _, next := range result.NextActions {
 			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  Next: %s %s\n", next.Kind, next.Reason); err != nil {
@@ -245,6 +252,7 @@ func dependencyResultOutput(results []installer.Result) []dependencyResultDTO {
 	out := make([]dependencyResultDTO, 0, len(results))
 	for _, result := range results {
 		item := dependencyResultDTO{InstallationID: result.InstallationID, ClientID: result.Client.ClientID, Operation: string(result.Operation), Outcome: string(result.Outcome), Reason: result.Reason, ManualActions: result.ManualActions}
+		item.needsReview = skillsItemPresentation(SkillsBatchItem{Status: string(result.Outcome), Action: string(result.Operation), Client: result.Client}) == "setup required"
 		fact := dependencyStatusFact{ClientID: result.Client.ClientID}
 		switch result.Client.Authentication {
 		case "auth_pending":
@@ -283,6 +291,9 @@ func renderDependencyTransitions(cmd *cobra.Command, actions []dependencyAction)
 			continue
 		}
 		from, to := dependencyTransition(action)
+		if from == to {
+			continue
+		}
 		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s/%s: %s → %s\n", action.Alias, action.ClientID, from, to); err != nil {
 			return err
 		}

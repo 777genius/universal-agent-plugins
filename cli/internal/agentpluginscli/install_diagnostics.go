@@ -99,7 +99,7 @@ func humanInstallApplyError(format string, outcome *installOutcome, cause error)
 	if format != "human" || cause == nil || outcome == nil || len(outcome.failedAgents()) == 0 {
 		return cause
 	}
-	return installFailureWithCause{summary: "Installation did not complete. Follow the per-agent results and next steps.", cause: cause}
+	return installFailureWithCause{summary: "Installation incomplete; see details above.", cause: cause}
 }
 
 // A broken result stream must not start an automatic retry whose consequences

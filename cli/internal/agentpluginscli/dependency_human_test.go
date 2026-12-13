@@ -160,3 +160,42 @@ func TestDependencyInteractiveProgressKeepsGuidanceWithoutRepeatingResults(t *te
 		t.Fatalf("unexpected output: %s", out.String())
 	}
 }
+
+func TestDependencyInteractivePreparedResultWithoutActionsShowsNextStep(t *testing.T) {
+	cmd, out, _ := retryTestCommand(t)
+	opts := &options{format: "human", dependencyProgressShown: true}
+	actions := []dependencyAction{{Alias: "playwright", ClientID: "codex"}}
+	result := installer.Result{Operation: installer.OpInstall, Outcome: installer.OutcomeCompleted, Client: installer.ClientResult{ClientID: "codex", Activation: "prepared", Verification: "installation_verified", Authentication: "not_checked"}}
+	if err := renderDependencyHumanResults(cmd, opts, actions, dependencyResultOutput([]installer.Result{result})); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "OpenAI Codex\n  Next: Open or restart the agent and verify the plugin is visible and working.") {
+		t.Fatalf("prepared status has no actionable explanation: %q", out.String())
+	}
+	out.Reset()
+	opts.dependencyProgressShown = false
+	if err := renderDependencyHumanResults(cmd, opts, actions, dependencyResultOutput([]installer.Result{result})); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "Next: Open or restart the agent and verify the plugin is visible and working.") {
+		t.Fatalf("plain result has no actionable explanation: %q", out.String())
+	}
+}
+
+func TestDependencyTransitionsSkipIdenticalPins(t *testing.T) {
+	cmd, out, _ := retryTestCommand(t)
+	actions := []dependencyAction{{Alias: "demo", ClientID: "codex", Action: environment.ActionUpdate, FromDigest: "sha256:abc", Package: &environment.LockedPackage{SourceKey: "github:acme/demo:", TreeDigest: "sha256:abc"}}}
+	if err := renderDependencyTransitions(cmd, actions); err != nil {
+		t.Fatal(err)
+	}
+	if out.Len() != 0 {
+		t.Fatalf("identical pin displayed as a transition: %q", out.String())
+	}
+	actions[0].Package.TreeDigest = "sha256:def"
+	if err := renderDependencyTransitions(cmd, actions); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "sha256:abc → sha256:def") {
+		t.Fatalf("changed pin was hidden: %q", out.String())
+	}
+}
