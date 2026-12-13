@@ -84,7 +84,7 @@ jobs:
       - name: Run SDK repair cold-restart retained-data removal lifecycle
         shell: bash
         working-directory: install/integrationctl/agentplugins
-        run: go test -json -count=1 -timeout=180s ./installer -run '^Test(ProjectKiroPublicSDKStdioDataRepairRestartAndRemove|FacadeHostedPreparation(PinsIntentAndSnapshot|PreservesAutomaticAndOtherFailures|RefusesAppearingRetainedInstallation|PreservesRecordedModesAndOwnership|EligibilityDoesNotBroadenScopeOrConsent|RejectsRetainedStateAtMutationLock)|HostedPreparationExistingInstallationRequiresMatchingUnboundOwner)$' | tee "$RUNNER_TEMP/kiro-composed-sdk.log"
+        run: go test -json -count=1 -timeout=180s ./installer -run '^Test(ProjectKiroPublicSDKStdioDataRepairRestartAndRemove|FacadeHostedPreparation(PinsIntentAndSnapshot|PreservesAutomaticAndOtherFailures|RefusesAppearingRetainedInstallation|PreservesRecordedModesAndOwnership|EligibilityDoesNotBroadenScopeOrConsent|RejectsRetainedStateAtMutationLock)|HostedPreparationExistingInstallationRequiresMatchingUnboundOwner|HostedPreparationSharedOwnerRechecksConfirmedState)$' | tee "$RUNNER_TEMP/kiro-composed-sdk.log"
       - name: Verify saved Codex and Kiro preparation lifecycle
         shell: bash
         working-directory: cli
@@ -147,6 +147,13 @@ jobs:
                               'TestFacadeHostedPreparationRejectsRetainedStateAtMutationLock',
                               'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner',
                               'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/foreign_owner',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/different_source',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/different_installation',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/missing_owner_binding',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/uncommitted_owner',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/different_owner_digest',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/needs_rebind',
+                              'TestHostedPreparationSharedOwnerRechecksConfirmedState',
                               'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/existing_binding',
                               'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/retained_preference'],
                       'saved': ['TestSavedMultiTargetPreparesKiroAfterCodex',

@@ -134,7 +134,8 @@ func eligibleHostedPreparationInstallation(handle *PreparedOperation, installati
 		return true
 	}
 	authority := handle.req.EnvironmentAuthority
-	if authority == nil || authority.EnvironmentID == "" || authority.Alias == "" || authority.SourceKey == "" || authority.ClientID != string(client) || authority.ExpectedAction != "install" {
+	if authority == nil || authority.EnvironmentID == "" || authority.Alias == "" || authority.SourceKey == "" || authority.ClientID != string(client) || authority.ExpectedAction != "install" ||
+		(authority.InstallationID != "" && authority.InstallationID != installationID) || installation.NeedsRebind {
 		return false
 	}
 	for _, binding := range installation.Clients {
@@ -147,12 +148,31 @@ func eligibleHostedPreparationInstallation(handle *PreparedOperation, installati
 			return false
 		}
 	}
+	matchingOwner := false
 	for _, receipt := range handle.recorded.EnvironmentReceipts {
-		if receipt.InstallationID == installationID && receipt.EnvironmentID == authority.EnvironmentID && receipt.Alias == authority.Alias && receipt.SourceKey == authority.SourceKey {
-			return true
+		if receipt.InstallationID != installationID {
+			continue
+		}
+		// A retained receipt for the selected target is not a new binding.
+		if receipt.ClientID == string(client) {
+			return false
+		}
+		if hostedPreparationOwnerMatches(installation, receipt, authority) {
+			matchingOwner = true
 		}
 	}
-	return false
+	return matchingOwner
+}
+
+func hostedPreparationOwnerMatches(installation domain.Installation, receipt domain.EnvironmentReceipt, authority *domain.EnvironmentAuthority) bool {
+	if receipt.EnvironmentID != authority.EnvironmentID || receipt.Alias != authority.Alias ||
+		receipt.SourceKey != authority.SourceKey || receipt.Phase != "committed" || receipt.ClientBindingID == "" {
+		return false
+	}
+	binding, found := installation.Clients[receipt.ClientBindingID]
+	return found && binding.ClientBindingID == receipt.ClientBindingID && binding.ClientID == receipt.ClientID &&
+		binding.Scope == string(domain.ScopeUser) && binding.PackageRevision != nil &&
+		receipt.PackageDigest != "" && receipt.PackageDigest == binding.PackageRevision.TreeDigest
 }
 
 func confirmFreshHostedPreparation(handle *PreparedOperation, live domain.StateFileV2, installationID string) error {
