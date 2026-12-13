@@ -94,7 +94,9 @@ jobs:
             run_everything "Changed files are unavailable"
           after="$(snapshot)" || run_everything "The final pull request revision is unavailable"
           [[ "$after" == "$expected" ]] || run_everything "The pull request revision changed during classification"
-          files="$(jq -sr --argjson expected "$CHANGED_FILES" '
+          # Native Windows jq converts LF to CRLF in text mode. Preserve the
+          # validated path bytes when the policy harness runs this script in Git Bash.
+          files="$(jq -b -sr --argjson expected "$CHANGED_FILES" '
             def valid_path: type == "string" and length > 0 and (explode | all(. >= 32 and . != 127));
             if length == $expected
                and all(.[]; type == "object" and (.filename | valid_path)
