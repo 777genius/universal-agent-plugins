@@ -4,34 +4,32 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
 func TestGeneratePreservesUnmanagedCommand(t *testing.T) {
-	t.Parallel()
 	for _, target := range []string{"claude", "codex"} {
 		t.Run(target, func(t *testing.T) {
-			t.Parallel()
+			isolatedArtifactServiceHome(t)
 			root := t.TempDir()
 			writeStaleInventoryFixture(t, root)
 			svc := Service{}
-			result, err := svc.Generate(RenderOptions{Root: root, Target: target})
+			result, err := svc.GenerateAndApply(t.Context(), RenderOptions{Root: root, Target: target})
 			if err != nil {
 				t.Fatal(err)
 			}
 			old := filepath.Join("commands", "old.md")
-			if !slices.Contains(result.StalePaths, old) {
-				t.Fatalf("missing observed stale candidate: %v", result.StalePaths)
-			}
-			if err := svc.RemoveArtifacts(root, result.StalePaths); err != nil {
-				t.Fatal(err)
+			if slices.Contains(result.StalePaths, old) {
+				t.Fatalf("foreign generated marker became stale authority: %v", result.StalePaths)
 			}
 			body, err := os.ReadFile(filepath.Join(root, "commands", "playbook.md"))
 			if err != nil || string(body) != "handwritten bytes\n" {
 				t.Fatalf("foreign command changed: %q, %v", body, err)
 			}
-			if _, err := os.Stat(filepath.Join(root, old)); !os.IsNotExist(err) {
-				t.Fatalf("observed stale candidate was not removed: %v", err)
+			body, err = os.ReadFile(filepath.Join(root, old))
+			if err != nil || !strings.Contains(string(body), "This file is generated") {
+				t.Fatalf("unowned generated-marker document changed: %q %v", body, err)
 			}
 		})
 	}

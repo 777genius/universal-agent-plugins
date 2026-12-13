@@ -18,25 +18,29 @@ func TestCommandLineQuotesShellUnsafeArgs(t *testing.T) {
 	}
 }
 
-func TestListManagedArtifactsIncludesGeneratedSkillsAndDocs(t *testing.T) {
+func TestArtifactInventoryDoesNotAdoptGeneratedShape(t *testing.T) {
 	t.Parallel()
-
 	root := t.TempDir()
-	mustWriteRepoFile(t, filepath.Join(root, "generated", "skills", "claude", "demo", "SKILL.md"), "# demo\n")
-	mustWriteRepoFile(t, filepath.Join(root, "commands", "demo.md"), "This file is generated from `skills/demo/SKILL.md`\nRegenerate with `plugin-kit-ai skills generate`.\n")
-	mustWriteRepoFile(t, filepath.Join(root, "commands", "notes.md"), "handwritten\n")
-	mustWriteRepoFile(t, filepath.Join(root, "generated", "skills", "claude", "ghost", "notes.md"), "foreign\n")
-
-	artifacts, err := (Repository{}).ListManagedArtifacts(root, map[string]struct{}{"claude": {}})
+	const skill = "generated/skills/claude/demo/SKILL.md"
+	const command = "commands/demo.md"
+	mustWriteRepoFile(t, filepath.Join(root, filepath.FromSlash(skill)), "# demo\n")
+	mustWriteRepoFile(t, filepath.Join(root, filepath.FromSlash(command)), "generated marker\n")
+	batch, err := prepareObservedArtifactBatch(root, nil, []string{skill, command}, nil)
 	if err != nil {
-		t.Fatalf("ListManagedArtifacts: %v", err)
+		t.Fatal(err)
 	}
-	if len(artifacts) != 2 {
-		t.Fatalf("artifacts = %#v", artifacts)
+	defer func() {
+		if err := batch.close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	for _, step := range batch.steps {
+		if step.Mutation != domain.ArtifactUnchanged {
+			t.Fatalf("unowned artifact admitted: %+v", step)
+		}
 	}
-	if artifacts[0] != filepath.Join("commands", "demo.md") || artifacts[1] != filepath.Join("generated", "skills", "claude", "demo", "SKILL.md") {
-		t.Fatalf("artifacts = %#v", artifacts)
-	}
+	assertObservedTestBytes(t, root, skill, "# demo\n")
+	assertObservedTestBytes(t, root, command, "generated marker\n")
 }
 
 func mustWriteRepoFile(t *testing.T, path, body string) {
@@ -57,14 +61,14 @@ func TestArtifactBatchRefusesInvalidPathBeforeMutation(t *testing.T) {
 		{RelPath: valid, Content: []byte("generated")},
 		{RelPath: "../foreign.md", Content: []byte("bad")},
 	}
-	if err := (Repository{}).WriteArtifacts(root, artifacts); err == nil {
+	if batch, err := prepareObservedArtifactBatch(root, artifacts, nil, nil); err == nil || batch != nil {
 		t.Fatal("accepted invalid write")
 	}
 	if _, err := os.Stat(filepath.Join(root, valid)); !os.IsNotExist(err) {
 		t.Fatalf("valid file changed before batch refusal: %v", err)
 	}
 	mustWriteRepoFile(t, filepath.Join(root, valid), "original")
-	if err := (Repository{}).RemoveArtifacts(root, []string{valid, "generated/skills/claude/demo/notes.md"}); err == nil {
+	if batch, err := prepareObservedArtifactBatch(root, nil, []string{valid, "generated/skills/claude/demo/notes.md"}, nil); err == nil || batch != nil {
 		t.Fatal("accepted invalid removal")
 	}
 	body, err := os.ReadFile(filepath.Join(root, valid))

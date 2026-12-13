@@ -16,7 +16,7 @@ type renderer interface {
 }
 
 func (s Service) Generate(opts RenderOptions) (RenderResult, error) {
-	return s.generateWithInventory(opts, s.Repo.ListManagedArtifacts)
+	return s.generateWithInventory(opts, recordedArtifactInventory(nil))
 }
 
 type artifactInventoryReader func(string, map[string]struct{}) ([]string, error)
@@ -35,8 +35,8 @@ func (s Service) generateWithInventory(opts RenderOptions, readInventory artifac
 		return RenderResult{}, err
 	}
 	var out []domain.Artifact
-	// Only observed inventory entries are stale candidates. A possible output
-	// path derived from a source skill does not establish ownership.
+	// Only the authenticated receipt inventory can contribute stale candidates.
+	// A render-only invocation deliberately supplies an empty inventory.
 	managed := make(map[string]struct{})
 	existingManaged, err := readInventory(opts.Root, selectedTargets)
 	if err != nil {
