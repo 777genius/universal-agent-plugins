@@ -28,12 +28,16 @@ func startDependencyProgress(cmd *cobra.Command, app App, opts *options, actions
 	if opts.format != "human" || !app.Terminal || terminalprompts.DetectMode(app.input(), app.output(), app.errorOutput(), opts.plain) != terminalprompts.Rich {
 		return nil, startCommandActivity(cmd, app, opts, "Applying changes")
 	}
+	var headingErr error
 	if len(actions) != 0 {
-		_, _ = fmt.Fprintln(app.errorOutput(), "\n"+terminaltheme.For(app.errorOutput()).Text(terminaltheme.Label, "Installation progress"))
+		_, headingErr = fmt.Fprintln(&planWriter{writer: app.errorOutput()}, "\n"+terminaltheme.For(app.errorOutput()).Text(terminaltheme.Label, "Installation progress"))
 	}
 	board := startBindingProgressBoard(app, opts, dependencyProgressActions(actions), "plugin", true)
 	if board == nil {
 		return nil, func() {}
+	}
+	if headingErr != nil {
+		board.board.outputFailed = true
 	}
 	progress := newDependencyProgress(board)
 	stop := progress.commandOutput(cmd)

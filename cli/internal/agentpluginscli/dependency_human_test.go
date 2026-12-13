@@ -199,3 +199,19 @@ func TestDependencyTransitionsSkipIdenticalPins(t *testing.T) {
 		t.Fatalf("changed pin was hidden: %q", out.String())
 	}
 }
+
+func TestDependencyProgressDoesNotHideUnexpectedBinding(t *testing.T) {
+	actions := []dependencyAction{{Alias: "demo", ClientID: "codex"}}
+	for _, result := range []dependencyResultDTO{
+		{ClientID: "cursor", Operation: "install", Outcome: "completed"},
+		{ClientID: "codex", Operation: "install", Outcome: "completed", bindingObserved: true, bindingAlias: "other", bindingClientID: "codex"},
+		{Operation: "install", Outcome: "completed"},
+	} {
+		if dependencyProgressCoversResults(actions, []dependencyResultDTO{result}) {
+			t.Fatalf("unexpected binding was covered by progress: %+v", result)
+		}
+	}
+	if !dependencyProgressCoversResults(actions, []dependencyResultDTO{{ClientID: "codex", Outcome: "completed"}}) {
+		t.Fatal("known result did not match progress")
+	}
+}

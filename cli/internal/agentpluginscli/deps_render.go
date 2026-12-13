@@ -166,7 +166,7 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 	if err := renderRetainedDependencyActions(cmd, actions); err != nil {
 		return err
 	}
-	compact := opts.dependencyProgressShown && len(actions) > 0
+	compact := opts.dependencyProgressShown && dependencyProgressCoversResults(actions, out)
 	singleClient := len(actions) > 0
 	for _, action := range actions {
 		if action.Alias != actions[0].Alias {
@@ -242,6 +242,35 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 		}
 	}
 	return nil
+}
+
+// An animation cannot stand in for a result outside its original target set.
+// Missing or duplicate native identities retain the authoritative text table.
+func dependencyProgressCoversResults(actions []dependencyAction, results []dependencyResultDTO) bool {
+	if len(actions) == 0 {
+		return false
+	}
+	remaining := make(map[string]int, len(actions))
+	for _, action := range actions {
+		if action.Alias != actions[0].Alias || action.ClientID == "" {
+			return false
+		}
+		remaining[action.ClientID]++
+	}
+	for _, result := range results {
+		client := result.ClientID
+		if result.bindingObserved {
+			if result.bindingAlias != actions[0].Alias {
+				return false
+			}
+			client = result.bindingClientID
+		}
+		if remaining[client] != 1 {
+			return false
+		}
+		delete(remaining, client)
+	}
+	return true
 }
 
 func dependencyReviewGuidance(result dependencyResultDTO) string {

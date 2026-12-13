@@ -152,7 +152,12 @@ func dependencyHumanResult(opts *options, result dependencyResultDTO) dependency
 		failure.Summary, failure.Next, failure.Retryable = applyFailureWording(kind)
 	}
 	result.Reason = failure.Summary
-	result.displayStatus = result.Outcome
+	switch result.displayStatus {
+	case "failed", "rolled back", "canceled", "not attempted", "not completed":
+		// Retain the more precise unsuccessful outcome from the native row.
+	default:
+		result.displayStatus = "failed"
+	}
 	result.needsReview = false
 	result.NextActions, result.ManualActions = nil, nil
 	return result
