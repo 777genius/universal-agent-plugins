@@ -17,7 +17,7 @@ import (
 )
 
 const artifactStateFile = "state.json"
-const artifactStateLimit int64 = 64 << 10
+const artifactStateLimit int64 = 2 << 20
 
 type artifactStatePhase string
 
@@ -49,6 +49,7 @@ type artifactDurableState struct {
 	Pending   *artifactPendingState `json:"pending,omitempty"`
 	Garbage   []artifactDocumentRef `json:"garbage,omitempty"`
 	Building  *artifactBuildingState `json:"building,omitempty"`
+	Directories map[string]artifactOwnedDirectory `json:"directories,omitempty"`
 }
 
 // The state directory is a dedicated, independently trusted user directory.
@@ -260,6 +261,9 @@ func decodeArtifactDurableState(body []byte, identity artifactDurableState) (art
 }
 
 func validateArtifactStateReferences(record artifactDurableState) error {
+	if err := validateArtifactOwnedDirectories(record.Directories); err != nil {
+		return err
+	}
 	if record.Inventory != nil {
 		if err := validateArtifactDocumentRef(*record.Inventory, domain.MaxArtifactReceiptBytes); err != nil {
 			return err

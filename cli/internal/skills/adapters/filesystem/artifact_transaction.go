@@ -21,8 +21,7 @@ func (owner *artifactStateOwner) recoverArtifacts() error {
 		return err
 	}
 	if owner.record.Pending == nil {
-		_, err := owner.inventory(owner.record.Inventory)
-		return err
+		return owner.pruneArtifactDirectories()
 	}
 	journal, err := owner.loadPendingJournal()
 	if err != nil {
@@ -51,7 +50,10 @@ func (owner *artifactStateOwner) recoverArtifacts() error {
 	if err := owner.retireArtifactStage(journal, decision); err != nil {
 		return err
 	}
-	return owner.finishArtifactState()
+	if err := owner.finishArtifactState(); err != nil {
+		return err
+	}
+	return owner.pruneArtifactDirectories()
 }
 
 func (owner *artifactStateOwner) loadPendingJournal() (domain.ArtifactJournal, error) {
@@ -152,7 +154,7 @@ func (owner *artifactStateOwner) applyArtifactBatch(artifacts []domain.Artifact,
 	if err != nil {
 		return err
 	}
-	defer func() { resultErr = errors.Join(resultErr, batch.close()) }()
+	defer func(originalBatch *observedArtifactBatch) { resultErr = errors.Join(resultErr, originalBatch.close()) }(batch)
 	if batch.project.directory.id != owner.record.RootID {
 		return fmt.Errorf("artifact project changed before transaction")
 	}
@@ -167,6 +169,14 @@ func (owner *artifactStateOwner) applyArtifactBatch(artifacts []domain.Artifact,
 	}
 	if !changed {
 		return errors.Join(batch.revalidate(), owner.verifyAuthority())
+	}
+	prepared, err := owner.prepareArtifactDirectories(batch, artifacts, stale, original)
+	if err != nil {
+		return err
+	}
+	if prepared != batch {
+		defer func() { resultErr = errors.Join(resultErr, prepared.close()) }()
+		batch = prepared
 	}
 	journal, err := owner.stageArtifactBatch(batch, original)
 	if err != nil {
