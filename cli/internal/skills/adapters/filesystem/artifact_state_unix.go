@@ -1,0 +1,63 @@
+//go:build linux || darwin
+
+package filesystem
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"syscall"
+)
+
+func validateArtifactPrivateDirectory(state *heldArtifactProject) error {
+	if err := state.revalidate(); err != nil {
+		return err
+	}
+	for path := state.canonical; ; path = filepath.Dir(path) {
+		info, err := os.Lstat(path)
+		if err != nil || !ordinaryArtifactDirectory(info) {
+			return errors.Join(err, fmt.Errorf("artifact state ancestor is not an ordinary directory"))
+		}
+		if err := validateArtifactStateAncestor(info, path == state.canonical); err != nil {
+			return err
+		}
+		if filepath.Dir(path) == path {
+			break
+		}
+	}
+	return state.revalidate()
+}
+
+func validateArtifactStateAncestor(info os.FileInfo, private bool) error {
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	if !ok || stat == nil {
+		return fmt.Errorf("artifact directory ownership unavailable")
+	}
+	uid := uint32(os.Geteuid())
+	if private {
+		if stat.Uid != uid || info.Mode().Perm() != 0700 {
+			return fmt.Errorf("artifact state directory must be owned by the current user and private")
+		}
+		return nil
+	}
+	// A root-owned sticky temporary directory cannot let another ordinary
+	// user replace our directory entry. Other writable ancestry is refused.
+	if stat.Uid != uid && stat.Uid != 0 || info.Mode().Perm()&0022 != 0 && !(stat.Uid == 0 && info.Mode()&os.ModeSticky != 0) {
+		return fmt.Errorf("artifact state directory has an untrusted ancestor")
+	}
+	return nil
+}
+
+func validateArtifactPrivateFile(file *os.File) error {
+	info, err := file.Stat()
+	if err != nil {
+		return err
+	}
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	if !ok || stat == nil || stat.Uid != uint32(os.Geteuid()) || info.Mode().Perm() != 0600 {
+		return fmt.Errorf("artifact state anchor must be owned by the current user and private")
+	}
+	_, err = artifactLeafIdentity(file)
+	return err
+}
