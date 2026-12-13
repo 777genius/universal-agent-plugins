@@ -116,17 +116,23 @@ func newArtifactJournalFixture(t *testing.T) artifactJournalFixture {
 	stageName := domain.ArtifactStagePrefix + strings.Repeat("a", 32)
 	mustWriteRepoFile(t, filepath.Join(root, filepath.FromSlash(journalReplace)), "old-a")
 	mustWriteRepoFile(t, filepath.Join(root, filepath.FromSlash(journalRemove)), "old-c")
-	mustWriteRepoFile(t, filepath.Join(root, stageName, artifactJournalSlotName(journalReplace, domain.ArtifactStageSlot)), "new-a")
-	mustWriteRepoFile(t, filepath.Join(root, stageName, artifactJournalSlotName(journalCreate, domain.ArtifactStageSlot)), "new-b")
-	project, err := openArtifactProject(root)
+	recorded := observedTestReceipts(t, root, journalReplace, journalRemove)
+	desired := []domain.Artifact{{RelPath: journalReplace, Content: []byte("new-a")}, {RelPath: journalCreate, Content: []byte("new-b")}}
+	batch, err := prepareObservedArtifactBatch(root, desired, []string{journalRemove}, recorded)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() {
-		if err := project.close(); err != nil {
+		if err := batch.close(); err != nil {
 			t.Error(err)
 		}
 	}()
+	// Changing a caller's slice after planning must not change the sealed output.
+	desired[0].Content[0] = 'X'
+	project := batch.project
+	if err := project.directory.root.Mkdir(stageName, 0700); err != nil {
+		t.Fatal(err)
+	}
 	info, err := project.directory.root.Lstat(stageName)
 	if err != nil {
 		t.Fatal(err)
@@ -135,12 +141,9 @@ func newArtifactJournalFixture(t *testing.T) artifactJournalFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	journal := domain.ArtifactJournal{Version: 1, RootID: project.directory.id, StageName: stageName, StageID: stage.id}
-	if err := stage.root.Close(); err != nil {
+	journal, prepareErr := prepareArtifactJournal(batch, stage)
+	if err := errors.Join(prepareErr, stage.root.Close()); err != nil {
 		t.Fatal(err)
-	}
-	for _, path := range []string{journalReplace, journalCreate, journalRemove} {
-		journal.Entries = append(journal.Entries, captureJournalFixtureEntry(t, project, journal, path))
 	}
 	state := t.TempDir()
 	stateRoot, err := os.OpenRoot(state)
@@ -152,27 +155,6 @@ func newArtifactJournalFixture(t *testing.T) artifactJournalFixture {
 		t.Fatal(err)
 	}
 	return artifactJournalFixture{root: root, state: state, ref: ref, rootID: journal.RootID, journal: journal}
-}
-
-func captureJournalFixtureEntry(t *testing.T, project *heldArtifactProject, journal domain.ArtifactJournal, path string) domain.ArtifactTransition {
-	t.Helper()
-	active, err := observeArtifact(project, path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	entry := domain.ArtifactTransition{Path: path, RootID: journal.RootID, ParentID: active.parent().id, Before: observedArtifactObject(active)}
-	if err := active.close(); err != nil {
-		t.Fatal(err)
-	}
-	stage, err := observeArtifactJournalSlot(project, journal, entry, domain.ArtifactStageSlot)
-	if err != nil {
-		t.Fatal(err)
-	}
-	entry.After = observedArtifactObject(stage)
-	if err := stage.close(); err != nil {
-		t.Fatal(err)
-	}
-	return entry
 }
 
 func (fixture artifactJournalFixture) load(t *testing.T) domain.ArtifactJournal {

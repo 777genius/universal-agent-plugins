@@ -1,7 +1,9 @@
 package filesystem
 
 import (
+	"bytes"
 	"errors"
+	"fmt"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/skills/domain"
 )
@@ -13,17 +15,22 @@ type observedArtifactBatch struct {
 	project      *heldArtifactProject
 	observations []*artifactObservation
 	steps        []domain.ArtifactMutationStep
+	desired      map[string]domain.Artifact
 }
 
 func prepareObservedArtifactBatch(root string, artifacts []domain.Artifact, stale []string, recorded map[string]domain.ArtifactFacts) (_ *observedArtifactBatch, resultErr error) {
 	if err := domain.ValidateArtifactBatch(artifacts, stale); err != nil {
 		return nil, err
 	}
+	sealed, desired, err := snapshotArtifactInputs(artifacts)
+	if err != nil {
+		return nil, err
+	}
 	project, err := openArtifactProject(root)
 	if err != nil {
 		return nil, err
 	}
-	batch := &observedArtifactBatch{project: project, observations: make([]*artifactObservation, 0, len(artifacts)+len(stale))}
+	batch := &observedArtifactBatch{project: project, observations: make([]*artifactObservation, 0, len(artifacts)+len(stale)), desired: desired}
 	defer func() {
 		if resultErr != nil {
 			resultErr = errors.Join(resultErr, batch.close())
@@ -33,7 +40,7 @@ func prepareObservedArtifactBatch(root string, artifacts []domain.Artifact, stal
 		return nil, err
 	}
 	observed := make(map[string]*domain.ArtifactFacts, len(artifacts)+len(stale))
-	for _, artifact := range artifacts {
+	for _, artifact := range sealed {
 		if err := batch.observe(artifact.RelPath, observed); err != nil {
 			return nil, err
 		}
@@ -43,7 +50,7 @@ func prepareObservedArtifactBatch(root string, artifacts []domain.Artifact, stal
 			return nil, err
 		}
 	}
-	batch.steps, err = domain.PlanArtifactMutations(artifacts, stale, recorded, observed)
+	batch.steps, err = domain.PlanArtifactMutations(sealed, stale, recorded, observed)
 	if err != nil {
 		return nil, err
 	}
@@ -78,4 +85,26 @@ func (batch *observedArtifactBatch) close() error {
 		err = errors.Join(err, observation.close())
 	}
 	return errors.Join(err, batch.project.close())
+}
+
+func snapshotArtifactInputs(artifacts []domain.Artifact) ([]domain.Artifact, map[string]domain.Artifact, error) {
+	const maxTotalBytes int64 = 64 << 20
+	sealed := make([]domain.Artifact, 0, len(artifacts))
+	desired := make(map[string]domain.Artifact, len(artifacts))
+	var total int64
+	for _, artifact := range artifacts {
+		path, err := domain.CanonicalArtifactPath(artifact.RelPath)
+		if err != nil {
+			return nil, nil, err
+		}
+		size := int64(len(artifact.Content))
+		if size > maxObservedArtifactBytes || total > maxTotalBytes-size {
+			return nil, nil, fmt.Errorf("artifact batch payload limit exceeded")
+		}
+		total += size
+		copy := domain.Artifact{RelPath: path, Content: bytes.Clone(artifact.Content)}
+		sealed = append(sealed, copy)
+		desired[path] = copy
+	}
+	return sealed, desired, nil
 }

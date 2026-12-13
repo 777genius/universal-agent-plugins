@@ -60,7 +60,10 @@ func reservedArtifactName(name string) bool {
 // ValidateArtifactBatch rejects ambiguous destinations before any filesystem
 // mutation. Case aliases are refused on every host for portable generation.
 func ValidateArtifactBatch(artifacts []Artifact, stale []string) error {
-	seen := make(map[string]string)
+	if len(artifacts) > maxArtifactReceiptEntries || len(stale) > maxArtifactReceiptEntries-len(artifacts) {
+		return fmt.Errorf("artifact batch entry limit exceeded")
+	}
+	seen := make(map[string]string, len(artifacts)+len(stale))
 	for _, artifact := range artifacts {
 		if err := claimArtifactPath(seen, artifact.RelPath); err != nil {
 			return err

@@ -25,7 +25,7 @@ type ArtifactJournal struct {
 }
 
 func (journal ArtifactJournal) Validate() error {
-	if journal.Version != 1 || !artifactIdentity(journal.RootID) || !artifactIdentity(journal.StageID) || journal.StageID == journal.RootID || !validArtifactStageName(journal.StageName) {
+	if journal.Version != 1 || !artifactIdentity(journal.RootID) || !artifactIdentity(journal.StageID) || journal.StageID == journal.RootID || !ValidArtifactStageName(journal.StageName) {
 		return fmt.Errorf("invalid artifact journal authority")
 	}
 	if len(journal.Entries) == 0 || len(journal.Entries) > maxArtifactReceiptEntries {
@@ -56,7 +56,7 @@ func (journal ArtifactJournal) Validate() error {
 	return nil
 }
 
-func validArtifactStageName(name string) bool {
+func ValidArtifactStageName(name string) bool {
 	if !strings.HasPrefix(name, ArtifactStagePrefix) {
 		return false
 	}
