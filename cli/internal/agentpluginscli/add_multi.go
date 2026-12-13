@@ -308,7 +308,7 @@ func runAddManyLoaded(ctx context.Context, cmd *cobra.Command, app App, opts *op
 		countBatchTarget(&combined, entry)
 	}
 	board.finish(boardResults(boardClients, combined.Targets))
-	opts.groupProgressShown = board != nil && !board.outputFailed && boardCoversAllTargets(boardClients, combined.Targets)
+	opts.groupProgressShown = !deferredChatGPT && board != nil && !board.outputFailed && boardCoversAllTargets(boardClients, combined.Targets)
 	err = app.recordGroupOutcome(cmd, opts, &combined, err)
 	if err != nil {
 		cleanupUnconfirmed := domain.IsUnclosedClientProbe(err)
@@ -381,53 +381,11 @@ func renderAddMultiApplySummary(writer io.Writer, result addMultiResult, envelop
 		switch classifyBatchPresentation(target) {
 		case batchPresentationAttested, batchPresentationSetupRequired, batchPresentationSignInRequired, batchPresentationFailed, batchPresentationNotCompleted, batchPresentationRolledBack:
 			attention = append(attention, target)
-		}
-	}
-	if len(attention) == 0 {
-		return nil
-	}
-	if _, err := fmt.Fprintln(writer); err != nil {
-		return err
-	}
-	if _, err := fmt.Fprintln(writer, theme.Text(terminaltheme.Warning, "Needs attention")); err != nil {
-		return err
-	}
-	if _, err := fmt.Fprintln(writer); err != nil {
-		return err
-	}
-	for index, target := range attention {
-		if index > 0 {
-			if _, err := fmt.Fprintln(writer); err != nil {
-				return err
-			}
-		}
-		if _, err := fmt.Fprintln(writer, prompt.SafeText(batchTargetLabel(target))); err != nil {
-			return err
-		}
-		if err := renderOpenCodeRuntimeNotice(writer, target.Output.Result); err != nil {
-			return err
-		}
-		kind := classifyBatchPresentation(target)
-		for _, line := range batchAttentionLines(target) {
-			for _, part := range strings.Split(line, "\n") {
-				if strings.TrimSpace(part) == "" {
-					continue
-				}
-				label := ""
-				if kind == batchPresentationSetupRequired || kind == batchPresentationSignInRequired {
-					label = "Next: "
-				}
-				if err := writeInstallGuidance(writer, label, part); err != nil {
-					return err
-				}
-			}
-		}
-		if batchRetryOffered(target, result.DryRun) {
-			next := fmt.Sprintf("rerun the original command, replacing its target selection with --target %s; keep every other flag and the same working directory.", publicCLITargetName(domain.ClientID(target.Target)))
-			if err := writeInstallGuidance(writer, "Retry: ", next); err != nil {
+		default:
+			if err := renderOpenCodeRuntimeNotice(writer, target.Output.Result); err != nil {
 				return err
 			}
 		}
 	}
-	return nil
+	return renderBatchAttention(writer, attention, theme, result.DryRun)
 }

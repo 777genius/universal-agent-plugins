@@ -225,6 +225,7 @@ func (board *groupProgressBoard) redrawLocked() {
 		if recover() != nil {
 			board.outputFailed = true
 			board.live, board.painted = false, 0
+			board.lastPlain = nil
 		}
 	}()
 	columns, height := board.terminalSize()
@@ -249,16 +250,7 @@ func (board *groupProgressBoard) redrawLocked() {
 		if board.live {
 			frame.WriteString("\r\033[2K")
 		}
-		padding := strings.Repeat(" ", board.width-ansi.StringWidth(row.label))
-		pipeline := progressPipeline(board.theme, row)
-		if board.live && row.bindingsTotal > 0 && columns > 0 {
-			pipeline = ansi.Truncate(pipeline, max(1, columns-5-board.width), "…")
-		}
-		line := fmt.Sprintf("  %s%s  %s", row.label, padding, pipeline)
-		if !board.live && columns > 1 {
-			parts := strings.Split(ansi.Wrap(strings.TrimPrefix(line, "  "), max(8, columns-5), " "), "\n")
-			line = "  " + strings.Join(parts, "\n    ")
-		}
+		line := board.progressRowLine(row, columns)
 		if !board.live {
 			if len(board.lastPlain) != len(board.rows) {
 				board.lastPlain = make([]string, len(board.rows))
@@ -276,11 +268,26 @@ func (board *groupProgressBoard) redrawLocked() {
 	if n, err := io.WriteString(board.writer, frame.String()); err != nil || n != frame.Len() {
 		board.outputFailed = true
 		board.live, board.painted = false, 0
+		board.lastPlain = nil
 		return
 	}
 	if board.live {
 		board.painted = len(board.rows)
 	}
+}
+
+func (board *groupProgressBoard) progressRowLine(row groupProgressRow, columns int) string {
+	padding := strings.Repeat(" ", board.width-ansi.StringWidth(row.label))
+	pipeline := progressPipeline(board.theme, row)
+	if board.live && row.bindingsTotal > 0 && columns > 0 {
+		pipeline = ansi.Truncate(pipeline, max(1, columns-5-board.width), "…")
+	}
+	line := fmt.Sprintf("  %s%s  %s", row.label, padding, pipeline)
+	if !board.live && columns > 1 {
+		parts := strings.Split(ansi.Wrap(strings.TrimPrefix(line, "  "), max(8, columns-5), " "), "\n")
+		line = "  " + strings.Join(parts, "\n    ")
+	}
+	return line
 }
 
 func (board *groupProgressBoard) announcePlainProgress() {

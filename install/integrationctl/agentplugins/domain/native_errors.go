@@ -30,7 +30,7 @@ var ErrClientVerificationTimeout = errors.New("client verification timed out")
 
 // ErrKiroVerificationUnavailable reports that the ACP safety preflight did
 // not permit automatic verification. It does not authorize an unsafe launch.
-var ErrKiroVerificationUnavailable = errors.New("Kiro automatic verification unavailable")
+var ErrKiroVerificationUnavailable = errors.New("automatic Kiro verification unavailable")
 
 // ErrTargetUnsupported identifies a selected target that cannot install the
 // package.

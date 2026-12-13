@@ -309,3 +309,53 @@ func countBatchTarget(result *addMultiResult, target addTargetResult) {
 		result.Failed++
 	}
 }
+
+func renderBatchAttention(writer io.Writer, attention []addTargetResult, theme terminaltheme.Theme, dryRun bool) error {
+	if len(attention) == 0 {
+		return nil
+	}
+	if _, err := fmt.Fprintln(writer); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintln(writer, theme.Text(terminaltheme.Warning, "Needs attention")); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintln(writer); err != nil {
+		return err
+	}
+	for index, target := range attention {
+		if index > 0 {
+			if _, err := fmt.Fprintln(writer); err != nil {
+				return err
+			}
+		}
+		if _, err := fmt.Fprintln(writer, prompt.SafeText(batchTargetLabel(target))); err != nil {
+			return err
+		}
+		if err := renderOpenCodeRuntimeNotice(writer, target.Output.Result); err != nil {
+			return err
+		}
+		kind := classifyBatchPresentation(target)
+		for _, line := range batchAttentionLines(target) {
+			for _, part := range strings.Split(line, "\n") {
+				if strings.TrimSpace(part) == "" {
+					continue
+				}
+				label := ""
+				if kind == batchPresentationSetupRequired || kind == batchPresentationSignInRequired {
+					label = "Next: "
+				}
+				if err := writeInstallGuidance(writer, label, part); err != nil {
+					return err
+				}
+			}
+		}
+		if batchRetryOffered(target, dryRun) {
+			next := fmt.Sprintf("rerun the original command, replacing its target selection with --target %s; keep every other flag and the same working directory.", publicCLITargetName(domain.ClientID(target.Target)))
+			if err := writeInstallGuidance(writer, "Retry: ", next); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}

@@ -177,53 +177,8 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 		}
 	}
 	for _, result := range out {
-		result = dependencyHumanResult(opts, result)
-		if result.displayStatus == "" {
-			result.displayStatus = result.Outcome
-		}
-		missingGuidance := result.needsReview && (result.Outcome == string(installer.OutcomeCompleted) || result.Outcome == string(installer.OutcomeUnchanged)) && len(result.NextActions) == 0 && len(result.ManualActions) == 0
-		if compact {
-			if len(result.NextActions) == 0 && len(result.ManualActions) == 0 && !missingGuidance && !(result.displayStatus == "installed" && result.authentication == string(domain.AuthenticationNotChecked)) {
-				continue
-			}
-			if !singleClient {
-				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "\n%s\n", prompt.SafeText(dependencyResultClient(result))); err != nil {
-					return err
-				}
-			}
-		} else if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s %s for %s: %s %s\n", humanDependencyVerb(result.Operation),
-			prompt.SafeText(dependencyResultAlias(opts.installResult, result)), prompt.SafeText(dependencyResultClient(result)), result.displayStatus, result.Reason); err != nil {
+		if err := renderDependencyHumanRow(cmd, opts, result, compact, singleClient); err != nil {
 			return err
-		}
-		if result.displayStatus == "installed" && result.authentication == string(domain.AuthenticationNotChecked) {
-			if _, err := fmt.Fprintln(cmd.OutOrStdout(), "  Authentication requirements have not been checked."); err != nil {
-				return err
-			}
-		}
-		if missingGuidance {
-			if err := writeInstallGuidance(cmd.OutOrStdout(), "Next: ", dependencyReviewGuidance(result)); err != nil {
-				return err
-			}
-		}
-		for _, next := range result.NextActions {
-			if next.Kind == "attest_authentication" {
-				if err := writeInstallGuidance(cmd.OutOrStdout(), "Next: ", "Sign in to the agent, then verify the plugin connection."); err != nil {
-					return err
-				}
-				continue
-			}
-			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  Next: %s %s\n", next.Kind, next.Reason); err != nil {
-				return err
-			}
-		}
-		for _, manual := range result.ManualActions {
-			label := "Manual: "
-			if compact {
-				label = "Next: "
-			}
-			if err := writeInstallGuidance(cmd.OutOrStdout(), label, manual); err != nil {
-				return err
-			}
 		}
 	}
 	if compact {
@@ -238,6 +193,62 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 		}
 		seen[result.InstallationID] = true
 		if _, err := fmt.Fprintln(cmd.OutOrStdout(), "Installation:", prompt.SafeText(result.InstallationID+dependencyInstallationAliasSuffix(opts.installResult, out, result.InstallationID))); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func renderDependencyHumanRow(cmd *cobra.Command, opts *options, result dependencyResultDTO, compact, singleClient bool) error {
+	result = dependencyHumanResult(opts, result)
+	if result.displayStatus == "" {
+		result.displayStatus = result.Outcome
+	}
+	missingGuidance := result.needsReview && (result.Outcome == string(installer.OutcomeCompleted) || result.Outcome == string(installer.OutcomeUnchanged)) && len(result.NextActions) == 0 && len(result.ManualActions) == 0
+	if compact {
+		if len(result.NextActions) == 0 && len(result.ManualActions) == 0 && !missingGuidance && !(result.displayStatus == "installed" && result.authentication == string(domain.AuthenticationNotChecked)) {
+			return nil
+		}
+		if !singleClient {
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "\n%s\n", prompt.SafeText(dependencyResultClient(result))); err != nil {
+				return err
+			}
+		}
+	} else if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s %s for %s: %s %s\n", humanDependencyVerb(result.Operation),
+		prompt.SafeText(dependencyResultAlias(opts.installResult, result)), prompt.SafeText(dependencyResultClient(result)), result.displayStatus, result.Reason); err != nil {
+		return err
+	}
+	return renderDependencyResultGuidance(cmd, result, compact, missingGuidance)
+}
+
+func renderDependencyResultGuidance(cmd *cobra.Command, result dependencyResultDTO, compact, missingGuidance bool) error {
+	if result.displayStatus == "installed" && result.authentication == string(domain.AuthenticationNotChecked) {
+		if _, err := fmt.Fprintln(cmd.OutOrStdout(), "  Authentication requirements have not been checked."); err != nil {
+			return err
+		}
+	}
+	if missingGuidance {
+		if err := writeInstallGuidance(cmd.OutOrStdout(), "Next: ", dependencyReviewGuidance(result)); err != nil {
+			return err
+		}
+	}
+	for _, next := range result.NextActions {
+		if next.Kind == "attest_authentication" {
+			if err := writeInstallGuidance(cmd.OutOrStdout(), "Next: ", "Sign in to the agent, then verify the plugin connection."); err != nil {
+				return err
+			}
+			continue
+		}
+		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  Next: %s %s\n", next.Kind, next.Reason); err != nil {
+			return err
+		}
+	}
+	for _, manual := range result.ManualActions {
+		label := "Manual: "
+		if compact {
+			label = "Next: "
+		}
+		if err := writeInstallGuidance(cmd.OutOrStdout(), label, manual); err != nil {
 			return err
 		}
 	}
