@@ -129,7 +129,7 @@ func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 	if result.Mutated {
 		renderHumanAddPending(writer, result)
 	} else if result.NoChange {
-		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Muted, "No changes made; client registration is not confirmed."))
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Muted, "No changes made. Client registration is not confirmed."))
 	}
 	if action := nextLocalLifecycleAction(result); action != "" && !fullyInstalled(result.Activation) {
 		_, _ = fmt.Fprintf(writer, "%s: %s\n", terminaltheme.For(writer).Text(terminaltheme.Label, "Next"), action)

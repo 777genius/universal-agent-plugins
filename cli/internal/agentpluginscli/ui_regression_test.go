@@ -46,8 +46,8 @@ func TestProgressFinishOnlyMarksObservedStages(t *testing.T) {
 		greens int
 	}{
 		{name: "untouched"}, {name: "preparation failed", phases: []usecase.GroupProgressPhase{usecase.GroupProgressPreparing}},
-		{name: "configuration failed", phases: []usecase.GroupProgressPhase{usecase.GroupProgressPreparing, usecase.GroupProgressConfiguring}, greens: 1},
-		{name: "activation failed", phases: []usecase.GroupProgressPhase{usecase.GroupProgressPreparing, usecase.GroupProgressConfiguring, usecase.GroupProgressConfigured}, greens: 2},
+		{name: "configuration failed", phases: []usecase.GroupProgressPhase{usecase.GroupProgressPreparing, usecase.GroupProgressConfiguring}},
+		{name: "activation failed", phases: []usecase.GroupProgressPhase{usecase.GroupProgressPreparing, usecase.GroupProgressConfiguring, usecase.GroupProgressConfigured}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			board := newGroupProgressBoard(&bytes.Buffer{}, []domain.DetectedClient{{ClientID: domain.ClientCursor}})
@@ -66,14 +66,14 @@ func TestProgressFinishOnlyMarksObservedStages(t *testing.T) {
 func TestProgressOutcomeAgreesWithSummary(t *testing.T) {
 	for _, auth := range []domain.AuthenticationState{domain.AuthenticationPending, domain.AuthenticationNotChecked, domain.AuthenticationFailed, domain.AuthenticationComplete, domain.AuthenticationNotRequired} {
 		result := usecase.AddResult{GroupPhase: usecase.GroupTargetExternalCompleted, Activation: domain.ActivationOutcome{Activation: domain.ActivationActive, Verification: domain.VerificationInstalled, Authentication: auth}}
-		want := strings.ToLower(string(classifyBatchPresentation(addTargetResult{Output: addResultData{Result: result}})))
+		want := strings.ToLower(string(batchDisplayPresentation(addTargetResult{Output: addResultData{Result: result}})))
 		if got := progressResultLabel(result); got != want {
 			t.Errorf("auth=%s board=%q summary=%q", auth, got, want)
 		}
 	}
 	for _, phase := range []usecase.GroupTargetPhase{"", usecase.GroupTargetPlanned, usecase.GroupTargetManagedCommitted, usecase.GroupTargetExternalNotAttempted, usecase.GroupTargetExternalPartial, usecase.GroupTargetManagedRolledBack} {
 		result := usecase.AddResult{GroupPhase: phase}
-		want := strings.ToLower(string(classifyBatchPresentation(addTargetResult{Output: addResultData{Result: result}})))
+		want := strings.ToLower(string(batchDisplayPresentation(addTargetResult{Output: addResultData{Result: result}})))
 		if got := progressResultLabel(result); got != want {
 			t.Errorf("phase=%s board=%q summary=%q", phase, got, want)
 		}

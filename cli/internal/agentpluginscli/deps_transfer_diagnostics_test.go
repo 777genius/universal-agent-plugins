@@ -64,7 +64,7 @@ func TestImportCommittedFailureUsesBindingDiagnostics(t *testing.T) {
 					assertTransferNativeJSON(t, output, syncErr.Outcomes)
 				} else {
 					public := output + stderr + err.Error()
-					for _, want := range []string{"Install demo for OpenAI Codex: conflict", "Needs attention", "configuration or version could not be verified", "Destination agreement before transfer was invalid/incomplete:", "The imported agreement is saved.", "agentplugins install --locked", "Scope: user", "Manifest: " + manifest, "Lock: " + lock} {
+					for _, want := range []string{"Install demo for OpenAI Codex: failed", "Needs attention", "configuration or version could not be verified", "Destination agreement before transfer was invalid/incomplete:", "The imported agreement is saved.", "agentplugins install --locked", "Scope: user", "Manifest: " + manifest, "Lock: " + lock} {
 						if !strings.Contains(output, want) {
 							t.Fatalf("missing transfer guidance %q:\n%s", want, output)
 						}
