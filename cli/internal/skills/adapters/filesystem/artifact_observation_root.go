@@ -24,7 +24,7 @@ type heldArtifactProject struct {
 	directory heldArtifactDirectory
 }
 
-func openArtifactProject(path string) (_ *heldArtifactProject, resultErr error) {
+func openArtifactProject(path string) (*heldArtifactProject, error) {
 	selected, err := filepath.Abs(path)
 	if err != nil {
 		return nil, err

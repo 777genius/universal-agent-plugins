@@ -127,6 +127,11 @@ jobs:
           proof = Path(sys.argv[1])
           required = {
               "adapter": (
+                  "TestArtifactReceiptInventoryRoundTrip",
+                  "TestArtifactReceiptInventoryRefusesDetachedOrAmbiguousFacts",
+                  "TestArtifactReceiptInventoryRequiresIndependentSeal",
+                  "TestArtifactReceiptInventoryRejectsNoncanonicalDocuments",
+                  "TestPlanArtifactMutationsRefusesUnselectedReceiptAlias",
                   "TestObservedArtifactBatchRealFilesystem",
                   "TestObservedArtifactBatchRefusesForeignConflict",
                   "TestArtifactObservationRefusesEqualByteReplacement",

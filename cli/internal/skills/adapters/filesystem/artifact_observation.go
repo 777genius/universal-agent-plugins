@@ -33,7 +33,7 @@ func observeArtifact(project *heldArtifactProject, relative string) (_ *artifact
 		return nil, err
 	}
 	parts := strings.Split(path, "/")
-	observation := &artifactObservation{project: project, path: path, leaf: parts[len(parts)-1]}
+	observation := &artifactObservation{project: project, path: path, leaf: parts[len(parts)-1], parents: make([]heldArtifactDirectory, 0, len(parts)-1)}
 	defer func() {
 		if resultErr != nil {
 			resultErr = errors.Join(resultErr, observation.close())

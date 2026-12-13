@@ -23,7 +23,7 @@ func prepareObservedArtifactBatch(root string, artifacts []domain.Artifact, stal
 	if err != nil {
 		return nil, err
 	}
-	batch := &observedArtifactBatch{project: project}
+	batch := &observedArtifactBatch{project: project, observations: make([]*artifactObservation, 0, len(artifacts)+len(stale))}
 	defer func() {
 		if resultErr != nil {
 			resultErr = errors.Join(resultErr, batch.close())

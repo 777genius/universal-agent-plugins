@@ -74,7 +74,7 @@ func TestArtifactObservationRefusesEqualByteReplacement(t *testing.T) {
 	root := t.TempDir()
 	path := filepath.Join(root, "commands", "demo.md")
 	mustWriteRepoFile(t, path, "old")
-	project, observation := observeTestArtifact(t, root, observedCommand)
+	project, observation := observeTestArtifact(t, root)
 	backup := filepath.Join(root, "commands", "displaced.md")
 	if err := os.Rename(path, backup); err != nil {
 		t.Fatal(err)
@@ -87,7 +87,11 @@ func TestArtifactObservationRefusesEqualByteReplacement(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer fresh.close()
+	defer func() {
+		if err := fresh.close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	if fresh.facts.SHA256 != observation.facts.SHA256 || fresh.facts.FileID == observation.facts.FileID {
 		t.Fatal("test did not establish independent physical and content facts")
 	}
@@ -99,7 +103,7 @@ func TestArtifactObservationRefusesChangedBytes(t *testing.T) {
 	root := t.TempDir()
 	path := filepath.Join(root, "commands", "demo.md")
 	mustWriteRepoFile(t, path, "old")
-	_, observation := observeTestArtifact(t, root, observedCommand)
+	_, observation := observeTestArtifact(t, root)
 	if err := os.WriteFile(path, []byte("new"), 0644); err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +125,7 @@ func TestArtifactObservationRefusesLateAppearance(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			_, observation := observeTestArtifact(t, root, observedCommand)
+			_, observation := observeTestArtifact(t, root)
 			if observation.facts != nil || observation.missing == "" {
 				t.Fatal("absent destination was not explicitly observed")
 			}
@@ -141,7 +145,7 @@ func TestArtifactObservationRejectsHardlink(t *testing.T) {
 	if err := os.Link(original, filepath.Join(root, "commands", "demo.md")); err != nil {
 		t.Fatal(err)
 	}
-	assertObservationRefused(t, root, observedCommand)
+	assertObservationRefused(t, root)
 	assertObservedTestBytes(t, root, "commands/original.md", "foreign")
 }
 
@@ -158,7 +162,7 @@ func TestArtifactObservationRejectsNonregularOrOversized(t *testing.T) {
 			} else if err := os.MkdirAll(path, 0755); err != nil {
 				t.Fatal(err)
 			}
-			assertObservationRefused(t, root, observedCommand)
+			assertObservationRefused(t, root)
 		})
 	}
 }
@@ -179,7 +183,7 @@ func TestArtifactObservationRejectsSymlink(t *testing.T) {
 			} else if err := os.Symlink(outside, filepath.Join(root, "commands")); err != nil {
 				t.Fatal(err)
 			}
-			assertObservationRefused(t, root, observedCommand)
+			assertObservationRefused(t, root)
 			assertObservedTestBytes(t, outside, "demo.md", "foreign")
 		})
 	}
@@ -191,7 +195,11 @@ func observedTestReceipts(t *testing.T, root string, paths ...string) map[string
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer project.close()
+	defer func() {
+		if err := project.close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	result := make(map[string]domain.ArtifactFacts, len(paths))
 	for _, path := range paths {
 		observation, err := observeArtifact(project, path)
@@ -210,7 +218,7 @@ func observedTestReceipts(t *testing.T, root string, paths ...string) map[string
 	return result
 }
 
-func observeTestArtifact(t *testing.T, root, path string) (*heldArtifactProject, *artifactObservation) {
+func observeTestArtifact(t *testing.T, root string) (*heldArtifactProject, *artifactObservation) {
 	t.Helper()
 	project, err := openArtifactProject(root)
 	if err != nil {
@@ -221,7 +229,7 @@ func observeTestArtifact(t *testing.T, root, path string) (*heldArtifactProject,
 			t.Error(err)
 		}
 	})
-	observation, err := observeArtifact(project, path)
+	observation, err := observeArtifact(project, observedCommand)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -233,14 +241,18 @@ func observeTestArtifact(t *testing.T, root, path string) (*heldArtifactProject,
 	return project, observation
 }
 
-func assertObservationRefused(t *testing.T, root, path string) {
+func assertObservationRefused(t *testing.T, root string) {
 	t.Helper()
 	project, err := openArtifactProject(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer project.close()
-	observation, err := observeArtifact(project, path)
+	defer func() {
+		if err := project.close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	observation, err := observeArtifact(project, observedCommand)
 	if observation != nil {
 		_ = observation.close()
 	}
