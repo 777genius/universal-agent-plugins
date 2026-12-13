@@ -153,7 +153,7 @@ func TestSkillsReviewAcknowledgesOnlyAcceptedHumanConfirmationBeforeProgress(t *
 			if wantAcknowledgment && count != 1 || !wantAcknowledgment && count != 0 {
 				t.Fatalf("unexpected confirmation acknowledgment: %s", text)
 			}
-			if wantAcknowledgment && strings.Index(text, "0/1 queued") < strings.Index(text, acknowledgment) {
+			if wantAcknowledgment && strings.Index(text, "queued") < strings.Index(text, acknowledgment) {
 				t.Fatalf("progress preceded confirmation acknowledgment: %s", text)
 			}
 		})

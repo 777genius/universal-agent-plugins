@@ -52,7 +52,7 @@ func renderAddMultiResult(cmd *cobra.Command, opts *options, result addMultiResu
 	if len(result.Targets) == 1 && result.Failed == 0 && !batchStatusIndicatesFailure(result.Status) {
 		return renderAddResult(cmd.OutOrStdout(), "human", envelope, result.Targets[0].Output.Result, false)
 	}
-	return renderAddMultiApplySummary(cmd.OutOrStdout(), result, envelope)
+	return renderAddMultiApplySummary(cmd.OutOrStdout(), result, envelope, opts.groupProgressShown)
 }
 
 func noChangeFailureMessage(result addMultiResult) string {

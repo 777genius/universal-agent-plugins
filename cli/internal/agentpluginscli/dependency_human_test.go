@@ -169,7 +169,7 @@ func TestDependencyInteractivePreparedResultWithoutActionsShowsNextStep(t *testi
 	if err := renderDependencyHumanResults(cmd, opts, actions, dependencyResultOutput([]installer.Result{result})); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "OpenAI Codex\n  Next: Open or restart the agent and verify the plugin is visible and working.") {
+	if !strings.Contains(out.String(), "  Next: Start a new Codex session, then verify the plugin and its tools.") {
 		t.Fatalf("prepared status has no actionable explanation: %q", out.String())
 	}
 	out.Reset()
@@ -177,7 +177,7 @@ func TestDependencyInteractivePreparedResultWithoutActionsShowsNextStep(t *testi
 	if err := renderDependencyHumanResults(cmd, opts, actions, dependencyResultOutput([]installer.Result{result})); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "Next: Open or restart the agent and verify the plugin is visible and working.") {
+	if !strings.Contains(out.String(), "Next: Start a new Codex session, then verify the plugin and its tools.") {
 		t.Fatalf("plain result has no actionable explanation: %q", out.String())
 	}
 }

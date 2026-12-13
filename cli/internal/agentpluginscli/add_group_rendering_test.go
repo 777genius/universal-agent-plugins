@@ -426,3 +426,44 @@ func TestBatchActivationApplySummaryAndExitCodes(t *testing.T) {
 		}
 	})
 }
+
+func TestPreparedPluginSummaryUsesSpecificVerificationLabel(t *testing.T) {
+	prepared := addTargetResult{Target: "cursor", Status: string(usecase.GroupTargetExternalCompleted), NextAction: "Reload Cursor and verify the plugin.", Output: addResultData{Result: usecase.AddResult{GroupPhase: usecase.GroupTargetExternalCompleted, Activation: domain.ActivationOutcome{Activation: domain.ActivationPrepared, Verification: domain.VerificationPackageValid, Authentication: domain.AuthenticationNotChecked}}}}
+	result := addMultiResult{Plugin: "demo", Succeeded: 1, ActionRequired: 1, Targets: []addTargetResult{prepared}}
+	var out bytes.Buffer
+	if err := renderAddMultiApplySummary(&out, result, domain.PackageEnvelope{Manifest: domain.PluginManifest{Name: "demo"}}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "Verify plugin") || !strings.Contains(out.String(), "Reload Cursor") || strings.Contains(out.String(), "Setup required") {
+		t.Fatalf("ambiguous prepared result: %s", out.String())
+	}
+	if got := progressResultLabel(prepared.Output.Result); got != "verify plugin" {
+		t.Fatalf("progress label = %q", got)
+	}
+}
+
+func TestGroupSummaryOmitsTableOnlyAfterCompleteProgressBoard(t *testing.T) {
+	target := addTargetResult{Target: "cursor", Status: string(usecase.GroupTargetExternalCompleted), NextAction: "Reload Cursor.", Output: addResultData{Result: usecase.AddResult{GroupPhase: usecase.GroupTargetExternalCompleted, Activation: domain.ActivationOutcome{Activation: domain.ActivationPrepared, Verification: domain.VerificationPackageValid, Authentication: domain.AuthenticationNotChecked}}}}
+	result := addMultiResult{Plugin: "demo", Succeeded: 1, ActionRequired: 1, Targets: []addTargetResult{target}}
+	var out bytes.Buffer
+	if err := renderAddMultiApplySummary(&out, result, domain.PackageEnvelope{}, true); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(out.String(), "Client  Result") || !strings.Contains(out.String(), "Reload Cursor.") {
+		t.Fatalf("duplicate table or missing next step: %s", out.String())
+	}
+	cases := []struct {
+		clients []domain.DetectedClient
+		rows    []addTargetResult
+		want    bool
+	}{
+		{[]domain.DetectedClient{{ClientID: domain.ClientCursor}}, []addTargetResult{target}, true},
+		{[]domain.DetectedClient{{ClientID: domain.ClientCursor}}, []addTargetResult{target, {Target: "chatgpt"}}, false},
+		{[]domain.DetectedClient{{ClientID: domain.ClientCodex}}, []addTargetResult{target}, false},
+	}
+	for _, tc := range cases {
+		if got := boardCoversAllTargets(tc.clients, tc.rows); got != tc.want {
+			t.Fatalf("coverage = %v, want %v", got, tc.want)
+		}
+	}
+}

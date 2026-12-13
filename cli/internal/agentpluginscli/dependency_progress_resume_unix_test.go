@@ -131,7 +131,7 @@ func TestDependencyProgressPromptBoundaryAndResizeFallback(t *testing.T) {
 	}
 	adapter.onApply(actions[0])
 	view = readCommandProgressOutput(t, master)
-	if strings.Contains(view, "\x1b[") || !strings.Contains(view, "installing") {
+	if strings.Contains(view, "\x1b[") || !strings.Contains(view, "Installing selected agents") {
 		t.Fatalf("resize did not retain safe plain fallback: %q", view)
 	}
 	stop()

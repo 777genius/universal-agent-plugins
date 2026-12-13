@@ -23,6 +23,10 @@ type skillsProgressBoard struct {
 }
 
 func startSkillsProgressBoard(app App, opts *options, actions []SkillsAction) *skillsProgressBoard {
+	return startBindingProgressBoard(app, opts, actions, "skill", false)
+}
+
+func startBindingProgressBoard(app App, opts *options, actions []SkillsAction, kind string, suppressPlainProgress bool) *skillsProgressBoard {
 	if opts.format != "human" || !app.Terminal || len(actions) == 0 {
 		return nil
 	}
@@ -41,7 +45,9 @@ func startSkillsProgressBoard(app App, opts *options, actions []SkillsAction) *s
 	}
 	progress.board = configuredGroupProgressBoard(app.errorOutput(), clients, app.scope(), func(board *groupProgressBoard) {
 		board.forcePlain = terminalprompts.DetectMode(app.input(), app.output(), app.errorOutput(), opts.plain) != terminalprompts.Rich
+		board.suppressPlainProgress = suppressPlainProgress
 		for i := range board.rows {
+			board.rows[i].reviewLabel = "verify " + kind
 			for _, item := range progress.items {
 				if item.ClientID == string(board.rows[i].id) {
 					board.rows[i].bindingsTotal++
@@ -109,6 +115,7 @@ func (progress *skillsProgressBoard) finish(result SkillsBatchResult) {
 		progress.reconcileRow(&board.rows[i], true)
 		board.rows[i].bindingAlias = ""
 	}
+	board.suppressPlainProgress = false
 	board.finishLocked()
 }
 
@@ -185,9 +192,15 @@ func bindingProgressPipeline(theme terminaltheme.Theme, row groupProgressRow) st
 	}
 	label := row.bindingState
 	if label == "setup required" {
-		label = "review / action needed"
+		label = row.reviewLabel
+		if label == "" {
+			label = "verify in agent"
+		}
 	}
-	state := fmt.Sprintf("%s %d/%d %s", mark, row.bindingsCompleted, row.bindingsTotal, label)
+	state := fmt.Sprintf("%s %s", mark, label)
+	if row.bindingsTotal > 1 {
+		state = fmt.Sprintf("%s %d/%d %s", mark, row.bindingsCompleted, row.bindingsTotal, label)
+	}
 	if row.bindingAlias != "" && row.bindingsTotal > 1 {
 		state += " — " + row.bindingAlias
 	}

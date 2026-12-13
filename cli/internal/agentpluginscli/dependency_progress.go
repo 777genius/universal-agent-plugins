@@ -31,7 +31,7 @@ func startDependencyProgress(cmd *cobra.Command, app App, opts *options, actions
 	if len(actions) != 0 {
 		_, _ = fmt.Fprintln(app.errorOutput(), "\n"+terminaltheme.For(app.errorOutput()).Text(terminaltheme.Label, "Installation progress"))
 	}
-	board := startSkillsProgressBoard(app, opts, dependencyProgressActions(actions))
+	board := startBindingProgressBoard(app, opts, dependencyProgressActions(actions), "plugin", true)
 	if board == nil {
 		return nil, func() {}
 	}

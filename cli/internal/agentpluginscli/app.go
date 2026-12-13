@@ -144,6 +144,7 @@ type options struct {
 	finishedInterrupted bool
 	// The interactive progress board already displays per-client outcomes.
 	dependencyProgressShown bool
+	groupProgressShown      bool
 }
 
 func (app App) input() io.Reader {

@@ -165,10 +165,13 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 		return err
 	}
 	compact := opts.dependencyProgressShown && len(actions) > 0
+	singleClient := len(actions) > 0
 	for _, action := range actions {
 		if action.Alias != actions[0].Alias {
 			compact = false
-			break
+		}
+		if action.ClientID != actions[0].ClientID {
+			singleClient = false
 		}
 	}
 	for _, result := range out {
@@ -178,15 +181,17 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 			if len(result.NextActions) == 0 && len(result.ManualActions) == 0 && !missingGuidance {
 				continue
 			}
-			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "\n%s\n", prompt.SafeText(dependencyResultClient(result))); err != nil {
-				return err
+			if !singleClient {
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "\n%s\n", prompt.SafeText(dependencyResultClient(result))); err != nil {
+					return err
+				}
 			}
 		} else if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s %s for %s: %s %s\n", humanDependencyVerb(result.Operation),
 			prompt.SafeText(dependencyResultAlias(opts.installResult, result)), prompt.SafeText(dependencyResultClient(result)), result.Outcome, result.Reason); err != nil {
 			return err
 		}
 		if missingGuidance {
-			if err := writeInstallGuidance(cmd.OutOrStdout(), "Next: ", "Open or restart the agent and verify the plugin is visible and working."); err != nil {
+			if err := writeInstallGuidance(cmd.OutOrStdout(), "Next: ", dependencyReviewGuidance(result)); err != nil {
 				return err
 			}
 		}
@@ -221,6 +226,17 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 		}
 	}
 	return nil
+}
+
+func dependencyReviewGuidance(result dependencyResultDTO) string {
+	client := result.ClientID
+	if result.bindingObserved && result.bindingClientID != "" {
+		client = result.bindingClientID
+	}
+	if domain.ClientID(client) == domain.ClientCodex {
+		return "Start a new Codex session, then verify the plugin and its tools."
+	}
+	return "Open or restart the agent and verify the plugin is visible and working."
 }
 
 func renderDependencyComponents(cmd *cobra.Command, opts *options, actions []dependencyAction) error {

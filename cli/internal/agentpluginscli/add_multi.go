@@ -89,6 +89,7 @@ func runAddMany(ctx context.Context, cmd *cobra.Command, app App, opts *options,
 }
 
 func runAddManyLoaded(ctx context.Context, cmd *cobra.Command, app App, opts *options, loaded loadedPackage, targets []domain.ClientID, activationComplete, authComplete bool, clients []domain.DetectedClient, needsInstallConfirmation bool) error {
+	opts.groupProgressShown = false
 	if err := rejectImperativePackageRequirements(loaded); err != nil {
 		return err
 	}
@@ -308,6 +309,7 @@ func runAddManyLoaded(ctx context.Context, cmd *cobra.Command, app App, opts *op
 		countBatchTarget(&combined, entry)
 	}
 	board.finish(boardResults(boardClients, combined.Targets))
+	opts.groupProgressShown = board != nil && !board.outputFailed && boardCoversAllTargets(boardClients, combined.Targets)
 	err = app.recordGroupOutcome(cmd, opts, &combined, err)
 	if err != nil {
 		cleanupUnconfirmed := domain.IsUnclosedClientProbe(err)
@@ -361,7 +363,7 @@ func runAddManyLoaded(ctx context.Context, cmd *cobra.Command, app App, opts *op
 	return nil
 }
 
-func renderAddMultiApplySummary(writer io.Writer, result addMultiResult, envelope domain.PackageEnvelope) error {
+func renderAddMultiApplySummary(writer io.Writer, result addMultiResult, envelope domain.PackageEnvelope, progressShown ...bool) error {
 	theme := terminaltheme.For(writer)
 	title := batchApplyHeadline(result, envelope)
 	if _, err := fmt.Fprintln(writer, theme.Text(terminaltheme.Label, title)); err != nil {
@@ -370,20 +372,26 @@ func renderAddMultiApplySummary(writer io.Writer, result addMultiResult, envelop
 	if _, err := fmt.Fprintln(writer); err != nil {
 		return err
 	}
-	width := utf8.RuneCountInString("Client")
-	for _, target := range result.Targets {
-		if name := batchTargetLabel(target); utf8.RuneCountInString(name) > width {
-			width = utf8.RuneCountInString(name)
+	if len(progressShown) == 0 || !progressShown[0] {
+		width := utf8.RuneCountInString("Client")
+		for _, target := range result.Targets {
+			if name := batchTargetLabel(target); utf8.RuneCountInString(name) > width {
+				width = utf8.RuneCountInString(name)
+			}
 		}
-	}
-	if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, "Client", "Result"); err != nil {
-		return err
-	}
-	for _, target := range result.Targets {
-		label := batchTargetLabel(target)
-		kind := classifyBatchPresentation(target)
-		if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, prompt.SafeText(label), theme.Text(batchResultTone(kind), string(kind))); err != nil {
+		if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, "Client", "Result"); err != nil {
 			return err
+		}
+		for _, target := range result.Targets {
+			label := batchTargetLabel(target)
+			kind := classifyBatchPresentation(target)
+			status := string(kind)
+			if kind == batchPresentationSetupRequired && target.Status != "action_required" {
+				status = "Verify plugin"
+			}
+			if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, prompt.SafeText(label), theme.Text(batchResultTone(kind), status)); err != nil {
+				return err
+			}
 		}
 	}
 	attention := make([]addTargetResult, 0, len(result.Targets))
@@ -417,18 +425,24 @@ func renderAddMultiApplySummary(writer io.Writer, result addMultiResult, envelop
 		if err := renderOpenCodeRuntimeNotice(writer, target.Output.Result); err != nil {
 			return err
 		}
+		kind := classifyBatchPresentation(target)
 		for _, line := range batchAttentionLines(target) {
 			for _, part := range strings.Split(line, "\n") {
 				if strings.TrimSpace(part) == "" {
 					continue
 				}
-				if _, err := fmt.Fprintf(writer, "  %s\n", prompt.SafeText(part)); err != nil {
+				label := ""
+				if kind == batchPresentationSetupRequired || kind == batchPresentationSignInRequired {
+					label = "Next: "
+				}
+				if err := writeInstallGuidance(writer, label, part); err != nil {
 					return err
 				}
 			}
 		}
 		if batchRetryOffered(target, result.DryRun) {
-			if _, err := fmt.Fprintf(writer, "  Retry: rerun the original command, replacing its target selection with --target %s; keep every other flag and the same working directory.\n", prompt.SafeText(publicCLITargetName(domain.ClientID(target.Target)))); err != nil {
+			next := fmt.Sprintf("rerun the original command, replacing its target selection with --target %s; keep every other flag and the same working directory.", publicCLITargetName(domain.ClientID(target.Target)))
+			if err := writeInstallGuidance(writer, "Retry: ", next); err != nil {
 				return err
 			}
 		}

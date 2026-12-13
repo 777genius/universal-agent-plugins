@@ -12,6 +12,7 @@ import (
 	"golang.org/x/sys/unix"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
+	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
 )
 
 func TestDependencyProgressPTYAnimatesAndJoinsBeforeDiagnostic(t *testing.T) {
@@ -128,8 +129,8 @@ func TestDependencyProgressNarrowTerminalKeepsCompleteStatus(t *testing.T) {
 	cmd.SetErr(slave)
 	actions := []dependencyAction{{Alias: "playwright", ClientID: "codex", Action: environment.ActionInstall}, {Alias: "playwright", ClientID: "cursor", Action: environment.ActionInstall}}
 	progress, stop := startDependencyProgress(cmd, App{Terminal: true}, &options{format: "human"}, actions)
-	if progress == nil || progress.board.live {
-		t.Fatal("expected non-animated narrow-terminal board")
+	if progress == nil || !progress.board.live {
+		t.Fatal("expected animated narrow-terminal board")
 	}
 	t.Cleanup(stop)
 	progress.board.mu.Lock()
@@ -138,10 +139,45 @@ func TestDependencyProgressNarrowTerminalKeepsCompleteStatus(t *testing.T) {
 	progress.board.redrawLocked()
 	progress.board.mu.Unlock()
 	view := readCommandProgressOutput(t, master)
-	if !strings.Contains(view, "review / action") || !strings.Contains(view, "needed") {
+	if !strings.Contains(view, "verify plugin") {
 		t.Fatalf("status was truncated: %q", view)
 	}
-	if strings.Count(view, "Cursor") != 1 {
-		t.Fatalf("unchanged row repeated: %q", view)
+	if progress.board.painted != 2 {
+		t.Fatalf("narrow board did not repaint in place: %q", view)
+	}
+}
+
+// A narrow, crowded terminal cannot repaint the table safely. It should show
+// one activity message and one final row per agent, not a history of frames.
+func TestDependencyProgressCrowdedTerminalPrintsOnlyFinalRows(t *testing.T) {
+	t.Setenv("TERM", "xterm-256color")
+	master, slave := commandActivityPTY(t)
+	if err := unix.IoctlSetWinsize(int(slave.Fd()), unix.TIOCSWINSZ, &unix.Winsize{Col: 40, Row: 12}); err != nil {
+		t.Fatal(err)
+	}
+	cmd := &cobra.Command{}
+	cmd.SetIn(slave)
+	cmd.SetOut(slave)
+	cmd.SetErr(slave)
+	actions := []dependencyAction{{Alias: "demo", ClientID: "codex", Action: environment.ActionInstall}, {Alias: "demo", ClientID: "antigravity", Action: environment.ActionInstall}}
+	progress, stop := startDependencyProgress(cmd, App{Terminal: true}, &options{format: "human"}, actions)
+	if progress == nil || progress.board.live {
+		t.Fatal("expected compact fallback")
+	}
+	t.Cleanup(stop)
+	adapter := &dependencyInstaller{}
+	attachDependencyProgress(adapter, progress)
+	adapter.onPrepare(actions[0])
+	adapter.onApply(actions[0])
+	result := installer.Result{Outcome: installer.OutcomeCompleted, Client: completedSkillClient()}
+	adapter.onResult(actions[0], result)
+	adapter.onPrepare(actions[1])
+	adapter.onApply(actions[1])
+	adapter.onResult(actions[1], result)
+	outcomes := []environment.BindingOutcome{{Binding: actions[0], Status: environment.BindingApplied, Result: &result}, {Binding: actions[1], Status: environment.BindingApplied, Result: &result}}
+	finishDependencyProgress(progress, actions, outcomes, nil)
+	view := readCommandProgressOutput(t, master)
+	if strings.Count(view, "OpenAI Codex") != 1 || strings.Count(view, "Google Antigravity") != 1 || strings.Count(view, "Installing selected agents") != 1 || strings.Contains(view, "preparing") {
+		t.Fatalf("fallback repeated progress or lost final rows: %q", view)
 	}
 }
