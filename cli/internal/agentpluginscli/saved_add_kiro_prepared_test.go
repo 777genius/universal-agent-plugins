@@ -2,6 +2,7 @@ package agentpluginscli
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -145,5 +146,48 @@ func TestSavedKiroDoesNotOfferPreparationWhenPreparationPreflightFails(t *testin
 	compatible, skipped, _, err := compatibleSavedAddTargets(t.Context(), f.app, &options{}, source, clients)
 	if err != nil || len(compatible) != 0 || len(skipped) != 1 {
 		t.Fatalf("failed preparation was offered: compatible=%v skipped=%v err=%v", compatible, skipped, err)
+	}
+}
+
+type multiKiroUnavailableRunner struct{ *dependencyFixtureRunner }
+
+func (*multiKiroUnavailableRunner) DuplexCapability() error {
+	return fmt.Errorf("fixture containment unavailable")
+}
+
+func TestSavedMultiTargetPreparesKiroAfterCodex(t *testing.T) {
+	repo := dependencyRepo(t)
+	codex, kiro := fixtureClient(t, domain.ClientCodex), fixtureClient(t, domain.ClientKiro)
+	codex.ExecutablePath = filepath.Join(t.TempDir(), "codex")
+	kiro.ExecutablePath = filepath.Join(t.TempDir(), "kiro-cli")
+	dependencyWrite(t, codex.ExecutablePath, "fixture")
+	dependencyWrite(t, kiro.ExecutablePath, "fixture")
+	runner := &multiKiroUnavailableRunner{&dependencyFixtureRunner{id: domain.ClientCodex, claude: dependencyClaudeListing{root: codex.ConfigRoot}}}
+	f, _ := newDependencyHarness(t, repo, []domain.DetectedClient{codex, kiro}, installer.Config{Runner: runner, EnableNativeObserver: true})
+	head := exec.CommandContext(t.Context(), "git", "rev-parse", "HEAD")
+	head.Dir = repo
+	out, err := head.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := githubIdentity("acme/demo", strings.TrimSpace(string(out)), "")
+	output, stderr, err := f.execute(false, "add", source, "--target", "codex,kiro", "--yes", "--format", "json")
+	if err != nil {
+		t.Fatalf("saved multi-target add: %v\n%s\n%s", err, output, stderr)
+	}
+	state, err := f.store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, installation := range state.Installations {
+		for _, binding := range installation.Clients {
+			if binding.ClientID == string(domain.ClientKiro) {
+				found = binding.InstallIntent == domain.InstallIntentPrepare && binding.Activation == domain.ActivationPrepared && binding.Verification == domain.VerificationPackageValid
+			}
+		}
+	}
+	if !found || runner.duplex != 0 {
+		t.Fatalf("Kiro preparation missing or ACP executed: %+v, calls=%d", state, runner.duplex)
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"reflect"
 
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/ports"
@@ -121,15 +122,47 @@ func freshHostedPreparation(handle *PreparedOperation, input usecase.AddInput, p
 		return false
 	}
 	traits := plan.SelectedDelivery.EffectiveTraitsForScope(plan.ClientID, plan.Scope)
-	_, recorded := findInstall(handle.recorded, preview.InstallationID)
-	return !recorded && traits.Allows(domain.InstallIntentPrepare) && !traits.RequiresPersonalMappingForPrepare
+	return eligibleHostedPreparationInstallation(handle, preview.InstallationID, plan.ClientID) && traits.Allows(domain.InstallIntentPrepare) && !traits.RequiresPersonalMappingForPrepare
+}
+
+// A saved multi-target add may have created the installation for an earlier
+// target. Permit only a new target owned by the same environment and alias;
+// existing binding and retained preferences still preserve their chosen mode.
+func eligibleHostedPreparationInstallation(handle *PreparedOperation, installationID string, client domain.ClientID) bool {
+	installation, recorded := findInstall(handle.recorded, installationID)
+	if !recorded {
+		return true
+	}
+	authority := handle.req.EnvironmentAuthority
+	if authority == nil || authority.EnvironmentID == "" || authority.Alias == "" || authority.SourceKey == "" || authority.ClientID != string(client) || authority.ExpectedAction != "install" {
+		return false
+	}
+	for _, binding := range installation.Clients {
+		if binding.ClientID == string(client) {
+			return false
+		}
+	}
+	for _, preference := range installation.InstallPreferences {
+		if preference.ClientID == client {
+			return false
+		}
+	}
+	for _, receipt := range handle.recorded.EnvironmentReceipts {
+		if receipt.InstallationID == installationID && receipt.EnvironmentID == authority.EnvironmentID && receipt.Alias == authority.Alias && receipt.SourceKey == authority.SourceKey {
+			return true
+		}
+	}
+	return false
 }
 
 func confirmFreshHostedPreparation(handle *PreparedOperation, live domain.StateFileV2, installationID string) error {
-	_, recorded := findInstall(handle.recorded, installationID)
-	_, appeared := findInstall(live, installationID)
-	if !recorded && appeared {
-		return fmt.Errorf("%w: installation appeared after fresh preparation was selected", ErrPlanChanged)
+	recorded, existed := findInstall(handle.recorded, installationID)
+	current, exists := findInstall(live, installationID)
+	if existed != exists || (existed && !reflect.DeepEqual(recorded, current)) {
+		return fmt.Errorf("%w: installation changed after preparation was selected", ErrPlanChanged)
+	}
+	if existed && !reflect.DeepEqual(handle.recorded.EnvironmentReceipts, live.EnvironmentReceipts) {
+		return fmt.Errorf("%w: environment ownership changed after preparation was selected", ErrPlanChanged)
 	}
 	return nil
 }

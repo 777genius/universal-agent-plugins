@@ -430,3 +430,43 @@ func TestFacadeHostedPreparationRejectsRetainedStateAtMutationLock(t *testing.T)
 	deathAssertTree(t, req.ClientConfigRoot, nativeBefore)
 	deathAssertTree(t, engine.cfg.PluginDataBase, dataBefore)
 }
+
+func TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner(t *testing.T) {
+	authority := &domain.EnvironmentAuthority{EnvironmentID: "user", Alias: "demo", ClientID: "kiro", SourceKey: "source", ExpectedAction: "install"}
+	state := domain.StateFileV2{Installations: []domain.Installation{{InstallationID: "id", Clients: map[string]domain.ClientBinding{"codex": {ClientID: "codex"}}}}, EnvironmentReceipts: []domain.EnvironmentReceipt{{InstallationID: "id", EnvironmentID: "user", Alias: "demo", SourceKey: "source"}}}
+	handle := &PreparedOperation{req: Request{EnvironmentAuthority: authority}, recorded: state}
+	if !eligibleHostedPreparationInstallation(handle, "id", domain.ClientKiro) {
+		t.Fatal("matching owner refused")
+	}
+	for _, test := range []struct {
+		name   string
+		mutate func(*PreparedOperation)
+	}{
+		{"foreign owner", func(h *PreparedOperation) { h.req.EnvironmentAuthority.Alias = "other" }},
+		{"existing binding", func(h *PreparedOperation) {
+			h.recorded.Installations[0].Clients["kiro"] = domain.ClientBinding{ClientID: "kiro"}
+		}},
+		{"retained preference", func(h *PreparedOperation) {
+			h.recorded.Installations[0].InstallPreferences = []domain.InstallPreference{{ClientID: domain.ClientKiro}}
+		}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			h := &PreparedOperation{req: Request{EnvironmentAuthority: &domain.EnvironmentAuthority{EnvironmentID: "user", Alias: "demo", ClientID: "kiro", SourceKey: "source", ExpectedAction: "install"}}, recorded: domain.StateFileV2{Installations: []domain.Installation{{InstallationID: "id", Clients: map[string]domain.ClientBinding{"codex": {ClientID: "codex"}}}}, EnvironmentReceipts: []domain.EnvironmentReceipt{{InstallationID: "id", EnvironmentID: "user", Alias: "demo", SourceKey: "source"}}}}
+			test.mutate(h)
+			if eligibleHostedPreparationInstallation(h, "id", domain.ClientKiro) {
+				t.Fatal("ineligible installation accepted")
+			}
+		})
+	}
+	changed := state
+	changed.Installations = append([]domain.Installation(nil), state.Installations...)
+	changed.Installations[0].UpdatedAt = "changed"
+	if !errors.Is(confirmFreshHostedPreparation(handle, changed, "id"), ErrPlanChanged) {
+		t.Fatal("changed installation accepted")
+	}
+	changed = state
+	changed.EnvironmentReceipts = nil
+	if !errors.Is(confirmFreshHostedPreparation(handle, changed, "id"), ErrPlanChanged) {
+		t.Fatal("changed ownership accepted")
+	}
+}
