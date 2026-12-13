@@ -169,7 +169,7 @@ func TestDependencyInteractivePreparedResultWithoutActionsShowsNextStep(t *testi
 	if err := renderDependencyHumanResults(cmd, opts, actions, dependencyResultOutput([]installer.Result{result})); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "  Next: Start a new Codex session, then verify the plugin and its tools.") {
+	if !strings.Contains(out.String(), "  Next: Start a new OpenAI Codex session, then verify the plugin and its tools.") {
 		t.Fatalf("prepared status has no actionable explanation: %q", out.String())
 	}
 	out.Reset()
@@ -177,8 +177,15 @@ func TestDependencyInteractivePreparedResultWithoutActionsShowsNextStep(t *testi
 	if err := renderDependencyHumanResults(cmd, opts, actions, dependencyResultOutput([]installer.Result{result})); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "Next: Start a new Codex session, then verify the plugin and its tools.") {
+	if !strings.Contains(out.String(), "Next: Start a new OpenAI Codex session, then verify the plugin and its tools.") {
 		t.Fatalf("plain result has no actionable explanation: %q", out.String())
+	}
+}
+
+func TestDependencyReviewGuidanceUsesObservedClientIdentity(t *testing.T) {
+	result := dependencyResultDTO{ClientID: "codex", bindingObserved: true, bindingClientID: "claude"}
+	if got := dependencyReviewGuidance(result); got != "Start a new Claude Code session, then verify the plugin and its tools." {
+		t.Fatalf("guidance ignored observed binding identity: %q", got)
 	}
 }
 

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/spf13/cobra"
 
@@ -373,22 +372,8 @@ func renderAddMultiApplySummary(writer io.Writer, result addMultiResult, envelop
 		return err
 	}
 	if len(progressShown) == 0 || !progressShown[0] {
-		width := utf8.RuneCountInString("Client")
-		for _, target := range result.Targets {
-			if name := batchTargetLabel(target); utf8.RuneCountInString(name) > width {
-				width = utf8.RuneCountInString(name)
-			}
-		}
-		if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, "Client", "Result"); err != nil {
+		if err := renderBatchResultTable(writer, result, theme); err != nil {
 			return err
-		}
-		for _, target := range result.Targets {
-			label := batchTargetLabel(target)
-			kind := batchDisplayPresentation(target)
-			status := string(kind)
-			if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, prompt.SafeText(label), theme.Text(batchResultTone(kind), status)); err != nil {
-				return err
-			}
 		}
 	}
 	attention := make([]addTargetResult, 0, len(result.Targets))

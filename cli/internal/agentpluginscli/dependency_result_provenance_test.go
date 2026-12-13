@@ -127,10 +127,14 @@ func TestObservedPrecommitFailureKeepsPackageAndAgentNames(t *testing.T) {
 }
 
 func TestFailedBindingCannotKeepInstalledDisplay(t *testing.T) {
-	result := dependencyResultDTO{Outcome: "completed", displayStatus: "installed", needsReview: true,
-		bindingObserved: true, bindingStatus: environment.BindingFailed, bindingFailure: describeSyncFailure(context.Canceled)}
-	got := dependencyHumanResult(&options{}, result)
-	if got.Outcome != "failed" || got.displayStatus != "failed" || got.needsReview {
-		t.Fatalf("failed binding retained successful presentation: %+v", got)
+	for _, outcome := range []string{"completed", "unchanged"} {
+		for _, display := range []string{"installed", "not completed"} {
+			result := dependencyResultDTO{Outcome: outcome, displayStatus: display, needsReview: true,
+				bindingObserved: true, bindingStatus: environment.BindingFailed, bindingFailure: describeSyncFailure(context.Canceled)}
+			got := dependencyHumanResult(&options{}, result)
+			if got.Outcome != "failed" || got.displayStatus != "failed" || got.needsReview {
+				t.Fatalf("failed binding retained native presentation: %+v", got)
+			}
+		}
 	}
 }

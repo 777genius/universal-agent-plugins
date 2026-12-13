@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/spf13/cobra"
 
@@ -102,6 +103,27 @@ func renderAddMultiDryRun(writer io.Writer, result addMultiResult) error {
 	}
 	if _, err := fmt.Fprintln(writer, "No changes made (dry run)."); err != nil {
 		return err
+	}
+	return nil
+}
+
+func renderBatchResultTable(writer io.Writer, result addMultiResult, theme terminaltheme.Theme) error {
+	width := utf8.RuneCountInString("Client")
+	for _, target := range result.Targets {
+		if name := batchTargetLabel(target); utf8.RuneCountInString(name) > width {
+			width = utf8.RuneCountInString(name)
+		}
+	}
+	if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, "Client", "Result"); err != nil {
+		return err
+	}
+	for _, target := range result.Targets {
+		label := batchTargetLabel(target)
+		kind := batchDisplayPresentation(target)
+		status := string(kind)
+		if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, prompt.SafeText(label), theme.Text(batchResultTone(kind), status)); err != nil {
+			return err
+		}
 	}
 	return nil
 }

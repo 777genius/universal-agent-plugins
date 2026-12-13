@@ -274,14 +274,11 @@ func dependencyProgressCoversResults(actions []dependencyAction, results []depen
 }
 
 func dependencyReviewGuidance(result dependencyResultDTO) string {
-	client := result.ClientID
-	if result.bindingObserved && result.bindingClientID != "" {
-		client = result.bindingClientID
+	client := dependencyResultClient(result)
+	if client == "" {
+		return "Open or restart the agent and verify the plugin is visible and working."
 	}
-	if domain.ClientID(client) == domain.ClientCodex {
-		return "Start a new Codex session, then verify the plugin and its tools."
-	}
-	return "Open or restart the agent and verify the plugin is visible and working."
+	return "Start a new " + client + " session, then verify the plugin and its tools."
 }
 
 func renderDependencyComponents(cmd *cobra.Command, opts *options, actions []dependencyAction) error {

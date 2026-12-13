@@ -145,6 +145,8 @@ func dependencyHumanResult(opts *options, result dependencyResultDTO) dependency
 	// Binding truth is independent of whether diagnostic recording succeeded.
 	if result.Outcome == string(installer.OutcomeCompleted) || result.Outcome == string(installer.OutcomeUnchanged) {
 		result.Outcome = "failed"
+		// A successful native DTO is not evidence for a failed binding.
+		result.displayStatus = "failed"
 	}
 	if failure == nil {
 		kind := failureKindOfOutcome(installer.Outcome(result.Outcome))
