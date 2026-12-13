@@ -132,6 +132,7 @@ jobs:
                   "TestArtifactRecoveryRefusesUncertainObjects",
                   "TestArtifactJournalRequiresOriginalSeal",
                   "TestArtifactJournalRefusesAliasedAuthority",
+                  "TestArtifactSealedJournalRefusesSameByteReplacement",
                   "TestArtifactJournalRealMoveLifecycle",
                   "TestArtifactJournalRefusesWholeBatchBeforeMoves",
                   "TestArtifactJournalProcessCrashRollback",

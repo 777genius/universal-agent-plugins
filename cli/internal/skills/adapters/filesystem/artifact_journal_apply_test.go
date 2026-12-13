@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/skills/domain"
-	"github.com/777genius/plugin-kit-ai/install/integrationctl/adapters/atomicfile"
 )
 
 const (
@@ -21,8 +20,9 @@ const (
 )
 
 type artifactJournalFixture struct {
-	root, path, seal, rootID string
-	journal                  domain.ArtifactJournal
+	root, state, rootID string
+	ref                 artifactDocumentRef
+	journal             domain.ArtifactJournal
 }
 
 func TestArtifactJournalRealMoveLifecycle(t *testing.T) {
@@ -67,8 +67,8 @@ func TestArtifactJournalProcessCrashRollback(t *testing.T) {
 			}
 			cmd := exec.CommandContext(t.Context(), binary, "-test.run=^TestArtifactJournalProcessCrashHelper$")
 			cmd.Env = append(os.Environ(), "UAP_SKILLS_JOURNAL_TEST_CRASH="+strconv.Itoa(crash),
-				"UAP_SKILLS_JOURNAL_TEST_ROOT="+fixture.root, "UAP_SKILLS_JOURNAL_TEST_PATH="+fixture.path,
-				"UAP_SKILLS_JOURNAL_TEST_ROOT_ID="+fixture.rootID, "UAP_SKILLS_JOURNAL_TEST_SEAL="+fixture.seal)
+				"UAP_SKILLS_JOURNAL_TEST_ROOT="+fixture.root, "UAP_SKILLS_JOURNAL_TEST_STATE="+fixture.state,
+				"UAP_SKILLS_JOURNAL_TEST_ROOT_ID="+fixture.rootID, "UAP_SKILLS_JOURNAL_TEST_SEAL="+fixture.ref.SHA256, "UAP_SKILLS_JOURNAL_TEST_FILE_ID="+fixture.ref.FileID)
 			output, err := cmd.CombinedOutput()
 			var exit *exec.ExitError
 			if !errors.As(err, &exit) || exit.ExitCode() != 73 {
@@ -97,8 +97,8 @@ func TestArtifactJournalProcessCrashHelper(t *testing.T) {
 	if err != nil || crash < 1 || crash > 4 {
 		t.Fatal("invalid crash fixture")
 	}
-	fixture := artifactJournalFixture{root: os.Getenv("UAP_SKILLS_JOURNAL_TEST_ROOT"), path: os.Getenv("UAP_SKILLS_JOURNAL_TEST_PATH"),
-		rootID: os.Getenv("UAP_SKILLS_JOURNAL_TEST_ROOT_ID"), seal: os.Getenv("UAP_SKILLS_JOURNAL_TEST_SEAL")}
+	fixture := artifactJournalFixture{root: os.Getenv("UAP_SKILLS_JOURNAL_TEST_ROOT"), state: os.Getenv("UAP_SKILLS_JOURNAL_TEST_STATE"),
+		rootID: os.Getenv("UAP_SKILLS_JOURNAL_TEST_ROOT_ID"), ref: artifactDocumentRef{Name: "journal.json", FileID: os.Getenv("UAP_SKILLS_JOURNAL_TEST_FILE_ID"), SHA256: os.Getenv("UAP_SKILLS_JOURNAL_TEST_SEAL")}}
 	moves := 0
 	_, err = reconcileArtifactJournal(fixture.root, fixture.load(t), domain.ArtifactForward, func() error {
 		moves++
@@ -142,19 +142,16 @@ func newArtifactJournalFixture(t *testing.T) artifactJournalFixture {
 	for _, path := range []string{journalReplace, journalCreate, journalRemove} {
 		journal.Entries = append(journal.Entries, captureJournalFixtureEntry(t, project, journal, path))
 	}
-	body, seal, err := domain.EncodeArtifactJournal(journal)
-	if err != nil {
-		t.Fatal(err)
-	}
 	state := t.TempDir()
 	stateRoot, err := os.OpenRoot(state)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := errors.Join(atomicfile.WriteRoot(stateRoot, "journal.json", body, 0600), stateRoot.Close()); err != nil {
+	ref, persistErr := persistArtifactJournal(stateRoot, "journal.json", journal)
+	if err := errors.Join(persistErr, stateRoot.Close()); err != nil {
 		t.Fatal(err)
 	}
-	return artifactJournalFixture{root: root, path: filepath.Join(state, "journal.json"), seal: seal, rootID: journal.RootID, journal: journal}
+	return artifactJournalFixture{root: root, state: state, ref: ref, rootID: journal.RootID, journal: journal}
 }
 
 func captureJournalFixtureEntry(t *testing.T, project *heldArtifactProject, journal domain.ArtifactJournal, path string) domain.ArtifactTransition {
@@ -180,12 +177,12 @@ func captureJournalFixtureEntry(t *testing.T, project *heldArtifactProject, jour
 
 func (fixture artifactJournalFixture) load(t *testing.T) domain.ArtifactJournal {
 	t.Helper()
-	body, err := atomicfile.ReadBoundedRegularFile(fixture.path, domain.MaxArtifactJournalBytes)
+	state, err := os.OpenRoot(fixture.state)
 	if err != nil {
 		t.Fatal(err)
 	}
-	journal, err := domain.DecodeArtifactJournal(body, fixture.rootID, fixture.seal)
-	if err != nil {
+	journal, loadErr := loadArtifactJournal(state, fixture.ref, fixture.rootID)
+	if err := errors.Join(loadErr, state.Close()); err != nil {
 		t.Fatal(err)
 	}
 	return journal
@@ -219,4 +216,34 @@ func assertJournalAbsent(t *testing.T, root, path string) {
 	if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(path))); !os.IsNotExist(err) {
 		t.Fatalf("expected absent artifact %q: %v", path, err)
 	}
+}
+
+func TestArtifactSealedJournalRefusesSameByteReplacement(t *testing.T) {
+	fixture := newArtifactJournalFixture(t)
+	path := filepath.Join(fixture.state, fixture.ref.Name)
+	body, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(path, path+".original"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, body, 0600); err != nil {
+		t.Fatal(err)
+	}
+	state, err := os.OpenRoot(fixture.state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := state.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	if _, err := loadArtifactJournal(state, fixture.ref, fixture.rootID); err == nil {
+		t.Fatal("equal-byte replacement acquired original journal identity")
+	}
+	assertObservedTestBytes(t, fixture.root, journalReplace, "old-a")
+	assertObservedTestBytes(t, fixture.root, journalRemove, "old-c")
+	assertJournalAbsent(t, fixture.root, journalCreate)
 }
