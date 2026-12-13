@@ -75,6 +75,9 @@ func (owner *artifactStateOwner) loadPendingJournal() (domain.ArtifactJournal, e
 	if err != nil || !reflect.DeepEqual(next, expected) {
 		return domain.ArtifactJournal{}, errors.Join(err, fmt.Errorf("artifact journal differs from its sealed inventory decision"))
 	}
+	if pending.Cleaned {
+		return journal, owner.verifyAuthority()
+	}
 	return journal, owner.verifyJournalMutationParents(journal)
 }
 
@@ -177,6 +180,9 @@ func (owner *artifactStateOwner) applyArtifactBatch(artifacts []domain.Artifact,
 			return afterMove()
 		}
 		return nil
+	}
+	if err := owner.verifyJournalMutationParents(journal); err != nil {
+		return err
 	}
 	if _, err := reconcileArtifactJournal(owner.project.canonical, journal, domain.ArtifactForward, checkpoint); err != nil {
 		return err // Prepared state is retained for safe rollback on reentry.

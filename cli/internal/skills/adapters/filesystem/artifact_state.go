@@ -37,6 +37,7 @@ type artifactPendingState struct {
 type artifactBuildingState struct {
 	StageName string `json:"stage_name"`
 	StageID   string `json:"stage_id,omitempty"`
+	Retiring  bool   `json:"retiring,omitempty"`
 }
 
 type artifactDurableState struct {
@@ -269,7 +270,8 @@ func validateArtifactStateReferences(record artifactDurableState) error {
 	}
 	if record.Building != nil {
 		if record.Pending != nil || len(record.Garbage) != 0 || !domain.ValidArtifactStageName(record.Building.StageName) ||
-			len(record.Building.StageID) > 256 || record.Building.StageID == record.RootID {
+			len(record.Building.StageID) > 256 || record.Building.StageID == record.RootID ||
+			record.Building.Retiring && record.Building.StageID == "" {
 			return fmt.Errorf("invalid artifact pre-intent state")
 		}
 	}

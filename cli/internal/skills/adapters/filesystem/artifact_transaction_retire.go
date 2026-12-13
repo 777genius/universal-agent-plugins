@@ -18,6 +18,9 @@ func (owner *artifactStateOwner) cleanupArtifactStage(journal domain.ArtifactJou
 	if err := owner.verifyAuthority(); err != nil {
 		return err
 	}
+	if err := owner.verifyJournalMutationParents(journal); err != nil {
+		return err
+	}
 	if _, err := auditArtifactJournal(owner.project, journal, decision, true); err != nil {
 		return err
 	}
@@ -63,7 +66,11 @@ func removeObservedArtifact(view *artifactJournalView, observation *artifactObse
 	parent := observation.parent()
 	// The stage must be a verified private directory, not a shared output
 	// directory. Never delete an active slot or prune a foreign parent.
-	if err := validateArtifactCleanupDirectory(parent.info); err != nil {
+	info, err := parent.root.Stat(".")
+	if err != nil {
+		return err
+	}
+	if err := validateArtifactCleanupDirectory(info); err != nil {
 		return err
 	}
 	if err := observation.revalidate(); err != nil {

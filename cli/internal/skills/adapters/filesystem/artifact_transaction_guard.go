@@ -34,7 +34,11 @@ func validateArtifactObservationMutation(observation *artifactObservation) error
 		return err
 	}
 	for _, parent := range observation.parents {
-		if err := validateArtifactMutationDirectory(parent.info); err != nil {
+		info, err := parent.root.Stat(".")
+		if err != nil {
+			return err
+		}
+		if err := validateArtifactMutationDirectory(info); err != nil {
 			return err
 		}
 	}
@@ -93,7 +97,7 @@ func (owner *artifactStateOwner) recoverBuildingArtifactStage() error {
 		}
 	} else if !os.IsNotExist(err) {
 		return err
-	} else if building.StageID != "" {
+	} else if building.StageID != "" && !building.Retiring {
 		return fmt.Errorf("recorded pre-intent artifact stage disappeared; preserve state for recovery")
 	}
 	next := owner.record
@@ -117,8 +121,20 @@ func (owner *artifactStateOwner) retireBuildingStage(building artifactBuildingSt
 	if err != nil || !sameArtifactDirectory(info, named) {
 		return errors.Join(err, fmt.Errorf("artifact pre-intent stage changed"))
 	}
+	if !building.Retiring {
+		next := owner.record
+		building.Retiring = true
+		next.Building = &building
+		if err := owner.saveState(next); err != nil {
+			return err
+		}
+	}
 	if err := owner.verifyAuthority(); err != nil {
 		return err
+	}
+	named, err = owner.project.directory.root.Lstat(building.StageName)
+	if err != nil || !sameArtifactDirectory(info, named) {
+		return errors.Join(err, fmt.Errorf("artifact pre-intent stage changed before retirement"))
 	}
 	if err := owner.project.directory.root.Remove(building.StageName); err != nil {
 		return err
