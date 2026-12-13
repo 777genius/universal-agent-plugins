@@ -3,6 +3,7 @@ package domain
 import (
 	"fmt"
 	"sort"
+	"strings"
 )
 
 // ArtifactMutationStep is an intended change, not a filesystem authorization.
@@ -16,22 +17,28 @@ type ArtifactMutationStep struct {
 // recorded must come from the authenticated receipt inventory. observed must
 // contain an explicit entry for every requested path: nil represents proven
 // absence, while a missing key is an incomplete observation and is refused.
-// Keys use CanonicalArtifactPath's slash spelling. Unselected records are not
-// inspected or changed by this plan.
+// Keys use CanonicalArtifactPath's slash spelling. Unselected records remain
+// unchanged; their path identities still constrain portable output names.
 func PlanArtifactMutations(artifacts []Artifact, stale []string, recorded map[string]ArtifactFacts, observed map[string]*ArtifactFacts) ([]ArtifactMutationStep, error) {
 	if err := ValidateArtifactBatch(artifacts, stale); err != nil {
 		return nil, err
 	}
+	recordedPaths := make(map[string]string, len(recorded))
+	for path := range recorded {
+		if err := claimArtifactPath(recordedPaths, path); err != nil {
+			return nil, err
+		}
+	}
 	steps := make([]ArtifactMutationStep, 0, len(artifacts)+len(stale))
 	for i := range artifacts {
-		step, err := planArtifactMutation(artifacts[i].RelPath, &artifacts[i], recorded, observed)
+		step, err := planArtifactMutation(artifacts[i].RelPath, &artifacts[i], recorded, observed, recordedPaths)
 		if err != nil {
 			return nil, err
 		}
 		steps = append(steps, step)
 	}
 	for _, rel := range stale {
-		step, err := planArtifactMutation(rel, nil, recorded, observed)
+		step, err := planArtifactMutation(rel, nil, recorded, observed, recordedPaths)
 		if err != nil {
 			return nil, err
 		}
@@ -41,10 +48,13 @@ func PlanArtifactMutations(artifacts []Artifact, stale []string, recorded map[st
 	return steps, nil
 }
 
-func planArtifactMutation(rel string, desired *Artifact, recorded map[string]ArtifactFacts, observed map[string]*ArtifactFacts) (ArtifactMutationStep, error) {
+func planArtifactMutation(rel string, desired *Artifact, recorded map[string]ArtifactFacts, observed map[string]*ArtifactFacts, recordedPaths map[string]string) (ArtifactMutationStep, error) {
 	canonical, err := CanonicalArtifactPath(rel)
 	if err != nil {
 		return ArtifactMutationStep{}, err
+	}
+	if recordedPath, found := recordedPaths[strings.ToLower(canonical)]; found && recordedPath != canonical {
+		return ArtifactMutationStep{}, fmt.Errorf("artifact path %q conflicts with recorded %q", canonical, recordedPath)
 	}
 	current, ok := observed[canonical]
 	if !ok {

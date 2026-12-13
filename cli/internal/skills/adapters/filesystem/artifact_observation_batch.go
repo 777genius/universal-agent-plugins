@@ -29,6 +29,9 @@ func prepareObservedArtifactBatch(root string, artifacts []domain.Artifact, stal
 			resultErr = errors.Join(resultErr, batch.close())
 		}
 	}()
+	if err := domain.ValidateArtifactInventory(project.directory.id, recorded); err != nil {
+		return nil, err
+	}
 	observed := make(map[string]*domain.ArtifactFacts, len(artifacts)+len(stale))
 	for _, artifact := range artifacts {
 		if err := batch.observe(artifact.RelPath, observed); err != nil {

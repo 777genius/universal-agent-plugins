@@ -13,11 +13,11 @@ import (
 // artifact. The filesystem adapter must establish these facts from held,
 // verified objects. Decoding a receipt is not an ownership observation.
 type ArtifactFacts struct {
-	Path     string
-	RootID   string
-	ParentID string
-	FileID   string
-	SHA256   string
+	Path     string `json:"path"`
+	RootID   string `json:"root_id"`
+	ParentID string `json:"parent_id"`
+	FileID   string `json:"file_id"`
+	SHA256   string `json:"sha256"`
 }
 
 type ArtifactMutation string
