@@ -111,6 +111,64 @@ jobs:
         run: python -B -m unittest discover -s scripts -p test_package_manager_e2e.py
       - name: Check CI policy rejection cases
         run: python -B -m unittest discover -s scripts -p test_package_manager_ci_policy.py
+      - name: Verify legacy Skills artifact admission and CLI lifecycle
+        shell: bash
+        run: |
+          set -euo pipefail
+          proof="$RUNNER_TEMP/legacy-skills"
+          mkdir -p "$proof"
+          git rev-parse HEAD > "$proof/head.txt"
+          go env -json GOVERSION GOOS GOARCH GOHOSTOS GOHOSTARCH > "$proof/go-env.json"
+          go test -p=2 -count=1 -timeout=5m -json ./cli/internal/skills/... | tee "$proof/adapter.jsonl"
+          go test -p=2 -count=1 -timeout=8m -json ./repotests -run '^TestPluginKitAISkills' | tee "$proof/cli.jsonl"
+          python - "$proof" <<'PY'
+          import json, sys
+          from pathlib import Path
+          proof = Path(sys.argv[1])
+          required = {
+              "adapter": (
+                  "TestObservedArtifactBatchRealFilesystem",
+                  "TestObservedArtifactBatchRefusesForeignConflict",
+                  "TestArtifactObservationRefusesEqualByteReplacement",
+                  "TestArtifactObservationRefusesChangedBytes",
+                  "TestArtifactObservationRefusesLateAppearance",
+                  "TestArtifactObservationRefusesLateAppearance/false",
+                  "TestArtifactObservationRefusesLateAppearance/true",
+                  "TestArtifactObservationRejectsHardlink",
+                  "TestArtifactObservationRejectsNonregularOrOversized",
+                  "TestArtifactObservationRejectsNonregularOrOversized/false",
+                  "TestArtifactObservationRejectsNonregularOrOversized/true",
+                  "TestArtifactObservationRejectsSymlink",
+                  "TestArtifactObservationRejectsSymlink/false",
+                  "TestArtifactObservationRejectsSymlink/true",
+              ),
+              "cli": (
+                  "TestPluginKitAISkillsInitValidateRender",
+                  "TestPluginKitAISkillsRenderRejectsInvalidSkill",
+                  "TestPluginKitAISkillsHandwrittenCompatibility",
+                  "TestPluginKitAISkillsExamplesValidateAndRender",
+                  "TestPluginKitAISkillsRenderRemovesStaleArtifacts",
+                  "TestPluginKitAISkillsRenderRemovesDeletedSkillArtifacts",
+              ),
+          }
+          for stream, names in required.items():
+              with (proof / (stream + ".jsonl")).open("rb") as source:
+                  body = source.read(16 * 1024 * 1024 + 1)
+              if len(body) > 16 * 1024 * 1024:
+                  raise SystemExit("legacy Skills evidence exceeded bound")
+              rows = [json.loads(line) for line in body.splitlines()]
+              if not rows or any(row.get("Action") == "fail" for row in rows):
+                  raise SystemExit("failed or empty legacy Skills suite: " + stream)
+              packages = {row.get("Package") for row in rows if row.get("Package")}
+              passed = {row.get("Package") for row in rows if row.get("Action") == "pass" and "Test" not in row}
+              if not packages or packages != passed:
+                  raise SystemExit("legacy Skills package did not pass: " + stream)
+              for name in names:
+                  actions = [row.get("Action") for row in rows if row.get("Test") == name and row.get("Action") in ("run", "pass", "fail", "skip")]
+                  if actions != ["run", "pass"]:
+                      raise SystemExit(f"legacy Skills case not executed successfully: {name}: {actions}")
+          print("PASS: held filesystem observations and existing legacy CLI lifecycle; not a transaction-recovery qualification")
+          PY
       - name: Verify native failure boundaries, agreement files and ownership refusals
         shell: bash
         run: |
@@ -363,5 +421,8 @@ jobs:
             ${{ runner.temp }}/package-manager-e2e/report.json
             ${{ runner.temp }}/package-manager-e2e/*.stdout
             ${{ runner.temp }}/package-manager-e2e/*.stderr
+            ${{ runner.temp }}/legacy-skills/*.jsonl
+            ${{ runner.temp }}/legacy-skills/*.json
+            ${{ runner.temp }}/legacy-skills/*.txt
           if-no-files-found: error
           retention-days: 14
