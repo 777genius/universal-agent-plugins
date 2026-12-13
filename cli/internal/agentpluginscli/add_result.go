@@ -117,7 +117,11 @@ func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 		return renderVerifiedLocalNextAction(writer, result)
 	}
 	if (result.Mutated || result.NoChange) && registrationConfirmed(result.Activation) && !fullyInstalled(result.Activation) {
-		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Success, "Installed: client registration confirmed."))
+		message := "Installed: client registration confirmed."
+		if result.NoChange {
+			message += " No changes made."
+		}
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Success, message))
 		if result.Activation.Authentication == domain.AuthenticationNotChecked {
 			_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Authentication requirements have not been checked."))
 		} else if result.Activation.Authentication == domain.AuthenticationPending {
@@ -175,11 +179,11 @@ func renderHumanAddPending(writer io.Writer, result usecase.AddResult) {
 	case result.Activation.ActivationAttested:
 		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package prepared. Activation is user-attested, not observed from the client."))
 	case result.Activation.Authentication == domain.AuthenticationPending && result.Activation.Activation == domain.ActivationActive:
-		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package materialized and client activation completed. Authentication is pending."))
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package prepared: client registration is not confirmed. Authentication is pending."))
 	case result.Activation.Authentication == domain.AuthenticationPending:
 		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package prepared. Authentication and client activation are pending."))
 	case result.Activation.Authentication == domain.AuthenticationNotChecked && result.Activation.Activation == domain.ActivationActive:
-		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package materialized and client activation verified. Authentication requirements have not been checked."))
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package prepared: client registration is not confirmed. Authentication requirements have not been checked."))
 	default:
 		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package prepared: files are installed, but the client has not confirmed them yet."))
 	}

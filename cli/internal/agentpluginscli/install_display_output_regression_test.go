@@ -54,3 +54,33 @@ func TestDependencyProgressWriteErrorKeepsFinalSummary(t *testing.T) {
 		t.Fatal("failed progress write could suppress the final summary")
 	}
 }
+
+func TestHumanInstallOutputDistinguishesRegistrationEvidence(t *testing.T) {
+	for _, auth := range []domain.AuthenticationState{domain.AuthenticationNotChecked, domain.AuthenticationPending} {
+		t.Run(string(auth), func(t *testing.T) {
+			result := usecase.AddResult{Mutated: true, Activation: domain.ActivationOutcome{
+				Activation: domain.ActivationActive, Verification: domain.VerificationPackageValid, Authentication: auth,
+			}}
+			var out bytes.Buffer
+			if err := renderAddResult(&out, "human", domain.PackageEnvelope{}, result, false); err != nil {
+				t.Fatal(err)
+			}
+			body := out.String()
+			if !strings.Contains(body, "Package prepared") || !strings.Contains(body, "client registration is not confirmed") ||
+				strings.Contains(body, "activation verified") || strings.Contains(body, "activation completed") ||
+				strings.Contains(body, "Installed:") {
+				t.Fatalf("unconfirmed registration displayed as observed: %s", body)
+			}
+			result.Mutated, result.NoChange = false, true
+			result.Activation.Verification = domain.VerificationInstalled
+			out.Reset()
+			if err := renderAddResult(&out, "human", domain.PackageEnvelope{}, result, false); err != nil {
+				t.Fatal(err)
+			}
+			body = out.String()
+			if !strings.Contains(body, "Installed: client registration confirmed.") || !strings.Contains(body, "No changes made.") {
+				t.Fatalf("unchanged registration lost its evidence or no-change status: %s", body)
+			}
+		})
+	}
+}

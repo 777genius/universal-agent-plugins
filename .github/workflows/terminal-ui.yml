@@ -68,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           proof="$RUNNER_TEMP/install-display.jsonl"
-          go test -json -count=1 -timeout=5m ./internal/agentpluginscli -run '^Test(InstallationDisplayEvidence|BatchDisplayKeepsDeferredAndFailuresDistinct|ObservedDependencyResultsKeepMixedBindingProvenance|FailedBindingCannotKeepInstalledDisplay|HumanInstallOutcomeRetainsWriteError|HumanUnchangedAttestationDoesNotClaimObservation|DependencyProgressWriteErrorKeepsFinalSummary|GroupBoardFinalLabelUsesAuthoritativeError|GroupProgressBoardPlainFallbackKeepsActualOutcomes|PreparedPluginSummaryUsesSpecificVerificationLabel|GroupSummaryOmitsTableOnlyAfterCompleteProgressBoard|DependencyProgressDoesNotHideUnexpectedBinding|ClientNameConflictExplainsHowToProceedWithoutAutomaticRetry|KiroPreflightFailureExplainsWhyRetryIsNotAutomatic|VerificationTimeoutExplainsWhichStepTimedOut|DependencySyncLocalCodexTimeoutKeepsOpenCodeSuccess|DependencySyncForeignGeminiIdentityPreservesEntryAndOpenCodeSuccess|ExcludedForeignNativeIdentityKeepsSpecificGuidanceAndNoRetry)$' | tee "$proof"
+          go test -json -count=1 -timeout=5m ./internal/agentpluginscli -run '^Test(InstallationDisplayEvidence|BatchDisplayKeepsDeferredAndFailuresDistinct|ObservedDependencyResultsKeepMixedBindingProvenance|FailedBindingCannotKeepInstalledDisplay|HumanInstallOutcomeRetainsWriteError|HumanUnchangedAttestationDoesNotClaimObservation|HumanInstallOutputDistinguishesRegistrationEvidence|DependencyProgressWriteErrorKeepsFinalSummary|GroupBoardFinalLabelUsesAuthoritativeError|GroupProgressBoardPlainFallbackKeepsActualOutcomes|PreparedPluginSummaryUsesSpecificVerificationLabel|GroupSummaryOmitsTableOnlyAfterCompleteProgressBoard|DependencyProgressDoesNotHideUnexpectedBinding|ClientNameConflictExplainsHowToProceedWithoutAutomaticRetry|KiroPreflightFailureExplainsWhyRetryIsNotAutomatic|VerificationTimeoutExplainsWhichStepTimedOut|DependencySyncLocalCodexTimeoutKeepsOpenCodeSuccess|DependencySyncForeignGeminiIdentityPreservesEntryAndOpenCodeSuccess|ExcludedForeignNativeIdentityKeepsSpecificGuidanceAndNoRetry)$' | tee "$proof"
           python - "$proof" <<'PY'
           import json, sys
           from pathlib import Path
@@ -76,6 +76,7 @@ jobs:
           required = ("TestInstallationDisplayEvidence", "TestBatchDisplayKeepsDeferredAndFailuresDistinct",
                       "TestObservedDependencyResultsKeepMixedBindingProvenance", "TestFailedBindingCannotKeepInstalledDisplay",
                       "TestHumanInstallOutcomeRetainsWriteError", "TestHumanUnchangedAttestationDoesNotClaimObservation",
+                      "TestHumanInstallOutputDistinguishesRegistrationEvidence",
                       "TestDependencyProgressWriteErrorKeepsFinalSummary", "TestGroupBoardFinalLabelUsesAuthoritativeError",
                       "TestGroupProgressBoardPlainFallbackKeepsActualOutcomes", "TestPreparedPluginSummaryUsesSpecificVerificationLabel",
                       "TestGroupSummaryOmitsTableOnlyAfterCompleteProgressBoard",
