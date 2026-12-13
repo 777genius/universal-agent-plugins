@@ -100,7 +100,7 @@ func TestObservedPrecommitFailureKeepsPackageAndAgentNames(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, expected := range []string{
-		"Install playwright for OpenAI Codex: incomplete A step took too long and was stopped.",
+		"Install playwright for OpenAI Codex: failed A step took too long and was stopped.",
 		"Installation: not-yet-committed (playwright)",
 	} {
 		if !strings.Contains(output.String(), expected) {

@@ -130,7 +130,7 @@ func (progress *skillsProgressBoard) reconcileRow(row *groupProgressRow, final b
 		if item.Status == string(installer.OutcomeCompleted) || item.Status == string(installer.OutcomeUnchanged) {
 			row.bindingsCompleted++
 		}
-		label := skillsItemPresentation(item)
+		label := skillsItemDisplayPresentation(item)
 		allUnchanged = allUnchanged && label == "unchanged"
 		allRemoved = allRemoved && label == "removed"
 		p := skillsProgressPriority(label)
@@ -158,7 +158,7 @@ func skillsProgressPriority(label string) int {
 		return 1
 	case "not completed":
 		return 2
-	case "setup required":
+	case "setup required", "prepared":
 		return 3
 	case "sign-in required":
 		return 4
@@ -187,7 +187,7 @@ func bindingProgressPipeline(theme terminaltheme.Theme, row groupProgressRow) st
 		role, mark = terminaltheme.Success, "✓"
 	case "failed":
 		role, mark = terminaltheme.Error, "×"
-	case "setup required", "sign-in required", "rolled back", "canceled", "not completed", "user-attested":
+	case "setup required", "prepared", "sign-in required", "rolled back", "canceled", "not completed", "user-attested":
 		role, mark = terminaltheme.Warning, "!"
 	}
 	label := row.bindingState
@@ -233,4 +233,24 @@ func skillsItemPresentation(item SkillsBatchItem) string {
 		GroupPhase: usecase.GroupTargetPhase(client.GroupPhase),
 		Activation: domain.ActivationOutcome{Activation: domain.ActivationState(client.Activation), Authentication: domain.AuthenticationState(client.Authentication), Verification: domain.VerificationState(client.Verification)},
 	}}})))
+}
+
+// Display status is separate from readiness: authentication may still need action.
+func skillsItemDisplayPresentation(item SkillsBatchItem) string {
+	base := skillsItemPresentation(item)
+	if item.Status != string(installer.OutcomeCompleted) || item.Action == "remove" {
+		return base
+	}
+	switch base {
+	case "failed", "rolled back", "not attempted", "not completed", "canceled", "user-attested":
+		return base
+	}
+	client := item.Client
+	if registrationConfirmed(domain.ActivationOutcome{Activation: domain.ActivationState(client.Activation), Verification: domain.VerificationState(client.Verification), ActivationAttested: client.ActivationAttested}) {
+		return "installed"
+	}
+	if client.Materialization == string(domain.MaterializationMaterialized) {
+		return "prepared"
+	}
+	return base
 }

@@ -49,7 +49,7 @@ func TestGroupForeignIdentityFailsOnlyThatTarget(t *testing.T) {
 	f.app.Lifecycle.NativeObserver = selectiveNativeObserver{foreign: domain.ClientCursor}
 	stdout, _, err := f.execute(false, "add", writeCLIPlugin(t), "--target", "cursor,kiro")
 	if err == nil || err.Error() != "1 of 2 client installations failed; see results above" ||
-		!strings.Contains(stdout, "Something UAP does not own already exists at the install location.") {
+		!strings.Contains(stdout, "A requested native entry already exists and is not owned by UAP.") {
 		t.Fatalf("collision error: %v\n%s", err, stdout)
 	}
 	state, loadErr := f.store.Load()
@@ -434,10 +434,10 @@ func TestPreparedPluginSummaryUsesSpecificVerificationLabel(t *testing.T) {
 	if err := renderAddMultiApplySummary(&out, result, domain.PackageEnvelope{Manifest: domain.PluginManifest{Name: "demo"}}); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "Verify plugin") || !strings.Contains(out.String(), "Reload Cursor") || strings.Contains(out.String(), "Setup required") {
+	if !strings.Contains(out.String(), "Prepared") || !strings.Contains(out.String(), "Reload Cursor") || strings.Contains(out.String(), "Setup required") {
 		t.Fatalf("ambiguous prepared result: %s", out.String())
 	}
-	if got := progressResultLabel(prepared.Output.Result); got != "verify plugin" {
+	if got := progressResultLabel(prepared.Output.Result); got != "prepared" {
 		t.Fatalf("progress label = %q", got)
 	}
 }

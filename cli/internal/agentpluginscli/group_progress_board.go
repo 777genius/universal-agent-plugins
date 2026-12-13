@@ -172,12 +172,12 @@ func (board *groupProgressBoard) finishLocked() {
 }
 
 func progressResultLabel(result usecase.AddResult) string {
-	kind := classifyBatchPresentation(addTargetResult{
+	kind := batchDisplayPresentation(addTargetResult{
 		Status: string(result.GroupPhase), Error: result.Failure,
 		Output: addResultData{Result: result},
 	})
 	if kind == batchPresentationSetupRequired {
-		return "verify plugin"
+		return "setup required"
 	}
 	return strings.ToLower(string(kind))
 }
@@ -210,7 +210,7 @@ func (board *groupProgressBoard) fits(columns, height int) bool {
 		row := groupProgressRow{step: step}
 		widest = max(widest, ansi.StringWidth(progressPipeline(terminaltheme.Theme{}, row)))
 	}
-	for _, final := range []string{"installed", "verify plugin", "sign-in required", "user-attested", "not completed", "rolled back", "failed"} {
+	for _, final := range []string{"installed", "prepared", "setup required", "sign-in required", "user-attested", "not completed", "rolled back", "failed"} {
 		row := groupProgressRow{step: progressFinished, final: final}
 		widest = max(widest, ansi.StringWidth(progressPipeline(terminaltheme.Theme{}, row)))
 	}

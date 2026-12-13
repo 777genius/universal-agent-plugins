@@ -49,7 +49,7 @@ func renderAddMultiResult(cmd *cobra.Command, opts *options, result addMultiResu
 	}
 	// Failed single-target applies use the same summary so error detail and retry
 	// guidance stay visible instead of the legacy "Add: external_failed" line.
-	if len(result.Targets) == 1 && result.Failed == 0 && !batchStatusIndicatesFailure(result.Status) {
+	if len(result.Targets) == 1 && result.Failed == 0 && !batchStatusIndicatesFailure(result.Status) && !opts.groupProgressShown {
 		return renderAddResult(cmd.OutOrStdout(), "human", envelope, result.Targets[0].Output.Result, false)
 	}
 	return renderAddMultiApplySummary(cmd.OutOrStdout(), result, envelope, opts.groupProgressShown)
@@ -117,7 +117,7 @@ func batchApplyHeadline(result addMultiResult, envelope domain.PackageEnvelope) 
 	case result.Failed > 0:
 		return name + " installation failed"
 	case result.ActionRequired > 0:
-		return name + " installation prepared"
+		return name + " installation finished; see next steps"
 	default:
 		return name + " installation completed"
 	}
@@ -171,11 +171,32 @@ func classifyBatchPresentation(target addTargetResult) batchPresentationKind {
 	return batchPresentationNotCompleted
 }
 
+// batchDisplayPresentation only affects human output; readiness and exit codes
+// continue to use classifyBatchPresentation and its authentication checks.
+func batchDisplayPresentation(target addTargetResult) batchPresentationKind {
+	kind := classifyBatchPresentation(target)
+	if target.Status == "action_required" {
+		return kind
+	}
+	switch kind {
+	case batchPresentationFailed, batchPresentationNotCompleted, batchPresentationRolledBack, batchPresentationAttested:
+		return kind
+	}
+	if registrationConfirmed(target.Output.Result.Activation) {
+		return batchPresentationInstalled
+	}
+	result := target.Output.Result
+	if result.Mutated || result.GroupPhase == usecase.GroupTargetExternalCompleted || result.Activation.Activation == domain.ActivationPrepared || result.Activation.Activation == domain.ActivationManual {
+		return batchPresentationKind("Prepared")
+	}
+	return kind
+}
+
 func batchResultTone(kind batchPresentationKind) terminaltheme.Role {
 	switch kind {
 	case batchPresentationInstalled:
 		return terminaltheme.Success
-	case batchPresentationAttested, batchPresentationSetupRequired, batchPresentationSignInRequired:
+	case batchPresentationAttested, batchPresentationSetupRequired, batchPresentationSignInRequired, batchPresentationKind("Prepared"):
 		return terminaltheme.Warning
 	case batchPresentationFailed, batchPresentationNotCompleted, batchPresentationRolledBack:
 		return terminaltheme.Error
@@ -188,6 +209,34 @@ func batchAttentionLines(target addTargetResult) []string {
 	kind := classifyBatchPresentation(target)
 	phase := target.Output.Result.GroupPhase
 	switch kind {
+	case batchPresentationSignInRequired:
+		action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
+		if action == "" {
+			action = nextLifecycleAction(target.Output.Result)
+		}
+		if action == "" {
+			action = "Sign in to the agent."
+		}
+		return []string{"Sign-in required.", action}
+	case batchPresentationSetupRequired:
+		if registrationConfirmed(target.Output.Result.Activation) && target.Output.Result.Activation.Authentication == domain.AuthenticationNotChecked {
+			action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
+			if action == "" {
+				action = nextLifecycleAction(target.Output.Result)
+			}
+			if action == "" {
+				return []string{"Authentication requirements have not been checked."}
+			}
+			return []string{"Authentication requirements have not been checked.", action}
+		}
+		action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
+		if action == "" {
+			action = nextLifecycleAction(target.Output.Result)
+		}
+		if action == "" {
+			action = "Finish setup in the selected client."
+		}
+		return []string{action}
 	case batchPresentationAttested:
 		return []string{"Lifecycle was explicitly attested by the user; it was not observed from the client."}
 	case batchPresentationRolledBack:

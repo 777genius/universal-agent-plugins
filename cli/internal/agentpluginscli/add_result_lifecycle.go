@@ -157,6 +157,13 @@ func mentionsAuthenticationReview(action string) bool {
 		strings.Contains(lower, "verify the plugin's authentication requirements")
 }
 
+// registrationConfirmed reports observed client registration, independently of
+// authentication and runtime tool calls. User attestations are not observations.
+func registrationConfirmed(outcome domain.ActivationOutcome) bool {
+	return outcome.Activation == domain.ActivationActive &&
+		outcome.Verification == domain.VerificationInstalled && !outcome.ActivationAttested
+}
+
 func fullyInstalled(outcome domain.ActivationOutcome) bool {
 	authComplete := outcome.Authentication == domain.AuthenticationNotRequired || outcome.Authentication == domain.AuthenticationComplete
 	return outcome.Activation == domain.ActivationActive && outcome.Verification == domain.VerificationInstalled && authComplete

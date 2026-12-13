@@ -56,6 +56,8 @@ type dependencyResultDTO struct {
 	bindingAlias    string
 	bindingClientID string
 	needsReview     bool
+	displayStatus   string
+	authentication  string
 }
 type dependencyNextActionDTO struct {
 	Kind   string `json:"kind"`
@@ -176,9 +178,12 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 	}
 	for _, result := range out {
 		result = dependencyHumanResult(opts, result)
+		if result.displayStatus == "" {
+			result.displayStatus = result.Outcome
+		}
 		missingGuidance := result.needsReview && (result.Outcome == string(installer.OutcomeCompleted) || result.Outcome == string(installer.OutcomeUnchanged)) && len(result.NextActions) == 0 && len(result.ManualActions) == 0
 		if compact {
-			if len(result.NextActions) == 0 && len(result.ManualActions) == 0 && !missingGuidance {
+			if len(result.NextActions) == 0 && len(result.ManualActions) == 0 && !missingGuidance && !(result.displayStatus == "installed" && result.authentication == string(domain.AuthenticationNotChecked)) {
 				continue
 			}
 			if !singleClient {
@@ -187,8 +192,13 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 				}
 			}
 		} else if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s %s for %s: %s %s\n", humanDependencyVerb(result.Operation),
-			prompt.SafeText(dependencyResultAlias(opts.installResult, result)), prompt.SafeText(dependencyResultClient(result)), result.Outcome, result.Reason); err != nil {
+			prompt.SafeText(dependencyResultAlias(opts.installResult, result)), prompt.SafeText(dependencyResultClient(result)), result.displayStatus, result.Reason); err != nil {
 			return err
+		}
+		if result.displayStatus == "installed" && result.authentication == string(domain.AuthenticationNotChecked) {
+			if _, err := fmt.Fprintln(cmd.OutOrStdout(), "  Authentication requirements have not been checked."); err != nil {
+				return err
+			}
 		}
 		if missingGuidance {
 			if err := writeInstallGuidance(cmd.OutOrStdout(), "Next: ", dependencyReviewGuidance(result)); err != nil {
@@ -196,6 +206,12 @@ func renderDependencyHumanResults(cmd *cobra.Command, opts *options, actions []d
 			}
 		}
 		for _, next := range result.NextActions {
+			if next.Kind == "attest_authentication" {
+				if err := writeInstallGuidance(cmd.OutOrStdout(), "Next: ", "Sign in to the agent, then verify the plugin connection."); err != nil {
+					return err
+				}
+				continue
+			}
 			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  Next: %s %s\n", next.Kind, next.Reason); err != nil {
 				return err
 			}
@@ -269,6 +285,8 @@ func dependencyResultOutput(results []installer.Result) []dependencyResultDTO {
 	for _, result := range results {
 		item := dependencyResultDTO{InstallationID: result.InstallationID, ClientID: result.Client.ClientID, Operation: string(result.Operation), Outcome: string(result.Outcome), Reason: result.Reason, ManualActions: result.ManualActions}
 		item.needsReview = skillsItemPresentation(SkillsBatchItem{Status: string(result.Outcome), Action: string(result.Operation), Client: result.Client}) == "setup required"
+		item.authentication = result.Client.Authentication
+		item.displayStatus = skillsItemDisplayPresentation(SkillsBatchItem{Status: string(result.Outcome), Action: string(result.Operation), Client: result.Client})
 		fact := dependencyStatusFact{ClientID: result.Client.ClientID}
 		switch result.Client.Authentication {
 		case "auth_pending":

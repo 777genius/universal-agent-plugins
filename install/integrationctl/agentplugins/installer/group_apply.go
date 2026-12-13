@@ -152,6 +152,7 @@ func attachGroupAttemptResult(result *Result, got usecase.GroupResult) {
 
 func attachClientAttemptResult(item *ClientResult, target usecase.AddResult) {
 	item.GroupPhase = string(target.GroupPhase)
+	item.ActivationAttested = target.Activation.ActivationAttested
 	item.Failure = nil
 	if target.Failure != nil {
 		item.Failure = &ClientFailure{Stage: target.Failure.Stage, Message: target.Failure.Message}

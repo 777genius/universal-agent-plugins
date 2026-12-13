@@ -384,11 +384,8 @@ func renderAddMultiApplySummary(writer io.Writer, result addMultiResult, envelop
 		}
 		for _, target := range result.Targets {
 			label := batchTargetLabel(target)
-			kind := classifyBatchPresentation(target)
+			kind := batchDisplayPresentation(target)
 			status := string(kind)
-			if kind == batchPresentationSetupRequired && target.Status != "action_required" {
-				status = "Verify plugin"
-			}
 			if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, prompt.SafeText(label), theme.Text(batchResultTone(kind), status)); err != nil {
 				return err
 			}

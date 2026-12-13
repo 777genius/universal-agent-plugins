@@ -101,7 +101,7 @@ func TestDependencySyncLocalCodexTimeoutKeepsOpenCodeSuccess(t *testing.T) {
 	if !domain.IsIsolatedProbeTimeout(failed.Outcomes[0].Err) {
 		t.Fatalf("Codex failure lost its scoped timeout: %v", failed.Outcomes[0].Err)
 	}
-	for _, want := range []string{"Install demo for OpenAI Codex:", "Install demo for OpenCode: completed", "Needs attention", "OpenAI Codex"} {
+	for _, want := range []string{"Install demo for OpenAI Codex:", "Install demo for OpenCode: installed", "Needs attention", "OpenAI Codex"} {
 		if !strings.Contains(output, want) {
 			t.Fatalf("missing public result %q: %s", want, output)
 		}

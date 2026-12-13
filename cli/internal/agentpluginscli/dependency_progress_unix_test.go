@@ -134,12 +134,12 @@ func TestDependencyProgressNarrowTerminalKeepsCompleteStatus(t *testing.T) {
 	}
 	t.Cleanup(stop)
 	progress.board.mu.Lock()
-	progress.board.rows[0].bindingState = "setup required"
+	progress.board.rows[0].bindingState = "prepared"
 	progress.board.rows[0].bindingsCompleted = 1
 	progress.board.redrawLocked()
 	progress.board.mu.Unlock()
 	view := readCommandProgressOutput(t, master)
-	if !strings.Contains(view, "verify plugin") {
+	if !strings.Contains(view, "prepared") {
 		t.Fatalf("status was truncated: %q", view)
 	}
 	if progress.board.painted != 2 {

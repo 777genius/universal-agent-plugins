@@ -110,6 +110,18 @@ func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 		}
 		return renderVerifiedLocalNextAction(writer, result)
 	}
+	if (result.Mutated || result.NoChange) && registrationConfirmed(result.Activation) && !fullyInstalled(result.Activation) {
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Success, "Installed: client registration confirmed."))
+		if result.Activation.Authentication == domain.AuthenticationNotChecked {
+			_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Authentication requirements have not been checked."))
+		} else if result.Activation.Authentication == domain.AuthenticationPending {
+			_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Sign-in required."))
+		}
+		if action := nextLocalLifecycleAction(result); action != "" {
+			_, _ = fmt.Fprintf(writer, "%s: %s\n", terminaltheme.For(writer).Text(terminaltheme.Label, "Next"), action)
+		}
+		return nil
+	}
 	if result.Mutated && fullyInstalled(result.Activation) {
 		renderHumanAddInstalled(writer, result)
 		return renderVerifiedLocalNextAction(writer, result)
@@ -117,7 +129,7 @@ func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 	if result.Mutated {
 		renderHumanAddPending(writer, result)
 	} else if result.NoChange {
-		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Muted, "Already installed. No changes made."))
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Muted, "No changes made; client registration is not confirmed."))
 	}
 	if action := nextLocalLifecycleAction(result); action != "" && !fullyInstalled(result.Activation) {
 		_, _ = fmt.Fprintf(writer, "%s: %s\n", terminaltheme.For(writer).Text(terminaltheme.Label, "Next"), action)
