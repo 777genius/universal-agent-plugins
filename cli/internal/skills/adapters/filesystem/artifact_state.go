@@ -31,6 +31,7 @@ type artifactPendingState struct {
 	Phase   artifactStatePhase  `json:"phase"`
 	Journal artifactDocumentRef  `json:"journal"`
 	Next    artifactDocumentRef  `json:"next"`
+	Cleaned bool                 `json:"cleaned,omitempty"`
 }
 
 type artifactDurableState struct {
@@ -40,6 +41,7 @@ type artifactDurableState struct {
 	StateID   string                `json:"state_id"`
 	Inventory *artifactDocumentRef `json:"inventory,omitempty"`
 	Pending   *artifactPendingState `json:"pending,omitempty"`
+	Garbage   []artifactDocumentRef `json:"garbage,omitempty"`
 }
 
 // The state directory is a dedicated, independently trusted user directory.
@@ -253,10 +255,28 @@ func validateArtifactStateReferences(record artifactDurableState) error {
 			return fmt.Errorf("invalid artifact inventory reference")
 		}
 	}
+	if len(record.Garbage) > 2 || record.Pending != nil && len(record.Garbage) != 0 {
+		return fmt.Errorf("invalid artifact retirement state")
+	}
+	for _, ref := range record.Garbage {
+		if err := validateArtifactDocumentRef(ref, domain.MaxArtifactJournalBytes); err != nil {
+			return err
+		}
+		if !strings.HasPrefix(ref.Name, "journal-") && !strings.HasPrefix(ref.Name, "inventory-") ||
+			record.Inventory != nil && (record.Inventory.Name == ref.Name || record.Inventory.FileID == ref.FileID) {
+			return fmt.Errorf("artifact retirement reference aliases current inventory")
+		}
+	}
+	if len(record.Garbage) == 2 && (record.Garbage[0].Name == record.Garbage[1].Name || record.Garbage[0].FileID == record.Garbage[1].FileID) {
+		return fmt.Errorf("duplicate artifact retirement reference")
+	}
 	if record.Pending == nil {
 		return nil
 	}
 	pending := record.Pending
+	if pending.Cleaned && pending.Phase == artifactStatePrepared {
+		return fmt.Errorf("prepared artifact transaction cannot be cleaned")
+	}
 	switch pending.Phase {
 	case artifactStatePrepared, artifactStateCommitted, artifactStateRolledBack:
 	default:
@@ -291,4 +311,12 @@ func (owner *artifactStateOwner) inventory(ref *artifactDocumentRef) (map[string
 		return nil, err
 	}
 	return domain.DecodeArtifactInventory(body, owner.record.RootID, ref.SHA256)
+}
+
+func (owner *artifactStateOwner) verifyAuthority() error {
+	body, id, err := owner.readState()
+	if err != nil || id != owner.fileID || !bytes.Equal(body, owner.body) {
+		return errors.Join(err, fmt.Errorf("artifact state authority changed"))
+	}
+	return nil
 }

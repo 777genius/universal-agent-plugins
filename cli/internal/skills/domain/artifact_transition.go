@@ -40,6 +40,7 @@ const (
 	ArtifactForward  ArtifactDecision = "forward"
 	ArtifactRollback ArtifactDecision = "rollback"
 	ArtifactCommit   ArtifactDecision = "commit"
+	ArtifactDiscard  ArtifactDecision = "discard"
 )
 
 // ArtifactMove is an exclusive move of a verified original object into an
@@ -54,6 +55,7 @@ type ArtifactMove struct {
 type ArtifactRecoveryPlan struct {
 	Moves        []ArtifactMove
 	RemoveBackup bool
+	RemoveStage  bool
 }
 
 func (entry ArtifactTransition) Validate() error {
@@ -110,6 +112,10 @@ func PlanArtifactRecovery(entry ArtifactTransition, slots ArtifactSlots, decisio
 	case ArtifactCommit:
 		if published || cleaned {
 			return ArtifactRecoveryPlan{RemoveBackup: slots.Backup != nil}, nil
+		}
+	case ArtifactDiscard:
+		if initial || sameArtifactSlots(slots, ArtifactSlots{Active: entry.Before}) {
+			return ArtifactRecoveryPlan{RemoveStage: slots.Stage != nil}, nil
 		}
 	}
 	return ArtifactRecoveryPlan{}, fmt.Errorf("artifact %q has an uncertain %s transition; retain journal and all objects", entry.Path, decision)

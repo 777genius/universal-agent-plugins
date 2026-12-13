@@ -16,3 +16,7 @@ func validateArtifactPrivateDirectory(*heldArtifactProject) error {
 func validateArtifactPrivateFile(*os.File) error {
 	return fmt.Errorf("private artifact state authority is not qualified on this platform")
 }
+
+func validateArtifactCleanupDirectory(os.FileInfo) error {
+	return fmt.Errorf("artifact cleanup authority is not qualified on this platform")
+}

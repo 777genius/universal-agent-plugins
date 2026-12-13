@@ -29,7 +29,7 @@ func reconcileArtifactJournal(root string, journal domain.ArtifactJournal, decis
 	if _, err := auditArtifactJournal(project, journal, decision, false); err != nil {
 		return 0, err
 	}
-	if decision != domain.ArtifactCommit {
+	if decision == domain.ArtifactForward || decision == domain.ArtifactRollback {
 		for i := range journal.Entries {
 			if decision == domain.ArtifactRollback {
 				i = len(journal.Entries) - 1 - i

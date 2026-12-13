@@ -61,3 +61,10 @@ func validateArtifactPrivateFile(file *os.File) error {
 	_, err = artifactLeafIdentity(file)
 	return err
 }
+
+func validateArtifactCleanupDirectory(info os.FileInfo) error {
+	if !ordinaryArtifactDirectory(info) {
+		return fmt.Errorf("artifact cleanup requires an ordinary private directory")
+	}
+	return validateArtifactStateAncestor(info, true)
+}
