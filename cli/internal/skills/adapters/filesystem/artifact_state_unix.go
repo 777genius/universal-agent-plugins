@@ -68,3 +68,48 @@ func validateArtifactCleanupDirectory(info os.FileInfo) error {
 	}
 	return validateArtifactStateAncestor(info, true)
 }
+
+func validateArtifactMutationProject(project *heldArtifactProject) error {
+	if err := project.revalidate(); err != nil {
+		return err
+	}
+	for path := project.canonical; ; path = filepath.Dir(path) {
+		info, err := os.Lstat(path)
+		if err != nil || !ordinaryArtifactDirectory(info) {
+			return errors.Join(err, fmt.Errorf("artifact project has an unsafe ancestor"))
+		}
+		if path == project.canonical {
+			if err := validateArtifactMutationDirectory(info); err != nil {
+				return err
+			}
+		} else if err := validateArtifactStateAncestor(info, false); err != nil {
+			return err
+		}
+		if filepath.Dir(path) == path {
+			break
+		}
+	}
+	return project.revalidate()
+}
+
+func validateArtifactMutationDirectory(info os.FileInfo) error {
+	if !ordinaryArtifactDirectory(info) {
+		return fmt.Errorf("artifact mutation requires an ordinary directory")
+	}
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	if !ok || stat == nil || stat.Uid != uint32(os.Geteuid()) || info.Mode().Perm()&0022 != 0 {
+		return fmt.Errorf("artifact mutation parent must be controlled by the current user")
+	}
+	return nil
+}
+
+func validateArtifactMutationFile(info os.FileInfo) error {
+	if !boundedArtifactFile(info) {
+		return fmt.Errorf("artifact mutation requires an ordinary file")
+	}
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	if !ok || stat == nil || stat.Uid != uint32(os.Geteuid()) || info.Mode().Perm()&0022 != 0 {
+		return fmt.Errorf("artifact mutation file must be controlled by the current user")
+	}
+	return nil
+}

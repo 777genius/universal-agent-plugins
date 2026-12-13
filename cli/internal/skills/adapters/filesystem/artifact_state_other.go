@@ -20,3 +20,15 @@ func validateArtifactPrivateFile(*os.File) error {
 func validateArtifactCleanupDirectory(os.FileInfo) error {
 	return fmt.Errorf("artifact cleanup authority is not qualified on this platform")
 }
+
+func validateArtifactMutationProject(*heldArtifactProject) error {
+	return fmt.Errorf("artifact project mutation authority is not qualified on this platform")
+}
+
+func validateArtifactMutationDirectory(os.FileInfo) error {
+	return fmt.Errorf("artifact directory mutation authority is not qualified on this platform")
+}
+
+func validateArtifactMutationFile(os.FileInfo) error {
+	return fmt.Errorf("artifact file mutation authority is not qualified on this platform")
+}

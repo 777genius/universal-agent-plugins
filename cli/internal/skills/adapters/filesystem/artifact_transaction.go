@@ -14,6 +14,9 @@ import (
 // anchor selects the rollback or commit outcome; recovery never infers the
 // decision from an apparently complete set of published files.
 func (owner *artifactStateOwner) recoverArtifacts() error {
+	if err := owner.recoverBuildingArtifactStage(); err != nil {
+		return err
+	}
 	if err := owner.retireArtifactDocuments(); err != nil {
 		return err
 	}
@@ -26,7 +29,7 @@ func (owner *artifactStateOwner) recoverArtifacts() error {
 		return err
 	}
 	if owner.record.Pending.Phase == artifactStatePrepared {
-		if _, err := reconcileArtifactJournal(owner.project.canonical, journal, domain.ArtifactRollback, owner.verifyAuthority); err != nil {
+		if _, err := reconcileArtifactJournal(owner.project.canonical, journal, domain.ArtifactRollback, func() error { return owner.verifyJournalMutationParents(journal) }); err != nil {
 			return err
 		}
 		if err := owner.publishArtifactPhase(artifactStateRolledBack, false); err != nil {
@@ -72,7 +75,7 @@ func (owner *artifactStateOwner) loadPendingJournal() (domain.ArtifactJournal, e
 	if err != nil || !reflect.DeepEqual(next, expected) {
 		return domain.ArtifactJournal{}, errors.Join(err, fmt.Errorf("artifact journal differs from its sealed inventory decision"))
 	}
-	return journal, owner.verifyAuthority()
+	return journal, owner.verifyJournalMutationParents(journal)
 }
 
 func nextArtifactInventory(original map[string]domain.ArtifactFacts, journal domain.ArtifactJournal) (map[string]domain.ArtifactFacts, error) {
@@ -150,6 +153,9 @@ func (owner *artifactStateOwner) applyArtifactBatch(artifacts []domain.Artifact,
 	if batch.project.directory.id != owner.record.RootID {
 		return fmt.Errorf("artifact project changed before transaction")
 	}
+	if err := validateArtifactBatchMutationParents(batch); err != nil {
+		return err
+	}
 	changed := false
 	for _, step := range batch.steps {
 		if step.Mutation != domain.ArtifactUnchanged {
@@ -164,7 +170,7 @@ func (owner *artifactStateOwner) applyArtifactBatch(artifacts []domain.Artifact,
 		return err
 	}
 	checkpoint := func() error {
-		if err := owner.verifyAuthority(); err != nil {
+		if err := owner.verifyJournalMutationParents(journal); err != nil {
 			return err
 		}
 		if afterMove != nil {
@@ -195,6 +201,11 @@ func (owner *artifactStateOwner) stageArtifactBatch(batch *observedArtifactBatch
 	suffix := fmt.Sprintf("%x", nonce)
 	name := domain.ArtifactStagePrefix + suffix
 	root := owner.project.directory.root
+	record := owner.record
+	record.Building = &artifactBuildingState{StageName: name}
+	if err := owner.saveState(record); err != nil {
+		return domain.ArtifactJournal{}, err
+	}
 	if err := root.Mkdir(name, 0700); err != nil {
 		return domain.ArtifactJournal{}, err
 	}
@@ -211,6 +222,11 @@ func (owner *artifactStateOwner) stageArtifactBatch(batch *observedArtifactBatch
 		return domain.ArtifactJournal{}, err
 	}
 	if err := atomicfile.SyncRoot(root); err != nil {
+		return domain.ArtifactJournal{}, err
+	}
+	record = owner.record
+	record.Building = &artifactBuildingState{StageName: name, StageID: stage.id}
+	if err := owner.saveState(record); err != nil {
 		return domain.ArtifactJournal{}, err
 	}
 	journal, err := prepareArtifactJournal(batch, stage)
@@ -245,6 +261,7 @@ func (owner *artifactStateOwner) publishArtifactIntent(journal domain.ArtifactJo
 		return err
 	}
 	record := owner.record
+	record.Building = nil
 	record.Pending = &artifactPendingState{Phase: artifactStatePrepared, Journal: journalRef, Next: ref}
 	return owner.saveState(record)
 }

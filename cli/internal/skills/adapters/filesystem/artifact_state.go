@@ -34,6 +34,11 @@ type artifactPendingState struct {
 	Cleaned bool                 `json:"cleaned,omitempty"`
 }
 
+type artifactBuildingState struct {
+	StageName string `json:"stage_name"`
+	StageID   string `json:"stage_id,omitempty"`
+}
+
 type artifactDurableState struct {
 	Version   int                   `json:"schema_version"`
 	RootPath  string                `json:"root_path"`
@@ -42,6 +47,7 @@ type artifactDurableState struct {
 	Inventory *artifactDocumentRef `json:"inventory,omitempty"`
 	Pending   *artifactPendingState `json:"pending,omitempty"`
 	Garbage   []artifactDocumentRef `json:"garbage,omitempty"`
+	Building  *artifactBuildingState `json:"building,omitempty"`
 }
 
 // The state directory is a dedicated, independently trusted user directory.
@@ -88,6 +94,9 @@ func openArtifactStateOwner(ctx context.Context, root, statePath string) (_ *art
 	if err := owner.loadState(); err != nil {
 		return nil, err
 	}
+	if err := owner.verifyStateContents(); err != nil {
+		return nil, err
+	}
 	return owner, nil
 }
 
@@ -99,7 +108,10 @@ func (owner *artifactStateOwner) verifyStateDirectory() error {
 		artifactPathContains(owner.state.canonical, owner.project.canonical) {
 		return fmt.Errorf("artifact state must be independent of the selected project")
 	}
-	return validateArtifactPrivateDirectory(owner.state)
+	if err := validateArtifactPrivateDirectory(owner.state); err != nil {
+		return err
+	}
+	return validateArtifactMutationProject(owner.project)
 }
 
 func artifactPathContains(parent, child string) bool {
@@ -255,6 +267,12 @@ func validateArtifactStateReferences(record artifactDurableState) error {
 			return fmt.Errorf("invalid artifact inventory reference")
 		}
 	}
+	if record.Building != nil {
+		if record.Pending != nil || len(record.Garbage) != 0 || !domain.ValidArtifactStageName(record.Building.StageName) ||
+			len(record.Building.StageID) > 256 || record.Building.StageID == record.RootID {
+			return fmt.Errorf("invalid artifact pre-intent state")
+		}
+	}
 	if len(record.Garbage) > 2 || record.Pending != nil && len(record.Garbage) != 0 {
 		return fmt.Errorf("invalid artifact retirement state")
 	}
@@ -319,4 +337,34 @@ func (owner *artifactStateOwner) verifyAuthority() error {
 		return errors.Join(err, fmt.Errorf("artifact state authority changed"))
 	}
 	return nil
+}
+
+func (owner *artifactStateOwner) verifyStateContents() (resultErr error) {
+	// An interrupted private document publication is not an invitation to
+	// rebaseline. Keep unknown entries for explicit inspection, boundedly.
+	expected := map[string]bool{"mutation.lock": true, artifactStateFile: true}
+	if ref := owner.record.Inventory; ref != nil {
+		expected[ref.Name] = true
+	}
+	if pending := owner.record.Pending; pending != nil {
+		expected[pending.Journal.Name], expected[pending.Next.Name] = true, true
+	}
+	for _, ref := range owner.record.Garbage {
+		expected[ref.Name] = true
+	}
+	file, err := owner.state.directory.root.Open(".")
+	if err != nil {
+		return err
+	}
+	defer func() { resultErr = errors.Join(resultErr, file.Close()) }()
+	names, err := file.Readdirnames(len(expected) + 1)
+	if err != nil && !errors.Is(err, io.EOF) {
+		return err
+	}
+	for _, name := range names {
+		if !expected[name] {
+			return fmt.Errorf("unrecorded artifact state entry %q; preserve namespace for recovery", name)
+		}
+	}
+	return owner.verifyAuthority()
 }
