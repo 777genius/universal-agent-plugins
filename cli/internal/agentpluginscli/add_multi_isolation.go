@@ -1,6 +1,7 @@
 package agentpluginscli
 
 import (
+	"strings"
 	"context"
 	"errors"
 	"fmt"
@@ -349,7 +350,7 @@ func boardResults(clients []domain.DetectedClient, rows []addTargetResult) []use
 	for position, client := range clients {
 		for _, row := range rows {
 			if row.Target == string(client.ClientID) {
-				results[position] = row.Output.Result
+				results[position] = boardTargetResult(row)
 				break
 			}
 		}
@@ -372,10 +373,18 @@ func boardCoversAllTargets(clients []domain.DetectedClient, rows []addTargetResu
 		remaining[id] = true
 	}
 	for _, row := range rows {
-		if !remaining[row.Target] {
+		if !remaining[row.Target] || progressResultLabel(boardTargetResult(row)) != strings.ToLower(string(batchDisplayPresentation(row))) {
 			return false
 		}
 		delete(remaining, row.Target)
 	}
 	return len(remaining) == 0
+}
+
+func boardTargetResult(row addTargetResult) usecase.AddResult {
+	result := row.Output.Result
+	if row.Error != nil {
+		result.Failure = row.Error
+	}
+	return result
 }

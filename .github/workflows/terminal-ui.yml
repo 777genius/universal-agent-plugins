@@ -1,7 +1,7 @@
 name: Terminal UI
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     # Documentation and web-only changes cannot affect the terminal matrix.
     paths-ignore:
       - '*.md'
@@ -12,14 +12,14 @@ on:
   workflow_dispatch:
 # Replace ordinary CI for the same PR/ref; keep manual runs independent.
 concurrency:
-  group: terminal-ui-${{ github.event_name }}-${{ github.event.pull_request.number || github.event_name == 'push' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+  group: terminal-ui-${{ github.event_name }}-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) }}
 
 permissions:
   contents: read
 jobs:
   terminal:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}
     # Windows runs the broad CLI packages serially, each retaining its 25m timeout.
     # Leave room for cold compilation and setup around those test budgets.
     timeout-minutes: ${{ matrix.os == 'windows-2025' && 65 || 35 }}
@@ -63,6 +63,30 @@ jobs:
         run: |
           go test ./installerui ./internal/agentpluginscli/prompt ./internal/promptio ./internal/terminalprompts
           go build -o "$RUNNER_TEMP/agentplugins.exe" ./cmd/agentplugins
+      - name: Require installation display and provenance regressions
+        working-directory: cli
+        run: |
+          set -euo pipefail
+          proof="$RUNNER_TEMP/install-display.jsonl"
+          go test -json -count=1 -timeout=5m ./internal/agentpluginscli -run '^Test(InstallationDisplayEvidence|BatchDisplayKeepsDeferredAndFailuresDistinct|ObservedDependencyResultsKeepMixedBindingProvenance|FailedBindingCannotKeepInstalledDisplay|HumanInstallOutcomeRetainsWriteError|HumanUnchangedAttestationDoesNotClaimObservation|DependencyProgressWriteErrorKeepsFinalSummary|GroupBoardFinalLabelUsesAuthoritativeError|GroupProgressBoardPlainFallbackKeepsActualOutcomes|PreparedPluginSummaryUsesSpecificVerificationLabel|GroupSummaryOmitsTableOnlyAfterCompleteProgressBoard)$' | tee "$proof"
+          python - "$proof" <<'PY'
+          import json, sys
+          from pathlib import Path
+          events = [json.loads(line) for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()]
+          required = ("TestInstallationDisplayEvidence", "TestBatchDisplayKeepsDeferredAndFailuresDistinct",
+                      "TestObservedDependencyResultsKeepMixedBindingProvenance", "TestFailedBindingCannotKeepInstalledDisplay",
+                      "TestHumanInstallOutcomeRetainsWriteError", "TestHumanUnchangedAttestationDoesNotClaimObservation",
+                      "TestDependencyProgressWriteErrorKeepsFinalSummary", "TestGroupBoardFinalLabelUsesAuthoritativeError",
+                      "TestGroupProgressBoardPlainFallbackKeepsActualOutcomes", "TestPreparedPluginSummaryUsesSpecificVerificationLabel",
+                      "TestGroupSummaryOmitsTableOnlyAfterCompleteProgressBoard")
+          for name in required:
+              actions = [e["Action"] for e in events if e.get("Test") == name and e["Action"] in ("run", "pass", "fail", "skip")]
+              if actions != ["run", "pass"]:
+                  raise SystemExit(f"Missing installation display proof: {name}: {actions}")
+          if any(e["Action"] in ("fail", "skip") for e in events) or not any(e["Action"] == "pass" and not e.get("Test") for e in events):
+              raise SystemExit("installation display test package failed or skipped a case")
+          print("All named installation display and provenance regressions executed and passed.")
+          PY
       - name: Provision only pinned lintai
         run: python scripts/terminal-ui/provision_scanner.py --target '${{ matrix.target }}' --output "$RUNNER_TEMP/scanner"
       - name: Cross-platform installer resilience matrix
@@ -123,6 +147,7 @@ jobs:
         with:
           name: terminal-${{ matrix.target }}
           path: |
+            ${{ runner.temp }}/install-display.jsonl
             ${{ runner.temp }}/selection-evidence
             ${{ runner.temp }}/selection-matrix.log
             ${{ runner.temp }}/plugin-evidence
@@ -139,7 +164,7 @@ jobs:
 
   skills-install:
     name: Skills install (${{ matrix.os }})
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    if: ${{ github.event_name != 'pull_request' || (github.event.action != 'labeled' || (github.event.label.name == 'ci:full' && github.event.pull_request.draft == true)) && (github.event.pull_request.draft == false || contains(github.event.pull_request.labels.*.name, 'ci:full')) }}
     runs-on: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:github-hosted') && matrix.os == 'ubuntu-24.04' && matrix.os || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && matrix.os || startsWith(matrix.os, 'ubuntu-') && (vars.CI_LINUX_RUNNER || matrix.os) || matrix.os }}
     timeout-minutes: 45
     strategy:

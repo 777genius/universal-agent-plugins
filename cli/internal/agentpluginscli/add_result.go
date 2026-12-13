@@ -103,7 +103,7 @@ func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 		if requiresPersonalMapping(result.Plan.ClientID) {
 			message = "Owned ChatGPT package remains prepared. Remote connection and tool calls have not been verified."
 		}
-		_, err := fmt.Fprintln(writer, message+"\nNext: "+nextLocalLifecycleAction(result))
+		_, err := fmt.Fprintln(writer, message+"\nNext: "+prompt.SafeText(nextLocalLifecycleAction(result)))
 		return err
 	}
 	if result.NoChange && fullyInstalled(result.Activation) {

@@ -467,3 +467,20 @@ func TestGroupSummaryOmitsTableOnlyAfterCompleteProgressBoard(t *testing.T) {
 		}
 	}
 }
+
+func TestGroupBoardFinalLabelUsesAuthoritativeError(t *testing.T) {
+	clients := []domain.DetectedClient{{ClientID: domain.ClientCodex}}
+	row := addTargetResult{Target: "codex", Error: &usecase.GroupTargetFailure{Message: "failed"},
+		Output: addResultData{Result: usecase.AddResult{GroupPhase: usecase.GroupTargetExternalCompleted,
+			Activation: domain.ActivationOutcome{Activation: domain.ActivationActive, Verification: domain.VerificationInstalled, Authentication: domain.AuthenticationNotRequired}}}}
+	if got := progressResultLabel(boardResults(clients, []addTargetResult{row})[0]); got != "failed" {
+		t.Fatalf("board lost final error: %q", got)
+	}
+	if !boardCoversAllTargets(clients, []addTargetResult{row}) {
+		t.Fatal("matching authoritative final result was not covered")
+	}
+	row = addTargetResult{Target: "codex", Status: "action_required"}
+	if boardCoversAllTargets(clients, []addTargetResult{row}) {
+		t.Fatal("deferred status was hidden by an incomplete board")
+	}
+}
