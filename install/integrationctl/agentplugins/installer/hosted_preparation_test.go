@@ -430,3 +430,67 @@ func TestFacadeHostedPreparationRejectsRetainedStateAtMutationLock(t *testing.T)
 	deathAssertTree(t, req.ClientConfigRoot, nativeBefore)
 	deathAssertTree(t, engine.cfg.PluginDataBase, dataBefore)
 }
+
+func hostedPreparationSharedOwnerFixture() *PreparedOperation {
+	const digest = "package-digest"
+	authority := &domain.EnvironmentAuthority{EnvironmentID: "user", Alias: "demo", ClientID: "kiro", SourceKey: "source", ExpectedAction: "install"}
+	binding := domain.ClientBinding{ClientID: "codex", ClientBindingID: "codex-binding", Scope: string(domain.ScopeUser),
+		PackageRevision: &domain.ClientPackageRevision{TreeDigest: digest}}
+	receipt := domain.EnvironmentReceipt{InstallationID: "id", ClientBindingID: "codex-binding", ClientID: "codex",
+		EnvironmentID: "user", Alias: "demo", SourceKey: "source", PackageDigest: digest, Phase: "committed"}
+	state := domain.StateFileV2{Installations: []domain.Installation{{InstallationID: "id", Clients: map[string]domain.ClientBinding{"codex-binding": binding}}},
+		EnvironmentReceipts: []domain.EnvironmentReceipt{receipt}}
+	return &PreparedOperation{req: Request{EnvironmentAuthority: authority}, recorded: state}
+}
+
+func TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner(t *testing.T) {
+	handle := hostedPreparationSharedOwnerFixture()
+	if !eligibleHostedPreparationInstallation(handle, "id", domain.ClientKiro) {
+		t.Fatal("matching owner refused")
+	}
+	for _, test := range []struct {
+		name   string
+		mutate func(*PreparedOperation)
+	}{
+		{"foreign owner", func(h *PreparedOperation) { h.req.EnvironmentAuthority.Alias = "other" }},
+		{"different source", func(h *PreparedOperation) { h.req.EnvironmentAuthority.SourceKey = "other" }},
+		{"different installation", func(h *PreparedOperation) { h.req.EnvironmentAuthority.InstallationID = "other" }},
+		{"existing binding", func(h *PreparedOperation) {
+			h.recorded.Installations[0].Clients["kiro"] = domain.ClientBinding{ClientID: "kiro"}
+		}},
+		{"retained preference", func(h *PreparedOperation) {
+			h.recorded.Installations[0].InstallPreferences = []domain.InstallPreference{{ClientID: domain.ClientKiro}}
+		}},
+		{"missing owner binding", func(h *PreparedOperation) { h.recorded.Installations[0].Clients = nil }},
+		{"uncommitted owner", func(h *PreparedOperation) { h.recorded.EnvironmentReceipts[0].Phase = "pending" }},
+		{"different owner digest", func(h *PreparedOperation) { h.recorded.EnvironmentReceipts[0].PackageDigest = "other" }},
+		{"needs rebind", func(h *PreparedOperation) { h.recorded.Installations[0].NeedsRebind = true }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			h := hostedPreparationSharedOwnerFixture()
+			test.mutate(h)
+			if eligibleHostedPreparationInstallation(h, "id", domain.ClientKiro) {
+				t.Fatal("ineligible installation accepted")
+			}
+		})
+	}
+}
+
+func TestHostedPreparationSharedOwnerRechecksConfirmedState(t *testing.T) {
+	handle := hostedPreparationSharedOwnerFixture()
+	state := handle.recorded
+	changed := state
+	changed.Installations = append([]domain.Installation(nil), state.Installations...)
+	changed.Installations[0].UpdatedAt = "changed"
+	if !errors.Is(confirmFreshHostedPreparation(handle, changed, "id"), ErrPlanChanged) {
+		t.Fatal("changed installation accepted")
+	}
+	changed = state
+	changed.EnvironmentReceipts = nil
+	if !errors.Is(confirmFreshHostedPreparation(handle, changed, "id"), ErrPlanChanged) {
+		t.Fatal("changed ownership accepted")
+	}
+	if err := confirmFreshHostedPreparation(handle, state, "id"); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -84,7 +84,11 @@ jobs:
       - name: Run SDK repair cold-restart retained-data removal lifecycle
         shell: bash
         working-directory: install/integrationctl/agentplugins
-        run: go test -json -count=1 -timeout=180s ./installer -run '^Test(ProjectKiroPublicSDKStdioDataRepairRestartAndRemove|FacadeHostedPreparation(PinsIntentAndSnapshot|PreservesAutomaticAndOtherFailures|RefusesAppearingRetainedInstallation|PreservesRecordedModesAndOwnership|EligibilityDoesNotBroadenScopeOrConsent|RejectsRetainedStateAtMutationLock))$' | tee "$RUNNER_TEMP/kiro-composed-sdk.log"
+        run: go test -json -count=1 -timeout=180s ./installer -run '^Test(ProjectKiroPublicSDKStdioDataRepairRestartAndRemove|FacadeHostedPreparation(PinsIntentAndSnapshot|PreservesAutomaticAndOtherFailures|RefusesAppearingRetainedInstallation|PreservesRecordedModesAndOwnership|EligibilityDoesNotBroadenScopeOrConsent|RejectsRetainedStateAtMutationLock)|HostedPreparationExistingInstallationRequiresMatchingUnboundOwner|HostedPreparationSharedOwnerRechecksConfirmedState)$' | tee "$RUNNER_TEMP/kiro-composed-sdk.log"
+      - name: Verify saved Codex and Kiro preparation lifecycle
+        shell: bash
+        working-directory: cli
+        run: go test -json -count=1 -timeout=180s ./internal/agentpluginscli -run '^TestSaved((Multi|Separate)TargetPreparesKiroAfterCodex|SeparateTargetRetainsPreparedKiroWhenAddingCodex|AddOffersAndPreparesKiroWhenItsConnectionCannotBeChecked|KiroDoesNotOfferFreshPreparationForExistingAutomaticInstallation|KiroDoesNotOfferPreparationWhenPreparationPreflightFails)$' | tee "$RUNNER_TEMP/kiro-composed-saved.log"
       - name: Verify public Kiro CLI publisher approval install and repair
         shell: bash
         working-directory: cli
@@ -140,7 +144,24 @@ jobs:
                               'TestFacadeHostedPreparationEligibilityDoesNotBroadenScopeOrConsent/attested',
                               'TestFacadeHostedPreparationEligibilityDoesNotBroadenScopeOrConsent/update',
                               'TestFacadeHostedPreparationEligibilityDoesNotBroadenScopeOrConsent/recorded',
-                              'TestFacadeHostedPreparationRejectsRetainedStateAtMutationLock'],
+                              'TestFacadeHostedPreparationRejectsRetainedStateAtMutationLock',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/foreign_owner',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/different_source',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/different_installation',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/missing_owner_binding',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/uncommitted_owner',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/different_owner_digest',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/needs_rebind',
+                              'TestHostedPreparationSharedOwnerRechecksConfirmedState',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/existing_binding',
+                              'TestHostedPreparationExistingInstallationRequiresMatchingUnboundOwner/retained_preference'],
+                      'saved': ['TestSavedMultiTargetPreparesKiroAfterCodex',
+                                'TestSavedSeparateTargetPreparesKiroAfterCodex',
+                                'TestSavedSeparateTargetRetainsPreparedKiroWhenAddingCodex',
+                                'TestSavedAddOffersAndPreparesKiroWhenItsConnectionCannotBeChecked',
+                                'TestSavedKiroDoesNotOfferFreshPreparationForExistingAutomaticInstallation',
+                                'TestSavedKiroDoesNotOfferPreparationWhenPreparationPreflightFails'],
                       'cli-trust': ['TestKiroPublisherMCPApprovalsFullCLI',
                                     'TestKiroSkillsWithoutMCPApprovalFullCLI'],
                       'sdk-trust': ['TestKiroNamedMCPApprovalSchemaFailClosed',
@@ -192,7 +213,7 @@ jobs:
           receipt = {'source_before': before, 'source_after': after, 'logs': receipts,
                      'qualification': 'UAP composed installation only; inert discovery/security/helper seams; no native Kiro loading'}
           (root / 'kiro-composed-admission.json').write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n')
-          print('PASS: exact Kiro CLI+SDK approval cases and Git/ZIP lifecycle RUN/PASS on unchanged source')
+          print('PASS: exact Kiro CLI+SDK approval cases, saved shared targets and Git/ZIP lifecycle RUN/PASS on unchanged source')
           PYTHON
       - name: Preserve actual lifecycle logs and source admission
         if: ${{ always() }}
