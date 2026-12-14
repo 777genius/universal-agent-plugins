@@ -148,9 +148,10 @@ func renderRegisteredWithAuthentication(writer io.Writer, result usecase.AddResu
 		message += " No changes made."
 	}
 	_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Success, message))
-	if result.Activation.Authentication == domain.AuthenticationNotChecked {
+	switch result.Activation.Authentication {
+	case domain.AuthenticationNotChecked:
 		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Authentication requirements have not been checked."))
-	} else if result.Activation.Authentication == domain.AuthenticationPending {
+	case domain.AuthenticationPending:
 		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Sign-in required."))
 	}
 	if action := nextLocalLifecycleAction(result); action != "" {
