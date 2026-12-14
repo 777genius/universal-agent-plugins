@@ -229,31 +229,21 @@ func batchResultTone(kind batchPresentationKind) terminaltheme.Role {
 
 func batchAttentionLines(target addTargetResult) []string {
 	kind := classifyBatchPresentation(target)
-	phase := target.Output.Result.GroupPhase
 	switch kind {
 	case batchPresentationSignInRequired:
-		action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
-		if action == "" {
-			action = nextLifecycleAction(target.Output.Result)
-		}
+		action := batchAttentionLifecycleAction(target)
 		if action == "" {
 			action = "Sign in to the agent."
 		}
 		return []string{"Sign-in required.", action}
 	case batchPresentationSetupRequired:
+		action := batchAttentionLifecycleAction(target)
 		if registrationConfirmed(target.Output.Result.Activation) && target.Output.Result.Activation.Authentication == domain.AuthenticationNotChecked {
-			action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
-			if action == "" {
-				action = nextLifecycleAction(target.Output.Result)
+			lines := []string{"Authentication requirements have not been checked."}
+			if action != "" {
+				lines = append(lines, action)
 			}
-			if action == "" {
-				return []string{"Authentication requirements have not been checked."}
-			}
-			return []string{"Authentication requirements have not been checked.", action}
-		}
-		action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
-		if action == "" {
-			action = nextLifecycleAction(target.Output.Result)
+			return lines
 		}
 		if action == "" {
 			action = "Finish setup in the selected client."
@@ -264,32 +254,41 @@ func batchAttentionLines(target addTargetResult) []string {
 	case batchPresentationRolledBack:
 		return []string{"Managed installation was rolled back; no client changes were kept."}
 	case batchPresentationFailed, batchPresentationNotCompleted:
-		if phase == usecase.GroupTargetManagedUnknown {
-			return []string{"Managed commit state is unknown; run npx universal-agent-plugins doctor before retrying."}
-		}
-		if batchFailureNeedsDoctor(target) {
-			return []string{"Installation state could not be saved safely; run npx universal-agent-plugins doctor before retrying."}
-		}
-		if target.Error != nil && strings.TrimSpace(target.Error.Message) != "" {
-			return []string{target.Error.Message}
-		}
-		if action := localTargetLifecycleAction(target.Output.Result, target.NextAction); action != "" {
-			return []string{action}
-		}
-		if kind == batchPresentationNotCompleted {
-			return []string{"Client installation was not attempted."}
-		}
-		return []string{"Client installation failed."}
+		return []string{batchAttentionFailureLine(target, kind)}
 	default:
-		action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
+		action := batchAttentionLifecycleAction(target)
 		if action == "" {
-			action = nextLifecycleAction(target.Output.Result)
-		}
-		if action == "" {
-			return []string{"Finish setup in the selected client."}
+			action = "Finish setup in the selected client."
 		}
 		return []string{action}
 	}
+}
+
+func batchAttentionLifecycleAction(target addTargetResult) string {
+	action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
+	if action == "" {
+		action = nextLifecycleAction(target.Output.Result)
+	}
+	return action
+}
+
+func batchAttentionFailureLine(target addTargetResult, kind batchPresentationKind) string {
+	if target.Output.Result.GroupPhase == usecase.GroupTargetManagedUnknown {
+		return "Managed commit state is unknown; run npx universal-agent-plugins doctor before retrying."
+	}
+	if batchFailureNeedsDoctor(target) {
+		return "Installation state could not be saved safely; run npx universal-agent-plugins doctor before retrying."
+	}
+	if target.Error != nil && strings.TrimSpace(target.Error.Message) != "" {
+		return target.Error.Message
+	}
+	if action := localTargetLifecycleAction(target.Output.Result, target.NextAction); action != "" {
+		return action
+	}
+	if kind == batchPresentationNotCompleted {
+		return "Client installation was not attempted."
+	}
+	return "Client installation failed."
 }
 
 func countBatchTarget(result *addMultiResult, target addTargetResult) {

@@ -242,6 +242,19 @@ func (board *groupProgressBoard) redrawLocked() {
 		board.announcePlainProgress()
 		return
 	}
+	frame := board.progressFrame(columns)
+	if n, err := io.WriteString(board.writer, frame); err != nil || n != len(frame) {
+		board.outputFailed = true
+		board.live, board.painted = false, 0
+		board.lastPlain = nil
+		return
+	}
+	if board.live {
+		board.painted = len(board.rows)
+	}
+}
+
+func (board *groupProgressBoard) progressFrame(columns int) string {
 	var frame strings.Builder
 	if board.live && board.painted > 0 {
 		fmt.Fprintf(&frame, "\r\033[%dA", board.painted)
@@ -265,15 +278,7 @@ func (board *groupProgressBoard) redrawLocked() {
 	if board.columns > 0 {
 		frame.WriteString("\r")
 	}
-	if n, err := io.WriteString(board.writer, frame.String()); err != nil || n != frame.Len() {
-		board.outputFailed = true
-		board.live, board.painted = false, 0
-		board.lastPlain = nil
-		return
-	}
-	if board.live {
-		board.painted = len(board.rows)
-	}
+	return frame.String()
 }
 
 func (board *groupProgressBoard) progressRowLine(row groupProgressRow, columns int) string {
