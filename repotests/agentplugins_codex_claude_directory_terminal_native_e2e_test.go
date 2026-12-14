@@ -27,7 +27,9 @@ type nativeTerminalPluginReport struct {
 	AuthenticationQualified     *bool    `json:"authentication_qualified"`
 	NativeReadinessQualified    *bool    `json:"native_readiness_qualified"`
 	Result                      struct {
-		InstallationID string `json:"installation_id"`
+		InstallationID   string            `json:"installation_id"`
+		IdentitySource   string            `json:"identity_source"`
+		TerminalOutcomes map[string]string `json:"terminal_outcomes"`
 	} `json:"result"`
 }
 
@@ -45,10 +47,22 @@ func validateNativeTerminalPluginReport(body []byte) (string, error) {
 		!reflect.DeepEqual(report.SelectedTargets, []string{"claude", "codex"}) || report.Confirmations != 1 ||
 		!report.UnchangedBeforeConfirmation || !report.ProgressObserved || !report.InstallationCompleted || !report.ClosureVerified ||
 		report.ModelRequest == nil || *report.ModelRequest || report.AuthenticationQualified == nil || *report.AuthenticationQualified ||
-		report.NativeReadinessQualified == nil || *report.NativeReadinessQualified || report.Result.InstallationID == "" {
+		report.NativeReadinessQualified == nil || *report.NativeReadinessQualified || report.Result.InstallationID == "" ||
+		report.Result.IdentitySource != "state-v2.json" || len(report.Result.TerminalOutcomes) != 2 ||
+		!nativeTerminalPluginCompleted(report.Result.TerminalOutcomes["claude"]) ||
+		!nativeTerminalPluginCompleted(report.Result.TerminalOutcomes["codex"]) {
 		return "", fmt.Errorf("terminal plugin keyboard/consent/completion/closure contract is incomplete")
 	}
 	return report.Result.InstallationID, nil
+}
+
+func nativeTerminalPluginCompleted(status string) bool {
+	switch status {
+	case "installed", "prepared", "verify in agent", "sign-in required":
+		return true
+	default:
+		return false
+	}
 }
 
 func readNativeTerminalPluginReport(t *testing.T, root string) string {
@@ -112,7 +126,8 @@ func TestNativeTerminalDirectoryPluginReportContract(t *testing.T) {
 		"confirmations": 1, "unchanged_before_confirmation": true, "progress_observed": true,
 		"installation_completed": true, "closure_verified": true, "model_request": false,
 		"authentication_qualified": false, "native_readiness_qualified": false,
-		"result": map[string]any{"installation_id": "selected-context7"},
+		"result": map[string]any{"installation_id": "selected-context7", "identity_source": "state-v2.json",
+			"terminal_outcomes": map[string]string{"claude": "prepared", "codex": "installed"}},
 	}
 	encode := func(value map[string]any) []byte {
 		body, err := json.Marshal(value)
@@ -148,7 +163,13 @@ func TestNativeTerminalDirectoryPluginReportContract(t *testing.T) {
 		{"no-progress", "progress_observed", false}, {"incomplete", "installation_completed", false}, {"live-process", "closure_verified", false},
 		{"model", "model_request", true}, {"authentication", "authentication_qualified", true},
 		{"readiness-promotion", "native_readiness_qualified", true},
-		{"missing-visible-identity", "result", map[string]any{}},
+		{"missing-saved-identity", "result", map[string]any{}},
+		{"wrong-identity-source", "result", map[string]any{"installation_id": "selected-context7", "identity_source": "terminal",
+			"terminal_outcomes": map[string]string{"claude": "prepared", "codex": "installed"}}},
+		{"failed-target", "result", map[string]any{"installation_id": "selected-context7", "identity_source": "state-v2.json",
+			"terminal_outcomes": map[string]string{"claude": "failed", "codex": "installed"}}},
+		{"foreign-target", "result", map[string]any{"installation_id": "selected-context7", "identity_source": "state-v2.json",
+			"terminal_outcomes": map[string]string{"other": "prepared", "codex": "installed"}}},
 	} {
 		t.Run(item.name, func(t *testing.T) {
 			original := valid[item.field]
