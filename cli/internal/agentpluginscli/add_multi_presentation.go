@@ -227,33 +227,30 @@ func batchResultTone(kind batchPresentationKind) terminaltheme.Role {
 	}
 }
 
+func batchTargetAction(target addTargetResult) string {
+	action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
+	if action == "" {
+		action = nextLifecycleAction(target.Output.Result)
+	}
+	return action
+}
+
 func batchAttentionLines(target addTargetResult) []string {
 	kind := classifyBatchPresentation(target)
-	phase := target.Output.Result.GroupPhase
 	switch kind {
 	case batchPresentationSignInRequired:
-		action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
-		if action == "" {
-			action = nextLifecycleAction(target.Output.Result)
-		}
+		action := batchTargetAction(target)
 		if action == "" {
 			action = "Sign in to the agent."
 		}
 		return []string{"Sign-in required.", action}
 	case batchPresentationSetupRequired:
+		action := batchTargetAction(target)
 		if registrationConfirmed(target.Output.Result.Activation) && target.Output.Result.Activation.Authentication == domain.AuthenticationNotChecked {
-			action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
-			if action == "" {
-				action = nextLifecycleAction(target.Output.Result)
-			}
 			if action == "" {
 				return []string{"Authentication requirements have not been checked."}
 			}
 			return []string{"Authentication requirements have not been checked.", action}
-		}
-		action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
-		if action == "" {
-			action = nextLifecycleAction(target.Output.Result)
 		}
 		if action == "" {
 			action = "Finish setup in the selected client."
@@ -264,32 +261,33 @@ func batchAttentionLines(target addTargetResult) []string {
 	case batchPresentationRolledBack:
 		return []string{"Managed installation was rolled back; no client changes were kept."}
 	case batchPresentationFailed, batchPresentationNotCompleted:
-		if phase == usecase.GroupTargetManagedUnknown {
-			return []string{"Managed commit state is unknown; run npx universal-agent-plugins doctor before retrying."}
-		}
-		if batchFailureNeedsDoctor(target) {
-			return []string{"Installation state could not be saved safely; run npx universal-agent-plugins doctor before retrying."}
-		}
-		if target.Error != nil && strings.TrimSpace(target.Error.Message) != "" {
-			return []string{target.Error.Message}
-		}
-		if action := localTargetLifecycleAction(target.Output.Result, target.NextAction); action != "" {
-			return []string{action}
-		}
-		if kind == batchPresentationNotCompleted {
-			return []string{"Client installation was not attempted."}
-		}
-		return []string{"Client installation failed."}
+		return batchFailureAttention(target, kind)
 	default:
-		action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
+		action := batchTargetAction(target)
 		if action == "" {
-			action = nextLifecycleAction(target.Output.Result)
-		}
-		if action == "" {
-			return []string{"Finish setup in the selected client."}
+			action = "Finish setup in the selected client."
 		}
 		return []string{action}
 	}
+}
+
+func batchFailureAttention(target addTargetResult, kind batchPresentationKind) []string {
+	if target.Output.Result.GroupPhase == usecase.GroupTargetManagedUnknown {
+		return []string{"Managed commit state is unknown; run npx universal-agent-plugins doctor before retrying."}
+	}
+	if batchFailureNeedsDoctor(target) {
+		return []string{"Installation state could not be saved safely; run npx universal-agent-plugins doctor before retrying."}
+	}
+	if target.Error != nil && strings.TrimSpace(target.Error.Message) != "" {
+		return []string{target.Error.Message}
+	}
+	if action := localTargetLifecycleAction(target.Output.Result, target.NextAction); action != "" {
+		return []string{action}
+	}
+	if kind == batchPresentationNotCompleted {
+		return []string{"Client installation was not attempted."}
+	}
+	return []string{"Client installation failed."}
 }
 
 func countBatchTarget(result *addMultiResult, target addTargetResult) {
@@ -329,32 +327,39 @@ func renderBatchAttention(writer io.Writer, attention []addTargetResult, theme t
 				return err
 			}
 		}
-		if _, err := fmt.Fprintln(writer, prompt.SafeText(batchTargetLabel(target))); err != nil {
+		if err := renderBatchAttentionTarget(writer, target, dryRun); err != nil {
 			return err
 		}
-		if err := renderOpenCodeRuntimeNotice(writer, target.Output.Result); err != nil {
-			return err
-		}
-		kind := classifyBatchPresentation(target)
-		for _, line := range batchAttentionLines(target) {
-			for _, part := range strings.Split(line, "\n") {
-				if strings.TrimSpace(part) == "" {
-					continue
-				}
-				label := ""
-				if kind == batchPresentationSetupRequired || kind == batchPresentationSignInRequired {
-					label = "Next: "
-				}
-				if err := writeInstallGuidance(writer, label, part); err != nil {
-					return err
-				}
+	}
+	return nil
+}
+
+func renderBatchAttentionTarget(writer io.Writer, target addTargetResult, dryRun bool) error {
+	if _, err := fmt.Fprintln(writer, prompt.SafeText(batchTargetLabel(target))); err != nil {
+		return err
+	}
+	if err := renderOpenCodeRuntimeNotice(writer, target.Output.Result); err != nil {
+		return err
+	}
+	kind := classifyBatchPresentation(target)
+	label := ""
+	if kind == batchPresentationSetupRequired || kind == batchPresentationSignInRequired {
+		label = "Next: "
+	}
+	for _, line := range batchAttentionLines(target) {
+		for _, part := range strings.Split(line, "\n") {
+			if strings.TrimSpace(part) == "" {
+				continue
 			}
-		}
-		if batchRetryOffered(target, dryRun) {
-			next := fmt.Sprintf("rerun the original command, replacing its target selection with --target %s; keep every other flag and the same working directory.", publicCLITargetName(domain.ClientID(target.Target)))
-			if err := writeInstallGuidance(writer, "Retry: ", next); err != nil {
+			if err := writeInstallGuidance(writer, label, part); err != nil {
 				return err
 			}
+		}
+	}
+	if batchRetryOffered(target, dryRun) {
+		next := fmt.Sprintf("rerun the original command, replacing its target selection with --target %s; keep every other flag and the same working directory.", publicCLITargetName(domain.ClientID(target.Target)))
+		if err := writeInstallGuidance(writer, "Retry: ", next); err != nil {
+			return err
 		}
 	}
 	return nil

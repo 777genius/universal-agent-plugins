@@ -99,12 +99,7 @@ func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 		return err
 	}
 	if result.NoChange && result.Plan.InstallIntent == domain.InstallIntentPrepare {
-		message := "Owned " + domain.ClientDisplayName(result.Plan.ClientID) + " configuration remains prepared. No changes made."
-		if requiresPersonalMapping(result.Plan.ClientID) {
-			message = "Owned ChatGPT package remains prepared. Remote connection and tool calls have not been verified."
-		}
-		_, err := fmt.Fprintln(writer, message+"\nNext: "+prompt.SafeText(nextLocalLifecycleAction(result)))
-		return err
+		return renderUnchangedPrepared(writer, result)
 	}
 	if result.NoChange && fullyInstalled(result.Activation) {
 		message := "Already installed and lifecycle verification is complete. No changes made."
@@ -117,19 +112,7 @@ func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 		return renderVerifiedLocalNextAction(writer, result)
 	}
 	if (result.Mutated || result.NoChange) && registrationConfirmed(result.Activation) && !fullyInstalled(result.Activation) {
-		message := "Installed: client registration confirmed."
-		if result.NoChange {
-			message += " No changes made."
-		}
-		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Success, message))
-		if result.Activation.Authentication == domain.AuthenticationNotChecked {
-			_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Authentication requirements have not been checked."))
-		} else if result.Activation.Authentication == domain.AuthenticationPending {
-			_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Sign-in required."))
-		}
-		if action := nextLocalLifecycleAction(result); action != "" {
-			_, _ = fmt.Fprintf(writer, "%s: %s\n", terminaltheme.For(writer).Text(terminaltheme.Label, "Next"), prompt.SafeText(action))
-		}
+		renderRegisteredWithAuthentication(writer, result)
 		return checked.err
 	}
 	if result.Mutated && fullyInstalled(result.Activation) {
@@ -148,6 +131,31 @@ func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 		_, _ = fmt.Fprintf(writer, "%s: %s\n", terminaltheme.For(writer).Text(terminaltheme.Label, "Next"), prompt.SafeText(action))
 	}
 	return checked.err
+}
+
+func renderUnchangedPrepared(writer io.Writer, result usecase.AddResult) error {
+	message := "Owned " + domain.ClientDisplayName(result.Plan.ClientID) + " configuration remains prepared. No changes made."
+	if requiresPersonalMapping(result.Plan.ClientID) {
+		message = "Owned ChatGPT package remains prepared. Remote connection and tool calls have not been verified."
+	}
+	_, err := fmt.Fprintln(writer, message+"\nNext: "+prompt.SafeText(nextLocalLifecycleAction(result)))
+	return err
+}
+
+func renderRegisteredWithAuthentication(writer io.Writer, result usecase.AddResult) {
+	message := "Installed: client registration confirmed."
+	if result.NoChange {
+		message += " No changes made."
+	}
+	_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Success, message))
+	if result.Activation.Authentication == domain.AuthenticationNotChecked {
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Authentication requirements have not been checked."))
+	} else if result.Activation.Authentication == domain.AuthenticationPending {
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Sign-in required."))
+	}
+	if action := nextLocalLifecycleAction(result); action != "" {
+		_, _ = fmt.Fprintf(writer, "%s: %s\n", terminaltheme.For(writer).Text(terminaltheme.Label, "Next"), prompt.SafeText(action))
+	}
 }
 
 // renderVerifiedLocalNextAction displays only the verified Codex user's optional local step.
