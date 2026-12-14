@@ -135,7 +135,7 @@ func TestAgentpluginsCodexClaudeNativeDirectoryPluginLifecycle(t *testing.T) {
 	}
 	installationID, bindings := directorySiteBindings(t, statePath, f.CodexHome, claudeHome)
 	if terminalInstall && terminalInstallationID != installationID {
-		t.Fatal("visible Directory installation ID does not match saved native ownership")
+		t.Fatal("terminal report saved Directory installation ID does not match independently verified native ownership")
 	}
 	for client, binding := range bindings {
 		nativeRequireContained(t, f.Root, binding.TargetLocator)
