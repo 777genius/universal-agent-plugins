@@ -329,30 +329,42 @@ func renderBatchAttention(writer io.Writer, attention []addTargetResult, theme t
 				return err
 			}
 		}
-		if _, err := fmt.Fprintln(writer, prompt.SafeText(batchTargetLabel(target))); err != nil {
+		if err := renderBatchTargetAttention(writer, target, dryRun); err != nil {
 			return err
 		}
-		if err := renderOpenCodeRuntimeNotice(writer, target.Output.Result); err != nil {
-			return err
-		}
-		kind := classifyBatchPresentation(target)
-		for _, line := range batchAttentionLines(target) {
-			for _, part := range strings.Split(line, "\n") {
-				if strings.TrimSpace(part) == "" {
-					continue
-				}
-				label := ""
-				if kind == batchPresentationSetupRequired || kind == batchPresentationSignInRequired {
-					label = "Next: "
-				}
-				if err := writeInstallGuidance(writer, label, part); err != nil {
-					return err
-				}
+	}
+	return nil
+}
+
+func renderBatchTargetAttention(writer io.Writer, target addTargetResult, dryRun bool) error {
+	if _, err := fmt.Fprintln(writer, prompt.SafeText(batchTargetLabel(target))); err != nil {
+		return err
+	}
+	if err := renderOpenCodeRuntimeNotice(writer, target.Output.Result); err != nil {
+		return err
+	}
+	kind := classifyBatchPresentation(target)
+	label := ""
+	if kind == batchPresentationSetupRequired || kind == batchPresentationSignInRequired {
+		label = "Next: "
+	}
+	if err := renderBatchAttentionGuidance(writer, label, batchAttentionLines(target)); err != nil {
+		return err
+	}
+	if !batchRetryOffered(target, dryRun) {
+		return nil
+	}
+	next := fmt.Sprintf("rerun the original command, replacing its target selection with --target %s; keep every other flag and the same working directory.", publicCLITargetName(domain.ClientID(target.Target)))
+	return writeInstallGuidance(writer, "Retry: ", next)
+}
+
+func renderBatchAttentionGuidance(writer io.Writer, label string, lines []string) error {
+	for _, line := range lines {
+		for _, part := range strings.Split(line, "\n") {
+			if strings.TrimSpace(part) == "" {
+				continue
 			}
-		}
-		if batchRetryOffered(target, dryRun) {
-			next := fmt.Sprintf("rerun the original command, replacing its target selection with --target %s; keep every other flag and the same working directory.", publicCLITargetName(domain.ClientID(target.Target)))
-			if err := writeInstallGuidance(writer, "Retry: ", next); err != nil {
+			if err := writeInstallGuidance(writer, label, part); err != nil {
 				return err
 			}
 		}
