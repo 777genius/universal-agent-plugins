@@ -262,6 +262,17 @@ class NativePluginContractTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "contained regular file"):
                 n.completed_result(FINISHED, 0, path)
 
+    def test_completion_requires_replacement_after_redraw(self):
+        cleared = b"\r\x1b[2A\r\x1b[2K\r\n\r\x1b[2K\r\n"
+        for suffix in (cleared, cleared + GUIDANCE, b"\r\x1b[2A"):
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(
+                    AssertionError, "did not finish both selected agents"):
+                n.completed_rows(FINISHED + suffix, 0)
+        expected = {"claude": "installed", "codex": "prepared"}
+        for suffix in (GUIDANCE, FINISHED + GUIDANCE, cleared + FINISHED + GUIDANCE):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(n.completed_rows(FINISHED + suffix, 0), expected)
+
     def test_preconfirmation_state_observes_foreign_bytes_config_and_intent(self):
         for mutation in ("skill", "config", "root-link", "plugin-registration", "claude-settings",
                          "claude-trust", "state-v2.json", "uap.toml", "uap.lock"):

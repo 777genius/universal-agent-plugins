@@ -169,6 +169,7 @@ def completed_rows(raw, after):
     for chunk in raw[after:].split(b"\n"):
         if b"\x1b[2A" in chunk:
             check(not rows, "incomplete plugin result frame")
+            final.clear()  # A redraw invalidates the previously visible board.
         line = clean(chunk).strip()
         check(line != HEADING and RESULT.search(line) is None, "unexpected repeated or legacy plugin result")
         row = ROW.fullmatch(line)
