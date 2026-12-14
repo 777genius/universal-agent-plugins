@@ -164,6 +164,30 @@ class NativePluginProgressTests(unittest.TestCase):
 
 
 class NativePluginContractTests(unittest.TestCase):
+    def test_compact_board_and_saved_bindings_are_both_required(self):
+        queued = board("· queued", "· queued", redraw=False)
+        active = board("⠋ preparing", "· queued")
+        final = board("! prepared", "✓ installed")
+        transcript = ACK + queued + active + final
+        value = session(b"", [transcript])
+        end = n.wait_progress(value, 0)
+        self.assertIn("⠋ preparing", value.frames["plugin-progress"])
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "state-v2.json"
+            item = {"installation_id": "selected-id", "package": {"declared_name": "context7"},
+                    "clients": {"a": {"client_id": "claude", "materialization": "materialized"},
+                                "b": {"client_id": "codex", "materialization": "materialized"}}}
+            path.write_text(json.dumps({"installations": [item]}))
+            self.assertEqual(n.completed_result(value.raw, end, path)["installation_id"], "selected-id")
+            for bad in (transcript.replace("✓ installed".encode(), "× failed".encode()),
+                        transcript.replace(b"OpenAI Codex", b"Other Agent")):
+                with self.subTest(transcript=bad), self.assertRaises(AssertionError):
+                    n.completed_result(bad, 0, path)
+            item["clients"]["b"]["materialization"] = "not_materialized"
+            path.write_text(json.dumps({"installations": [item]}))
+            with self.assertRaisesRegex(AssertionError, "materialize"):
+                n.completed_result(transcript, 0, path)
+
     def test_arguments_and_review_use_the_ordinary_saved_directory_route(self):
         self.assertEqual(n.arguments(Path("/fixture/installer")), ["/fixture/installer", "add", "context7"])
         for view, accepted in (

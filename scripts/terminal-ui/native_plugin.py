@@ -2,6 +2,7 @@
 """Drive the ordinary signed Context7 Directory install in the native fixture."""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -21,7 +22,7 @@ TARGETS = ("claude", "codex")
 LABELS = {"claude": "Claude Code", "codex": "OpenAI Codex"}
 QUESTION = "Apply this plan?"
 ACK = re.compile(rb"(?:^|[\r\n])Changes confirmed\.\r?\n")
-ROW = re.compile(r"(.+?)\s+([·●✓!×⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]) ([01])/1 ([^\r\n]+)")
+ROW = re.compile(r"(.+?)\s+([·●✓!×⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]) (?:([01])/1 )?([^\r\n]+)")
 RESULT = re.compile(r"(?:^|[\r\n])Install ([^\r\n]+?) for ([^\r\n:]+): ([^\s]+)[^\r\n]*(?=[\r\n]|$)")
 INSTALLATION = re.compile(rf"(?m)^Installation: ([^/\s]+) \({re.escape(PLUGIN)}\)\r?$")
 
@@ -123,7 +124,7 @@ def wait_progress(session, after):
             if set(rows) != labels:
                 continue
             active = any(re.search(
-                r"\s+[●⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] 0/1 (?:preparing|installing) — context7$", value)
+                r"\s+[●⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] (?:0/1 )?(?:preparing|installing)(?: — context7)?$", value)
                 is not None for value in rows.values())
             view = rendered.snapshot()
             visible = all(value in view for value in rows.values())
@@ -146,10 +147,12 @@ def wait_progress(session, after):
                          failure_screen(session))
 
 
-def completed_result(raw, after):
+def completed_result(raw, after, state_path=None):
     check(0 <= after <= len(raw), "invalid plugin completion offset")
     text = clean(raw[after:])
     results = RESULT.findall(text)
+    if not results and state_path is not None:
+        return completed_compact_result(text, state_path)
     check(len(results) == 2 and sorted((plugin, client) for plugin, client, _ in results) ==
           [(PLUGIN, LABELS[target]) for target in TARGETS],
           "Directory result did not cover exactly the plugin and two selected agents")
@@ -159,6 +162,33 @@ def completed_result(raw, after):
           "Directory result lost one saved installation or did not complete")
     # These are real operation outcomes, not evidence that MCP/auth is ready.
     return {"installation_id": installation_ids[0],
+            "manual_or_next_actions": [line.strip() for line in text.splitlines()
+                                       if line.strip().startswith(("Manual:", "Next:"))]}
+
+
+def completed_compact_result(text, state_path):
+    # The compact board is authoritative for human-visible completion; the
+    # saved binding supplies identity, independently checked by the Go proof.
+    rows = {}
+    for line in text.splitlines():
+        row = ROW.fullmatch(line.strip())
+        if row and row[1] in LABELS.values():
+            rows[row[1]] = (row[2], row[4])
+    check(set(rows) == set(LABELS.values()) and all(
+        (mark, label) in (("✓", "installed"), ("!", "prepared"))
+        for mark, label in rows.values()), "Directory compact results did not complete for both agents")
+    state = json.loads(Path(state_path).read_text())
+    matches = [item for item in state.get("installations", [])
+               if item.get("package", {}).get("declared_name") == PLUGIN]
+    check(len(matches) == 1, "Directory state did not contain one selected installation")
+    item = matches[0]
+    clients = list(item.get("clients", {}).values())
+    check(sorted(client.get("client_id", "") for client in clients) == sorted(TARGETS)
+          and all(client.get("materialization") == "materialized" for client in clients),
+          "Directory state did not materialize both selected bindings")
+    installation_id = item.get("installation_id", "")
+    check(isinstance(installation_id, str) and installation_id.strip(), "Directory installation identity missing")
+    return {"installation_id": installation_id,
             "manual_or_next_actions": [line.strip() for line in text.splitlines()
                                        if line.strip().startswith(("Manual:", "Next:"))]}
 
@@ -206,7 +236,7 @@ def main():
         progress_at = wait_progress(session, confirmed_at)
         report["progress_observed"] = True
         session.finish(0)
-        report["result"] = completed_result(session.raw, progress_at)
+        report["result"] = completed_result(session.raw, progress_at, Path(os.environ["AGENTPLUGINS_HOME"]) / "state-v2.json")
         screen(session)
         session.frame("plugin-complete")
         report["installation_completed"], report["phase"] = True, "complete"
