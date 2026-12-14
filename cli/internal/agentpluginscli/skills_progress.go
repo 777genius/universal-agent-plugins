@@ -23,6 +23,10 @@ type skillsProgressBoard struct {
 }
 
 func startSkillsProgressBoard(app App, opts *options, actions []SkillsAction) *skillsProgressBoard {
+	return startBindingProgressBoard(app, opts, actions, "skill", false)
+}
+
+func startBindingProgressBoard(app App, opts *options, actions []SkillsAction, kind string, suppressPlainProgress bool) *skillsProgressBoard {
 	if opts.format != "human" || !app.Terminal || len(actions) == 0 {
 		return nil
 	}
@@ -41,7 +45,9 @@ func startSkillsProgressBoard(app App, opts *options, actions []SkillsAction) *s
 	}
 	progress.board = configuredGroupProgressBoard(app.errorOutput(), clients, app.scope(), func(board *groupProgressBoard) {
 		board.forcePlain = terminalprompts.DetectMode(app.input(), app.output(), app.errorOutput(), opts.plain) != terminalprompts.Rich
+		board.suppressPlainProgress = suppressPlainProgress
 		for i := range board.rows {
+			board.rows[i].reviewLabel = "verify " + kind
 			for _, item := range progress.items {
 				if item.ClientID == string(board.rows[i].id) {
 					board.rows[i].bindingsTotal++
@@ -83,10 +89,14 @@ func (progress *skillsProgressBoard) finish(result SkillsBatchResult) {
 	if progress == nil {
 		return
 	}
-	defer func() { _ = recover() }() // Terminal failure never masks the apply error.
 	board := progress.board
 	board.mu.Lock()
 	defer board.mu.Unlock()
+	defer func() {
+		if recover() != nil {
+			board.outputFailed = true // Terminal failure never masks the apply error.
+		}
+	}()
 	// The transaction result, not the animation's last event, is authoritative.
 	for key, item := range progress.items {
 		item.Status, item.Client, item.ManualActions = "not_attempted", installer.ClientResult{}, nil
@@ -109,6 +119,7 @@ func (progress *skillsProgressBoard) finish(result SkillsBatchResult) {
 		progress.reconcileRow(&board.rows[i], true)
 		board.rows[i].bindingAlias = ""
 	}
+	board.suppressPlainProgress = false
 	board.finishLocked()
 }
 
@@ -123,7 +134,7 @@ func (progress *skillsProgressBoard) reconcileRow(row *groupProgressRow, final b
 		if item.Status == string(installer.OutcomeCompleted) || item.Status == string(installer.OutcomeUnchanged) {
 			row.bindingsCompleted++
 		}
-		label := skillsItemPresentation(item)
+		label := skillsItemDisplayPresentation(item)
 		allUnchanged = allUnchanged && label == "unchanged"
 		allRemoved = allRemoved && label == "removed"
 		p := skillsProgressPriority(label)
@@ -151,7 +162,7 @@ func skillsProgressPriority(label string) int {
 		return 1
 	case "not completed":
 		return 2
-	case "setup required":
+	case "setup required", "prepared":
 		return 3
 	case "sign-in required":
 		return 4
@@ -180,11 +191,21 @@ func bindingProgressPipeline(theme terminaltheme.Theme, row groupProgressRow) st
 		role, mark = terminaltheme.Success, "✓"
 	case "failed":
 		role, mark = terminaltheme.Error, "×"
-	case "setup required", "sign-in required", "rolled back", "canceled", "not completed", "user-attested":
+	case "setup required", "prepared", "sign-in required", "rolled back", "canceled", "not completed", "user-attested":
 		role, mark = terminaltheme.Warning, "!"
 	}
-	state := fmt.Sprintf("%s %d/%d %s", mark, row.bindingsCompleted, row.bindingsTotal, row.bindingState)
-	if row.bindingAlias != "" {
+	label := row.bindingState
+	if label == "setup required" {
+		label = row.reviewLabel
+		if label == "" {
+			label = "verify in agent"
+		}
+	}
+	state := fmt.Sprintf("%s %s", mark, label)
+	if row.bindingsTotal > 1 {
+		state = fmt.Sprintf("%s %d/%d %s", mark, row.bindingsCompleted, row.bindingsTotal, label)
+	}
+	if row.bindingAlias != "" && row.bindingsTotal > 1 {
 		state += " — " + row.bindingAlias
 	}
 	return theme.Text(role, state)
@@ -216,4 +237,27 @@ func skillsItemPresentation(item SkillsBatchItem) string {
 		GroupPhase: usecase.GroupTargetPhase(client.GroupPhase),
 		Activation: domain.ActivationOutcome{Activation: domain.ActivationState(client.Activation), Authentication: domain.AuthenticationState(client.Authentication), Verification: domain.VerificationState(client.Verification)},
 	}}})))
+}
+
+// Display status is separate from readiness: authentication may still need action.
+func skillsItemDisplayPresentation(item SkillsBatchItem) string {
+	base := skillsItemPresentation(item)
+	if item.Status != string(installer.OutcomeCompleted) || item.Action == "remove" {
+		return base
+	}
+	switch base {
+	case "failed", "rolled back", "not attempted", "not completed", "canceled", "user-attested":
+		return base
+	}
+	client := item.Client
+	if client.ActivationAttested && base == "installed" {
+		return "user-attested"
+	}
+	if registrationConfirmed(domain.ActivationOutcome{Activation: domain.ActivationState(client.Activation), Verification: domain.VerificationState(client.Verification), ActivationAttested: client.ActivationAttested}) {
+		return "installed"
+	}
+	if client.Materialization == string(domain.MaterializationMaterialized) {
+		return "prepared"
+	}
+	return base
 }

@@ -114,7 +114,7 @@ func TestDependencyHumanResultsUsePairedIdentityAndKeepGuidance(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := out.String()
-	for _, want := range []string{"Install beta for Claude Code: incomplete The installation did not complete for this agent.", "Install alpha for Claude Code: completed", "Install alpha for OpenAI Codex: completed", "Installation: id-beta (beta)\n", "Installation: id-alpha (alpha)\n", "Manual: " + a.ManualActions[0], "Next: authenticate review existing authentication"} {
+	for _, want := range []string{"Install beta for Claude Code: failed The installation did not complete for this agent.", "Install alpha for Claude Code: not completed", "Install alpha for OpenAI Codex: not completed", "Installation: id-beta (beta)\n", "Installation: id-alpha (alpha)\n", "Manual: " + a.ManualActions[0], "Next: authenticate review existing authentication"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing paired result/guidance %q: %q", want, text)
 		}
@@ -145,5 +145,80 @@ func TestDependencyHumanResultsUsePairedIdentityAndKeepGuidance(t *testing.T) {
 	}
 	if !bytes.Equal(withMetadata, out.Bytes()) {
 		t.Fatalf("human labels changed public JSON:\n%s\n%s", withMetadata, out.Bytes())
+	}
+}
+
+func TestDependencyInteractiveProgressKeepsGuidanceWithoutRepeatingResults(t *testing.T) {
+	cmd, out, _ := retryTestCommand(t)
+	opts := &options{format: "human", dependencyProgressShown: true}
+	actions := []dependencyAction{{Alias: "playwright", ClientID: "claude"}, {Alias: "playwright", ClientID: "codex"}}
+	results := []dependencyResultDTO{{ClientID: "claude", Operation: "install", Outcome: "completed", ManualActions: []string{"Restart Claude"}}, {ClientID: "codex", Operation: "install", Outcome: "completed"}}
+	if err := renderDependencyHumanResults(cmd, opts, actions, results); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(out.String(), "Install ") || !strings.Contains(out.String(), "Claude Code\n  Next: Restart Claude") {
+		t.Fatalf("unexpected output: %s", out.String())
+	}
+}
+
+func TestDependencyInteractivePreparedResultWithoutActionsShowsNextStep(t *testing.T) {
+	cmd, out, _ := retryTestCommand(t)
+	opts := &options{format: "human", dependencyProgressShown: true}
+	actions := []dependencyAction{{Alias: "playwright", ClientID: "codex"}}
+	result := installer.Result{Operation: installer.OpInstall, Outcome: installer.OutcomeCompleted, Client: installer.ClientResult{ClientID: "codex", Activation: "prepared", Verification: "installation_verified", Authentication: "not_checked"}}
+	if err := renderDependencyHumanResults(cmd, opts, actions, dependencyResultOutput([]installer.Result{result})); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "  Next: Start a new OpenAI Codex session, then verify the plugin and its tools.") {
+		t.Fatalf("prepared status has no actionable explanation: %q", out.String())
+	}
+	out.Reset()
+	opts.dependencyProgressShown = false
+	if err := renderDependencyHumanResults(cmd, opts, actions, dependencyResultOutput([]installer.Result{result})); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "Next: Start a new OpenAI Codex session, then verify the plugin and its tools.") {
+		t.Fatalf("plain result has no actionable explanation: %q", out.String())
+	}
+}
+
+func TestDependencyReviewGuidanceUsesObservedClientIdentity(t *testing.T) {
+	result := dependencyResultDTO{ClientID: "codex", bindingObserved: true, bindingClientID: "claude"}
+	if got := dependencyReviewGuidance(result); got != "Start a new Claude Code session, then verify the plugin and its tools." {
+		t.Fatalf("guidance ignored observed binding identity: %q", got)
+	}
+}
+
+func TestDependencyTransitionsSkipIdenticalPins(t *testing.T) {
+	cmd, out, _ := retryTestCommand(t)
+	actions := []dependencyAction{{Alias: "demo", ClientID: "codex", Action: environment.ActionUpdate, FromDigest: "sha256:abc", Package: &environment.LockedPackage{SourceKey: "github:acme/demo:", TreeDigest: "sha256:abc"}}}
+	if err := renderDependencyTransitions(cmd, actions); err != nil {
+		t.Fatal(err)
+	}
+	if out.Len() != 0 {
+		t.Fatalf("identical pin displayed as a transition: %q", out.String())
+	}
+	actions[0].Package.TreeDigest = "sha256:def"
+	if err := renderDependencyTransitions(cmd, actions); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "sha256:abc → sha256:def") {
+		t.Fatalf("changed pin was hidden: %q", out.String())
+	}
+}
+
+func TestDependencyProgressDoesNotHideUnexpectedBinding(t *testing.T) {
+	actions := []dependencyAction{{Alias: "demo", ClientID: "codex"}}
+	for _, result := range []dependencyResultDTO{
+		{ClientID: "cursor", Operation: "install", Outcome: "completed"},
+		{ClientID: "codex", Operation: "install", Outcome: "completed", bindingObserved: true, bindingAlias: "other", bindingClientID: "codex"},
+		{Operation: "install", Outcome: "completed"},
+	} {
+		if dependencyProgressCoversResults(actions, []dependencyResultDTO{result}) {
+			t.Fatalf("unexpected binding was covered by progress: %+v", result)
+		}
+	}
+	if !dependencyProgressCoversResults(actions, []dependencyResultDTO{{ClientID: "codex", Outcome: "completed"}}) {
+		t.Fatal("known result did not match progress")
 	}
 }

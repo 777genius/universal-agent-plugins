@@ -306,3 +306,24 @@ func TestSavedAddUnavailableReviewPublicConsentBoundary(t *testing.T) {
 		})
 	}
 }
+
+func TestSavedAddReviewEscapeExplainsNoChanges(t *testing.T) {
+	for _, retry := range []int{0, 1} {
+		cmd, opts, _, out := savedReviewFixture(t)
+		opts.retryAttempt = retry
+		app := App{Terminal: true, Prompter: savedReviewPrompter{confirm: func(prompt.ConfirmationRequest) (prompt.ConfirmationResult, error) {
+			return prompt.ConfirmationResult{}, prompt.ErrPromptCanceled
+		}}}
+		accepted, err := confirmDependencyApply(cmd, app, opts, false, true)
+		if accepted || !errors.Is(err, prompt.ErrPromptCanceled) {
+			t.Fatalf("accepted=%v error=%v", accepted, err)
+		}
+		want := "No installation changes made."
+		if retry > 0 {
+			want = "No additional installation changes made. Earlier results still apply."
+		}
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("missing cancellation explanation: %q", out.String())
+		}
+	}
+}

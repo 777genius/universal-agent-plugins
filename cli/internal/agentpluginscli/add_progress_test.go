@@ -43,7 +43,7 @@ func TestInteractiveGroupAddReportsThreeStepsPerSelectedClient(t *testing.T) {
 			previous = position
 		}
 	}
-	if strings.Contains(stdout, "doctor (read-only)") || !strings.Contains(stdout, "installation prepared") {
+	if strings.Contains(stdout, "doctor (read-only)") || !strings.Contains(stdout, "installation finished; see next steps") {
 		t.Fatalf("install summary mixed with unrelated status:\n%s", stdout)
 	}
 }

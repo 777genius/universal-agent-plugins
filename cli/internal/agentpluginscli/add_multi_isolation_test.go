@@ -614,7 +614,7 @@ func TestGroupAddConfirmationShowsOnlyTheAppliedSubset(t *testing.T) {
 	if cut := strings.Index(stdout, "installation finished with issues"); cut > 0 {
 		review = stdout[:cut]
 	}
-	if !strings.Contains(review, "kiro will not be installed: Something UAP does not own already exists at the install location.") {
+	if !strings.Contains(review, "kiro will not be installed: A requested native entry already exists and is not owned by UAP.") || !strings.Contains(review, "Keep using it") {
 		t.Fatalf("notice missing before confirmation:\n%s", stdout)
 	}
 	if strings.Contains(review, "Target: kiro") || !strings.Contains(review, "Target: codex") || !strings.Contains(review, "Target: cursor") {
@@ -831,5 +831,19 @@ func TestGroupAddPurgeFailureStopsEveryAgent(t *testing.T) {
 	}
 	if got := installedProjection(t, fixture); len(got) != 0 {
 		t.Fatalf("purge failure changed state: %v", got)
+	}
+}
+
+func TestExcludedForeignNativeIdentityKeepsSpecificGuidanceAndNoRetry(t *testing.T) {
+	cause := &domain.TypedError{Text: "native identity is unmanaged", Kind: domain.ErrForeignNativeIdentity}
+	selected := []domain.DetectedClient{{ClientID: domain.ClientGemini}}
+	isolation := newGroupIsolation(selected, []usecase.AddInput{{}}, "")
+	isolation.excluded[0] = isolatedTarget{cause: cause}
+	row := isolation.excludedRow(0, false)
+	if row.failure == nil || row.failure.Retryable || !strings.Contains(row.Error.Message, "not owned by UAP") || !strings.Contains(row.Error.Message, "Keep using it") || excludedRetryOffered(row, false) {
+		t.Fatalf("foreign identity guidance was lost: %+v", row)
+	}
+	if got := retryableAgents(reportByAgent(groupAgentItems("demo", []addTargetResult{row}))); len(got) != 0 {
+		t.Fatalf("foreign entry offered for retry: %+v", got)
 	}
 }

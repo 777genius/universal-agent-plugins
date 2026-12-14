@@ -49,7 +49,7 @@ func TestGroupForeignIdentityFailsOnlyThatTarget(t *testing.T) {
 	f.app.Lifecycle.NativeObserver = selectiveNativeObserver{foreign: domain.ClientCursor}
 	stdout, _, err := f.execute(false, "add", writeCLIPlugin(t), "--target", "cursor,kiro")
 	if err == nil || err.Error() != "1 of 2 client installations failed; see results above" ||
-		!strings.Contains(stdout, "Something UAP does not own already exists at the install location.") {
+		!strings.Contains(stdout, "A requested native entry already exists and is not owned by UAP.") {
 		t.Fatalf("collision error: %v\n%s", err, stdout)
 	}
 	state, loadErr := f.store.Load()
@@ -425,4 +425,62 @@ func TestBatchActivationApplySummaryAndExitCodes(t *testing.T) {
 			t.Fatalf("attention lost multiline detail: %s", body)
 		}
 	})
+}
+
+func TestPreparedPluginSummaryUsesSpecificVerificationLabel(t *testing.T) {
+	prepared := addTargetResult{Target: "cursor", Status: string(usecase.GroupTargetExternalCompleted), NextAction: "Reload Cursor and verify the plugin.", Output: addResultData{Result: usecase.AddResult{GroupPhase: usecase.GroupTargetExternalCompleted, Activation: domain.ActivationOutcome{Activation: domain.ActivationPrepared, Verification: domain.VerificationPackageValid, Authentication: domain.AuthenticationNotChecked}}}}
+	result := addMultiResult{Plugin: "demo", Succeeded: 1, ActionRequired: 1, Targets: []addTargetResult{prepared}}
+	var out bytes.Buffer
+	if err := renderAddMultiApplySummary(&out, result, domain.PackageEnvelope{Manifest: domain.PluginManifest{Name: "demo"}}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "Prepared") || !strings.Contains(out.String(), "Reload Cursor") || strings.Contains(out.String(), "Setup required") {
+		t.Fatalf("ambiguous prepared result: %s", out.String())
+	}
+	if got := progressResultLabel(prepared.Output.Result); got != "prepared" {
+		t.Fatalf("progress label = %q", got)
+	}
+}
+
+func TestGroupSummaryOmitsTableOnlyAfterCompleteProgressBoard(t *testing.T) {
+	target := addTargetResult{Target: "cursor", Status: string(usecase.GroupTargetExternalCompleted), NextAction: "Reload Cursor.", Output: addResultData{Result: usecase.AddResult{GroupPhase: usecase.GroupTargetExternalCompleted, Activation: domain.ActivationOutcome{Activation: domain.ActivationPrepared, Verification: domain.VerificationPackageValid, Authentication: domain.AuthenticationNotChecked}}}}
+	result := addMultiResult{Plugin: "demo", Succeeded: 1, ActionRequired: 1, Targets: []addTargetResult{target}}
+	var out bytes.Buffer
+	if err := renderAddMultiApplySummary(&out, result, domain.PackageEnvelope{}, true); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(out.String(), "Client  Result") || !strings.Contains(out.String(), "Reload Cursor.") {
+		t.Fatalf("duplicate table or missing next step: %s", out.String())
+	}
+	cases := []struct {
+		clients []domain.DetectedClient
+		rows    []addTargetResult
+		want    bool
+	}{
+		{[]domain.DetectedClient{{ClientID: domain.ClientCursor}}, []addTargetResult{target}, true},
+		{[]domain.DetectedClient{{ClientID: domain.ClientCursor}}, []addTargetResult{target, {Target: "chatgpt"}}, false},
+		{[]domain.DetectedClient{{ClientID: domain.ClientCodex}}, []addTargetResult{target}, false},
+	}
+	for _, tc := range cases {
+		if got := boardCoversAllTargets(tc.clients, tc.rows); got != tc.want {
+			t.Fatalf("coverage = %v, want %v", got, tc.want)
+		}
+	}
+}
+
+func TestGroupBoardFinalLabelUsesAuthoritativeError(t *testing.T) {
+	clients := []domain.DetectedClient{{ClientID: domain.ClientCodex}}
+	row := addTargetResult{Target: "codex", Error: &usecase.GroupTargetFailure{Message: "failed"},
+		Output: addResultData{Result: usecase.AddResult{GroupPhase: usecase.GroupTargetExternalCompleted,
+			Activation: domain.ActivationOutcome{Activation: domain.ActivationActive, Verification: domain.VerificationInstalled, Authentication: domain.AuthenticationNotRequired}}}}
+	if got := progressResultLabel(boardResults(clients, []addTargetResult{row})[0]); got != "failed" {
+		t.Fatalf("board lost final error: %q", got)
+	}
+	if !boardCoversAllTargets(clients, []addTargetResult{row}) {
+		t.Fatal("matching authoritative final result was not covered")
+	}
+	row = addTargetResult{Target: "codex", Status: "action_required"}
+	if boardCoversAllTargets(clients, []addTargetResult{row}) {
+		t.Fatal("deferred status was hidden by an incomplete board")
+	}
 }

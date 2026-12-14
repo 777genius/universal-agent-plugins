@@ -99,7 +99,7 @@ func humanInstallApplyError(format string, outcome *installOutcome, cause error)
 	if format != "human" || cause == nil || outcome == nil || len(outcome.failedAgents()) == 0 {
 		return cause
 	}
-	return installFailureWithCause{summary: "Installation did not complete. Follow the per-agent results and next steps.", cause: cause}
+	return installFailureWithCause{summary: "Installation incomplete; see details above.", cause: cause}
 }
 
 // A broken result stream must not start an automatic retry whose consequences
@@ -145,6 +145,8 @@ func dependencyHumanResult(opts *options, result dependencyResultDTO) dependency
 	// Binding truth is independent of whether diagnostic recording succeeded.
 	if result.Outcome == string(installer.OutcomeCompleted) || result.Outcome == string(installer.OutcomeUnchanged) {
 		result.Outcome = "failed"
+		// A successful native DTO is not evidence for a failed binding.
+		result.displayStatus = "failed"
 	}
 	if failure == nil {
 		kind := failureKindOfOutcome(installer.Outcome(result.Outcome))
@@ -152,6 +154,13 @@ func dependencyHumanResult(opts *options, result dependencyResultDTO) dependency
 		failure.Summary, failure.Next, failure.Retryable = applyFailureWording(kind)
 	}
 	result.Reason = failure.Summary
+	switch result.displayStatus {
+	case "failed", "rolled back", "canceled", "not attempted", "not completed":
+		// Retain the more precise unsuccessful outcome from the native row.
+	default:
+		result.displayStatus = "failed"
+	}
+	result.needsReview = false
 	result.NextActions, result.ManualActions = nil, nil
 	return result
 }

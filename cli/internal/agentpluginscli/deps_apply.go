@@ -173,6 +173,7 @@ func renderDependencySync(cmd *cobra.Command, opts *options, actions []dependenc
 }
 
 func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dependencySyncRequest, yes bool) error {
+	opts.dependencyProgressShown = false
 	prepared, detected := request.prepared, request.detected
 	var actions []dependencyAction
 	app, richReview, err := savedAddReviewApp(cmd, app, opts, yes)
@@ -213,6 +214,9 @@ func applyDependencySync(cmd *cobra.Command, app App, opts *options, request dep
 	}
 	applied, applyErr := applyPreparedDependencies(cmd.Context(), app, &request, adapter, checked)
 	finishDependencyProgress(progress, prepared, applied.Outcomes, applyErr)
+	if progress != nil {
+		opts.dependencyProgressShown = !progress.board.outputFailed
+	}
 	stop()
 	app.finishInstall(opts, cmd.CommandPath(), appliedAgentItems(prepared, applied.Outcomes, applyErr))
 	renderErr := renderDependencyAppliedResults(cmd, app, opts, request, applied, applyErr)

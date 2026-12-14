@@ -1,6 +1,7 @@
 package agentpluginscli
 
 import (
+	"strings"
 	"context"
 	"errors"
 	"fmt"
@@ -282,11 +283,14 @@ func (isolation *groupIsolation) excludedRow(index int, dryRun bool) addTargetRe
 	result := excluded.result
 	result.InstallationID = "" // The failed attempt's installation was never recorded.
 	failure := describeSyncFailure(excluded.cause)
-	failure.Kind = isolationKindOf(excluded.cause)
+	kind := isolationKindOf(excluded.cause)
 	if result.Plan.Status == domain.PlanUnsupported {
-		failure.Kind = failureTargetUnsupported
+		kind = failureTargetUnsupported
 	}
-	failure.Summary, failure.Next, failure.Retryable = applyFailureWording(failure.Kind)
+	if kind != failure.Kind {
+		failure.Kind = kind
+		failure.Summary, failure.Next, failure.Retryable = applyFailureWording(kind)
+	}
 	targetFailure := &usecase.GroupTargetFailure{Stage: "preparation", Message: failure.Summary + " " + failure.Next}
 	result.GroupPhase, result.Failure = usecase.GroupTargetExternalFailed, targetFailure
 	output := newAddResultData(isolation.inputs[index].Envelope, result, dryRun)
@@ -346,10 +350,41 @@ func boardResults(clients []domain.DetectedClient, rows []addTargetResult) []use
 	for position, client := range clients {
 		for _, row := range rows {
 			if row.Target == string(client.ClientID) {
-				results[position] = row.Output.Result
+				results[position] = boardTargetResult(row)
 				break
 			}
 		}
 	}
 	return results
+}
+
+// A result table is redundant only when the progress board included every
+// target exactly once. Deferred or omitted targets still need the table.
+func boardCoversAllTargets(clients []domain.DetectedClient, rows []addTargetResult) bool {
+	if len(clients) == 0 || len(clients) != len(rows) {
+		return false
+	}
+	remaining := make(map[string]bool, len(clients))
+	for _, client := range clients {
+		id := string(client.ClientID)
+		if id == "" || remaining[id] {
+			return false
+		}
+		remaining[id] = true
+	}
+	for _, row := range rows {
+		if !remaining[row.Target] || progressResultLabel(boardTargetResult(row)) != strings.ToLower(string(batchDisplayPresentation(row))) {
+			return false
+		}
+		delete(remaining, row.Target)
+	}
+	return len(remaining) == 0
+}
+
+func boardTargetResult(row addTargetResult) usecase.AddResult {
+	result := row.Output.Result
+	if row.Error != nil {
+		result.Failure = row.Error
+	}
+	return result
 }

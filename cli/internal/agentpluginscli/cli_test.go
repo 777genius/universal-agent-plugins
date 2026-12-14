@@ -985,7 +985,7 @@ func TestThirdTargetNativeCollisionLeavesOnlyThatTargetUnchanged(t *testing.T) {
 	stdout, _, err := fixture.execute(false, "add", writeCLIPlugin(t), "--target", "codex,cursor,kiro")
 	// The person must move the foreign object first, so no plain retry is offered.
 	if err == nil || err.Error() != "1 of 3 client installations failed; see results above" ||
-		!strings.Contains(stdout, "Something UAP does not own already exists at the install location.") || strings.Contains(stdout, "Retry:") {
+		!strings.Contains(stdout, "A requested native entry already exists and is not owned by UAP.") || strings.Contains(stdout, "Retry:") {
 		t.Fatalf("third-target collision error = %v\n%s", err, stdout)
 	}
 	state, loadErr := fixture.store.Load()
@@ -2767,7 +2767,7 @@ func TestCodexAndChatGPTUseIndependentBindings(t *testing.T) {
 	}
 }
 
-func TestHumanOutputNeverCallsAuthPendingPackageInstalled(t *testing.T) {
+func TestHumanOutputSeparatesInstalledFromPendingAuthentication(t *testing.T) {
 	t.Parallel()
 	var output bytes.Buffer
 	err := renderAddResult(&output, "human", domain.PackageEnvelope{Manifest: domain.PluginManifest{Name: "oauth-demo"}}, usecase.AddResult{
@@ -2780,7 +2780,7 @@ func TestHumanOutputNeverCallsAuthPendingPackageInstalled(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(output.String(), "Installed") || !strings.Contains(output.String(), "Authentication is pending") {
+	if !strings.Contains(output.String(), "Installed") || !strings.Contains(output.String(), "Sign-in required") {
 		t.Fatalf("output = %q", output.String())
 	}
 }

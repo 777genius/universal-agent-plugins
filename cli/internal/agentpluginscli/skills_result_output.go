@@ -105,7 +105,7 @@ func renderHumanSkillsClientResults(writer io.Writer, items []SkillsBatchItem) (
 }
 
 func renderHumanSkillsItem(writer io.Writer, theme terminaltheme.Theme, item SkillsBatchItem) error {
-	label := skillsItemPresentation(item)
+	label := skillsItemDisplayPresentation(item)
 	role, mark := terminaltheme.Warning, "!"
 	switch label {
 	case "installed", "removed":

@@ -148,3 +148,22 @@ func TestDependencyProgressPrepareFailureStopsFailedAgentBeforeNextPrepare(t *te
 		t.Fatalf("prepare failures did not finish rows: %+v", board.board.rows)
 	}
 }
+
+func TestDependencyProgressPlainFallbackOnlyPrintsChangedRows(t *testing.T) {
+	actions := []dependencyAction{{Alias: "demo", ClientID: "codex", Action: environment.ActionInstall}, {Alias: "demo", ClientID: "opencode", Action: environment.ActionInstall}}
+	var output bytes.Buffer
+	board := startSkillsProgressBoard(App{Terminal: true, ErrorOutput: &output}, &options{format: "human", plain: true}, dependencyProgressActions(actions))
+	progress := newDependencyProgress(board)
+	t.Cleanup(progress.join)
+	adapter := &dependencyInstaller{}
+	attachDependencyProgress(adapter, progress)
+	adapter.onPrepare(actions[0])
+	adapter.onApply(actions[0])
+	adapter.onResult(actions[0], installer.Result{Outcome: installer.OutcomeCompleted, Client: completedSkillClient()})
+	if count := strings.Count(output.String(), "OpenCode"); count != 1 {
+		t.Fatalf("unchanged rows repeated %d times:\n%s", count, output.String())
+	}
+	if !strings.Contains(output.String(), "preparing") || !strings.Contains(output.String(), "installing") || !strings.Contains(output.String(), "installed") {
+		t.Fatalf("changed statuses missing:\n%s", output.String())
+	}
+}

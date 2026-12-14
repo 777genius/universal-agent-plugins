@@ -20,6 +20,18 @@ var ErrManagedPackageChanged = errors.New("managed package changed outside agent
 // agentplugins does not own. It must be left untouched.
 var ErrForeignNativeIdentity = errors.New("foreign native identity at the install location")
 
+// ErrClientPluginNameConflict reports a client-observed name conflict without
+// claiming ownership of either plugin or authorizing any mutation.
+var ErrClientPluginNameConflict = errors.New("another client plugin already uses this name")
+
+// ErrClientVerificationTimeout identifies a client listing that timed out;
+// it does not make any claim about process cleanup or installation state.
+var ErrClientVerificationTimeout = errors.New("client verification timed out")
+
+// ErrKiroVerificationUnavailable reports that the ACP safety preflight did
+// not permit automatic verification. It does not authorize an unsafe launch.
+var ErrKiroVerificationUnavailable = errors.New("automatic Kiro verification unavailable")
+
 // ErrTargetUnsupported identifies a selected target that cannot install the
 // package.
 var ErrTargetUnsupported = errors.New("target cannot install the package")

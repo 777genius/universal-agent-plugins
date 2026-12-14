@@ -49,6 +49,58 @@ func PluginStatusFromListForScope(body []byte, name, activePath string, scope do
 	return classifyClaudeEntries(entries, name+"@skills-dir", filepath.Clean(activePath), string(scope))
 }
 
+// A disabled @skills-dir row can have an empty path when Claude reports a
+// duplicate plugin name. Use it only to explain a failure, never as ownership
+// or installation evidence. Ambiguous, malformed or changed output remains
+// an unknown listing.
+func claudeNameConflict(body []byte, name string, scope domain.InstallScope) bool {
+	decoder := json.NewDecoder(strings.NewReader(string(body)))
+	parsed, err := shared.DecodeUniqueJSONValue(decoder)
+	if err != nil {
+		return false
+	}
+	if _, err := decoder.Token(); !errors.Is(err, io.EOF) {
+		return false
+	}
+	entries, ok := parsed.([]any)
+	if !ok {
+		return false
+	}
+	matches := 0
+	conflict := false
+	for _, value := range entries {
+		entry, ok := value.(map[string]any)
+		if !ok {
+			return false
+		}
+		id, validID := entry["id"].(string)
+		if !validID {
+			return false
+		}
+		if id != name+"@skills-dir" {
+			continue
+		}
+		matches++
+		reportedScope, validScope := entry["scope"].(string)
+		enabled, validEnabled := entry["enabled"].(bool)
+		path, validPath := entry["installPath"].(string)
+		if !validScope || reportedScope != string(scope) || !validEnabled || enabled || !validPath || path != "" {
+			continue
+		}
+		errs, ok := entry["errors"].([]any)
+		if !ok {
+			continue
+		}
+		prefix := "Not loaded — the name \"" + name + "\" is already taken by an installed plugin ("
+		for _, item := range errs {
+			if message, ok := item.(string); ok && strings.HasPrefix(message, prefix) && strings.Contains(message, "), which takes precedence.") {
+				conflict = true
+			}
+		}
+	}
+	return matches == 1 && conflict
+}
+
 func classifyClaudeEntries(entries []any, expectedID, expectedPath, expectedScope string) ListStatus {
 	seen := map[string]struct{}{}
 	found := false

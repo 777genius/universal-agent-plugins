@@ -35,25 +35,30 @@ type groupProgressRow struct {
 	prepared, configured             bool
 	bindingsTotal, bindingsCompleted int
 	bindingState, bindingAlias       string
+	reviewLabel                      string
 	activityMark                     string
 }
 
 // groupProgressBoard owns only terminal presentation. The use case emits
 // observed checkpoints and remains independent of terminal control sequences.
 type groupProgressBoard struct {
-	scope           domain.InstallScope
-	mu              sync.Mutex
-	writer          io.Writer
-	theme           terminaltheme.Theme
-	rows            []groupProgressRow
-	width           int
-	painted         int
-	columns, height int
-	live            bool
-	forcePlain      bool
-	suspended       bool
-	resized         func() bool
-	stopResize      func()
+	scope                 domain.InstallScope
+	mu                    sync.Mutex
+	writer                io.Writer
+	theme                 terminaltheme.Theme
+	rows                  []groupProgressRow
+	lastPlain             []string
+	width                 int
+	painted               int
+	columns, height       int
+	live                  bool
+	outputFailed          bool
+	forcePlain            bool
+	suppressPlainProgress bool
+	plainNoticeShown      bool
+	suspended             bool
+	resized               func() bool
+	stopResize            func()
 }
 
 func startGroupProgressBoard(app App, opts *options, selected []domain.DetectedClient) *groupProgressBoard {
@@ -64,7 +69,9 @@ func startGroupProgressBoard(app App, opts *options, selected []domain.DetectedC
 	if terminalprompts.DetectMode(app.input(), app.output(), writer, opts.plain) != terminalprompts.Rich {
 		return nil
 	}
-	return newGroupProgressBoard(writer, selected, app.scope())
+	return configuredGroupProgressBoard(writer, selected, app.scope(), func(board *groupProgressBoard) {
+		board.suppressPlainProgress = true
+	})
 }
 
 func newGroupProgressBoard(writer io.Writer, selected []domain.DetectedClient, scopes ...domain.InstallScope) *groupProgressBoard {
@@ -142,11 +149,16 @@ func (board *groupProgressBoard) finish(results []usecase.AddResult) {
 		}
 		row.step = progressFinished
 	}
+	board.suppressPlainProgress = false
 	board.finishLocked()
 }
 
 func (board *groupProgressBoard) finishLocked() {
-	defer func() { _ = recover() }() // Presentation must not change an installer result.
+	defer func() {
+		if recover() != nil {
+			board.outputFailed = true // Presentation must not change an installer result.
+		}
+	}()
 	board.redrawLocked()
 	board.painted = 0
 	if board.stopResize != nil {
@@ -154,14 +166,20 @@ func (board *groupProgressBoard) finishLocked() {
 		board.stopResize = nil
 		stop()
 	}
-	_, _ = fmt.Fprintln(board.writer)
+	if n, err := fmt.Fprintln(board.writer); err != nil || n != 1 {
+		board.outputFailed = true
+	}
 }
 
 func progressResultLabel(result usecase.AddResult) string {
-	return strings.ToLower(string(classifyBatchPresentation(addTargetResult{
+	kind := batchDisplayPresentation(addTargetResult{
 		Status: string(result.GroupPhase), Error: result.Failure,
 		Output: addResultData{Result: result},
-	})))
+	})
+	if kind == batchPresentationSetupRequired {
+		return "setup required"
+	}
+	return strings.ToLower(string(kind))
 }
 
 func (board *groupProgressBoard) terminalSize() (int, int) {
@@ -175,12 +193,24 @@ func (board *groupProgressBoard) terminalSize() (int, int) {
 
 func (board *groupProgressBoard) fits(columns, height int) bool {
 	if len(board.rows) > 0 && board.rows[0].bindingsTotal > 0 {
-		return columns > 4+board.width+18 && height > len(board.rows)
+		widest := 0
+		for _, row := range board.rows {
+			row.bindingsCompleted = row.bindingsTotal
+			for _, state := range []string{"setup required", "sign-in required", "not completed", "not attempted", "user-attested", "rolled back"} {
+				row.bindingState = state
+				widest = max(widest, ansi.StringWidth(bindingProgressPipeline(terminaltheme.Theme{}, row)))
+			}
+		}
+		return columns > 4+board.width+widest && height > len(board.rows)
 	}
 	// Reserve the final column to avoid autowrap, and a row for the cursor.
 	// Account for the widest possible final status before the first paint.
 	widest := 0
-	for _, final := range []string{"installed", "setup required", "sign-in required", "user-attested", "not completed", "rolled back", "failed"} {
+	for _, step := range []groupProgressStep{progressQueued, progressPreparing, progressConfiguring, progressInstalling} {
+		row := groupProgressRow{step: step}
+		widest = max(widest, ansi.StringWidth(progressPipeline(terminaltheme.Theme{}, row)))
+	}
+	for _, final := range []string{"installed", "prepared", "setup required", "sign-in required", "user-attested", "not completed", "rolled back", "failed"} {
 		row := groupProgressRow{step: progressFinished, final: final}
 		widest = max(widest, ansi.StringWidth(progressPipeline(terminaltheme.Theme{}, row)))
 	}
@@ -193,7 +223,9 @@ func (board *groupProgressBoard) redrawLocked() {
 	}
 	defer func() {
 		if recover() != nil {
+			board.outputFailed = true
 			board.live, board.painted = false, 0
+			board.lastPlain = nil
 		}
 	}()
 	columns, height := board.terminalSize()
@@ -202,28 +234,41 @@ func (board *groupProgressBoard) redrawLocked() {
 		// A terminal can reflow old rows on resize. Their physical positions are
 		// no longer knowable; append plain progress for the rest of this board.
 		board.live, board.painted = false, 0
-		_, _ = fmt.Fprint(board.writer, "\r\n")
+		if n, err := io.WriteString(board.writer, "\r\n"); err != nil || n != 2 {
+			board.outputFailed = true
+		}
+	}
+	if !board.live && board.suppressPlainProgress {
+		board.announcePlainProgress()
+		return
 	}
 	var frame strings.Builder
 	if board.live && board.painted > 0 {
 		fmt.Fprintf(&frame, "\r\033[%dA", board.painted)
 	}
-	for _, row := range board.rows {
+	for index, row := range board.rows {
 		if board.live {
 			frame.WriteString("\r\033[2K")
 		}
-		padding := strings.Repeat(" ", board.width-ansi.StringWidth(row.label))
-		pipeline := progressPipeline(board.theme, row)
-		if row.bindingsTotal > 0 && columns > 0 {
-			pipeline = ansi.Truncate(pipeline, max(1, columns-5-board.width), "…")
+		line := board.progressRowLine(row, columns)
+		if !board.live {
+			if len(board.lastPlain) != len(board.rows) {
+				board.lastPlain = make([]string, len(board.rows))
+			}
+			if board.lastPlain[index] == line {
+				continue
+			}
+			board.lastPlain[index] = line
 		}
-		fmt.Fprintf(&frame, "  %s%s  %s\n", row.label, padding, pipeline)
+		fmt.Fprintln(&frame, line)
 	}
 	if board.columns > 0 {
 		frame.WriteString("\r")
 	}
 	if n, err := io.WriteString(board.writer, frame.String()); err != nil || n != frame.Len() {
+		board.outputFailed = true
 		board.live, board.painted = false, 0
+		board.lastPlain = nil
 		return
 	}
 	if board.live {
@@ -231,9 +276,43 @@ func (board *groupProgressBoard) redrawLocked() {
 	}
 }
 
+func (board *groupProgressBoard) progressRowLine(row groupProgressRow, columns int) string {
+	padding := strings.Repeat(" ", board.width-ansi.StringWidth(row.label))
+	pipeline := progressPipeline(board.theme, row)
+	if board.live && row.bindingsTotal > 0 && columns > 0 {
+		pipeline = ansi.Truncate(pipeline, max(1, columns-5-board.width), "…")
+	}
+	line := fmt.Sprintf("  %s%s  %s", row.label, padding, pipeline)
+	if !board.live && columns > 1 {
+		parts := strings.Split(ansi.Wrap(strings.TrimPrefix(line, "  "), max(8, columns-5), " "), "\n")
+		line = "  " + strings.Join(parts, "\n    ")
+	}
+	return line
+}
+
+func (board *groupProgressBoard) announcePlainProgress() {
+	if board.plainNoticeShown {
+		return
+	}
+	board.plainNoticeShown = true
+	if _, err := fmt.Fprintln(board.writer, "  Installing selected agents…"); err != nil {
+		board.outputFailed = true
+	}
+}
+
 func progressPipeline(theme terminaltheme.Theme, row groupProgressRow) string {
 	if row.bindingsTotal > 0 {
 		return bindingProgressPipeline(theme, row)
+	}
+	if row.step == progressFinished {
+		role, mark := terminaltheme.Warning, "! "
+		switch row.final {
+		case "installed":
+			role, mark = terminaltheme.Success, "✓ "
+		case "failed":
+			role, mark = terminaltheme.Error, "× "
+		}
+		return theme.Text(role, mark+row.final)
 	}
 	labels := [3]string{"preparing", "configuring", "installing"}
 	roles := [3]terminaltheme.Role{terminaltheme.Muted, terminaltheme.Muted, terminaltheme.Muted}
@@ -244,16 +323,6 @@ func progressPipeline(theme terminaltheme.Theme, row groupProgressRow) string {
 		roles[1] = terminaltheme.Label
 	case progressInstalling:
 		roles[2] = terminaltheme.Label
-	case progressFinished:
-		labels[2] = row.final
-		switch labels[2] {
-		case "installed":
-			roles[2] = terminaltheme.Success
-		case "failed":
-			roles[2] = terminaltheme.Error
-		default:
-			roles[2] = terminaltheme.Warning
-		}
 	}
 	if row.prepared {
 		roles[0] = terminaltheme.Success

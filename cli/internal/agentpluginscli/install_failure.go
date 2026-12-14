@@ -23,24 +23,26 @@ import (
 type failureKind string
 
 const (
-	failureUnknown           failureKind = "FAILED"
-	failureProcessCleanup    failureKind = "PROCESS_CLEANUP_UNCONFIRMED"
-	failureRecovery          failureKind = "RECOVERY_REQUIRED"
-	failureSecurityBlocked   failureKind = "SECURITY_REVIEW_BLOCKED"
-	failureForeignTarget     failureKind = "FOREIGN_DESTINATION"
-	failureManagedChanged    failureKind = "MANAGED_SKILL_CHANGED"
-	failureTargetUnavailable failureKind = "TARGET_UNAVAILABLE"
-	failureTargetUnsupported failureKind = "TARGET_UNSUPPORTED"
-	failureUpdateRequired    failureKind = "UPDATE_REQUIRED"
-	failureEnvironmentChange failureKind = "ENVIRONMENT_CHANGED"
-	failureTimeout           failureKind = "TIMEOUT"
-	failurePermission        failureKind = "PERMISSION_DENIED"
-	failureDiskFull          failureKind = "DISK_FULL"
-	failureReadOnly          failureKind = "READ_ONLY_LOCATION"
-	failureNetwork           failureKind = "NETWORK_UNAVAILABLE"
-	failureAgentMissing      failureKind = "AGENT_PROGRAM_MISSING"
-	failureCanceled          failureKind = "CANCELED"
-	failureSkipped           failureKind = "SKIPPED"
+	failureUnknown            failureKind = "FAILED"
+	failureProcessCleanup     failureKind = "PROCESS_CLEANUP_UNCONFIRMED"
+	failureRecovery           failureKind = "RECOVERY_REQUIRED"
+	failureSecurityBlocked    failureKind = "SECURITY_REVIEW_BLOCKED"
+	failureForeignTarget      failureKind = "FOREIGN_DESTINATION"
+	failureClientNameConflict failureKind = "CLIENT_NAME_CONFLICT"
+	failureKiroVerification   failureKind = "KIRO_VERIFICATION_UNAVAILABLE"
+	failureManagedChanged     failureKind = "MANAGED_SKILL_CHANGED"
+	failureTargetUnavailable  failureKind = "TARGET_UNAVAILABLE"
+	failureTargetUnsupported  failureKind = "TARGET_UNSUPPORTED"
+	failureUpdateRequired     failureKind = "UPDATE_REQUIRED"
+	failureEnvironmentChange  failureKind = "ENVIRONMENT_CHANGED"
+	failureTimeout            failureKind = "TIMEOUT"
+	failurePermission         failureKind = "PERMISSION_DENIED"
+	failureDiskFull           failureKind = "DISK_FULL"
+	failureReadOnly           failureKind = "READ_ONLY_LOCATION"
+	failureNetwork            failureKind = "NETWORK_UNAVAILABLE"
+	failureAgentMissing       failureKind = "AGENT_PROGRAM_MISSING"
+	failureCanceled           failureKind = "CANCELED"
+	failureSkipped            failureKind = "SKIPPED"
 )
 
 func failureKindOf(err error) failureKind {
@@ -53,6 +55,10 @@ func failureKindOf(err error) failureKind {
 		return failureRecovery
 	case errors.Is(err, installer.ErrAssessmentRejected):
 		return failureSecurityBlocked
+	case errors.Is(err, domain.ErrClientPluginNameConflict):
+		return failureClientNameConflict
+	case errors.Is(err, domain.ErrKiroVerificationUnavailable):
+		return failureKiroVerification
 	case errors.Is(err, domain.ErrForeignNativeIdentity), errors.Is(err, installer.ErrForeignSkillDestination), errors.Is(err, nativeconfig.ErrCollision), errors.Is(err, nativeconfig.ErrNotOwned):
 		return failureForeignTarget
 	case errors.Is(err, installer.ErrManagedSkillChanged):
@@ -242,7 +248,7 @@ func explainForeignNativeIdentity(failure *installFailure, cause failureKind, er
 }
 
 func explainProbeTimeout(failure *installFailure, err error) {
-	if failure.Kind != failureTimeout || !domain.IsIsolatedProbeTimeout(err) {
+	if failure.Kind != failureTimeout || (!domain.IsIsolatedProbeTimeout(err) && !errors.Is(err, domain.ErrClientVerificationTimeout)) {
 		return
 	}
 	failure.Summary = "The agent's verification check timed out."
@@ -284,6 +290,10 @@ func applyFailureWording(kind failureKind) (summary, next string, retryable bool
 		return "The automated security check blocked this item.", "Review the findings before installing it.", false
 	case failureForeignTarget:
 		return "Something UAP does not own already exists at the install location.", "Rename or remove it yourself, then retry. UAP never overwrites it.", true
+	case failureClientNameConflict:
+		return "Another plugin in this agent already uses this name.", "Inspect the existing plugin in the agent. Keep using it, or remove it through its owner before retrying this installation.", false
+	case failureKiroVerification:
+		return "Automatic Kiro verification is unavailable on this system; installation did not complete.", "Review Kiro's MCP settings and the technical log before retrying.", false
 	case failureManagedChanged:
 		return "The installed copy was edited outside UAP.", "Keep or review your edits, then run `agentplugins repair`.", false
 	case failureTargetUnavailable:

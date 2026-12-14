@@ -261,7 +261,8 @@ type NextAction struct {
 
 // ClientResult is the public per-client lifecycle view. Mapping is not a bool.
 type ClientResult struct {
-	ProfileAuthority *domain.ProfileAuthority `json:"-"`
+	ActivationAttested bool                     `json:"-"`
+	ProfileAuthority   *domain.ProfileAuthority `json:"-"`
 	// SelectedDelivery is immutable operational authority, excluded from diagnostic JSON.
 	SelectedDelivery                                                  domain.SelectedDelivery `json:"-"`
 	ClientID, BindingID, TreeDigest                                   string

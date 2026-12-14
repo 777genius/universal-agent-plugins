@@ -58,6 +58,7 @@ func (e *Engine) applyMutatingPackage(ctx context.Context, prepared *PreparedOpe
 	result.ManualActions = added.Activation.PendingUserActions()
 	result.LocalActions = append([]string(nil), added.Activation.LocalActions...)
 	result, committed, loadErr := e.readCommittedPackage(prepared, added, result, err)
+	result.Client.ActivationAttested = added.Activation.ActivationAttested
 	if added.GroupPhase != "" {
 		if result.Client.ClientID == "" {
 			result.Client.ClientID = string(added.Plan.ClientID)

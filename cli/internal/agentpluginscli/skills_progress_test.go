@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/777genius/plugin-kit-ai/cli/internal/terminaltheme"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/environment"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/installer"
@@ -40,7 +41,7 @@ func TestSkillsProgressCountsAllBindingsBeforeFinishingAgent(t *testing.T) {
 	if progress.board.rows[0].bindingState != "failed" || progress.board.rows[1].bindingState != "not attempted" {
 		t.Fatalf("wrong final rows: %+v", progress.board.rows)
 	}
-	for _, want := range []string{"1/2 waiting", "1/2 failed", "0/1 not attempted"} {
+	for _, want := range []string{"1/2 waiting", "1/2 failed", "not attempted"} {
 		if !strings.Contains(output.String(), want) {
 			t.Fatalf("missing %q: %s", want, output.String())
 		}
@@ -101,7 +102,7 @@ func TestSkillsProgressCompletedCounterDoesNotHideSetupRequired(t *testing.T) {
 		{Alias: "two", ClientID: "claude", Action: "unchanged", Status: "unchanged"},
 	}})
 	row := progress.board.rows[0]
-	if row.bindingsCompleted != 2 || row.bindingState != "setup required" || !strings.Contains(output.String(), "! 2/2 setup required") {
+	if row.bindingsCompleted != 2 || row.bindingState != "setup required" || !strings.Contains(output.String(), "! 2/2 verify skill") {
 		t.Fatalf("coarse completion overstated readiness: %+v: %s", row, output.String())
 	}
 }
@@ -185,5 +186,20 @@ func TestSkillsProgressObserversAndWritersAreNonAuthoritative(t *testing.T) {
 	progress.finish(SkillsBatchResult{Status: "failed"})
 	if startSkillsProgressBoard(App{Terminal: true}, &options{format: "json"}, []SkillsAction{{Alias: "one"}}) != nil {
 		t.Fatal("JSON created progress renderer")
+	}
+}
+
+func TestBindingProgressLabelsAreSpecificAndDoNotOverstateReadiness(t *testing.T) {
+	for _, tc := range []struct{ state, label, want string }{
+		{"setup required", "verify plugin", "! verify plugin"},
+		{"setup required", "verify skill", "! verify skill"},
+		{"sign-in required", "verify plugin", "! sign-in required"},
+		{"failed", "verify plugin", "× failed"},
+		{"installed", "verify plugin", "✓ installed"},
+	} {
+		got := bindingProgressPipeline(terminaltheme.Theme{}, groupProgressRow{bindingState: tc.state, reviewLabel: tc.label, bindingsTotal: 1, bindingsCompleted: 1})
+		if got != tc.want {
+			t.Fatalf("state %q: got %q want %q", tc.state, got, tc.want)
+		}
 	}
 }

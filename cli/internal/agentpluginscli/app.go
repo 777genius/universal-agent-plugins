@@ -142,6 +142,9 @@ type options struct {
 	// finishedInterrupted records that this command completed an earlier
 	// run's interrupted transaction before planning its own change.
 	finishedInterrupted bool
+	// The interactive progress board already displays per-client outcomes.
+	dependencyProgressShown bool
+	groupProgressShown      bool
 }
 
 func (app App) input() io.Reader {

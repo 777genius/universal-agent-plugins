@@ -162,6 +162,9 @@ func verifyCodexPlugin(ctx context.Context, env clients.Env, request domain.Acti
 	pluginSpec := request.DeclaredName + "@" + marketplace
 	listed, err := runCodexPluginList(ctx, env, request.Client.ConfigRoot, request.BackendExecutable)
 	if err != nil {
+		if errors.Is(err, context.DeadlineExceeded) {
+			err = errors.Join(domain.ErrClientVerificationTimeout, err)
+		}
 		return fmt.Errorf("verify Codex plugin listing: %w", shared.CompletionProbeFailure(err))
 	}
 	switch PluginStatusFromList(listed.Stdout, request.DeclaredName, marketplace) {

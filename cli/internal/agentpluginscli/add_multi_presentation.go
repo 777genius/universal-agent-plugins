@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/spf13/cobra"
 
@@ -49,10 +50,10 @@ func renderAddMultiResult(cmd *cobra.Command, opts *options, result addMultiResu
 	}
 	// Failed single-target applies use the same summary so error detail and retry
 	// guidance stay visible instead of the legacy "Add: external_failed" line.
-	if len(result.Targets) == 1 && result.Failed == 0 && !batchStatusIndicatesFailure(result.Status) {
+	if len(result.Targets) == 1 && result.Failed == 0 && !batchStatusIndicatesFailure(result.Status) && !opts.groupProgressShown {
 		return renderAddResult(cmd.OutOrStdout(), "human", envelope, result.Targets[0].Output.Result, false)
 	}
-	return renderAddMultiApplySummary(cmd.OutOrStdout(), result, envelope)
+	return renderAddMultiApplySummary(cmd.OutOrStdout(), result, envelope, opts.groupProgressShown)
 }
 
 func noChangeFailureMessage(result addMultiResult) string {
@@ -106,6 +107,27 @@ func renderAddMultiDryRun(writer io.Writer, result addMultiResult) error {
 	return nil
 }
 
+func renderBatchResultTable(writer io.Writer, result addMultiResult, theme terminaltheme.Theme) error {
+	width := utf8.RuneCountInString("Client")
+	for _, target := range result.Targets {
+		if name := batchTargetLabel(target); utf8.RuneCountInString(name) > width {
+			width = utf8.RuneCountInString(name)
+		}
+	}
+	if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, "Client", "Result"); err != nil {
+		return err
+	}
+	for _, target := range result.Targets {
+		label := batchTargetLabel(target)
+		kind := batchDisplayPresentation(target)
+		status := string(kind)
+		if _, err := fmt.Fprintf(writer, "%-*s  %s\n", width, prompt.SafeText(label), theme.Text(batchResultTone(kind), status)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func batchApplyHeadline(result addMultiResult, envelope domain.PackageEnvelope) string {
 	name := strings.TrimSpace(envelope.Manifest.Name)
 	if name == "" {
@@ -117,7 +139,7 @@ func batchApplyHeadline(result addMultiResult, envelope domain.PackageEnvelope) 
 	case result.Failed > 0:
 		return name + " installation failed"
 	case result.ActionRequired > 0:
-		return name + " installation prepared"
+		return name + " installation finished; see next steps"
 	default:
 		return name + " installation completed"
 	}
@@ -171,11 +193,32 @@ func classifyBatchPresentation(target addTargetResult) batchPresentationKind {
 	return batchPresentationNotCompleted
 }
 
+// batchDisplayPresentation only affects human output; readiness and exit codes
+// continue to use classifyBatchPresentation and its authentication checks.
+func batchDisplayPresentation(target addTargetResult) batchPresentationKind {
+	kind := classifyBatchPresentation(target)
+	if target.Status == "action_required" {
+		return kind
+	}
+	switch kind {
+	case batchPresentationFailed, batchPresentationNotCompleted, batchPresentationRolledBack, batchPresentationAttested:
+		return kind
+	}
+	if registrationConfirmed(target.Output.Result.Activation) {
+		return batchPresentationInstalled
+	}
+	result := target.Output.Result
+	if result.Mutated || result.GroupPhase == usecase.GroupTargetExternalCompleted || result.Activation.Activation == domain.ActivationPrepared || result.Activation.Activation == domain.ActivationManual {
+		return batchPresentationKind("Prepared")
+	}
+	return kind
+}
+
 func batchResultTone(kind batchPresentationKind) terminaltheme.Role {
 	switch kind {
 	case batchPresentationInstalled:
 		return terminaltheme.Success
-	case batchPresentationAttested, batchPresentationSetupRequired, batchPresentationSignInRequired:
+	case batchPresentationAttested, batchPresentationSetupRequired, batchPresentationSignInRequired, batchPresentationKind("Prepared"):
 		return terminaltheme.Warning
 	case batchPresentationFailed, batchPresentationNotCompleted, batchPresentationRolledBack:
 		return terminaltheme.Error
@@ -188,6 +231,34 @@ func batchAttentionLines(target addTargetResult) []string {
 	kind := classifyBatchPresentation(target)
 	phase := target.Output.Result.GroupPhase
 	switch kind {
+	case batchPresentationSignInRequired:
+		action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
+		if action == "" {
+			action = nextLifecycleAction(target.Output.Result)
+		}
+		if action == "" {
+			action = "Sign in to the agent."
+		}
+		return []string{"Sign-in required.", action}
+	case batchPresentationSetupRequired:
+		if registrationConfirmed(target.Output.Result.Activation) && target.Output.Result.Activation.Authentication == domain.AuthenticationNotChecked {
+			action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
+			if action == "" {
+				action = nextLifecycleAction(target.Output.Result)
+			}
+			if action == "" {
+				return []string{"Authentication requirements have not been checked."}
+			}
+			return []string{"Authentication requirements have not been checked.", action}
+		}
+		action := localTargetLifecycleAction(target.Output.Result, target.NextAction)
+		if action == "" {
+			action = nextLifecycleAction(target.Output.Result)
+		}
+		if action == "" {
+			action = "Finish setup in the selected client."
+		}
+		return []string{action}
 	case batchPresentationAttested:
 		return []string{"Lifecycle was explicitly attested by the user; it was not observed from the client."}
 	case batchPresentationRolledBack:
@@ -237,4 +308,54 @@ func countBatchTarget(result *addMultiResult, target addTargetResult) {
 	default:
 		result.Failed++
 	}
+}
+
+func renderBatchAttention(writer io.Writer, attention []addTargetResult, theme terminaltheme.Theme, dryRun bool) error {
+	if len(attention) == 0 {
+		return nil
+	}
+	if _, err := fmt.Fprintln(writer); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintln(writer, theme.Text(terminaltheme.Warning, "Needs attention")); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintln(writer); err != nil {
+		return err
+	}
+	for index, target := range attention {
+		if index > 0 {
+			if _, err := fmt.Fprintln(writer); err != nil {
+				return err
+			}
+		}
+		if _, err := fmt.Fprintln(writer, prompt.SafeText(batchTargetLabel(target))); err != nil {
+			return err
+		}
+		if err := renderOpenCodeRuntimeNotice(writer, target.Output.Result); err != nil {
+			return err
+		}
+		kind := classifyBatchPresentation(target)
+		for _, line := range batchAttentionLines(target) {
+			for _, part := range strings.Split(line, "\n") {
+				if strings.TrimSpace(part) == "" {
+					continue
+				}
+				label := ""
+				if kind == batchPresentationSetupRequired || kind == batchPresentationSignInRequired {
+					label = "Next: "
+				}
+				if err := writeInstallGuidance(writer, label, part); err != nil {
+					return err
+				}
+			}
+		}
+		if batchRetryOffered(target, dryRun) {
+			next := fmt.Sprintf("rerun the original command, replacing its target selection with --target %s; keep every other flag and the same working directory.", publicCLITargetName(domain.ClientID(target.Target)))
+			if err := writeInstallGuidance(writer, "Retry: ", next); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

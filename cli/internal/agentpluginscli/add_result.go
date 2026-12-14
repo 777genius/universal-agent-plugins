@@ -93,6 +93,8 @@ func renderHumanAddFailure(writer io.Writer, envelope domain.PackageEnvelope, re
 
 // renderHumanAddOutcome presents an add result without changing its verified lifecycle status.
 func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
+	checked := &planWriter{writer: writer}
+	writer = checked
 	if err := renderOpenCodeRuntimeNotice(writer, result); err != nil {
 		return err
 	}
@@ -101,28 +103,51 @@ func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 		if requiresPersonalMapping(result.Plan.ClientID) {
 			message = "Owned ChatGPT package remains prepared. Remote connection and tool calls have not been verified."
 		}
-		_, err := fmt.Fprintln(writer, message+"\nNext: "+nextLocalLifecycleAction(result))
+		_, err := fmt.Fprintln(writer, message+"\nNext: "+prompt.SafeText(nextLocalLifecycleAction(result)))
 		return err
 	}
 	if result.NoChange && fullyInstalled(result.Activation) {
-		if _, err := fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Muted, "Already installed and lifecycle verification is complete. No changes made.")); err != nil {
+		message := "Already installed and lifecycle verification is complete. No changes made."
+		if result.Activation.ActivationAttested || result.Activation.AuthenticationAttested {
+			message = "Lifecycle remains user-attested, not observed from the client. No changes made."
+		}
+		if _, err := fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Muted, message)); err != nil {
 			return err
 		}
 		return renderVerifiedLocalNextAction(writer, result)
 	}
+	if (result.Mutated || result.NoChange) && registrationConfirmed(result.Activation) && !fullyInstalled(result.Activation) {
+		message := "Installed: client registration confirmed."
+		if result.NoChange {
+			message += " No changes made."
+		}
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Success, message))
+		if result.Activation.Authentication == domain.AuthenticationNotChecked {
+			_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Authentication requirements have not been checked."))
+		} else if result.Activation.Authentication == domain.AuthenticationPending {
+			_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Sign-in required."))
+		}
+		if action := nextLocalLifecycleAction(result); action != "" {
+			_, _ = fmt.Fprintf(writer, "%s: %s\n", terminaltheme.For(writer).Text(terminaltheme.Label, "Next"), prompt.SafeText(action))
+		}
+		return checked.err
+	}
 	if result.Mutated && fullyInstalled(result.Activation) {
 		renderHumanAddInstalled(writer, result)
+		if checked.err != nil {
+			return checked.err
+		}
 		return renderVerifiedLocalNextAction(writer, result)
 	}
 	if result.Mutated {
 		renderHumanAddPending(writer, result)
 	} else if result.NoChange {
-		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Muted, "Already installed. No changes made."))
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Muted, "No changes made. Client registration is not confirmed."))
 	}
 	if action := nextLocalLifecycleAction(result); action != "" && !fullyInstalled(result.Activation) {
-		_, _ = fmt.Fprintf(writer, "%s: %s\n", terminaltheme.For(writer).Text(terminaltheme.Label, "Next"), action)
+		_, _ = fmt.Fprintf(writer, "%s: %s\n", terminaltheme.For(writer).Text(terminaltheme.Label, "Next"), prompt.SafeText(action))
 	}
-	return nil
+	return checked.err
 }
 
 // renderVerifiedLocalNextAction displays only the verified Codex user's optional local step.
@@ -151,12 +176,14 @@ func renderHumanAddInstalled(writer io.Writer, result usecase.AddResult) {
 
 func renderHumanAddPending(writer io.Writer, result usecase.AddResult) {
 	switch {
+	case result.Activation.ActivationAttested:
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package prepared. Activation is user-attested, not observed from the client."))
 	case result.Activation.Authentication == domain.AuthenticationPending && result.Activation.Activation == domain.ActivationActive:
-		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package materialized and client activation completed. Authentication is pending."))
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package prepared: client registration is not confirmed. Authentication is pending."))
 	case result.Activation.Authentication == domain.AuthenticationPending:
 		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package prepared. Authentication and client activation are pending."))
 	case result.Activation.Authentication == domain.AuthenticationNotChecked && result.Activation.Activation == domain.ActivationActive:
-		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package materialized and client activation verified. Authentication requirements have not been checked."))
+		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package prepared: client registration is not confirmed. Authentication requirements have not been checked."))
 	default:
 		_, _ = fmt.Fprintln(writer, terminaltheme.For(writer).Text(terminaltheme.Warning, "Package prepared: files are installed, but the client has not confirmed them yet."))
 	}

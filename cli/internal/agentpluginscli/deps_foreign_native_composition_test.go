@@ -60,7 +60,7 @@ func TestDependencySyncForeignGeminiIdentityPreservesEntryAndOpenCodeSuccess(t *
 	if len(failed.Outcomes) != 2 || failed.Outcomes[0].Status != environment.BindingFailed || failed.Outcomes[1].Status != environment.BindingApplied {
 		t.Fatalf("wrong per-agent outcomes: %+v", failed.Outcomes)
 	}
-	for _, want := range []string{"Install demo for Gemini CLI:", "Install demo for OpenCode: completed", "not owned by UAP", "Keep using it", "owning client or installer", "Failure codes: FOREIGN_DESTINATION"} {
+	for _, want := range []string{"Install demo for Gemini CLI:", "Install demo for OpenCode: installed", "not owned by UAP", "Keep using it", "owning client or installer", "Failure codes: FOREIGN_DESTINATION"} {
 		if !strings.Contains(output, want) {
 			t.Fatalf("missing actionable human result %q: %s", want, output)
 		}
