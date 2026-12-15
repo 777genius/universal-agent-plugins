@@ -196,6 +196,7 @@ export async function checkOutput() {
   }
   const sitemap = await fs.readFile(path.join(distRoot, "sitemap.xml"), "utf8");
   if (sitemap.includes(`<loc>${docsBaseUrl}</loc>`) || /<loc>[^<]*\/404\/?<\/loc>/.test(sitemap)) errors.push("The gateway or not-found document leaked into sitemap.xml.");
+  if (sitemap.includes(`hreflang="en-US" href="${docsBaseUrl}"`)) errors.push("Sitemap English alternates must point to /en/, not the noindex gateway.");
   const robots = await fs.readFile(path.join(distRoot, "robots.txt"), "utf8");
   if (!robots.includes(`Sitemap: ${new URL("sitemap.xml", docsBaseUrl)}`)) errors.push("robots.txt is missing the sitemap declaration.");
   for (const file of await listMarkdownFiles(runtimeRoot)) {
