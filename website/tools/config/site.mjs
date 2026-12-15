@@ -26,6 +26,10 @@ export const docsHostname = process.env.DOCS_HOSTNAME || "https://777genius.gith
 export const docsBasePath = process.env.DOCS_BASE_PATH || "/universal-agent-plugins/docs/";
 export const docsBaseUrl = new URL(docsBasePath, docsHostname).toString();
 
+export function escapeXmlAttribute(value) {
+  return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("'", "&apos;");
+}
+
 export const generatedRegistryPaths = {
   entities: path.join(generatedRoot, "registries", "entities.json"),
   sidebarsEn: path.join(generatedRoot, "registries", "sidebars.en.json"),
