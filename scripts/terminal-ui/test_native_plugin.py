@@ -12,11 +12,23 @@ from test_native_skills import StreamSession, board
 
 
 ACK = b"\r\nChanges confirmed.\r\n"
-QUEUED = board("· 0/1 queued", "· 0/1 queued", redraw=False)
-ACTIVITY = board("⠋ 0/1 preparing — context7", "· 0/1 queued")
-FINISHED = board("✓ 1/1 installed", "! 1/1 setup required")
+HEADING = b"\r\nInstallation progress\r\n"
+START = ACK + HEADING
+QUEUED = board("· queued", "· queued", redraw=False)
+ACTIVITY = board("⠋ preparing", "· queued")
+FINISHED = board("✓ installed", "! prepared")
+GUIDANCE = b"\r\nClaude Code\r\n  Next: inspect native connection\r\nOpenAI Codex\r\n  Next: start a new session\r\n"
 STOP = b"\r\x1b[2K"
 RESULT = b"Install context7 for Claude Code: completed \r\nInstall context7 for OpenAI Codex: completed \r\nInstallation: selected-id (context7)\r\n"
+def saved_state(root, installations=None):
+    path = root / "state-v2.json"
+    if installations is None:
+        installations = [{"declared_name": "context7", "origin_mode": "directory",
+                          "installation_id": "selected-id"}]
+    path.write_text(json.dumps({"installations": installations}))
+    return path
+
+
 def card(label, target):
     return ("╭────╮\n"
             f"│ {label}   ! REVIEW │\n"
@@ -66,33 +78,36 @@ def closure(evidence):
 class NativePluginProgressTests(unittest.TestCase):
     def test_combined_separate_and_fragmented_reads_retain_visible_activity(self):
         before = b"review\r\n"
-        transcript = ACK + QUEUED + ACTIVITY + FINISHED + RESULT
+        transcript = START + QUEUED + ACTIVITY + FINISHED + GUIDANCE
         frames, offsets = [], []
-        for chunks in ([transcript], [ACK, QUEUED, ACTIVITY, FINISHED, RESULT],
+        for chunks in ([transcript], [ACK, HEADING, QUEUED, ACTIVITY, FINISHED, GUIDANCE],
                        [bytes([value]) for value in transcript]):
             with self.subTest(reads=len(chunks)):
                 value = session(before, chunks)
                 end = n.wait_progress(value, len(before))
                 frames.append(value.frames["plugin-progress"])
                 offsets.append(end)
-                self.assertIn("⠋ 0/1 preparing — context7", frames[-1])
+                self.assertIn("⠋ preparing", frames[-1])
                 self.assertIn("OpenAI Codex", frames[-1])
-                self.assertIn("0/1 queued", frames[-1])
+                self.assertIn("queued", frames[-1])
                 self.assertNotIn("completed", frames[-1])
                 self.assertEqual(value.events[0], {"event": "confirmation-accepted", "offset": len(before + ACK)})
                 self.assertEqual(value.events[-1]["offset"], end)
                 while value.chunks:
                     value.pump()
-                self.assertEqual(n.completed_result(value.raw, end)["installation_id"], "selected-id")
+                with TemporaryDirectory() as temporary:
+                    result = n.completed_result(value.raw, end, saved_state(Path(temporary).resolve()))
+                self.assertEqual(result["installation_id"], "selected-id")
+                self.assertEqual(result["terminal_outcomes"], {"claude": "installed", "codex": "prepared"})
                 self.assertEqual(bytes(value.raw), before + transcript)
-        self.assertEqual(offsets, [len(before + ACK + QUEUED + ACTIVITY) - 1] * 3)
+        self.assertEqual(offsets, [len(before + START + QUEUED + ACTIVITY) - 1] * 3)
         self.assertEqual(frames, [frames[0]] * 3)
 
     def test_colored_activity_uses_the_actual_two_row_frame_boundary(self):
-        activity = board("\x1b[35m⠙\x1b[0m 0/1 installing — context7", "· 0/1 queued")
-        value = session(b"", [ACK + QUEUED + activity + FINISHED + RESULT])
-        self.assertEqual(n.wait_progress(value, 0), len(ACK + QUEUED + activity) - 1)
-        self.assertIn("⠙ 0/1 installing — context7", value.frames["plugin-progress"])
+        activity = board("\x1b[35m⠙\x1b[0m installing", "· queued")
+        value = session(b"", [START + QUEUED + activity + FINISHED + GUIDANCE])
+        self.assertEqual(n.wait_progress(value, 0), len(START + QUEUED + activity) - 1)
+        self.assertIn("⠙ installing", value.frames["plugin-progress"])
 
     def test_acknowledgment_must_be_exact_fresh_once_and_before_activity(self):
         for before, transcript, error in (
@@ -107,32 +122,44 @@ class NativePluginProgressTests(unittest.TestCase):
                     n.wait_progress(value, len(before))
                 self.assertNotIn("plugin-progress", value.frames)
 
+    def test_fresh_heading_is_required_and_completion_cannot_stand_in_for_activity(self):
+        for transcript, error in (
+                (ACK + ACTIVITY, "without fresh installation heading"),
+                (HEADING + ACK + ACTIVITY, "heading before confirmation"),
+                (START + HEADING + ACTIVITY, "heading before confirmation or repeated"),
+                (START + QUEUED + FINISHED + GUIDANCE, "completed without")):
+            with self.subTest(transcript=transcript):
+                value = session(b"", [transcript])
+                with self.assertRaisesRegex(AssertionError, error):
+                    n.wait_progress(value, 0)
+                self.assertNotIn("plugin-progress", value.frames)
+
     def test_completion_without_prior_visible_activity_is_not_progress(self):
         first = ACTIVITY[:ACTIVITY.index(b"\n") + 1]
-        wrong_alias = ACTIVITY.replace(b"context7", b"other")
+        wrong_alias = ACTIVITY.replace(b"preparing", "preparing — other".encode())
         foreign = ACTIVITY.replace(b"OpenAI Codex", b"Other Agent")
         for transcript in (RESULT + ACTIVITY, RESULT, QUEUED + FINISHED + RESULT,
                            first + RESULT, first + first + RESULT,
                            wrong_alias + RESULT, foreign + RESULT,
                            "⠋ Applying changes · 0s\r\n".encode() + RESULT):
             with self.subTest(transcript=transcript):
-                value = session(b"", [ACK + transcript])
+                value = session(b"", [START + transcript])
                 with self.assertRaisesRegex(AssertionError, "(completed|unselected agent)"):
                     n.wait_progress(value, 0)
                 self.assertNotIn("plugin-progress", value.frames)
 
     def test_old_activity_and_an_incomplete_new_frame_do_not_satisfy_progress(self):
-        before = ACK + ACTIVITY
-        value = session(before, [ACK + RESULT])
+        before = START + ACTIVITY
+        value = session(before, [START + RESULT])
         with self.assertRaisesRegex(AssertionError, "completed without"):
             n.wait_progress(value, len(before))
         first = ACTIVITY[:ACTIVITY.index(b"\n") + 1]
-        value = session(b"", [ACK + first])
+        value = session(b"", [START + first])
         with self.assertRaisesRegex(AssertionError, "exited before"):
             n.wait_progress(value, 0)
 
     def test_accepted_final_drain_is_parsed_with_the_same_deadline(self):
-        transcript = ACK + QUEUED + ACTIVITY + FINISHED + RESULT
+        transcript = START + QUEUED + ACTIVITY + FINISHED + GUIDANCE
         value = session(b"", [b"", transcript])
         value.process.poll = lambda: 0
         with patch.object(value, "pump", wraps=value.pump) as pump, \
@@ -140,7 +167,7 @@ class NativePluginProgressTests(unittest.TestCase):
             n.wait_progress(value, 0)
         self.assertEqual([call.args for call in pump.call_args_list], [(0.1,), (0,)])
         self.assertEqual(clock.call_count, 3)
-        self.assertIn("0/1 preparing — context7", value.frames["plugin-progress"])
+        self.assertIn("preparing", value.frames["plugin-progress"])
         expired = session(b"", [b"", transcript])
         expired.process.poll = lambda: 0
         with patch.object(n.time, "monotonic", side_effect=[0, 0, 5]):
@@ -156,11 +183,11 @@ class NativePluginProgressTests(unittest.TestCase):
                 n.wait_progress(session(b"", []), offset)
 
     def test_frame_capture_failure_restores_the_latest_screen(self):
-        value = session(b"", [ACK + QUEUED + ACTIVITY + FINISHED + RESULT])
+        value = session(b"", [START + QUEUED + ACTIVITY + FINISHED + GUIDANCE])
         with patch.object(value, "frame", side_effect=RuntimeError("capture failed")):
             with self.assertRaisesRegex(RuntimeError, "capture failed"):
                 n.wait_progress(value, 0)
-        self.assertIn("Installation: selected-id", value.screen.snapshot())
+        self.assertIn("Next: start a new session", value.screen.snapshot())
 
 
 class NativePluginContractTests(unittest.TestCase):
@@ -191,26 +218,49 @@ class NativePluginContractTests(unittest.TestCase):
                 n.review(session(ACK, []))
 
     def test_result_binds_two_clients_and_one_identity_without_claiming_mcp_ready(self):
-        manual = b"  Manual: Claude MCP is not connected\r\n  Next: inspect existing policy\r\n"
-        for prefix in (b"", b"\r", STOP, b"\r\n"):
-            with self.subTest(prefix=prefix):
-                self.assertEqual(n.completed_result(prefix + RESULT + manual, 0), {
-                    "installation_id": "selected-id", "manual_or_next_actions": [
-                        "Manual: Claude MCP is not connected", "Next: inspect existing policy"]})
-        for raw in (b"", RESULT.split(b"\n", 1)[0],
-                    RESULT.replace(b"OpenAI Codex:", b"Claude Code:"),
-                    RESULT + b"Installation: other-id\r\n",
-                    RESULT.replace(b"OpenAI Codex:", b"Other Agent:"),
-                    RESULT.replace(b"completed", b"failed", 1),
-                    RESULT.replace(b"context7 for Claude", b"other-plugin for Claude"),
-                    RESULT.replace(b" (context7)", b" (other-plugin)"),
-                    RESULT.replace(b" (context7)", b""),
-                    RESULT.replace(b"Installation: selected-id (context7)\r\n", b""), RESULT + RESULT):
-            with self.subTest(raw=raw), self.assertRaises(AssertionError):
-                n.completed_result(raw, 0)
-        for offset in (-1, len(RESULT) + 1):
-            with self.subTest(offset=offset), self.assertRaisesRegex(AssertionError, "invalid plugin completion"):
-                n.completed_result(RESULT, offset)
+        manual = b"\r\n  Manual: Claude MCP is not connected\r\n  Next: inspect existing policy\r\n"
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            path = saved_state(root)
+            for prefix in (b"", b"\r", STOP, b"\r\n"):
+                with self.subTest(prefix=prefix):
+                    self.assertEqual(n.completed_result(prefix + FINISHED + manual, 0, path), {
+                        "installation_id": "selected-id", "identity_source": "state-v2.json",
+                        "terminal_outcomes": {"claude": "installed", "codex": "prepared"},
+                        "manual_or_next_actions": ["Manual: Claude MCP is not connected",
+                                                   "Next: inspect existing policy"]})
+            first = FINISHED[:FINISHED.index(b"\n") + 1]
+            for raw in (b"", first, GUIDANCE, RESULT,
+                        FINISHED.replace(b"OpenAI Codex", b"Claude Code"),
+                        FINISHED.replace(b"OpenAI Codex", b"Other Agent"),
+                        FINISHED.replace("✓ installed".encode(), "× failed".encode()),
+                        FINISHED.replace("! prepared".encode(), "! rolled back".encode()),
+                        FINISHED + ACTIVITY, FINISHED + first, FINISHED + RESULT,
+                        FINISHED + ACK, FINISHED + HEADING):
+                with self.subTest(raw=raw), self.assertRaises(AssertionError):
+                    n.completed_result(raw, 0, path)
+            for offset in (-1, len(FINISHED) + 1):
+                with self.subTest(offset=offset), self.assertRaisesRegex(AssertionError, "invalid plugin completion"):
+                    n.completed_result(FINISHED, offset, path)
+            for items in ([], [{"declared_name": "other", "origin_mode": "directory", "installation_id": "id"}],
+                          [{"declared_name": "context7", "origin_mode": "local", "installation_id": "id"}],
+                          [{"declared_name": "context7", "origin_mode": "directory"}],
+                          [{"declared_name": "context7", "origin_mode": "directory", "installation_id": "a/b"}],
+                          [{"declared_name": "context7", "origin_mode": "directory", "installation_id": "one"},
+                           {"declared_name": "context7", "origin_mode": "directory", "installation_id": "two"}]):
+                with self.subTest(items=items), self.assertRaises(AssertionError):
+                    n.completed_result(FINISHED, 0, saved_state(root, items))
+            path.write_bytes(b"x" * (n.LIMIT + 1))
+            with self.assertRaisesRegex(AssertionError, "state exceeded"):
+                n.completed_result(FINISHED, 0, path)
+            path.unlink()
+            with self.assertRaisesRegex(AssertionError, "contained regular file"):
+                n.completed_result(FINISHED, 0, path)
+            foreign = root / "foreign.json"
+            foreign.write_text("{}")
+            path.symlink_to(foreign)
+            with self.assertRaisesRegex(AssertionError, "contained regular file"):
+                n.completed_result(FINISHED, 0, path)
 
     def test_preconfirmation_state_observes_foreign_bytes_config_and_intent(self):
         for mutation in ("skill", "config", "root-link", "plugin-registration", "claude-settings",
@@ -295,6 +345,9 @@ class NativePluginContractTests(unittest.TestCase):
                     for name in ("choose_targets", "review", "key", "screen"):
                         stack.enter_context(patch.object(n, name, return_value=None))
                     stack.enter_context(patch.object(n, "wait_progress", return_value=0))
+                    stack.enter_context(patch.object(n, "completed_result", return_value={
+                        "installation_id": "selected-id", "identity_source": "state-v2.json",
+                        "terminal_outcomes": {"claude": "installed", "codex": "prepared"}}))
                     if outcome == "success":
                         n.main()
                     else:
