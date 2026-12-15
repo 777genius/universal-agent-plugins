@@ -96,7 +96,7 @@ class NativePluginProgressTests(unittest.TestCase):
                 while value.chunks:
                     value.pump()
                 with TemporaryDirectory() as temporary:
-                    result = n.completed_result(value.raw, end, saved_state(Path(temporary)))
+                    result = n.completed_result(value.raw, end, saved_state(Path(temporary).resolve()))
                 self.assertEqual(result["installation_id"], "selected-id")
                 self.assertEqual(result["terminal_outcomes"], {"claude": "installed", "codex": "prepared"})
                 self.assertEqual(bytes(value.raw), before + transcript)
@@ -220,7 +220,7 @@ class NativePluginContractTests(unittest.TestCase):
     def test_result_binds_two_clients_and_one_identity_without_claiming_mcp_ready(self):
         manual = b"\r\n  Manual: Claude MCP is not connected\r\n  Next: inspect existing policy\r\n"
         with TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             path = saved_state(root)
             for prefix in (b"", b"\r", STOP, b"\r\n"):
                 with self.subTest(prefix=prefix):
