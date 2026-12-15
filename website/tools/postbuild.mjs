@@ -1,11 +1,18 @@
 import { emitRedirects } from "./lib/redirects.mjs";
 import fs from "node:fs";
 import path from "node:path";
-import { docsBaseUrl, websiteRoot, generatedRegistryPaths } from "./config/site.mjs";
+import { docsBaseUrl, websiteRoot, generatedRegistryPaths, escapeXmlAttribute } from "./config/site.mjs";
 
 const distRoot = path.join(websiteRoot, "dist");
 const englishRoot = path.join(distRoot, "en");
 const sitemapUrl = new URL("sitemap.xml", docsBaseUrl).toString();
+
+// VitePress adds the noindex language gateway as a second English alternate.
+// The correct /en/ alternate is already present for each localized home page.
+const sitemapPath = path.join(distRoot, "sitemap.xml");
+const sitemap = fs.readFileSync(sitemapPath, "utf8");
+const gatewayAlternate = `<xhtml:link rel="alternate" hreflang="en-US" href="${escapeXmlAttribute(docsBaseUrl)}"/>`;
+fs.writeFileSync(sitemapPath, sitemap.replaceAll(gatewayAlternate, ""));
 
 fs.writeFileSync(
   path.join(distRoot, "robots.txt"),
