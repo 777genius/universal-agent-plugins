@@ -2,6 +2,7 @@
 """Drive the ordinary signed Context7 Directory install in the native fixture."""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -21,9 +22,12 @@ TARGETS = ("claude", "codex")
 LABELS = {"claude": "Claude Code", "codex": "OpenAI Codex"}
 QUESTION = "Apply this plan?"
 ACK = re.compile(rb"(?:^|[\r\n])Changes confirmed\.\r?\n")
-ROW = re.compile(r"(.+?)\s+([·●✓!×⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]) ([01])/1 ([^\r\n]+)")
+HEADING = "Installation progress"
+ROW = re.compile(r"(.+?)\s+([·●✓!×⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]) ([^\r\n]+)")
+ACTIVE = set("●⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏")
+COMPLETED = {("✓", "installed"), ("!", "prepared"), ("!", "verify in agent"),
+             ("!", "sign-in required")}
 RESULT = re.compile(r"(?:^|[\r\n])Install ([^\r\n]+?) for ([^\r\n:]+): ([^\s]+)[^\r\n]*(?=[\r\n]|$)")
-INSTALLATION = re.compile(rf"(?m)^Installation: ([^/\s]+) \({re.escape(PLUGIN)}\)\r?$")
 
 
 def arguments(installer):
@@ -86,7 +90,7 @@ def wait_progress(session, after):
     rendered = Screen(session.screen.rows, session.screen.cols)
     offset, rendered_to, rows = after, 0, {}
     labels = set(LABELS.values())
-    drained, acknowledged = False, False
+    drained, acknowledged, heading = False, False, False
     while drained or time.monotonic() < deadline:
         received = drained or session.pump(0.1)
         drained = False
@@ -110,25 +114,34 @@ def wait_progress(session, after):
                 rows.clear()
                 session.events.append({"event": "confirmation-accepted", "offset": end})
                 continue
+            if line == HEADING:
+                check(acknowledged and not heading, "plugin progress heading before confirmation or repeated")
+                heading = True
+                continue
             check(RESULT.search(line) is None, "plugin completed without an observed progress frame")
             row = ROW.fullmatch(line)
             if row is None:
                 rows.clear()
                 continue
             check(acknowledged, "plugin progress before CLI confirmation acknowledgment")
+            check(heading, "plugin progress without fresh installation heading")
             check(row[1] in labels, "progress for an unselected agent")
             if row[1] in rows:
                 rows.clear()
-            rows[row[1]] = line
+            rows[row[1]] = (row[2], row[3], line)
             if set(rows) != labels:
                 continue
-            active = any(re.search(
-                r"\s+[●⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] 0/1 (?:preparing|installing) — context7$", value)
-                is not None for value in rows.values())
+            check(not all((mark, status) in COMPLETED for mark, status, _ in rows.values()),
+                  "plugin completed without an observed progress frame")
+            valid = all((mark, status) in COMPLETED or (mark, status) == ("·", "queued")
+                        or (mark in ACTIVE and status in ("preparing", "installing"))
+                        for mark, status, _ in rows.values())
+            active = any(mark in ACTIVE and status in ("preparing", "installing")
+                         for mark, status, _ in rows.values())
             view = rendered.snapshot()
-            visible = all(value in view for value in rows.values())
+            visible = all(value in view for _, _, value in rows.values())
             rows.clear()
-            if active and visible:
+            if valid and active and visible:
                 latest = session.screen
                 try:
                     session.screen = rendered
@@ -146,22 +159,58 @@ def wait_progress(session, after):
                          failure_screen(session))
 
 
-def completed_result(raw, after):
+def completed_rows(raw, after):
+    """Require the last complete compact board, not an earlier successful row."""
     check(0 <= after <= len(raw), "invalid plugin completion offset")
+    check(len(raw) <= LIMIT, "terminal transcript exceeded 1 MiB")
+    check(ACK.search(raw, after) is None, "duplicate Directory confirmation acknowledgment")
+    labels = set(LABELS.values())
+    rows, final = {}, {}
+    for chunk in raw[after:].split(b"\n"):
+        if b"\x1b[2A" in chunk:
+            check(not rows, "incomplete plugin result frame")
+            final.clear()  # A redraw invalidates the previously visible board.
+        line = clean(chunk).strip()
+        check(line != HEADING and RESULT.search(line) is None, "unexpected repeated or legacy plugin result")
+        row = ROW.fullmatch(line)
+        if row is None:
+            check(not rows, "incomplete plugin result frame")
+            continue
+        check(row[1] in labels and row[1] not in rows, "unexpected or duplicate plugin result target")
+        rows[row[1]] = (row[2], row[3])
+        if set(rows) == labels:
+            final, rows = rows, {}
+    check(not rows and set(final) == labels and all(value in COMPLETED for value in final.values()),
+          "Directory result did not finish both selected agents")
+    return {target: final[LABELS[target]][1] for target in TARGETS}
+
+
+def saved_installation_id(path):
+    # The compact UI deliberately omits technical IDs. The new saved state
+    # was absent before consent; the Go native lifecycle independently checks
+    # its signed source, exact bindings, receipts and real client inventories.
+    check(path.is_file() and path.resolve(strict=True) == path and stat.S_ISREG(path.lstat().st_mode),
+          "saved Directory state must be a contained regular file")
+    with path.open("rb") as stream:
+        body = stream.read(LIMIT + 1)
+    check(len(body) <= LIMIT, "saved Directory state exceeded 1 MiB")
+    state = json.loads(body)
+    installations = state.get("installations", [])
+    check(len(installations) == 1 and installations[0].get("declared_name") == PLUGIN
+          and installations[0].get("origin_mode") == "directory", "saved Directory identity missing or ambiguous")
+    identity = installations[0].get("installation_id")
+    check(isinstance(identity, str) and re.fullmatch(r"[^/\s]+", identity) is not None,
+          "invalid saved Directory installation identity")
+    return identity
+
+
+def completed_result(raw, after, state_path):
+    outcomes = completed_rows(raw, after)
     text = clean(raw[after:])
-    results = RESULT.findall(text)
-    check(len(results) == 2 and sorted((plugin, client) for plugin, client, _ in results) ==
-          [(PLUGIN, LABELS[target]) for target in TARGETS],
-          "Directory result did not cover exactly the plugin and two selected agents")
-    installation_ids = INSTALLATION.findall(text)
-    check(len(installation_ids) == 1 and len(re.findall(r"(?m)^Installation:", text)) == 1
-          and all(outcome == "completed" for _, _, outcome in results),
-          "Directory result lost one saved installation or did not complete")
-    # These are real operation outcomes, not evidence that MCP/auth is ready.
-    return {"installation_id": installation_ids[0],
+    return {"installation_id": saved_installation_id(state_path), "identity_source": "state-v2.json",
+            "terminal_outcomes": outcomes,
             "manual_or_next_actions": [line.strip() for line in text.splitlines()
                                        if line.strip().startswith(("Manual:", "Next:"))]}
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -206,7 +255,8 @@ def main():
         progress_at = wait_progress(session, confirmed_at)
         report["progress_observed"] = True
         session.finish(0)
-        report["result"] = completed_result(session.raw, progress_at)
+        state_path = Path(os.environ["AGENTPLUGINS_HOME"]) / "state-v2.json"
+        report["result"] = completed_result(session.raw, progress_at, state_path)
         screen(session)
         session.frame("plugin-complete")
         report["installation_completed"], report["phase"] = True, "complete"
