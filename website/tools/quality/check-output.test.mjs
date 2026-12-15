@@ -4,6 +4,11 @@ import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { currentSourceBody, currentSourceErrors, documentContent, homeErrors, quickstartClaims, quickstartErrors } from "./check-output.mjs";
+import { escapeXmlAttribute } from "../config/site.mjs";
+
+test("sitemap URL matching escapes XML attribute metacharacters", () => {
+  assert.equal(escapeXmlAttribute('https://example.com/docs/a&b/'), 'https://example.com/docs/a&amp;b/');
+});
 
 const highlight = (command) => `<pre><code><span class="line">${command.split(/(?= )/).map((token) => `<span>${token}</span>`).join("")}</span></code></pre>`;
 const command = "npx universal-agent-plugins add context7";
