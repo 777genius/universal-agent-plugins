@@ -337,7 +337,7 @@ jobs:
     if: ${{ inputs.publish_release != true }}
     needs: [validate, sign-macos]
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
