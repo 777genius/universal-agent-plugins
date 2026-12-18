@@ -143,6 +143,14 @@ func classifyClaudeEntry(value any, expectedID, expectedPath, expectedScope stri
 	scope, scopeOK := entry["scope"].(string)
 	enabled, enabledOK := entry["enabled"].(bool)
 	installPath, pathOK := entry["installPath"].(string)
+	if idOK && id != expectedID && claudeUnloadedSkillsDirRow(entry, id, scope) {
+		identity := id + "\x00" + scope + "\x00unloaded"
+		if _, duplicate := seen[identity]; duplicate {
+			return StatusUnknown, false, false
+		}
+		seen[identity] = struct{}{}
+		return StatusUnknown, false, true
+	}
 	if !idOK || !scopeOK || !enabledOK || !pathOK || id == "" || !knownClaudeScope(scope) || !filepath.IsAbs(installPath) {
 		return StatusUnknown, false, false
 	}
@@ -230,4 +238,19 @@ func claudeProjectEntryLoaded(entry map[string]any, expectedPath string) bool {
 		return ok && len(loadErrors) == 0
 	}
 	return true
+}
+
+// Claude Code lists an unrelated @skills-dir copy that lost a plugin-name
+// conflict as a disabled row with an empty installPath and an errors list.
+// It is not a candidate for the managed identity, so it is skipped rather
+// than making the whole listing unrecognized; any other shape stays strict.
+func claudeUnloadedSkillsDirRow(entry map[string]any, id, scope string) bool {
+	if !strings.HasSuffix(id, "@skills-dir") || !knownClaudeScope(scope) {
+		return false
+	}
+	enabled, enabledOK := entry["enabled"].(bool)
+	path, pathOK := entry["installPath"].(string)
+	errs, errsOK := entry["errors"].([]any)
+	_, hasProject := entry["projectPath"]
+	return enabledOK && !enabled && pathOK && path == "" && errsOK && len(errs) > 0 && !hasProject
 }
