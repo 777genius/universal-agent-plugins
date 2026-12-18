@@ -129,7 +129,8 @@ func inspectCodexCLI(ctx context.Context, env clients.Env, plan domain.DeliveryP
 }
 
 func inspectCodexCLIExisting(ctx context.Context, env clients.Env, plan domain.DeliveryPlan, managed *domain.ClientBinding) (clients.RegistryFinding, error) {
-	command, err := codexCommand(plan.NativeRegistryRoot, plan.NativeRegistryExecutable, os.Environ(), "plugin", "list", "--json")
+	marketplace := shared.ManagedMarketplaceName(plan.PhysicalArtifactID)
+	command, err := codexCommand(plan.NativeRegistryRoot, plan.NativeRegistryExecutable, os.Environ(), "plugin", "list", "--marketplace", marketplace, "--json")
 	if err != nil {
 		return clients.RegistryIndeterminate, err
 	}

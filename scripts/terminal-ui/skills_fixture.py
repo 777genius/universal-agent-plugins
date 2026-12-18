@@ -329,7 +329,7 @@ func main() {
     if len(args) > 0 && args[0] == "app-server" { rpc(); return }
     statePath := filepath.Join(root, "native-registry.json")
     state := read(statePath)
-    if len(args) == 3 && strings.Join(args, " ") == "plugin list --json" {
+    if (len(args) == 3 && strings.Join(args, " ") == "plugin list --json") || (len(args) == 5 && strings.Join(args[:3], " ") == "plugin list --marketplace" && args[4] == "--json") {
         if fail("fail-list") { os.Exit(7) }
         items, found := state["installed"]
         if !found { items = []any{} }

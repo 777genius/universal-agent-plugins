@@ -180,11 +180,12 @@ with open(FIXTURE_LOG, 'a') as log:
 state = json.loads(registry.read_text()) if registry.exists() else {}
 if args == ['--version']:
     print('synthetic 99.0.0')
-elif args == ['plugin', 'list', '--json']:
+elif len(args) == 5 and args[:3] == ['plugin', 'list', '--marketplace'] and args[4] == '--json':
     if FIXTURE_REFUSE_LIST:
         print('synthetic Codex registry refusal', file=sys.stderr)
         sys.exit(97)
-    print(json.dumps({'installed': state.get('installed', [])}))
+    print(json.dumps({'installed': [item for item in state.get('installed', [])
+                                    if item.get('marketplaceName') == args[3]]}))
 elif len(args) == 5 and args[:3] == ['plugin', 'marketplace', 'add'] and args[4] == '--json':
     path = Path(args[3]).resolve()
     if not path.is_relative_to((root / 'managed/clients/codex').resolve()): sys.exit(97)
@@ -294,8 +295,9 @@ def run_case(name, binary, evidence, timeout):
                         check('observe native identity for codex' in clean(session.raw),
                               'native ownership failure diagnostic missing')
                         log = fixture.root / 'stub.log'
-                        query = str(fixture.bin / 'codex') + ' plugin list --json'
-                        check(log.exists() and query in log.read_text().splitlines(),
+                        query = str(fixture.bin / 'codex') + ' plugin list --marketplace '
+                        check(log.exists() and any(line.startswith(query) and line.endswith(' --json')
+                                                   for line in log.read_text().splitlines()),
                               'synthetic Codex registry refusal was not executed; native process prerequisites may be unavailable')
                         diagnostic = clean(session.raw[offset:])
                         check('Codex plugin registry command failed with exit code 97' in diagnostic and
@@ -332,7 +334,7 @@ def run_case(name, binary, evidence, timeout):
             try:
                 if (fixture.root / 'stub.log').exists():
                     log = (fixture.root / 'stub.log').read_text().splitlines()
-                    check(log and all(line.endswith(' --version') or line.endswith('codex plugin list --json')
+                    check(log and all(line.endswith(' --version') or (' plugin list --marketplace ' in line and line.endswith(' --json'))
                                       or (name in ('codex-yes', 'both-yes') and ('/codex plugin marketplace add ' in line or '/codex plugin add pty-synthetic@' in line) and line.endswith(' --json'))
                                       for line in log), 'unexpected native subprocess')
                 else:

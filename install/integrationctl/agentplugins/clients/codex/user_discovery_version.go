@@ -14,11 +14,11 @@ import (
 // Codex owns defaults for optional plugin versions. Read its exact installed
 // identity instead of borrowing another client's fallback cache directory.
 func codexNativeUserVersion(ctx context.Context, env clients.Env, request domain.ActivationRequest) (string, error) {
-	listed, err := runCodexPluginList(ctx, env, request.Client.ConfigRoot, request.BackendExecutable)
+	marketplace := shared.ManagedMarketplaceName(request.Plan.PhysicalArtifactID)
+	listed, err := runCodexPluginList(ctx, env, request.Client.ConfigRoot, request.BackendExecutable, marketplace)
 	if err != nil {
 		return "", err
 	}
-	marketplace := shared.ManagedMarketplaceName(request.Plan.PhysicalArtifactID)
 	if CodexRegistryFinding(listed.Stdout, request.DeclaredName, marketplace, true) != clients.RegistryExpected {
 		return "", fmt.Errorf("codex user plugin registry is not exact")
 	}

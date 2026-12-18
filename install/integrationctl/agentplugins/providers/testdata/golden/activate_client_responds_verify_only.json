@@ -131,6 +131,8 @@
         "\u003croot\u003e/bin/codex",
         "plugin",
         "list",
+        "--marketplace",
+        "agentplugins-8f97b00da374",
         "--json"
       ]
     ],

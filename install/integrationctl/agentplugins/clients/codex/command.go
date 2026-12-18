@@ -124,10 +124,12 @@ func runCodex(ctx context.Context, env clients.Env, root, executable string, arg
 
 // Listing is a read-only query even when it follows a registration or removal.
 // Keep it finite when the public CLI has only an interruptible parent context.
-func runCodexPluginList(ctx context.Context, env clients.Env, root, executable string) (legacyports.CommandResult, error) {
+func runCodexPluginList(ctx context.Context, env clients.Env, root, executable, marketplace string) (legacyports.CommandResult, error) {
 	bounded, cancel := context.WithTimeout(ctx, codexProjectDiscoveryTimeout)
 	defer cancel()
-	result, err := runCodex(bounded, env, root, executable, "plugin", "list", "--json")
+	// Always scope to the managed marketplace: the unfiltered list also queries
+	// unrelated remote marketplaces and can hang for minutes.
+	result, err := runCodex(bounded, env, root, executable, "plugin", "list", "--marketplace", marketplace, "--json")
 	if err == nil {
 		err = bounded.Err()
 	}

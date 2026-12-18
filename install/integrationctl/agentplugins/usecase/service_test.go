@@ -1847,7 +1847,7 @@ func TestRemoveCleansNativeCodexMarketplaceBeforeManagedArtifactDeletion(t *test
 	if got := runner.commands[len(runner.commands)-3].Argv; !reflect.DeepEqual(got, wantPluginRemove) {
 		t.Fatalf("plugin cleanup command = %#v, want %#v", got, wantPluginRemove)
 	}
-	if got := runner.commands[len(runner.commands)-1].Argv; !reflect.DeepEqual(got, []string{"/test/bin/codex", "plugin", "list", "--json"}) {
+	if got := runner.commands[len(runner.commands)-1].Argv; !reflect.DeepEqual(got, []string{"/test/bin/codex", "plugin", "list", "--marketplace", marketplace, "--json"}) {
 		t.Fatalf("final exact native absence probe = %#v", got)
 	}
 	config, err := os.ReadFile(filepath.Join(client.ConfigRoot, "config.toml"))
@@ -2089,7 +2089,7 @@ func (runner *codexCleanupUsecaseRunner) Run(_ context.Context, command legacypo
 		}
 		return runner.writeConfig(false), nil
 	}
-	if reflect.DeepEqual(command.Argv[1:], []string{"plugin", "list", "--json"}) {
+	if reflect.DeepEqual(command.Argv[1:], []string{"plugin", "list", "--marketplace", runner.managedMarketplace, "--json"}) {
 		if !runner.installed {
 			return legacyports.CommandResult{Stdout: []byte(`{"installed":[]}`)}, nil
 		}
