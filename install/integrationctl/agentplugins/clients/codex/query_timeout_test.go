@@ -243,7 +243,7 @@ func TestCodexPluginQueryPreExecutionFailuresStayOrdinary(t *testing.T) {
 				env.Runner = nil
 				want = "runner is unavailable"
 			}
-			result, err := runCodexPluginList(context.Background(), env, request.Client.ConfigRoot, request.BackendExecutable)
+			result, err := runCodexPluginList(context.Background(), env, request.Client.ConfigRoot, request.BackendExecutable, "agentplugins-test")
 			if err == nil || !strings.Contains(err.Error(), want) || domain.IsUnclosedClientProbe(err) {
 				t.Fatalf("pre-execution refusal lost its ordinary cause: result=%+v err=%v", result, err)
 			}
