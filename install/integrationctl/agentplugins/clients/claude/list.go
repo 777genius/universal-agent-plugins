@@ -139,6 +139,16 @@ func classifyClaudeEntry(value any, expectedID, expectedPath, expectedScope stri
 		seen[identity] = struct{}{}
 		return StatusUnknown, false, true
 	}
+	// Claude emits disabled skills-dir entries with an empty installPath when
+	// another plugin already owns that name. They provide no ownership proof,
+	// but a well-formed conflict for a different name cannot claim this plugin.
+	if identity, ok := unrelatedClaudeNameConflict(entry, expectedID); ok {
+		if _, duplicate := seen[identity]; duplicate {
+			return StatusUnknown, false, false
+		}
+		seen[identity] = struct{}{}
+		return StatusUnknown, false, true
+	}
 	id, idOK := entry["id"].(string)
 	scope, scopeOK := entry["scope"].(string)
 	enabled, enabledOK := entry["enabled"].(bool)
@@ -164,6 +174,32 @@ func classifyClaudeEntry(value any, expectedID, expectedPath, expectedScope stri
 		return StatusUnknown, false, false
 	}
 	return StatusUnknown, enabled, true
+}
+
+func unrelatedClaudeNameConflict(entry map[string]any, expectedID string) (string, bool) {
+	id, ok := entry["id"].(string)
+	if !ok || id == expectedID || !strings.HasSuffix(id, "@skills-dir") {
+		return "", false
+	}
+	scope, scopeOK := entry["scope"].(string)
+	enabled, enabledOK := entry["enabled"].(bool)
+	path, pathOK := entry["installPath"].(string)
+	errs, errorsOK := entry["errors"].([]any)
+	if !scopeOK || scope != "user" || !enabledOK || enabled || !pathOK || path != "" || !errorsOK || len(errs) != 1 {
+		return "", false
+	}
+	message, ok := errs[0].(string)
+	const prefix = "Not loaded — the name \""
+	const middle = "\" is already taken by an installed plugin ("
+	if !ok || !strings.HasPrefix(message, prefix) {
+		return "", false
+	}
+	rest := strings.TrimPrefix(message, prefix)
+	name, suffix, found := strings.Cut(rest, middle)
+	if !found || name == "" || name == strings.TrimSuffix(expectedID, "@skills-dir") || !strings.HasPrefix(id, name+"-") || !strings.Contains(suffix, "), which takes precedence.") {
+		return "", false
+	}
+	return id + "\x00" + scope + "\x00", true
 }
 
 // Claude Code prints one unrelated local/project-scope row per project. Keep

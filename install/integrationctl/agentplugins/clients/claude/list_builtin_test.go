@@ -81,6 +81,32 @@ func TestListingSkipsBuiltinRowsWithoutInstallPath(t *testing.T) {
 	}
 }
 
+func TestUnrelatedDisabledNameConflictDoesNotBlockInstallation(t *testing.T) {
+	row := map[string]any{"id": "playwright-123@skills-dir", "scope": "user", "enabled": false, "installPath": "", "errors": []string{`Not loaded — the name "playwright" is already taken by an installed plugin (playwright@market), which takes precedence.`}}
+	active := filepath.Join(t.TempDir(), "managed")
+	for _, tc := range []struct {
+		name  string
+		rows  []map[string]any
+		query string
+		want  ListStatus
+	}{
+		{"unrelated", []map[string]any{row}, "supabase", StatusAbsent},
+		{"same-name", []map[string]any{row}, "playwright", StatusUnknown},
+		{"duplicate", []map[string]any{row, row}, "supabase", StatusUnknown},
+		{"missing-evidence", []map[string]any{{"id": "playwright-123@skills-dir", "scope": "user", "enabled": false, "installPath": ""}}, "supabase", StatusUnknown},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			body, err := json.Marshal(tc.rows)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := PluginStatusFromList(body, tc.query, active); got != tc.want {
+				t.Fatalf("status=%v want=%v", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestProjectListingSkipsBuiltinRows(t *testing.T) {
 	fixture := projectListFixture(t)
 	rows := append(claudeBuiltinRows(), fixture.selected)

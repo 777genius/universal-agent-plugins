@@ -160,7 +160,7 @@ func registerCodexMarketplace(ctx context.Context, env clients.Env, request doma
 func verifyCodexPlugin(ctx context.Context, env clients.Env, request domain.ActivationRequest) error {
 	marketplace := shared.ManagedMarketplaceName(request.Plan.PhysicalArtifactID)
 	pluginSpec := request.DeclaredName + "@" + marketplace
-	listed, err := runCodexPluginList(ctx, env, request.Client.ConfigRoot, request.BackendExecutable)
+	listed, err := runCodexPluginList(ctx, env, request.Client.ConfigRoot, request.BackendExecutable, marketplace)
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) {
 			err = errors.Join(domain.ErrClientVerificationTimeout, err)

@@ -26,12 +26,17 @@ type codexQueryDeadlineRunner struct {
 	cancel          context.CancelFunc
 	wait            bool
 	calls           int
+	marketplace     string
 }
 
 func (runner *codexQueryDeadlineRunner) Run(ctx context.Context, command legacyports.Command) (legacyports.CommandResult, error) {
 	runner.t.Helper()
 	runner.calls++
-	if !reflect.DeepEqual(command.Argv[1:], []string{"plugin", "list", "--json"}) {
+	args := command.Argv[1:]
+	if runner.marketplace != "" && !reflect.DeepEqual(args, []string{"plugin", "list", "--marketplace", runner.marketplace, "--json"}) {
+		runner.t.Fatalf("unexpected marketplace query: %v", args)
+	}
+	if !reflect.DeepEqual(args, []string{"plugin", "list", "--json"}) && !(len(args) == 5 && args[0] == "plugin" && args[1] == "list" && args[2] == "--marketplace" && args[3] != "" && args[4] == "--json") {
 		runner.t.Fatalf("read-only query changed: %v", command.Argv)
 	}
 	deadline, bounded := ctx.Deadline()
@@ -53,6 +58,28 @@ func (runner *codexQueryDeadlineRunner) Run(ctx context.Context, command legacyp
 		return legacyports.CommandResult{CleanupComplete: true}, ctx.Err()
 	}
 	return legacyports.CommandResult{Stdout: runner.listing, CleanupComplete: !runner.unknownCleanup && (runner.failure == nil || runner.cleanupComplete)}, runner.failure
+}
+
+func TestCodexVerificationQueriesExactMarketplace(t *testing.T) {
+	request, listing := codexQueryDeadlineFixture(t)
+	for _, kind := range []string{"verification", "cache version"} {
+		t.Run(kind, func(t *testing.T) {
+			runner := &codexQueryDeadlineRunner{t: t, listing: listing, marketplace: shared.ManagedMarketplaceName(request.Plan.PhysicalArtifactID)}
+			if _, err := invokeCodexQuery(context.Background(), kind, clients.Env{Runner: runner}, request); err != nil {
+				t.Fatal(err)
+			}
+			if runner.calls != 1 {
+				t.Fatalf("queries=%d", runner.calls)
+			}
+		})
+	}
+	t.Run("removal", func(t *testing.T) {
+		runner := &codexQueryDeadlineRunner{t: t, listing: []byte(`{"installed":[]}`), marketplace: shared.ManagedMarketplaceName(request.Plan.PhysicalArtifactID)}
+		_, _ = invokeCodexQuery(context.Background(), "removal", clients.Env{Runner: runner}, request)
+		if runner.calls != 1 {
+			t.Fatalf("queries=%d", runner.calls)
+		}
+	})
 }
 
 func codexQueryDeadlineFixture(t *testing.T) (domain.ActivationRequest, []byte) {

@@ -80,7 +80,7 @@ func deactivateConfirmedCodex(ctx context.Context, env clients.Env, request doma
 }
 
 func verifyCodexNativeRemoval(ctx context.Context, env clients.Env, request domain.DeactivationRequest, marketplace string) error {
-	listed, err := runCodexPluginList(ctx, env, request.Client.ConfigRoot, request.BackendExecutable)
+	listed, err := runCodexPluginList(ctx, env, request.Client.ConfigRoot, request.BackendExecutable, marketplace)
 	if err != nil {
 		return err
 	}

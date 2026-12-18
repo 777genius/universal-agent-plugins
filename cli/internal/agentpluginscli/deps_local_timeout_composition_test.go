@@ -32,7 +32,7 @@ func (dependencyShortCodexDiscovery) NativeDiscoveryTimeout() time.Duration {
 type dependencyLocalTimeoutRunner struct{ codexQueries, openCodeQueries int }
 
 func (runner *dependencyLocalTimeoutRunner) Run(ctx context.Context, command legacyports.Command) (legacyports.CommandResult, error) {
-	if len(command.Argv) == 4 && command.Argv[1] == "plugin" && command.Argv[2] == "list" && command.Argv[3] == "--json" {
+	if len(command.Argv) >= 4 && command.Argv[1] == "plugin" && command.Argv[2] == "list" && command.Argv[len(command.Argv)-1] == "--json" {
 		runner.codexQueries++
 		<-ctx.Done()
 		// This is explicit fixture closure evidence; no vendor process starts.
