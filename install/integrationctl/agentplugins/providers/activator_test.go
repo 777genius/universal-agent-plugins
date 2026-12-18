@@ -175,7 +175,7 @@ func TestActivatorFallsBackToManualForUnknownCopilotListing(t *testing.T) {
 func TestActivatorUsesCodexCLIAndVerifiesJSONState(t *testing.T) {
 	t.Parallel()
 	runner := &recordingRunner{run: func(command legacyports.Command) legacyports.CommandResult {
-		if strings.Contains(strings.Join(command.Argv, " "), "plugin list --json") {
+		if strings.Contains(strings.Join(command.Argv, " "), "plugin list --marketplace") {
 			return legacyports.CommandResult{Stdout: []byte(`{"installed":[{"pluginId":"demo@agentplugins-8f97b00da374","name":"demo","marketplaceName":"agentplugins-8f97b00da374","installed":true,"enabled":true}],"available":[]}`)}
 		}
 		return legacyports.CommandResult{}
@@ -193,7 +193,7 @@ func TestActivatorUsesCodexCLIAndVerifiesJSONState(t *testing.T) {
 	want := [][]string{
 		{"/test/bin/codex", "plugin", "marketplace", "add", request.Delivery.ActivePath, "--json"},
 		{"/test/bin/codex", "plugin", "add", "demo@" + marketplace, "--json"},
-		{"/test/bin/codex", "plugin", "list", "--json"},
+		{"/test/bin/codex", "plugin", "list", "--marketplace", marketplace, "--json"},
 	}
 	if got := commandArgv(runner.commands); !reflect.DeepEqual(got, want) {
 		t.Fatalf("commands = %#v, want %#v", got, want)
@@ -615,7 +615,7 @@ func TestVerifyOnlyRunsOnlyReadOnlyClientCommands(t *testing.T) {
 				runner.run = func(legacyports.Command) legacyports.CommandResult {
 					return legacyports.CommandResult{Stdout: []byte(fmt.Sprintf(`{"installed":[{"pluginId":"demo@%s","name":"demo","marketplaceName":%q,"installed":true,"enabled":true}]}`, marketplace, marketplace))}
 				}
-				want = [][]string{{"/test/bin/codex", "plugin", "list", "--json"}}
+				want = [][]string{{"/test/bin/codex", "plugin", "list", "--marketplace", marketplace, "--json"}}
 			case domain.ClientCopilot:
 				request.BackendExecutable = "/test/bin/copilot"
 				spec := "demo@" + shared.ManagedMarketplaceName(request.Plan.PhysicalArtifactID)
@@ -859,7 +859,7 @@ func TestDeactivatorPreviewsThenCleansManagedCodexMarketplace(t *testing.T) {
 	want := [][]string{
 		{"/test/bin/codex", "plugin", "remove", request.DeclaredName + "@" + marketplace, "--json"},
 		{"/test/bin/codex", "plugin", "marketplace", "remove", marketplace, "--json"},
-		{"/test/bin/codex", "plugin", "list", "--json"},
+		{"/test/bin/codex", "plugin", "list", "--marketplace", marketplace, "--json"},
 	}
 	if got := commandArgv(runner.commands); !reflect.DeepEqual(got, want) {
 		t.Fatalf("commands = %#v, want %#v", got, want)
@@ -892,7 +892,7 @@ enabled = true
 	if !outcome.ArtifactRemovalAllowed || !outcome.ExternalRemovalComplete {
 		t.Fatalf("outcome = %+v", outcome)
 	}
-	want := [][]string{{"/test/bin/codex", "plugin", "remove", request.DeclaredName + "@" + marketplace, "--json"}, {"/test/bin/codex", "plugin", "list", "--json"}}
+	want := [][]string{{"/test/bin/codex", "plugin", "remove", request.DeclaredName + "@" + marketplace, "--json"}, {"/test/bin/codex", "plugin", "list", "--marketplace", marketplace, "--json"}}
 	if got := commandArgv(runner.commands); !reflect.DeepEqual(got, want) {
 		t.Fatalf("commands = %#v, want %#v (marketplace remove must NOT run -- there is no marketplace source left to clean)", got, want)
 	}

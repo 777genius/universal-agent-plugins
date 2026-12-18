@@ -53,7 +53,7 @@ func codexRemovalRunner(t *testing.T, request domain.DeactivationRequest, alread
 			group, key = "plugins", pluginID
 		case len(args) == 5 && args[0] == "plugin" && args[1] == "marketplace" && args[2] == "remove" && args[3] == marketplace && args[4] == "--json":
 			group, key = "marketplaces", marketplace
-		case len(args) == 3 && args[0] == "plugin" && args[1] == "list" && args[2] == "--json":
+		case len(args) == 5 && args[0] == "plugin" && args[1] == "list" && args[2] == "--marketplace" && args[3] == marketplace && args[4] == "--json":
 			rows := []map[string]any{}
 			if plugins, ok := document["plugins"].(map[string]any); ok {
 				for id, value := range plugins {

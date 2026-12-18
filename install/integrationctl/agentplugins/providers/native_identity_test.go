@@ -211,7 +211,7 @@ func TestNativeIdentityCodexUsesExactCLIRegistryIdentity(t *testing.T) {
 	if err != nil || observation.State != domain.NativeIdentityAbsent {
 		t.Fatalf("foreign namespace observation = %+v, err = %v", observation, err)
 	}
-	if !reflect.DeepEqual(runner.commands, [][]string{{"/test/bin/codex", "plugin", "list", "--json"}}) {
+	if !reflect.DeepEqual(runner.commands, [][]string{{"/test/bin/codex", "plugin", "list", "--marketplace", marketplace, "--json"}}) {
 		t.Fatalf("commands = %#v", runner.commands)
 	}
 
