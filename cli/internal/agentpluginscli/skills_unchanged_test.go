@@ -23,7 +23,7 @@ type unchangedSkillsRunner struct {
 
 func (runner *unchangedSkillsRunner) Run(ctx context.Context, command legacyports.Command) (legacyports.CommandResult, error) {
 	args := command.Argv[1:]
-	if strings.Join(args, " ") != "plugin list --json" && !(len(args) == 5 && args[0] == "plugin" && args[1] == "list" && args[2] == "--marketplace" && args[3] != "" && args[4] == "--json") {
+	if len(args) != 5 || args[0] != "plugin" || args[1] != "list" || args[2] != "--marketplace" || args[3] == "" || args[4] != "--json" {
 		runner.mutations++
 		if runner.readOnly {
 			return legacyports.CommandResult{}, errors.New("unchanged Skill attempted a native mutation")

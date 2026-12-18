@@ -702,8 +702,8 @@ class Matrix:
         observed_mutations = native_mutations(repair_calls)
         check(observed_mutations == expected_mutations,
               'explicit repair did not re-register exactly the recorded marketplace/plugin once')
-        check(all(args in expected_mutations or args in
-                  (['plugin', 'list', '--json'], ['--version'], ['app-server'])
+        check(all(args in expected_mutations or args in (['--version'], ['app-server']) or
+                  (len(args) == 5 and args[:3] == ['plugin', 'list', '--marketplace'] and args[4] == '--json')
                   for args in repair_calls), 'explicit repair issued an unrelated native command')
         after = json.loads((fixture.data / 'state-v2.json').read_text(encoding='utf-8'))
         expected = json.loads(json.dumps(before))

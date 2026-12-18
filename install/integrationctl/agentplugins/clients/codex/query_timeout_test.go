@@ -36,7 +36,7 @@ func (runner *codexQueryDeadlineRunner) Run(ctx context.Context, command legacyp
 	if runner.marketplace != "" && !reflect.DeepEqual(args, []string{"plugin", "list", "--marketplace", runner.marketplace, "--json"}) {
 		runner.t.Fatalf("unexpected marketplace query: %v", args)
 	}
-	if !reflect.DeepEqual(args, []string{"plugin", "list", "--json"}) && !(len(args) == 5 && args[0] == "plugin" && args[1] == "list" && args[2] == "--marketplace" && args[3] != "" && args[4] == "--json") {
+	if len(args) != 5 || args[0] != "plugin" || args[1] != "list" || args[2] != "--marketplace" || args[3] == "" || args[4] != "--json" {
 		runner.t.Fatalf("read-only query changed: %v", command.Argv)
 	}
 	deadline, bounded := ctx.Deadline()

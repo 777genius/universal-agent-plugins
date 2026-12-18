@@ -75,7 +75,7 @@ func TestGroupedCLIRetryAfterCancellationPreservesPackageAndData(t *testing.T) {
 	want := [][]string{
 		{"/test/bin/codex", "plugin", "marketplace", "add", binding.TargetLocator, "--json"},
 		{"/test/bin/codex", "plugin", "add", "demo@" + runner.marketplace, "--json"},
-		{"/test/bin/codex", "plugin", "list", "--json"},
+		{"/test/bin/codex", "plugin", "list", "--marketplace", runner.marketplace, "--json"},
 	}
 	if !reflect.DeepEqual(runner.commands, want) {
 		t.Fatalf("retry commands = %v, want %v", runner.commands, want)
@@ -146,7 +146,7 @@ func (r *groupCLIRecoveryRunner) Run(_ context.Context, command legacyports.Comm
 			return legacyports.CommandResult{}, fmt.Errorf("add before exact registration: %v", command.Argv)
 		}
 		r.installed = true
-	case reflect.DeepEqual(command.Argv[1:], []string{"plugin", "list", "--json"}):
+	case reflect.DeepEqual(command.Argv[1:], []string{"plugin", "list", "--marketplace", r.marketplace, "--json"}):
 		if !r.installed {
 			return legacyports.CommandResult{Stdout: []byte(`{"installed":[]}`)}, nil
 		}
