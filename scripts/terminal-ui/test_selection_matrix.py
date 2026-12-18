@@ -160,9 +160,10 @@ class EvidenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="registry é's ") as root:
             fixture = Fixture(root)
             prepare_codex_registry(fixture)
-            for argv, code, output in [(['plugin', 'list', '--json'], 0, '{"installed": []}'),
+            for argv, code, output in [(['plugin', 'list', '--marketplace', 'any', '--json'], 0, '{"installed": []}'),
                                        (['plugin', 'install', 'anything'], 97, ''),
-                                       (['plugin', 'list', '--json', 'extra'], 97, '')]:
+                                       (['plugin', 'list', '--marketplace', 'any', '--json', 'extra'], 97, ''),
+                                       (['plugin', 'list', '--json'], 97, '')]:
                 result = subprocess.run([str(fixture.bin / 'codex'), *argv],
                                         env={}, capture_output=True, text=True, timeout=10)
                 self.assertEqual(result.returncode, code)
@@ -181,7 +182,7 @@ class EvidenceTests(unittest.TestCase):
             commands = [(['plugin', 'marketplace', 'add', str(fixture.package), '--json'], 97),
                         (['plugin', 'marketplace', 'add', str(market), '--json'], 0),
                         (['plugin', 'add', 'pty-synthetic@test-market', '--json'], 0),
-                        (['plugin', 'list', '--json'], 0)]
+                        (['plugin', 'list', '--marketplace', 'test-market', '--json'], 0)]
             for argv, code in commands:
                 result = subprocess.run([str(fixture.bin / 'codex'), *argv], env={},
                                         capture_output=True, text=True, timeout=10)
