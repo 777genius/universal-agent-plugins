@@ -143,6 +143,9 @@ func classifyClaudeEntry(value any, expectedID, expectedPath, expectedScope stri
 	scope, scopeOK := entry["scope"].(string)
 	enabled, enabledOK := entry["enabled"].(bool)
 	installPath, pathOK := entry["installPath"].(string)
+	if handled, valid := skipUnloadedSkillsDirRow(entry, id, expectedID, scope, seen); handled {
+		return StatusUnknown, false, valid
+	}
 	if !idOK || !scopeOK || !enabledOK || !pathOK || id == "" || !knownClaudeScope(scope) || !filepath.IsAbs(installPath) {
 		return StatusUnknown, false, false
 	}
@@ -230,4 +233,34 @@ func claudeProjectEntryLoaded(entry map[string]any, expectedPath string) bool {
 		return ok && len(loadErrors) == 0
 	}
 	return true
+}
+
+// Claude Code lists an unrelated @skills-dir copy that lost a plugin-name
+// conflict as a disabled row with an empty installPath and an errors list.
+// It is not a candidate for the managed identity, so it is skipped rather
+// than making the whole listing unrecognized; any other shape stays strict.
+func claudeUnloadedSkillsDirRow(entry map[string]any, id, scope string) bool {
+	if !strings.HasSuffix(id, "@skills-dir") || !knownClaudeScope(scope) {
+		return false
+	}
+	enabled, enabledOK := entry["enabled"].(bool)
+	path, pathOK := entry["installPath"].(string)
+	errs, errsOK := entry["errors"].([]any)
+	_, hasProject := entry["projectPath"]
+	return enabledOK && !enabled && pathOK && path == "" && errsOK && len(errs) > 0 && !hasProject
+}
+
+// skipUnloadedSkillsDirRow reports whether the row is an unrelated unloaded
+// @skills-dir copy (handled) and whether it is acceptable (valid); a second
+// identical row makes the listing unrecognized.
+func skipUnloadedSkillsDirRow(entry map[string]any, id, expectedID, scope string, seen map[string]struct{}) (handled, valid bool) {
+	if id == expectedID || !claudeUnloadedSkillsDirRow(entry, id, scope) {
+		return false, false
+	}
+	identity := id + "\x00" + scope + "\x00unloaded"
+	if _, duplicate := seen[identity]; duplicate {
+		return true, false
+	}
+	seen[identity] = struct{}{}
+	return true, true
 }
