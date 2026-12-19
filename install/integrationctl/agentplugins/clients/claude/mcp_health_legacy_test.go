@@ -164,6 +164,7 @@ func claudeOfficialUnreadyHealthStatuses() map[string]string {
 		"authentication":      "! Needs authentication",
 		"tools-fetch":         "! Connected · tools fetch failed",
 		"not-configured":      "- Not configured",
+		"folder-not-trusted":  "- Not checked (folder not trusted; run `claude` here)",
 		"connection":          "✘ Connection error",
 		"fallback-connection": "× Connection error",
 		"disabled":            "⊘ Disabled for this project (re-enable via /mcp)",
