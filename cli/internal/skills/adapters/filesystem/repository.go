@@ -1,10 +1,6 @@
 package filesystem
 
-import (
-	"embed"
-
-	"github.com/777genius/plugin-kit-ai/cli/internal/skills/domain"
-)
+import "embed"
 
 //go:embed templates/*.tmpl
 var tmplFS embed.FS
@@ -31,10 +27,3 @@ type TemplateData struct {
 
 type Repository struct{}
 
-func (Repository) WriteArtifacts(root string, artifacts []domain.Artifact) error {
-	return writeRepositoryArtifacts(root, artifacts)
-}
-
-func (Repository) RemoveArtifacts(root string, relPaths []string) error {
-	return removeRepositoryArtifacts(root, relPaths)
-}
