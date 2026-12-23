@@ -1,10 +1,5 @@
 <img width="2172" height="948" alt="Universal Agent Plugins — 1,500+ plugins, client integrations for Codex, ChatGPT, Cursor, GitHub Copilot CLI, Kiro, Claude Code, Gemini CLI, OpenCode, Cline, Windsurf, Grok Build, Kimi Code, Qoder, Hermes Agent, Google Antigravity, Pi, Qwen Code, Goose, Continue, Amp, OpenClaw, Zed" src="assets/readme-banner.svg" />
 
-**Release preparation:** OpenClaw and Zed support, artwork and documentation in
-`main` are prepared for a future qualified CLI release. These two clients are
-not included in [native CLI 0.1.119](https://github.com/777genius/universal-agent-plugins/releases/tag/agentplugins-v0.1.119).
-The published website remains on its separately qualified release baseline.
-
 [![Required](https://github.com/777genius/universal-agent-plugins/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/777genius/universal-agent-plugins/actions/workflows/ci.yml)
 [![Codecov](https://codecov.io/gh/777genius/universal-agent-plugins/graph/badge.svg)](https://codecov.io/gh/777genius/universal-agent-plugins)
 [![npm](https://img.shields.io/npm/v/universal-agent-plugins?label=npm)](https://www.npmjs.com/package/universal-agent-plugins)
