@@ -6,7 +6,7 @@ import type { RegistryPlugin } from '../types/registry.ts';
 import { pluginTargetDescription, type InstallTargetContext } from '../utils/pluginTargetDescription.ts';
 import { pluginInstallAvailability } from '../utils/pluginInstallAvailability.ts';
 
-const current: InstallTargetContext = { scope: 'user', published: true, expired: false, current: true };
+const current: InstallTargetContext = { scope: 'user', published: true };
 function fixture(): RegistryPlugin {
   const data = JSON.parse(readFileSync(new URL('./fixtures/registry-responses/gitlab.json', import.meta.url), 'utf8'));
   const plugin = structuredClone(data.plugins[0]) as RegistryPlugin;
@@ -57,13 +57,11 @@ test('an eligible User route is explained when explicit policy excludes Project'
     'registryUi.install.noCompatibleSignedRelease');
 });
 
-test('exact Pi Project source remains explicit and expires with its reviewed source', () => {
+test('exact Pi Project source remains explicit and requires a published Directory', () => {
   const plugin = fixture();
   const project = { ...current, scope: 'project' as const };
   assert.equal(hint(plugin, 'pi', project).key, 'registryUi.install.pinnedSourceShort');
-  assert.equal(hint(plugin, 'pi', { ...project, expired: true, current: false }).key,
-    'registryUi.install.unavailableSignedDirectorySnapshotExpired');
-  assert.equal(hint(plugin, 'pi', { ...project, published: false, current: false }).key,
+  assert.equal(hint(plugin, 'pi', { ...project, published: false }).key,
     'registryUi.install.unavailableReviewDataIsNotInstallationAuthority');
 });
 

@@ -89,8 +89,8 @@ func TestModernReaderProfileSurvivesBootstrapRemoteAndOfflineLoads(t *testing.T)
 		t.Fatalf("modern offline installed floor ignored: %v", err)
 	}
 	client.Now = func() time.Time { return time.Date(2026, 9, 20, 0, 0, 0, 0, time.UTC) }
-	if _, err := client.Load(context.Background(), 42); !errors.Is(err, ErrExpired) {
-		t.Fatalf("expired modern cache authorized installation: %v", err)
+	if old, err := client.Load(context.Background(), 42); err != nil || old.Snapshot.Sequence != 42 {
+		t.Fatalf("old modern cache refused: %v", err)
 	}
 	if local, err := client.LoadLocal(42); err != nil || local.Snapshot.Sequence != 42 {
 		t.Fatalf("read-only local provenance lost modern records: %v", err)

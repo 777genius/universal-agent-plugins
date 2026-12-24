@@ -162,7 +162,6 @@ export interface RegistryPlugin {
   discovery?: {
     sequence: number;
     generated_at: string;
-    expires_at: string;
     repository_updated_at: string;
     stars: number;
     schema_version: '1.0.0';

@@ -58,7 +58,7 @@ for (const base of ['/', '/universal-agent-plugins/']) {
             pluginInstallAvailability, agentInstallExample, pluginCommands, pinnedCatalogCommands,
             resolveDistribution, vendorInstallSource, isFullyRetired,
             useDirectoryStatus: () => ({
-              current: ref(true), expired: ref(false), published: ref(true),
+              published: ref(true),
             }),
             localizedPath,
             productRootUrl,

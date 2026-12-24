@@ -622,8 +622,8 @@ func TestCacheAtomicPermissionsPreservationAndOfflineExpiry(t *testing.T) {
 		t.Fatalf("offline LKG: %v %v", got.Snapshot.Sequence, err)
 	}
 	client.Now = func() time.Time { return time.Date(2026, 9, 20, 0, 0, 0, 0, time.UTC) }
-	if _, err := client.Load(context.Background(), 0); !errors.Is(err, ErrExpired) {
-		t.Fatalf("expired offline: %v", err)
+	if got, err := client.Load(context.Background(), 0); err != nil || got.Snapshot.Sequence != 20 {
+		t.Fatalf("old offline LKG: %v %v", got.Snapshot.Sequence, err)
 	}
 	client.Now = func() time.Time { return time.Date(2026, 8, 20, 10, 0, 0, 0, time.UTC) }
 	if _, err := client.Load(context.Background(), 0); !errors.Is(err, ErrClockSkew) {

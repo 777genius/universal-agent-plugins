@@ -17,9 +17,8 @@ const plugin = computed(() =>
       item.trust_state === 'conformant_unreviewed' && item.install_source === requestedSource.value,
   ),
 );
-const discoveryStale = useDiscoveryIsStale(() => plugin.value ?? {});
 const discoverySettled = computed(() =>
-  ['current', 'cached', 'stale', 'unavailable'].includes(discovery.value.state),
+  ['current', 'cached', 'unavailable'].includes(discovery.value.state),
 );
 const availableClients = computed(() =>
   plugin.value
@@ -135,7 +134,7 @@ usePageSeo(
             </div>
           </dl>
 
-          <SecurityAssessmentPanel v-if="plugin.security && !discoveryStale" :plugin="plugin" />
+          <SecurityAssessmentPanel v-if="plugin.security" :plugin="plugin" />
           <SkillSpectorAssessment
             :applicable="plugin.components.includes('skills')"
             :subject="{

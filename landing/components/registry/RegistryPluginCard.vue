@@ -20,9 +20,8 @@ const props = withDefaults(
   { alternatives: () => [] },
 );
 const { asset, pluginIcon, sourceUrl } = useSite();
-const { current, expired, published } = useDirectoryStatus();
+const { published } = useDirectoryStatus();
 const isDiscovered = computed(() => props.plugin.trust_state === 'conformant_unreviewed');
-const discoveryStale = useDiscoveryIsStale(() => props.plugin);
 const selection = usePluginInstallSelection(() => props.plugin);
 const {
   targets,
@@ -73,25 +72,25 @@ function diagnosticText(
 }
 const resolution = selection.resolution;
 const selectedDistribution = computed(() =>
-  isDiscovered.value || current.value ? resolution.value.distribution : undefined,
+  isDiscovered.value || published.value ? resolution.value.distribution : undefined,
 );
 const canChooseInstall = computed(
   () =>
     props.plugin.installable &&
     props.plugin.discovery?.availability !== 'unavailable' &&
-    (isDiscovered.value || current.value),
+    (isDiscovered.value || published.value),
 );
 const canInstall = computed(
   () =>
     (scope.value !== 'project' ||
       !autoDetect.value ||
       Boolean(projectAutomatic.value?.resolution.distribution)) &&
-    ((pinnedSourceSelected.value && current.value && props.plugin.installable) ||
+    ((pinnedSourceSelected.value && published.value && props.plugin.installable) ||
       (isDiscovered.value
         ? props.plugin.installable &&
           props.plugin.discovery?.availability !== 'unavailable' &&
           (autoDetect.value || Boolean(selectedDistribution.value) || guidedWebSelected.value)
-        : current.value &&
+        : published.value &&
           (autoDetect.value
             ? props.plugin.installable
             : Boolean(selectedDistribution.value) || guidedWebSelected.value))),
@@ -121,7 +120,7 @@ const showDesktopGuide = computed(
     Boolean(targetDistributions.value.get('chatgpt')),
 );
 const vendorInstall = computed(() => vendorInstallSource(props.plugin));
-const vendorAvailable = computed(() => Boolean(vendorInstall.value && current.value));
+const vendorAvailable = computed(() => Boolean(vendorInstall.value && published.value));
 const iconURL = computed(() => pluginIcon(props.plugin));
 const autoOption = computed(() => ({
   label: t('registryUi.card.allInstalledAgentsRecommended'),
@@ -142,8 +141,6 @@ const targetOptions = computed(() =>
       const hint = pluginTargetDescription(props.plugin, client, {
         scope: scope.value,
         published: published.value,
-        expired: expired.value,
-        current: current.value,
       });
       return t(hint.key, hint.params);
     })(),
@@ -227,11 +224,9 @@ function alternativeDetailURL(alternative: RegistryPlugin) {
           >{{
             canInstall || vendorAvailable
               ? t('registryUi.card.reviewedListing')
-              : expired
-                ? t('registryUi.card.temporarilyPaused')
-                : !published
-                  ? t('registryUi.card.previewOnly')
-                  : t('registryUi.card.notAvailable')
+              : !published
+                ? t('registryUi.card.previewOnly')
+                : t('registryUi.card.notAvailable')
           }}</span
         >
       </template>
@@ -289,7 +284,7 @@ function alternativeDetailURL(alternative: RegistryPlugin) {
     </p>
     <div class="plugin-card__assessments">
       <SecurityAssessmentBadge
-        v-if="plugin.security && !discoveryStale && assessedRevisionMatches"
+        v-if="plugin.security && assessedRevisionMatches"
         :plugin="plugin"
         :details-to="securityDetailURL"
       />
@@ -378,7 +373,7 @@ function alternativeDetailURL(alternative: RegistryPlugin) {
               >
             </p>
             <p
-              v-if="!autoDetect && resolution.fallback_reason && current"
+              v-if="!autoDetect && resolution.fallback_reason && published"
               class="plugin-card__author"
             >
               {{ diagnosticText(resolution.fallback_diagnostic, resolution.fallback_reason) }}
@@ -457,11 +452,9 @@ function alternativeDetailURL(alternative: RegistryPlugin) {
         <span v-else class="plugin-card__unavailable">{{
           isDiscovered
             ? t('registryUi.card.unavailableAtItsIndexedSourceNoInstallCommandIsGenerated')
-            : expired
-              ? t('registryUi.card.commandsDisabledBecauseTheDirectoryIsTemporarilyStale')
-              : !published
-                ? t('registryUi.card.commandsDisabledInPreview')
-                : diagnosticText(resolution.unavailable_diagnostic, resolution.unavailable_reason)
+            : !published
+              ? t('registryUi.card.commandsDisabledInPreview')
+              : diagnosticText(resolution.unavailable_diagnostic, resolution.unavailable_reason)
         }}</span>
         <AuthenticationIndicator :indicator="authentication" />
       </div>

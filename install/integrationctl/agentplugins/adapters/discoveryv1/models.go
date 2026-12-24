@@ -180,7 +180,6 @@ var (
 	ErrDigestMismatch   = errors.New("Discovery artifact digest mismatch")
 	ErrInvalidSignature = errors.New("invalid Discovery snapshot signature")
 	ErrSequenceMismatch = errors.New("Discovery schema or sequence mismatch")
-	ErrExpired          = errors.New("Discovery snapshot is expired")
 	ErrClockSkew        = errors.New("local clock is before Discovery generation time")
 	ErrRollback         = errors.New("Discovery snapshot sequence is below local floor")
 	ErrSequenceConflict = errors.New("Discovery sequence has conflicting authenticated bytes")
@@ -505,15 +504,8 @@ func ValidityError(snapshot Snapshot, now time.Time) error {
 	if err != nil {
 		return err
 	}
-	expires, err := parseTimestamp(snapshot.ExpiresAt)
-	if err != nil {
-		return err
-	}
 	if now.UTC().Before(generated) {
 		return ErrClockSkew
-	}
-	if !now.UTC().Before(expires) {
-		return ErrExpired
 	}
 	return nil
 }

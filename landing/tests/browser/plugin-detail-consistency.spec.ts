@@ -77,22 +77,21 @@ for (const width of [1440, 390]) {
   });
 }
 
-test('expired Directory disables both catalog and standalone install promises', async ({ page }) => {
+test('an expired Directory keeps catalog and standalone install commands', async ({ page }) => {
   const errors = await offline(page);
   const index = eligibleFixture();
   index.expires_at = '2026-01-01T00:00:00Z';
   await projections(page, index);
   await navigate(page, '/', 'en', '?q=i18n-state-00');
   const card = page.locator('[data-install-source="i18n-state-00"]').first();
-  await expect(card.locator('.plugin-card__ribbon')).toHaveText('temporarily paused');
-  await expect(card.locator('.plugin-card__install-toggle')).toHaveCount(0);
+  await expect(card.locator('.plugin-card__ribbon')).not.toHaveClass(/plugin-card__ribbon--muted/);
+  await expect(card.locator('.plugin-card__install-toggle')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await card.locator('.plugin-card__title-link').click();
   const detail = page.locator('.plugin-detail[data-install-source="i18n-state-00"]');
-  await expect(detail.locator('.plugin-detail__status')).toHaveText('temporarily paused');
-  await expect(detail.locator('.plugin-detail__status')).toHaveClass(/plugin-detail__status--muted/);
-  await expect(detail.locator('.plugin-detail__install-cta')).toHaveCount(0);
-  await expect(detail.locator('.command-snippet--add')).toHaveCount(0);
+  await expect(detail.locator('.plugin-detail__status')).not.toHaveClass(/plugin-detail__status--muted/);
+  await expect(detail.locator('.plugin-detail__install-cta')).toHaveCount(1);
+  await expect(detail.locator('.command-snippet--add')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

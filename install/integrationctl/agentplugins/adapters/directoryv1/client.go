@@ -59,9 +59,9 @@ type Client struct {
 }
 
 // LoadLocal returns the highest authenticated embedded/cache publication at or
-// above installedFloor without performing network I/O. Expiry is deliberately
-// not an error here: this path is for read-only provenance and best-effort
-// safety warnings, never for authorizing installation or rematerialization.
+// above installedFloor without performing network I/O. This path is for
+// read-only provenance and best-effort safety warnings, never for authorizing
+// installation or rematerialization.
 func (client Client) LoadLocal(installedFloor uint64) (VerifiedBundle, error) {
 	if len(client.Trust.Keys) == 0 {
 		return VerifiedBundle{}, ErrNoTrustedKeys
@@ -96,13 +96,12 @@ var (
 	ErrResponseTooLarge  = errors.New("directory response exceeds declared limit")
 	ErrRollback          = errors.New("directory snapshot sequence is below local floor")
 	ErrSequenceConflict  = errors.New("directory snapshot sequence has conflicting authenticated bytes")
-	ErrExpired           = errors.New("directory snapshot is expired")
 	ErrClockSkew         = errors.New("local clock is before directory generation time")
 	ErrUnavailable       = errors.New("no valid directory snapshot is available")
 	ErrBootstrapNotReady = errors.New("production directory bootstrap is not release-ready")
 )
 
-// Load obtains an unexpired schema-1 snapshot. installedFloor must be the
+// Load obtains a schema-1 snapshot; its age never disqualifies it. installedFloor must be the
 // highest sequence recorded by Directory-managed installations, so cache loss
 // cannot lower rollback protection.
 func (client Client) Load(ctx context.Context, installedFloor uint64) (VerifiedBundle, error) {
@@ -202,7 +201,7 @@ func (client Client) Load(ctx context.Context, installedFloor uint64) (VerifiedB
 		return authoritative, nil
 	}
 	// Preserve the specific safety diagnostic when all authenticated local data
-	// fails solely because of time.
+	// fails solely because of clock skew.
 	for _, candidate := range []VerifiedBundle{cached, embedded} {
 		if candidate.Snapshot.Sequence >= floor && candidate.Snapshot.Sequence > 0 {
 			if err := validityErr(candidate.Snapshot, now); err != nil {
@@ -221,15 +220,8 @@ func validityErr(snapshot domain.DirectorySnapshot, now time.Time) error {
 	if err != nil {
 		return err
 	}
-	expires, err := parseTimestamp(snapshot.ExpiresAt)
-	if err != nil {
-		return err
-	}
 	if now.Before(generated) {
 		return fmt.Errorf("%w: generated_at=%s now=%s", ErrClockSkew, snapshot.GeneratedAt, now.Format(time.RFC3339))
-	}
-	if !now.Before(expires) {
-		return fmt.Errorf("%w: expires_at=%s now=%s", ErrExpired, snapshot.ExpiresAt, now.Format(time.RFC3339))
 	}
 	return nil
 }

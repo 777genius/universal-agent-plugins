@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   loadDiscovery,
-  loadDiscoveryForDisplay,
-  verifyDiscovery,
   type CachedDiscovery,
   type DiscoveryCache,
 } from '../utils/discovery.ts';
@@ -29,21 +27,18 @@ function memoryCache(initial?: CachedDiscovery): DiscoveryCache & { value?: Cach
   };
 }
 
-test('first visit displays all 3779 authenticated expired listings while authority stays strict', async () => {
+test('first visit displays all 3779 authenticated expired listings', async () => {
   const data = signedDiscoveryFixture({ count: 3779 });
   const cache = memoryCache();
-  const bundle = await loadDiscoveryForDisplay({
+  const bundle = await loadDiscovery({
     ...options,
     cache,
     fetcher: discoveryFetcher(data),
   });
   assert.equal(bundle.snapshot.sequence, 80);
   assert.equal(bundle.search.records.length, 3779);
-  assert.equal(bundle.freshness, 'stale');
   assert.equal(bundle.source, 'remote');
   assert.deepEqual(cache.value?.bytes, data.bytes);
-  await assert.rejects(verifyDiscovery(data.bytes, discoveryTrust, {}, now), /stale/);
-  await assert.rejects(loadDiscovery({ ...options, fetcher: discoveryFetcher(data) }), /stale/);
 });
 
 test('expired verified cache survives offline and 304; fresh higher sequence replaces it', async () => {
@@ -55,9 +50,8 @@ test('expired verified cache survives offline and 304; fresh higher sequence rep
     },
     async () => new Response(null, { status: 304 }),
   ]) {
-    const bundle = await loadDiscoveryForDisplay({ ...options, cache, fetcher });
+    const bundle = await loadDiscovery({ ...options, cache, fetcher });
     assert.equal(bundle.source, 'cache');
-    assert.equal(bundle.freshness, 'stale');
     assert.equal(bundle.snapshot.sequence, 80);
   }
   const fresh = signedDiscoveryFixture({
@@ -65,13 +59,12 @@ test('expired verified cache survives offline and 304; fresh higher sequence rep
     generated: '2026-10-04T06:55:00Z',
     expires: '2026-10-05T06:55:00Z',
   });
-  const bundle = await loadDiscoveryForDisplay({
+  const bundle = await loadDiscovery({
     ...options,
     cache,
     fetcher: discoveryFetcher(fresh),
   });
   assert.equal(bundle.source, 'remote');
-  assert.equal(bundle.freshness, 'current');
   assert.equal(bundle.snapshot.sequence, 81);
   assert.deepEqual(cache.value?.bytes, fresh.bytes);
 });
@@ -96,7 +89,7 @@ test('display rejects tampered signatures/schema/search and future signed snapsh
   for (const data of invalid) {
     const cache = memoryCache();
     await assert.rejects(
-      loadDiscoveryForDisplay({ ...options, cache, fetcher: discoveryFetcher(data) }),
+      loadDiscovery({ ...options, cache, fetcher: discoveryFetcher(data) }),
     );
     assert.equal(cache.value, undefined);
   }
@@ -107,7 +100,7 @@ test('invalid network replacement falls back only to reverified cache; corrupt c
   const invalid = signedDiscoveryFixture({ sequence: 81 });
   invalid.bytes.envelope[20] ^= 1;
   const cache = memoryCache({ bytes: old.bytes, etags: {} });
-  const bundle = await loadDiscoveryForDisplay({
+  const bundle = await loadDiscovery({
     ...options,
     cache,
     fetcher: discoveryFetcher(invalid),
@@ -117,7 +110,7 @@ test('invalid network replacement falls back only to reverified cache; corrupt c
   assert.deepEqual(cache.value?.bytes, old.bytes);
   cache.value = { bytes: invalid.bytes, etags: {} };
   await assert.rejects(
-    loadDiscoveryForDisplay({
+    loadDiscovery({
       ...options,
       cache,
       fetcher: async () => new Response(null, { status: 304 }),
@@ -130,7 +123,7 @@ test('rollback and equal-sequence equivocation never replace verified display ca
   const cache = memoryCache({ bytes: old.bytes, etags: {} });
   const lower = signedDiscoveryFixture({ sequence: 79 });
   assert.equal(
-    (await loadDiscoveryForDisplay({ ...options, cache, fetcher: discoveryFetcher(lower) }))
+    (await loadDiscovery({ ...options, cache, fetcher: discoveryFetcher(lower) }))
       .snapshot.sequence,
     80,
   );
@@ -138,21 +131,12 @@ test('rollback and equal-sequence equivocation never replace verified display ca
   const pointer = JSON.parse(new TextDecoder().decode(fork.bytes.pointer));
   pointer.fetch_contract.retry_attempts = 2;
   fork.bytes.pointer = new TextEncoder().encode(canonicalJSON(pointer, 'Discovery'));
-  const retained = await loadDiscoveryForDisplay({
+  const retained = await loadDiscovery({
     ...options,
     cache,
     fetcher: discoveryFetcher(fork),
   });
   assert.equal(retained.snapshot.sequence, 80);
   assert.equal(retained.source, 'cache');
-  await assert.rejects(
-    loadDiscovery({
-      ...options,
-      now: new Date('2026-10-04T06:00:00Z'),
-      cache,
-      fetcher: discoveryFetcher(fork),
-    }),
-    /equivocation/,
-  );
   assert.deepEqual(cache.value?.bytes, old.bytes);
 });

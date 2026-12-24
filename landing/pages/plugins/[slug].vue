@@ -29,7 +29,7 @@ if (!plugin || plugin.trust_state === 'conformant_unreviewed') {
 
 const iconURL = pluginIcon(plugin);
 const benefit = pluginBenefit(plugin);
-const { current, expired, published } = useDirectoryStatus();
+const { published } = useDirectoryStatus();
 // Use the picker's existing routes, preserving public Desktop/Web surface names.
 const clientDelivery = installTargets.flatMap((client) => {
   const user = pluginInstallAvailability(plugin, [client.id], 'user');
@@ -91,7 +91,7 @@ const targets = ref<InstallTargetID[]>(initialTarget ? [initialTarget] : []);
 const autoDetect = ref(true);
 const installAvailable = computed(
   () =>
-    current.value &&
+    published.value &&
     !isFullyRetired(plugin) &&
     (plugin.installable || Boolean(vendorInstallSource(plugin))),
 );
@@ -99,11 +99,9 @@ const trustLabel = computed(() =>
   t(
     installAvailable.value
       ? 'registryUi.detail.reviewedListing'
-      : expired.value
-        ? 'registryUi.card.temporarilyPaused'
-        : !published.value
-          ? 'registryUi.card.previewOnly'
-          : 'registryUi.card.notAvailable',
+      : !published.value
+        ? 'registryUi.card.previewOnly'
+        : 'registryUi.card.notAvailable',
   ),
 );
 const siteUrl = productRootUrl(String(config.public.siteUrl), String(config.app.baseURL)).replace(

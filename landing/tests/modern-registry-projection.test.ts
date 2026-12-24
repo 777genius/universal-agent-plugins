@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { parseDirectoryData, directoryIsExpired } from '../utils/registry.ts';
+import { parseDirectoryData } from '../utils/registry.ts';
 import { parseModernSnapshot } from '../utils/registry-codecs/signed.ts';
 import { modernReleaseTargets } from '../utils/registry-codecs/evidence.ts';
 import { clientIds } from '../data/clientIds.generated.ts';
@@ -23,7 +23,6 @@ test('modern projection keeps known denials and all emitted client IDs are gener
   assert.ok(release.targets.every((target) => clientIds.includes(target.client)));
   assert.ok(release.evidence.every((item) => clientIds.includes(item.client)));
   assert.ok(!JSON.stringify(index).includes('future-test-agent'));
-  assert.equal(directoryIsExpired(index, Date.parse('2026-12-15T00:00:00Z')), true);
   assert.throws(() => parseDirectoryData(fixture(), 'published_snapshot'), /invalid or duplicate client/);
   assert.throws(() => parseDirectoryData(fixture(), 'review_preview'), /invalid or duplicate client/);
   assert.throws(() => parseModernSnapshot({ ...fixture(), snapshot_schema_version: 2 }), /schema 1/);

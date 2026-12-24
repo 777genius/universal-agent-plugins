@@ -108,7 +108,6 @@ var (
 	ErrDigestMismatch   = errors.New("Security Index digest mismatch")
 	ErrInvalidSignature = errors.New("invalid Security Index signature")
 	ErrSequenceMismatch = errors.New("Security Index sequence mismatch")
-	ErrExpired          = errors.New("Security Index is expired")
 	ErrClockSkew        = errors.New("local clock is before Security Index generation time")
 )
 
@@ -214,15 +213,8 @@ func ValidityError(snapshot Snapshot, now time.Time) error {
 	if err != nil {
 		return err
 	}
-	expires, err := parseTimestamp(snapshot.ExpiresAt)
-	if err != nil {
-		return err
-	}
 	if now.UTC().Before(generated) {
 		return ErrClockSkew
-	}
-	if !now.UTC().Before(expires) {
-		return ErrExpired
 	}
 	return nil
 }

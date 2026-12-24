@@ -10,7 +10,6 @@ import type {
 import type { ClientID, ComponentID, RegistryPlugin } from '../types/registry';
 import {
   assertExactKeys,
-  bytesEqual,
   canonicalJSON,
   decodeBase64,
   encodeBase64,
@@ -56,8 +55,6 @@ export interface DiscoveryLoadOptions {
   fetcher?: typeof fetch;
   now?: Date;
 }
-
-export class DiscoveryEquivocationError extends Error {}
 
 export class BrowserDiscoveryCache implements DiscoveryCache {
   readonly cacheName = 'uap-discovery-v1';
@@ -109,31 +106,13 @@ export class BrowserDiscoveryCache implements DiscoveryCache {
 }
 
 export async function loadDiscovery(options: DiscoveryLoadOptions): Promise<DiscoveryBundle> {
-  return loadAuthenticatedDiscovery(options, true);
-}
-
-// Browsing historical signed metadata grants no installation authority.
-export async function loadDiscoveryForDisplay(
-  options: DiscoveryLoadOptions,
-): Promise<DiscoveryBundle> {
-  return loadAuthenticatedDiscovery(options, false);
-}
-
-async function loadAuthenticatedDiscovery(
-  options: DiscoveryLoadOptions,
-  requireFresh: boolean,
-): Promise<DiscoveryBundle> {
   const fetcher = options.fetcher ?? fetch;
   const now = options.now ?? new Date();
   const cachedRaw = await options.cache?.load().catch(() => undefined);
   const cached = cachedRaw
-    ? await verifyAuthenticatedDiscovery(
-        cachedRaw.bytes,
-        options.trust,
-        cachedRaw.etags,
-        now,
-        requireFresh,
-      ).catch(() => undefined)
+    ? await verifyDiscovery(cachedRaw.bytes, options.trust, cachedRaw.etags, now).catch(
+        () => undefined,
+      )
     : undefined;
   const pointerResponse = await fetchSignedArtifact(
     new URL('latest.json', options.origin),
@@ -152,13 +131,9 @@ async function loadAuthenticatedDiscovery(
 
   try {
     const pointer = parsePointer(pointerResponse.bytes);
-    if (cached && pointer.sequence < cached.snapshot.sequence)
+    // A rollback or a fork of the same sequence never replaces the verified cache.
+    if (cached && pointer.sequence <= cached.snapshot.sequence)
       return { ...cached, source: 'cache' };
-    if (cached && pointer.sequence === cached.snapshot.sequence) {
-      if (!bytesEqual(pointerResponse.bytes, cached.bytes.pointer))
-        throw new DiscoveryEquivocationError('Discovery sequence equivocation detected');
-      return { ...cached, source: 'cache' };
-    }
 
     const artifactSpecs: Array<[Exclude<ArtifactName, 'pointer'>, string, number]> = [
       ['snapshot', pointer.snapshot_path, pointer.fetch_contract.snapshot_max_bytes],
@@ -194,37 +169,21 @@ async function loadAuthenticatedDiscovery(
       envelope: responses.envelope.etag,
       search: responses.search.etag,
     };
-    const verified = await verifyAuthenticatedDiscovery(
-      bytes,
-      options.trust,
-      etags,
-      now,
-      requireFresh,
-    );
+    const verified = await verifyDiscovery(bytes, options.trust, etags, now);
     await options.cache?.store({ bytes, etags }).catch(() => undefined);
     return { ...verified, source: 'remote' };
   } catch (error) {
-    if (error instanceof DiscoveryEquivocationError && requireFresh) throw error;
     if (cached) return { ...cached, source: 'cache' };
     throw error;
   }
 }
 
-export async function verifyDiscovery(
-  bytes: Record<ArtifactName, Uint8Array>,
-  trust: DiscoveryTrust,
-  etags: DiscoveryBundle['etags'] = {},
-  now = new Date(),
-): Promise<DiscoveryBundle> {
-  return verifyAuthenticatedDiscovery(bytes, trust, etags, now, true);
-}
-
-async function verifyAuthenticatedDiscovery(
+// Authenticity and integrity only: snapshot age never withholds listings or commands.
+async function verifyDiscovery(
   bytes: Record<ArtifactName, Uint8Array>,
   trust: DiscoveryTrust,
   etags: DiscoveryBundle['etags'],
   now: Date,
-  requireFresh: boolean,
 ): Promise<DiscoveryBundle> {
   const pointer = parsePointer(bytes.pointer);
   const envelope = parseCanonicalJSON<DiscoveryEnvelope>(bytes.envelope, 'Discovery', 'envelope');
@@ -286,12 +245,9 @@ async function verifyAuthenticatedDiscovery(
       throw new Error('Discovery search record mismatch');
   }
   const generated = parseUTCTimestamp(snapshot.generated_at, 'Discovery');
-  const expires = parseUTCTimestamp(snapshot.expires_at, 'Discovery');
   if (now.getTime() < generated.getTime())
     throw new Error('Discovery local clock is before generation time');
-  const freshness = now.getTime() >= expires.getTime() ? 'stale' : 'current';
-  if (requireFresh && freshness === 'stale') throw new Error('Discovery snapshot is stale');
-  return { pointer, envelope, snapshot, search, bytes, etags, source: 'cache', freshness };
+  return { pointer, envelope, snapshot, search, bytes, etags, source: 'cache' };
 }
 
 export function discoveryPlugin(
@@ -381,7 +337,6 @@ export function discoveryPlugin(
     discovery: {
       sequence: snapshot.sequence,
       generated_at: snapshot.generated_at,
-      expires_at: snapshot.expires_at,
       repository_updated_at: record.repository_updated_at,
       stars: record.stars,
       schema_version: record.schema_version,

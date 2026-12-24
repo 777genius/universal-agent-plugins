@@ -65,13 +65,13 @@ test('loadFirstAvailable returns the first successful origin', async () => {
   assert.deepEqual(seen, ['https://baked.example/discovery/']);
 });
 
-test('loadFirstAvailable falls back after a stale baked copy', async () => {
+test('loadFirstAvailable falls back after an unverifiable baked copy', async () => {
   const seen: string[] = [];
   const value = await loadFirstAvailable(
     [new URL('https://baked.example/discovery/'), new URL('https://live.example/discovery/')],
     async (origin) => {
       seen.push(origin.href);
-      if (origin.hostname === 'baked.example') throw new Error('Discovery snapshot is stale');
+      if (origin.hostname === 'baked.example') throw new Error('Discovery signature is invalid');
       return 'live';
     },
   );
