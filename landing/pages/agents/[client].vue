@@ -25,7 +25,7 @@ if (!client) {
 }
 
 const registry = await useRegistryPage({ projection: { kind: 'client', value: client.id } });
-const { current, expired } = useDirectoryStatus(true);
+const { published } = useDirectoryStatus();
 
 const reviewedPlugins = catalogVisiblePlugins(registry.plugins).filter(
   (plugin) =>
@@ -88,14 +88,14 @@ const pinnedExample = computed(() =>
     ? exampleAvailability.value.selection
     : undefined,
 );
-// The CLI limitation stays visible after expiry even while source commands are withheld.
+// The CLI limitation stays visible even while preview source commands are withheld.
 const pinnedRepairLimitation = computed(() => pinnedCatalogRepairLimitation(pinnedExample.value));
 const exampleSource = computed(
   () => pinnedExample.value?.selector ?? example.value?.plugin.install_source ?? './my-plugin',
 );
 const installCommand = computed(() => {
   if (!example.value) return `npx -y universal-agent-plugins@latest add ./my-plugin --target ${client.id}`;
-  if (!current.value) return '';
+  if (!published.value) return '';
   return pinnedExample.value
     ? pinnedCatalogCommands(example.value.plugin, pinnedExample.value.client, exampleScope.value).add
     : pluginCommands(example.value.plugin, [example.value.target], undefined, exampleScope.value).add;
@@ -192,24 +192,16 @@ usePageSeo(title, () => t(`${client.presentationKey}.intro`), {
                 kind="add"
                 :label="t('registryUi.agentPage.install')"
               />
-              <p v-if="!needsLocalExample && !current" role="status">
-                <strong>{{
-                  t(
-                    expired
-                      ? 'registryUi.install.commandsUnavailableStaleDirectory'
-                      : 'registryUi.install.commandsUnavailableInReviewPreview',
-                  )
-                }}</strong>
+              <p v-if="!needsLocalExample && !published" role="status">
+                <strong>{{ t('registryUi.install.commandsUnavailableInReviewPreview') }}</strong>
                 {{
                   t(
-                    expired
-                      ? 'registryUi.install.thisSignedSnapshotHasExpiredBrowseItsHistoryThenReturnAfterAFreshSnapshotIsPublished'
-                      : 'registryUi.install.unresolvedDataIsForReviewOnlyProductionCommandsRequireAPublishedSignedDirectorySnapshot',
+                    'registryUi.install.unresolvedDataIsForReviewOnlyProductionCommandsRequireAPublishedSignedDirectorySnapshot',
                   )
                 }}
               </p>
               <i18n-t
-                v-if="!needsLocalExample && current"
+                v-if="!needsLocalExample && published"
                 keypath="registryUi.agentPage.tryPlugin"
                 tag="p"
                 scope="global"

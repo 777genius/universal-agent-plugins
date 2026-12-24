@@ -29,7 +29,7 @@ test('expired authenticated mirror keeps community catalog interactive with exac
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   const catalog = page.locator('.catalog');
-  await expect(catalog).toHaveAttribute('data-discovery-state', 'stale', { timeout: 20_000 });
+  await expect(catalog).toHaveAttribute('data-discovery-state', 'current', { timeout: 20_000 });
   await expect(catalog.locator('.discovery-status')).toHaveCount(0);
   const total = Number((await page.locator('.hero__plugin-count').innerText()).replace(/\D/g, ''));
   expect(total).toBeGreaterThan(29);
@@ -45,7 +45,6 @@ test('expired authenticated mirror keeps community catalog interactive with exac
   const expectedAdd = `npx -y universal-agent-plugins@latest add github:${record!.repository}@${record!.revision}${record!.package_path ? `//${record!.package_path}` : ''}`;
   await community.locator('.plugin-card__install-toggle').click();
   await expect(page.getByRole('dialog').locator('.command-snippet--add code')).toHaveText(expectedAdd);
-  await expect(community.locator('.plugin-card__security')).toHaveCount(0);
 
   await navigate(page, '/plugins/community/', 'en', `?source=${encodeURIComponent(source!)}`);
   await expect(page.locator('.install-panel .command-snippet')).toHaveCount(4);
@@ -53,14 +52,13 @@ test('expired authenticated mirror keeps community catalog interactive with exac
   await expect(page.locator('.community-plugin-page')).not.toContainText(
     /catalog expired|catalog has expired|historical signed listing|stale Directory/i,
   );
-  await expect(page.locator('#security-review')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'View on GitHub', exact: true })).toBeVisible();
 
   // Reload with every Discovery request blocked: the browser must reverify its
   // cached signed bytes and keep the large community catalog.
   await page.route('**/discovery/**', (route) => route.abort());
   await page.goto('./');
-  await expect(catalog).toHaveAttribute('data-discovery-state', 'stale', { timeout: 20_000 });
+  await expect(catalog).toHaveAttribute('data-discovery-state', 'cached', { timeout: 20_000 });
   await expect(catalog.locator('.discovery-status')).toHaveCount(0);
   const cachedCommunity = await revealCommunityCard(
     catalog,
@@ -68,7 +66,6 @@ test('expired authenticated mirror keeps community catalog interactive with exac
   );
   await cachedCommunity.locator('.plugin-card__install-toggle').click();
   await expect(page.getByRole('dialog').locator('.command-snippet--add code')).toHaveText(expectedAdd);
-  await expect(cachedCommunity.locator('.plugin-card__security')).toHaveCount(0);
   await expect(page.locator('.hero__plugin-count')).toHaveText(
     new Intl.NumberFormat('en').format(total),
   );

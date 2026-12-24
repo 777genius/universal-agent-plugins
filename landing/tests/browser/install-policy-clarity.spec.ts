@@ -282,26 +282,30 @@ test('detail distinguishes a signed Project-only route from an exact Git alterna
   expect(errors).toEqual([]);
 });
 
-test('a mounted agent page withdraws its signed Directory example on expiry', async ({ page }) => {
+test('an expired signed Directory keeps every install surface available', async ({ page }) => {
   const errors = await offline(page);
   const index = pluginWithOnlyCodex();
   index.plugins[0]!.trust_state = 'reviewed';
-  const start = new Date();
-  index.expires_at = new Date(start.getTime() + 10 * 60_000).toISOString();
-  await page.clock.install({ time: start });
+  index.expires_at = new Date(Date.now() - 60_000).toISOString();
   await projections(page, index);
-  await navigate(page, '/agents/codex', 'en');
 
+  await navigate(page, '/agents/codex', 'en');
   const install = page.locator('.agent-page__install');
   await expect(install.locator('.command-snippet--add code'))
     .toHaveText('npx -y universal-agent-plugins@latest add i18n-state-00 --target codex');
-  await page.clock.fastForward(11 * 60_000);
-  await expect(install.locator('.command-snippet')).toHaveCount(0);
-  await expect(install.locator('p[role="status"]')).toContainText(
-    wording('en')('registryUi.install.commandsUnavailableStaleDirectory'));
-  await expect(install.locator('p[role="status"]')).toContainText(
-    wording('en')('registryUi.install.thisSignedSnapshotHasExpiredBrowseItsHistoryThenReturnAfterAFreshSnapshotIsPublished'));
-  await expect(install).not.toContainText(wording('en')('registryUi.agentPage.packageExampleSourceHint'));
+  await expect(install.locator('p[role="status"]')).toHaveCount(0);
+
+  await navigate(page, '/plugins/i18n-state-00', 'en');
+  const panel = page.locator('.install-panel');
+  await targets(page, panel, ['Google Antigravity']);
+  for (const action of ['add', 'update', 'repair', 'remove'])
+    await expect(panel.locator(`.command-snippet--${action}`)).toHaveCount(1);
+
+  await navigate(page, '/', 'en', '?q=i18n-state-00');
+  await expect(page.locator('.hero-shell .command-snippet--add')).toHaveCount(1);
+  const card = page.locator('.plugin-card[data-install-source="i18n-state-00"]').first();
+  await openCardInstall(page, card);
+  await expect(page.getByRole('dialog').locator('.command-snippet--add')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
@@ -341,84 +345,3 @@ for (const authority of ['expired', 'preview'] as const) {
     expect(errors).toEqual([]);
   });
 }
-
-test('a mounted plugin installer withdraws source commands on Directory expiry', async ({ page }) => {
-  const errors = await offline(page);
-  const index = pluginWithOnlyCodex();
-  index.plugins[0]!.trust_state = 'reviewed';
-  const start = new Date();
-  index.expires_at = new Date(start.getTime() + 10 * 60_000).toISOString();
-  await page.clock.install({ time: start });
-  await projections(page, index);
-  await navigate(page, '/plugins/i18n-state-00', 'en');
-
-  const panel = page.locator('.install-panel');
-  await targets(page, panel, ['Google Antigravity']);
-  await expect(panel.locator('.command-snippet--add code'))
-    .toContainText('universal-agent-plugins@latest add github:');
-  await expect(panel.locator('.command-snippet--repair')).toHaveCount(1);
-
-  // Commands must expire on an already-open detail page, without navigation.
-  await page.clock.fastForward(11 * 60_000);
-  for (const action of ['add', 'update', 'repair', 'remove'])
-    await expect(panel.locator(`.command-snippet--${action}`)).toHaveCount(0);
-  await expect(panel).toContainText(wording('en')('registryUi.install.commandsUnavailableStaleDirectory'));
-  expect(errors).toEqual([]);
-});
-
-for (const path of ['/', '/plugins/'] as const) {
-  test('catalog source commands expire without navigation on ' + path, async ({ page }) => {
-    const errors = await offline(page);
-    const index = pluginWithOnlyCodex();
-    index.plugins[0]!.trust_state = 'reviewed';
-    const start = new Date();
-    index.expires_at = new Date(start.getTime() + 10 * 60_000).toISOString();
-    await page.clock.install({ time: start });
-    await projections(page, index);
-    await navigate(page, path, 'en', path === '/' ? '?q=i18n-state-00' : '');
-
-    const card = page.locator('.plugin-card[data-install-source="i18n-state-00"]').first();
-    await openCardInstall(page, card);
-    await targets(page, card, ['Google Antigravity']);
-    await expect(page.getByRole('dialog').locator('.command-snippet--add code'))
-      .toContainText('universal-agent-plugins@latest add github:');
-    await expect(page.getByRole('dialog').locator('.command-snippet--repair')).toHaveCount(0);
-    if (path === '/') {
-      const hero = page.locator('.hero-shell');
-      await targets(page, hero, ['Google Antigravity']);
-      await expect(hero.locator('.command-snippet--add code'))
-        .toContainText('universal-agent-plugins@latest add github:');
-      await openCardInstall(page, card);
-      await expect(page.getByRole('dialog').locator('.command-snippet--add code'))
-        .toContainText('universal-agent-plugins@latest add github:');
-    }
-
-    await page.clock.fastForward(11 * 60_000);
-    await expect(page.getByRole('dialog').locator('.command-snippet--add')).toHaveCount(0);
-    if (path === '/') await expect(page.locator('.hero-shell .command-snippet--add')).toHaveCount(0);
-    expect(errors).toEqual([]);
-  });
-}
-
-test('an open Antigravity agent page withdraws pinned add on Directory expiry without a stale repair warning', async ({ page }) => {
-  const errors = await offline(page);
-  const index = pluginWithOnlyCodex();
-  index.plugins[0]!.trust_state = 'reviewed';
-  const start = new Date();
-  index.expires_at = new Date(start.getTime() + 10 * 60_000).toISOString();
-  await page.clock.install({ time: start });
-  await projections(page, index);
-  await navigate(page, '/agents/antigravity', 'en');
-
-  const install = page.locator('.agent-page__install');
-  const repairNotice = wording('en')('registryUi.install.antigravityRepairUnavailable', { version: 'latest' });
-  await expect(install.locator('.command-snippet--add code'))
-    .toContainText('universal-agent-plugins@latest add github:');
-  await expect(install).not.toContainText(repairNotice);
-
-  // Without clock maintenance, a mounted page retains the stale add command.
-  await page.clock.fastForward(11 * 60_000);
-  await expect(install.locator('.command-snippet--add')).toHaveCount(0);
-  await expect(install).not.toContainText(repairNotice);
-  expect(errors).toEqual([]);
-});

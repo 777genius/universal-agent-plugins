@@ -38,7 +38,7 @@ func TestRunGeneratesChecksAndRejectsUnusableReleaseBootstrap(t *testing.T) {
 	if err := run(append(append([]string{}, base...), "-check", generated)); err == nil || !strings.Contains(err.Error(), "not reproducibly generated") {
 		t.Fatalf("inconsistent generated source error = %v", err)
 	}
-	if err := run(append(append([]string{}, base...), "-output", filepath.Join(t.TempDir(), "expired.go"), "-release-at", "2026-09-19T11:00:00Z")); err == nil || !strings.Contains(err.Error(), "not valid for release") {
+	if err := run(append(append([]string{}, base...), "-output", filepath.Join(t.TempDir(), "early.go"), "-release-at", "2026-08-20T10:59:59Z")); err == nil || !strings.Contains(err.Error(), "not valid for release") {
 		t.Fatalf("expired release input error = %v", err)
 	}
 	wrongBinding := append([]string{}, base...)

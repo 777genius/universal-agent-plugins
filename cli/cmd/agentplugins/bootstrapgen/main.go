@@ -120,12 +120,8 @@ func verifyReleaseWindow(bundle directoryv1.VerifiedBundle, releaseAtText string
 	if err != nil {
 		return fmt.Errorf("parse signed generated_at: %w", err)
 	}
-	expiresAt, err := time.Parse(time.RFC3339, bundle.Snapshot.ExpiresAt)
-	if err != nil {
-		return fmt.Errorf("parse signed expires_at: %w", err)
-	}
-	if releaseAt.Before(generatedAt) || !releaseAt.Before(expiresAt) {
-		return fmt.Errorf("signed Directory bootstrap is not valid for release at %s (valid [%s, %s))", releaseAt.UTC().Format(time.RFC3339), generatedAt, expiresAt)
+	if releaseAt.Before(generatedAt) {
+		return fmt.Errorf("signed Directory bootstrap is not valid for release at %s (generated %s)", releaseAt.UTC().Format(time.RFC3339), generatedAt.Format(time.RFC3339))
 	}
 	return nil
 }

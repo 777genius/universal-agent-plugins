@@ -34,7 +34,7 @@ const targetlessFixture = {
 const messages = JSON.parse(readFileSync(new URL('../i18n/locales/en.json', import.meta.url), 'utf8'));
 const i18n = createI18n<[LocaleMessageDictionary<VueMessageType>], 'en', false>({ legacy: false, locale: 'en', messages: { en: messages } }).global;
 
-function panelState({ installable = true, autoDetect = true, current = true, stale = false, reviewed = false } = {}) {
+function panelState({ installable = true, autoDetect = true, published = true, reviewed = false } = {}) {
   return runInNewContext(script, {
     ref,
     useI18n: () => i18n,
@@ -56,11 +56,8 @@ function panelState({ installable = true, autoDetect = true, current = true, sta
     }),
     useSite: () => ({ asset: (path: string) => path, sourceUrl: () => '' }),
     useDirectoryStatus: () => ({
-      current: { value: current },
-      expired: { value: !current },
-      published: { value: true },
+      published: { value: published },
     }),
-    useDiscoveryIsStale: () => ({ value: stale }),
     clients: [{ id: 'codex', name: 'Codex', icon: 'codex.svg' }],
     installTargets,
     canonicalInstallTarget,
@@ -91,7 +88,7 @@ test('installable install-time fixture with no targets exposes all four automati
 
 test('targetless fixture cannot bypass explicit selection and reviewed commands retain Directory authority', () => {
   assert.equal(panelState({ autoDetect: false }).commands.value, undefined);
-  assert.equal(panelState({ current: false, reviewed: true }).commands.value, undefined);
+  assert.equal(panelState({ published: false, reviewed: true }).commands.value, undefined);
 });
 
 test('non-installable targetless fixture has an explicit reason and no commands', () => {
@@ -100,9 +97,9 @@ test('non-installable targetless fixture has an explicit reason and no commands'
   assert.match(state.unavailableDiscoveryReason.value, /doesn't include any tools/);
 });
 
-test('community automatic commands remain available regardless of catalog or reviewed Directory age', () => {
-  for (const current of [true, false]) {
-    const state = panelState({ stale: true, current });
+test('community automatic commands remain available regardless of Directory publication', () => {
+  for (const published of [true, false]) {
+    const state = panelState({ published });
     assert.equal(state.commands.value.add, `npx -y universal-agent-plugins@latest add github:example/targetless-fixture@${'a'.repeat(40)}`);
     assert.equal(state.unavailableDiscoveryReason.value, '');
   }

@@ -1103,7 +1103,7 @@ func TestDirectLocalAndFullSHASourcesBypassDirectoryAndExpiredDiscovery(t *testi
 			fixture := newCLIFixture(t, []domain.DetectedClient{fixtureClient(t, domain.ClientCursor)})
 			plugin := writeCLIPlugin(t)
 			directory := &fixedDirectoryClient{err: fmt.Errorf("Directory must not be called")}
-			discovery := &fixedDiscoveryClient{err: discoveryv1.ErrExpired}
+			discovery := &fixedDiscoveryClient{err: discoveryv1.ErrUnavailable}
 			acquirer := &localBackedSourceAcquirer{delegate: fixture.app.SourceAcquirer, root: plugin}
 			fixture.app.DirectoryClient = directory
 			fixture.app.DiscoveryClient = discovery

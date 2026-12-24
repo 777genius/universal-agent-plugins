@@ -36,10 +36,6 @@ const messages = JSON.parse(
 );
 const i18n = createI18n<[LocaleMessageDictionary<VueMessageType>], string, false>({ legacy: false, locale: 'en', messages: { en: messages } }).global;
 const discoveryStatus = ref({ state: 'current', count: 0 });
-const discoveryHelpers = runInNewContext(
-  stripTypeScriptTypes(readFileSync(new URL('../composables/useDiscoveryStatus.ts', import.meta.url), 'utf8')).replace(/^export /gm, '') + '\n({ useDiscoveryIsStale });',
-  { computed, useState: () => discoveryStatus },
-);
 const common = {
   computed,
   ref,
@@ -56,7 +52,6 @@ const common = {
   isReviewedMarketingKit,
   projectCatalogCommands,
   onScopeDispose: Vue.onScopeDispose,
-  ...discoveryHelpers,
   useI18n: () => i18n,
   useLocalePath: () => (path: string) => path,
   useInstallPreferencesStore,
@@ -68,7 +63,7 @@ const common = {
     sourceUrl: () => '',
     repositoryUrl: '',
   }),
-  useDirectoryStatus: () => ({ current: ref(true), published: ref(true), expired: ref(false) }),
+  useDirectoryStatus: () => ({ published: ref(true) }),
 };
 function setup(name: string, globals: object, returns: string) {
   const source = readFileSync(
@@ -215,7 +210,7 @@ test('expired community card and detail produce pinned commands with compatible 
   const panel = setup('InstallPanel', {
     defineProps: () => ({ plugin }),
     defineModel: (name: string) => name === 'targets' ? ref(['codex']) : ref(false),
-    useDirectoryStatus: () => ({ current: ref(false), published: ref(false), expired: ref(true) }),
+    useDirectoryStatus: () => ({ published: ref(false) }),
   }, 'commands, unavailableDiscoveryReason');
   assert.equal(panel.state.commands.value.add, `${expected} --target codex`);
   assert.equal(panel.state.unavailableDiscoveryReason.value, '');

@@ -14,7 +14,7 @@ const { t, locale } = useI18n();
 const localePath = useLocalePath();
 const props = defineProps<{ registry: RegistryIndex }>();
 const config = useRuntimeConfig();
-const { current, expired, published } = useDirectoryStatus();
+const { published } = useDirectoryStatus();
 const discovery = useDiscoveryStatus();
 const { asset } = useSite();
 const cliRepositoryUrl = computed(() => `https://github.com/${config.public.githubRepo}`);
@@ -32,11 +32,7 @@ if (import.meta.client) {
   watch(
     () => discovery.value.state,
     (state) => {
-      if (
-        !['current', 'cached', 'stale'].includes(state) ||
-        (state === 'stale' && !discovery.value.count)
-      )
-        return;
+      if (!['current', 'cached'].includes(state)) return;
 
       const target = groupCatalogPlugins(catalogVisiblePlugins(props.registry.plugins)).length;
       if (
@@ -123,7 +119,7 @@ const targetOptions = computed(() =>
       (autoDetect.value || !selectedTargets.value.includes(client.id)),
     description: (() => {
       const hint = pluginTargetDescription(demoPlugin.value, client, {
-        scope: 'user', published: published.value, expired: expired.value, current: current.value,
+        scope: 'user', published: published.value,
       });
       return t(hint.key, hint.params);
     })(),
@@ -185,13 +181,13 @@ const fallbackReason = computed(() => {
 defineExpose({ fallbackReason });
 const pinnedSelection = computed(() => {
   const available = pluginInstallAvailability(demoPlugin.value, selectedTargets.value);
-  return !autoDetect.value && current.value && available?.kind === 'pinned_git'
+  return !autoDetect.value && published.value && available?.kind === 'pinned_git'
     ? available.selection : undefined;
 });
 const pinnedRepairLimitation = computed(() => pinnedCatalogRepairLimitation(pinnedSelection.value));
 const command = computed(() => {
   const available = pluginInstallAvailability(demoPlugin.value, selectedTargets.value);
-  if (!current.value || (!autoDetect.value && !available))
+  if (!published.value || (!autoDetect.value && !available))
     return '';
   if (pinnedSelection.value)
     return pinnedCatalogCommands(demoPlugin.value, pinnedSelection.value.clients ?? pinnedSelection.value.client, 'user').add;
@@ -316,7 +312,7 @@ function updateTargets(values: string[]) {
                     </p>
                     <CommandSnippet v-if="command" :command="command" kind="add" inline />
                     <p v-else class="install-panel__notice" role="status">
-                      {{ t(current && !autoDetect ? 'registryUi.install.selectionRoutesUnavailable' : 'shell.hero.refreshNotice') }}
+                      {{ t(published ? 'registryUi.install.selectionRoutesUnavailable' : 'registryUi.install.commandsUnavailableInReviewPreview') }}
                     </p>
                     <p
                       v-if="command && !autoDetect && selectedTargets.includes('chatgptweb')"

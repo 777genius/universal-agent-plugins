@@ -103,11 +103,9 @@ export async function verifySecurity(
     throw new Error(`${namespace} signature is invalid`);
   }
   const generated = parseUTCTimestamp(snapshot.generated_at, namespace);
-  const expires = parseUTCTimestamp(snapshot.expires_at, namespace);
   if (now.getTime() < generated.getTime()) {
     throw new Error(`${namespace} local clock is before generation time`);
   }
-  if (now.getTime() >= expires.getTime()) throw new Error(`${namespace} is stale`);
   return { pointer, envelope, snapshot };
 }
 

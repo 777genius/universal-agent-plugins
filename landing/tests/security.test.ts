@@ -133,7 +133,7 @@ describe('signed public Security Index', () => {
     assert.equal(decorated.security?.counts.warnings, 1);
   });
 
-  it('rejects tampering, stale feeds, and inconsistent counts', async () => {
+  it('accepts expired feeds but rejects tampering and inconsistent counts', async () => {
     const data = fixture();
     const tampered = structuredClone(data.payloads);
     tampered.snapshot[tampered.snapshot.length - 2] ^= 1;
@@ -147,15 +147,12 @@ describe('signed public Security Index', () => {
       ),
       /canonical|digest|JSON/,
     );
-    await assert.rejects(
-      verifySecurity(
-        data.payloads.pointer,
-        data.payloads.snapshot,
-        data.payloads.envelope,
-        data.trust,
-        new Date('2026-10-05T00:00:00Z'),
-      ),
-      /stale/,
+    await verifySecurity(
+      data.payloads.pointer,
+      data.payloads.snapshot,
+      data.payloads.envelope,
+      data.trust,
+      new Date('2026-12-05T00:00:00Z'),
     );
 
     const invalid = fixture();

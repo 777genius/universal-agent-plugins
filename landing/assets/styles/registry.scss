@@ -658,19 +658,6 @@ img {
   text-align: center;
   font-size: 0.76rem;
 }
-.directory-meta {
-  padding: 8px 20px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-solid);
-  color: var(--muted);
-  text-align: center;
-  font-size: 0.72rem;
-}
-.directory-meta--stale {
-  border-bottom-color: color-mix(in srgb, var(--coral) 55%, var(--line));
-  background: color-mix(in srgb, var(--coral) 10%, var(--surface-solid));
-  color: var(--text);
-}
 .hero-targets {
   min-width: 0;
   margin: 0 0 20px;

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import { withAppBase } from '../utils/localizedRoutes.ts';
 import { loadFirstAvailable, resolveSignedFeedOrigins } from '../utils/signedFeeds.ts';
 
@@ -23,9 +23,9 @@ const source = readFileSync(new URL('../composables/useRegistry.ts', import.meta
   .replaceAll('export ', '');
 const script = stripTypeScriptTypes(source) + '\n({ useRegistryPage });';
 
-function harness(options: { registryPagesOrigin?: string; staleBaked?: boolean } = {}) {
+function harness(options: { registryPagesOrigin?: string; brokenBaked?: boolean } = {}) {
   const states = new Map<string, { value: any }>();
-  const status = ref<{ state: string; count: number; expiresAt?: string }>({
+  const status = ref<{ state: string; count: number }>({
     state: 'idle',
     count: 0,
   });
@@ -35,9 +35,6 @@ function harness(options: { registryPagesOrigin?: string; staleBaked?: boolean }
   const endpoints: string[] = [];
   const cacheKeys: string[] = [];
   let scope: { mount?: () => void; disposes: (() => void)[] };
-  let now = Date.parse('2026-10-04T07:00:00Z');
-  let nextTimer = 0;
-  const timers = new Map<number, { callback: () => void; due: number }>();
   let discoveryCalls = 0;
   let securityCalls = 0;
   let decorated = 0;
@@ -61,16 +58,6 @@ function harness(options: { registryPagesOrigin?: string; staleBaked?: boolean }
     URL,
     Error,
     structuredClone,
-    Date: { now: () => now, parse: Date.parse },
-    setTimeout: (callback: () => void, delay: number) => {
-      const id = ++nextTimer;
-      timers.set(id, { callback, due: now + delay });
-      return id;
-    },
-    clearTimeout: (id: number) => timers.delete(id),
-    watch: (read: () => unknown, callback: () => void) => {
-      scope.disposes.push(watch(read, callback));
-    },
     queueMicrotask,
     Element: FocusElement,
     document,
@@ -111,13 +98,13 @@ function harness(options: { registryPagesOrigin?: string; staleBaked?: boolean }
     BrowserDiscoveryCache: class {},
     resolveSignedFeedOrigins,
     loadFirstAvailable,
-    loadDiscoveryForDisplay: (request: { origin: URL }) => {
+    loadDiscovery: (request: { origin: URL }) => {
       discoveryCalls++;
       if (
-        options.staleBaked &&
+        options.brokenBaked &&
         request.origin.pathname.startsWith('/universal-agent-plugins/discovery/')
       ) {
-        return Promise.reject(new Error('Discovery snapshot is stale'));
+        return Promise.reject(new Error('Discovery signature is invalid'));
       }
       return discovery.promise;
     },
@@ -125,9 +112,9 @@ function harness(options: { registryPagesOrigin?: string; staleBaked?: boolean }
       securityCalls++;
       return security.promise;
     },
-    discoveryPlugin: (record: object, snapshot: { expires_at: string }) => ({
+    discoveryPlugin: (record: object, snapshot: { sequence: number }) => ({
       ...record,
-      discovery: { expires_at: snapshot.expires_at },
+      discovery: { sequence: snapshot.sequence },
     }),
     applySecurityAssessment: (plugin: object) => {
       decorated++;
@@ -164,18 +151,6 @@ function harness(options: { registryPagesOrigin?: string; staleBaked?: boolean }
     security,
     endpoints,
     cacheKeys,
-    async advance(milliseconds: number) {
-      now += milliseconds;
-      for (const [id, timer] of [...timers]) {
-        if (timer.due > now) continue;
-        timers.delete(id);
-        timer.callback();
-      }
-      await settle();
-    },
-    get timerCount() {
-      return timers.size;
-    },
     focus() {
       document.activeElement = new FocusElement();
     },
@@ -233,10 +208,10 @@ test('A to B to A prevents stale seed success and stale rejection from restoring
   await b.mount('late-B');
   a.dispose();
   b.dispose();
-  h.discovery.reject(new Error('expired'));
+  h.discovery.reject(new Error('unavailable'));
   await settle();
   assert.equal(h.plugins[0].name, 'new-A');
-  assert.equal(h.status.value.state, 'stale');
+  assert.equal(h.status.value.state, 'unavailable');
 });
 
 for (const phase of [
@@ -272,10 +247,10 @@ for (const phase of [
   });
 }
 
-test('stale baked discovery falls back to the live registry origin', async () => {
+test('unverifiable baked discovery falls back to the live registry origin', async () => {
   const h = harness({
     registryPagesOrigin: 'https://registry.example/',
-    staleBaked: true,
+    brokenBaked: true,
   });
   const page = h.start();
   await page.mount('catalog');
@@ -310,43 +285,7 @@ test('a remount after the focus await only decorates the new seed', async () => 
   assert.equal(h.counts.decorated, 2);
 });
 
-test('expiry retains listings and reviewed security while removing community freshness claims', async () => {
-  const h = harness();
-  const page = h.start();
-  await page.mount('reviewed');
-  h.discovery.resolve({
-    ...bundle,
-    snapshot: { ...bundle.snapshot, expires_at: '2026-10-04T07:00:01Z' },
-  });
-  h.security.resolve({ snapshot: {} });
-  await settle();
-  assert.equal(h.status.value.state, 'current');
-  assert.ok(h.plugins[1].security);
-  await h.advance(1_000);
-  assert.equal(h.status.value.state, 'stale');
-  assert.equal(h.plugins.length, 2);
-  assert.ok(h.plugins[0].security);
-  assert.equal(h.plugins[1].security, undefined);
-  page.dispose();
-  assert.equal(h.timerCount, 0);
-});
-
-test('disposed page expiry timer cannot change subsequent route state', async () => {
-  const h = harness();
-  const page = h.start();
-  await page.mount('catalog');
-  h.discovery.resolve(bundle);
-  h.security.resolve({ snapshot: {} });
-  await settle();
-  assert.equal(h.timerCount, 1);
-  page.dispose();
-  assert.equal(h.timerCount, 0);
-  const prior = JSON.stringify({ plugins: h.plugins, status: h.status.value });
-  await h.advance(86_400_000);
-  assert.equal(JSON.stringify({ plugins: h.plugins, status: h.status.value }), prior);
-});
-
-test('initial expired display applies security only to reviewed seed', async () => {
+test('an expired snapshot is displayed and assessed exactly like a current one', async () => {
   const h = harness();
   const page = h.start();
   await page.mount('reviewed');
@@ -356,10 +295,10 @@ test('initial expired display applies security only to reviewed seed', async () 
   });
   h.security.resolve({ snapshot: {} });
   await settle();
-  assert.equal(h.status.value.state, 'stale');
+  assert.equal(h.status.value.state, 'current');
   assert.equal(h.plugins.length, 2);
   assert.ok(h.plugins[0].security);
-  assert.equal(h.plugins[1].security, undefined);
-  assert.equal(h.counts.decorated, 1);
+  assert.ok(h.plugins[1].security);
+  assert.equal(h.counts.decorated, 2);
   page.dispose();
 });

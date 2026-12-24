@@ -1,5 +1,5 @@
 // Stable catalog API: client eligibility, resolution and presentation.
-import { REPOSITORY, record, parseRFC3339Instant } from './registry-codecs/common.ts';
+import { REPOSITORY, record } from './registry-codecs/common.ts';
 import { eligibleTargetPolicies } from './registry-codecs/evidence.ts';
 import { parseLegacyIndex } from './registry-codecs/legacy.ts';
 import { parseSnapshot } from './registry-codecs/signed.ts';
@@ -304,15 +304,6 @@ export function expectedDistribution(
   targets: readonly ClientID[],
 ): DistributionView | undefined {
   return resolveDistribution(plugin, targets).distribution;
-}
-
-export function directoryIsExpired(
-  registry: Pick<RegistryIndex, 'data_source' | 'expires_at'>,
-  now = Date.now(),
-): boolean {
-  if (registry.data_source !== 'published_snapshot' || !registry.expires_at) return false;
-  const expiry = parseRFC3339Instant(registry.expires_at, 'Directory expires_at');
-  return now >= expiry.epochSeconds * 1000 + Number(`0.${expiry.fraction || '0'}`) * 1000;
 }
 
 export function deliveryLabel(delivery: ReleaseTarget['delivery']): string {

@@ -238,25 +238,25 @@ func TestClientColdCachedOfflineTamperedExpiredAndRollback(t *testing.T) {
 		t.Fatalf("rollback did not retain LKG: sequence=%d err=%v", rolledBack.Snapshot.Sequence, err)
 	}
 
-	expired := discoveryFixture(t, 3, now.Add(-96*time.Hour))
-	expiredServer := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		pointer, _ := ParsePointer(expired.pointer)
-		body := expired.pointer
+	aged := discoveryFixture(t, 3, now.Add(-96*time.Hour))
+	oldServer := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		pointer, _ := ParsePointer(aged.pointer)
+		body := aged.pointer
 		switch request.URL.Path {
 		case "/" + pointer.SnapshotPath:
-			body = expired.snapshot
+			body = aged.snapshot
 		case "/" + pointer.EnvelopePath:
-			body = expired.envelope
+			body = aged.envelope
 		case "/" + pointer.SearchPath:
-			body = expired.search
+			body = aged.search
 		}
 		_, _ = writer.Write(body)
 	}))
-	defer expiredServer.Close()
-	expiredClient := Client{Origin: expiredServer.URL + "/", AllowHTTPForTests: true, Trust: expired.trust,
-		Cache: Cache{Path: filepath.Join(t.TempDir(), "expired.json")}, Now: func() time.Time { return now }}
-	if _, err := expiredClient.Load(context.Background(), 0); !errors.Is(err, ErrExpired) {
-		t.Fatalf("expired error = %v", err)
+	defer oldServer.Close()
+	oldClient := Client{Origin: oldServer.URL + "/", AllowHTTPForTests: true, Trust: aged.trust,
+		Cache: Cache{Path: filepath.Join(t.TempDir(), "old.json")}, Now: func() time.Time { return now }}
+	if old, err := oldClient.Load(context.Background(), 0); err != nil || old.Snapshot.Sequence != 3 {
+		t.Fatalf("old remote snapshot: sequence=%d err=%v", old.Snapshot.Sequence, err)
 	}
 }
 

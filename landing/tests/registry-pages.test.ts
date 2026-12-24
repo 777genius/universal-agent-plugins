@@ -25,7 +25,7 @@ async function page(
   query: Record<string, string | string[]> = {},
 ) {
   const locale = ref('en');
-  const directoryCurrent = ref(true);
+  const directoryPublished = ref(true);
   let registryInitialized = false;
   const discoveryStatus = ref({ state: 'current' });
   let seo: any;
@@ -48,7 +48,7 @@ async function page(
     installTargets, canonicalInstallTarget, hasPluginInstallTarget, pluginInstallAvailability, agentInstallExample, pluginCommands, pinnedCatalogCommands, pinnedCatalogRepairLimitation,
     useDirectoryStatus: () => {
       assert.ok(registryInitialized, 'Directory status requires an awaited page projection on a cold render');
-      return { current: directoryCurrent, expired: ref(false), published: ref(true) };
+      return { published: directoryPublished };
     },
     // Synthetic key markers test reactivity without creating translations.
     useI18n: () => ({ locale, t: (key: string) => `${locale.value}:${key}`, n: (value: number) => String(value) }),
@@ -65,7 +65,7 @@ async function page(
     usePageSeo: (title: unknown, description: unknown, options: unknown) => { seo = { title, description, options }; },
     createError: (options: object) => Object.assign(new Error(), options),
   });
-  return { locale, seo, directoryCurrent, installCommand: exposed.installCommand,
+  return { locale, seo, directoryPublished, installCommand: exposed.installCommand,
     pinnedRepairLimitation: exposed.pinnedRepairLimitation, originPlugin: exposed.originPlugin,
     exampleScope: exposed.exampleScope, navigationParents: exposed.navigationParents,
     mount: () => mounted.forEach(callback => callback()) };
@@ -143,19 +143,19 @@ test('temporarily unlisted products never reach catalog surfaces', async () => {
   }
 });
 
-test('agent pages use the exact source command and stop offering it when the Directory expires', async () => {
+test('agent pages use the exact source command and never offer it from unpublished data', async () => {
   const registry = structuredClone(fixture);
   registry.plugins[0].trust_state = 'reviewed';
   for (const client of ['hermes', 'antigravity', 'pi'] as const) {
-    const { installCommand, directoryCurrent, pinnedRepairLimitation } = await page(
+    const { installCommand, directoryPublished, pinnedRepairLimitation } = await page(
       'agents/[client].vue', { slug: 'gitlab', client }, registry,
     );
     assert.equal(toValue(installCommand), pinnedCatalogCommands(registry.plugins[0], client, 'user').add);
     assert.ok(toValue(installCommand).includes('@latest add github:'));
     assert.equal(toValue(pinnedRepairLimitation)?.key,
       undefined);
-    directoryCurrent.value = false;
-    assert.equal(toValue(installCommand), '', 'Expired source must never become a short-name command');
+    directoryPublished.value = false;
+    assert.equal(toValue(installCommand), '', 'Unpublished source must never become a short-name command');
     assert.equal(toValue(pinnedRepairLimitation)?.key,
       undefined,
       'Released repair is available without a stale warning');
@@ -196,7 +196,7 @@ for (const client of ['claude', 'codex', 'cursor'] as const) {
     assert.equal(breadcrumb.itemListElement.at(-1).item, `https://example.test/universal-agent-plugins/uk/agents/${slug}/`);
     assert.ok(!JSON.stringify(breadcrumb).includes('?plugin='), 'Context never changes canonical schema URLs');
     assert.equal(state.seo.options.canonicalPath, undefined, 'The shared SEO helper retains canonical ownership');
-    state.directoryCurrent.value = false;
+    state.directoryPublished.value = false;
     assert.equal(toValue(state.installCommand), '', 'Project context must still honor Directory expiry');
 
     const noQuery = await page('agents/[client].vue', { slug: 'gitlab', client: slug }, registry);

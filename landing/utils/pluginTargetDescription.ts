@@ -11,8 +11,6 @@ export interface InstallTargetMessage {
 export interface InstallTargetContext {
   scope: InstallScope;
   published: boolean;
-  expired: boolean;
-  current: boolean;
 }
 
 /** Shared explanation only. Installation authority stays in the existing resolver. */
@@ -26,11 +24,9 @@ export function pluginTargetDescription(
       : 'registryUi.card.unavailableAtItsIndexedSource');
   if (!context.published)
     return message('registryUi.install.unavailableReviewDataIsNotInstallationAuthority');
-  if (context.expired)
-    return message('registryUi.install.unavailableSignedDirectorySnapshotExpired');
 
   const available = pluginInstallAvailability(plugin, [client.id], context.scope);
-  if (available?.kind === 'pinned_git' && context.current)
+  if (available?.kind === 'pinned_git')
     return message('registryUi.install.pinnedSourceShort');
   if (available?.kind === 'guided_web')
     return message('registryUi.install.webSetupShort');

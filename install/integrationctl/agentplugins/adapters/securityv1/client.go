@@ -30,7 +30,7 @@ type Client struct {
 }
 
 // Lookup returns an authenticated assessment only for the exact package
-// subject. A missing, stale, or unavailable assessment is not an install
+// subject. A missing or unavailable assessment is not an install
 // failure: the caller must run its pinned local scanner instead.
 func (client *Client) Lookup(ctx context.Context, subject domain.SecuritySubject) (*domain.SecurityAssessment, error) {
 	client.mu.Lock()

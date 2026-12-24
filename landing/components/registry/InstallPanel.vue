@@ -18,9 +18,9 @@ const props = defineProps<{ plugin: RegistryPlugin }>();
 const targets = defineModel<InstallTargetID[]>('targets', { required: true });
 const autoDetect = defineModel<boolean>('autoDetect', { required: true });
 const { asset, sourceUrl } = useSite();
-const { current, expired, published } = useDirectoryStatus(true);
+const { published } = useDirectoryStatus();
 const isDiscovered = computed(() => props.plugin.trust_state === 'conformant_unreviewed');
-const canUseSource = computed(() => isDiscovered.value || current.value);
+const canUseSource = computed(() => isDiscovered.value || published.value);
 const selection = usePluginInstallSelection(() => props.plugin, { targets, autoDetect });
 const {
   scope,
@@ -58,7 +58,7 @@ const targetOptions = computed(() =>
       (autoDetect.value || !targets.value.includes(client.id)),
     description: (() => {
       const hint = pluginTargetDescription(props.plugin, client, {
-        scope: scope.value, published: published.value, expired: expired.value, current: current.value,
+        scope: scope.value, published: published.value,
       });
       return t(hint.key, hint.params);
     })(),
@@ -268,19 +268,7 @@ const vendorInstall = computed(() =>
       />
     </div>
     <p
-      v-if="!isDiscovered && !unavailableDiscoveryReason && expired"
-      class="install-panel__notice"
-      role="status"
-    >
-      <strong>{{ t('registryUi.install.commandsUnavailableStaleDirectory') }}</strong>
-      {{
-        t(
-          'registryUi.install.thisSignedSnapshotHasExpiredBrowseItsHistoryThenReturnAfterAFreshSnapshotIsPublished',
-        )
-      }}
-    </p>
-    <p
-      v-else-if="!isDiscovered && !unavailableDiscoveryReason && !published"
+      v-if="!isDiscovered && !unavailableDiscoveryReason && !published"
       class="install-panel__notice"
       role="status"
     >
