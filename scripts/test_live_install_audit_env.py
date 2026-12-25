@@ -146,10 +146,22 @@ class IsolatedClientEnvironmentTest(
             second.write_bytes(b"")
             self.assertTrue(audit.copilot_skill_repeat_log_only(
                 before, audit.snapshot(roots, include_directories=True), home, case))
-            (logs / "process-222-333.log").write_bytes(b"")
+            extra = [logs / f"process-{index}-333.log" for index in range(6)]
+            for path in extra[:4]:
+                path.write_bytes(b"")
+            # Six new logs is what a hosted Windows repeat add/list produced.
+            self.assertTrue(audit.copilot_skill_repeat_log_only(
+                before, audit.snapshot(roots, include_directories=True), home, case))
+            for path in extra[4:]:
+                path.write_bytes(b"")
+            self.assertTrue(audit.copilot_skill_repeat_log_only(
+                before, audit.snapshot(roots, include_directories=True), home, case))
+            over = logs / "process-999-333.log"
+            over.write_bytes(b"")
             self.assertFalse(audit.copilot_skill_repeat_log_only(
                 before, audit.snapshot(roots, include_directories=True), home, case))
-            (logs / "process-222-333.log").unlink()
+            for path in (*extra, over):
+                path.unlink()
             nested = logs / "unexpected-directory"
             nested.mkdir()
             self.assertFalse(audit.copilot_skill_repeat_log_only(
@@ -5532,7 +5544,6 @@ module.exports = {
         workflows = (
             (".github/workflows/live-install-audit.yml", "native-install"),
             (".github/workflows/live-install-audit.yml", "native-install-pilot"),
-            (".github/workflows/live-install-audit.yml", "published-install"),
             (".github/workflows/live-install-remaining-clients.yml", "vendor-install"),
         )
         for relative_path, step_id in workflows:

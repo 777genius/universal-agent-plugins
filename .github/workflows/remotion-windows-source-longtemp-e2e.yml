@@ -11,8 +11,6 @@ on:
       - 'scripts/test_prepared_installation_audit.py'
       - 'scripts/windsurf_installation_audit.py'
       - 'scripts/test_windsurf_installation_audit.py'
-      - 'scripts/published_codex_baseline.py'
-      - 'scripts/test_published_codex_baseline.py'
       - 'scripts/codex_runtime_audit.py'
       - 'scripts/windows_owned_job.py'
       - 'scripts/test_codex_runtime_audit.py'

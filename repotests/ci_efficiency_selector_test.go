@@ -19,7 +19,6 @@ const allLiveCrossPlatform = `["gemini","copilot","cline","qoder","kimi"]`
 var sharedLiveAuditInputs = []string{
 	"scripts/claude_cache_retirement_audit.py",
 	"scripts/codex_runtime_audit.py", "scripts/test_codex_runtime_audit.py",
-	"scripts/published_codex_baseline.py", "scripts/test_published_codex_baseline.py",
 	"scripts/codex_plugin_retention_audit.py", "scripts/test_codex_plugin_retention_audit.py",
 	"scripts/opencode_bootstrap_audit.py", "scripts/test_opencode_bootstrap_audit.py",
 }

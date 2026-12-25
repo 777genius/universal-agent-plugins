@@ -110,8 +110,15 @@ class WindowsOwnedFileCaptureContracts(unittest.TestCase):
             second.write_bytes(b"")
             self.assertTrue(admits())
             third.write_bytes(b"")
+            extra = [logs / f"process-{index}-789.log" for index in range(5)]
+            for path in extra:
+                path.write_bytes(b"")
+            self.assertTrue(admits())
+            over = logs / "process-999-789.log"
+            over.write_bytes(b"")
             self.assertFalse(admits())
-            third.unlink()
+            for path in (*extra, over, third):
+                path.unlink()
             nested = logs / "unexpected-directory"
             nested.mkdir()
             self.assertFalse(admits())

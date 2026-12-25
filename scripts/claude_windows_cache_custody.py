@@ -264,7 +264,7 @@ def verify_empty_private_logs(case, home, paths):
     logs = home / ".copilot" / "logs"
     with ExitStack() as release:
         release.callback(native.close)
-        require(home.parent == case and 1 <= len(paths) <= 2)
+        require(home.parent == case and 1 <= len(paths) <= 8)
         native.hold(logs)
         anchors = []
         for directory in (case, home, home / ".copilot", logs):

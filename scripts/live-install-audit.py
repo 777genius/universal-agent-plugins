@@ -39,7 +39,6 @@ _audit_import_path = sys.path[:]
 try:
     sys.path.insert(0, str(ROOT / "scripts"))
     CODEX_RUNTIME_AUDIT = run_path(str(ROOT / "scripts/codex_runtime_audit.py"))
-    HISTORICAL_CODEX = run_path(str(ROOT / "scripts/published_codex_baseline.py"))
     CLAUDE_RETIREMENT_AUDIT = run_path(str(ROOT / "scripts/claude_cache_retirement_audit.py"))
     GEMINI_RUNTIME_AUDIT = run_path(str(ROOT / "scripts/gemini_runtime_audit.py"))
     OPENCODE_BOOTSTRAP_AUDIT = run_path(str(ROOT / "scripts/opencode_bootstrap_audit.py"))
@@ -907,6 +906,11 @@ def copilot_repeat_snapshot_unchanged(before, after):
     return native_repeat_snapshot_unchanged(before, after, stage="Copilot Skill public repeat")
 
 
+# Each vendor process in the repeat add/list window leaves one empty log. Hosted
+# Windows runs have shown six, so keep a small margin and stay bounded.
+COPILOT_REPEAT_LOG_LIMIT = 8
+
+
 def copilot_repeat_log_name(relative, windows):
     """Match exactly the native snapshot key for this host, not normalized aliases."""
     prefix = ".copilot/logs" + ("\\" if windows else "/")
@@ -934,7 +938,7 @@ def copilot_skill_repeat_log_only(before, after, home, case_root):
     if any(key not in after or after[key] != value for key, value in before.items()):
         return False
     created = set(after) - set(before)
-    if not 1 <= len(created) <= 2:
+    if not 1 <= len(created) <= COPILOT_REPEAT_LOG_LIMIT:
         return False
     windows = os.name == "nt"
     empty = hashlib.sha256(b"").hexdigest()
@@ -2982,17 +2986,6 @@ def observed_project_skill_roots(target):
     return [*roots, ".uap/managed/clients/copilot"] if target == "copilot" else roots
 
 
-def scoped_lock_files_absent(root):
-    """Absence requires both names missing; symlink and partial locks are residue."""
-    return (root.is_dir() and not root.is_symlink()
-            and all(not os.path.lexists(root / name) for name in ("uap.toml", "uap.lock")))
-
-
-def historical_plugin_lock_files_absent(user_root, project_root):
-    """An expired user-scope install must not create locks in either isolated root."""
-    return scoped_lock_files_absent(user_root) and scoped_lock_files_absent(project_root)
-
-
 def kimi_log_evidence_eligible(target, kind, platform, version):
     """Only observed pinned native Kimi Skills may enter strict log-append proof."""
     return (target == "kimi" and kind == "skill"
@@ -3793,16 +3786,13 @@ class CopilotProjectSkillAudit:
 
 
 def do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
-            signed_release_pins=None, *, client_version=None, historical_baseline=False,
-            historical_plugin_archive=False, qoder_prepared=False, pi_skills=None,
+            signed_release_pins=None, *, client_version=None, qoder_prepared=False, pi_skills=None,
             installation_audit=None, installation_fixtures=None, pi_registration=False, client_binary=None, grok_pretrusted=False,
             kimi_cache_reference=None):
     with ExitStack() as audits:
         return _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                         signed_release_pins, audits, client_version,
                         **({"grok_pretrusted": True} if grok_pretrusted else {}),
-                        **({"historical_baseline": True} if historical_baseline else {}),
-                        **({"historical_plugin_archive": True} if historical_plugin_archive else {}),
                         **({"qoder_prepared": True} if qoder_prepared else {}),
                         **({"pi_skills": pi_skills} if pi_skills is not None else {}),
                         **({"pi_registration": True} if pi_registration else {}),
@@ -3813,19 +3803,16 @@ def do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
 
 
 def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
-             signed_release_pins, audits, client_version, *, historical_baseline=False,
-             historical_plugin_archive=False, qoder_prepared=False, pi_skills=None,
+             signed_release_pins, audits, client_version, *, qoder_prepared=False, pi_skills=None,
              installation_audit=None, installation_fixtures=None, pi_registration=False, client_binary=None, grok_pretrusted=False,
              kimi_cache_reference=None):
     if pi_registration and (target, kind, sys.platform) != ("pi", "plugin", "linux"):
         raise ValueError("Pi registration observation requires Linux User plugins")
-    if grok_pretrusted and (target, kind, sys.platform, platform.machine(), historical_baseline) != (
-            "grok", "skill", "linux", "x86_64", False):
+    if grok_pretrusted and (target, kind, sys.platform, platform.machine()) != (
+            "grok", "skill", "linux", "x86_64"):
         raise ValueError("owner-pretrusted observation requires pinned Grok Project Skills")
     grok_runtime = None
     pi_catalog = None
-    if historical_plugin_archive and ((target, kind) != ("codex", "plugin") or historical_baseline):
-        raise ValueError("historical archived feed requires its distinct Codex plugin lane")
     if qoder_prepared and (target, kind, sys.platform) != ("qoder", "skill", "linux"):
         raise ValueError("Qoder Prepared observation requires Linux Project Skills")
     if pi_skills is not None and ((target, kind, sys.platform) != ("pi", "skill", "linux")
@@ -3843,14 +3830,13 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         installation_routes.update(PREPARED_INSTALLATION["KIRO_ROUTES"])
         installation_routes[WINDSURF_INSTALLATION["ACCEPTANCE"]] = ("windsurf", "plugin")
         installation_routes["windsurf-prepared-installation"] = ("windsurf", "plugin")
-        if (installation_routes.get(installation_audit) != (target, kind)
-                or historical_baseline or historical_plugin_archive):
+        if installation_routes.get(installation_audit) != (target, kind):
             raise ValueError("installation audit does not match selected client and scope")
     pi_qoder_installation_case = installation_audit in PI_QODER_INSTALLATION["ROUTES"]
     if (kiro_installation_case or windsurf_installation_case or pi_qoder_installation_case) and type(installation_fixtures) is not dict:
         raise ValueError("installation custody requires the validated complete fixture set")
-    windsurf_global_case = ((target, kind, sys.platform, platform.machine(), historical_baseline)
-                            == ("windsurf", "plugin", "linux", "x86_64", False)
+    windsurf_global_case = ((target, kind, sys.platform, platform.machine())
+                            == ("windsurf", "plugin", "linux", "x86_64")
                             and installation_audit != "windsurf-prepared-installation"
                             and isinstance(item, str) and item in WINDSURF_GLOBAL_AUDIT["CASES"])
     windsurf_binary = (client_binary if client_binary is not None else next(
@@ -3978,8 +3964,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     # Create it before the installation observer freezes its authorities.
     qoder_probe_env = None
     qoder_probe_home = qoder_probe_data = qoder_probe_temp = None
-    if ((target, kind, sys.platform, platform.machine(), historical_baseline)
-            == ("qoder", "skill", "linux", "x86_64", False)):
+    if ((target, kind, sys.platform, platform.machine())
+            == ("qoder", "skill", "linux", "x86_64")):
         probe_root = case_root / "qoder-probe"
         probe_root.mkdir(mode=0o700)  # Existing state is never adopted or repaired.
         qoder_probe_home, qoder_probe_data, qoder_probe_temp = (
@@ -4015,8 +4001,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     copilot_project_added = copilot_project_repeated = copilot_project_removed = False
     copilot_add_snapshot = None
     codex_skill_case = target == "codex" and kind == "skill"
-    qoder_skill_case = ((target, kind, sys.platform, platform.machine(), historical_baseline)
-        == ("qoder", "skill", "linux", "x86_64", False))
+    qoder_skill_case = ((target, kind, sys.platform, platform.machine())
+        == ("qoder", "skill", "linux", "x86_64"))
     qoder_skill_diagnostic = None
     codex_runtime = None
     gemini_runtime = None
@@ -4032,11 +4018,6 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     codex_system_skill_proof = None
     codex_add_ready = False
     codex_repeat_ready = False
-    historical_observer = (HISTORICAL_CODEX["PublishedBaseline"](cli, env, project)
-                           if historical_baseline or historical_plugin_archive else None)
-    historical_plugin_feed = None
-    historical_add_verified = historical_repeat_add_verified = False
-    historical_repeat_lifecycle_verified = False
     def assert_case_unchanged():
         # The npm shim's private executable cache is never a foreign Codex
         # HOME entry. Refuse changes to the explicit sandbox cache authority.
@@ -4097,7 +4078,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         assert_case_unchanged()
         windsurf_transition = kwargs.pop("windsurf_transition", None)
         requested_full = kwargs.get("capture_full", False)
-        if windsurf_global_case or installation_audit or historical_plugin_archive or grok_pretrusted or (target == "copilot" and kind == "skill"):
+        if windsurf_global_case or installation_audit or grok_pretrusted or (target == "copilot" and kind == "skill"):
             # Keep complete bounded receipts for each distinct observation.
             kwargs["capture_full"] = True
         if windsurf_fixture:
@@ -4123,16 +4104,13 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                 outcome["_json"] = GROK_PROJECT_AUDIT["strict_json"](complete.encode("utf-8"))
             except (TypeError, ValueError, AttributeError, UnicodeError, RecursionError):
                 outcome["_json"] = None
-        if historical_observer is not None:
-            historical_observer.after_command()
-            assert_case_unchanged()
         if codex_plugin_sqlite is not None:
             codex_plugin_sqlite.checkpoint("after-public-command")
         if windsurf_installation is not None:
             windsurf_installation.observe(list(args[0]), outcome)
         if kiro_installation is not None:
             kiro_installation.observe(list(args[0]), outcome)
-        if (installation_audit or historical_plugin_archive) and not (requested_full or windsurf_global_case):
+        if installation_audit and not (requested_full or windsurf_global_case):
             outcome.pop("stdout_full", None)
             outcome.pop("stderr_full", None)
         return outcome
@@ -4164,15 +4142,6 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                 cli, env, project, case_root, globals(), native_runtime=windsurf_runtime)
         windsurf_observe("before")
 
-    if historical_plugin_archive:
-        # Observe the unchanged npm CLI's real default-feed refusal first.
-        # The explicit archive is authenticated by that same pinned CLI before
-        # the ordinary strict native lifecycle and its SQLite checkpoints run.
-        if (target, kind, index, item) not in (("codex", "plugin", 0, "atlassian"),
-                                              ("codex", "plugin", 1, "context7")):
-            raise ValueError("historical archive requires the two pinned Codex plugins")
-        historical_plugin_feed = HISTORICAL_CODEX["prepare_plugin_archive"](
-            historical_observer, audited_call, item, signed_release_pins[item])
     if gemini_skill_case:
         # The pinned native list initializes a model context even without a model call.
         # Its optional tree includes transient UAP package snapshots; discovery is unchanged.
@@ -4221,8 +4190,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         cline_certificate = CLINE_CERTIFICATE_AUDIT["ClineCertificateAudit"](
             case_root, home, (sentinel, user_sentinel, native_foreign, project_foreign),
             lambda: audited_call([native, "--version"], env, project, 30, capture_full=True))
-    native_snapshot = scoped_snapshot if historical_baseline and kind == "plugin" else snapshot
-    before = native_snapshot(native_roots)
+    before = snapshot(native_roots)
     claude_before = (scoped_snapshot(native_roots)
                      if (target, kind) == ("claude", "skill")
                      and sys.platform in ("linux", "darwin", "win32") else None)
@@ -4279,12 +4247,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         copilot_project_captures["before"] = copilot_project_settings_capture(project, case_root)
         if not copilot_project_settings_empty(copilot_project_captures["before"]):
             raise ValueError("Copilot Project settings fixture is not safely empty")
-    historical_scope_locks = ({"before-add": historical_plugin_lock_files_absent(data, project)}
-        if historical_baseline and kind == "plugin" else None)
     output = audited_call([cli, *args], env, project, add_timeout, **capture_option,
                           **({"windsurf_transition": "add"} if windsurf_runtime is not None else {}))
-    if historical_scope_locks is not None:
-        historical_scope_locks["after-add"] = historical_plugin_lock_files_absent(data, project)
     if copilot_skill_case:
         copilot_project_captures["after-add"] = copilot_project_settings_capture(project, case_root)
         copilot_add_snapshot = scoped_snapshot((project,))
@@ -4295,11 +4259,8 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                                 if kind == "plugin" else False)
     copilot_after_add = (copilot_settings_sanitized_shape(home, case_root, identity)
                          if copilot_before is not None else None)
-    after_add_native = native_snapshot(native_roots)
-    historical_native_unchanged = ({"after-add": after_add_native == before}
-        if historical_baseline and kind == "plugin" else None)
-    changed = (set(after_add_native.items()) ^ set(before.items()) if historical_native_unchanged is not None
-               else set(after_add_native.items()) - set(before.items()))
+    after_add_native = snapshot(native_roots)
+    changed = set(after_add_native.items()) - set(before.items())
     native_attribution = attributable_native_changes(
         native_roots, changed, identity, native_target, native_components)
     copilot_skill_case = target == "copilot" and kind == "skill"
@@ -4330,10 +4291,6 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
         cursor_repeat_project_unchanged = (cursor_skill_tree_before is not None
             and cursor_after_list == cursor_skill_tree_before)
     listed_json = listed.pop("_json", None) if listed else None
-    if historical_scope_locks is not None:
-        historical_scope_locks["after-list"] = historical_plugin_lock_files_absent(data, project)
-    if historical_native_unchanged is not None:
-        historical_native_unchanged["after-list"] = native_snapshot(native_roots) == before
     vscode_native_after = scoped_snapshot(native_roots) if vscode_user else None
     vscode_roots_after = vscode_root_identities(vscode_roots) if vscode_user else None
     matching = matching_installations(listed_json, identity, native_target, kind, item,
@@ -4499,9 +4456,6 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
     if codex_runtime is not None and installed:
         codex_runtime.checkpoint("installed", True)
         codex_add_ready = CODEX_RUNTIME_AUDIT["public_skill_ready"](added_json, matching, identity)
-        if historical_baseline:
-            historical_add_verified = HISTORICAL_CODEX["historical_add"](
-                added_json, matching, item, project / skill_path)
     # BUG-016: a single successful add/remove cannot attest idempotence.
     # Repeat the same source and target only after the first registered add;
     # keep native, managed and foreign state inside the same disposable case.
@@ -4658,7 +4612,7 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
                                     == after_repeat_add_project == before_repeat_project
                                     if (target == "grok" and kind == "skill") or copilot_project_binding is not None or copilot_raw_add_case else None)
         repeat_lock_unchanged = lock_state() == before_repeat_lock
-        historical_repeat_lifecycle_verified = bool(
+        repeat_lifecycle_verified = bool(
             repeat_add["exit_code"] == 0 and repeat_list["exit_code"] == 0
             and len(repeat_matches) == 1
             and repeat_identity_ids == sorted(entry["installation_id"] for entry in matching)
@@ -4673,14 +4627,11 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             and (not copilot_raw_add_case or copilot_repeat_path == skill_path)
             and (not cursor_skill_case or cursor_repeat_project_unchanged)
         )
-        repeat_verified = bool(historical_repeat_lifecycle_verified
+        repeat_verified = bool(repeat_lifecycle_verified
                                and (not codex_skill_case or codex_repeat_ready)
                                and (gemini_runtime is None or gemini_repeat_valid))
         if qoder_skill_diagnostic is not None:
             qoder_skill_diagnostic.observe("repeat")
-        if historical_baseline:
-            historical_repeat_add_verified = HISTORICAL_CODEX["historical_add"](
-                repeat_add_json, repeat_matches, item, project / skill_path, repeated=True)
         if copilot_skill_audit is not None:
             copilot_skill_audit.require(type(repeat_add_json) is dict and repeat_add_json.get("schema_version") == 1
                 and type(repeat_add_json.get("schema_version")) is int and repeat_add_json.get("result") == "success"
@@ -5132,9 +5083,6 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             and installed and repeat_verified and removal_verified and sentinels_preserved
             and qoder_skill_proof.get("status") == "prepared-lifecycle-verified"):
         status = "prepared-lifecycle-passed"
-    historical_archive_status = status
-    if historical_plugin_archive and status == "passed":
-        status = "historical-archive-lifecycle-observed"
     if kiro_installation_case and status == "passed":
         status = "installation-lifecycle-observed"
     elif status == "passed" and kind == "plugin" and native_target == "kiro":
@@ -5153,10 +5101,6 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             status = "passed"
         elif status == "passed":
             status = "incomplete-native-proof"
-    if historical_scope_locks is not None:
-        historical_scope_locks["final"] = historical_plugin_lock_files_absent(data, project)
-    if historical_native_unchanged is not None:
-        historical_native_unchanged["final"] = native_snapshot(native_roots) == before
     row = {"kind": kind, "index": index, "identity": identity, "target": target,
             **({"windsurf_global_native_proof": windsurf_runtime.evidence()}
                if windsurf_runtime is not None else {}),
@@ -5265,17 +5209,6 @@ def _do_case(cli, target, kind, item, index, runroot, plugin_declared_names,
             "qoder_native_after_remove": qoder_native_after_remove,
             "copilot_native_after_repeat": copilot_native_before_remove,
             "copilot_native_after_remove": copilot_native_after_remove,
-            **({"historical_scope_lock_absence": historical_scope_locks} if historical_scope_locks is not None else {}),
-            **({"historical_native_unchanged": historical_native_unchanged} if historical_native_unchanged is not None else {}),
-            **({"historical_npm_proof": historical_observer.proof}
-               if historical_observer is not None else {}),
-            **({"historical_add_verified": historical_add_verified,
-                "historical_repeat_add_verified": historical_repeat_add_verified,
-                "historical_repeat_lifecycle_verified": historical_repeat_lifecycle_verified}
-               if historical_observer is not None else {}),
-            **({"historical_plugin_feed": historical_plugin_feed,
-                "historical_archive_status": historical_archive_status}
-               if historical_plugin_archive else {}),
             "codex_public_add_ready": codex_add_ready if codex_skill_case else None,
             "codex_public_repeat_ready": codex_repeat_ready if codex_skill_case else None,
             "codex_runtime_proof": codex_runtime.evidence() if codex_runtime is not None else None,
@@ -6143,7 +6076,6 @@ def main():
     p.add_argument("--acceptance", choices=("native", PI_PLUGIN_ACCEPTANCE, "pi-foreign-prepared-skills-installation", "pi-clean-native-skills", "kiro-prepared-installation",
                    "kiro-prepared-skills-installation",
                    "qoder-prepared-skills-installation", "windsurf-prepared-installation", "vscode-user-manual-preparation",
-                    HISTORICAL_CODEX["ACCEPTANCE"], HISTORICAL_CODEX["EXPIRED_PLUGIN_ACCEPTANCE"], HISTORICAL_CODEX["PLUGIN_ACCEPTANCE"],
                     *PREPARED_INSTALLATION["ACCEPTANCES"], *PREPARED_INSTALLATION["KIRO_ACCEPTANCES"],
                     WINDSURF_INSTALLATION["ACCEPTANCE"], *PI_QODER_INSTALLATION["ROUTES"]),
                    default="native")
@@ -6160,16 +6092,6 @@ def main():
     if pi_mode is not None and (args.target, args.kind, sys.platform, platform.machine(), args.limit) != ("pi", "skill", "linux", "x86_64", 30):
         p.error("Pi dual-cohort acceptance requires all 30 Pi Skills on pinned Linux x86_64")
     qoder_prepared = args.acceptance == QODER_PREPARED_ACCEPTANCE
-    historical_skills = args.acceptance == HISTORICAL_CODEX["ACCEPTANCE"]
-    historical_plugins = args.acceptance == HISTORICAL_CODEX["EXPIRED_PLUGIN_ACCEPTANCE"]
-    historical_baseline = historical_skills or historical_plugins
-    historical_plugin_archive = args.acceptance == HISTORICAL_CODEX["PLUGIN_ACCEPTANCE"]
-    if historical_baseline and (args.target, args.kind, sys.platform, platform.machine(), args.limit) != (
-            "codex", "plugin" if historical_plugins else "skill", "linux", "x86_64", 2):
-        p.error("Historical npm observation requires exactly two Codex cases on Linux x86_64")
-    if historical_plugin_archive and (args.target, args.kind, sys.platform, platform.machine(), args.limit) != (
-            "codex", "plugin", "linux", "x86_64", 2):
-        p.error("Historical archive observation requires exactly two Codex plugins on Linux x86_64")
     if (args.acceptance == "kiro-prepared-installation"
             and (args.target, args.kind, sys.platform, args.limit)
             != ("kiro", "plugin", "darwin", 30)):
@@ -6234,13 +6156,6 @@ def main():
         report["pi_skill_cohort"] = pi_mode
     if pi_registration:
         report["acceptance"] = args.acceptance
-    if historical_baseline:
-        report["acceptance"] = args.acceptance
-        if historical_skills:
-            report.update(HISTORICAL_CODEX["summary"](report, doc))
-    if historical_plugin_archive:
-        report["acceptance"] = args.acceptance
-        report.update(HISTORICAL_CODEX["plugin_summary"](report, doc))
     if prepared_installation:
         report["acceptance"] = args.acceptance
         report.update(PREPARED_INSTALLATION["summary"](report, doc, args.acceptance))
@@ -6357,8 +6272,6 @@ def main():
                                     or ((args.target, args.kind) == ("windsurf", "plugin")
                                         and isinstance(item, str) and item in WINDSURF_GLOBAL_AUDIT["CASES"]) else {}),
                                  **({"grok_pretrusted": True} if grok_pretrusted else {}),
-                                 **({"historical_baseline": True} if historical_baseline else {}),
-                                 **({"historical_plugin_archive": True} if historical_plugin_archive else {}),
                                  **({"installation_audit": args.acceptance}
                                     if prepared_installation or args.acceptance == "windsurf-prepared-installation" else {}),
                                  **({"installation_audit": args.acceptance, "installation_fixtures": doc}
@@ -6399,8 +6312,6 @@ def main():
                     result["pi_plugin_registration_proof"] = e.pi_plugin_registration_proof
                 if isinstance(getattr(e, "qoder_prepared_skill_proof", None), dict):
                     result["qoder_prepared_skill_proof"] = e.qoder_prepared_skill_proof
-                if historical_plugin_archive and isinstance(e, HISTORICAL_CODEX["ArchiveUnavailable"]):
-                    result["historical_plugin_feed"] = e.observation
             if custody_unclosed:
                 result["custody_unclosed"] = True
                 result["retained_runroot"] = str(runroot)
@@ -6437,11 +6348,6 @@ def main():
     save()
     print(f'{args.target} {args.kind}: {passed}/{args.limit} native PASS; '
           f'verified_negative={len(accepted_negatives)}; attempted={report["cases_attempted"]}')
-    if historical_plugins:
-        report["historical_expired_directory_refusal_verified"] = HISTORICAL_CODEX["expired_plugin_refusals"](report, doc)
-        save()
-        print("Historical expired signed Directory observation; native PASS remains 0")
-        return 0 if report["historical_expired_directory_refusal_verified"] else 1
     if pi_registration:
         report.update(pi_plugin_catalog_audit()["summary"](report, doc, expected_negative_coverage))
         save()
@@ -6484,25 +6390,10 @@ def main():
               f'requirements refusals={report["requirements_refusals_observed"]}; '
               'native activation and uninstall remain unqualified')
         return 0 if report["manual_preparation_observation_complete"] else 1
-    if historical_plugin_archive:
-        report.update(HISTORICAL_CODEX["plugin_summary"](report, doc))
-        save()
-        print(f'Historical signed sequence-48 plugin lifecycles: '
-              f'{report["archived_plugin_lifecycles_observed"]}/2; '
-              f'current default refusals observed={report["current_default_refusals_observed"]}/2 '
-              '(NONPASS; no current production compatibility claim); default native PASS=0; '
-              'archive native PASS count unchanged')
-        return 0 if report["historical_plugin_observation_complete"] else 1
     if pi_qoder_installation and args.acceptance not in (*PI_SKILL_ACCEPTANCES, QODER_PREPARED_ACCEPTANCE):
         report.update(PI_QODER_INSTALLATION["summary"](report, doc, args.acceptance, signed_release_pins=signed_release_pins))
         save()
         return 0 if report["installation_acceptance_passed"] else 1
-    if historical_skills:
-        report.update(HISTORICAL_CODEX["summary"](report, doc))
-        save()
-        print(f'Historical npm lifecycle observations: {report["historical_lifecycle_observed"]}/2; '
-              'modern public readiness remains unavailable; native PASS count unchanged')
-        return 0 if report["historical_observation_complete"] else 1
     if prepared_installation:
         report.update(PREPARED_INSTALLATION["summary"](report, doc, args.acceptance))
         save()

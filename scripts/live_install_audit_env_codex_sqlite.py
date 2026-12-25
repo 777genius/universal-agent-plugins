@@ -21,7 +21,7 @@ else:
 
 
 class CodexPluginSQLiteContracts:
-    def run_case(self, mutation=None, system=False, kind="plugin", historical=False):
+    def run_case(self, mutation=None, system=False, kind="plugin"):
         import sqlite3
         from contextlib import closing
         audit = load_audit()
@@ -103,32 +103,10 @@ class CodexPluginSQLiteContracts:
                             skills.append({"name": name, "path": str(path), "enabled": True,
                                            "scope": "repo", "pluginId": None})
                 return {"data": [{"cwd": str(project), "errors": [], "skills": skills}]}
-            class HistoricalObserver:
-                def __init__(self, launcher, environment, project):
-                    self.environment, self.project = environment, project
-                    self.launcher, self.commands, self.proof = launcher, 0, None
-                def after_command(self):
-                    self.commands += 1
-                    self.proof = {"commands_verified": self.commands}
-            def prepare_archive(observer, invoke, selected_source, pin):
-                self.assertEqual(selected_source, identity if historical else source)
-                self.assertEqual(pin, {"integration": "selected-fixture"})
-                self.assertFalse((profile / "config.toml").exists())
-                for _ in range(2):
-                    output = invoke([observer.launcher, "info", source], observer.environment,
-                                    observer.project, 80, capture_full=True)
-                    self.assertEqual(output["stdout_full"], "complete info fixture")
-                    self.assertEqual(output["stderr_full"], "")
-                return {"integration": "archive prepared before native bootstrap"}
             def perform(argv, environment, cwd, timeout=105, **options):
                 commands.append(list(argv))
                 self.assertNotIn("--disable", argv)
                 command = argv[1]
-                if historical:
-                    self.assertIs(options.get("capture_full"), True)
-                    if command == "info":
-                        return {"exit_code": 0, "timeout": False, "stdout_tail": "info fixture", "stderr_tail": "",
-                                "stdout_full": "complete info fixture", "stderr_full": "", "_json": {"result": "success"}}
                 config = profile / "config.toml"
                 self.assertNotIn("features", audit.tomllib.loads(config.read_text()))
                 if command == "skills":
@@ -174,7 +152,6 @@ class CodexPluginSQLiteContracts:
                     if mutation == "profile-wal":
                         (profile / "state_5.sqlite-wal").write_bytes(b"x" * ((1 << 20) + 1))
                 return {"exit_code": 0, "stdout_tail": "", "stderr_tail": "",
-                        **({"stdout_full": "private complete receipt", "stderr_full": ""} if historical else {}),
                         "timeout": False, "_json": {"data": {"installations":
                             matched if registered[0] else []}}}
             def uninstall(*args):
@@ -205,18 +182,14 @@ class CodexPluginSQLiteContracts:
                   patch.object(audit, "locked_skill_is_pinned", return_value=True),
                   patch.object(audit, "matches_pinned_skill_bytes", return_value=True),
                   patch.object(audit, "uninstall_native_codex_plugin", side_effect=uninstall),
-                  patch.dict(audit.HISTORICAL_CODEX, {"PublishedBaseline": HistoricalObserver,
-                      "prepare_plugin_archive": prepare_archive} if historical else {}),
                   patch.dict(os.environ, {"HOME": str(ambient), "USERPROFILE": str(ambient)})):
                 try:
                     item = {"name": identity, "repo": "example/skills", "folder": identity,
                             "source": source, "skill_md_git_blob_sha1": "b" * 40}
                     return audit.do_case("/inert/uap", "codex", kind,
-                                         (identity if historical else
-                                          (item if kind == "skill" else source)), 0, root,
+                                         item if kind == "skill" else source, 0, root,
                                          {source: identity},
-                                         {(identity if historical else source): {"integration": "selected-fixture"}},
-                                         **({"historical_plugin_archive": True} if historical else {})), commands
+                                         {source: {"integration": "selected-fixture"}}), commands
                 finally:
                     if mutation and mutation.startswith("prebaseline-"):
                         self.assertEqual(commands, [])
@@ -254,24 +227,6 @@ class CodexPluginSQLiteContracts:
             with self.subTest(mutation=mutation), self.assertRaisesRegex(
                     ValueError, "changed protected fixture authority"):
                 self.run_case(mutation)
-
-    def test_historical_archive_keeps_eight_public_probes_and_native_sqlite_checkpoints(self):
-        row, commands = self.run_case(historical=True)
-        self.assertEqual([argv[1] for argv in commands],
-                         ["info", "info", "add", "list", "add", "list", "native-uninstall", "remove", "list"])
-        self.assertEqual(row["historical_npm_proof"], {"commands_verified": 8})
-        self.assertEqual(row["historical_plugin_feed"], {"integration": "archive prepared before native bootstrap"})
-        self.assertEqual(row["historical_archive_status"], "passed")
-        self.assertEqual(row["status"], "historical-archive-lifecycle-observed")
-        self.assertEqual([item["phase"] for item in row["codex_plugin_sqlite_proof"]["observations"]],
-                         ["before-install"] + ["after-public-command"] * 4
-                         + ["after-native-uninstall"] + ["after-public-command"] * 2)
-        for phase in ("install", "list", "repeat_add", "repeat_list", "cleanup", "post_remove_list"):
-            self.assertTrue({"stdout_full", "stderr_full", "_json"}.isdisjoint(row[phase]), phase)
-        row, _ = self.run_case("profile-wal", historical=True)
-        self.assertEqual(row["status"], "cleanup-failed")
-        self.assertEqual(row["historical_archive_status"], "cleanup-failed")
-
 
     def test_pinned_system_github_literal_is_retained_only_with_complete_unchanged_proof(self):
         row, _ = self.run_case(system=True)

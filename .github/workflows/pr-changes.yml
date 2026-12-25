@@ -154,7 +154,7 @@ jobs:
             # filesystem custody. Preserve every live lane regardless of
             # the client named in the filename.
             case "$path" in
-              scripts/claude_cache_retirement_audit.py|scripts/codex_runtime_audit.py|scripts/test_codex_runtime_audit.py|scripts/published_codex_baseline.py|scripts/test_published_codex_baseline.py|scripts/codex_plugin_retention_audit.py|scripts/test_codex_plugin_retention_audit.py|scripts/opencode_bootstrap_audit.py|scripts/test_opencode_bootstrap_audit.py) remaining_full=true; live_full=true; cross_full=true ;;
+              scripts/claude_cache_retirement_audit.py|scripts/codex_runtime_audit.py|scripts/test_codex_runtime_audit.py|scripts/codex_plugin_retention_audit.py|scripts/test_codex_plugin_retention_audit.py|scripts/opencode_bootstrap_audit.py|scripts/test_opencode_bootstrap_audit.py) remaining_full=true; live_full=true; cross_full=true ;;
             esac
             case "$path" in
               repotests/agentplugins_codex_claude_*) native_codex=true; native_claude=true ;;

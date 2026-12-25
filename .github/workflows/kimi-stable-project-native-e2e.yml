@@ -14,8 +14,6 @@ on:
       - 'scripts/test_prepared_installation_audit.py'
       - 'scripts/windsurf_installation_audit.py'
       - 'scripts/test_windsurf_installation_audit.py'
-      - 'scripts/published_codex_baseline.py'
-      - 'scripts/test_published_codex_baseline.py'
       - '.github/workflows/kimi-stable-project-native-e2e.yml'
   workflow_dispatch:
 
