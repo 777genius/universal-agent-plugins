@@ -27,7 +27,7 @@ async function stagedSecurityJoinEvidence(page: Page) {
     checked.has(`${record.manifest_digest}:${record.tree_digest}`);
   const matching = discovery.records.find(record => record.availability === 'available' && hasReview(record));
   const hindsight = discovery.records.find(record =>
-    record.slug === 'discovery:vectorize-io/hindsight//hindsight-integrations/agent-plugin');
+    record.slug === 'discovery:hindsightai/hindsight//hindsight-integrations/agent-plugin');
   expect(matching, 'staged feeds contain at least one matching reviewed community subject').toBeDefined();
   expect(hindsight, 'Hindsight exists in staged discovery').toBeDefined();
   return { matching: matching!, hindsightHasReview: hasReview(hindsight!) };
@@ -228,7 +228,7 @@ for (const outcome of ['success', 'error', 'security'] as const) {
         if (outcome === 'security') {
           discovery.release();
           await expect(page.locator('.catalog')).toHaveAttribute('data-discovery-state', 'current', { timeout: 15_000 });
-          const pending = page.locator('.plugin-card[data-install-source="discovery:vectorize-io/hindsight//hindsight-integrations/agent-plugin"]');
+          const pending = page.locator('.plugin-card[data-install-source="discovery:hindsightai/hindsight//hindsight-integrations/agent-plugin"]');
           await expect(pending).toBeVisible();
           await expect(pending.locator('.plugin-card__security')).toHaveCount(0);
         }
@@ -271,7 +271,7 @@ for (const outcome of ['success', 'error', 'security'] as const) {
           await expect(matchingCard.locator('.plugin-card__security')).toBeVisible({ timeout: 15_000 });
           await search.fill('hindsight');
           await search.blur();
-          const community = page.locator('.plugin-card[data-install-source="discovery:vectorize-io/hindsight//hindsight-integrations/agent-plugin"]');
+          const community = page.locator('.plugin-card[data-install-source="discovery:hindsightai/hindsight//hindsight-integrations/agent-plugin"]');
           await expect(community).toBeVisible();
           await expect(community.locator('.skillspector')).toBeVisible();
           const badge = community.locator('.plugin-card__security');

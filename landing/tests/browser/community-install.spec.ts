@@ -7,7 +7,7 @@ test('community installer is centered, full-width, and readable at desktop/table
   page,
 }) => {
   await page.goto(
-    './plugins/community/?source=discovery%3Avectorize-io%2Fhindsight%2F%2Fhindsight-integrations%2Fagent-plugin',
+    './plugins/community/?source=discovery%3Ahindsightai%2Fhindsight%2F%2Fhindsight-integrations%2Fagent-plugin',
   );
   const panel = page.locator('.install-panel');
   await expect(panel.locator('.command-snippet')).toHaveCount(4, { timeout: 15_000 });

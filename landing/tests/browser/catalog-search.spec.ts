@@ -68,10 +68,10 @@ test('community source labels link to the exact GitHub source', async ({ page })
     .locator('.plugin-card')
     .filter({ has: page.getByRole('heading', { name: /^hindsight$/i }) });
   const source = card.locator('.plugin-card__source-label a');
-  await expect(source).toHaveText('vectorize-io/hindsight/hindsight-integrations/agent-plugin');
+  await expect(source).toHaveText('hindsightai/hindsight/hindsight-integrations/agent-plugin');
   await expect(source).toHaveAttribute(
     'href',
-    /^https:\/\/github\.com\/vectorize-io\/hindsight\/tree\/[0-9a-f]{40}\/hindsight-integrations\/agent-plugin$/,
+    /^https:\/\/github\.com\/hindsightai\/hindsight\/tree\/[0-9a-f]{40}\/hindsight-integrations\/agent-plugin$/,
   );
   const popularity = card.locator('.plugin-card__popularity-trigger');
   await expect(popularity).not.toHaveAttribute('title');
