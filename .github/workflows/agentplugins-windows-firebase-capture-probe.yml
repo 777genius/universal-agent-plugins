@@ -9,8 +9,6 @@ on:
       - 'scripts/test_prepared_installation_audit.py'
       - 'scripts/windsurf_installation_audit.py'
       - 'scripts/test_windsurf_installation_audit.py'
-      - 'scripts/published_codex_baseline.py'
-      - 'scripts/test_published_codex_baseline.py'
       - 'scripts/native_client_research.py'
       - 'scripts/test_live_install_audit_env.py'
       # Keep extracted Claude Windows custody contracts on the real NTFS probe.

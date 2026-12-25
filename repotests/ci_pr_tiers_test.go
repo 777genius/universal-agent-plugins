@@ -504,18 +504,18 @@ func TestCITiers_NativeClassifierAndCancellationConditions(t *testing.T) {
 	}
 	cases := []struct {
 		name, classifier, output, pilot string
-		canceled, selection, smoke      bool
+		canceled, selection             bool
 	}{
-		{"selected clients", "success", `["claude"]`, "success", false, true, true},
-		{"successful empty selection", "success", "[]", "success", false, false, true},
-		{"failed classifier missing output", "failure", "", "success", false, true, true},
-		{"failed classifier partial output", "failure", `["claude"]`, "success", false, true, true},
-		{"failed classifier empty output", "failure", "[]", "success", false, true, true},
-		{"skipped classifier", "skipped", "", "success", false, true, true},
-		{"pilot failed", "success", `["claude"]`, "failure", false, true, false},
-		{"pilot skipped", "success", `["claude"]`, "skipped", false, true, false},
-		{"pilot canceled", "success", `["claude"]`, tierCanceledName, false, true, false},
-		{"workflow canceled after successful pilot", "success", `["claude"]`, "success", true, false, false},
+		{"selected clients", "success", `["claude"]`, "success", false, true},
+		{"successful empty selection", "success", "[]", "success", false, false},
+		{"failed classifier missing output", "failure", "", "success", false, true},
+		{"failed classifier partial output", "failure", `["claude"]`, "success", false, true},
+		{"failed classifier empty output", "failure", "[]", "success", false, true},
+		{"skipped classifier", "skipped", "", "success", false, true},
+		{"pilot failed", "success", `["claude"]`, "failure", false, true},
+		{"pilot skipped", "success", `["claude"]`, "skipped", false, true},
+		{"pilot canceled", "success", `["claude"]`, tierCanceledName, false, true},
+		{"workflow canceled after successful pilot", "success", `["claude"]`, "success", true, false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -532,7 +532,6 @@ func TestCITiers_NativeClassifierAndCancellationConditions(t *testing.T) {
 				"changes":                !tc.canceled,
 				"native-pilot":           !tc.canceled,
 				"cross-platform-native":  tc.selection,
-				"published-cli-smoke":    tc.smoke,
 				"real-native-cli-matrix": tc.selection && tc.pilot == "success",
 			}
 			for job, expected := range want {
@@ -577,7 +576,11 @@ func TestCITiers_NativeGateMutationRefusals(t *testing.T) {
 			case "matrix-no-classifier-dependency":
 				matrix.Needs = yaml.Node{Kind: yaml.ScalarNode, Value: "native-pilot"}
 			case "matrix-indirect-pilot":
-				matrix.Needs = yaml.Node{Kind: yaml.ScalarNode, Value: "published-cli-smoke"}
+				// A job which itself needs the pilot is not a direct dependency.
+				indirect := w.Jobs["cross-platform-native"]
+				indirect.Needs = yaml.Node{Kind: yaml.ScalarNode, Value: "native-pilot"}
+				w.Jobs["cross-platform-native"] = indirect
+				matrix.Needs = yaml.Node{Kind: yaml.ScalarNode, Value: "cross-platform-native"}
 			case "matrix-or-alternative":
 				matrix.If = strings.TrimSuffix(matrix.If, " }}") + " || true }}"
 			case "missing-pilot":

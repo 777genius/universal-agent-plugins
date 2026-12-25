@@ -692,7 +692,7 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             with self.assertRaises(json.JSONDecodeError):
                 self.expression(matrix, result="success", selection="{malformed")
 
-    def test_live_pilot_and_historical_smoke_preserve_real_prerequisite_and_event_policy(self):
+    def test_live_pilot_preserves_real_prerequisite_and_event_policy(self):
         body = self.job("live-install-audit.yml", "native-pilot")
         condition = re.search(r"(?m)^    if: (.+)$", body)[1]
         self.assertIn("!cancelled()", condition)
@@ -703,9 +703,6 @@ class HeavyNativeSelectionPolicyTests(unittest.TestCase):
             self.assertFalse(self.expression(condition, result=result, action="labeled", label="unrelated"))
             self.assertTrue(self.expression(condition, result=result, draft=True, action="labeled",
                                             label="ci:full", labels=("ci:full",)))
-        smoke = self.job("live-install-audit.yml", "published-cli-smoke")
-        self.assertIn("    needs: native-pilot\n", smoke)
-        self.assertNotRegex(smoke, r"(?m)^    if:")
         remaining = self.job("live-install-remaining-clients.yml", "remaining-client-install")
         condition = re.search(r"(?m)^    if: (.+)$", remaining)[1]
         for kwargs in ({"draft": True}, {"action": "labeled", "label": "unrelated"}):
