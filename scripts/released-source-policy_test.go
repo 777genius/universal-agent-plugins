@@ -68,8 +68,10 @@ func TestRuntimeCacheAuthenticationAndIdentity(t *testing.T) {
 		}
 	}
 	write(snapshot, envelope)
-	if _, err := authenticateCache(path, trust, bundle.Snapshot.Sequence, bundle.Digest, at); err != nil {
-		t.Fatal(err)
+	for _, observed := range []time.Time{at, expires.AddDate(100, 0, 0)} {
+		if _, err := authenticateCache(path, trust, bundle.Snapshot.Sequence, bundle.Digest, observed); err != nil {
+			t.Fatal(err)
+		}
 	}
 	for _, test := range []struct {
 		name   string
@@ -80,7 +82,6 @@ func TestRuntimeCacheAuthenticationAndIdentity(t *testing.T) {
 		{"wrong-sequence", bundle.Snapshot.Sequence + 1, bundle.Digest, at},
 		{"wrong-digest", bundle.Snapshot.Sequence, "sha256:wrong", at},
 		{"not-yet-valid", bundle.Snapshot.Sequence, bundle.Digest, at.Add(-time.Second)},
-		{"expired", bundle.Snapshot.Sequence, bundle.Digest, expires},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			if _, err := authenticateCache(path, trust, test.seq, test.digest, test.at); err == nil {

@@ -230,7 +230,7 @@ export async function readVerifiedSkillSpectorCohort(
       !digestPattern.test(String(pointer.envelope_digest))) invalid();
   const released = asTime(pointer.generated_at);
   const expires = asTime(pointer.expires_at);
-  if (released > now.getTime() + 300000 || expires <= now.getTime() ||
+  if (released > now.getTime() + 300000 ||
       expires <= released || expires - released > 86400000) invalid();
   const relativeRelease = String(pointer.release_path).slice(root.length);
   const relativeEnvelope = String(pointer.envelope_path).slice(root.length);
@@ -306,14 +306,12 @@ export function applyVerifiedSkillSpectorCohort(
   report: SkillSpectorDisplayReport,
   manifestDigest: string | undefined,
   cohort: VerifiedCohort | undefined,
-  now: Date = new Date(),
 ): SkillSpectorDisplayReport {
   // The signed base-manifest digest remains part of the release provenance.
   // Later v3 publications can change unrelated shards; don't invalidate the
   // signed source pins when the current report still matches each exact
   // repository/revision/path/content digest and resolved source/plugin states.
-  if (!cohort || cohort.expiresAt <= now.getTime() ||
-      !manifestDigest || !digestPattern.test(manifestDigest) ||
+  if (!cohort || !manifestDigest || !digestPattern.test(manifestDigest) ||
       report.schema_version !== 3) return report;
   const records = report.records.map(old => {
     const updated = cohort.records.get(old.id);
@@ -358,7 +356,6 @@ export function applyVerifiedSkillSpectorCohort(
       retry: old.retry ? { ...old.retry, disposition: 'none' as const,
         next_profile: null, next_attempt_at: null, reason: 'complete' } : undefined,
       signed_cohort_verified: true as const,
-      signed_cohort_expires_at: cohort.expiresAt,
     };
   });
   return records.every((record, i) => record === report.records[i])

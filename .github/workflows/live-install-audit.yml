@@ -158,7 +158,7 @@ jobs:
 
 
   published-cli-smoke:
-    name: Historical npm 0.1.95 / Codex lifecycle and default refusal
+    name: Historical npm 0.1.95 / Codex Skills lifecycle
     needs: native-pilot
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -183,24 +183,17 @@ jobs:
           npm install --global universal-agent-plugins@0.1.95 @openai/codex@0.153.4
           agentplugins version
           codex --version
-      - name: Observe default refusal and archived plugin / Skills lifecycles
+      - name: Observe the published Skills lifecycle
         env:
           AUDIT_VENDOR_OUTCOME: ${{ steps.published-install.outcome }}
         run: |
           mkdir -p "$RUNNER_TEMP/published-proof"
           result=0
-          for kind in plugin skill; do
-            # Record the real expired default feed separately; the immutable
-            # archive retains the original CLI's signature and expiry checks.
-            # Keep this immutable release's lifecycle distinct from current Ready.
-            # Observe the default feed refusal separately; only the plugin
-            # lifecycle uses the unexpired, original-key official sequence 48.
-            acceptance=published-0.1.95-codex-plugins-archived-feed
-            if [ "$kind" = skill ]; then acceptance=published-0.1.95-codex-skills; fi
-            python3 scripts/live-install-audit.py --cli "$(command -v agentplugins)" \
-              --target codex --kind "$kind" --limit 2 --acceptance "$acceptance" \
-              --report-dir "$RUNNER_TEMP/published-proof" || result=1
-          done
+          # Skills only: the immutable 0.1.95 plugin lifecycle depends on the
+          # signed Directory it shipped against and cannot be replayed later.
+          python3 scripts/live-install-audit.py --cli "$(command -v agentplugins)" \
+            --target codex --kind skill --limit 2 --acceptance published-0.1.95-codex-skills \
+            --report-dir "$RUNNER_TEMP/published-proof" || result=1
           exit "$result"
       - name: Upload published CLI source-install proof
         if: always()
