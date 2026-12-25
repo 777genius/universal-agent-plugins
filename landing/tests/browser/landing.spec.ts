@@ -663,7 +663,7 @@ test('unavailable community sources never expose stale install guidance', async 
 
 test('community install controls use the full panel width for long sources', async ({ page }) => {
   await page.goto(
-    './plugins/community?source=discovery%3Avectorize-io%2Fhindsight%2F%2Fhindsight-integrations%2Fagent-plugin',
+    './plugins/community?source=discovery%3Ahindsightai%2Fhindsight%2F%2Fhindsight-integrations%2Fagent-plugin',
   );
 
   const selector = page.locator('.install-command-row .target-select');

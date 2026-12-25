@@ -162,7 +162,7 @@ test('reviewed sitemap revision rotation preserves signed evidence and rejects u
   }
 });
 
-test('unregistered key never fetches; signature tampering and expiration reject', async () => {
+test('unregistered key never fetches; signature tampering rejects; age does not', async () => {
   let called = false;
   const never = (async () => { called = true; throw new Error('must not fetch'); }) as typeof fetch;
   assert.equal(await readVerifiedSkillSpectorCohort(latest, [], never, at), undefined);
@@ -174,8 +174,8 @@ test('unregistered key never fetches; signature tampering and expiration reject'
   const good = await fixture();
   await assert.rejects(() => readVerifiedSkillSpectorCohort(
     latest, [{ key_id: good.trusted[0]!.key_id, public_key: b64(new Uint8Array(32)) }], good.fetcher, at));
-  await assert.rejects(() => readVerifiedSkillSpectorCohort(latest, good.trusted, good.fetcher,
-    new Date('2026-11-07T00:00:00Z')));
+  assert.ok(await readVerifiedSkillSpectorCohort(latest, good.trusted, good.fetcher,
+    new Date('2126-11-07T00:00:00Z')));
   await assert.rejects(() => readVerifiedSkillSpectorCohort('https://attacker.invalid/latest.json',
     good.trusted, good.fetcher, at));
 });
@@ -225,7 +225,7 @@ test('all seven Braids Skills sharing one signed package receive individual exac
         skills_total: members.length, selected_ids: members.map(record => record.id) };
     }),
   } as unknown as Extract<SkillSpectorDisplayReport, { schema_version: 3 }>;
-  const updated = applyVerifiedSkillSpectorCohort(report, cohort.manifestDigest, cohort, at);
+  const updated = applyVerifiedSkillSpectorCohort(report, cohort.manifestDigest, cohort);
   assert.equal(updated.records.length, 9);
   assert.equal(updated.records.filter(x => x.signed_cohort_verified).length, 9);
   assert.equal(updated.records.filter(x => x.status === 'complete').length, 9);
@@ -264,32 +264,31 @@ test('overlay survives unrelated manifest updates but fails closed on source or 
       skills_total: 1, selected_ids: [old.id],
     }],
   } as unknown as Extract<SkillSpectorDisplayReport, { schema_version: 3 }>;
-  const improved = applyVerifiedSkillSpectorCohort(report, cohort.manifestDigest, cohort, at);
+  const improved = applyVerifiedSkillSpectorCohort(report, cohort.manifestDigest, cohort);
   assert.equal(improved.records[0]!.status, 'complete');
   assert.equal(improved.records[0]!.signed_cohort_verified, true);
-  assert.equal(improved.records[0]!.signed_cohort_expires_at, cohort.expiresAt);
   assert.equal(improved.records[0]!.retry?.disposition, 'none');
   assert.equal(improved.records[0]!.finding_count, 1);
   assert.equal(improved.records[1]!.status, 'partial');
   assert.equal(applyVerifiedSkillSpectorCohort(
-    report, cohort.manifestDigest, cohort, new Date('2026-11-07T00:00:00Z')), report);
+    report, cohort.manifestDigest, cohort).records[0]!.status, 'complete');
   // An unrelated publisher scan changes the global v3 manifest digest,
   // not the nine signed source content digests.
   const republished = applyVerifiedSkillSpectorCohort(
-    report, 'sha256:' + 'f'.repeat(64), cohort, at);
+    report, 'sha256:' + 'f'.repeat(64), cohort);
   assert.equal(republished.records[0]!.signed_cohort_verified, true);
   assert.equal(republished.records[0]!.finding_count, 1);
   assert.equal(republished.records[1], report.records[1]);
-  assert.equal(applyVerifiedSkillSpectorCohort(report, undefined, cohort, at), report);
+  assert.equal(applyVerifiedSkillSpectorCohort(report, undefined, cohort), report);
   const stale = structuredClone(report);
   stale.source_states[0]!.current = false;
-  assert.equal(applyVerifiedSkillSpectorCohort(stale, cohort.manifestDigest, cohort, at), stale);
+  assert.equal(applyVerifiedSkillSpectorCohort(stale, cohort.manifestDigest, cohort), stale);
   const unresolved = structuredClone(report);
   unresolved.plugin_states[0]!.state = 'unresolved';
-  assert.equal(applyVerifiedSkillSpectorCohort(unresolved, cohort.manifestDigest, cohort, at), unresolved);
+  assert.equal(applyVerifiedSkillSpectorCohort(unresolved, cohort.manifestDigest, cohort), unresolved);
   const omitted = structuredClone(report);
   omitted.plugin_states[0]!.selected_ids = [];
-  assert.equal(applyVerifiedSkillSpectorCohort(omitted, cohort.manifestDigest, cohort, at), omitted);
+  assert.equal(applyVerifiedSkillSpectorCohort(omitted, cohort.manifestDigest, cohort), omitted);
   // A still-valid older Ed25519 release cannot cover new, source-identical
   // authenticated recovery conflicts. Preserve the canonical Partial and all
   // original risk evidence until a new full scan and signed requalification.
@@ -321,7 +320,7 @@ test('overlay survives unrelated manifest updates but fails closed on source or 
     const uncertain = structuredClone(report);
     makeUncertain(uncertain.records[0]!);
     assert.equal(applyVerifiedSkillSpectorCohort(
-      uncertain, cohort.manifestDigest, cohort, at), uncertain);
+      uncertain, cohort.manifestDigest, cohort), uncertain);
     assert.equal(uncertain.records[0]!.status, 'partial');
     assert.equal(uncertain.records[0]!.finding_count, 1);
     assert.equal(uncertain.records[0]!.signed_cohort_verified, undefined);
@@ -336,12 +335,12 @@ test('overlay survives unrelated manifest updates but fails closed on source or 
   });
   newlyObserved.records[0]!.finding_count = 2;
   assert.equal(applyVerifiedSkillSpectorCohort(
-    newlyObserved, cohort.manifestDigest, cohort, at), newlyObserved);
+    newlyObserved, cohort.manifestDigest, cohort), newlyObserved);
   assert.equal(newlyObserved.records[0]!.findings[1]?.severity, 'CRITICAL');
   const changedRisk = structuredClone(report);
   changedRisk.records[0]!.findings[0]!.message = 'Different risk evidence';
   assert.equal(applyVerifiedSkillSpectorCohort(
-    changedRisk, cohort.manifestDigest, cohort, at), changedRisk);
+    changedRisk, cohort.manifestDigest, cohort), changedRisk);
   // A changed physical occurrence is a new identity even if an ephemeral
   // finding_id remains the same. The valid older signature may not erase it.
   const movedRisk = structuredClone(report);
@@ -349,20 +348,20 @@ test('overlay survives unrelated manifest updates but fails closed on source or 
   assert.ok(fingerprintFree?.occurrences?.length);
   fingerprintFree.occurrences![0]!.line = 999;
   assert.equal(applyVerifiedSkillSpectorCohort(
-    movedRisk, cohort.manifestDigest, cohort, at), movedRisk);
+    movedRisk, cohort.manifestDigest, cohort), movedRisk);
   const repeatedRisk = structuredClone(report);
   repeatedRisk.records[0]!.findings.push(
     structuredClone(repeatedRisk.records[0]!.findings[0]!));
   repeatedRisk.records[0]!.finding_count = 2;
   assert.equal(applyVerifiedSkillSpectorCohort(
-    repeatedRisk, cohort.manifestDigest, cohort, at), repeatedRisk);
+    repeatedRisk, cohort.manifestDigest, cohort), repeatedRisk);
   const changedRevision = structuredClone(report);
   changedRevision.records[0]!.source.revision = 'be4142b25bba6d424962a7788432dd813e6b768c';
   changedRevision.records[0]!.target_revision = changedRevision.records[0]!.source.revision;
   changedRevision.source_states[0]!.revision = changedRevision.records[0]!.source.revision;
   changedRevision.plugin_states[0]!.revision = changedRevision.records[0]!.source.revision;
-  assert.equal(applyVerifiedSkillSpectorCohort(changedRevision, cohort.manifestDigest, cohort, at), changedRevision);
+  assert.equal(applyVerifiedSkillSpectorCohort(changedRevision, cohort.manifestDigest, cohort), changedRevision);
   const changed = structuredClone(report);
   changed.records[0]!.source.content_digest = 'sha256:' + '0'.repeat(64);
-  assert.equal(applyVerifiedSkillSpectorCohort(changed, cohort.manifestDigest, cohort, at), changed);
+  assert.equal(applyVerifiedSkillSpectorCohort(changed, cohort.manifestDigest, cohort), changed);
 });

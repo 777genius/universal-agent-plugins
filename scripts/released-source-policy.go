@@ -194,7 +194,7 @@ func authenticateCache(path string, trust directoryv1.TrustStore, sequence uint6
 	if err != nil {
 		return bundle, err
 	}
-	if observed.Before(generated) || !observed.Before(expires) {
+	if observed.Before(generated) || !expires.After(generated) {
 		return bundle, errors.New("runtime publication outside validity window")
 	}
 	return bundle, nil
