@@ -12,6 +12,7 @@ on:
       - "landing/scripts/hero-video-live-smoke.mjs"
       - "landing/types/skillSpector.ts"
       - ".github/workflows/skillspector-live-acceptance.yml"
+      - "landing/tests/fixtures/pinned-registry.env"
   workflow_run:
     workflows: [Pages]
     types: [completed]
@@ -51,6 +52,8 @@ jobs:
       - name: Install pinned landing dependencies
         working-directory: landing
         run: pnpm install --frozen-lockfile
+      - name: Pin the publication under test
+        run: grep '^[A-Z]' landing/tests/fixtures/pinned-registry.env >> "$GITHUB_ENV"
       - name: Verify every published v3 shard using the PR consumer
         working-directory: landing
         timeout-minutes: 20

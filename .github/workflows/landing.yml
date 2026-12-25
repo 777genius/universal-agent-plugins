@@ -79,9 +79,11 @@ jobs:
       - name: Verify and stage signed registry feeds
         run: |
           go test -count=1 ./cmd/agentplugins-registry-mirror
+          grep '^[A-Z]' landing/tests/fixtures/pinned-registry.env >> "$GITHUB_ENV"
+          . landing/tests/fixtures/pinned-registry.env
           go run ./cmd/agentplugins-registry-mirror \
             --registry-repository 777genius/universal-agent-plugins-registry \
-            --pages-origin https://777genius.github.io/universal-agent-plugins-registry/ \
+            --pages-origin "$NUXT_PUBLIC_REGISTRY_PAGES_ORIGIN" \
             --output "${RUNNER_TEMP}/uap-registry-mirror"
           mkdir -p landing/public
           cp -a "${RUNNER_TEMP}/uap-registry-mirror/." landing/public/
@@ -483,9 +485,11 @@ jobs:
 
       - name: Verify and stage signed registry feeds
         run: |
+          grep '^[A-Z]' landing/tests/fixtures/pinned-registry.env >> "$GITHUB_ENV"
+          . landing/tests/fixtures/pinned-registry.env
           go run ./cmd/agentplugins-registry-mirror \
             --registry-repository 777genius/universal-agent-plugins-registry \
-            --pages-origin https://777genius.github.io/universal-agent-plugins-registry/ \
+            --pages-origin "$NUXT_PUBLIC_REGISTRY_PAGES_ORIGIN" \
             --output "${RUNNER_TEMP}/uap-registry-mirror"
           mkdir -p landing/public
           cp -a "${RUNNER_TEMP}/uap-registry-mirror/." landing/public/
