@@ -386,5 +386,5 @@ func renderAddMultiApplySummary(writer io.Writer, result addMultiResult, envelop
 			}
 		}
 	}
-	return renderBatchAttention(writer, attention, theme, result.DryRun)
+	return renderBatchNotices(writer, result, attention, theme)
 }

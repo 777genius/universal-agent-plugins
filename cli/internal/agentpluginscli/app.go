@@ -105,6 +105,7 @@ type App struct {
 type options struct {
 	installSelection     *installSelection
 	dependencyComponents map[string][]domain.ComponentDecision
+	dependencySkipsShown map[string]bool
 	dependencyReviews    map[string]savedDependencyReview
 	environmentOutput    map[string]any
 	noSave               bool

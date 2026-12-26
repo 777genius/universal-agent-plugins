@@ -22,14 +22,7 @@ func (app App) acquireDiscovery(ctx context.Context, selector string, request pa
 		return loadedPackage{}, err
 	}
 	for _, target := range request.Targets {
-		compatible := false
-		for _, client := range record.CompatibleClients {
-			if string(target) == client {
-				compatible = true
-				break
-			}
-		}
-		if !compatible {
+		if !discoveryAllows(record.CompatibleClients, target) {
 			return loadedPackage{}, fmt.Errorf("discovery package %q does not declare portable components for %s", selector, target)
 		}
 	}

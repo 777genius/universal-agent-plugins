@@ -75,13 +75,9 @@ func (app App) compatibleDiscoveryTargets(ctx context.Context, selector string, 
 	if err != nil {
 		return nil, err
 	}
-	allowed := make(map[string]struct{}, len(record.CompatibleClients))
-	for _, client := range record.CompatibleClients {
-		allowed[client] = struct{}{}
-	}
 	compatible := make([]domain.DetectedClient, 0, len(detected))
 	for _, client := range detected {
-		if _, ok := allowed[string(client.ClientID)]; ok {
+		if discoveryAllows(record.CompatibleClients, client.ClientID) {
 			compatible = append(compatible, client)
 		}
 	}
