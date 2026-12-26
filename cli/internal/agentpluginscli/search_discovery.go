@@ -26,12 +26,18 @@ func discoverySearchResult(record discoveryv1.Record, query, owner string, compo
 	if !searchComponentsMatch(components, availableComponents) || (auth != "all" && auth != record.Authentication) {
 		return searchResult{}, false
 	}
-	compatibility := make([]searchCompatibility, 0, len(record.CompatibleClients))
+	listed := make([]domain.ClientID, 0, len(record.CompatibleClients))
 	for _, compatible := range record.CompatibleClients {
-		clientID := domain.ClientID(compatible)
-		if client != "" && clientID != client {
-			continue
+		listed = append(listed, domain.ClientID(compatible))
+	}
+	if client != "" {
+		listed = nil
+		if discoveryAllows(record.CompatibleClients, client) {
+			listed = []domain.ClientID{client}
 		}
+	}
+	compatibility := make([]searchCompatibility, 0, len(listed))
+	for _, clientID := range listed {
 		compatibility = append(compatibility, searchCompatibility{Client: clientID, Authentication: domain.AuthenticationRequirement(record.Authentication), Delivery: "portable-package"})
 	}
 	if client != "" && len(compatibility) == 0 {
