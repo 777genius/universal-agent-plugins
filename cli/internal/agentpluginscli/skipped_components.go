@@ -5,6 +5,7 @@ import (
 	"io"
 
 	"github.com/777genius/plugin-kit-ai/cli/internal/agentpluginscli/prompt"
+	"github.com/777genius/plugin-kit-ai/cli/internal/terminaltheme"
 	"github.com/777genius/plugin-kit-ai/install/integrationctl/agentplugins/domain"
 )
 
@@ -57,8 +58,10 @@ func renderSkippedComponents(writer io.Writer, plan domain.DeliveryPlan) error {
 	return nil
 }
 
-func renderBatchSkippedComponents(writer io.Writer, targets []addTargetResult) error {
-	for _, target := range targets {
+// renderBatchNotices closes a batch summary: omitted components, then targets
+// that still need attention.
+func renderBatchNotices(writer io.Writer, result addMultiResult, attention []addTargetResult, theme terminaltheme.Theme) error {
+	for _, target := range result.Targets {
 		if target.failure != nil {
 			continue
 		}
@@ -66,5 +69,5 @@ func renderBatchSkippedComponents(writer io.Writer, targets []addTargetResult) e
 			return err
 		}
 	}
-	return nil
+	return renderBatchAttention(writer, attention, theme, result.DryRun)
 }

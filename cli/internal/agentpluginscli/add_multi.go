@@ -386,8 +386,5 @@ func renderAddMultiApplySummary(writer io.Writer, result addMultiResult, envelop
 			}
 		}
 	}
-	if err := renderBatchSkippedComponents(writer, result.Targets); err != nil {
-		return err
-	}
-	return renderBatchAttention(writer, attention, theme, result.DryRun)
+	return renderBatchNotices(writer, result, attention, theme)
 }
