@@ -292,13 +292,23 @@ func dependencyReviewGuidance(result dependencyResultDTO) string {
 	return "Start a new " + client + " session, then verify the plugin and its tools."
 }
 
+// The preview and the result both pass through here; each omission prints once.
 func renderDependencyComponents(cmd *cobra.Command, opts *options, actions []dependencyAction) error {
 	for _, action := range actions {
 		for _, component := range opts.dependencyComponents[action.Alias+"\x00"+action.ClientID] {
-			if component.Support == domain.SupportUnsupported {
-				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  partial components: %s/%s not supported by %s\n", component.Kind, component.Name, action.ClientID); err != nil {
-					return err
-				}
+			if component.Support != domain.SupportUnsupported {
+				continue
+			}
+			line := skippedComponentLine(component, domain.ClientID(action.ClientID), "")
+			if opts.dependencySkipsShown[action.Alias+"\x00"+line] {
+				continue
+			}
+			if opts.dependencySkipsShown == nil {
+				opts.dependencySkipsShown = map[string]bool{}
+			}
+			opts.dependencySkipsShown[action.Alias+"\x00"+line] = true
+			if _, err := fmt.Fprintln(cmd.OutOrStdout(), line); err != nil {
+				return err
 			}
 		}
 	}

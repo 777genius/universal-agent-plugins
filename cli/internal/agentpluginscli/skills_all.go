@@ -3,6 +3,7 @@ package agentpluginscli
 import (
 	"context"
 	"errors"
+	"path"
 	"sort"
 	"strconv"
 
@@ -56,6 +57,9 @@ func explicitSkillCandidates(catalog skillspicker.Catalog, candidates map[string
 				matches = append(matches, candidate)
 			}
 		}
+		if len(matches) == 0 {
+			matches = rejectedSkillCandidates(name, candidates)
+		}
 		if err := namedSkillIssue(name, matches, catalog.Candidates); err != nil {
 			return nil, *err
 		}
@@ -69,6 +73,19 @@ func explicitSkillCandidates(catalog skillspicker.Catalog, candidates map[string
 		sort.Slice(selected, func(i, j int) bool { return selected[i].Path < selected[j].Path })
 	}
 	return selected, nil
+}
+
+// A rejected document publishes no frontmatter name. Agent Skills require the
+// folder to carry it, so report why that folder was rejected instead of claiming
+// the Skill does not exist. Available candidates are never selected this way.
+func rejectedSkillCandidates(name string, candidates map[string]skillsource.Candidate) []skillsource.Candidate {
+	matches := []skillsource.Candidate{}
+	for _, candidate := range candidates {
+		if candidate.Status != "available" && candidate.Name == "" && candidate.Path != "" && path.Base(candidate.Path) == name {
+			matches = append(matches, candidate)
+		}
+	}
+	return matches
 }
 
 func allWebsiteSkills(ctx context.Context, app App, endpoint string) ([]SkillsSelection, error) {

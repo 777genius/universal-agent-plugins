@@ -95,7 +95,7 @@ func renderHumanAddFailure(writer io.Writer, envelope domain.PackageEnvelope, re
 func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 	checked := &planWriter{writer: writer}
 	writer = checked
-	if err := renderOpenCodeRuntimeNotice(writer, result); err != nil {
+	if err := renderAddNotices(writer, result); err != nil {
 		return err
 	}
 	if result.NoChange && result.Plan.InstallIntent == domain.InstallIntentPrepare {
@@ -131,6 +131,13 @@ func renderHumanAddOutcome(writer io.Writer, result usecase.AddResult) error {
 		_, _ = fmt.Fprintf(writer, "%s: %s\n", terminaltheme.For(writer).Text(terminaltheme.Label, "Next"), prompt.SafeText(action))
 	}
 	return checked.err
+}
+
+func renderAddNotices(writer io.Writer, result usecase.AddResult) error {
+	if err := renderOpenCodeRuntimeNotice(writer, result); err != nil {
+		return err
+	}
+	return renderSkippedComponents(writer, result.Plan)
 }
 
 func renderUnchangedPrepared(writer io.Writer, result usecase.AddResult) error {
