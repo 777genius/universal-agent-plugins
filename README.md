@@ -515,3 +515,5 @@ make vet
 
 [Apache License 2.0](LICENSE). Third-party components retain their original
 licenses; see [NOTICE](NOTICE).
+
+[Open Source Alternative](https://opensourcealternative.dev/)
