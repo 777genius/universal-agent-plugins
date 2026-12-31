@@ -9,15 +9,7 @@ import (
 )
 
 func validateName(name string) error {
-	if name == "" {
-		return fmt.Errorf("skill name is empty")
-	}
-	for _, r := range name {
-		if !(r == '-' || r == '_' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z') {
-			return fmt.Errorf("invalid skill name %q", name)
-		}
-	}
-	return nil
+	return domain.ValidateSkillName(name)
 }
 
 func validateSkillMetadata(skillPath, name string, doc domain.SkillDocument) []ValidationFailure {

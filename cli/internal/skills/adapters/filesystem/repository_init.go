@@ -4,9 +4,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/777genius/plugin-kit-ai/cli/internal/skills/domain"
 )
 
 func (Repository) InitSkill(root string, data TemplateData, templateName InitTemplate, force bool) error {
+	if err := domain.ValidateSkillName(data.SkillName); err != nil {
+		return err
+	}
 	skillRoot := filepath.Join(root, "skills", data.SkillName)
 	if err := os.MkdirAll(skillRoot, 0o755); err != nil {
 		return err

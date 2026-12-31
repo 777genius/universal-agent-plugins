@@ -36,7 +36,7 @@ func TestServiceInitGoCommand(t *testing.T) {
 }
 
 func TestServiceValidateAndRender(t *testing.T) {
-	t.Parallel()
+	isolatedArtifactServiceHome(t)
 	svc := Service{}
 	root := t.TempDir()
 	if _, err := svc.Init(InitOptions{
@@ -53,16 +53,13 @@ func TestServiceValidateAndRender(t *testing.T) {
 	if len(report.Failures) != 0 {
 		t.Fatalf("failures = %+v", report.Failures)
 	}
-	result, err := svc.Generate(RenderOptions{Root: root, Target: "all"})
+	result, err := svc.GenerateAndApply(t.Context(), RenderOptions{Root: root, Target: "all"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	artifacts := result.Artifacts
 	if len(artifacts) == 0 {
 		t.Fatal("expected artifacts")
-	}
-	if err := svc.WriteArtifacts(root, artifacts); err != nil {
-		t.Fatal(err)
 	}
 	for _, rel := range []string{
 		filepath.Join("generated", "skills", "claude", "lint-repo", "SKILL.md"),
@@ -533,7 +530,7 @@ z
 }
 
 func TestServiceRenderReportsStaleArtifactsWhenShapeShrinks(t *testing.T) {
-	t.Parallel()
+	isolatedArtifactServiceHome(t)
 	root := t.TempDir()
 	svc := Service{}
 	if _, err := svc.Init(InitOptions{
@@ -543,11 +540,8 @@ func TestServiceRenderReportsStaleArtifactsWhenShapeShrinks(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	first, err := svc.Generate(RenderOptions{Root: root, Target: "all"})
+	_, err := svc.GenerateAndApply(t.Context(), RenderOptions{Root: root, Target: "all"})
 	if err != nil {
-		t.Fatal(err)
-	}
-	if err := svc.WriteArtifacts(root, first.Artifacts); err != nil {
 		t.Fatal(err)
 	}
 	body := `---
@@ -580,7 +574,7 @@ z
 	if err := os.WriteFile(filepath.Join(root, "skills", "shrink", "SKILL.md"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	second, err := svc.Generate(RenderOptions{Root: root, Target: "all"})
+	second, err := svc.GenerateAndApply(t.Context(), RenderOptions{Root: root, Target: "all"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -602,7 +596,7 @@ z
 }
 
 func TestServiceRenderReportsDeletedSkillArtifactsAsStale(t *testing.T) {
-	t.Parallel()
+	isolatedArtifactServiceHome(t)
 	root := t.TempDir()
 	svc := Service{}
 	if _, err := svc.Init(InitOptions{
@@ -612,17 +606,14 @@ func TestServiceRenderReportsDeletedSkillArtifactsAsStale(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	first, err := svc.Generate(RenderOptions{Root: root, Target: "all"})
+	_, err := svc.GenerateAndApply(t.Context(), RenderOptions{Root: root, Target: "all"})
 	if err != nil {
-		t.Fatal(err)
-	}
-	if err := svc.WriteArtifacts(root, first.Artifacts); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.RemoveAll(filepath.Join(root, "skills", "ghost")); err != nil {
 		t.Fatal(err)
 	}
-	second, err := svc.Generate(RenderOptions{Root: root, Target: "all"})
+	second, err := svc.GenerateAndApply(t.Context(), RenderOptions{Root: root, Target: "all"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -641,9 +632,6 @@ func TestServiceRenderReportsDeletedSkillArtifactsAsStale(t *testing.T) {
 		if !found {
 			t.Fatalf("missing stale deleted artifact %s in %+v", want, second.StalePaths)
 		}
-	}
-	if err := svc.RemoveArtifacts(root, second.StalePaths); err != nil {
-		t.Fatal(err)
 	}
 	for _, rel := range []string{
 		filepath.Join("generated", "skills", "claude", "ghost"),
@@ -688,4 +676,11 @@ func TestServiceInitEscapesYAMLScalars(t *testing.T) {
 	if doc.Spec.Command != command {
 		t.Fatalf("command mismatch: got %q want %q", doc.Spec.Command, command)
 	}
+}
+
+func isolatedArtifactServiceHome(t *testing.T) {
+	t.Helper()
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
 }

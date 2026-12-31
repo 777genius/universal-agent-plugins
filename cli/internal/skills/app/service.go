@@ -42,10 +42,3 @@ type RenderResult struct {
 	StalePaths []string
 }
 
-func (s Service) WriteArtifacts(root string, artifacts []domain.Artifact) error {
-	return s.Repo.WriteArtifacts(root, artifacts)
-}
-
-func (s Service) RemoveArtifacts(root string, relPaths []string) error {
-	return s.Repo.RemoveArtifacts(root, relPaths)
-}
